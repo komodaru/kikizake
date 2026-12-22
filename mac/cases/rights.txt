@@ -835,7 +835,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename c d
 chmod a 0755
 chmod b 0755
@@ -853,7 +853,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link c d
 chmod a 0755
 chmod b 0755
@@ -871,7 +871,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 rename c d
 chmod a 0755
@@ -890,7 +890,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 link c d
 chmod a 0755
@@ -909,7 +909,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 rename c d
 chmod a 0755
@@ -928,7 +928,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 link c d
 chmod a 0755
@@ -947,7 +947,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 rename c d
 chmod a 0755
@@ -966,7 +966,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 link c d
 chmod a 0755
@@ -985,7 +985,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 rename c d
 chmod a 0755
@@ -1004,7 +1004,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 link c d
 chmod a 0755
@@ -1023,7 +1023,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename c d
 chmod a 0755
@@ -1042,7 +1042,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link c d
 chmod a 0755
@@ -1061,7 +1061,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename c d
 chmod a 0755
@@ -1080,7 +1080,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link c d
 chmod a 0755
@@ -1099,7 +1099,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename c d
 chmod a 0755
@@ -1118,7 +1118,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link c d
 chmod a 0755
@@ -1137,7 +1137,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename c d
 chmod a 0755
@@ -1156,7 +1156,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link c d
 chmod a 0755
@@ -2437,7 +2437,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename c a/d
 chmod a 0755
 chmod b 0755
@@ -2455,7 +2455,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link c a/d
 chmod a 0755
 chmod b 0755
@@ -2473,7 +2473,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename c a/d
 chmod a 0755
@@ -2492,7 +2492,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link c a/d
 chmod a 0755
@@ -2511,7 +2511,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename c a/d
 chmod a 0755
@@ -2530,7 +2530,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link c a/d
 chmod a 0755
@@ -2549,7 +2549,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename c a/d
 chmod a 0755
@@ -2568,7 +2568,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link c a/d
 chmod a 0755
@@ -2587,7 +2587,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename c a/d
 chmod a 0755
@@ -2606,7 +2606,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link c a/d
 chmod a 0755
@@ -2625,7 +2625,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 rename c a/d
 chmod a 0755
@@ -2644,7 +2644,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 link c a/d
 chmod a 0755
@@ -2663,7 +2663,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 rename c a/d
 chmod a 0755
@@ -2682,7 +2682,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 link c a/d
 chmod a 0755
@@ -2701,7 +2701,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 rename c a/d
 chmod a 0755
@@ -2720,7 +2720,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 link c a/d
 chmod a 0755
@@ -2739,7 +2739,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 rename c a/d
 chmod a 0755
@@ -2758,7 +2758,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 link c a/d
 chmod a 0755
@@ -2777,7 +2777,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename c a/d
 chmod a 0755
@@ -2796,7 +2796,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link c a/d
 chmod a 0755
@@ -2815,7 +2815,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename c a/d
 chmod a 0755
@@ -2834,7 +2834,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link c a/d
 chmod a 0755
@@ -2853,7 +2853,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename c a/d
 chmod a 0755
@@ -2872,7 +2872,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link c a/d
 chmod a 0755
@@ -2891,7 +2891,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename c a/d
 chmod a 0755
@@ -2910,7 +2910,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link c a/d
 chmod a 0755
@@ -4191,7 +4191,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename c b/d
 chmod a 0755
 chmod b 0755
@@ -4209,7 +4209,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link c b/d
 chmod a 0755
 chmod b 0755
@@ -4227,7 +4227,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename c b/d
 chmod a 0755
@@ -4246,7 +4246,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link c b/d
 chmod a 0755
@@ -4265,7 +4265,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename c b/d
 chmod a 0755
@@ -4284,7 +4284,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link c b/d
 chmod a 0755
@@ -4303,7 +4303,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename c b/d
 chmod a 0755
@@ -4322,7 +4322,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link c b/d
 chmod a 0755
@@ -4341,7 +4341,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename c b/d
 chmod a 0755
@@ -4360,7 +4360,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link c b/d
 chmod a 0755
@@ -4379,7 +4379,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 rename c b/d
 chmod a 0755
@@ -4398,7 +4398,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 link c b/d
 chmod a 0755
@@ -4417,7 +4417,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 rename c b/d
 chmod a 0755
@@ -4436,7 +4436,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 link c b/d
 chmod a 0755
@@ -4455,7 +4455,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 rename c b/d
 chmod a 0755
@@ -4474,7 +4474,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 link c b/d
 chmod a 0755
@@ -4493,7 +4493,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 rename c b/d
 chmod a 0755
@@ -4512,7 +4512,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 link c b/d
 chmod a 0755
@@ -4531,7 +4531,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename c b/d
 chmod a 0755
@@ -4550,7 +4550,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link c b/d
 chmod a 0755
@@ -4569,7 +4569,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename c b/d
 chmod a 0755
@@ -4588,7 +4588,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link c b/d
 chmod a 0755
@@ -4607,7 +4607,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename c b/d
 chmod a 0755
@@ -4626,7 +4626,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link c b/d
 chmod a 0755
@@ -4645,7 +4645,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename c b/d
 chmod a 0755
@@ -4664,7 +4664,7 @@ mkdir b 0755
 open c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link c b/d
 chmod a 0755
@@ -5945,7 +5945,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename a/c d
 chmod a 0755
 chmod b 0755
@@ -5963,7 +5963,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link a/c d
 chmod a 0755
 chmod b 0755
@@ -5981,7 +5981,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 rename a/c d
 chmod a 0755
@@ -6000,7 +6000,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 link a/c d
 chmod a 0755
@@ -6019,7 +6019,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 rename a/c d
 chmod a 0755
@@ -6038,7 +6038,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 link a/c d
 chmod a 0755
@@ -6057,7 +6057,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 rename a/c d
 chmod a 0755
@@ -6076,7 +6076,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 link a/c d
 chmod a 0755
@@ -6095,7 +6095,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 rename a/c d
 chmod a 0755
@@ -6114,7 +6114,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 link a/c d
 chmod a 0755
@@ -6133,7 +6133,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 rename a/c d
 chmod a 0755
@@ -6152,7 +6152,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 link a/c d
 chmod a 0755
@@ -6171,7 +6171,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 rename a/c d
 chmod a 0755
@@ -6190,7 +6190,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 link a/c d
 chmod a 0755
@@ -6209,7 +6209,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 rename a/c d
 chmod a 0755
@@ -6228,7 +6228,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 link a/c d
 chmod a 0755
@@ -6247,7 +6247,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 rename a/c d
 chmod a 0755
@@ -6266,7 +6266,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 link a/c d
 chmod a 0755
@@ -6285,7 +6285,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename a/c d
 chmod a 0755
@@ -6304,7 +6304,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link a/c d
 chmod a 0755
@@ -6323,7 +6323,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename a/c d
 chmod a 0755
@@ -6342,7 +6342,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link a/c d
 chmod a 0755
@@ -6361,7 +6361,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename a/c d
 chmod a 0755
@@ -6380,7 +6380,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link a/c d
 chmod a 0755
@@ -6399,7 +6399,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename a/c d
 chmod a 0755
@@ -6418,7 +6418,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link a/c d
 chmod a 0755
@@ -7699,7 +7699,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename a/c a/d
 chmod a 0755
 chmod b 0755
@@ -7717,7 +7717,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link a/c a/d
 chmod a 0755
 chmod b 0755
@@ -7735,7 +7735,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename a/c a/d
 chmod a 0755
@@ -7754,7 +7754,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link a/c a/d
 chmod a 0755
@@ -7773,7 +7773,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename a/c a/d
 chmod a 0755
@@ -7792,7 +7792,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link a/c a/d
 chmod a 0755
@@ -7811,7 +7811,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename a/c a/d
 chmod a 0755
@@ -7830,7 +7830,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link a/c a/d
 chmod a 0755
@@ -7849,7 +7849,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename a/c a/d
 chmod a 0755
@@ -7868,7 +7868,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link a/c a/d
 chmod a 0755
@@ -7887,7 +7887,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 rename a/c a/d
 chmod a 0755
@@ -7906,7 +7906,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 link a/c a/d
 chmod a 0755
@@ -7925,7 +7925,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 rename a/c a/d
 chmod a 0755
@@ -7944,7 +7944,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 link a/c a/d
 chmod a 0755
@@ -7963,7 +7963,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 rename a/c a/d
 chmod a 0755
@@ -7982,7 +7982,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 link a/c a/d
 chmod a 0755
@@ -8001,7 +8001,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 rename a/c a/d
 chmod a 0755
@@ -8020,7 +8020,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 link a/c a/d
 chmod a 0755
@@ -8039,7 +8039,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename a/c a/d
 chmod a 0755
@@ -8058,7 +8058,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link a/c a/d
 chmod a 0755
@@ -8077,7 +8077,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename a/c a/d
 chmod a 0755
@@ -8096,7 +8096,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link a/c a/d
 chmod a 0755
@@ -8115,7 +8115,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename a/c a/d
 chmod a 0755
@@ -8134,7 +8134,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link a/c a/d
 chmod a 0755
@@ -8153,7 +8153,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename a/c a/d
 chmod a 0755
@@ -8172,7 +8172,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link a/c a/d
 chmod a 0755
@@ -9885,7 +9885,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename a/c b/d
 chmod a 0755
 chmod b 0755
@@ -9903,7 +9903,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link a/c b/d
 chmod a 0755
 chmod b 0755
@@ -9921,7 +9921,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 rename a/c b/d
 chmod a 0755
@@ -9940,7 +9940,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 link a/c b/d
 chmod a 0755
@@ -9959,7 +9959,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 rename a/c b/d
 chmod a 0755
@@ -9978,7 +9978,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 link a/c b/d
 chmod a 0755
@@ -9997,7 +9997,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 rename a/c b/d
 chmod a 0755
@@ -10016,7 +10016,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 link a/c b/d
 chmod a 0755
@@ -10035,7 +10035,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 rename a/c b/d
 chmod a 0755
@@ -10054,7 +10054,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 link a/c b/d
 chmod a 0755
@@ -10073,7 +10073,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename a/c b/d
 chmod a 0755
@@ -10092,7 +10092,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link a/c b/d
 chmod a 0755
@@ -10111,7 +10111,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename a/c b/d
 chmod a 0755
@@ -10130,7 +10130,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link a/c b/d
 chmod a 0755
@@ -10149,7 +10149,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename a/c b/d
 chmod a 0755
@@ -10168,7 +10168,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link a/c b/d
 chmod a 0755
@@ -10187,7 +10187,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename a/c b/d
 chmod a 0755
@@ -10206,7 +10206,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link a/c b/d
 chmod a 0755
@@ -10225,7 +10225,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 rename a/c b/d
 chmod a 0755
@@ -10244,7 +10244,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 link a/c b/d
 chmod a 0755
@@ -10263,7 +10263,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 rename a/c b/d
 chmod a 0755
@@ -10282,7 +10282,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 link a/c b/d
 chmod a 0755
@@ -10301,7 +10301,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 rename a/c b/d
 chmod a 0755
@@ -10320,7 +10320,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 link a/c b/d
 chmod a 0755
@@ -10339,7 +10339,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 rename a/c b/d
 chmod a 0755
@@ -10358,7 +10358,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 link a/c b/d
 chmod a 0755
@@ -10377,7 +10377,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename a/c b/d
 chmod a 0755
@@ -10396,7 +10396,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link a/c b/d
 chmod a 0755
@@ -10415,7 +10415,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename a/c b/d
 chmod a 0755
@@ -10434,7 +10434,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link a/c b/d
 chmod a 0755
@@ -10453,7 +10453,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename a/c b/d
 chmod a 0755
@@ -10472,7 +10472,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link a/c b/d
 chmod a 0755
@@ -10491,7 +10491,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename a/c b/d
 chmod a 0755
@@ -10510,7 +10510,7 @@ mkdir b 0755
 open a/c 0x201 0644
 close 3
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link a/c b/d
 chmod a 0755
@@ -12254,7 +12254,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename c d
 chmod a 0755
 chmod b 0755
@@ -12271,7 +12271,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link c d
 chmod a 0755
 chmod b 0755
@@ -12288,7 +12288,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename c d
 chmod a 0755
@@ -12306,7 +12306,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link c d
 chmod a 0755
@@ -12324,7 +12324,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename c d
 chmod a 0755
@@ -12342,7 +12342,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link c d
 chmod a 0755
@@ -12360,7 +12360,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename c d
 chmod a 0755
@@ -12378,7 +12378,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link c d
 chmod a 0755
@@ -12396,7 +12396,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename c d
 chmod a 0755
@@ -12414,7 +12414,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link c d
 chmod a 0755
@@ -13216,7 +13216,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename c a/d
 chmod a 0755
 chmod b 0755
@@ -13233,7 +13233,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link c a/d
 chmod a 0755
 chmod b 0755
@@ -13250,7 +13250,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename c a/d
 chmod a 0755
@@ -13268,7 +13268,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link c a/d
 chmod a 0755
@@ -13286,7 +13286,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename c a/d
 chmod a 0755
@@ -13304,7 +13304,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link c a/d
 chmod a 0755
@@ -13322,7 +13322,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename c a/d
 chmod a 0755
@@ -13340,7 +13340,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link c a/d
 chmod a 0755
@@ -13358,7 +13358,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename c a/d
 chmod a 0755
@@ -13376,7 +13376,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link c a/d
 chmod a 0755
@@ -13394,7 +13394,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename c a/d
 chmod a 0755
@@ -13412,7 +13412,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link c a/d
 chmod a 0755
@@ -13430,7 +13430,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename c a/d
 chmod a 0755
@@ -13448,7 +13448,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link c a/d
 chmod a 0755
@@ -13466,7 +13466,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename c a/d
 chmod a 0755
@@ -13484,7 +13484,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link c a/d
 chmod a 0755
@@ -13502,7 +13502,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename c a/d
 chmod a 0755
@@ -13520,7 +13520,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link c a/d
 chmod a 0755
@@ -14322,7 +14322,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename c b/d
 chmod a 0755
 chmod b 0755
@@ -14339,7 +14339,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link c b/d
 chmod a 0755
 chmod b 0755
@@ -14356,7 +14356,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename c b/d
 chmod a 0755
@@ -14374,7 +14374,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link c b/d
 chmod a 0755
@@ -14392,7 +14392,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename c b/d
 chmod a 0755
@@ -14410,7 +14410,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link c b/d
 chmod a 0755
@@ -14428,7 +14428,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename c b/d
 chmod a 0755
@@ -14446,7 +14446,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link c b/d
 chmod a 0755
@@ -14464,7 +14464,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename c b/d
 chmod a 0755
@@ -14482,7 +14482,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link c b/d
 chmod a 0755
@@ -14500,7 +14500,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename c b/d
 chmod a 0755
@@ -14518,7 +14518,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link c b/d
 chmod a 0755
@@ -14536,7 +14536,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename c b/d
 chmod a 0755
@@ -14554,7 +14554,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link c b/d
 chmod a 0755
@@ -14572,7 +14572,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename c b/d
 chmod a 0755
@@ -14590,7 +14590,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link c b/d
 chmod a 0755
@@ -14608,7 +14608,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename c b/d
 chmod a 0755
@@ -14626,7 +14626,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link c b/d
 chmod a 0755
@@ -15428,7 +15428,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename a/c d
 chmod a 0755
 chmod b 0755
@@ -15445,7 +15445,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link a/c d
 chmod a 0755
 chmod b 0755
@@ -15462,7 +15462,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 rename a/c d
 chmod a 0755
@@ -15480,7 +15480,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 link a/c d
 chmod a 0755
@@ -15498,7 +15498,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 rename a/c d
 chmod a 0755
@@ -15516,7 +15516,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 link a/c d
 chmod a 0755
@@ -15534,7 +15534,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 rename a/c d
 chmod a 0755
@@ -15552,7 +15552,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 link a/c d
 chmod a 0755
@@ -15570,7 +15570,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 rename a/c d
 chmod a 0755
@@ -15588,7 +15588,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 link a/c d
 chmod a 0755
@@ -15606,7 +15606,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename a/c d
 chmod a 0755
@@ -15624,7 +15624,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link a/c d
 chmod a 0755
@@ -15642,7 +15642,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename a/c d
 chmod a 0755
@@ -15660,7 +15660,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link a/c d
 chmod a 0755
@@ -15678,7 +15678,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename a/c d
 chmod a 0755
@@ -15696,7 +15696,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link a/c d
 chmod a 0755
@@ -15714,7 +15714,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename a/c d
 chmod a 0755
@@ -15732,7 +15732,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link a/c d
 chmod a 0755
@@ -16534,7 +16534,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename a/c a/d
 chmod a 0755
 chmod b 0755
@@ -16551,7 +16551,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link a/c a/d
 chmod a 0755
 chmod b 0755
@@ -16568,7 +16568,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename a/c a/d
 chmod a 0755
@@ -16586,7 +16586,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link a/c a/d
 chmod a 0755
@@ -16604,7 +16604,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename a/c a/d
 chmod a 0755
@@ -16622,7 +16622,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link a/c a/d
 chmod a 0755
@@ -16640,7 +16640,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename a/c a/d
 chmod a 0755
@@ -16658,7 +16658,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link a/c a/d
 chmod a 0755
@@ -16676,7 +16676,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename a/c a/d
 chmod a 0755
@@ -16694,7 +16694,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link a/c a/d
 chmod a 0755
@@ -16712,7 +16712,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename a/c a/d
 chmod a 0755
@@ -16730,7 +16730,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link a/c a/d
 chmod a 0755
@@ -16748,7 +16748,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename a/c a/d
 chmod a 0755
@@ -16766,7 +16766,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link a/c a/d
 chmod a 0755
@@ -16784,7 +16784,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename a/c a/d
 chmod a 0755
@@ -16802,7 +16802,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link a/c a/d
 chmod a 0755
@@ -16820,7 +16820,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename a/c a/d
 chmod a 0755
@@ -16838,7 +16838,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link a/c a/d
 chmod a 0755
@@ -18048,7 +18048,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename a/c b/d
 chmod a 0755
 chmod b 0755
@@ -18065,7 +18065,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link a/c b/d
 chmod a 0755
 chmod b 0755
@@ -18082,7 +18082,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 rename a/c b/d
 chmod a 0755
@@ -18100,7 +18100,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 link a/c b/d
 chmod a 0755
@@ -18118,7 +18118,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 rename a/c b/d
 chmod a 0755
@@ -18136,7 +18136,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 link a/c b/d
 chmod a 0755
@@ -18154,7 +18154,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 rename a/c b/d
 chmod a 0755
@@ -18172,7 +18172,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 link a/c b/d
 chmod a 0755
@@ -18190,7 +18190,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 rename a/c b/d
 chmod a 0755
@@ -18208,7 +18208,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 link a/c b/d
 chmod a 0755
@@ -18226,7 +18226,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename a/c b/d
 chmod a 0755
@@ -18244,7 +18244,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link a/c b/d
 chmod a 0755
@@ -18262,7 +18262,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename a/c b/d
 chmod a 0755
@@ -18280,7 +18280,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link a/c b/d
 chmod a 0755
@@ -18298,7 +18298,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename a/c b/d
 chmod a 0755
@@ -18316,7 +18316,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link a/c b/d
 chmod a 0755
@@ -18334,7 +18334,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename a/c b/d
 chmod a 0755
@@ -18352,7 +18352,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link a/c b/d
 chmod a 0755
@@ -18370,7 +18370,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename a/c b/d
 chmod a 0755
@@ -18388,7 +18388,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link a/c b/d
 chmod a 0755
@@ -18406,7 +18406,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename a/c b/d
 chmod a 0755
@@ -18424,7 +18424,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link a/c b/d
 chmod a 0755
@@ -18442,7 +18442,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename a/c b/d
 chmod a 0755
@@ -18460,7 +18460,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link a/c b/d
 chmod a 0755
@@ -18478,7 +18478,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename a/c b/d
 chmod a 0755
@@ -18496,7 +18496,7 @@ mkdir a 0755
 mkdir b 0755
 symlink nowhere a/c
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link a/c b/d
 chmod a 0755
@@ -20348,7 +20348,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename c d
 chmod a 0755
 chmod b 0755
@@ -20365,7 +20365,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link c d
 chmod a 0755
 chmod b 0755
@@ -20382,7 +20382,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 rename c d
 chmod a 0755
@@ -20400,7 +20400,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 link c d
 chmod a 0755
@@ -20418,7 +20418,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 rename c d
 chmod a 0755
@@ -20436,7 +20436,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 link c d
 chmod a 0755
@@ -20454,7 +20454,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 rename c d
 chmod a 0755
@@ -20472,7 +20472,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 link c d
 chmod a 0755
@@ -20490,7 +20490,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 rename c d
 chmod a 0755
@@ -20508,7 +20508,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 link c d
 chmod a 0755
@@ -20526,7 +20526,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename c d
 chmod a 0755
@@ -20544,7 +20544,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link c d
 chmod a 0755
@@ -20562,7 +20562,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename c d
 chmod a 0755
@@ -20580,7 +20580,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link c d
 chmod a 0755
@@ -20598,7 +20598,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename c d
 chmod a 0755
@@ -20616,7 +20616,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link c d
 chmod a 0755
@@ -20634,7 +20634,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename c d
 chmod a 0755
@@ -20652,7 +20652,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link c d
 chmod a 0755
@@ -21862,7 +21862,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename c a/d
 chmod a 0755
 chmod b 0755
@@ -21879,7 +21879,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link c a/d
 chmod a 0755
 chmod b 0755
@@ -21896,7 +21896,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename c a/d
 chmod a 0755
@@ -21914,7 +21914,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link c a/d
 chmod a 0755
@@ -21932,7 +21932,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename c a/d
 chmod a 0755
@@ -21950,7 +21950,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link c a/d
 chmod a 0755
@@ -21968,7 +21968,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename c a/d
 chmod a 0755
@@ -21986,7 +21986,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link c a/d
 chmod a 0755
@@ -22004,7 +22004,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename c a/d
 chmod a 0755
@@ -22022,7 +22022,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link c a/d
 chmod a 0755
@@ -22040,7 +22040,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 rename c a/d
 chmod a 0755
@@ -22058,7 +22058,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 link c a/d
 chmod a 0755
@@ -22076,7 +22076,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 rename c a/d
 chmod a 0755
@@ -22094,7 +22094,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 link c a/d
 chmod a 0755
@@ -22112,7 +22112,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 rename c a/d
 chmod a 0755
@@ -22130,7 +22130,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 link c a/d
 chmod a 0755
@@ -22148,7 +22148,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 rename c a/d
 chmod a 0755
@@ -22166,7 +22166,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 link c a/d
 chmod a 0755
@@ -22184,7 +22184,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename c a/d
 chmod a 0755
@@ -22202,7 +22202,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link c a/d
 chmod a 0755
@@ -22220,7 +22220,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename c a/d
 chmod a 0755
@@ -22238,7 +22238,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link c a/d
 chmod a 0755
@@ -22256,7 +22256,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename c a/d
 chmod a 0755
@@ -22274,7 +22274,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link c a/d
 chmod a 0755
@@ -22292,7 +22292,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename c a/d
 chmod a 0755
@@ -22310,7 +22310,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link c a/d
 chmod a 0755
@@ -23520,7 +23520,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename c b/d
 chmod a 0755
 chmod b 0755
@@ -23537,7 +23537,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link c b/d
 chmod a 0755
 chmod b 0755
@@ -23554,7 +23554,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename c b/d
 chmod a 0755
@@ -23572,7 +23572,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link c b/d
 chmod a 0755
@@ -23590,7 +23590,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename c b/d
 chmod a 0755
@@ -23608,7 +23608,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link c b/d
 chmod a 0755
@@ -23626,7 +23626,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename c b/d
 chmod a 0755
@@ -23644,7 +23644,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link c b/d
 chmod a 0755
@@ -23662,7 +23662,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename c b/d
 chmod a 0755
@@ -23680,7 +23680,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link c b/d
 chmod a 0755
@@ -23698,7 +23698,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 rename c b/d
 chmod a 0755
@@ -23716,7 +23716,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 link c b/d
 chmod a 0755
@@ -23734,7 +23734,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 rename c b/d
 chmod a 0755
@@ -23752,7 +23752,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 link c b/d
 chmod a 0755
@@ -23770,7 +23770,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 rename c b/d
 chmod a 0755
@@ -23788,7 +23788,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 link c b/d
 chmod a 0755
@@ -23806,7 +23806,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 rename c b/d
 chmod a 0755
@@ -23824,7 +23824,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 link c b/d
 chmod a 0755
@@ -23842,7 +23842,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename c b/d
 chmod a 0755
@@ -23860,7 +23860,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link c b/d
 chmod a 0755
@@ -23878,7 +23878,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename c b/d
 chmod a 0755
@@ -23896,7 +23896,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link c b/d
 chmod a 0755
@@ -23914,7 +23914,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename c b/d
 chmod a 0755
@@ -23932,7 +23932,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link c b/d
 chmod a 0755
@@ -23950,7 +23950,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename c b/d
 chmod a 0755
@@ -23968,7 +23968,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link c b/d
 chmod a 0755
@@ -25178,7 +25178,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename a/c d
 chmod a 0755
 chmod b 0755
@@ -25195,7 +25195,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link a/c d
 chmod a 0755
 chmod b 0755
@@ -25212,7 +25212,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 rename a/c d
 chmod a 0755
@@ -25230,7 +25230,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 link a/c d
 chmod a 0755
@@ -25248,7 +25248,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 rename a/c d
 chmod a 0755
@@ -25266,7 +25266,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 link a/c d
 chmod a 0755
@@ -25284,7 +25284,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 rename a/c d
 chmod a 0755
@@ -25302,7 +25302,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 link a/c d
 chmod a 0755
@@ -25320,7 +25320,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 rename a/c d
 chmod a 0755
@@ -25338,7 +25338,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 link a/c d
 chmod a 0755
@@ -25356,7 +25356,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 rename a/c d
 chmod a 0755
@@ -25374,7 +25374,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 link a/c d
 chmod a 0755
@@ -25392,7 +25392,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 rename a/c d
 chmod a 0755
@@ -25410,7 +25410,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 link a/c d
 chmod a 0755
@@ -25428,7 +25428,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 rename a/c d
 chmod a 0755
@@ -25446,7 +25446,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 link a/c d
 chmod a 0755
@@ -25464,7 +25464,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 rename a/c d
 chmod a 0755
@@ -25482,7 +25482,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 link a/c d
 chmod a 0755
@@ -25500,7 +25500,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename a/c d
 chmod a 0755
@@ -25518,7 +25518,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link a/c d
 chmod a 0755
@@ -25536,7 +25536,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename a/c d
 chmod a 0755
@@ -25554,7 +25554,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link a/c d
 chmod a 0755
@@ -25572,7 +25572,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename a/c d
 chmod a 0755
@@ -25590,7 +25590,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link a/c d
 chmod a 0755
@@ -25608,7 +25608,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename a/c d
 chmod a 0755
@@ -25626,7 +25626,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link a/c d
 chmod a 0755
@@ -26836,7 +26836,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename a/c a/d
 chmod a 0755
 chmod b 0755
@@ -26853,7 +26853,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link a/c a/d
 chmod a 0755
 chmod b 0755
@@ -26870,7 +26870,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename a/c a/d
 chmod a 0755
@@ -26888,7 +26888,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link a/c a/d
 chmod a 0755
@@ -26906,7 +26906,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename a/c a/d
 chmod a 0755
@@ -26924,7 +26924,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link a/c a/d
 chmod a 0755
@@ -26942,7 +26942,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename a/c a/d
 chmod a 0755
@@ -26960,7 +26960,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link a/c a/d
 chmod a 0755
@@ -26978,7 +26978,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename a/c a/d
 chmod a 0755
@@ -26996,7 +26996,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link a/c a/d
 chmod a 0755
@@ -27014,7 +27014,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 rename a/c a/d
 chmod a 0755
@@ -27032,7 +27032,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 link a/c a/d
 chmod a 0755
@@ -27050,7 +27050,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 rename a/c a/d
 chmod a 0755
@@ -27068,7 +27068,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 link a/c a/d
 chmod a 0755
@@ -27086,7 +27086,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 rename a/c a/d
 chmod a 0755
@@ -27104,7 +27104,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 link a/c a/d
 chmod a 0755
@@ -27122,7 +27122,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 rename a/c a/d
 chmod a 0755
@@ -27140,7 +27140,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 link a/c a/d
 chmod a 0755
@@ -27158,7 +27158,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename a/c a/d
 chmod a 0755
@@ -27176,7 +27176,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link a/c a/d
 chmod a 0755
@@ -27194,7 +27194,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename a/c a/d
 chmod a 0755
@@ -27212,7 +27212,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link a/c a/d
 chmod a 0755
@@ -27230,7 +27230,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename a/c a/d
 chmod a 0755
@@ -27248,7 +27248,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link a/c a/d
 chmod a 0755
@@ -27266,7 +27266,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename a/c a/d
 chmod a 0755
@@ -27284,7 +27284,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link a/c a/d
 chmod a 0755
@@ -28902,7 +28902,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename a/c b/d
 chmod a 0755
 chmod b 0755
@@ -28919,7 +28919,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link a/c b/d
 chmod a 0755
 chmod b 0755
@@ -28936,7 +28936,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 rename a/c b/d
 chmod a 0755
@@ -28954,7 +28954,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 link a/c b/d
 chmod a 0755
@@ -28972,7 +28972,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 rename a/c b/d
 chmod a 0755
@@ -28990,7 +28990,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 link a/c b/d
 chmod a 0755
@@ -29008,7 +29008,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 rename a/c b/d
 chmod a 0755
@@ -29026,7 +29026,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 link a/c b/d
 chmod a 0755
@@ -29044,7 +29044,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 rename a/c b/d
 chmod a 0755
@@ -29062,7 +29062,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 link a/c b/d
 chmod a 0755
@@ -29080,7 +29080,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename a/c b/d
 chmod a 0755
@@ -29098,7 +29098,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link a/c b/d
 chmod a 0755
@@ -29116,7 +29116,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename a/c b/d
 chmod a 0755
@@ -29134,7 +29134,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link a/c b/d
 chmod a 0755
@@ -29152,7 +29152,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename a/c b/d
 chmod a 0755
@@ -29170,7 +29170,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link a/c b/d
 chmod a 0755
@@ -29188,7 +29188,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename a/c b/d
 chmod a 0755
@@ -29206,7 +29206,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link a/c b/d
 chmod a 0755
@@ -29224,7 +29224,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 rename a/c b/d
 chmod a 0755
@@ -29242,7 +29242,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 link a/c b/d
 chmod a 0755
@@ -29260,7 +29260,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 rename a/c b/d
 chmod a 0755
@@ -29278,7 +29278,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 link a/c b/d
 chmod a 0755
@@ -29296,7 +29296,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 rename a/c b/d
 chmod a 0755
@@ -29314,7 +29314,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 link a/c b/d
 chmod a 0755
@@ -29332,7 +29332,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 rename a/c b/d
 chmod a 0755
@@ -29350,7 +29350,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 link a/c b/d
 chmod a 0755
@@ -29368,7 +29368,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename a/c b/d
 chmod a 0755
@@ -29386,7 +29386,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link a/c b/d
 chmod a 0755
@@ -29404,7 +29404,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename a/c b/d
 chmod a 0755
@@ -29422,7 +29422,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link a/c b/d
 chmod a 0755
@@ -29440,7 +29440,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename a/c b/d
 chmod a 0755
@@ -29458,7 +29458,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link a/c b/d
 chmod a 0755
@@ -29476,7 +29476,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename a/c b/d
 chmod a 0755
@@ -29494,7 +29494,7 @@ mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link a/c b/d
 chmod a 0755
@@ -30711,7 +30711,7 @@ case rename-full-c-missing-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 rename c d
 chmod a 0755
 chmod b 0755
@@ -30727,7 +30727,7 @@ case link-full-c-missing-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 link c d
 chmod a 0755
 chmod b 0755
@@ -30743,7 +30743,7 @@ case rename-full-c-missing-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 rename c d
 chmod a 0755
@@ -30760,7 +30760,7 @@ case link-full-c-missing-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 link c d
 chmod a 0755
@@ -30777,7 +30777,7 @@ case rename-full-c-missing-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 rename c d
 chmod a 0755
@@ -30794,7 +30794,7 @@ case link-full-c-missing-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 link c d
 chmod a 0755
@@ -30811,7 +30811,7 @@ case rename-full-c-missing-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 rename c d
 chmod a 0755
@@ -30828,7 +30828,7 @@ case link-full-c-missing-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 link c d
 chmod a 0755
@@ -30845,7 +30845,7 @@ case rename-full-c-missing-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 rename c d
 chmod a 0755
@@ -30862,7 +30862,7 @@ case link-full-c-missing-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 link c d
 chmod a 0755
@@ -30879,7 +30879,7 @@ case rename-full-c-file-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 rename c d
@@ -30897,7 +30897,7 @@ case link-full-c-file-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 link c d
@@ -30915,7 +30915,7 @@ case rename-full-c-file-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0555
@@ -30934,7 +30934,7 @@ case link-full-c-file-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0555
@@ -30953,7 +30953,7 @@ case rename-full-c-file-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0333
@@ -30972,7 +30972,7 @@ case link-full-c-file-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0333
@@ -30991,7 +30991,7 @@ case rename-full-c-file-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0666
@@ -31010,7 +31010,7 @@ case link-full-c-file-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0666
@@ -31029,7 +31029,7 @@ case rename-full-c-file-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0
@@ -31048,7 +31048,7 @@ case link-full-c-file-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod c 0
@@ -31067,7 +31067,7 @@ case rename-full-c-file-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0555
@@ -31086,7 +31086,7 @@ case link-full-c-file-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0555
@@ -31105,7 +31105,7 @@ case rename-full-c-file-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0333
@@ -31124,7 +31124,7 @@ case link-full-c-file-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0333
@@ -31143,7 +31143,7 @@ case rename-full-c-file-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0666
@@ -31162,7 +31162,7 @@ case link-full-c-file-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0666
@@ -31181,7 +31181,7 @@ case rename-full-c-file-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0
@@ -31200,7 +31200,7 @@ case link-full-c-file-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0
@@ -31219,7 +31219,7 @@ case rename-full-c-directory-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 rename c d
 chmod a 0755
@@ -31236,7 +31236,7 @@ case link-full-c-directory-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 link c d
 chmod a 0755
@@ -31253,7 +31253,7 @@ case rename-full-c-directory-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0555
 rename c d
@@ -31271,7 +31271,7 @@ case link-full-c-directory-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0555
 link c d
@@ -31289,7 +31289,7 @@ case rename-full-c-directory-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0333
 rename c d
@@ -31307,7 +31307,7 @@ case link-full-c-directory-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0333
 link c d
@@ -31325,7 +31325,7 @@ case rename-full-c-directory-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0666
 rename c d
@@ -31343,7 +31343,7 @@ case link-full-c-directory-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0666
 link c d
@@ -31361,7 +31361,7 @@ case rename-full-c-directory-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0
 rename c d
@@ -31379,7 +31379,7 @@ case link-full-c-directory-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod c 0
 link c d
@@ -31397,7 +31397,7 @@ case rename-full-c-directory-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0555
 rename c d
@@ -31415,7 +31415,7 @@ case link-full-c-directory-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0555
 link c d
@@ -31433,7 +31433,7 @@ case rename-full-c-directory-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0333
 rename c d
@@ -31451,7 +31451,7 @@ case link-full-c-directory-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0333
 link c d
@@ -31469,7 +31469,7 @@ case rename-full-c-directory-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0666
 rename c d
@@ -31487,7 +31487,7 @@ case link-full-c-directory-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0666
 link c d
@@ -31505,7 +31505,7 @@ case rename-full-c-directory-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0
 rename c d
@@ -31523,7 +31523,7 @@ case link-full-c-directory-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
 chmod d 0
 link c d
@@ -31541,9 +31541,9 @@ case rename-full-c-full-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename c d
 chmod a 0755
 chmod b 0755
@@ -31559,9 +31559,9 @@ case link-full-c-full-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link c d
 chmod a 0755
 chmod b 0755
@@ -31577,9 +31577,9 @@ case rename-full-c-full-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 rename c d
 chmod a 0755
@@ -31596,9 +31596,9 @@ case link-full-c-full-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0555
 link c d
 chmod a 0755
@@ -31615,9 +31615,9 @@ case rename-full-c-full-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 rename c d
 chmod a 0755
@@ -31634,9 +31634,9 @@ case link-full-c-full-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0333
 link c d
 chmod a 0755
@@ -31653,9 +31653,9 @@ case rename-full-c-full-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 rename c d
 chmod a 0755
@@ -31672,9 +31672,9 @@ case link-full-c-full-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0666
 link c d
 chmod a 0755
@@ -31691,9 +31691,9 @@ case rename-full-c-full-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 rename c d
 chmod a 0755
@@ -31710,9 +31710,9 @@ case link-full-c-full-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod c 0
 link c d
 chmod a 0755
@@ -31729,9 +31729,9 @@ case rename-full-c-full-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename c d
 chmod a 0755
@@ -31748,9 +31748,9 @@ case link-full-c-full-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link c d
 chmod a 0755
@@ -31767,9 +31767,9 @@ case rename-full-c-full-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename c d
 chmod a 0755
@@ -31786,9 +31786,9 @@ case link-full-c-full-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link c d
 chmod a 0755
@@ -31805,9 +31805,9 @@ case rename-full-c-full-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename c d
 chmod a 0755
@@ -31824,9 +31824,9 @@ case link-full-c-full-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link c d
 chmod a 0755
@@ -31843,9 +31843,9 @@ case rename-full-c-full-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename c d
 chmod a 0755
@@ -31862,9 +31862,9 @@ case link-full-c-full-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link c d
 chmod a 0755
@@ -31881,7 +31881,7 @@ case rename-full-c-missing-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 rename c a/d
 chmod a 0755
 chmod b 0755
@@ -31897,7 +31897,7 @@ case link-full-c-missing-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 link c a/d
 chmod a 0755
 chmod b 0755
@@ -31913,7 +31913,7 @@ case rename-full-c-missing-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0555
 rename c a/d
 chmod a 0755
@@ -31930,7 +31930,7 @@ case link-full-c-missing-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0555
 link c a/d
 chmod a 0755
@@ -31947,7 +31947,7 @@ case rename-full-c-missing-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0333
 rename c a/d
 chmod a 0755
@@ -31964,7 +31964,7 @@ case link-full-c-missing-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0333
 link c a/d
 chmod a 0755
@@ -31981,7 +31981,7 @@ case rename-full-c-missing-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0666
 rename c a/d
 chmod a 0755
@@ -31998,7 +31998,7 @@ case link-full-c-missing-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0666
 link c a/d
 chmod a 0755
@@ -32015,7 +32015,7 @@ case rename-full-c-missing-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0
 rename c a/d
 chmod a 0755
@@ -32032,7 +32032,7 @@ case link-full-c-missing-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod a 0
 link c a/d
 chmod a 0755
@@ -32049,7 +32049,7 @@ case rename-full-c-missing-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 rename c a/d
 chmod a 0755
@@ -32066,7 +32066,7 @@ case link-full-c-missing-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 link c a/d
 chmod a 0755
@@ -32083,7 +32083,7 @@ case rename-full-c-missing-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 rename c a/d
 chmod a 0755
@@ -32100,7 +32100,7 @@ case link-full-c-missing-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 link c a/d
 chmod a 0755
@@ -32117,7 +32117,7 @@ case rename-full-c-missing-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 rename c a/d
 chmod a 0755
@@ -32134,7 +32134,7 @@ case link-full-c-missing-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 link c a/d
 chmod a 0755
@@ -32151,7 +32151,7 @@ case rename-full-c-missing-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 rename c a/d
 chmod a 0755
@@ -32168,7 +32168,7 @@ case link-full-c-missing-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 link c a/d
 chmod a 0755
@@ -32185,7 +32185,7 @@ case rename-full-c-file-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 rename c a/d
@@ -32203,7 +32203,7 @@ case link-full-c-file-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 link c a/d
@@ -32221,7 +32221,7 @@ case rename-full-c-file-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0555
@@ -32240,7 +32240,7 @@ case link-full-c-file-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0555
@@ -32259,7 +32259,7 @@ case rename-full-c-file-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0333
@@ -32278,7 +32278,7 @@ case link-full-c-file-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0333
@@ -32297,7 +32297,7 @@ case rename-full-c-file-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0666
@@ -32316,7 +32316,7 @@ case link-full-c-file-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0666
@@ -32335,7 +32335,7 @@ case rename-full-c-file-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0
@@ -32354,7 +32354,7 @@ case link-full-c-file-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0
@@ -32373,7 +32373,7 @@ case rename-full-c-file-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0555
@@ -32392,7 +32392,7 @@ case link-full-c-file-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0555
@@ -32411,7 +32411,7 @@ case rename-full-c-file-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0333
@@ -32430,7 +32430,7 @@ case link-full-c-file-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0333
@@ -32449,7 +32449,7 @@ case rename-full-c-file-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0666
@@ -32468,7 +32468,7 @@ case link-full-c-file-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0666
@@ -32487,7 +32487,7 @@ case rename-full-c-file-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0
@@ -32506,7 +32506,7 @@ case link-full-c-file-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod c 0
@@ -32525,7 +32525,7 @@ case rename-full-c-file-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0555
@@ -32544,7 +32544,7 @@ case link-full-c-file-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0555
@@ -32563,7 +32563,7 @@ case rename-full-c-file-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0333
@@ -32582,7 +32582,7 @@ case link-full-c-file-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0333
@@ -32601,7 +32601,7 @@ case rename-full-c-file-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0666
@@ -32620,7 +32620,7 @@ case link-full-c-file-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0666
@@ -32639,7 +32639,7 @@ case rename-full-c-file-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0
@@ -32658,7 +32658,7 @@ case link-full-c-file-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0
@@ -32677,7 +32677,7 @@ case rename-full-c-directory-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 rename c a/d
 chmod a 0755
@@ -32694,7 +32694,7 @@ case link-full-c-directory-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 link c a/d
 chmod a 0755
@@ -32711,7 +32711,7 @@ case rename-full-c-directory-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0555
 rename c a/d
@@ -32729,7 +32729,7 @@ case link-full-c-directory-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0555
 link c a/d
@@ -32747,7 +32747,7 @@ case rename-full-c-directory-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0333
 rename c a/d
@@ -32765,7 +32765,7 @@ case link-full-c-directory-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0333
 link c a/d
@@ -32783,7 +32783,7 @@ case rename-full-c-directory-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0666
 rename c a/d
@@ -32801,7 +32801,7 @@ case link-full-c-directory-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0666
 link c a/d
@@ -32819,7 +32819,7 @@ case rename-full-c-directory-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0
 rename c a/d
@@ -32837,7 +32837,7 @@ case link-full-c-directory-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a 0
 link c a/d
@@ -32855,7 +32855,7 @@ case rename-full-c-directory-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0555
 rename c a/d
@@ -32873,7 +32873,7 @@ case link-full-c-directory-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0555
 link c a/d
@@ -32891,7 +32891,7 @@ case rename-full-c-directory-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0333
 rename c a/d
@@ -32909,7 +32909,7 @@ case link-full-c-directory-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0333
 link c a/d
@@ -32927,7 +32927,7 @@ case rename-full-c-directory-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0666
 rename c a/d
@@ -32945,7 +32945,7 @@ case link-full-c-directory-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0666
 link c a/d
@@ -32963,7 +32963,7 @@ case rename-full-c-directory-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0
 rename c a/d
@@ -32981,7 +32981,7 @@ case link-full-c-directory-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod c 0
 link c a/d
@@ -32999,7 +32999,7 @@ case rename-full-c-directory-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0555
 rename c a/d
@@ -33017,7 +33017,7 @@ case link-full-c-directory-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0555
 link c a/d
@@ -33035,7 +33035,7 @@ case rename-full-c-directory-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0333
 rename c a/d
@@ -33053,7 +33053,7 @@ case link-full-c-directory-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0333
 link c a/d
@@ -33071,7 +33071,7 @@ case rename-full-c-directory-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0666
 rename c a/d
@@ -33089,7 +33089,7 @@ case link-full-c-directory-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0666
 link c a/d
@@ -33107,7 +33107,7 @@ case rename-full-c-directory-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0
 rename c a/d
@@ -33125,7 +33125,7 @@ case link-full-c-directory-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
 chmod a/d 0
 link c a/d
@@ -33143,9 +33143,9 @@ case rename-full-c-full-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename c a/d
 chmod a 0755
 chmod b 0755
@@ -33161,9 +33161,9 @@ case link-full-c-full-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link c a/d
 chmod a 0755
 chmod b 0755
@@ -33179,9 +33179,9 @@ case rename-full-c-full-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename c a/d
 chmod a 0755
@@ -33198,9 +33198,9 @@ case link-full-c-full-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link c a/d
 chmod a 0755
@@ -33217,9 +33217,9 @@ case rename-full-c-full-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename c a/d
 chmod a 0755
@@ -33236,9 +33236,9 @@ case link-full-c-full-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link c a/d
 chmod a 0755
@@ -33255,9 +33255,9 @@ case rename-full-c-full-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename c a/d
 chmod a 0755
@@ -33274,9 +33274,9 @@ case link-full-c-full-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link c a/d
 chmod a 0755
@@ -33293,9 +33293,9 @@ case rename-full-c-full-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename c a/d
 chmod a 0755
@@ -33312,9 +33312,9 @@ case link-full-c-full-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link c a/d
 chmod a 0755
@@ -33331,9 +33331,9 @@ case rename-full-c-full-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 rename c a/d
 chmod a 0755
@@ -33350,9 +33350,9 @@ case link-full-c-full-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0555
 link c a/d
 chmod a 0755
@@ -33369,9 +33369,9 @@ case rename-full-c-full-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 rename c a/d
 chmod a 0755
@@ -33388,9 +33388,9 @@ case link-full-c-full-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0333
 link c a/d
 chmod a 0755
@@ -33407,9 +33407,9 @@ case rename-full-c-full-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 rename c a/d
 chmod a 0755
@@ -33426,9 +33426,9 @@ case link-full-c-full-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0666
 link c a/d
 chmod a 0755
@@ -33445,9 +33445,9 @@ case rename-full-c-full-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 rename c a/d
 chmod a 0755
@@ -33464,9 +33464,9 @@ case link-full-c-full-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod c 0
 link c a/d
 chmod a 0755
@@ -33483,9 +33483,9 @@ case rename-full-c-full-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename c a/d
 chmod a 0755
@@ -33502,9 +33502,9 @@ case link-full-c-full-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link c a/d
 chmod a 0755
@@ -33521,9 +33521,9 @@ case rename-full-c-full-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename c a/d
 chmod a 0755
@@ -33540,9 +33540,9 @@ case link-full-c-full-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link c a/d
 chmod a 0755
@@ -33559,9 +33559,9 @@ case rename-full-c-full-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename c a/d
 chmod a 0755
@@ -33578,9 +33578,9 @@ case link-full-c-full-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link c a/d
 chmod a 0755
@@ -33597,9 +33597,9 @@ case rename-full-c-full-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename c a/d
 chmod a 0755
@@ -33616,9 +33616,9 @@ case link-full-c-full-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link c a/d
 chmod a 0755
@@ -33635,7 +33635,7 @@ case rename-full-c-missing-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 rename c b/d
 chmod a 0755
 chmod b 0755
@@ -33651,7 +33651,7 @@ case link-full-c-missing-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 link c b/d
 chmod a 0755
 chmod b 0755
@@ -33667,7 +33667,7 @@ case rename-full-c-missing-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0555
 rename c b/d
 chmod a 0755
@@ -33684,7 +33684,7 @@ case link-full-c-missing-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0555
 link c b/d
 chmod a 0755
@@ -33701,7 +33701,7 @@ case rename-full-c-missing-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0333
 rename c b/d
 chmod a 0755
@@ -33718,7 +33718,7 @@ case link-full-c-missing-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0333
 link c b/d
 chmod a 0755
@@ -33735,7 +33735,7 @@ case rename-full-c-missing-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0666
 rename c b/d
 chmod a 0755
@@ -33752,7 +33752,7 @@ case link-full-c-missing-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0666
 link c b/d
 chmod a 0755
@@ -33769,7 +33769,7 @@ case rename-full-c-missing-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0
 rename c b/d
 chmod a 0755
@@ -33786,7 +33786,7 @@ case link-full-c-missing-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod b 0
 link c b/d
 chmod a 0755
@@ -33803,7 +33803,7 @@ case rename-full-c-missing-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 rename c b/d
 chmod a 0755
@@ -33820,7 +33820,7 @@ case link-full-c-missing-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0555
 link c b/d
 chmod a 0755
@@ -33837,7 +33837,7 @@ case rename-full-c-missing-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 rename c b/d
 chmod a 0755
@@ -33854,7 +33854,7 @@ case link-full-c-missing-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0333
 link c b/d
 chmod a 0755
@@ -33871,7 +33871,7 @@ case rename-full-c-missing-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 rename c b/d
 chmod a 0755
@@ -33888,7 +33888,7 @@ case link-full-c-missing-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0666
 link c b/d
 chmod a 0755
@@ -33905,7 +33905,7 @@ case rename-full-c-missing-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 rename c b/d
 chmod a 0755
@@ -33922,7 +33922,7 @@ case link-full-c-missing-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 chmod c 0
 link c b/d
 chmod a 0755
@@ -33939,7 +33939,7 @@ case rename-full-c-file-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 rename c b/d
@@ -33957,7 +33957,7 @@ case link-full-c-file-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 link c b/d
@@ -33975,7 +33975,7 @@ case rename-full-c-file-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0555
@@ -33994,7 +33994,7 @@ case link-full-c-file-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0555
@@ -34013,7 +34013,7 @@ case rename-full-c-file-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0333
@@ -34032,7 +34032,7 @@ case link-full-c-file-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0333
@@ -34051,7 +34051,7 @@ case rename-full-c-file-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0666
@@ -34070,7 +34070,7 @@ case link-full-c-file-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0666
@@ -34089,7 +34089,7 @@ case rename-full-c-file-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0
@@ -34108,7 +34108,7 @@ case link-full-c-file-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0
@@ -34127,7 +34127,7 @@ case rename-full-c-file-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0555
@@ -34146,7 +34146,7 @@ case link-full-c-file-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0555
@@ -34165,7 +34165,7 @@ case rename-full-c-file-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0333
@@ -34184,7 +34184,7 @@ case link-full-c-file-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0333
@@ -34203,7 +34203,7 @@ case rename-full-c-file-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0666
@@ -34222,7 +34222,7 @@ case link-full-c-file-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0666
@@ -34241,7 +34241,7 @@ case rename-full-c-file-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0
@@ -34260,7 +34260,7 @@ case link-full-c-file-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod c 0
@@ -34279,7 +34279,7 @@ case rename-full-c-file-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0555
@@ -34298,7 +34298,7 @@ case link-full-c-file-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0555
@@ -34317,7 +34317,7 @@ case rename-full-c-file-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0333
@@ -34336,7 +34336,7 @@ case link-full-c-file-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0333
@@ -34355,7 +34355,7 @@ case rename-full-c-file-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0666
@@ -34374,7 +34374,7 @@ case link-full-c-file-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0666
@@ -34393,7 +34393,7 @@ case rename-full-c-file-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0
@@ -34412,7 +34412,7 @@ case link-full-c-file-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0
@@ -34431,7 +34431,7 @@ case rename-full-c-directory-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 rename c b/d
 chmod a 0755
@@ -34448,7 +34448,7 @@ case link-full-c-directory-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 link c b/d
 chmod a 0755
@@ -34465,7 +34465,7 @@ case rename-full-c-directory-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0555
 rename c b/d
@@ -34483,7 +34483,7 @@ case link-full-c-directory-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0555
 link c b/d
@@ -34501,7 +34501,7 @@ case rename-full-c-directory-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0333
 rename c b/d
@@ -34519,7 +34519,7 @@ case link-full-c-directory-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0333
 link c b/d
@@ -34537,7 +34537,7 @@ case rename-full-c-directory-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0666
 rename c b/d
@@ -34555,7 +34555,7 @@ case link-full-c-directory-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0666
 link c b/d
@@ -34573,7 +34573,7 @@ case rename-full-c-directory-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0
 rename c b/d
@@ -34591,7 +34591,7 @@ case link-full-c-directory-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b 0
 link c b/d
@@ -34609,7 +34609,7 @@ case rename-full-c-directory-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0555
 rename c b/d
@@ -34627,7 +34627,7 @@ case link-full-c-directory-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0555
 link c b/d
@@ -34645,7 +34645,7 @@ case rename-full-c-directory-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0333
 rename c b/d
@@ -34663,7 +34663,7 @@ case link-full-c-directory-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0333
 link c b/d
@@ -34681,7 +34681,7 @@ case rename-full-c-directory-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0666
 rename c b/d
@@ -34699,7 +34699,7 @@ case link-full-c-directory-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0666
 link c b/d
@@ -34717,7 +34717,7 @@ case rename-full-c-directory-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0
 rename c b/d
@@ -34735,7 +34735,7 @@ case link-full-c-directory-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod c 0
 link c b/d
@@ -34753,7 +34753,7 @@ case rename-full-c-directory-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0555
 rename c b/d
@@ -34771,7 +34771,7 @@ case link-full-c-directory-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0555
 link c b/d
@@ -34789,7 +34789,7 @@ case rename-full-c-directory-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0333
 rename c b/d
@@ -34807,7 +34807,7 @@ case link-full-c-directory-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0333
 link c b/d
@@ -34825,7 +34825,7 @@ case rename-full-c-directory-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0666
 rename c b/d
@@ -34843,7 +34843,7 @@ case link-full-c-directory-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0666
 link c b/d
@@ -34861,7 +34861,7 @@ case rename-full-c-directory-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0
 rename c b/d
@@ -34879,7 +34879,7 @@ case link-full-c-directory-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
 chmod b/d 0
 link c b/d
@@ -34897,9 +34897,9 @@ case rename-full-c-full-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename c b/d
 chmod a 0755
 chmod b 0755
@@ -34915,9 +34915,9 @@ case link-full-c-full-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link c b/d
 chmod a 0755
 chmod b 0755
@@ -34933,9 +34933,9 @@ case rename-full-c-full-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename c b/d
 chmod a 0755
@@ -34952,9 +34952,9 @@ case link-full-c-full-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link c b/d
 chmod a 0755
@@ -34971,9 +34971,9 @@ case rename-full-c-full-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename c b/d
 chmod a 0755
@@ -34990,9 +34990,9 @@ case link-full-c-full-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link c b/d
 chmod a 0755
@@ -35009,9 +35009,9 @@ case rename-full-c-full-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename c b/d
 chmod a 0755
@@ -35028,9 +35028,9 @@ case link-full-c-full-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link c b/d
 chmod a 0755
@@ -35047,9 +35047,9 @@ case rename-full-c-full-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename c b/d
 chmod a 0755
@@ -35066,9 +35066,9 @@ case link-full-c-full-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link c b/d
 chmod a 0755
@@ -35085,9 +35085,9 @@ case rename-full-c-full-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 rename c b/d
 chmod a 0755
@@ -35104,9 +35104,9 @@ case link-full-c-full-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0555
 link c b/d
 chmod a 0755
@@ -35123,9 +35123,9 @@ case rename-full-c-full-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 rename c b/d
 chmod a 0755
@@ -35142,9 +35142,9 @@ case link-full-c-full-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0333
 link c b/d
 chmod a 0755
@@ -35161,9 +35161,9 @@ case rename-full-c-full-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 rename c b/d
 chmod a 0755
@@ -35180,9 +35180,9 @@ case link-full-c-full-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0666
 link c b/d
 chmod a 0755
@@ -35199,9 +35199,9 @@ case rename-full-c-full-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 rename c b/d
 chmod a 0755
@@ -35218,9 +35218,9 @@ case link-full-c-full-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod c 0
 link c b/d
 chmod a 0755
@@ -35237,9 +35237,9 @@ case rename-full-c-full-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename c b/d
 chmod a 0755
@@ -35256,9 +35256,9 @@ case link-full-c-full-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link c b/d
 chmod a 0755
@@ -35275,9 +35275,9 @@ case rename-full-c-full-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename c b/d
 chmod a 0755
@@ -35294,9 +35294,9 @@ case link-full-c-full-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link c b/d
 chmod a 0755
@@ -35313,9 +35313,9 @@ case rename-full-c-full-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename c b/d
 chmod a 0755
@@ -35332,9 +35332,9 @@ case link-full-c-full-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link c b/d
 chmod a 0755
@@ -35351,9 +35351,9 @@ case rename-full-c-full-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename c b/d
 chmod a 0755
@@ -35370,9 +35370,9 @@ case link-full-c-full-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir c 0755
-mkdir c/x 0755
+mkdir c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link c b/d
 chmod a 0755
@@ -35389,7 +35389,7 @@ case rename-full-a/c-missing-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 rename a/c d
 chmod a 0755
 chmod b 0755
@@ -35405,7 +35405,7 @@ case link-full-a/c-missing-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 link a/c d
 chmod a 0755
 chmod b 0755
@@ -35421,7 +35421,7 @@ case rename-full-a/c-missing-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 rename a/c d
 chmod a 0755
@@ -35438,7 +35438,7 @@ case link-full-a/c-missing-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 link a/c d
 chmod a 0755
@@ -35455,7 +35455,7 @@ case rename-full-a/c-missing-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 rename a/c d
 chmod a 0755
@@ -35472,7 +35472,7 @@ case link-full-a/c-missing-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 link a/c d
 chmod a 0755
@@ -35489,7 +35489,7 @@ case rename-full-a/c-missing-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 rename a/c d
 chmod a 0755
@@ -35506,7 +35506,7 @@ case link-full-a/c-missing-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 link a/c d
 chmod a 0755
@@ -35523,7 +35523,7 @@ case rename-full-a/c-missing-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 rename a/c d
 chmod a 0755
@@ -35540,7 +35540,7 @@ case link-full-a/c-missing-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 link a/c d
 chmod a 0755
@@ -35557,7 +35557,7 @@ case rename-full-a/c-missing-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 rename a/c d
 chmod a 0755
@@ -35574,7 +35574,7 @@ case link-full-a/c-missing-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 link a/c d
 chmod a 0755
@@ -35591,7 +35591,7 @@ case rename-full-a/c-missing-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 rename a/c d
 chmod a 0755
@@ -35608,7 +35608,7 @@ case link-full-a/c-missing-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 link a/c d
 chmod a 0755
@@ -35625,7 +35625,7 @@ case rename-full-a/c-missing-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 rename a/c d
 chmod a 0755
@@ -35642,7 +35642,7 @@ case link-full-a/c-missing-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 link a/c d
 chmod a 0755
@@ -35659,7 +35659,7 @@ case rename-full-a/c-missing-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 rename a/c d
 chmod a 0755
@@ -35676,7 +35676,7 @@ case link-full-a/c-missing-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 link a/c d
 chmod a 0755
@@ -35693,7 +35693,7 @@ case rename-full-a/c-file-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 rename a/c d
@@ -35711,7 +35711,7 @@ case link-full-a/c-file-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 link a/c d
@@ -35729,7 +35729,7 @@ case rename-full-a/c-file-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0555
@@ -35748,7 +35748,7 @@ case link-full-a/c-file-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0555
@@ -35767,7 +35767,7 @@ case rename-full-a/c-file-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0333
@@ -35786,7 +35786,7 @@ case link-full-a/c-file-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0333
@@ -35805,7 +35805,7 @@ case rename-full-a/c-file-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0666
@@ -35824,7 +35824,7 @@ case link-full-a/c-file-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0666
@@ -35843,7 +35843,7 @@ case rename-full-a/c-file-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0
@@ -35862,7 +35862,7 @@ case link-full-a/c-file-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a 0
@@ -35881,7 +35881,7 @@ case rename-full-a/c-file-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0555
@@ -35900,7 +35900,7 @@ case link-full-a/c-file-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0555
@@ -35919,7 +35919,7 @@ case rename-full-a/c-file-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0333
@@ -35938,7 +35938,7 @@ case link-full-a/c-file-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0333
@@ -35957,7 +35957,7 @@ case rename-full-a/c-file-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0666
@@ -35976,7 +35976,7 @@ case link-full-a/c-file-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0666
@@ -35995,7 +35995,7 @@ case rename-full-a/c-file-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0
@@ -36014,7 +36014,7 @@ case link-full-a/c-file-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod a/c 0
@@ -36033,7 +36033,7 @@ case rename-full-a/c-file-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0555
@@ -36052,7 +36052,7 @@ case link-full-a/c-file-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0555
@@ -36071,7 +36071,7 @@ case rename-full-a/c-file-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0333
@@ -36090,7 +36090,7 @@ case link-full-a/c-file-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0333
@@ -36109,7 +36109,7 @@ case rename-full-a/c-file-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0666
@@ -36128,7 +36128,7 @@ case link-full-a/c-file-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0666
@@ -36147,7 +36147,7 @@ case rename-full-a/c-file-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0
@@ -36166,7 +36166,7 @@ case link-full-a/c-file-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open d 0x201 0644
 close 3
 chmod d 0
@@ -36185,7 +36185,7 @@ case rename-full-a/c-directory-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 rename a/c d
 chmod a 0755
@@ -36202,7 +36202,7 @@ case link-full-a/c-directory-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 link a/c d
 chmod a 0755
@@ -36219,7 +36219,7 @@ case rename-full-a/c-directory-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0555
 rename a/c d
@@ -36237,7 +36237,7 @@ case link-full-a/c-directory-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0555
 link a/c d
@@ -36255,7 +36255,7 @@ case rename-full-a/c-directory-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0333
 rename a/c d
@@ -36273,7 +36273,7 @@ case link-full-a/c-directory-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0333
 link a/c d
@@ -36291,7 +36291,7 @@ case rename-full-a/c-directory-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0666
 rename a/c d
@@ -36309,7 +36309,7 @@ case link-full-a/c-directory-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0666
 link a/c d
@@ -36327,7 +36327,7 @@ case rename-full-a/c-directory-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0
 rename a/c d
@@ -36345,7 +36345,7 @@ case link-full-a/c-directory-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a 0
 link a/c d
@@ -36363,7 +36363,7 @@ case rename-full-a/c-directory-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0555
 rename a/c d
@@ -36381,7 +36381,7 @@ case link-full-a/c-directory-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0555
 link a/c d
@@ -36399,7 +36399,7 @@ case rename-full-a/c-directory-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0333
 rename a/c d
@@ -36417,7 +36417,7 @@ case link-full-a/c-directory-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0333
 link a/c d
@@ -36435,7 +36435,7 @@ case rename-full-a/c-directory-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0666
 rename a/c d
@@ -36453,7 +36453,7 @@ case link-full-a/c-directory-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0666
 link a/c d
@@ -36471,7 +36471,7 @@ case rename-full-a/c-directory-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0
 rename a/c d
@@ -36489,7 +36489,7 @@ case link-full-a/c-directory-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod a/c 0
 link a/c d
@@ -36507,7 +36507,7 @@ case rename-full-a/c-directory-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0555
 rename a/c d
@@ -36525,7 +36525,7 @@ case link-full-a/c-directory-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0555
 link a/c d
@@ -36543,7 +36543,7 @@ case rename-full-a/c-directory-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0333
 rename a/c d
@@ -36561,7 +36561,7 @@ case link-full-a/c-directory-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0333
 link a/c d
@@ -36579,7 +36579,7 @@ case rename-full-a/c-directory-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0666
 rename a/c d
@@ -36597,7 +36597,7 @@ case link-full-a/c-directory-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0666
 link a/c d
@@ -36615,7 +36615,7 @@ case rename-full-a/c-directory-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0
 rename a/c d
@@ -36633,7 +36633,7 @@ case link-full-a/c-directory-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
 chmod d 0
 link a/c d
@@ -36651,9 +36651,9 @@ case rename-full-a/c-full-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 rename a/c d
 chmod a 0755
 chmod b 0755
@@ -36669,9 +36669,9 @@ case link-full-a/c-full-d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 link a/c d
 chmod a 0755
 chmod b 0755
@@ -36687,9 +36687,9 @@ case rename-full-a/c-full-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 rename a/c d
 chmod a 0755
@@ -36706,9 +36706,9 @@ case link-full-a/c-full-d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0555
 link a/c d
 chmod a 0755
@@ -36725,9 +36725,9 @@ case rename-full-a/c-full-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 rename a/c d
 chmod a 0755
@@ -36744,9 +36744,9 @@ case link-full-a/c-full-d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0333
 link a/c d
 chmod a 0755
@@ -36763,9 +36763,9 @@ case rename-full-a/c-full-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 rename a/c d
 chmod a 0755
@@ -36782,9 +36782,9 @@ case link-full-a/c-full-d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0666
 link a/c d
 chmod a 0755
@@ -36801,9 +36801,9 @@ case rename-full-a/c-full-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 rename a/c d
 chmod a 0755
@@ -36820,9 +36820,9 @@ case link-full-a/c-full-d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a 0
 link a/c d
 chmod a 0755
@@ -36839,9 +36839,9 @@ case rename-full-a/c-full-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 rename a/c d
 chmod a 0755
@@ -36858,9 +36858,9 @@ case link-full-a/c-full-d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0555
 link a/c d
 chmod a 0755
@@ -36877,9 +36877,9 @@ case rename-full-a/c-full-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 rename a/c d
 chmod a 0755
@@ -36896,9 +36896,9 @@ case link-full-a/c-full-d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0333
 link a/c d
 chmod a 0755
@@ -36915,9 +36915,9 @@ case rename-full-a/c-full-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 rename a/c d
 chmod a 0755
@@ -36934,9 +36934,9 @@ case link-full-a/c-full-d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0666
 link a/c d
 chmod a 0755
@@ -36953,9 +36953,9 @@ case rename-full-a/c-full-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 rename a/c d
 chmod a 0755
@@ -36972,9 +36972,9 @@ case link-full-a/c-full-d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod a/c 0
 link a/c d
 chmod a 0755
@@ -36991,9 +36991,9 @@ case rename-full-a/c-full-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 rename a/c d
 chmod a 0755
@@ -37010,9 +37010,9 @@ case link-full-a/c-full-d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0555
 link a/c d
 chmod a 0755
@@ -37029,9 +37029,9 @@ case rename-full-a/c-full-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 rename a/c d
 chmod a 0755
@@ -37048,9 +37048,9 @@ case link-full-a/c-full-d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0333
 link a/c d
 chmod a 0755
@@ -37067,9 +37067,9 @@ case rename-full-a/c-full-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 rename a/c d
 chmod a 0755
@@ -37086,9 +37086,9 @@ case link-full-a/c-full-d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0666
 link a/c d
 chmod a 0755
@@ -37105,9 +37105,9 @@ case rename-full-a/c-full-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 rename a/c d
 chmod a 0755
@@ -37124,9 +37124,9 @@ case link-full-a/c-full-d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir d 0755
-mkdir d/x 0755
+mkdir d/a 0755
 chmod d 0
 link a/c d
 chmod a 0755
@@ -37143,7 +37143,7 @@ case rename-full-a/c-missing-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 rename a/c a/d
 chmod a 0755
 chmod b 0755
@@ -37159,7 +37159,7 @@ case link-full-a/c-missing-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 link a/c a/d
 chmod a 0755
 chmod b 0755
@@ -37175,7 +37175,7 @@ case rename-full-a/c-missing-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 rename a/c a/d
 chmod a 0755
@@ -37192,7 +37192,7 @@ case link-full-a/c-missing-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 link a/c a/d
 chmod a 0755
@@ -37209,7 +37209,7 @@ case rename-full-a/c-missing-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 rename a/c a/d
 chmod a 0755
@@ -37226,7 +37226,7 @@ case link-full-a/c-missing-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 link a/c a/d
 chmod a 0755
@@ -37243,7 +37243,7 @@ case rename-full-a/c-missing-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 rename a/c a/d
 chmod a 0755
@@ -37260,7 +37260,7 @@ case link-full-a/c-missing-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 link a/c a/d
 chmod a 0755
@@ -37277,7 +37277,7 @@ case rename-full-a/c-missing-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 rename a/c a/d
 chmod a 0755
@@ -37294,7 +37294,7 @@ case link-full-a/c-missing-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 link a/c a/d
 chmod a 0755
@@ -37311,7 +37311,7 @@ case rename-full-a/c-missing-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 rename a/c a/d
 chmod a 0755
@@ -37328,7 +37328,7 @@ case link-full-a/c-missing-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 link a/c a/d
 chmod a 0755
@@ -37345,7 +37345,7 @@ case rename-full-a/c-missing-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 rename a/c a/d
 chmod a 0755
@@ -37362,7 +37362,7 @@ case link-full-a/c-missing-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 link a/c a/d
 chmod a 0755
@@ -37379,7 +37379,7 @@ case rename-full-a/c-missing-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 rename a/c a/d
 chmod a 0755
@@ -37396,7 +37396,7 @@ case link-full-a/c-missing-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 link a/c a/d
 chmod a 0755
@@ -37413,7 +37413,7 @@ case rename-full-a/c-missing-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 rename a/c a/d
 chmod a 0755
@@ -37430,7 +37430,7 @@ case link-full-a/c-missing-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 link a/c a/d
 chmod a 0755
@@ -37447,7 +37447,7 @@ case rename-full-a/c-file-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 rename a/c a/d
@@ -37465,7 +37465,7 @@ case link-full-a/c-file-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 link a/c a/d
@@ -37483,7 +37483,7 @@ case rename-full-a/c-file-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0555
@@ -37502,7 +37502,7 @@ case link-full-a/c-file-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0555
@@ -37521,7 +37521,7 @@ case rename-full-a/c-file-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0333
@@ -37540,7 +37540,7 @@ case link-full-a/c-file-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0333
@@ -37559,7 +37559,7 @@ case rename-full-a/c-file-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0666
@@ -37578,7 +37578,7 @@ case link-full-a/c-file-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0666
@@ -37597,7 +37597,7 @@ case rename-full-a/c-file-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0
@@ -37616,7 +37616,7 @@ case link-full-a/c-file-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a 0
@@ -37635,7 +37635,7 @@ case rename-full-a/c-file-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0555
@@ -37654,7 +37654,7 @@ case link-full-a/c-file-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0555
@@ -37673,7 +37673,7 @@ case rename-full-a/c-file-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0333
@@ -37692,7 +37692,7 @@ case link-full-a/c-file-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0333
@@ -37711,7 +37711,7 @@ case rename-full-a/c-file-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0666
@@ -37730,7 +37730,7 @@ case link-full-a/c-file-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0666
@@ -37749,7 +37749,7 @@ case rename-full-a/c-file-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0
@@ -37768,7 +37768,7 @@ case link-full-a/c-file-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/c 0
@@ -37787,7 +37787,7 @@ case rename-full-a/c-file-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0555
@@ -37806,7 +37806,7 @@ case link-full-a/c-file-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0555
@@ -37825,7 +37825,7 @@ case rename-full-a/c-file-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0333
@@ -37844,7 +37844,7 @@ case link-full-a/c-file-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0333
@@ -37863,7 +37863,7 @@ case rename-full-a/c-file-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0666
@@ -37882,7 +37882,7 @@ case link-full-a/c-file-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0666
@@ -37901,7 +37901,7 @@ case rename-full-a/c-file-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0
@@ -37920,7 +37920,7 @@ case link-full-a/c-file-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open a/d 0x201 0644
 close 3
 chmod a/d 0
@@ -37939,7 +37939,7 @@ case rename-full-a/c-directory-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 rename a/c a/d
 chmod a 0755
@@ -37956,7 +37956,7 @@ case link-full-a/c-directory-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 link a/c a/d
 chmod a 0755
@@ -37973,7 +37973,7 @@ case rename-full-a/c-directory-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0555
 rename a/c a/d
@@ -37991,7 +37991,7 @@ case link-full-a/c-directory-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0555
 link a/c a/d
@@ -38009,7 +38009,7 @@ case rename-full-a/c-directory-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0333
 rename a/c a/d
@@ -38027,7 +38027,7 @@ case link-full-a/c-directory-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0333
 link a/c a/d
@@ -38045,7 +38045,7 @@ case rename-full-a/c-directory-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0666
 rename a/c a/d
@@ -38063,7 +38063,7 @@ case link-full-a/c-directory-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0666
 link a/c a/d
@@ -38081,7 +38081,7 @@ case rename-full-a/c-directory-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0
 rename a/c a/d
@@ -38099,7 +38099,7 @@ case link-full-a/c-directory-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a 0
 link a/c a/d
@@ -38117,7 +38117,7 @@ case rename-full-a/c-directory-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0555
 rename a/c a/d
@@ -38135,7 +38135,7 @@ case link-full-a/c-directory-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0555
 link a/c a/d
@@ -38153,7 +38153,7 @@ case rename-full-a/c-directory-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0333
 rename a/c a/d
@@ -38171,7 +38171,7 @@ case link-full-a/c-directory-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0333
 link a/c a/d
@@ -38189,7 +38189,7 @@ case rename-full-a/c-directory-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0666
 rename a/c a/d
@@ -38207,7 +38207,7 @@ case link-full-a/c-directory-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0666
 link a/c a/d
@@ -38225,7 +38225,7 @@ case rename-full-a/c-directory-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0
 rename a/c a/d
@@ -38243,7 +38243,7 @@ case link-full-a/c-directory-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/c 0
 link a/c a/d
@@ -38261,7 +38261,7 @@ case rename-full-a/c-directory-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0555
 rename a/c a/d
@@ -38279,7 +38279,7 @@ case link-full-a/c-directory-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0555
 link a/c a/d
@@ -38297,7 +38297,7 @@ case rename-full-a/c-directory-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0333
 rename a/c a/d
@@ -38315,7 +38315,7 @@ case link-full-a/c-directory-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0333
 link a/c a/d
@@ -38333,7 +38333,7 @@ case rename-full-a/c-directory-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0666
 rename a/c a/d
@@ -38351,7 +38351,7 @@ case link-full-a/c-directory-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0666
 link a/c a/d
@@ -38369,7 +38369,7 @@ case rename-full-a/c-directory-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0
 rename a/c a/d
@@ -38387,7 +38387,7 @@ case link-full-a/c-directory-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
 chmod a/d 0
 link a/c a/d
@@ -38405,9 +38405,9 @@ case rename-full-a/c-full-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 rename a/c a/d
 chmod a 0755
 chmod b 0755
@@ -38423,9 +38423,9 @@ case link-full-a/c-full-a/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 link a/c a/d
 chmod a 0755
 chmod b 0755
@@ -38441,9 +38441,9 @@ case rename-full-a/c-full-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 rename a/c a/d
 chmod a 0755
@@ -38460,9 +38460,9 @@ case link-full-a/c-full-a/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0555
 link a/c a/d
 chmod a 0755
@@ -38479,9 +38479,9 @@ case rename-full-a/c-full-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 rename a/c a/d
 chmod a 0755
@@ -38498,9 +38498,9 @@ case link-full-a/c-full-a/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0333
 link a/c a/d
 chmod a 0755
@@ -38517,9 +38517,9 @@ case rename-full-a/c-full-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 rename a/c a/d
 chmod a 0755
@@ -38536,9 +38536,9 @@ case link-full-a/c-full-a/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0666
 link a/c a/d
 chmod a 0755
@@ -38555,9 +38555,9 @@ case rename-full-a/c-full-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 rename a/c a/d
 chmod a 0755
@@ -38574,9 +38574,9 @@ case link-full-a/c-full-a/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a 0
 link a/c a/d
 chmod a 0755
@@ -38593,9 +38593,9 @@ case rename-full-a/c-full-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 rename a/c a/d
 chmod a 0755
@@ -38612,9 +38612,9 @@ case link-full-a/c-full-a/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0555
 link a/c a/d
 chmod a 0755
@@ -38631,9 +38631,9 @@ case rename-full-a/c-full-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 rename a/c a/d
 chmod a 0755
@@ -38650,9 +38650,9 @@ case link-full-a/c-full-a/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0333
 link a/c a/d
 chmod a 0755
@@ -38669,9 +38669,9 @@ case rename-full-a/c-full-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 rename a/c a/d
 chmod a 0755
@@ -38688,9 +38688,9 @@ case link-full-a/c-full-a/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0666
 link a/c a/d
 chmod a 0755
@@ -38707,9 +38707,9 @@ case rename-full-a/c-full-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 rename a/c a/d
 chmod a 0755
@@ -38726,9 +38726,9 @@ case link-full-a/c-full-a/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/c 0
 link a/c a/d
 chmod a 0755
@@ -38745,9 +38745,9 @@ case rename-full-a/c-full-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 rename a/c a/d
 chmod a 0755
@@ -38764,9 +38764,9 @@ case link-full-a/c-full-a/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0555
 link a/c a/d
 chmod a 0755
@@ -38783,9 +38783,9 @@ case rename-full-a/c-full-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 rename a/c a/d
 chmod a 0755
@@ -38802,9 +38802,9 @@ case link-full-a/c-full-a/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0333
 link a/c a/d
 chmod a 0755
@@ -38821,9 +38821,9 @@ case rename-full-a/c-full-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 rename a/c a/d
 chmod a 0755
@@ -38840,9 +38840,9 @@ case link-full-a/c-full-a/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0666
 link a/c a/d
 chmod a 0755
@@ -38859,9 +38859,9 @@ case rename-full-a/c-full-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 rename a/c a/d
 chmod a 0755
@@ -38878,9 +38878,9 @@ case link-full-a/c-full-a/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir a/d 0755
-mkdir a/d/x 0755
+mkdir a/d/a 0755
 chmod a/d 0
 link a/c a/d
 chmod a 0755
@@ -38897,7 +38897,7 @@ case rename-full-a/c-missing-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 rename a/c b/d
 chmod a 0755
 chmod b 0755
@@ -38913,7 +38913,7 @@ case link-full-a/c-missing-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 link a/c b/d
 chmod a 0755
 chmod b 0755
@@ -38929,7 +38929,7 @@ case rename-full-a/c-missing-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 rename a/c b/d
 chmod a 0755
@@ -38946,7 +38946,7 @@ case link-full-a/c-missing-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0555
 link a/c b/d
 chmod a 0755
@@ -38963,7 +38963,7 @@ case rename-full-a/c-missing-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 rename a/c b/d
 chmod a 0755
@@ -38980,7 +38980,7 @@ case link-full-a/c-missing-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0333
 link a/c b/d
 chmod a 0755
@@ -38997,7 +38997,7 @@ case rename-full-a/c-missing-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 rename a/c b/d
 chmod a 0755
@@ -39014,7 +39014,7 @@ case link-full-a/c-missing-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0666
 link a/c b/d
 chmod a 0755
@@ -39031,7 +39031,7 @@ case rename-full-a/c-missing-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 rename a/c b/d
 chmod a 0755
@@ -39048,7 +39048,7 @@ case link-full-a/c-missing-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a 0
 link a/c b/d
 chmod a 0755
@@ -39065,7 +39065,7 @@ case rename-full-a/c-missing-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0555
 rename a/c b/d
 chmod a 0755
@@ -39082,7 +39082,7 @@ case link-full-a/c-missing-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0555
 link a/c b/d
 chmod a 0755
@@ -39099,7 +39099,7 @@ case rename-full-a/c-missing-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0333
 rename a/c b/d
 chmod a 0755
@@ -39116,7 +39116,7 @@ case link-full-a/c-missing-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0333
 link a/c b/d
 chmod a 0755
@@ -39133,7 +39133,7 @@ case rename-full-a/c-missing-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0666
 rename a/c b/d
 chmod a 0755
@@ -39150,7 +39150,7 @@ case link-full-a/c-missing-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0666
 link a/c b/d
 chmod a 0755
@@ -39167,7 +39167,7 @@ case rename-full-a/c-missing-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0
 rename a/c b/d
 chmod a 0755
@@ -39184,7 +39184,7 @@ case link-full-a/c-missing-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod b 0
 link a/c b/d
 chmod a 0755
@@ -39201,7 +39201,7 @@ case rename-full-a/c-missing-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 rename a/c b/d
 chmod a 0755
@@ -39218,7 +39218,7 @@ case link-full-a/c-missing-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0555
 link a/c b/d
 chmod a 0755
@@ -39235,7 +39235,7 @@ case rename-full-a/c-missing-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 rename a/c b/d
 chmod a 0755
@@ -39252,7 +39252,7 @@ case link-full-a/c-missing-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0333
 link a/c b/d
 chmod a 0755
@@ -39269,7 +39269,7 @@ case rename-full-a/c-missing-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 rename a/c b/d
 chmod a 0755
@@ -39286,7 +39286,7 @@ case link-full-a/c-missing-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0666
 link a/c b/d
 chmod a 0755
@@ -39303,7 +39303,7 @@ case rename-full-a/c-missing-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 rename a/c b/d
 chmod a 0755
@@ -39320,7 +39320,7 @@ case link-full-a/c-missing-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 link a/c b/d
 chmod a 0755
@@ -39337,7 +39337,7 @@ case rename-full-a/c-file-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 rename a/c b/d
@@ -39355,7 +39355,7 @@ case link-full-a/c-file-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 link a/c b/d
@@ -39373,7 +39373,7 @@ case rename-full-a/c-file-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0555
@@ -39392,7 +39392,7 @@ case link-full-a/c-file-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0555
@@ -39411,7 +39411,7 @@ case rename-full-a/c-file-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0333
@@ -39430,7 +39430,7 @@ case link-full-a/c-file-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0333
@@ -39449,7 +39449,7 @@ case rename-full-a/c-file-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0666
@@ -39468,7 +39468,7 @@ case link-full-a/c-file-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0666
@@ -39487,7 +39487,7 @@ case rename-full-a/c-file-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0
@@ -39506,7 +39506,7 @@ case link-full-a/c-file-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a 0
@@ -39525,7 +39525,7 @@ case rename-full-a/c-file-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0555
@@ -39544,7 +39544,7 @@ case link-full-a/c-file-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0555
@@ -39563,7 +39563,7 @@ case rename-full-a/c-file-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0333
@@ -39582,7 +39582,7 @@ case link-full-a/c-file-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0333
@@ -39601,7 +39601,7 @@ case rename-full-a/c-file-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0666
@@ -39620,7 +39620,7 @@ case link-full-a/c-file-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0666
@@ -39639,7 +39639,7 @@ case rename-full-a/c-file-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0
@@ -39658,7 +39658,7 @@ case link-full-a/c-file-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b 0
@@ -39677,7 +39677,7 @@ case rename-full-a/c-file-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0555
@@ -39696,7 +39696,7 @@ case link-full-a/c-file-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0555
@@ -39715,7 +39715,7 @@ case rename-full-a/c-file-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0333
@@ -39734,7 +39734,7 @@ case link-full-a/c-file-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0333
@@ -39753,7 +39753,7 @@ case rename-full-a/c-file-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0666
@@ -39772,7 +39772,7 @@ case link-full-a/c-file-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0666
@@ -39791,7 +39791,7 @@ case rename-full-a/c-file-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0
@@ -39810,7 +39810,7 @@ case link-full-a/c-file-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod a/c 0
@@ -39829,7 +39829,7 @@ case rename-full-a/c-file-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0555
@@ -39848,7 +39848,7 @@ case link-full-a/c-file-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0555
@@ -39867,7 +39867,7 @@ case rename-full-a/c-file-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0333
@@ -39886,7 +39886,7 @@ case link-full-a/c-file-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0333
@@ -39905,7 +39905,7 @@ case rename-full-a/c-file-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0666
@@ -39924,7 +39924,7 @@ case link-full-a/c-file-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0666
@@ -39943,7 +39943,7 @@ case rename-full-a/c-file-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0
@@ -39962,7 +39962,7 @@ case link-full-a/c-file-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 open b/d 0x201 0644
 close 3
 chmod b/d 0
@@ -39981,7 +39981,7 @@ case rename-full-a/c-directory-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 rename a/c b/d
 chmod a 0755
@@ -39998,7 +39998,7 @@ case link-full-a/c-directory-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 link a/c b/d
 chmod a 0755
@@ -40015,7 +40015,7 @@ case rename-full-a/c-directory-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0555
 rename a/c b/d
@@ -40033,7 +40033,7 @@ case link-full-a/c-directory-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0555
 link a/c b/d
@@ -40051,7 +40051,7 @@ case rename-full-a/c-directory-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0333
 rename a/c b/d
@@ -40069,7 +40069,7 @@ case link-full-a/c-directory-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0333
 link a/c b/d
@@ -40087,7 +40087,7 @@ case rename-full-a/c-directory-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0666
 rename a/c b/d
@@ -40105,7 +40105,7 @@ case link-full-a/c-directory-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0666
 link a/c b/d
@@ -40123,7 +40123,7 @@ case rename-full-a/c-directory-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0
 rename a/c b/d
@@ -40141,7 +40141,7 @@ case link-full-a/c-directory-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a 0
 link a/c b/d
@@ -40159,7 +40159,7 @@ case rename-full-a/c-directory-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0555
 rename a/c b/d
@@ -40177,7 +40177,7 @@ case link-full-a/c-directory-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0555
 link a/c b/d
@@ -40195,7 +40195,7 @@ case rename-full-a/c-directory-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0333
 rename a/c b/d
@@ -40213,7 +40213,7 @@ case link-full-a/c-directory-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0333
 link a/c b/d
@@ -40231,7 +40231,7 @@ case rename-full-a/c-directory-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0666
 rename a/c b/d
@@ -40249,7 +40249,7 @@ case link-full-a/c-directory-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0666
 link a/c b/d
@@ -40267,7 +40267,7 @@ case rename-full-a/c-directory-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0
 rename a/c b/d
@@ -40285,7 +40285,7 @@ case link-full-a/c-directory-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b 0
 link a/c b/d
@@ -40303,7 +40303,7 @@ case rename-full-a/c-directory-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0555
 rename a/c b/d
@@ -40321,7 +40321,7 @@ case link-full-a/c-directory-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0555
 link a/c b/d
@@ -40339,7 +40339,7 @@ case rename-full-a/c-directory-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0333
 rename a/c b/d
@@ -40357,7 +40357,7 @@ case link-full-a/c-directory-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0333
 link a/c b/d
@@ -40375,7 +40375,7 @@ case rename-full-a/c-directory-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0666
 rename a/c b/d
@@ -40393,7 +40393,7 @@ case link-full-a/c-directory-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0666
 link a/c b/d
@@ -40411,7 +40411,7 @@ case rename-full-a/c-directory-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0
 rename a/c b/d
@@ -40429,7 +40429,7 @@ case link-full-a/c-directory-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod a/c 0
 link a/c b/d
@@ -40447,7 +40447,7 @@ case rename-full-a/c-directory-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0555
 rename a/c b/d
@@ -40465,7 +40465,7 @@ case link-full-a/c-directory-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0555
 link a/c b/d
@@ -40483,7 +40483,7 @@ case rename-full-a/c-directory-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0333
 rename a/c b/d
@@ -40501,7 +40501,7 @@ case link-full-a/c-directory-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0333
 link a/c b/d
@@ -40519,7 +40519,7 @@ case rename-full-a/c-directory-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0666
 rename a/c b/d
@@ -40537,7 +40537,7 @@ case link-full-a/c-directory-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0666
 link a/c b/d
@@ -40555,7 +40555,7 @@ case rename-full-a/c-directory-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0
 rename a/c b/d
@@ -40573,7 +40573,7 @@ case link-full-a/c-directory-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
 chmod b/d 0
 link a/c b/d
@@ -40591,9 +40591,9 @@ case rename-full-a/c-full-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 rename a/c b/d
 chmod a 0755
 chmod b 0755
@@ -40609,9 +40609,9 @@ case link-full-a/c-full-b/d-0
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 link a/c b/d
 chmod a 0755
 chmod b 0755
@@ -40627,9 +40627,9 @@ case rename-full-a/c-full-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 rename a/c b/d
 chmod a 0755
@@ -40646,9 +40646,9 @@ case link-full-a/c-full-b/d-1
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0555
 link a/c b/d
 chmod a 0755
@@ -40665,9 +40665,9 @@ case rename-full-a/c-full-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 rename a/c b/d
 chmod a 0755
@@ -40684,9 +40684,9 @@ case link-full-a/c-full-b/d-2
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0333
 link a/c b/d
 chmod a 0755
@@ -40703,9 +40703,9 @@ case rename-full-a/c-full-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 rename a/c b/d
 chmod a 0755
@@ -40722,9 +40722,9 @@ case link-full-a/c-full-b/d-3
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0666
 link a/c b/d
 chmod a 0755
@@ -40741,9 +40741,9 @@ case rename-full-a/c-full-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 rename a/c b/d
 chmod a 0755
@@ -40760,9 +40760,9 @@ case link-full-a/c-full-b/d-4
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a 0
 link a/c b/d
 chmod a 0755
@@ -40779,9 +40779,9 @@ case rename-full-a/c-full-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 rename a/c b/d
 chmod a 0755
@@ -40798,9 +40798,9 @@ case link-full-a/c-full-b/d-5
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0555
 link a/c b/d
 chmod a 0755
@@ -40817,9 +40817,9 @@ case rename-full-a/c-full-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 rename a/c b/d
 chmod a 0755
@@ -40836,9 +40836,9 @@ case link-full-a/c-full-b/d-6
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0333
 link a/c b/d
 chmod a 0755
@@ -40855,9 +40855,9 @@ case rename-full-a/c-full-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 rename a/c b/d
 chmod a 0755
@@ -40874,9 +40874,9 @@ case link-full-a/c-full-b/d-7
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0666
 link a/c b/d
 chmod a 0755
@@ -40893,9 +40893,9 @@ case rename-full-a/c-full-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 rename a/c b/d
 chmod a 0755
@@ -40912,9 +40912,9 @@ case link-full-a/c-full-b/d-8
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b 0
 link a/c b/d
 chmod a 0755
@@ -40931,9 +40931,9 @@ case rename-full-a/c-full-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 rename a/c b/d
 chmod a 0755
@@ -40950,9 +40950,9 @@ case link-full-a/c-full-b/d-9
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0555
 link a/c b/d
 chmod a 0755
@@ -40969,9 +40969,9 @@ case rename-full-a/c-full-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 rename a/c b/d
 chmod a 0755
@@ -40988,9 +40988,9 @@ case link-full-a/c-full-b/d-10
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0333
 link a/c b/d
 chmod a 0755
@@ -41007,9 +41007,9 @@ case rename-full-a/c-full-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 rename a/c b/d
 chmod a 0755
@@ -41026,9 +41026,9 @@ case link-full-a/c-full-b/d-11
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0666
 link a/c b/d
 chmod a 0755
@@ -41045,9 +41045,9 @@ case rename-full-a/c-full-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 rename a/c b/d
 chmod a 0755
@@ -41064,9 +41064,9 @@ case link-full-a/c-full-b/d-12
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod a/c 0
 link a/c b/d
 chmod a 0755
@@ -41083,9 +41083,9 @@ case rename-full-a/c-full-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 rename a/c b/d
 chmod a 0755
@@ -41102,9 +41102,9 @@ case link-full-a/c-full-b/d-13
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0555
 link a/c b/d
 chmod a 0755
@@ -41121,9 +41121,9 @@ case rename-full-a/c-full-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 rename a/c b/d
 chmod a 0755
@@ -41140,9 +41140,9 @@ case link-full-a/c-full-b/d-14
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0333
 link a/c b/d
 chmod a 0755
@@ -41159,9 +41159,9 @@ case rename-full-a/c-full-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 rename a/c b/d
 chmod a 0755
@@ -41178,9 +41178,9 @@ case link-full-a/c-full-b/d-15
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0666
 link a/c b/d
 chmod a 0755
@@ -41197,9 +41197,9 @@ case rename-full-a/c-full-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 rename a/c b/d
 chmod a 0755
@@ -41216,9 +41216,9 @@ case link-full-a/c-full-b/d-16
 mkdir a 0755
 mkdir b 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 mkdir b/d 0755
-mkdir b/d/x 0755
+mkdir b/d/a 0755
 chmod b/d 0
 link a/c b/d
 chmod a 0755
@@ -41234,7 +41234,7 @@ end
 case full-0755-0755-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 unlink a/c
@@ -41243,7 +41243,7 @@ end
 case full-0755-0755-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 rmdir a/c
@@ -41252,7 +41252,7 @@ end
 case full-0755-0755-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 chmod a/c 0700
@@ -41261,7 +41261,7 @@ end
 case full-0755-0755-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 truncate a/c 1
@@ -41270,7 +41270,7 @@ end
 case full-0755-0755-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 readlink a/c 9
@@ -41279,7 +41279,7 @@ end
 case full-0755-0755-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 lstat a/c
@@ -41288,7 +41288,7 @@ end
 case full-0755-0755-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 mkdir a/d 0755
@@ -41297,7 +41297,7 @@ end
 case full-0755-0755-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 symlink x a/d
@@ -41306,7 +41306,7 @@ end
 case full-0755-0755-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 open a/d 0x201 0600
@@ -41315,7 +41315,7 @@ end
 case full-0755-0755-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 open a/c 0x401 0
@@ -41324,7 +41324,7 @@ end
 case full-0755-0755-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 open a/c 0 0
@@ -41333,7 +41333,7 @@ end
 case full-0755-0755-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 access a/c 4
@@ -41342,7 +41342,7 @@ end
 case full-0755-0755-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 chdir a/c
@@ -41351,7 +41351,7 @@ end
 case full-0755-0755-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 chdir a
@@ -41360,7 +41360,7 @@ end
 case full-0755-0755-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0755
 rmdir a/c/..
@@ -41369,7 +41369,7 @@ end
 case full-0755-0-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 unlink a/c
@@ -41378,7 +41378,7 @@ end
 case full-0755-0-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 rmdir a/c
@@ -41387,7 +41387,7 @@ end
 case full-0755-0-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 chmod a/c 0700
@@ -41396,7 +41396,7 @@ end
 case full-0755-0-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 truncate a/c 1
@@ -41405,7 +41405,7 @@ end
 case full-0755-0-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 readlink a/c 9
@@ -41414,7 +41414,7 @@ end
 case full-0755-0-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 lstat a/c
@@ -41423,7 +41423,7 @@ end
 case full-0755-0-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 mkdir a/d 0755
@@ -41432,7 +41432,7 @@ end
 case full-0755-0-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 symlink x a/d
@@ -41441,7 +41441,7 @@ end
 case full-0755-0-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 open a/d 0x201 0600
@@ -41450,7 +41450,7 @@ end
 case full-0755-0-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 open a/c 0x401 0
@@ -41459,7 +41459,7 @@ end
 case full-0755-0-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 open a/c 0 0
@@ -41468,7 +41468,7 @@ end
 case full-0755-0-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 access a/c 4
@@ -41477,7 +41477,7 @@ end
 case full-0755-0-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 chdir a/c
@@ -41486,7 +41486,7 @@ end
 case full-0755-0-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 chdir a
@@ -41495,7 +41495,7 @@ end
 case full-0755-0-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0755
 rmdir a/c/..
@@ -41504,7 +41504,7 @@ end
 case full-0555-0755-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 unlink a/c
@@ -41513,7 +41513,7 @@ end
 case full-0555-0755-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 rmdir a/c
@@ -41522,7 +41522,7 @@ end
 case full-0555-0755-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 chmod a/c 0700
@@ -41531,7 +41531,7 @@ end
 case full-0555-0755-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 truncate a/c 1
@@ -41540,7 +41540,7 @@ end
 case full-0555-0755-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 readlink a/c 9
@@ -41549,7 +41549,7 @@ end
 case full-0555-0755-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 lstat a/c
@@ -41558,7 +41558,7 @@ end
 case full-0555-0755-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 mkdir a/d 0755
@@ -41567,7 +41567,7 @@ end
 case full-0555-0755-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 symlink x a/d
@@ -41576,7 +41576,7 @@ end
 case full-0555-0755-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 open a/d 0x201 0600
@@ -41585,7 +41585,7 @@ end
 case full-0555-0755-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 open a/c 0x401 0
@@ -41594,7 +41594,7 @@ end
 case full-0555-0755-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 open a/c 0 0
@@ -41603,7 +41603,7 @@ end
 case full-0555-0755-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 access a/c 4
@@ -41612,7 +41612,7 @@ end
 case full-0555-0755-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 chdir a/c
@@ -41621,7 +41621,7 @@ end
 case full-0555-0755-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 chdir a
@@ -41630,7 +41630,7 @@ end
 case full-0555-0755-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0555
 rmdir a/c/..
@@ -41639,7 +41639,7 @@ end
 case full-0555-0-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 unlink a/c
@@ -41648,7 +41648,7 @@ end
 case full-0555-0-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 rmdir a/c
@@ -41657,7 +41657,7 @@ end
 case full-0555-0-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 chmod a/c 0700
@@ -41666,7 +41666,7 @@ end
 case full-0555-0-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 truncate a/c 1
@@ -41675,7 +41675,7 @@ end
 case full-0555-0-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 readlink a/c 9
@@ -41684,7 +41684,7 @@ end
 case full-0555-0-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 lstat a/c
@@ -41693,7 +41693,7 @@ end
 case full-0555-0-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 mkdir a/d 0755
@@ -41702,7 +41702,7 @@ end
 case full-0555-0-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 symlink x a/d
@@ -41711,7 +41711,7 @@ end
 case full-0555-0-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 open a/d 0x201 0600
@@ -41720,7 +41720,7 @@ end
 case full-0555-0-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 open a/c 0x401 0
@@ -41729,7 +41729,7 @@ end
 case full-0555-0-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 open a/c 0 0
@@ -41738,7 +41738,7 @@ end
 case full-0555-0-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 access a/c 4
@@ -41747,7 +41747,7 @@ end
 case full-0555-0-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 chdir a/c
@@ -41756,7 +41756,7 @@ end
 case full-0555-0-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 chdir a
@@ -41765,7 +41765,7 @@ end
 case full-0555-0-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0555
 rmdir a/c/..
@@ -41774,7 +41774,7 @@ end
 case full-0333-0755-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 unlink a/c
@@ -41783,7 +41783,7 @@ end
 case full-0333-0755-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 rmdir a/c
@@ -41792,7 +41792,7 @@ end
 case full-0333-0755-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 chmod a/c 0700
@@ -41801,7 +41801,7 @@ end
 case full-0333-0755-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 truncate a/c 1
@@ -41810,7 +41810,7 @@ end
 case full-0333-0755-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 readlink a/c 9
@@ -41819,7 +41819,7 @@ end
 case full-0333-0755-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 lstat a/c
@@ -41828,7 +41828,7 @@ end
 case full-0333-0755-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 mkdir a/d 0755
@@ -41837,7 +41837,7 @@ end
 case full-0333-0755-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 symlink x a/d
@@ -41846,7 +41846,7 @@ end
 case full-0333-0755-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 open a/d 0x201 0600
@@ -41855,7 +41855,7 @@ end
 case full-0333-0755-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 open a/c 0x401 0
@@ -41864,7 +41864,7 @@ end
 case full-0333-0755-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 open a/c 0 0
@@ -41873,7 +41873,7 @@ end
 case full-0333-0755-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 access a/c 4
@@ -41882,7 +41882,7 @@ end
 case full-0333-0755-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 chdir a/c
@@ -41891,7 +41891,7 @@ end
 case full-0333-0755-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 chdir a
@@ -41900,7 +41900,7 @@ end
 case full-0333-0755-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0333
 rmdir a/c/..
@@ -41909,7 +41909,7 @@ end
 case full-0333-0-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 unlink a/c
@@ -41918,7 +41918,7 @@ end
 case full-0333-0-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 rmdir a/c
@@ -41927,7 +41927,7 @@ end
 case full-0333-0-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 chmod a/c 0700
@@ -41936,7 +41936,7 @@ end
 case full-0333-0-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 truncate a/c 1
@@ -41945,7 +41945,7 @@ end
 case full-0333-0-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 readlink a/c 9
@@ -41954,7 +41954,7 @@ end
 case full-0333-0-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 lstat a/c
@@ -41963,7 +41963,7 @@ end
 case full-0333-0-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 mkdir a/d 0755
@@ -41972,7 +41972,7 @@ end
 case full-0333-0-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 symlink x a/d
@@ -41981,7 +41981,7 @@ end
 case full-0333-0-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 open a/d 0x201 0600
@@ -41990,7 +41990,7 @@ end
 case full-0333-0-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 open a/c 0x401 0
@@ -41999,7 +41999,7 @@ end
 case full-0333-0-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 open a/c 0 0
@@ -42008,7 +42008,7 @@ end
 case full-0333-0-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 access a/c 4
@@ -42017,7 +42017,7 @@ end
 case full-0333-0-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 chdir a/c
@@ -42026,7 +42026,7 @@ end
 case full-0333-0-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 chdir a
@@ -42035,7 +42035,7 @@ end
 case full-0333-0-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0333
 rmdir a/c/..
@@ -42044,7 +42044,7 @@ end
 case full-0666-0755-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 unlink a/c
@@ -42053,7 +42053,7 @@ end
 case full-0666-0755-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 rmdir a/c
@@ -42062,7 +42062,7 @@ end
 case full-0666-0755-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 chmod a/c 0700
@@ -42071,7 +42071,7 @@ end
 case full-0666-0755-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 truncate a/c 1
@@ -42080,7 +42080,7 @@ end
 case full-0666-0755-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 readlink a/c 9
@@ -42089,7 +42089,7 @@ end
 case full-0666-0755-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 lstat a/c
@@ -42098,7 +42098,7 @@ end
 case full-0666-0755-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 mkdir a/d 0755
@@ -42107,7 +42107,7 @@ end
 case full-0666-0755-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 symlink x a/d
@@ -42116,7 +42116,7 @@ end
 case full-0666-0755-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 open a/d 0x201 0600
@@ -42125,7 +42125,7 @@ end
 case full-0666-0755-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 open a/c 0x401 0
@@ -42134,7 +42134,7 @@ end
 case full-0666-0755-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 open a/c 0 0
@@ -42143,7 +42143,7 @@ end
 case full-0666-0755-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 access a/c 4
@@ -42152,7 +42152,7 @@ end
 case full-0666-0755-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 chdir a/c
@@ -42161,7 +42161,7 @@ end
 case full-0666-0755-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 chdir a
@@ -42170,7 +42170,7 @@ end
 case full-0666-0755-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0666
 rmdir a/c/..
@@ -42179,7 +42179,7 @@ end
 case full-0666-0-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 unlink a/c
@@ -42188,7 +42188,7 @@ end
 case full-0666-0-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 rmdir a/c
@@ -42197,7 +42197,7 @@ end
 case full-0666-0-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 chmod a/c 0700
@@ -42206,7 +42206,7 @@ end
 case full-0666-0-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 truncate a/c 1
@@ -42215,7 +42215,7 @@ end
 case full-0666-0-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 readlink a/c 9
@@ -42224,7 +42224,7 @@ end
 case full-0666-0-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 lstat a/c
@@ -42233,7 +42233,7 @@ end
 case full-0666-0-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 mkdir a/d 0755
@@ -42242,7 +42242,7 @@ end
 case full-0666-0-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 symlink x a/d
@@ -42251,7 +42251,7 @@ end
 case full-0666-0-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 open a/d 0x201 0600
@@ -42260,7 +42260,7 @@ end
 case full-0666-0-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 open a/c 0x401 0
@@ -42269,7 +42269,7 @@ end
 case full-0666-0-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 open a/c 0 0
@@ -42278,7 +42278,7 @@ end
 case full-0666-0-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 access a/c 4
@@ -42287,7 +42287,7 @@ end
 case full-0666-0-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 chdir a/c
@@ -42296,7 +42296,7 @@ end
 case full-0666-0-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 chdir a
@@ -42305,7 +42305,7 @@ end
 case full-0666-0-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0666
 rmdir a/c/..
@@ -42314,7 +42314,7 @@ end
 case full-0-0755-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 unlink a/c
@@ -42323,7 +42323,7 @@ end
 case full-0-0755-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 rmdir a/c
@@ -42332,7 +42332,7 @@ end
 case full-0-0755-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 chmod a/c 0700
@@ -42341,7 +42341,7 @@ end
 case full-0-0755-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 truncate a/c 1
@@ -42350,7 +42350,7 @@ end
 case full-0-0755-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 readlink a/c 9
@@ -42359,7 +42359,7 @@ end
 case full-0-0755-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 lstat a/c
@@ -42368,7 +42368,7 @@ end
 case full-0-0755-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 mkdir a/d 0755
@@ -42377,7 +42377,7 @@ end
 case full-0-0755-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 symlink x a/d
@@ -42386,7 +42386,7 @@ end
 case full-0-0755-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 open a/d 0x201 0600
@@ -42395,7 +42395,7 @@ end
 case full-0-0755-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 open a/c 0x401 0
@@ -42404,7 +42404,7 @@ end
 case full-0-0755-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 open a/c 0 0
@@ -42413,7 +42413,7 @@ end
 case full-0-0755-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 access a/c 4
@@ -42422,7 +42422,7 @@ end
 case full-0-0755-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 chdir a/c
@@ -42431,7 +42431,7 @@ end
 case full-0-0755-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 chdir a
@@ -42440,7 +42440,7 @@ end
 case full-0-0755-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0755
 chmod a 0
 rmdir a/c/..
@@ -42449,7 +42449,7 @@ end
 case full-0-0-0
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 unlink a/c
@@ -42458,7 +42458,7 @@ end
 case full-0-0-1
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 rmdir a/c
@@ -42467,7 +42467,7 @@ end
 case full-0-0-2
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 chmod a/c 0700
@@ -42476,7 +42476,7 @@ end
 case full-0-0-3
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 truncate a/c 1
@@ -42485,7 +42485,7 @@ end
 case full-0-0-4
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 readlink a/c 9
@@ -42494,7 +42494,7 @@ end
 case full-0-0-5
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 lstat a/c
@@ -42503,7 +42503,7 @@ end
 case full-0-0-6
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 mkdir a/d 0755
@@ -42512,7 +42512,7 @@ end
 case full-0-0-7
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 symlink x a/d
@@ -42521,7 +42521,7 @@ end
 case full-0-0-8
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 open a/d 0x201 0600
@@ -42530,7 +42530,7 @@ end
 case full-0-0-9
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 open a/c 0x401 0
@@ -42539,7 +42539,7 @@ end
 case full-0-0-10
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 open a/c 0 0
@@ -42548,7 +42548,7 @@ end
 case full-0-0-11
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 access a/c 4
@@ -42557,7 +42557,7 @@ end
 case full-0-0-12
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 chdir a/c
@@ -42566,7 +42566,7 @@ end
 case full-0-0-13
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 chdir a
@@ -42575,7 +42575,7 @@ end
 case full-0-0-14
 mkdir a 0755
 mkdir a/c 0755
-mkdir a/c/x 0755
+mkdir a/c/a 0755
 chmod a/c 0
 chmod a 0
 rmdir a/c/..

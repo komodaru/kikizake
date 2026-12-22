@@ -230,7 +230,7 @@ fn rights() -> String {
             "file" => vec![format!("open {at} 0x201 0644"), "close 3".into()],
             "link" => vec![format!("symlink nowhere {at}")],
             "directory" => vec![format!("mkdir {at} 0755")],
-            "full" => vec![format!("mkdir {at} 0755"), format!("mkdir {at}/x 0755")],
+            "full" => vec![format!("mkdir {at} 0755"), format!("mkdir {at}/a 0755")],
             _ => Vec::new(),
         }
     };
