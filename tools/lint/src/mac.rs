@@ -25,6 +25,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     (".github/workflows/macos.yml", "if: ${{ always() }}"),
     (".github/workflows/test.yml", "cargo test --locked --release -p kikizake-mac"),
     (".github/workflows/formal.yml", "cargo kani -p kikizake-mac"),
+    // (2026-12-22: the proofs were counted in mac/src/*.rs alone, not in the modules' directories)
+    (".github/workflows/formal.yml", "$(grep -r 'kani::proof' mac/src | wc -l) successfully verified harnesses, 0 failures"),
 ];
 
 /// what is wrong with a recording: the exit code's file and the output, for the cases given
@@ -155,5 +157,8 @@ mod tests {
         assert!(runs("      - run: diff -ru mac/golden ref", "diff -ru mac/golden ref"));
         assert!(!runs("# compared with diff -ru mac/golden ref\n      - run: ls", "diff -ru mac/golden ref"));
         assert!(!runs("      - run: ls # diff -ru mac/golden ref", "diff -ru mac/golden ref"));
+        for (workflow, command) in COMMANDS.iter().filter(|(_, command)| command.contains("kani::proof")) {
+            assert!(!runs("grep -E \"^Complete - $(cat mac/src/*.rs | grep -c 'kani::proof') successfully verified harnesses, 0 failures\" mac.log", command), "{workflow}");
+        }
     }
 }

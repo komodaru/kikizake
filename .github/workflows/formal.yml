@@ -39,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           cargo kani -p kikizake-mac 2>&1 | tee mac.log
-          grep -E "^Complete - $(cat mac/src/*.rs | grep -c 'kani::proof') successfully verified harnesses, 0 failures" mac.log | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -E "^Complete - $(grep -r 'kani::proof' mac/src | wc -l) successfully verified harnesses, 0 failures" mac.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Kani proofs
         # (a run that verified no harness, or whose summary is missing, is a failure, not a pass:
         # a setup that stopped early or a filter that selected nothing proves nothing)
