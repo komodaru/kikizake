@@ -1,0 +1,58 @@
+# The Darling project's test suite on a real Mac (mac/darling/README.md): which of its tests macOS
+# itself passes, compared with the recorded list. Nothing of the suite is kept here; it is read
+# at a fixed revision.
+name: darling
+
+on:
+  pull_request:
+    paths:
+      - 'mac/darling/**'
+      - '.github/workflows/darling.yml'
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'mac/darling/**'
+      - '.github/workflows/darling.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: darling-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  darling:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: darlinghq/darling-testsuite
+          ref: 5acc221ff65a3ca3249f9b273dd6465814a01e5c
+          path: suite
+          persist-credentials: false
+      - name: Build
+        run: |
+          cmake -S suite -B out -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES=x86_64
+          cmake --build out --parallel "$(sysctl -n hw.ncpu)"
+      - name: Run
+        # (a test macOS fails is an answer too: the comparison below decides)
+        run: ctest --test-dir out --timeout 60 --output-on-failure --output-junit "$PWD/out/results.xml" || true
+      - name: Compare with the recorded results
+        run: |
+          mkdir -p ref
+          python3 mac/darling/results.py out/results.xml > ref/results.txt
+          diff -u mac/darling/results.txt ref/results.txt
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: darling
+          path: |
+            ref
+            out/results.xml
+          retention-days: 30
