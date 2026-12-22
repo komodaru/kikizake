@@ -794,3 +794,256 @@ fn outline_closed(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64
     }
     outliner.figures()
 }
+
+// === win32k two-pipe widener (RE-verified architecture — kzwork/re/RE-WIDENER.md) ===
+// The real widener keeps LEFT and RIGHT emission pipes per figure: leading/trailing edge
+// endpoints split across both pipes, fan vertices walk the half-ring table with parity
+// flipping at the wrap, centres zigzag into one pipe, and the right pipe drains reversed.
+
+/// win32k's static half-ring tables (extracted from .rdata — entries in scan order)
+const HALF1: &[(i32, i32)] = &[(0, 8), (8, 0), (0, -8), (-8, 0)];
+const HALF2: &[(i32, i32)] = &[(8, 16), (16, 0), (8, -16), (-8, -16), (-16, 0)];
+const HALF3: &[(i32, i32)] = &[(24, 8), (24, -8), (8, -24), (-8, -24), (-24, -8), (-24, 8)];
+const HALF4: &[(i32, i32)] = &[(32, 8), (32, -8), (24, -24), (8, -32), (-8, -32), (-24, -24), (-32, -8), (-32, 8)];
+const HALF5: &[(i32, i32)] = &[(40, 8), (40, -8), (32, -24), (24, -32), (8, -40), (-8, -40), (-24, -32), (-32, -24), (-40, -8), (-40, 8)];
+const HALF6: &[(i32, i32)] = &[(48, 8), (48, -8), (40, -24), (24, -40), (8, -48), (-8, -48), (-24, -40), (-40, -24), (-48, -8), (-48, 8)];
+const HALVES: [&[(i32, i32)]; 6] = [HALF1, HALF2, HALF3, HALF4, HALF5, HALF6];
+
+fn half_ring(width: i128) -> Option<&'static [(i32, i32)]> {
+    if width >= HOBBY_LIMIT {
+        return None;
+    }
+    let n = floor_div(add(width, 8), 16).clamp(1, 6);
+    HALVES.get(usize::try_from(n.wrapping_sub(1)).unwrap_or(0)).copied()
+}
+
+fn hval(half: &[(i32, i32)], idx: usize, par: bool) -> (i128, i128) {
+    let (x, y) = half.get(idx % half.len()).copied().unwrap_or((0, 0));
+    let (x, y) = (i128::from(x), i128::from(y));
+    if par { (neg(x), neg(y)) } else { (x, y) }
+}
+
+/// the ring walk order: forward through the half array, parity flipping at the wrap
+fn walk_order(half: &[(i32, i32)]) -> Vec<(usize, bool)> {
+    let n = half.len();
+    let mut out = Vec::new();
+    let (mut idx, mut par) = (0usize, false);
+    for _ in 0..n.saturating_mul(2) {
+        out.push((idx, par));
+        idx = idx.wrapping_add(1);
+        if idx >= n {
+            idx = 0;
+            par = !par;
+        }
+    }
+    out
+}
+
+/// the support position: the scan-order position maximizing the dot with the left
+/// perpendicular, ties taken by the LAST maximum (MEASURED against widen-4-11)
+fn support_pos(half: &[(i32, i32)], dx: i128, dy: i128) -> (usize, bool) {
+    let px = neg(dy);
+    let py = dx;
+    let mut best: Option<i128> = None;
+    let mut cand = (0usize, false);
+    for (idx, par) in walk_order(half) {
+        let (x, y) = hval(half, idx, par);
+        let d = add(mul(x, px), mul(y, py));
+        if best.is_none() || d >= best.unwrap_or(0) {
+            best = Some(d);
+            cand = (idx, par);
+        }
+    }
+    cand
+}
+
+/// a widener record: support position, the edge vector, and the boundary crosses
+#[derive(Clone, Copy)]
+struct PipeRec {
+    idx: usize,
+    par: bool,
+    vec: Pt,
+    c18: i128,
+    c20: i128,
+}
+
+fn pipe_rec(half: &[(i32, i32)], dx: i128, dy: i128) -> PipeRec {
+    let (idx, par) = support_pos(half, dx, dy);
+    let vec = hval(half, idx, par);
+    // the boundary crosses: perpendicular crosses of the ring edges before/after the
+    // support vertex — MEASURED fit for widen-4-11's fan endpoint inclusion
+    let n = half.len();
+    let (x0, y0) = hval(half, idx.wrapping_add(n).wrapping_sub(1) % n, false);
+    let (x1, y1) = hval(half, idx % n, false);
+    let (x2, y2) = hval(half, idx.wrapping_add(1) % n, false);
+    let px = neg(dy);
+    let py = dx;
+    let cross = |ex: i128, ey: i128| sub(mul(ey, px), mul(ex, py)).saturating_abs();
+    let cp = cross(sub(x1, x0), sub(y1, y0));
+    let cn = cross(sub(x2, x1), sub(y2, y1));
+    PipeRec { idx, par, vec, c18: cp, c20: cn }
+}
+
+/// pull 1/16 inward, applied to fan vertices at integer centres
+fn pull1(x: i128, y: i128) -> (i128, i128) {
+    let px = if x > 0 { sub(x, 1) } else if x < 0 { add(x, 1) } else { x };
+    let py = if y > 0 { sub(y, 1) } else if y < 0 { add(y, 1) } else { y };
+    (px, py)
+}
+
+/// forward fan emission into the left pipe (0x14d4e4: negate by parity, then pull)
+fn emit_fwd(half: &[(i32, i32)], pipe: &mut Vec<Pt>, center: Pt, idx: usize, par: bool) {
+    let (x, y) = hval(half, idx, false);
+    let integer = center.0 % 16 == 0 && center.1 % 16 == 0;
+    let (x, y) = if integer {
+        let (nx, ny) = if par { (neg(x), neg(y)) } else { (x, y) };
+        pull1(nx, ny)
+    } else if par {
+        (neg(x), neg(y))
+    } else {
+        (x, y)
+    };
+    pipe.push((add(center.0, x), add(center.1, y)));
+}
+
+/// backward fan emission into the right pipe with inverted parity
+fn emit_bk(half: &[(i32, i32)], pipe: &mut Vec<Pt>, center: Pt, idx: usize, par: bool) {
+    emit_fwd(half, pipe, center, idx, !par);
+}
+
+/// the fan walker: steps the ring from the in-record's position to the out-record's,
+/// emitting interior positions; endpoint inclusion gated on the boundary crosses
+fn fan_walk(half: &[(i32, i32)], left: &mut Vec<Pt>, right: &mut Vec<Pt>, center: Pt, inrec: &PipeRec, outrec: &PipeRec, fwd: bool) -> usize {
+    if (inrec.idx, inrec.par) == (outrec.idx, outrec.par) {
+        return 0;
+    }
+    let n = half.len();
+    let mut count = 0usize;
+    if fwd {
+        if inrec.c18 <= inrec.c20 {
+            emit_fwd(half, left, center, inrec.idx, inrec.par);
+        }
+    } else if inrec.c18 > inrec.c20 {
+        emit_bk(half, right, center, inrec.idx, inrec.par);
+    }
+    let (mut idx, mut par) = (inrec.idx, inrec.par);
+    for _ in 0..64 {
+        if fwd {
+            idx = idx.wrapping_add(1);
+            if idx >= n {
+                idx = 0;
+                par = !par;
+            }
+        } else {
+            idx = idx.wrapping_sub(1);
+            if idx >= n {
+                idx = n.wrapping_sub(1);
+                par = !par;
+            }
+        }
+        if idx == outrec.idx && par == outrec.par {
+            if fwd {
+                if outrec.c18 > outrec.c20 {
+                    emit_fwd(half, left, center, idx, par);
+                }
+            } else if outrec.c18 <= outrec.c20 {
+                emit_bk(half, right, center, idx, par);
+            }
+            return count;
+        }
+        if fwd {
+            emit_fwd(half, left, center, idx, par);
+        } else {
+            emit_bk(half, right, center, idx, par);
+        }
+        count = count.wrapping_add(1);
+    }
+    count
+}
+
+/// vAddRoundJoin's emission sequence (RE-verified on widen-4-11: 32/32 exact)
+fn join_pipes(half: &[(i32, i32)], left: &mut Vec<Pt>, right: &mut Vec<Pt>, center: Pt, inrec: &PipeRec, outrec: &PipeRec, r14: bool) {
+    let iv = inrec.vec;
+    let ov = outrec.vec;
+    left.push((add(center.0, iv.0), add(center.1, iv.1)));
+    right.push((sub(center.0, iv.0), sub(center.1, iv.1)));
+    if iv == ov {
+        return;
+    }
+    if r14 {
+        let cnt = fan_walk(half, left, right, center, inrec, outrec, true);
+        right.push(center);
+        right.push((sub(center.0, ov.0), sub(center.1, ov.1)));
+        if cnt != 0 {
+            fan_walk(half, left, right, center, outrec, inrec, false);
+        }
+        right.push((sub(center.0, iv.0), sub(center.1, iv.1)));
+        right.push(center);
+        left.push((add(center.0, ov.0), add(center.1, ov.1)));
+        right.push((sub(center.0, ov.0), sub(center.1, ov.1)));
+    } else {
+        let cnt = fan_walk(half, left, right, center, inrec, outrec, false);
+        left.push(center);
+        left.push((add(center.0, ov.0), add(center.1, ov.1)));
+        if cnt != 0 {
+            fan_walk(half, left, right, center, outrec, inrec, true);
+        }
+        left.push((add(center.0, iv.0), add(center.1, iv.1)));
+        left.push(center);
+        left.push((add(center.0, ov.0), add(center.1, ov.1)));
+        right.push((sub(center.0, ov.0), sub(center.1, ov.1)));
+    }
+}
+
+/// the turn direction as win32k computes it: sign of the cross of consecutive directions
+fn pipe_turn(ax: i128, ay: i128, bx: i128, by: i128) -> i128 {
+    sub(mul(ax, by), mul(ay, bx)).signum()
+}
+
+
+/// the two-pipe closed widener: joins at every vertex, pipes stitched into two loops.
+/// EXPERIMENT (WIDEPIPES): the RE-verified architecture applied to closed figures
+pub fn widen_closed_pipes(points: &[(i64, i64)], width: i64) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width128 = i128::from(width);
+    let half = half_ring(width128)?;
+    let path = distinct(points);
+    if path.len() < 3 {
+        return Some(Vec::new());
+    }
+    let n = path.len();
+    let mut dirs = Vec::new();
+    for i in 0..n {
+        let a = path.get(i).copied().unwrap_or((0, 0));
+        let b = path.get(ring_step(i, 1, n)).copied().unwrap_or((0, 0));
+        dirs.push((sub(b.0, a.0), sub(b.1, a.1)));
+    }
+    let recs: Vec<PipeRec> = dirs.iter().map(|&(dx, dy)| pipe_rec(half, dx, dy)).collect();
+    let mut left: Vec<Pt> = Vec::new();
+    let mut right: Vec<Pt> = Vec::new();
+    for i in 0..n {
+        let end = ring_step(i, 1, n);
+        let center = path.get(end).copied().unwrap_or((0, 0));
+        let before = recs.get(i).copied()?;
+        let after = recs.get(end).copied()?;
+        let (dxa, dya) = dirs.get(i).copied().unwrap_or((0, 0));
+        let (dxb, dyb) = dirs.get(end).copied().unwrap_or((0, 0));
+        let turn = pipe_turn(dxa, dya, dxb, dyb);
+        join_pipes(half, &mut left, &mut right, center, &before, &after, turn <= 0);
+    }
+    let mut figures = Vec::new();
+    let pipes = [left, right];
+    for pipe in pipes {
+        let mut converted = Vec::new();
+        let mut last: Option<Pt> = None;
+        for p in pipe {
+            if Some(p) != last {
+                converted.push((i64::try_from(p.0).unwrap_or(i64::MAX), i64::try_from(p.1).unwrap_or(i64::MAX)));
+                last = Some(p);
+            }
+        }
+        if converted.len() >= 3 {
+            figures.push(converted);
+        }
+    }
+    Some(figures)
+}

@@ -882,8 +882,13 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             for (f, closed) in &figures {
                 let contours = if *closed {
                     super::approx(open::GDI_PATH_WIDEN)?;
-                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
-                    c
+                    if std::env::var("WIDEPIPES").is_ok() && join == super::gdiwide::Join::Round {
+                        let Some(c) = super::gdiwide::widen_closed_pipes(f, width) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                        c
+                    } else {
+                        let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                        c
+                    }
                 } else {
                     let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
