@@ -5,14 +5,17 @@
  * (crates/sake/build/families.rs)。族の寸法の読み出しは、機械の書体の控えの有無で最後のエラーを変えるので、状態だけを書く。
  */
 #include "gdiplus.h"
+#include "gdi.h"
 #include "kzfont.h"
 #include "gdipfam.h"
 
 IMPORT DWORD WINAPI GdipGetGenericFontFamilySansSerif(GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetGenericFontFamilySerif(GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetGenericFontFamilyMonospace(GPOBJ *made);
+IMPORT DWORD WINAPI GdipCreateFontFromLogfontW(HDC dc, const void *logfont, GPOBJ *made);
 
 #define MOST 2000
+#define NAMED 41
 
 static GPOBJ families[MOST];
 static GPOBJ painter;
@@ -65,20 +68,23 @@ static void say_family(const char *name, GPOBJ family) {
     end_line();
 }
 
+/* 別名と、族の無い名前。 */
+static const U16 *const OTHER_NAMES[NAMED] = {
+    u"Arial Baltic", u"Arial CE", u"Arial CYR", u"Arial Greek", u"Arial TUR", u"Courier", u"Courier New Baltic", u"Courier New CE",
+    u"Courier New CYR", u"Courier New Greek", u"Courier New TUR", u"Fixedsys", u"Helv", u"Helvetica", u"MS Sans Serif", u"MS Serif",
+    u"MS Shell Dlg", u"MS Shell Dlg 2", u"Small Fonts", u"System", u"Tahoma Armenian", u"Terminal", u"Times", u"Times New Roman Baltic",
+    u"Times New Roman CE", u"Times New Roman CYR", u"Times New Roman Greek", u"Times New Roman TUR", u"Tms Rmn", u"No such face",
+    u"\uff2d\uff33 \u30b7\u30b9\u30c6\u30e0", u"", u"Arabic Transparent", u"David Transparent", u"Miriam Transparent",
+    u"Fixed Miriam Transparent", u"Rod Transparent", u"FangSong_GB2312", u"KaiTi_GB2312", u"Modern", u"Roman",
+};
+
 static void aliases(void) {
-    static const U16 *const NAMES[] = {
-        u"Arial Baltic", u"Arial CE", u"Arial CYR", u"Arial Greek", u"Arial TUR", u"Courier", u"Courier New Baltic", u"Courier New CE",
-        u"Courier New CYR", u"Courier New Greek", u"Courier New TUR", u"Fixedsys", u"Helv", u"Helvetica", u"MS Sans Serif", u"MS Serif",
-        u"MS Shell Dlg", u"MS Shell Dlg 2", u"Small Fonts", u"System", u"Tahoma Armenian", u"Terminal", u"Times", u"Times New Roman Baltic",
-        u"Times New Roman CE", u"Times New Roman CYR", u"Times New Roman Greek", u"Times New Roman TUR", u"Tms Rmn", u"No such face",
-        u"\uff2d\uff33 \u30b7\u30b9\u30c6\u30e0",
-    };
     DWORD i;
-    for (i = 0; i < sizeof NAMES / sizeof NAMES[0]; i++) {
+    for (i = 0; i < NAMED; i++) {
         GPOBJ family = NULL;
-        DWORD status = GdipCreateFontFamilyFromName(NAMES[i], NULL, &family);
+        DWORD status = GdipCreateFontFamilyFromName(OTHER_NAMES[i], NULL, &family);
         say("alias");
-        say_units(NAMES[i]);
+        say_units(OTHER_NAMES[i]);
         say(" ");
         say_dec(status);
         if (family != NULL) {
@@ -88,6 +94,54 @@ static void aliases(void) {
     }
 }
 
+/* 名前 `name` の LOGFONT からのフォント: 文字集合 0・1・128 の各々で、太さ 0・400・700 と、太さ 400 の斜体。書くのは、族の並びの番号 (作れなければ `-` と
+ * 状態)、書式、大きさ。 */
+static void say_faces(HDC dc, const U16 *name, int found) {
+    static const DWORD CHARSETS[3] = {0, 0x01000000, 0x80000000};
+    static const DWORD SHAPES[4][2] = {{0, 0}, {400, 0}, {700, 0}, {400, 1}};
+    DWORD i;
+    DWORD k;
+    say("face");
+    say_units(name);
+    for (i = 0; i < 12; i++) {
+        DWORD log[23];
+        GPOBJ font = NULL;
+        GPOBJ family = NULL;
+        DWORD style = 0;
+        REAL size = 0;
+        DWORD status;
+        int at;
+        for (k = 0; k < 23; k++) {
+            log[k] = 0;
+        }
+        log[0] = (DWORD)-20;
+        log[4] = SHAPES[i % 4][0];
+        log[5] = CHARSETS[i / 4] | SHAPES[i % 4][1];
+        for (k = 0; name[k] != 0; k++) {
+            ((U16 *)(log + 7))[k] = name[k];
+        }
+        status = GdipCreateFontFromLogfontW(dc, log, &font);
+        if (status != 0) {
+            say(" -");
+            say_dec(status);
+            continue;
+        }
+        GdipGetFamily(font, &family);
+        GdipGetFontStyle(font, (int *)&style);
+        GdipGetFontSize(font, &size);
+        GdipDeleteFont(font);
+        for (at = 0; at < found && families[at] != family; at++) {
+        }
+        say(" ");
+        say_dec((DWORD)at);
+        say(",");
+        say_dec(style);
+        say(",");
+        say_hex(size);
+    }
+    end_line();
+}
+
 void entry(void) {
     GPOBJ installed = NULL;
     GPOBJ image;
@@ -95,6 +149,7 @@ void entry(void) {
     int count = 0;
     int found = 0;
     int i;
+    HDC dc;
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
@@ -115,6 +170,17 @@ void entry(void) {
     for (i = 0; i < found; i++) {
         say_family("family", families[i]);
     }
+    gp_flush();
+    dc = CreateCompatibleDC(NULL);
+    for (i = 0; i < found; i++) {
+        U16 name[33];
+        GdipGetFamilyName(families[i], name, 0x409);
+        say_faces(dc, name, found);
+    }
+    for (i = 0; i < NAMED; i++) {
+        say_faces(dc, OTHER_NAMES[i], found);
+    }
+    DeleteDC(dc);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

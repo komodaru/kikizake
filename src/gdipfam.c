@@ -77,6 +77,7 @@ static void collections(void) {
     GPOBJ collection = (GPOBJ)UNSET;
     GPOBJ family;
     GPOBJ again;
+    GPOBJ graphics;
     GPOBJ font = NULL;
     GPOBJ made;
     int count;
@@ -128,10 +129,12 @@ static void collections(void) {
     gp_flush();
     /* 借りの数: 集まりが一つ、名前で探すたびと写すたびに一つ */
     again = (GPOBJ)UNSET;
+    graphics = new_canvas(&made);
     say_made("clone", GdipCloneFontFamily(family, &again), &again);
     say_same("clone.same", again, family);
     GdipCreateFont(family, 0x41345678, 0, 3, &font);
     say_font("font", font, family);
+    say_logfont("log", font, graphics);
     for (i = 0; i < 2; i++) {
         refused("family.delete", GdipDeleteFontFamily(family));
         say_cells("cells", family, 0);
@@ -223,6 +226,55 @@ static void cells(void) {
     }
 }
 
+/* ファイルの書体を番号 `number` で作って加え、その族を返す。 */
+static GPOBJ filed(GPOBJ collection, DWORD number) {
+    DWORD written = 0;
+    HANDLE file = CreateFileA("gdipfam.ttf", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    copy_face(faces[6], number);
+    WriteFile(file, faces[6], sizeof FONT_OS2, &written, NULL);
+    CloseHandle(file);
+    SetLastError(MARK);
+    refused("file.add", GdipPrivateAddFontFile(collection, u"gdipfam.ttf"));
+    return family_of(collection, number);
+}
+
+/* ファイルの書体の族を初めて使う関数ごとの、最後のエラー。 */
+static void first_uses(GPOBJ graphics) {
+    DWORD i;
+    for (i = 0; i < 9; i++) {
+        GPOBJ collection = NULL;
+        GPOBJ font = NULL;
+        GPOBJ family;
+        GPOBJ made = NULL;
+        U16 name[33];
+        U16 value = 0;
+        BOOL available = 0;
+        REAL height = 0;
+        DWORD log[23];
+        GdipNewPrivateFontCollection(&collection);
+        family = filed(collection, 610 + i);
+        say_dec(i);
+        switch (i) {
+        case 0: refused(" name", GdipGetFamilyName(family, name, 0)); break;
+        case 1: refused(" style", GdipIsStyleAvailable(family, 0, &available)); break;
+        case 2: refused(" ascent", GdipGetCellAscent(family, 0, &value)); break;
+        case 3: refused(" descent", GdipGetCellDescent(family, 0, &value)); break;
+        case 4: refused(" line", GdipGetLineSpacing(family, 0, &value)); break;
+        case 5: refused(" clone", GdipCloneFontFamily(family, &made)); break;
+        case 6: refused(" none", 0); break;
+        case 7: refused(" none", 0); break;
+        default: refused(" delete", GdipDeleteFontFamily(family)); break;
+        }
+        refused("  font", GdipCreateFont(family, 0x41345678, 0, 2, &font));
+        if (i == 6) {
+            refused("  log", GdipGetLogFontW(font, graphics, log));
+        } else {
+            refused("  height", GdipGetFontHeightGivenDPI(font, 0x42c00000, &height));
+        }
+        refused("  em", GdipGetEmHeight(family, 0, &value));
+    }
+}
+
 /* 英語の名前の無い書体と、読めない em の書体。 */
 static void odd(void) {
     static const DWORD LANGUAGES[4] = {0, 0x409, 0x411, 0x407};
@@ -282,6 +334,7 @@ static void files(void) {
     family = family_of(collection, 601);
     say_cells("file", family, 0);
     GdipDeletePrivateFontCollection(&collection);
+    first_uses(new_canvas(&family));
 }
 
 void entry(void) {
