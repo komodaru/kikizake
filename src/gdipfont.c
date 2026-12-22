@@ -164,7 +164,7 @@ static void installed(void) {
     }
     say_cells("cells", first, 0);
     copy_face(face, 701);
-    refused("installed.add", GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2));
+    add_face("installed.add", collection, face);
     family = (GPOBJ)UNSET;
     say_made("installed.found", GdipCreateFontFamilyFromName(face_name(701), NULL, &family), &family);
     GdipDeleteGraphics(graphics);

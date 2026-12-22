@@ -92,7 +92,7 @@ static void collections(void) {
     counted("trash", collection);
     for (i = 0; i < 4; i++) {
         copy_face(faces[i], ORDER[i]);
-        refused("add", GdipPrivateAddMemoryFont(collection, faces[i], sizeof FONT_OS2));
+        add_face("add", collection, faces[i]);
         counted("count", collection);
     }
     for (count = -1; count < 6; count++) {
@@ -200,7 +200,7 @@ static void cells(void) {
             say_hex((DWORD)row[k]);
         }
         seal_face(face);
-        refused(" add", GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2));
+        add_face(" add", collection, face);
         family = family_of(collection, 400 + i);
         if (family != NULL) {
             say_cells("cells", family, 0);
@@ -232,7 +232,7 @@ static void odd(void) {
         }
     }
     seal_face(faces[4]);
-    refused("japanese", GdipPrivateAddMemoryFont(collection, faces[4], sizeof FONT_OS2));
+    add_face("japanese", collection, faces[4]);
     family = family_of(collection, 501);
     if (family != NULL) {
         for (i = 0; i < 4; i++) {
@@ -242,7 +242,7 @@ static void odd(void) {
     copy_face(faces[5], 502);
     put_be(faces[5] + AT_HEAD + 18, 0);
     seal_face(faces[5]);
-    refused("flat", GdipPrivateAddMemoryFont(collection, faces[5], sizeof FONT_OS2));
+    add_face("flat", collection, faces[5]);
     family_of(collection, 502);
     counted("odd.count", collection);
     GdipDeletePrivateFontCollection(&collection);
@@ -256,7 +256,7 @@ static void files(void) {
     copy_face(faces[6], 601);
     WriteFile(file, faces[6], sizeof FONT_OS2, &written, NULL);
     CloseHandle(file);
-    file = CreateFileA("gdipfam.txt", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    file = CreateFileA("gdipfam.dat", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
     WriteFile(file, "this file holds no font", 23, &written, NULL);
     CloseHandle(file);
     GdipNewPrivateFontCollection(&collection);
@@ -264,7 +264,7 @@ static void files(void) {
     refused("file.null", GdipPrivateAddFontFile(collection, NULL));
     refused("file.absent", GdipPrivateAddFontFile(collection, u"gdipfam.absent"));
     refused("file.noname", GdipPrivateAddFontFile(collection, u""));
-    refused("file.text", GdipPrivateAddFontFile(collection, u"gdipfam.txt"));
+    refused("file.text", GdipPrivateAddFontFile(collection, u"gdipfam.dat"));
     counted("file.count", collection);
     refused("file.add", GdipPrivateAddFontFile(collection, u"gdipfam.ttf"));
     counted("file.count", collection);

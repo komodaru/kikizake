@@ -232,6 +232,26 @@ static const U16 *face_name(DWORD number) {
     return name;
 }
 
+/* 書体 `face` を集まりに足す。Windows はまれに、Ok と答えながら書体を足さない (同じ書体を渡し直すと足す)。数が増えるまで渡し直す。 */
+static void add_face(const char *name, GPOBJ collection, const unsigned char *face) {
+    int before = 0;
+    int after = 0;
+    DWORD status = 0;
+    DWORD tries;
+    GdipGetFontCollectionFamilyCount(collection, &before);
+    after = before;
+    for (tries = 0; tries < 16 && status == 0 && after == before; tries++) {
+        status = GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2);
+        GdipGetFontCollectionFamilyCount(collection, &after);
+    }
+    say(name);
+    say("=");
+    say_status(status);
+    say(" ");
+    say_dec((DWORD)(after - before));
+    end_line();
+}
+
 /* 絵とその描く先。 */
 static GPOBJ new_canvas(GPOBJ *image) {
     GPOBJ made = NULL;
