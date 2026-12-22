@@ -19,7 +19,7 @@ concurrency:
 jobs:
   macos:
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -36,9 +36,10 @@ jobs:
             n=$(basename "$x"); n=${n#kikizake_}
             mkdir -p "ref/$n"
             st=0
-            perl -e 'alarm 300; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
+            SECONDS=0
+            perl -e 'alarm 120; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
             echo $st > "ref/$n/exit"
-            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
+            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines, $SECONDS s"
           done
           mkdir -p ref/loads
           st=0
@@ -51,7 +52,7 @@ jobs:
           for x in exe/*; do
             n=$(basename "$x"); n=${n#kikizake_}
             mkdir -p "again/$n"
-            perl -e 'alarm 300; exec @ARGV' "$x" > "again/$n/stdout.txt" || true
+            perl -e 'alarm 120; exec @ARGV' "$x" > "again/$n/stdout.txt" || true
             diff "ref/$n/stdout.txt" "again/$n/stdout.txt" > "again/$n/differs.txt" || differs="$differs $n"
           done
           if [ -n "$differs" ]; then echo "differs between two runs:$differs"; head -40 again/*/differs.txt; exit 1; fi

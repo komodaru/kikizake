@@ -200,13 +200,24 @@ static void pages(void) {
   put('\n');
 }
 
+// Where the cases are: a directory of its own below the suite's, so that making it anew changes
+// nothing in the system's directories, which others watch.
+#define SUITE "/private/tmp/kikizake"
+#define PLACE SUITE "/case"
+// Whether the case set a time or read a directory: that stays in the directory it was done to.
+static int marked;
+
+static void enter(void) {
+  sys(136, (i64[6]){(i64)PLACE, 0700});
+  if (sys(12, (i64[6]){(i64)PLACE}).carry) sys(1, (i64[6]){125});
+}
+
 static void reset(void) {
-  // The suite's directory is emptied of every name a case may use, up to three levels of the
-  // letters a to d (and A, for the names that differ only in case), and made anew: what a case
-  // did to its times and to its readers' positions ends with it.
+  // The directory of the cases is emptied of every name a case may use: up to three levels of the
+  // letters a to d (and A, for the names that differ only in case).
   static const char letters[] = "abcdA";
-  sys(15, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
-  if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
+  sys(15, (i64[6]){(i64)PLACE, 0700});
+  if (sys(12, (i64[6]){(i64)PLACE}).carry) sys(1, (i64[6]){125});
   sys(60, (i64[6]){022});
   for (i64 fd = 3; fd < 256; fd++) sys(6, (i64[6]){fd});
   sys(73, (i64[6]){REGION - AROUND, 2 * AROUND});
@@ -231,17 +242,22 @@ static void reset(void) {
         }
       }
     }
+  if (!marked) return;
+  marked = 0;
   sys(12, (i64[6]){(i64) "/"});
-  if (sys(137, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) {
+  sys(137, (i64[6]){(i64)PLACE});
+  enter();
+}
+
+// The directory is empty when a case starts (its link count and size on APFS): anything left by
+// an earlier case would change the answers of this one.
+static void empty(void) {
+  sys(338, (i64[6]){(i64) ".", (i64)buffer});
+  if (*(u16 *)(buffer + 6) != 2 || *(i64 *)(buffer + 96) != 64) {
     puts_("not empty\n");
     flush();
     sys(1, (i64[6]){125});
   }
-}
-
-static void enter(void) {
-  sys(136, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
-  if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
 }
 
 static void bad(u32 line) {
@@ -289,6 +305,7 @@ static void call(int count, u32 line) {
   }
   if (from != count) return bad(line);
   for (u32 i = 0; i < sizeof buffer; i++) buffer[i] = 0xa5;
+  marked |= op->number == 138 || op->number == 139 || op->number == 344;
   struct ret r = sys(op->number, a);
   puts_(op->name);
   if (r.carry) {
@@ -337,6 +354,7 @@ static void call(int count, u32 line) {
 void run(void) {
   // the number of descriptors differs from shell to shell: setrlimit(RLIMIT_NOFILE, 64)
   if (sys(195, (i64[6]){8, (i64)(u64[2]){64, 64}}).carry) sys(1, (i64[6]){125});
+  sys(136, (i64[6]){(i64)SUITE, 0700});
   enter();
   u32 line = 0;
   for (const char *p = cases; p < cases_end;) {
@@ -360,7 +378,7 @@ void run(void) {
     if (comment || !count) continue;
     if (same(words[0], "case") && count == 2) {
       reset();
-      enter();
+      empty();
       moment = 0;
       boundary();
       puts_("case "); puts_(words[1]); put('\n');
@@ -375,6 +393,9 @@ void run(void) {
     else call(count, line);
   }
   reset();
+  sys(12, (i64[6]){(i64) "/"});
+  sys(137, (i64[6]){(i64)PLACE});
+  sys(137, (i64[6]){(i64)SUITE});
   puts_("done\n");
   flush();
   sys(1, (i64[6]){0});
