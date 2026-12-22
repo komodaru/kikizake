@@ -6,7 +6,12 @@
 mod pairs;
 use pairs::zip_eq;
 use kikizake::model::d3d12_features::{answer, ANSWERS, UNEXPECTED};
-use kikizake::model::rootsig::{checksum, cost, dxbc, rts0, valid, DescKind, Param, Range, Sampler, Version};
+use kikizake::model::rootsig::{checksum, cost, dxbc, rts0, DescKind, Param, Range, Sampler, Version};
+
+/// whether the serializers take a description
+fn valid(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> bool {
+    kikizake::model::rootcheck::verify(ver, flags, ps, ss).is_ok()
+}
 
 /// a case's answers from the model, as the executor prints them (x86 or x86-64)
 fn run(arch: u32, calls: &str) -> Vec<String> {
@@ -18,7 +23,7 @@ fn run(arch: u32, calls: &str) -> Vec<String> {
 }
 
 fn sampler(filter: u32) -> Sampler {
-    Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg: 0, space: 0, vis: 0 }
+    Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg: 0, space: 0, vis: 0, flags: 0 }
 }
 
 /// D3D12_FILTER's defined values: point or linear min, mag, mip, or ANISOTROPIC, each with a
@@ -125,7 +130,7 @@ fn root_signatures_are_the_clause() {
         }
     }
     for v in 0..=4 {
-        assert_eq!(Version::of(v).is_some(), v == 1 || v == 2);
+        assert_eq!(Version::of(v).is_some(), (1..=3).contains(&v));
     }
     let flag_values: Vec<u32> = (0..0x20u32).chain(0x1_0000..0x1_0020).chain((5..32).map(|b| 1 << b)).collect();
     for ty in 0..=5 {
@@ -334,7 +339,7 @@ fn read_rts0(p: &[u8]) -> (u32, u32, Vec<Param>, Vec<Sampler>) {
     let ss = (0..ns as usize)
         .map(|i| {
             let w = |k: usize| word(p, so as usize + 52 * i + 4 * k);
-            Sampler { filter: w(0), address: [w(1), w(2), w(3)], bias: w(4), aniso: w(5), cmp: w(6), border: w(7), min_lod: w(8), max_lod: w(9), reg: w(10), space: w(11), vis: w(12) }
+            Sampler { filter: w(0), address: [w(1), w(2), w(3)], bias: w(4), aniso: w(5), cmp: w(6), border: w(7), min_lod: w(8), max_lod: w(9), reg: w(10), space: w(11), vis: w(12), flags: 0 }
         })
         .collect();
     assert_eq!(p.len(), so as usize + 52 * ns as usize);

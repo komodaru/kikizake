@@ -11,7 +11,7 @@ pub enum DescKind {
 }
 
 impl DescKind {
-    fn ty(self) -> u32 {
+    pub fn ty(self) -> u32 {
         match self {
             DescKind::Cbv => 2,
             DescKind::Srv => 3,
@@ -37,6 +37,8 @@ pub enum Param {
     Table { vis: u32, ranges: Vec<Range> },
     Constants { reg: u32, space: u32, n: u32, vis: u32 },
     Desc { kind: DescKind, reg: u32, space: u32, vis: u32, flags: u32 },
+    /// a ParameterType past UAV
+    Other { ty: u32, vis: u32 },
 }
 
 /// a static sampler as the executor makes it: wrap, LOD bias 0, anisotropy 16, NEVER, transparent
@@ -56,12 +58,26 @@ pub struct Sampler {
     pub reg: u32,
     pub space: u32,
     pub vis: u32,
+    /// D3D12_STATIC_SAMPLER_DESC1's Flags (1.2's)
+    pub flags: u32,
 }
 
 impl Sampler {
+    /// the 13 words of D3D12_STATIC_SAMPLER_DESC, as the structure and the blob hold them
+    pub fn words(&self) -> [u32; 13] {
+        let [u, v, w] = self.address;
+        [self.filter, u, v, w, self.bias, self.aniso, self.cmp, self.border, self.min_lod, self.max_lod, self.reg, self.space, self.vis]
+    }
+
+    /// a sampler of those words and its flags
+    pub fn of(words: [u32; 13], flags: u32) -> Sampler {
+        let [filter, u, v, w, bias, aniso, cmp, border, min_lod, max_lod, reg, space, vis] = words;
+        Sampler { filter, address: [u, v, w], bias, aniso, cmp, border, min_lod, max_lod, reg, space, vis, flags }
+    }
+
     /// what "s" makes: wrap, no bias, 16 anisotropy, LESS, transparent black, LOD 0 to max
     fn plain(filter: u32, reg: u32, space: u32, vis: u32) -> Sampler {
-        Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg, space, vis }
+        Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg, space, vis, flags: 0 }
     }
 }
 
@@ -70,16 +86,36 @@ impl Sampler {
 pub enum Version {
     V1_0,
     V1_1,
+    V1_2,
 }
 
 impl Version {
-    /// D3D_ROOT_SIGNATURE_VERSION_1_0 (1) and _1_1 (2); None for the others
+    /// D3D_ROOT_SIGNATURE_VERSION_1_0 (1), _1_1 (2) and _1_2 (3); None for the others
     pub fn of(v: u32) -> Option<Version> {
         match v {
             1 => Some(Version::V1_0),
             2 => Some(Version::V1_1),
+            3 => Some(Version::V1_2),
             _ => None,
         }
+    }
+
+    pub fn number(self) -> u32 {
+        match self {
+            Version::V1_0 => 1,
+            Version::V1_1 => 2,
+            Version::V1_2 => 3,
+        }
+    }
+
+    /// whether ranges and root descriptors have flags (from 1.1)
+    pub fn flagged(self) -> bool {
+        self != Version::V1_0
+    }
+
+    /// whether static samplers have flags (1.2)
+    pub fn sampler_flagged(self) -> bool {
+        self == Version::V1_2
     }
 }
 
@@ -112,13 +148,17 @@ pub fn parse(words: &[String]) -> Option<(Vec<Param>, Vec<Sampler>)> {
                 i += 5;
                 continue;
             }
-            ("S", None) => {
+            (full @ ("S" | "S1"), None) => {
                 if ss.len() == MAX_SAMPLERS {
                     return None;
                 }
-                let w: Vec<u32> = (1..=13).map(|k| at(i + k)).collect::<Option<_>>()?;
-                ss.push(Sampler { filter: w[0], address: [w[1], w[2], w[3]], bias: w[4], aniso: w[5], cmp: w[6], border: w[7], min_lod: w[8], max_lod: w[9], reg: w[10], space: w[11], vis: w[12] });
-                i += 14;
+                let mut w = [0; 13];
+                for (k, w) in (1..).zip(&mut w) {
+                    *w = at(i + k)?;
+                }
+                let flags = if full == "S1" { at(i + 14)? } else { 0 };
+                ss.push(Sampler::of(w, flags));
+                i += if full == "S1" { 15 } else { 14 };
                 continue;
             }
             _ if ps.len() == MAX_PARAMS => return None,
@@ -129,6 +169,12 @@ pub fn parse(words: &[String]) -> Option<(Vec<Param>, Vec<Sampler>)> {
             (_, Some(kind)) => {
                 ps.push(Param::Desc { kind, reg: at(i + 1)?, space: at(i + 2)?, vis: at(i + 3)?, flags: at(i + 4)? });
                 i += 5;
+            }
+            ("p", None) => {
+                // (the types with words of their own are written with them)
+                let ty = at(i + 1).filter(|&ty| ty > 4)?;
+                ps.push(Param::Other { ty, vis: at(i + 2)? });
+                i += 3;
             }
             ("t", None) => {
                 let vis = at(i + 1)?;
@@ -160,131 +206,6 @@ pub const MAXTOK: usize = 80;
 pub const RSTOK: usize = 1024;
 pub const RSPOOL: usize = 16384;
 
-/// a register class: b (constant buffers and root constants), t, u, s
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Class {
-    B,
-    T,
-    U,
-    S,
-}
-
-impl DescKind {
-    fn class(self) -> Class {
-        match self {
-            DescKind::Cbv => Class::B,
-            DescKind::Srv => Class::T,
-            DescKind::Uav => Class::U,
-        }
-    }
-}
-
-/// D3D12_DESCRIPTOR_RANGE_TYPE: SRV, UAV, CBV, SAMPLER; None past them
-fn range_class(ty: u32) -> Option<Class> {
-    match ty {
-        0 => Some(Class::T),
-        1 => Some(Class::U),
-        2 => Some(Class::B),
-        3 => Some(Class::S),
-        _ => None,
-    }
-}
-
-/// registers a parameter or sampler binds: class, space, visibility, first and last register
-type Binding = (Class, u32, u32, u32, u32);
-
-fn bindings(ps: &[Param], ss: &[Sampler]) -> Vec<Binding> {
-    let mut v = Vec::new();
-    for p in ps {
-        match p {
-            Param::Table { vis, ranges } => {
-                for r in ranges {
-                    if let Some(c) = range_class(r.ty) {
-                        // (UINT_MAX descriptors: unbounded, to the last register)
-                        let hi = if r.n == u32::MAX { u32::MAX } else { r.base.saturating_add(r.n.saturating_sub(1)) };
-                        v.push((c, r.space, *vis, r.base, hi));
-                    }
-                }
-            }
-            Param::Constants { reg, space, vis, .. } => v.push((Class::B, *space, *vis, *reg, *reg)),
-            Param::Desc { kind, reg, space, vis, .. } => v.push((kind.class(), *space, *vis, *reg, *reg)),
-        }
-    }
-    for s in ss {
-        v.push((Class::S, s.space, s.vis, s.reg, s.reg));
-    }
-    v
-}
-
-/// a static sampler's D3D12_FILTER: point or linear min (0x10), mag (4) and mip (1), or
-/// ANISOTROPIC (0x55, all linear), with a reduction (0x80 comparison, 0x100 minimum, 0x180 maximum)
-/// (MEASURED, golden d3d12-* rootsig-*: MIN_MAG_ANISOTROPIC_MIP_POINT, 0x54, refused)
-/// a static sampler's other fields (re/d3d12 objects 3.3, to be measured, golden d3d12-*
-/// rootsig-*: addresses WRAP..MIRROR_ONCE, a bias of -16 to 15.99, anisotropy up to 16 (0
-/// taken), a comparison function NEVER..ALWAYS only for comparison filters, LODs not NaN, any
-/// border color, MinLOD past MaxLOD taken)
-fn sampler_fields_ok(s: &Sampler) -> bool {
-    crate::spec::hit(crate::spec::clause::D3D12_ROOTSIG_SAMPLER);
-    let bias = f32::from_bits(s.bias);
-    s.address.iter().all(|a| (1..=5).contains(a))
-        && (-16.0..=15.99).contains(&bias)
-        && s.aniso <= 16
-        && (s.filter & 0x180 != 0x80 || (1..=8).contains(&s.cmp))
-        && !f32::from_bits(s.min_lod).is_nan()
-        && !f32::from_bits(s.max_lod).is_nan()
-}
-
-fn filter_ok(f: u32) -> bool {
-    f & !0x1d5 == 0 && (f & 0x40 == 0 || f & 0x55 == 0x55)
-}
-
-/// D3D12SerializeVersionedRootSignature's verdict on a description: whether it serializes
-/// (MEASURED, golden d3d12-* rootsig-*; Microsoft Learn "Root Signature Limits", "Using Descriptor
-/// Tables", "D3D12_ROOT_DESCRIPTOR_FLAGS", "D3D12_DESCRIPTOR_RANGE_FLAGS", "D3D12_ROOT_SIGNATURE_FLAGS"):
-/// the size limit is not the serializer's (cost, CreateRootSignature's), empty tables are taken
-pub fn valid(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> bool {
-    let v11 = ver == Version::V1_1;
-    // (visibility ALL..MESH)
-    let vis_ok = |v: u32| v <= 7;
-    // (DATA_VOLATILE, DATA_STATIC_WHILE_SET_AT_EXECUTE, DATA_STATIC: at most one)
-    let data_ok = |f: u32| (f & 0xe).count_ones() <= 1;
-    let params = ps.iter().all(|p| match p {
-        Param::Table { vis, ranges } => {
-            let sampler = ranges.iter().filter(|r| r.ty == 3).count();
-            vis_ok(*vis)
-                && (sampler == 0 || sampler == ranges.len())
-                && ranges.iter().all(|r| {
-                    range_class(r.ty).is_some()
-                        && r.n != 0
-                        // (a bounded range ends by the last register: golden rootsig-437)
-                        && (r.n == u32::MAX || r.base.checked_add(r.n - 1).is_some())
-                        && (!v11
-                            || if r.ty == 3 {
-                                r.flags & !1 == 0
-                            } else {
-                                // (DESCRIPTORS_STATIC_KEEPING_BUFFER_BOUNDS_CHECKS not with
-                                // DESCRIPTORS_VOLATILE: golden rootsig-232)
-                                r.flags & !(1 | 0xe | 0x10000) == 0 && data_ok(r.flags) && r.flags & 0x10001 != 0x10001
-                                    // (nor DATA_STATIC: golden rootsig-522)
-                                    && r.flags & 9 != 9
-                            })
-                })
-        }
-        Param::Constants { vis, .. } => vis_ok(*vis),
-        Param::Desc { vis, flags, .. } => vis_ok(*vis) && (!v11 || (*flags & !0xe == 0 && data_ok(*flags))),
-    });
-    let samplers = ss.iter().all(|s| vis_ok(s.vis) && filter_ok(s.filter) && sampler_fields_ok(s));
-    // (no register bound twice where the visibilities meet: golden rootsig-133..137, 157)
-    let bs = bindings(ps, ss);
-    let apart = bs.iter().enumerate().all(|(i, a)| {
-        bs[i + 1..].iter().all(|b| !(a.0 == b.0 && a.1 == b.1 && (a.2 == b.2 || a.2 == 0 || b.2 == 0) && a.3 <= b.4 && b.3 <= a.4))
-    });
-    // (the defined flags, and 0x80000000; LOCAL_ROOT_SIGNATURE (0x80) alone: golden d3d12-*
-    // rootsig-366..410, 534)
-    let flags_ok = flags & !(0xfff | 0x8000_0000) == 0 && (flags & 0x80 == 0 || flags == 0x80);
-    params && samplers && apart && flags_ok
-}
-
 /// the root signature's cost in DWORDs (a table 1, a constant 1, a root descriptor 2):
 /// CreateRootSignature takes at most 64 (MEASURED, golden d3d12-* rootsig-12: 65 constants
 /// serialize, the blob is refused)
@@ -294,6 +215,7 @@ pub fn cost(ps: &[Param]) -> u64 {
             Param::Table { .. } => 1,
             Param::Constants { n, .. } => *n as u64,
             Param::Desc { .. } => 2,
+            Param::Other { .. } => 0,
         })
         .sum()
 }
@@ -304,11 +226,11 @@ fn put(v: &mut Vec<u8>, w: u32) {
 
 /// the RTS0 part: header (version, parameters and their offset, samplers and their offset, flags),
 /// the parameters' (type, visibility, payload offset), the payloads in order (a table's range
-/// count and offset, its ranges after), then the samplers
+/// count and offset, its ranges after), then the samplers, with their flags from 1.2
 pub fn rts0(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> Vec<u8> {
-    let v11 = ver == Version::V1_1;
+    let v11 = ver.flagged();
     let mut v = Vec::new();
-    put(&mut v, if v11 { 2 } else { 1 });
+    put(&mut v, ver.number());
     put(&mut v, ps.len() as u32);
     put(&mut v, 24);
     put(&mut v, ss.len() as u32);
@@ -323,6 +245,7 @@ pub fn rts0(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> Vec<u8> {
             Param::Table { vis, .. } => (0, *vis),
             Param::Constants { vis, .. } => (1, *vis),
             Param::Desc { kind, vis, .. } => (kind.ty(), *vis),
+            Param::Other { ty, vis } => (*ty, *vis),
         };
         let h = headers + 12 * k;
         let payload = v.len() as u32;
@@ -356,13 +279,17 @@ pub fn rts0(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> Vec<u8> {
                     put(&mut v, *flags);
                 }
             }
+            Param::Other { .. } => {}
         }
     }
     let so = v.len() as u32;
     v[16..20].copy_from_slice(&so.to_le_bytes());
     for s in ss {
-        for w in [s.filter, s.address[0], s.address[1], s.address[2], s.bias, s.aniso, s.cmp, s.border, s.min_lod, s.max_lod, s.reg, s.space, s.vis] {
+        for w in s.words() {
             put(&mut v, w);
+        }
+        if ver.sampler_flagged() {
+            put(&mut v, s.flags);
         }
     }
     v
