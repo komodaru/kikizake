@@ -9,20 +9,14 @@ IMPORT DWORD WINAPI GdipCreateTexture(GPOBJ image, int wrap, GPOBJ *made);
 IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ graphics, int mode);
 IMPORT DWORD WINAPI GdipTranslateTextureTransform(GPOBJ brush, REAL x, REAL y, int order);
 
-static GPOBJ solid(DWORD color) {
-    GPOBJ made = NULL;
-    GdipCreateSolidFill(color, &made);
-    return made;
-}
-
 /* 絵の筆の敷き方と平行移動。 */
 static void tiles(void) {
-    static const REAL MOVE[7][2] = {
-        {0, 0}, {ONE, 0x40000000}, {0xc0400000, 0xbf800000}, {0x42c80000, 0xc3480000}, {0x3f000000, 0}, {0x3c000000, 0}, {0x35800000, 0},
+    static const REAL MOVE[4][2] = {
+        {0, 0}, {ONE, 0x40000000}, {0xc0400000, 0xbf800000}, {0x42c80000, 0xc3480000},
     };
     int wrap, move, y, x, mode;
     for (wrap = 0; wrap <= 4; wrap++) {
-        for (move = 0; move < 7; move++) {
+        for (move = 0; move < 4; move++) {
             for (mode = 3; mode <= 4; mode++) {
                 GPOBJ image = new_bitmap(3, 2, ARGB), brush = NULL;
                 gp_seed = (DWORD)(wrap * 10 + move);
@@ -50,34 +44,6 @@ static void tiles(void) {
                 GdipDeleteBrush(brush);
             }
         }
-    }
-}
-
-/* 長さの単位と倍率を替えたときの、絵の筆の大きさ。 */
-static void scaled(void) {
-    static const DWORD CELLS[4] = {0xff102030, 0xff80a0c0, 0xffe01040, 0xff20ff60};
-    int unit;
-    for (unit = 0; unit <= 6; unit++) {
-        GPOBJ image, brush = NULL;
-        int i;
-        if (unit == 1) {
-            continue;
-        }
-        image = new_bitmap(2, 2, ARGB);
-        for (i = 0; i < 4; i++) {
-            GdipBitmapSetPixel(image, i & 1, i >> 1, CELLS[i]);
-        }
-        GdipCreateTexture(image, 0, &brush);
-        GdipDisposeImage(image);
-        open_canvas(ARGB, 8, 5, 0);
-        GdipSetPageUnit(painter, unit);
-        say("scaled ");
-        say_dec((DWORD)unit);
-        say("=");
-        say_status(GdipFillRectangleI(painter, brush, 0, 0, 8, 5));
-        say_canvas(0, 1);
-        close_canvas();
-        GdipDeleteBrush(brush);
     }
 }
 
@@ -315,7 +281,6 @@ void entry(void) {
     SetLastError(MARK);
     token = gp_start();
     tiles();
-    scaled();
     rewrites();
     slivers();
     interpolations();

@@ -51,6 +51,13 @@ static void close_canvas(void) {
     GdipDisposeImage(canvas);
 }
 
+/* 色 `color` の一色の筆。 */
+static inline GPOBJ solid(DWORD color) {
+    GPOBJ made = NULL;
+    GdipCreateSolidFill(color, &made);
+    return made;
+}
+
 /* 行ごとの、画素の占めるバイト。`step` 個ごとに、始めの `from` 個を飛ばして書く。 */
 static void say_canvas(int from, int step) {
     int depth = (int)(bits_format >> 8 & 0xffu), y, x;
