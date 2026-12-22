@@ -9,7 +9,38 @@ import windows
 from catalog import Catalog, tokens
 
 
+# Rules for answers no recording holds (setters that print only their failures). A new rule binds.
+UNBOUND = {
+    ("d9fvf", r"fvf hr"),
+    ("d9palette", r"palette hr"),
+    ("d9scissor", r"scissor hr"),
+    ("d9settex", r"settex hr"),
+    ("d9target", r"target depth failed"),
+    ("d9texfill", r"texfill hr"),
+    ("d9viewport", r"viewport hr"),
+    ("d9xform", r"xform hr"),
+    ("device11b", r"device11b failed"),
+    ("draw", r"draw hr"),
+    ("open", r"open = (?:[0-9a-fA-F]+ ){10}"),
+    ("open", r"open = (?:[0-9a-fA-F]+ ){5}"),
+    ("open 2 0 kmt", r"open hr"),
+    ("rs set", r"rs -?\d+ set hr"),
+    ("ss set", r"ss -?\d+ -?\d+ set hr"),
+    ("tss set", r"tss -?\d+ -?\d+ set hr"),
+    ("x9load", r"load hr"),
+    ("x9loadtex", r"load hr"),
+}
+
+
 class Rules(unittest.TestCase):
+    def test_every_rule_binds_a_recorded_answer(self):
+        root = Path(__file__).parents[2]
+        self.assertEqual({rule[:2] for rule in windows.unbound(root, windows.RULES)}, UNBOUND)
+        # (a label that stops before the line's end is dead unless the rule asks for whole lines)
+        part = ("rootread12", "read old hr 00000000", "D3D12CreateRootSignatureDeserializer")
+        whole = ("rootread12", "read old hr 00000000 made", "D3D12CreateRootSignatureDeserializer", True)
+        self.assertEqual(windows.unbound(root, {"d3d12root": [part, whole]}), {part})
+
     def test_docs_alone_have_no_weight(self):
         self.assertEqual(build.state({"doc": "p", "proof": "q"}, []), 0)
         self.assertEqual(build.state({"call": "p"}, []), 2)

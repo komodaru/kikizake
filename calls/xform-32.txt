@@ -1,4 +1,4 @@
-kikizake calls xform-32 cases e6fb30b263d20797 src 7032fa8ab0f90607e940f2b0083bb2d086120f35a233e4d1f135741552a69b0c shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 1108166 other 0
+kikizake calls xform-32 cases e6fb30b263d20797 src 644020556d482268552ba079a23039aeb1aa67efbeb9f230fef4a35d77839012 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 1108166 other 0
 case defaults
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2

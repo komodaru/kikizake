@@ -6,8 +6,10 @@
 //! GENERATORS pairs each suite with its generator in src/generators/. SUITES derives the names.
 
 mod d2d;
+mod d2dmatrix;
 mod d3d11;
 pub mod d3d12;
+mod d3d12root;
 pub mod d3ddraw;
 mod d3dres;
 mod d3dsync;
@@ -74,6 +76,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("ddraw", ddraw::ddraw),
     ("d2d", d2d::d2d),
     ("d2dlimits", d2d::d2dlimits),
+    ("d2dmatrix", d2dmatrix::d2dmatrix),
     ("d2dhugecurve", d2d::d2dhugecurve),
     ("d2doutlinehollow", d2d::d2doutlinehollow),
     ("d2dgradientmap", d2d::d2dgradientmap),
@@ -93,6 +96,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d12", d3d12::d3d12),
     ("dxgi", d3d12::dxgi),
     ("d3d12rm", d3d12::d3d12rm),
+    ("d3d12root", d3d12root::d3d12root),
     ("d3d10res", d3dres::d3d10res),
     ("d3d11res", d3dres::d3d11res),
     ("lines", gdiline::lines),
