@@ -9,7 +9,7 @@ void entry(void){
  out=GetStdHandle(STD_OUTPUT_HANDLE); token=gp_start(); g=new_canvas(&image);
  GdipNewPrivateFontCollection(&coll);say_status(GdipPrivateAddMemoryFont(coll,ALLFONT,sizeof ALLFONT));GdipGetFontCollectionFamilyList(coll,1,&fam,&n);say_status(GdipCreateFont(fam,0x41800000,0,2,&font));end_line();
  GdipCreateStringFormat(0x6004,0,&q); GdipSetStringFormatTrimming(q,0);
- for(i=1;i<0x10000;i++){U16 t[4];REAL b[4]={0,0,0,0};int c=0,l=0;char o[2*NR+3];
+ for(i=1;i<0x10000;i++)if(i<0x3100||i>0xd700||(i&63)==0){U16 t[4];REAL b[4]={0,0,0,0};int c=0,l=0;char o[2*NR+3];
   t[0]='A';t[1]=(U16)i;say_status(GdipMeasureString(g,t,2,font,R,NULL,b,&c,&l));say_words(b+2,2);say_dec(c);say_dec(l);say(" ");
   t[0]='z';t[1]=' ';
   for(k=0;k<(int)NR;k++){c=15;t[2]=(U16)i;t[3]=REP[k];GdipMeasureString(g,t,4,font,W,q,b,&c,&l);o[k]=hx(c);}
