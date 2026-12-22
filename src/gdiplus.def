@@ -263,3 +263,4 @@ GdipVectorTransformMatrixPoints@12
 GdipVectorTransformMatrixPointsI@12
 GdiplusShutdown@4
 GdiplusStartup@12
+GdipSetWorldTransform@8
