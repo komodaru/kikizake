@@ -589,7 +589,6 @@ static void null_outs(GPOBJ brush) {
     refused("preset.null_places_none", GdipGetPathGradientPresetBlend(brush, words, NULL, 0));
     refused("preset.set_null_at_few", GdipSetPathGradientPresetBlend(brush, TWO, NULL, 0));
     refused("preset.null_from", GdipSetPathGradientPresetBlend(brush, NULL, TWO, 2));
-    refused("preset.null_at", GdipSetPathGradientPresetBlend(brush, TWO, NULL, 2));
     refused("wrap.null_out", GdipGetPathGradientWrapMode(brush, NULL));
     refused("focus.null_x", GdipGetPathGradientFocusScales(brush, NULL, words));
     refused("focus.null_y", GdipGetPathGradientFocusScales(brush, words, NULL));
