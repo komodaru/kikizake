@@ -1836,6 +1836,28 @@ impl Gdi {
                 }
             }
         }
+        // MEASURED (4bpp phantom bright-lane probes): on a 4bpp destination the first
+        // out-of-bitmap column right of a single in-bounds window column inverse-quantizes
+        // as white — stable, content-independent, truecolor formats write the zero lane
+        if dest.s.bpp == 4 && w == sw && !flipx {
+            let nvalid = (0..sw).filter(|&rx| {
+                let xx = sxq(rx);
+                xx >= 0 && xx < src.w
+            }).count();
+            let edgevalid = sxq(sw.wrapping_sub(1)).wrapping_add(1) == src.w || (0..sw).any(|rx| sxq(rx) == src.w.wrapping_sub(1));
+            if nvalid == 1 && edgevalid {
+                for ox in 0..wi {
+                    let o32 = i32::try_from(ox).unwrap_or_default();
+                    if sxq(o32) == src.w {
+                        for oy in 0..hi {
+                            let y32 = i32::try_from(oy).unwrap_or_default();
+                            let white = halftone_destbytes_ms(&tmp, [255, 255, 255], x.wrapping_add(o32), y.wrapping_add(y32), false);
+                            tmp.set(o32, y32, white);
+                        }
+                    }
+                }
+            }
+        }
         let temp = Slot::new(tmp);
         // MEASURED (dest-prefill probes, random-54's oracle byte-exact): on an axis the
         // transfer does not scale, output positions whose source column or row falls
@@ -2048,12 +2070,13 @@ impl Gdi {
             0
         };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
-        let hxedge = std::env::var("HALFMIXX").unwrap_or_default() == "edge";
+        let hxmode = std::env::var("HALFMIXX").unwrap_or_default();
         for ry in 0..shu {
             for rx in 0..swu {
                 let mut xq = sxq(i32::try_from(rx).unwrap_or_default());
                 if hxedge && w > sw && xq >= src.w && xq.wrapping_sub(src.w) < 16 {
                     xq = src.w.wrapping_sub(1);
+
                 }
                 let v = halftone_srcbytes_clamp(src, xq, syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
