@@ -674,6 +674,18 @@ static void transforms(void) {
             end_line();
         }
     }
+    GdipCreateMatrix2(ONE, 0, 0x3f000000, ONE, 0x40000000, 0xbf800000, &other);
+    for (i = 0; i < 5; i++) {
+        GdipSetLineTransform(brush, matrix);
+        say("multiply ");
+        say_hex((DWORD)ORDERS[i]);
+        say("=");
+        say_status(GdipMultiplyLineTransform(brush, other, ORDERS[i]));
+        say_transform(brush);
+        end_line();
+    }
+    GdipDeleteMatrix(other);
+    other = NULL;
     refused("set.flat", GdipSetLineTransform(brush, flat));
     shown("set.flat.after", brush);
     refused("multiply.flat", GdipMultiplyLineTransform(brush, flat, 0));
