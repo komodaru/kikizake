@@ -48,6 +48,11 @@ fn tri(s: &mut String, p: [(f32, f32); 3], c: [u32; 3], z: f32) {
     writeln!(s, "d9fvf {FVF_TL:#x}\nd9draw 4 3 {} {} {}", v(p[0].0, p[0].1, z, c[0], None), v(p[1].0, p[1].1, z, c[1], None), v(p[2].0, p[2].1, z, c[2], None));
 }
 
+/// a whole number of `low..=high`, drawn
+fn drawn(r: &mut XorShift32, low: i64, high: i64) -> f32 {
+    r.range(low, high) as f32
+}
+
 fn suite(v8: bool) -> String {
     let (name, api, dev) = if v8 { ("d3d8draw", "Direct3D 8", "device8") } else { ("d3d9draw", "Direct3D 9", "device") };
     let mut s = format!("# gpu\n# kikizake suite {name}: {api} drawing: clears, texture formats, rasterization, blending, tests, texture stages (SPEC.md). Made by `kikizake gen {name}`.\n");
@@ -141,8 +146,8 @@ fn suite(v8: bool) -> String {
     for i in 0..24 {
         open(&mut s, &format!("raster-edges-{i}"), 21, 16, 16);
         writeln!(s, "d9clear 1 0 0 0\nrs set 22 1");
-        let (x0, y0) = (r.range(-2, 8) as f32, r.range(-2, 8) as f32);
-        let (x1, y1) = (x0 + r.range(1, 10) as f32, y0 + r.range(1, 10) as f32);
+        let (x0, y0) = (drawn(&mut r, -2, 8), drawn(&mut r, -2, 8));
+        let (x1, y1) = (x0 + drawn(&mut r, 1, 10), y0 + drawn(&mut r, 1, 10));
         let (a, b, c, d) = ((x0, y0), (x1, y0), (x0, y1), (x1, y1));
         if r.chance(2) {
             tri(&mut s, [a, b, c], [0xffff_0000; 3], 0.0);
@@ -940,7 +945,7 @@ fn suite(v8: bool) -> String {
         }
         let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
         for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
-            let (nx, ny) = (r.range(-8, 8) as f32 / 10.0, r.range(-8, 8) as f32 / 10.0);
+            let (nx, ny) = (drawn(&mut r, -8, 8) / 10.0, drawn(&mut r, -8, 8) / 10.0);
             let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
             let k = if i == 2 || i == 3 { 0.5 + r.range(0, 8) as f32 / 4.0 } else { 1.0 };
             write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx * k), fb(ny * k), fb(nz * k));
@@ -1239,7 +1244,7 @@ fn suite(v8: bool) -> String {
         writeln!(s, "tss set 0 1 2\ntss set 0 4 2\ntss set 1 1 {op}\ntss set 1 2 1\ntss set 1 3 0\ntss set 1 4 {op}\ntss set 1 5 1\ntss set 1 6 0\ntss set 2 1 22\ntss set 2 4 2\ntss set 3 1 4\ntss set 3 2 2\ntss set 3 3 1\ntss set 3 4 4\ntss set 3 5 2\ntss set 3 6 1");
         writeln!(s, "tss set 1 11 0\ntss set 2 11 0\ntss set 3 11 0");
         for k in 7..=10 {
-            writeln!(s, "tss set 2 {k} {}", fb(r.range(-8, 8) as f32 / 16.0));
+            writeln!(s, "tss set 2 {k} {}", fb(drawn(&mut r, -8, 8) / 16.0));
         }
         quad(&mut s, 0.0, 0.0, 16.0, 16.0, 0.0, r.next());
         writeln!(s, "d9rt\nend");
@@ -1250,7 +1255,7 @@ fn suite(v8: bool) -> String {
         open(&mut s, &format!("tci-turn-{i}"), 21, 16, 16);
         writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9settex 0 0", r.next());
         texture_stage(&mut s);
-        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", [0x10000u32, 0x30000][(i % 2) as usize], i / 2 % 2);
+        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", if i % 2 == 0 { 0x10000u32 } else { 0x30000 }, i / 2 % 2);
         writeln!(s, "d9xform {}{}", if i < 4 { 256 } else { 2 }, mat([0.9, 0.2, 0.1, 0.25, -0.3, 0.8, 0.2, -0.125, 0.1, 0.0, 0.7, 0.5, 0.1, -0.2, 0.2, 1.0]));
         let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
         for (x, y) in [(-0.6f32, 0.6f32), (0.6, 0.6), (-0.6, -0.6), (0.6, -0.6)] {

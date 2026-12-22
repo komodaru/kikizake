@@ -1665,10 +1665,10 @@ pub fn camera_space(p: [f32; 3], world: [f32; 16], view: [f32; 16]) -> [f32; 4] 
 /// the determinant of the columns a, b, c, d, in f64: the 2 x 2 minors of a and b times those of
 /// c and d
 fn volume([a, b, c, d]: [[f64; 4]; 4]) -> f64 {
-    let m = |x: [f64; 4], y: [f64; 4], i: usize, j: usize| x[i] * y[j] - x[j] * y[i];
-    m(a, b, 0, 1) * m(c, d, 2, 3) - m(a, b, 0, 2) * m(c, d, 1, 3) + m(a, b, 0, 3) * m(c, d, 1, 2) + m(a, b, 1, 2) * m(c, d, 0, 3)
-        - m(a, b, 1, 3) * m(c, d, 0, 2)
-        + m(a, b, 2, 3) * m(c, d, 0, 1)
+    let m = |[xi, xj]: [f64; 2], [yi, yj]: [f64; 2]| xi * yj - xj * yi;
+    m([a[0], a[1]], [b[0], b[1]]) * m([c[2], c[3]], [d[2], d[3]]) - m([a[0], a[2]], [b[0], b[2]]) * m([c[1], c[3]], [d[1], d[3]]) + m([a[0], a[3]], [b[0], b[3]]) * m([c[1], c[2]], [d[1], d[2]]) + m([a[1], a[2]], [b[1], b[2]]) * m([c[0], c[3]], [d[0], d[3]])
+        - m([a[1], a[3]], [b[1], b[3]]) * m([c[0], c[2]], [d[0], d[2]])
+        + m([a[2], a[3]], [b[2], b[3]]) * m([c[0], c[1]], [d[0], d[1]])
 }
 
 /// D3D9.STAGE.TCIGEN: a normal in camera space: (n, 0) through the inverse transpose of the whole
@@ -1678,11 +1678,12 @@ pub fn camera_normal(n: [f32; 3], world: [f32; 16], view: [f32; 16], normalize: 
     let wv: [f32; 16] = std::array::from_fn(|i| (0..4).fold(0.0f32, |s, k| s + world[i / 4 * 4 + k] * view[k * 4 + i % 4]));
     let columns: [[f64; 4]; 4] = std::array::from_fn(|c| std::array::from_fn(|r| f64::from(wv[r * 4 + c])));
     let whole = volume(columns);
-    let normal = [f64::from(n[0]), f64::from(n[1]), f64::from(n[2]), 0.0];
+    let [x, y, z] = n.map(f64::from);
+    let normal = [x, y, z, 0.0];
     let t: [f32; 3] = std::array::from_fn(|j| {
         let mut with = columns;
         with[j] = normal;
-        (volume(with) / whole) as f32
+        super::d2d::single(volume(with) / whole)
     });
     if normalize {
         let l = (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]).sqrt();
