@@ -175,6 +175,17 @@ static inline void blends(GPOBJ brush) {
     lengths("get.blend", brush, 0);
     SET_PRESET(brush, COLORS, PLACES[0], 4);
     lengths("get.preset", brush, 4);
+    for (count = -1; count < 4; count++) {              /* 色の並びより短い溜めなら、係数を読む前に断る */
+        clear();
+        say("get.short ");
+        say_hex((DWORD)count);
+        say("=");
+        say_status(GET_BLEND(brush, factors, places, count));
+        say_words(factors, 4);
+        say(" /");
+        say_words(places, 4);
+        end_line();
+    }
     SET_BLEND(brush, FACTORS, PLACES[0], 1);
     lengths("get.one", brush, 0);
     for (i = 0; i < 14; i++) {
