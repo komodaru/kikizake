@@ -15,6 +15,7 @@ IMPORT DWORD WINAPI GdipGetGenericFontFamilyMonospace(GPOBJ *made);
 #define MOST 2000
 
 static GPOBJ families[MOST];
+static GPOBJ painter;
 
 /* 名前を、0 の前まで四桁の 16 進で続けて書く。 */
 static void say_units(const U16 *text) {
@@ -37,10 +38,15 @@ static void say_called(GPOBJ family, DWORD language) {
     say_units(text);
 }
 
-/* 英語・日本語・既定の言語の名前と、四つの寸法。 */
+/* 英語・日本語・既定の言語・LOGFONT の名前と、四つの寸法と、LOGFONT の文字集合。 */
 static void say_family(const char *name, GPOBJ family) {
     U16 cells[4] = {0, 0, 0, 0};
+    DWORD log[23];
+    GPOBJ font = NULL;
     DWORD i;
+    GdipCreateFont(family, ONE, 0, 2, &font);
+    GdipGetLogFontW(font, painter, log);
+    GdipDeleteFont(font);
     GdipGetEmHeight(family, 0, cells);
     GdipGetCellAscent(family, 0, cells + 1);
     GdipGetCellDescent(family, 0, cells + 2);
@@ -49,10 +55,13 @@ static void say_family(const char *name, GPOBJ family) {
     say_called(family, 0x409);
     say_called(family, 0x411);
     say_called(family, 0);
+    say_units((const U16 *)(log + 7));
     for (i = 0; i < 4; i++) {
         say(" ");
         say_dec(cells[i]);
     }
+    say(" ");
+    say_dec(log[5] >> 24);
     end_line();
 }
 
@@ -81,6 +90,7 @@ static void aliases(void) {
 
 void entry(void) {
     GPOBJ installed = NULL;
+    GPOBJ image;
     GPOBJ family = NULL;
     int count = 0;
     int found = 0;
@@ -88,6 +98,7 @@ void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
+    painter = new_canvas(&image);
     GdipGetGenericFontFamilySansSerif(&family);
     say_family("sans", family);
     GdipGetGenericFontFamilySerif(&family);

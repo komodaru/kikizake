@@ -265,11 +265,16 @@ static void files(void) {
     file = CreateFileA("gdipfam.dat", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
     WriteFile(file, "this file holds no font", 23, &written, NULL);
     CloseHandle(file);
+    file = CreateFileA("gdipfam.0", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    CloseHandle(file);
     GdipNewPrivateFontCollection(&collection);
     SetLastError(MARK);
     refused("file.null", GdipPrivateAddFontFile(collection, NULL));
     refused("file.absent", GdipPrivateAddFontFile(collection, u"gdipfam.absent"));
+    refused("file.nodirectory", GdipPrivateAddFontFile(collection, u"gdipfam.absent\\gdipfam.ttf"));
+    refused("file.directory", GdipPrivateAddFontFile(collection, u"."));
     refused("file.noname", GdipPrivateAddFontFile(collection, u""));
+    refused("file.empty", GdipPrivateAddFontFile(collection, u"gdipfam.0"));
     refused("file.text", GdipPrivateAddFontFile(collection, u"gdipfam.dat"));
     counted("file.count", collection);
     refused("file.add", GdipPrivateAddFontFile(collection, u"gdipfam.ttf"));
