@@ -5079,7 +5079,7 @@ fn frame_selection_and_missing_error_are_exact() {
     assert_eq!(out[6], out[2]);
 }
 
-/// scaler format selection is a finite 15x5 table, and size validation follows the 32-bit row
+/// scaler format selection is a finite 23x5 table, and size validation follows the 32-bit row
 /// and byte arithmetic-overflow rules while preserving the source on failure.
 #[test]
 fn scaler_format_matrix_and_size_errors_are_exhaustive() {
@@ -5087,14 +5087,14 @@ fn scaler_format_matrix_and_size_errors_are_exhaustive() {
         match (f, mode) {
             ("gray16", "fant") => ("grayfloat", "grayfloat"),
             ("rgba64", "fant") => ("prgbafloat", "prgbafloat"),
-            ("gray16" | "rgb48" | "rgba64" | "rgba" | "alpha8", "hqcubic") => (f, f),
+            ("gray16" | "rgb48" | "rgba64" | "rgba" | "alpha8" | "rgb32" | "prgba", "hqcubic") => (f, f),
             ("bw" | "gray2" | "gray4" | "gray8", _) => ("gray8", "gray8"),
-            ("bgr24", _) => ("bgr24", "bgr24"),
-            ("bgra" | "rgba" | "alpha8", _) => ("pbgra", "bgra"),
+            ("bgr24" | "rgb24" | "bgr32", _) => (f, f),
+            ("bgra" | "rgba" | "alpha8" | "rgb32" | "prgba", _) => ("pbgra", "bgra"),
             _ => ("pbgra", "pbgra"),
         }
     }
-    for f in FMTS {
+    for f in FMTS.iter().chain(&["bgr555", "rgb24", "bgr32", "pbgra", "rgb32", "rgba", "prgba", "alpha8", "idx2"]) {
         for mode in ["nn", "linear", "cubic", "fant", "hqcubic"] {
             assert_eq!(wi::scale_formats(f, mode), want(f, mode), "{f} {mode}");
         }
@@ -5108,10 +5108,68 @@ fn scaler_format_matrix_and_size_errors_are_exhaustive() {
     let text = "case law\nwbits gray8 3 2 9\nwscale 2147483647 1 nn\nwinfo\nend";
     let out = kikizake::model::run_case(&kikizake::case::parse_cases(text)[0]).unwrap();
     assert_eq!(&out[1..], ["wscale 80070216", "winfo 00000000 3 2 gray8 0.000 0.000"]);
+    // the limits (as on windows-2025, a-kaibu/sake guest/wicscaler.golden sizes *): a row's bits and 7
+    // more are past 2^31 - 1, or its bytes padded to 4 times the height are 2^32 or more
+    const SIZES: [(u32, u32); 18] = [
+        (1, 0x7fff_ffff), (1, 0x8000_0000), (0x8000_0000, 1), (0xffff_ffff, 1), (1, 0xffff_ffff), (1, 0x4000_0000),
+        (65536, 65536), (65535, 65535), (65536, 32768), (65536, 32767), (65536, 16384), (65536, 16383), (65536, 8192), (65536, 8191),
+        (0, 0xffff_ffff), (0xffff_ffff, 0), (0x8000_0000, 0), (0xffff_ffff, 0xffff_ffff),
+    ];
+    for (fmt, answers) in [("bw", "oooooo........iiio"), ("gray8", "ooooooo.......iiio"), ("bgr24", "oooooooooo....iiio"), ("bgra", "ooooooooooo...iiio"), ("rgba64", "ooooooooooooo.iiio")] {
+        for ((w, h), answer) in SIZES.into_iter().zip(answers.chars()) {
+            let text = format!("case law\nwbits {fmt} 1 1 9\nwscale {w} {h} nn\nend");
+            let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+            let hr = match answer {
+                '.' => "00000000",
+                'i' => "80070057",
+                _ => "80070216",
+            };
+            assert_eq!(out[1], format!("wscale {hr}"), "{fmt} {w}x{h}");
+        }
+    }
     // A valid small scale replaces the source and reports the negotiated working output format.
     let text = "case law\nwbits gray8 3 2 9\nwscale 2 2 nn\nwinfo\nend";
     let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
     assert_eq!(&out[1..], ["wscale 00000000", "winfo 00000000 2 2 gray8 0.000 0.000"]);
+}
+
+/// The formats the wicscale suite does not scale: Windows' own answers (windows-2025, a-kaibu/sake
+/// guest/wicscaler.golden) for a 3 x 2 picture made 4 x 3: format, first row, last row.
+#[test]
+fn scaled_reordered_formats_are_windows_own() {
+    let data: Vec<u8> = (0..48usize).map(|i| ((i * 29 + 3 + i / 9) % 256) as u8).collect();
+    let hex = |b: &[u8]| b.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    for (fmt, mode, answer, first, last) in [
+        ("rgb24", "nn", "rgb24", "03203d5a7794b1ceebb1ceeb", "bddaf715324f6c89a66c89a6"),
+        ("rgb24", "linear", "rgb24", "03203d3956737a97b4b1ceeb", "bddaf754718e35526f6c89a6"),
+        ("rgb24", "cubic", "rgb24", "000e2b33506d829fbcb8d5f2", "cfecff486582203d5a6b88a5"),
+        ("rgb24", "fant", "rgb24", "03203d53708d94b1ceb1ceeb", "bddaf723405d4f6c896c89a6"),
+        ("rgb24", "hqcubic", "rgb24", "00102d34516e84a1beb9d6f3", "d1eeff4a6784223f5c6c89a6"),
+        ("bgr32", "nn", "bgr32", "03203d5a7794b1ceeb092643eb092643", "bddaf715324f6c89a6c3e0fda6c3e0fd"),
+        ("bgr32", "linear", "bgr32", "03203d5a4b6885a2a25f7c99eb092643", "bddaf7156683a05d5d7a97b4a6c3e0fd"),
+        ("bgr32", "cubic", "bgr32", "000e2b57447592b4ab6b88a4f3001330", "cdeaff0a59759252496b88b9a6d2efff"),
+        ("bgr32", "fant", "bgr32", "03203d5a6d8aa7c4c4375471eb092643", "bddaf7153e5b787f7f9cb9d6a6c3e0fd"),
+        ("bgr32", "hqcubic", "bgr32", "000f2c58457693b5ad6c89a5f5001431", "cfecff0b5b7794534b6d8abba8d4f1ff"),
+        ("rgb32", "nn", "bgra", "3d2003ffb19477ff2609ebff2609ebff", "f7dabdff6c4f32ffe0c3a6ffe0c3a6ff"),
+        ("rgb32", "linear", "bgra", "3d2003ff85684bff7c5fa2ff2609ebff", "f7dabdffa08366ff977a5dffe0c3a6ff"),
+        ("rgb32", "cubic", "bgra", "2b0e00fe927544fe886babfe1300f3fe", "ffeacdfe927559fe886b49feefd2a6fe"),
+        ("rgb32", "fant", "bgra", "3d2003ffa78a6dff5437c4ff2609ebff", "f7dabdff785b3effb99c7fffe0c3a6ff"),
+        ("rgb32", "hqcubic", "rgb32", "000f2c58457693b5ad6c89a5f5001431", "cfecff0b5b7794534b6d8abba8d4f1ff"),
+        ("prgba", "nn", "bgra", "ac5a085adbb793ce9022fe439022fe43", "fefefe15c9935d89e0c3a7fde0c3a7fd"),
+        ("prgba", "linear", "bgra", "ac5a085ad1a376a2ce9ea4999022fe43", "fefefe15cd9c6a5dd5ac83b4e0c3a7fd"),
+        ("prgba", "cubic", "bgra", "a74c0057d5ab76b4d1a4a9a46400ff30", "ffffff0ac78b5352d4a97cb9eed1b0ff"),
+        ("prgba", "fant", "bgra", "ac5a085ad9b38dc4bd7cbd719022fe43", "fefefe15ca94607fdcb997d6e0c3a7fd"),
+        ("prgba", "hqcubic", "prgba", "000f2c58457693b5ad6c89a5f5001431", "cfecff0b5b7794534b6d8abba8d4f1ff"),
+    ] {
+        let mut s = img(fmt, 3, 2, 1);
+        let (row, stride) = (first.len() / 8 * 3, s.stride());
+        for y in 0..2 {
+            s.px[y * stride..][..row].copy_from_slice(&data[y * 24..][..row]);
+        }
+        let o = wi::scale(&s, 4, 3, mode).unwrap();
+        let (row, stride) = (first.len() / 2, o.stride());
+        assert_eq!((o.fmt, hex(&o.px[..row]).as_str(), hex(&o.px[2 * stride..][..row]).as_str()), (answer, first, last), "{fmt} {mode}");
+    }
 }
 
 /// bytes matching no decoder are COMPONENTNOTFOUND, and the two encoder codecs absent from

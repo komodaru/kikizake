@@ -135,16 +135,18 @@ pub fn nearest(d: u32, src: u32, dst: u32) -> u32 {
 
 /// MEASURED (golden wicscale fmt-*: 15 formats, every mode): the format a scaler works in and
 /// the one it answers with. NearestNeighbor, Linear and Cubic (and Fant but for 16-bit gray and
-/// RGBA): gray of 8 bits or less in 8bppGray, 24bppBGR as it is, 32bppBGRA (and 32bppRGBA,
-/// 8bppAlpha) premultiplied and answered as 32bppBGRA, every other format as 32bppPBGRA
+/// RGBA): gray of 8 bits or less in 8bppGray; 24bppBGR, 24bppRGB, 32bppBGR and 32bppPBGRA as they
+/// are; 32bppBGRA (and 32bppRGB, 32bppRGBA, 32bppPRGBA, 8bppAlpha) premultiplied and answered as
+/// 32bppBGRA; every other format as 32bppPBGRA (the reordered formats: windows-2025, a-kaibu/sake
+/// guest/wicscaler.golden)
 pub fn scale_formats(f: &str, mode: &str) -> (&'static str, &'static str) {
     match (f, mode) {
         ("gray16", "fant") => ("grayfloat", "grayfloat"),
         ("rgba64", "fant") => ("prgbafloat", "prgbafloat"),
-        ("gray16" | "rgb48" | "rgba64" | "rgba" | "alpha8", "hqcubic") => (fmt_static(f), fmt_static(f)),
+        ("gray16" | "rgb48" | "rgba64" | "rgba" | "alpha8" | "rgb32" | "prgba", "hqcubic") => (fmt_static(f), fmt_static(f)),
         ("bw" | "gray2" | "gray4" | "gray8", _) => ("gray8", "gray8"),
-        ("bgr24", _) => ("bgr24", "bgr24"),
-        ("bgra" | "rgba" | "alpha8", _) => ("pbgra", "bgra"),
+        ("bgr24" | "rgb24" | "bgr32", _) => (fmt_static(f), fmt_static(f)),
+        ("bgra" | "rgba" | "alpha8" | "rgb32" | "prgba", _) => ("pbgra", "bgra"),
         _ => ("pbgra", "pbgra"),
     }
 }
@@ -1589,7 +1591,7 @@ pub fn scale(s: &Img, w: u32, h: u32, mode: &str) -> Res<Img> {
 pub fn scale_in(s: &Img, w: u32, h: u32, mode: &str, win: &Win) -> Res<Img> {
     let (work, out) = scale_formats(s.fmt, mode);
     hit(clause::WICIMAGE_SCALE_FORMAT);
-    if mode == "hqcubic" && ["gray16", "rgb48", "rgba64", "rgba", "alpha8"].contains(&work) {
+    if mode == "hqcubic" && ["gray16", "rgb48", "rgba64", "rgba", "alpha8", "rgb32", "prgba"].contains(&work) {
         hit(clause::WICIMAGE_SCALE_HQCUBIC);
         return hq_wide(&wic_convert(s, work)?, w, h, win);
     }
@@ -1600,7 +1602,7 @@ pub fn scale_in(s: &Img, w: u32, h: u32, mode: &str, win: &Win) -> Res<Img> {
     }
     if mode != "nn" {
         // (scale_formats gives no other work format)
-        if !["gray8", "bgr24", "pbgra"].contains(&work) {
+        if !["gray8", "bgr24", "rgb24", "bgr32", "pbgra"].contains(&work) {
             return Err(Fail::Bad);
         }
         let s = wic_convert(s, work)?;
@@ -3936,14 +3938,14 @@ impl WicImage {
                 let (w, h) = (w as u32 as u64, h as u32 as u64);
                 let c = self.cur.clone().ok_or(Fail::Empty)?; let c = &c;
                 // MEASURED (golden wicscale size-*, bigsize-*, bigread-*): a size of 0 E_INVALIDARG,
-                // one whose rows (in bits) or picture (in bytes, rows padded to 4 bytes) of the
-                // source's format pass 32 bits arithmetic overflow (64bppRGBA Fant, which works in
+                // one whose rows (in bits, and 7 more) of the source's format pass 2^31 - 1, or
+                // whose picture (in bytes, rows padded to 4 bytes) reaches 2^32, arithmetic overflow (64bppRGBA Fant, which works in
                 // 128bppPRGBAFloat, made at 65535 x 8000), the source kept; others are made,
                 // however large
                 let bits = bits_of(c.fmt) as u64;
                 let hr = if w == 0 || h == 0 {
                     E_INVALIDARG
-                } else if w * bits >= 1 << 32 || (w * bits).div_ceil(32) * 4 * h >= 1 << 32 {
+                } else if w * bits + 7 > 0x7fff_ffff || (w * bits).div_ceil(32) * 4 * h >= 1 << 32 {
                     ARITHMETIC_OVERFLOW
                 } else {
                     0
