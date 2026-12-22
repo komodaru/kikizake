@@ -163,7 +163,7 @@ static void every_word(void) {
         words[i * 4] = (WORD)i;
         words[i * 4 + 1] = (WORD)(i * 3);
         words[i * 4 + 2] = (WORD)(65535 - i);
-        words[i * 4 + 3] = (WORD)(i >> 3);
+        words[i * 4 + 3] = (WORD)(i % 8200u);
     }
     read_as("word", 0x0034400d, ARGB, 256, 4);
     read_as("word", 0x001c400e, ARGB, 256, 4);
