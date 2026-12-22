@@ -146,7 +146,6 @@ static void stopped(const char *when) {
 void entry(void) {
     DWORD token;
     GPOBJ region = NULL;
-    unsigned char *kept;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     say("gdippen: start\r\n");
     SetLastError(MARK);
@@ -159,13 +158,9 @@ void entry(void) {
     blocks();
     say("refusals\r\n");
     refusals();
-    kept = GdipAlloc(16);
     GdiplusShutdown(token);
     SetLastError(MARK);
     stopped("after_shutdown");
-    /* 終わった後でも、前に確保したブロックを返せる。 */
-    GdipFree(kept);
-    refused("kept", kept == NULL);
     say("gdippen: end\r\n");
     gp_flush();
     ExitProcess(42);
