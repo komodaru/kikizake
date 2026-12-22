@@ -105,14 +105,14 @@ static inline void lengths(const char *name, GPOBJ brush, int held) {
             say(" ");
             if (i >= count || !written || i < held) {
                 say_hex(factors[i]);
-            }
+            } else { say("?"); say_hex(factors[i]); }
         }
         say(" /");
         for (i = 0; i < 5; i++) {
             say(" ");
             if (i >= count || status != 0 || i < held) {
                 say_hex(places[i]);
-            }
+            } else { say("?"); say_hex(places[i]); }
         }
         end_line();
     }

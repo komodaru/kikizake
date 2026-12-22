@@ -228,6 +228,33 @@ static void from_points(void) {
     }
 }
 
+/* 長方形の縁に NaN と -0 が残る場所。印のある横の座標を NaN か -0 に替えた点の並び。 */
+static void edges(void) {
+    static const REAL VALUES[3][5] = {
+        {ONE, 0x40000000, 0x40400000, 0x40800000, 0x40a00000},
+        {0x40a00000, 0x40800000, 0x40400000, 0x40000000, ONE},
+        {0, 0, 0, 0, ONE},
+    };
+    REAL points[10];
+    int count;
+    DWORD marks;
+    DWORD i;
+    DWORD j;
+    for (count = 2; count < 6; count++) {
+        for (marks = 1; marks < 1u << count; marks++) {
+            for (i = 0; i < 3; i++) {
+                for (j = 0; j < (DWORD)count; j++) {
+                    REAL marked = i == 2 ? 0x80000000u : 0x7fc00000u + j;
+                    REAL plain_value = i == 2 && j + 1 == (DWORD)count ? ONE : VALUES[i][j];
+                    points[2 * j] = marks >> j & 1u ? marked : plain_value;
+                    points[2 * j + 1] = j & 1u ? ONE : 0;
+                }
+                gradient(points, count, 0, FALSE);
+            }
+        }
+    }
+}
+
 /* 道から作る。道の後で変わらないように、作ってから道を消す。 */
 static void of_path(const char *name, GPOBJ path) {
     GPOBJ brush = (GPOBJ)UNSET;
@@ -505,6 +532,19 @@ static void refusals(void) {
     refused("transform.translate", GdipTranslatePathGradientTransform(brush, 0, 0, 0));
     refused("transform.scale", GdipScalePathGradientTransform(brush, 0, 0, 0));
     refused("transform.rotate", GdipRotatePathGradientTransform(brush, 0, 0));
+    refused("transform.nulls", GdipGetPathGradientTransform(brush, NULL));
+    refused("transform.set_nulls", GdipSetPathGradientTransform(brush, NULL));
+    refused("focus.nulls", GdipGetPathGradientFocusScales(brush, NULL, NULL));
+    refused("surround.set_nulls", GdipSetPathGradientSurroundColorsWithCount(brush, NULL, NULL));
+    refused("surround.given_null", GdipSetPathGradientSurroundColorsWithCount(brush, words, NULL));
+    refused("preset.nulls", GdipGetPathGradientPresetBlend(brush, NULL, NULL, 2));
+    refused("preset.places_null", GdipGetPathGradientPresetBlend(brush, words, NULL, 2));
+    refused("preset.few", GdipGetPathGradientPresetBlend(brush, words, words, -1));
+    refused("preset.set_nulls", GdipSetPathGradientPresetBlend(brush, NULL, NULL, 2));
+    refused("preset.set_at_null", GdipSetPathGradientPresetBlend(brush, TWO, NULL, 2));
+    refused("preset.set_few", GdipSetPathGradientPresetBlend(brush, TWO, TWO, -1));
+    refused("sigma.outside", GdipSetPathGradientSigmaBlend(brush, 0x40000000, 0));
+    refused("wrap.set_other", GdipSetPathGradientWrapMode(brush, 5));
     say("null.words=");
     say_words(words, 4);
     end_line();
@@ -520,7 +560,6 @@ static void null_outs(GPOBJ brush) {
     end_line();
     refused("color.null_out", GdipGetPathGradientCenterColor(brush, NULL));
     refused("surround.null_out", GdipGetPathGradientSurroundColorsWithCount(brush, NULL, &count));
-    refused("surround.null_count", GdipGetPathGradientSurroundColorsWithCount(brush, words, NULL));
     refused("surround.null_from", GdipSetPathGradientSurroundColorsWithCount(brush, NULL, &count));
     refused("surround.null_given", GdipSetPathGradientSurroundColorsWithCount(brush, words, NULL));
     refused("center.null_out", GdipGetPathGradientCenterPoint(brush, NULL));
@@ -540,6 +579,10 @@ static void null_outs(GPOBJ brush) {
     refused("preset_count.null_out", GdipGetPathGradientPresetBlendCount(brush, NULL));
     refused("preset.null_colors", GdipGetPathGradientPresetBlend(brush, NULL, words, 2));
     refused("preset.null_places", GdipGetPathGradientPresetBlend(brush, words, NULL, 2));
+    refused("preset.nulls_few", GdipGetPathGradientPresetBlend(brush, NULL, NULL, -1));
+    refused("preset.null_places_few", GdipGetPathGradientPresetBlend(brush, words, NULL, -1));
+    refused("preset.null_places_none", GdipGetPathGradientPresetBlend(brush, words, NULL, 0));
+    refused("preset.set_null_at_few", GdipSetPathGradientPresetBlend(brush, TWO, NULL, 0));
     refused("preset.null_from", GdipSetPathGradientPresetBlend(brush, NULL, TWO, 2));
     refused("preset.null_at", GdipSetPathGradientPresetBlend(brush, TWO, NULL, 2));
     refused("wrap.null_out", GdipGetPathGradientWrapMode(brush, NULL));
@@ -555,21 +598,30 @@ static void null_outs(GPOBJ brush) {
     GdipDeletePath(path);
 }
 
+/* 作れなかった関数の状態と、出力先に書いたもの。 */
+static void none(const char *name, DWORD status, GPOBJ *made_at) {
+    say(name);
+    say("=");
+    say_status(status);
+    say(*made_at == NULL ? " null" : *made_at == (GPOBJ)UNSET ? " unset" : " made");
+    end_line();
+    *made_at = (GPOBJ)UNSET;
+}
+
 static void makers(const char *when) {
     static const REAL REALS[6] = {0, 0, ONE, 0, 0, ONE};
     static const int WHOLE[6] = {0, 0, 1, 0, 0, 1};
     GPOBJ brush = (GPOBJ)UNSET;
     say(when);
     end_line();
-    refused("make.points.null_from", GdipCreatePathGradient(NULL, 3, 0, &brush));
-    refused("make.points.null_none", GdipCreatePathGradient(NULL, 0, 0, &brush));
-    refused("make.points.null_out", GdipCreatePathGradient(REALS, 3, 0, NULL));
-    refused("make.points_i.null_from", GdipCreatePathGradientI(NULL, 3, 0, &brush));
-    refused("make.points_i.null_none", GdipCreatePathGradientI(NULL, 0, 0, &brush));
-    refused("make.points_i.null_out", GdipCreatePathGradientI(WHOLE, 3, 0, NULL));
-    refused("make.path.null_from", GdipCreatePathGradientFromPath(NULL, &brush));
-    refused("make.path.null_out", GdipCreatePathGradientFromPath(NULL, NULL));
-    refused("make.unset", brush == (GPOBJ)UNSET);
+    none("make.points.null_from", GdipCreatePathGradient(NULL, 3, 0, &brush), &brush);
+    none("make.points.null_none", GdipCreatePathGradient(NULL, 0, 0, &brush), &brush);
+    none("make.points.null_out", GdipCreatePathGradient(REALS, 3, 0, NULL), &brush);
+    none("make.points_i.null_from", GdipCreatePathGradientI(NULL, 3, 0, &brush), &brush);
+    none("make.points_i.null_none", GdipCreatePathGradientI(NULL, 0, 0, &brush), &brush);
+    none("make.points_i.null_out", GdipCreatePathGradientI(WHOLE, 3, 0, NULL), &brush);
+    none("make.path.null_from", GdipCreatePathGradientFromPath(NULL, &brush), &brush);
+    none("make.path.null_out", GdipCreatePathGradientFromPath(NULL, NULL), &brush);
 }
 
 static void stopped(const char *when) {
@@ -577,9 +629,8 @@ static void stopped(const char *when) {
     static const int WHOLE[6] = {0, 0, 1, 0, 0, 1};
     GPOBJ brush = (GPOBJ)UNSET;
     makers(when);
-    refused("stopped.points", GdipCreatePathGradient(REALS, 3, 0, &brush));
-    refused("stopped.points_i", GdipCreatePathGradientI(WHOLE, 3, 0, &brush));
-    refused("stopped.unset", brush == (GPOBJ)UNSET);
+    none("stopped.points", GdipCreatePathGradient(REALS, 3, 0, &brush), &brush);
+    none("stopped.points_i", GdipCreatePathGradientI(WHOLE, 3, 0, &brush), &brush);
     refusals();
 }
 
@@ -593,6 +644,7 @@ void entry(void) {
     token = gp_start();
     GdipCreateMatrix2(ONE, 0, 0, ONE, 0, 0, &probe_matrix);
     from_points();
+    edges();
     from_paths();
     values();
     transforms();
