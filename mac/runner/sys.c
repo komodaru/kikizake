@@ -123,12 +123,14 @@ static void reset(void) {
   // case may use: up to three levels of the letters a to d (and A, for the names that differ
   // only in case).
   static const char letters[] = "abcdA";
-  sys(12, (i64[6]){(i64) "/private/tmp/kikizake"});
+  sys(15, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
+  if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
   sys(60, (i64[6]){022});
   for (i64 fd = 3; fd < 256; fd++) sys(6, (i64[6]){fd});
   for (int pass = 0; pass < 2; pass++)
-    for (int depth = 3; depth > 0; depth--) {
-      int total = 1;
+    for (int step = 1; step <= 3; step++) {
+      // (a directory is made searchable before what is in it, and emptied before it is removed)
+      int depth = pass == 0 ? step : 4 - step, total = 1;
       for (int i = 0; i < depth; i++) total *= 5;
       for (int n = 0; n < total; n++) {
         char path[8];
@@ -146,6 +148,17 @@ static void reset(void) {
         }
       }
     }
+}
+
+// The suite's directory is empty when a case starts (its link count and size on APFS): anything
+// left by an earlier case would change the answers of this one.
+static void empty(void) {
+  sys(338, (i64[6]){(i64) ".", (i64)buffer});
+  if (*(u16 *)(buffer + 6) != 2 || *(i64 *)(buffer + 96) != 64) {
+    puts_("not empty\n");
+    flush();
+    sys(1, (i64[6]){125});
+  }
 }
 
 static void bad(u32 line) {
@@ -236,6 +249,7 @@ void run(void) {
     if (comment || !count) continue;
     if (same(words[0], "case") && count == 2) {
       reset();
+      empty();
       puts_("case "); puts_(words[1]); put('\n');
     } else if (same(words[0], "end") && count == 1) {
       puts_("end\n");
