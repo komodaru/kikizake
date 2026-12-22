@@ -9,6 +9,7 @@ mod d2d;
 mod d2dmatrix;
 mod d3d11;
 pub mod d3d12;
+mod d3d12root;
 pub mod d3ddraw;
 mod d3dres;
 mod d3dsync;
@@ -95,6 +96,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d12", d3d12::d3d12),
     ("dxgi", d3d12::dxgi),
     ("d3d12rm", d3d12::d3d12rm),
+    ("d3d12root", d3d12root::d3d12root),
     ("d3d10res", d3dres::d3d10res),
     ("d3d11res", d3dres::d3d11res),
     ("lines", gdiline::lines),

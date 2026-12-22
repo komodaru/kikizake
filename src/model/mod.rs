@@ -35,8 +35,11 @@ pub mod d2dwiden;
 pub mod d3d11;
 pub mod objects;
 pub mod d3d12;
+pub mod rootcheck;
+pub mod rootread;
 pub mod rootsig;
 pub mod d3d12_features;
+pub mod d3d12root;
 pub mod dxgi_format;
 pub mod d3draster;
 pub mod d3drules;
@@ -354,6 +357,7 @@ fn apis(gl: opengl::Gl) -> Vec<Box<dyn Api>> {
         Box::new(gdiplus::Gdiplus::default()),
         Box::new(dwrite::Dwrite::default()),
         Box::new(d3d12::D3d12::default()),
+        Box::new(d3d12root::D3d12root),
         Box::new(d2d::D2d::default()),
         Box::new(wicimage::WicImage::default()),
         Box::new(d3dx9::D3dx9),

@@ -304,6 +304,12 @@ Windows.Win32.Graphics.Direct3D11.ID3D11Texture2D.GetDesc 32
 Windows.Win32.Graphics.Direct3D11.ID3D11Texture2D.GetDesc 64
 Windows.Win32.Graphics.Direct3D11.ID3D11UnorderedAccessView.GetDesc 32
 Windows.Win32.Graphics.Direct3D11.ID3D11UnorderedAccessView.GetDesc 64
+Windows.Win32.Graphics.Direct3D12.D3D12CreateRootSignatureDeserializer 32
+Windows.Win32.Graphics.Direct3D12.D3D12CreateRootSignatureDeserializer 64
+Windows.Win32.Graphics.Direct3D12.D3D12CreateVersionedRootSignatureDeserializer 32
+Windows.Win32.Graphics.Direct3D12.D3D12CreateVersionedRootSignatureDeserializer 64
+Windows.Win32.Graphics.Direct3D12.D3D12SerializeRootSignature 32
+Windows.Win32.Graphics.Direct3D12.D3D12SerializeRootSignature 64
 Windows.Win32.Graphics.Direct3D12.D3D12SerializeVersionedRootSignature 32
 Windows.Win32.Graphics.Direct3D12.D3D12SerializeVersionedRootSignature 64
 Windows.Win32.Graphics.Direct3D12.ID3D12CommandAllocator.Reset 32
@@ -364,6 +370,12 @@ Windows.Win32.Graphics.Direct3D12.ID3D12Resource.Map 32
 Windows.Win32.Graphics.Direct3D12.ID3D12Resource.Map 64
 Windows.Win32.Graphics.Direct3D12.ID3D12Resource.Unmap 32
 Windows.Win32.Graphics.Direct3D12.ID3D12Resource.Unmap 64
+Windows.Win32.Graphics.Direct3D12.ID3D12RootSignatureDeserializer.GetRootSignatureDesc 32
+Windows.Win32.Graphics.Direct3D12.ID3D12RootSignatureDeserializer.GetRootSignatureDesc 64
+Windows.Win32.Graphics.Direct3D12.ID3D12VersionedRootSignatureDeserializer.GetRootSignatureDescAtVersion 32
+Windows.Win32.Graphics.Direct3D12.ID3D12VersionedRootSignatureDeserializer.GetRootSignatureDescAtVersion 64
+Windows.Win32.Graphics.Direct3D12.ID3D12VersionedRootSignatureDeserializer.GetUnconvertedRootSignatureDesc 32
+Windows.Win32.Graphics.Direct3D12.ID3D12VersionedRootSignatureDeserializer.GetUnconvertedRootSignatureDesc 64
 Windows.Win32.Graphics.Direct3D9.Direct3DCreate9 32
 Windows.Win32.Graphics.Direct3D9.Direct3DCreate9 64
 Windows.Win32.Graphics.Direct3D9.IDirect3D9.CheckDeviceFormat 32
