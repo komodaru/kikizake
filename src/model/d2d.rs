@@ -2893,13 +2893,13 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
             // ties uniformly and the column spacing matches the accumulation noise).
             let mut rowu = 0.5 * c + tx;
             let mut rowv = 0.5 * d + ty;
-            for _ in 0..(y as i64) {
+            for _ in 0..y {
                 rowu += c;
                 rowv += d;
             }
             let mut u = rowu + 0.5 * a;
             let mut v = rowv + 0.5 * b;
-            for _ in 0..(x as i64) {
+            for _ in 0..x {
                 u += a;
                 v += b;
             }
@@ -8195,9 +8195,10 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
     };
     let s = |p: P| (snap(f64::from(p.0)), snap(f64::from(p.1)));
     // (the target in 28.4: in the antialiased frame WPF's 28.4 point plus 8)
+    let (w16, h16) = (16 * tg.w as i64, 16 * tg.h as i64);
     let clip = match frame {
-        Frame::Aliased | Frame::AliasedWarp => [0, 0, 16 * tg.w as i64, 16 * tg.h as i64],
-        Frame::Antialiased => [8, 8, 16 * tg.w as i64 + 8, 16 * tg.h as i64 + 8],
+        Frame::Aliased | Frame::AliasedWarp => [0, 0, w16, h16],
+        Frame::Antialiased => [8, 8, w16 + 8, h16 + 8],
     };
     let mut ps = Vec::new();
     for f in figs {
