@@ -63,7 +63,8 @@ pub(crate) fn times() -> String {
         }
     }
     // when a read renews the time of access: after times set to be older and younger than each other
-    for (a, m) in [("1000 0", "2000 0"), ("2000 0", "1000 0"), ("1000 0", "1000 0"), ("0 0", "0 0"), ("-5 0", "-9 0"), ("1000 999999", "3000 1"), ("4000000000 0", "4000000001 0")] {
+    for (a, m) in [("1000 0", "2000 0"), ("2000 0", "1000 0"), ("1000 0", "1000 0"), ("0 0", "0 0"), ("-5 0", "-9 0"), ("1000 999999", "3000 1"), ("4000000000 0", "4000000001 0"),
+        ("1000 0", "-9 0"), ("-9 0", "1000 0"), ("9223372036 0", "9223372037 0"), ("-9223372036 0", "-9223372037 0"), ("18446744073 0", "18446744074 0"), ("20000000000 0", "-20000000000 0"), ("1000 -1", "1000 1000000")] {
         for (n, read) in [&["read 3 5"][..], &["read 3 5", "times a", "tick", "times a", "read 3 5"], &["write 3 x", "tick", "read 3 5"], &["chmod a 0600", "tick", "read 3 5"], &["link a b", "tick", "read 3 5"], &["fstat 3"]].iter().enumerate() {
             let mut lines = owned(&["open a 0x202 0644", "write 3 hellohello", "lseek 3 0 0", "tick"]);
             lines.push(format!("utimes a {a} {m}"));

@@ -15220,6 +15220,706 @@ times a
 close 3
 times a
 end
+case set-1000.0--9.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.0--9.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.0--9.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.0--9.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.0--9.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.0--9.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 0 -9 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9.0-1000.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9 0 1000 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-9223372036.0-9223372037.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 9223372036 0 9223372037 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set--9223372036.0--9223372037.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a -9223372036 0 -9223372037 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-18446744073.0-18446744074.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 18446744073 0 18446744074 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-20000000000.0--20000000000.0-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 20000000000 0 -20000000000 0
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-0
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-1
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+read 3 5
+times a
+tick
+times a
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-2
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+write 3 x
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-3
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+chmod a 0600
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-4
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+link a b
+tick
+read 3 5
+times a
+tick
+times a
+close 3
+times a
+end
+case set-1000.-1-1000.1000000-5
+open a 0x202 0644
+write 3 hellohello
+lseek 3 0 0
+tick
+utimes a 1000 -1 1000 1000000
+times a
+tick
+fstat 3
+times a
+tick
+times a
+close 3
+times a
+end
 case set-bad-0
 open a 0x202 0644
 tick
