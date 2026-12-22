@@ -16626,6 +16626,951 @@ setxform 0 -2.5 -2 2 1.75 11 11
 rectangle 0 0 -3 1 4
 dump 0
 end
+case miterlimit-0
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -1 -1.25 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-1
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -2 -0.75 -1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-2
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -2 0.75 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-3
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -1.25 1 2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-4
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 3.5 1.25 -2.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-5
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 3.5 -1.25 -2.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-6
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 1.25 3.5 1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-7
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.5 1.75 -2.25 -1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-8
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -3.5 -2.75 -0.5 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-9
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -3.5 0 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-10
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 0 -3.5 0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-11
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 -0.5 -0.75 3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-12
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 0 3.5 0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-13
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.5 2.75 0.5 0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-14
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 -1.5 3.25 3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-15
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.75 -3.5 3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-16
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 0 3.25 -0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-17
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -3.5 -1.5 -3.25 -1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-18
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.25 1.25 3.5 1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-19
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.25 2 -3.5 -2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-20
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 2.75 -2.5 3.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-21
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 3.25 -2.25 -2.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-22
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -2.25 -0.75 -2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-23
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 2.25 1.25 2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-24
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.25 -2.75 0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-25
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1.25 -2.5 -3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-26
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 -3.5 -1 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-27
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 1.25 -1.75 0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-28
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -2.5 1 1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-29
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 1.75 1.25 2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-30
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -1 -2.5 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-31
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -0.75 -2.5 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-32
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.25 -1.75 -0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-33
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.25 1.75 1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-34
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -3.25 -0.75 2.75 0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-35
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -3.25 -0.5 -1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-36
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -3.25 0.5 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-37
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 2.25 1 -1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-38
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 0 2.25 -0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-39
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 2.25 0 1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-40
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 1.5 0.25 2.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-41
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -3.5 0.5 1 -0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-42
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 0.25 3.5 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-43
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -1 -0.5 -3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-44
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.5 0.5 -1 -0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-45
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 1 -2.75 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-46
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 2.75 -1.5 2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-47
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 -2.5 1.5 -2.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-48
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 -2 -3 -2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-49
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -2.25 -2.5 -3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-50
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 -0.25 -2 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-51
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -1.5 1.5 2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-52
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 1.5 0.5 -2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-53
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -2.25 -0.5 -3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-54
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -2 0.25 -1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-55
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 1.5 1.5 2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-56
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 3 1.25 2.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-57
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 -0.5 1.5 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-58
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 0.5 1.5 0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-59
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 1 -3 -1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-60
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 0.5 -2.5 -3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-61
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 0.25 2.5 1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-62
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 -2.5 -0.25 0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-63
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 -3.25 -0.25 1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-64
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.25 0.25 1.75 0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-65
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.25 3 1.75 1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-66
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -1 -1.25 -3.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-67
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -3.25 -1 -3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-68
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 2.75 0.5 3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-69
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -3 2.75 -1.5 1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-70
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 0.75 -1.25 0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-71
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 3.5 1 -1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-72
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 0.5 -2.5 1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-73
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 1.75 -1.75 3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-74
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 1.75 1.25 -3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-75
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -1.5 -0.25 -0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-76
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 1.25 -0.25 -2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-77
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -1.75 -1.25 3.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-78
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 1.5 1.25 3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-79
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -2 0.75 -1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-80
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 1 3 1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-81
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 2.5 -1 -1.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-82
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3.5 3.25 1.75 1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-83
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 2.25 1 2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-84
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 0.5 -1.75 -0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-85
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 3.25 -1 -2.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-86
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 1 -1.75 1 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-87
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 -3.5 1 -3 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-88
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -1 -3 -1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-89
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 2.25 3.25 2.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-90
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -0.75 -3.5 -2.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-91
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 3.5 -0.25 -0.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-92
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 1 -3.5 -2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-93
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 0.75 3.5 -2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-94
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 1.75 0 0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-95
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 1.5 -0.75 -0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-96
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.75 1.5 -3.5 -1.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-97
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -0.25 2.25 0.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-98
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 2 -2.25 -3.25 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-99
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 3 0.25 -1.25 0 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-100
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 1.25 -0.75 1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-101
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 0.75 3 0.75 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-102
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 -0.5 -0.75 2.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-103
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 -3.5 -0.25 2 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
+case miterlimit-104
+dib 0 64 64 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -0.75 -1.75 -1.5 32 32
+rectangle 0 0 0 2 2
+dump 0
+end
 case patrop-0
 dib 0 24 24 8
 fill 0 7

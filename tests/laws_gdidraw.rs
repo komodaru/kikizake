@@ -135,13 +135,12 @@ end
 /// every linear part of quarter steps up to 7/2 with an inverse, its ring is symmetric about the
 /// centre and turns one way at every corner. Where the circle becomes over half a pixel thick
 /// across its longer diameter, the ring reaches as far as the ellipse in 16 directions, to
-/// 1/8 of a pixel; a thinner one is that diameter and a pixel along an axis.
+/// 3/4 of a pixel; a thinner one is that diameter and a pixel along an axis.
 #[test]
 fn stretched_pen_is_the_transformed_circle() {
     use kikizake::model::gdipenxf::pen;
     let steps = || (-14i16..=14).map(|v| f32::from(v) / 4.0);
     let directions: Vec<(f64, f64)> = (0..16).map(|k| (f64::from(k) * std::f64::consts::PI / 8.0).sin_cos()).collect();
-    let mut worst = 0f64;
     for (a, b) in steps().flat_map(|a| steps().map(move |b| (a, b))) {
         for (c, d) in steps().flat_map(|c| steps().map(move |d| (c, d))) {
             if a * d == b * c {
@@ -168,11 +167,11 @@ fn stretched_pen_is_the_transformed_circle() {
                 let along = |u: f32, v: f32| f64::from(u) * x + f64::from(v) * y;
                 let ellipse = along(a, b).hypot(along(c, d)) * 8.0;
                 let polygon = ring.iter().map(|&(u, v)| f64::from(u) * x + f64::from(v) * y).fold(0.0, f64::max);
-                if (polygon - ellipse).abs() > worst { worst = (polygon - ellipse).abs(); println!("{case} ({x:.2},{y:.2}) {polygon} {ellipse}"); }
+                // (2/3 of a pixel where the curve is cut, and the vertices' rounding)
+                assert!((polygon - ellipse).abs() <= 12.0, "{case} toward ({x}, {y}): {polygon}, the ellipse {ellipse}");
             }
         }
     }
-    println!("worst {worst}");
 }
 
 /// TransparentBlt's key compares the source pixel's color exactly, before any conversion:
