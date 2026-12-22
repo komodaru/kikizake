@@ -2,16 +2,16 @@
 #include "widefnt.h"
 IMPORT DWORD WINAPI GdipSetStringFormatTabStops(GPOBJ f, REAL first, int n, const REAL *t);
 static REAL fi(int v){DWORD e=127+31,m=(DWORD)v; DWORD sg=0; if(!v)return 0; if(v<0){sg=0x80000000u;m=(DWORD)-v;} while(!(m&0x80000000u)){m<<=1;e--;} return sg|((e)<<23)|((m>>8)&0x7fffff);}
-static DWORD rs=81; static DWORD rnd(DWORD n){rs=rs*1103515245u+12345u;return (rs>>16)%n;}
-static const U16 AL[]=u"ab  \u2002\u2009\u00a0,\u3000";
+static DWORD rs=91; static DWORD rnd(DWORD n){rs=rs*1103515245u+12345u;return (rs>>16)%n;}
+static const U16 AL[]=u"a1\u4e00\u3042 \u00a0\u2011\u2013\u2014\u2026\u2010\u3000\u3001\u300d$";
 void entry(void){
  GPOBJ image,g,coll,fam=NULL,q,t,font=NULL; DWORD token; int i,n,k; 
  out=GetStdHandle(STD_OUTPUT_HANDLE); token=gp_start(); g=new_canvas(&image);
  GdipNewPrivateFontCollection(&coll);GdipPrivateAddMemoryFont(coll,WIDEFNT,sizeof WIDEFNT);GdipGetFontCollectionFamilyList(coll,1,&fam,&n);
- GdipCreateFont(fam,fi(20),0,2,&font);
+ GdipCreateFont(fam,fi(2048),0,2,&font);
  for(k=0;k<3000;k++){U16 s[24];REAL R[4],T[4],first=0;int nt=0,ts[4]={0,0,0,0};int len=1+(int)rnd(14),ty=(int)rnd(2),al=0,la=0,tr=0,hk=0,w=0,h=0;DWORD fl=0x5000;
   for(i=0;i<len;i++)s[i]=AL[rnd(sizeof AL/2-1)];
-  fl=rnd(2)?0x4000:0x4800;w=rnd(2)?0:1+(int)rnd(200);al=(int)rnd(3);tr=0;
+  fl=0x4000;w=1+(int)rnd(14000);h=rnd(3)?0:1+(int)rnd(9000);tr=(int)rnd(5);if(rnd(4)==0)fl|=0x1000;
   if(ty){GdipStringFormatGetGenericTypographic(&t);GdipCloneStringFormat(t,&q);fl|=4;GdipSetStringFormatFlags(q,fl);}else GdipCreateStringFormat((int)fl,0,&q);
   if(nt){for(i=0;i<nt;i++)T[i]=fi(ts[i+1]);first=fi(ts[0]);GdipSetStringFormatTabStops(q,first,nt,T);}
   GdipSetStringFormatAlign(q,al);GdipSetStringFormatLineAlign(q,la);GdipSetStringFormatTrimming(q,tr);GdipSetStringFormatHotkeyPrefix(q,hk);
