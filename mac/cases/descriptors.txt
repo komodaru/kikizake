@@ -458,6 +458,15 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case closed-51
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case read-only-0
 open a 0x201 0644
 write 3 hello
@@ -1121,6 +1130,19 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case read-only-51
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case write-only-0
 open a 0x201 0644
 write 3 hello
@@ -1682,6 +1704,17 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case write-only-51
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case read-write-0
 open a 0x202 0644
 write 3 hello
@@ -2236,6 +2269,17 @@ case read-write-50
 open a 0x202 0644
 write 3 hello
 fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-51
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 0xc0
 lseek 3 0 1
 fcntl 3 1 0
 fcntl 3 3 0
@@ -2855,6 +2899,18 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case append-51
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case directory-0
 mkdir a 0755
 open a 0 0
@@ -3409,6 +3465,17 @@ case directory-50
 mkdir a 0755
 open a 0 0
 fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-51
+mkdir a 0755
+open a 0 0
+fcntl 3 4 0xc0
 lseek 3 0 1
 fcntl 3 1 0
 fcntl 3 3 0
@@ -4021,6 +4088,18 @@ pipe
 fcntl 3 4 4
 write 4 hello
 fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-51
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 0xc0
 lseek 3 0 1
 fcntl 3 1 0
 fcntl 3 3 0
@@ -4691,6 +4770,19 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case pipe-write-51
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case pipe-ended-0
 pipe
 write 4 hello
@@ -5303,6 +5395,18 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case pipe-ended-51
+pipe
+write 4 hello
+close 4
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case pipe-empty-0
 pipe
 fcntl 3 4 4
@@ -5864,6 +5968,17 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case pipe-empty-51
+pipe
+fcntl 3 4 4
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case negative-0
 read -1 0
 lseek 3 0 1
@@ -6323,6 +6438,15 @@ fstat 3
 fcntl 4 1 0
 fcntl 9 1 0
 end
+case negative-51
+fcntl -1 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
 case large-0
 read 100000 0
 lseek 3 0 1
@@ -6775,6 +6899,15 @@ fcntl 9 1 0
 end
 case large-50
 fcntl 100000 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-51
+fcntl 100000 4 0xc0
 lseek 3 0 1
 fcntl 3 1 0
 fcntl 3 3 0

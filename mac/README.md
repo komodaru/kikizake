@@ -15,12 +15,12 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | suite | cases | what |
 |---|---|---|
 | open | 6,720 | 30 kinds of name × every combination of O_CREAT, O_EXCL, O_TRUNC, the access mode and seven sets of other flags |
-| names | 2,394 | every call that takes a name on every kind of name; rename and link on every pair |
-| descriptors | 627 | every descriptor call on 12 kinds of descriptor; what descriptors share |
+| names | 2,400 | every call that takes a name on every kind of name; rename and link on every pair |
+| descriptors | 639 | every descriptor call on 12 kinds of descriptor; what descriptors share |
 | rights | 2,748 | which node each call asks which right of |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 
-The specification gives macOS' answer to every line of the 14,489 cases.
+The specification gives macOS' answer to every line of the 14,507 cases.
 
 ## The reference
 

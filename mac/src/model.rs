@@ -361,7 +361,8 @@ impl System {
                     Body::Directory { .. } if write => return Err(Errno::IsDir),
                     Body::Directory { .. } => {}
                     Body::File(_) | Body::Link(_) if flags & flag::DIRECTORY != 0 => return Err(Errno::NotDir),
-                    Body::Link(_) if flags & flag::SYMLINK == 0 || flags & flag::NOFOLLOW != 0 => return Err(Errno::Loop),
+                    // (without O_SYMLINK and O_NOFOLLOW it would have been followed)
+                    Body::Link(_) if flags & flag::NOFOLLOW != 0 => return Err(Errno::Loop),
                     Body::File(_) | Body::Link(_) => {}
                 }
                 let read = if flags & 3 == flag::WRITE_ONLY { 0 } else { READ };
