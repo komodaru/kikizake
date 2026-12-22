@@ -25,6 +25,7 @@ int bad, ntok;
 long num(int i) { abort(); }
 int is(int i, const char *s) { abort(); }
 void out_hex(const unsigned char *p, int n) { abort(); }
+void kz_root_read(struct kz_root *r, char **t, int n, int at) { abort(); }
 void out(const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
