@@ -50,10 +50,11 @@ impl Wide {
     }
 
     /// where a part of size bytes at a base ends in a container. Offsets are 32-bit numbers: a
-    /// 32-bit process refuses an end past 2^32 and a 64-bit one lets it come round
+    /// 32-bit process refuses an end from 2^32 on; a 64-bit one lets the last byte's come round,
+    /// and so refuses an end at 2^32 only
     fn end(self, base: u32, size: u32) -> Option<u32> {
         match self {
-            Wide::X64 => Some(base.wrapping_add(size)),
+            Wide::X64 => Some(base.wrapping_add(size)).filter(|end| *end != 0),
             Wide::X86 => base.checked_add(size),
         }
     }

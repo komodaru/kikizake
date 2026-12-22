@@ -820,7 +820,7 @@ tests/laws_d3d12root.rs::sampler_flags_are_the_clause exhaustive D3D12.ROOTSIG.S
 tests/laws_d3d12root.rs::the_first_fault_is_told exhaustive D3D12.ROOTSIG.TEXT | every set of at most four of 32 faults in one description, at 1.1 and 1.2
 tests/laws_d3d12root.rs::the_binding_named_is_the_clause exhaustive D3D12.ROOTSIG.TEXT | three bindings apart in every order and of every visibilities, met by one of every visibility
 tests/laws_d3d12root.rs::the_pointers_are_the_clause exhaustive D3D12.ROOTSIG.ARGS | both serializers, every pointer given or NULL, versions 0..5 and 2^32 - 1, good and bad root flags, x86 and x86-64
-tests/laws_d3d12root.rs::containers_are_the_clause exhaustive D3D12.ROOTSIG.CONTAINER | each container word at 0..600, each bit alone and one bit from the right value, every length, checksums one bit wrong and of sixteen equal bytes, two parts of first length and gap 0..40
+tests/laws_d3d12root.rs::containers_are_the_clause exhaustive D3D12.ROOTSIG.CONTAINER | each container word at 0..600, each bit alone and one bit from the right value, every length, checksums one bit wrong and of sixteen equal bytes, the part's size 1 to 599 short of 2^32, two parts of first length and gap 0..40
 tests/laws_d3d12root.rs::what_is_written_is_read exhaustive D3D12.ROOTSIG.READ D3D12.ROOTSIG.READAT | every parameter kind alone and together, 0..2 samplers, root flags 0, 0x1d and 0x8000001d, from and to every version
 tests/laws_d3d12root.rs::offsets_end_by_the_parts_end exhaustive D3D12.ROOTSIG.READ | payload, range and sampler offsets 0 to 8 past the part and the 64 below 2^32, versions and parameter types 0..64, x86 and x86-64
 spec/lean/Kikizake/D3d9/DeclFvf.lean::unpacked_refused lean D3DX9.DECLFVF.INVALID

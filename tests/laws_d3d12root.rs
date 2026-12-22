@@ -267,7 +267,7 @@ fn unsummed(mut blob: Vec<u8>) -> Vec<u8> {
 /// D3D12.ROOTSIG.CONTAINER: the blob of a small root signature: each word of the container's own
 /// (magic, version, size, parts, offset, tag, the part's size) at every value 0..600, each bit
 /// alone and each value one bit from the right one; every length; the checksum one bit wrong and
-/// of sixteen equal bytes of every value; two parts, the first of every length 0..40, the second
+/// of sixteen equal bytes of every value; the part's size 1 to 599 short of 2^32; two parts, the first of every length 0..40, the second
 /// 0..40 bytes from it: taken exactly by the clause
 #[test]
 fn containers_are_the_clause() {
@@ -289,6 +289,12 @@ fn containers_are_the_clause() {
                 // (a part a byte past the container is taken; one cut short loses its sampler)
                 assert_eq!(taken(&blob), v == right || at == 40 && v == part + 1, "{at} {v:#x}");
             }
+        }
+        // (an end past 2^32 comes round in a 64-bit process: the part is at 44)
+        for back in 1..600u32 {
+            let mut blob = good.clone();
+            put(&mut blob, 40, back.wrapping_neg());
+            assert_eq!(taken(&blob), wide == Wide::X64 && back < 44, "a size of -{back}");
         }
         for n in 0..good.len() {
             assert!(!taken(&good[..n]), "{n} bytes");
