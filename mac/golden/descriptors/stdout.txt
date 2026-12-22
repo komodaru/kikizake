@@ -7051,4 +7051,104 @@ fcntl 6
 fcntl 0
 fcntl 2
 end
+case table-full
+open 3
+dup 4
+dup 5
+dup 6
+dup 7
+dup 8
+dup 9
+dup 10
+dup 11
+dup 12
+dup 13
+dup 14
+dup 15
+dup 16
+dup 17
+dup 18
+dup 19
+dup 20
+dup 21
+dup 22
+dup 23
+dup 24
+dup 25
+dup 26
+dup 27
+dup 28
+dup 29
+dup 30
+dup 31
+dup 32
+dup 33
+dup 34
+dup 35
+dup 36
+dup 37
+dup 38
+dup 39
+dup 40
+dup 41
+dup 42
+dup 43
+dup 44
+dup 45
+dup 46
+dup 47
+dup 48
+dup 49
+dup 50
+dup 51
+dup 52
+dup 53
+dup 54
+dup 55
+dup 56
+dup 57
+dup 58
+dup 59
+dup 60
+dup 61
+fcntl 62
+close 0
+fcntl 63
+fcntl errno 24
+fcntl errno 22
+dup2 63
+dup2 errno 9
+dup2 62
+close 0
+pipe errno 24
+fstat errno 9
+dup 62
+pipe errno 24
+dup errno 24
+dup errno 9
+dup errno 9
+fcntl errno 24
+fcntl errno 22
+fcntl errno 24
+dup2 5
+open errno 24
+open errno 24
+open errno 24
+open errno 22
+open errno 24
+open errno 24
+lstat errno 2
+close 0
+open 40
+fstat 0 mode 0100644 links 1 size 0
+end
+case close-on-exec
+open 3
+fcntl 0
+fcntl 0
+fcntl 0
+fcntl 1
+fcntl 0
+fcntl 0
+end
 done
