@@ -41,8 +41,8 @@ def cameraNormal (n a b : List Nat) (normalize : Bool) : List Nat :=
 
 /-- D3D9.STAGE.TCIGEN: the coordinates of mode g (0 passed through, 1 CAMERASPACENORMAL, 2
 CAMERASPACEPOSITION, 3 CAMERASPACEREFLECTIONVECTOR, 4 SPHEREMAP) from camera-space c and normal nn,
-as the row (g, 1): R = 2 (E.N) N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, 1); SPHEREMAP
-(Rx / m + 1/2, Ry / m + 1/2), m = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2) -/
+as the row (g, 1): R = 2 (E.N) N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, -1); SPHEREMAP
+(Rx / m + 1/2, Ry / m + 1/2), m = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2), (1/2, 1/2) where m is 0 -/
 def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
   let c0 := c.getD 0 0
   let c1 := c.getD 1 0
@@ -52,7 +52,7 @@ def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
   let n2 := nn.getD 2 0
   let pl := F32.sqrt (add (add (mul c0 c0) (mul c1 c1)) (mul c2 c2))
   let neg := Float.neg F32.fmt
-  let (e0, e1, e2) := if local_ then (div (neg c0) pl, div (neg c1) pl, div (neg c2) pl) else (zero, zero, one)
+  let (e0, e1, e2) := if local_ then (div (neg c0) pl, div (neg c1) pl, div (neg c2) pl) else (zero, zero, neg one)
   let en := add (add (mul e0 n0) (mul e1 n1)) (mul e2 n2)
   let r0 := sub (mul (mul two en) n0) e0
   let r1 := sub (mul (mul two en) n1) e1
@@ -64,7 +64,7 @@ def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
     | 3 => [r0, r1, r2]
     | _ =>
       let m := mul two (F32.sqrt (add (add (mul r0 r0) (mul r1 r1)) (mul (sub r2 one) (sub r2 one))))
-      [add (div r0 m) half, add (div r1 m) half, zero]
+      if m % 0x80000000 = 0 then [half, half, zero] else [add (div r0 m) half, add (div r1 m) half, zero]
   gs ++ [one]
 
 /-- D3D9.STAGE.TCIGEN: CAMERASPACENORMAL is the normal, CAMERASPACEPOSITION the position -/
@@ -76,11 +76,12 @@ theorem normal_position (c nn : List Nat) (l : Bool) :
 theorem world_then_view (p world view : List Nat) :
     cameraSpace p world view = xv (xv [p.getD 0 0, p.getD 1 0, p.getD 2 0, one] world) view := rfl
 
-/-- D3D9.STAGE.TCIGEN: without LOCALVIEWER the reflection is about E = (0, 0, 1) -/
+/-- D3D9.STAGE.TCIGEN: without LOCALVIEWER the reflection is about E = (0, 0, -1) -/
 theorem reflect_infinite (c nn : List Nat) :
-    texGen 3 c nn false = [sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 0 0)) zero,
-      sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 1 0)) zero,
-      sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 2 0)) one, one] := by
+    let one' := Float.neg F32.fmt one
+    let en := add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one' (nn.getD 2 0))
+    texGen 3 c nn false = [sub (mul (mul two en) (nn.getD 0 0)) zero, sub (mul (mul two en) (nn.getD 1 0)) zero,
+      sub (mul (mul two en) (nn.getD 2 0)) one', one] := by
   simp [texGen]
 
 /-- D3D9.STAGE.PROJFOOT: the offset from pixel (px, py) to its 2 x 2 quad's top-left pixel -/

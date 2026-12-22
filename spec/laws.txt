@@ -1833,6 +1833,11 @@ tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.
 tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND | every byte boundary on right triangles of side 1..8
 tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY | both anisotropic target orientations x the 16 weight combinations over the dyadic extent lattice
 spec/lean/Kikizake/D3d9/Coord.lean::disabled_first lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::placed_tci lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::stray_first lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Coord.lean::stray_made lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Xyz.lean::depth_none lean D3D9.DRAW.XYZ.DEPTH
+spec/lean/Kikizake/D3d9/Xyz.lean::last_first lean D3D9.DRAW.XYZ.DEPTH
 tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE | all 256 stage masks x every assignment of four distinct coordinate keys in the first four slots
 tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN | the five states per stage over the dependency-position lattice
 tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI | the low-word UV selections under the generation modes and projected transforms

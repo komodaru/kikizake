@@ -128,11 +128,13 @@ fn unconfined_uses_are_found() {
     let r = rust("src/model/d3d9draw.rs", "pub fn point_covers(c: f32, s: f32, k: i16) -> bool { c - half <= k && k < c + half }\nfn line(&mut self) { let a = (c - half).ceil(); }\n");
     assert!(r.len() == 1 && r[0].contains("in line"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn encode_x(&self) { ch.iter().filter(|c| c.c != b'x' || x_alpha); }").is_empty());
-    // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in transform_xyz,
-    // xyz_vertex)
+    // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in to_screen,
+    // xyz_vertex; the cut in depth only in clip_depth)
     let r = rust("src/model/d3d9draw.rs", "fn rhw_attrs(at: A) -> A { at[k] * at[11] }\nfn triangle(&mut self) { at[k] *= at[11]; }\n");
     assert!(r.len() == 1 && r[0].contains("in triangle"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn triangle(&mut self) { let rhw = 1.0 / q[3]; }").is_empty());
+    assert!(!rust("src/model/d3d9draw.rs", "fn transform_xyz(c: C) -> R { let rhw = 1.0 / c[3]; }").is_empty());
+    assert!(!rust("src/model/d3d9draw.rs", "fn triangle(&mut self) { hit(clause::D3D9_DRAW_XYZ_DEPTH); }").is_empty());
     // (the footprint's root only in aniso_footprint, the sphere map only in tex_gen)
     let r = rust("src/model/d3d9draw.rs", "fn aniso_footprint(a: A) -> f32 { m2.sqrt() }\nfn sample(&self) { let m = m2.sqrt(); }\n");
     assert!(r.len() == 1 && r[0].contains("in sample"), "{r:?}");

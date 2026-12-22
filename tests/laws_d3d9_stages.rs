@@ -111,14 +111,14 @@ fn pretransformed_coordinates_ignore_generation_and_projection() {
 /// Translation, scale and perspective divide place a point at each
 /// integer sample of a 4x4 target. Camera coordinates are (x-2, 2-y)
 /// and the inverse-transformed normal is (1/4, 1/8, 1/4). Use the
-/// reflection of +Z with LOCALVIEWER off, plus its sphere projection.
+/// reflection of -Z with LOCALVIEWER off, plus its sphere projection.
 #[test]
 fn generated_coordinates_follow_world_view_and_projected_texture_matrices() {
     let world = words(&[1.,0.,0.,0., 0.,1.,0.,0., 0.,0.,1.,0., 0.5,-0.5,0.,1.]);
     let view = words(&[2.,0.,0.,0., 0.,2.,0.,0., 0.,0.,1.,0., 0.,0.,0.,1.]);
     let proj = words(&[1.,0.,0.,0., 0.,1.,0.,0., 0.,0.,1.,0., 0.,0.,0.,2.]);
     let matrix = words(&[0.25,0.,0.,0., 0.,0.125,0.,0., 0.,0.,0.,0., 0.125,1.5,2.,4.]);
-    let m = 2.0 * (0.125_f64.powi(2) + 0.0625_f64.powi(2) + 1.875_f64.powi(2)).sqrt();
+    let m = 2.0 * (0.125_f64.powi(2) + 0.0625_f64.powi(2) + 0.125_f64.powi(2)).sqrt();
     spec::take();
     for mode in 1..=4 {
         for ttf in [0, 1, 2, 3, 4, 257, 258, 259, 260] {
@@ -131,8 +131,8 @@ fn generated_coordinates_follow_world_view_and_projected_texture_matrices() {
                     let (mut u, mut v) = match mode {
                         1 => (0.25, 0.125),
                         2 => (f64::from(x)-2.0, 2.0-f64::from(y)),
-                        3 => (0.125, 0.0625),
-                        _ => (0.5+0.125/m, 0.5+0.0625/m),
+                        3 => (-0.125, -0.0625),
+                        _ => (0.5-0.125/m, 0.5-0.0625/m),
                     };
                     if ttf & 0xff >= 2 {
                         u = u / 4.0 + 0.125;

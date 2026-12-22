@@ -782,14 +782,49 @@ pub fn tci_slots(keys: [SetKey; 8], cops: [u32; 8]) -> Option<Vec<SetKey>> {
     (slots.len() <= NSET).then_some(slots)
 }
 
+/// the TEXCOORDINDEX stage `st` reads a transformed vertex of `count` sets by (MEASURED
+/// tci-placed-*; D3D9.STAGE.TCI): the set its low word names, but none (NO_SET) where it has a
+/// generation mode and the vertex no set of the stage's own number; Coord.lean `placedTci`
+pub fn placed_tci(tci: u32, st: u32, count: u32) -> u32 {
+    if tci >> 16 != 0 && st >= count { NO_SET } else { tci & 0xffff }
+}
+
+/// a set no vertex has
+pub const NO_SET: u32 = 0xffff;
+
+/// what Direct3D 8 reads of a set an untransformed vertex lacks (D3D9.STAGE.STRAY)
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Stray {
+    /// (0, 0)
+    Zero,
+    /// the vertex's first set passed through, of a vertex of none its position's x and y
+    First,
+    /// what this stage makes: its number, its key
+    Made(usize, SetKey),
+}
+
+/// D3D9.STAGE.STRAY (MEASURED tci-lack-*): of the enabled stages in order, the first that makes
+/// coordinates (a generation mode, or a texture matrix on a set the vertex of `count` sets has)
+/// decides: First where it is stage 0 or of a set, Made where it generates; Zero without one;
+/// Coord.lean `stray`
+pub fn stray(keys: [SetKey; 8], cops: [u32; 8], count: u32) -> Stray {
+    for (at, (key, _)) in keys.iter().zip(cops).take_while(|&(_, c)| c != 1).enumerate() {
+        let is_set = TexGen::of(key.tci, true) == TexGen::Passthru;
+        if !is_set || (key.xform.is_some() && key.tci & 0xffff < count) {
+            return if is_set || at == 0 { Stray::First } else { Stray::Made(at, *key) };
+        }
+    }
+    Stray::Zero
+}
+
 /// a vertex's set of coordinates `set` among its sets (tex: the words from its first set on;
 /// sizes: each set's count), as a texture matrix's row vector: its coordinates, then 1, then 0,
-/// past the sets (0, 0, 1, 0); and as passed through, (0, 0) for a set past them or of one
-/// coordinate (MEASURED texcoordindex-*; D3D9.STAGE.TCI); none where tex is short of the sets;
+/// past the sets (0, 1, 0, 0), one coordinate of 0; and as passed through, (0, 0) for a set past
+/// them or of one coordinate (MEASURED texcoordindex-*, tci-lack-*; D3D9.STAGE.TCI); none where tex is short of the sets;
 /// Coord.lean `row`
 pub fn coord_row(tex: &[u32], sizes: &[usize], set: usize) -> Option<([f32; 4], [f32; 4])> {
     let Some(&n) = sizes.get(set) else {
-        return Some(([0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0]));
+        return Some(([0.0, 1.0, 0.0, 0.0], [0.0; 4]));
     };
     let o: usize = sizes.get(..set)?.iter().sum();
     let mut r = [0.0f32; 4];
@@ -864,6 +899,12 @@ impl Vtx {
         let s = self.specular.map(|c| c as f32);
         let u = self.uv.map(|t| t.map(|c| c as f32));
         [self.z as f32, d[0], d[1], d[2], d[3], s[0], s[1], s[2], s[3], u[0][0], u[0][1], self.rhw as f32, u[1][0], u[1][1], u[2][0], u[2][1], u[0][2], u[1][2], u[2][2]]
+    }
+
+    /// the vertex of these attributes, on no place of the screen
+    fn of_attrs(at: [f32; ATTRS]) -> Vtx {
+        let [z, d0, d1, d2, d3, s0, s1, s2, s3, u0, v0, rhw, u1, v1, u2, v2, q0, q1, q2] = at.map(f64::from);
+        Vtx { x: 0.0, y: 0.0, z, rhw, diffuse: [d0, d1, d2, d3], specular: [s0, s1, s2, s3], uv: [[u0, v0, q0], [u1, v1, q1], [u2, v2, q2]], clip: None, size: PointSize::ONE }
     }
 }
 
@@ -1497,11 +1538,18 @@ pub fn transform_xyz(p: [f32; 3], m: [[f32; 16]; 3], vp: (i32, i32, i32, i32, f3
     let mul = |a: [f32; 16], b: [f32; 16]| -> [f32; 16] { std::array::from_fn(|i| (0..4).fold(0.0f32, |s, k| s + a[i / 4 * 4 + k] * b[k * 4 + i % 4])) };
     let xv = |v: [f32; 4], a: [f32; 16]| -> [f32; 4] { std::array::from_fn(|j| (0..4).fold(0.0f32, |s, k| s + v[k] * a[k * 4 + j])) };
     let c = xv([p[0], p[1], p[2], 1.0], mul(mul(m[0], m[1]), m[2]));
+    let (x, y, z, rhw) = to_screen(c, vp);
+    (x, y, z, rhw, c)
+}
+
+/// D3D9.DRAW.XYZ: a clip-space position on the screen of viewport (vx, vy, vw, vh, z0, z1): (x, y, z,
+/// rhw)
+fn to_screen(c: [f32; 4], vp: (i32, i32, i32, i32, f32, f32)) -> (f32, f32, f32, f32) {
     let (vx, vy, vw, vh, z0, z1) = vp;
     let rhw = 1.0 / c[3];
     let (x, y, z) = (c[0] * rhw, c[1] * rhw, c[2] * rhw);
     let (hw, hh) = (vw as f32 / 2.0, vh as f32 / 2.0);
-    (vx as f32 + (1.0 + x) * hw, vy as f32 + (1.0 - y) * hh, z0 + z * (z1 - z0), rhw, c)
+    (vx as f32 + (1.0 + x) * hw, vy as f32 + (1.0 - y) * hh, z0 + z * (z1 - z0), rhw)
 }
 
 /// D3D9.DRAW.XYZ.CLIP: an untransformed triangle (clip-space positions, attributes) clipped in clip
@@ -1537,6 +1585,46 @@ pub fn clip_xyz(poly: &[([f32; 4], [f32; ATTRS])], vw: i32, vh: i32) -> Option<V
         poly = out;
     }
     Some(poly)
+}
+
+/// a color's nearest 8-bit share, half to even (2^23 added leaves no room for a fraction), in f32
+fn byte_share(x: f32) -> f32 {
+    ((x * 255.0 + 8_388_608.0) - 8_388_608.0) / 255.0
+}
+
+/// D3D9.DRAW.XYZ.DEPTH: an untransformed triangle (clip-space positions, attributes) clipped in clip
+/// space to 0 <= z, then to z <= w, before its viewport's edges: where a vertex is outside of the
+/// plane, the polygon turned to start at its last vertex and cut as clip_xyz cuts, in f32, a new
+/// vertex's colors rounded to 8 bits; None: no vertex outside
+pub fn clip_depth(poly: &[([f32; 4], [f32; ATTRS])]) -> Option<Vec<([f32; 4], [f32; ATTRS])>> {
+    let near = |[_, _, z, _]: [f32; 4]| z;
+    let far = |[_, _, z, w]: [f32; 4]| w - z;
+    let mut poly = poly.to_vec();
+    let mut is_cut = false;
+    for dist in [near, far] {
+        if poly.iter().all(|(c, _)| dist(*c) >= 0.0) {
+            continue;
+        }
+        is_cut = true;
+        hit(clause::D3D9_DRAW_XYZ_DEPTH);
+        let last = poly.pop();
+        poly.splice(0..0, last);
+        let mut out = Vec::new();
+        for (p, q) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+            let (dp, dq) = (dist(p.0), dist(q.0));
+            if dp >= 0.0 {
+                out.push(*p);
+            }
+            if (dp >= 0.0) != (dq >= 0.0) {
+                let t = dp / (dp - dq);
+                let mut at = std::array::from_fn(|k| p.1[k] + (q.1[k] - p.1[k]) * t);
+                at.iter_mut().skip(1).take(8).for_each(|x| *x = byte_share(*x));
+                out.push((std::array::from_fn(|k| p.0[k] + (q.0[k] - p.0[k]) * t), at));
+            }
+        }
+        poly = out;
+    }
+    is_cut.then_some(poly)
 }
 
 /// D3D9.DRAW.XYZ.CLIP: a clipped vertex (shifted clip-space position q) on the screen of viewport
@@ -1695,12 +1783,12 @@ pub fn camera_normal(n: [f32; 3], world: [f32; 16], view: [f32; 16], normalize: 
 
 /// D3D9.STAGE.TCIGEN: the coordinates generated from camera-space position c and normal nn:
 /// CAMERASPACENORMAL (Nx, Ny); CAMERASPACEPOSITION (Px, Py); CAMERASPACEREFLECTIONVECTOR R = 2 (E.N)
-/// N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, 1); SPHEREMAP (Rx / m + 1/2, Ry / m + 1/2), m
+/// N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, -1); SPHEREMAP (Rx / m + 1/2, Ry / m + 1/2), m
 /// = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2); as the row (g, 1)
 pub fn tex_gen(texgen: TexGen, c: [f32; 4], nn: [f32; 3], local: bool) -> [f32; 4] {
     let pl = (c[0] * c[0] + c[1] * c[1] + c[2] * c[2]).sqrt();
-    // (MEASURED tci-gen-4, -5: without LOCALVIEWER E = (0, 0, 1))
-    let e = if local { [-c[0] / pl, -c[1] / pl, -c[2] / pl] } else { [0.0, 0.0, 1.0] };
+    // (MEASURED tci-far-*: without LOCALVIEWER E = (0, 0, -1), the eye at -Z)
+    let e = if local { [-c[0] / pl, -c[1] / pl, -c[2] / pl] } else { [0.0, 0.0, -1.0] };
     let en = e[0] * nn[0] + e[1] * nn[1] + e[2] * nn[2];
     let r = [2.0 * en * nn[0] - e[0], 2.0 * en * nn[1] - e[1], 2.0 * en * nn[2] - e[2]];
     let g: [f32; 3] = match texgen {
@@ -1710,7 +1798,7 @@ pub fn tex_gen(texgen: TexGen, c: [f32; 4], nn: [f32; 3], local: bool) -> [f32; 
         TexGen::Reflection => r,
         TexGen::SphereMap => {
             let m = 2.0 * (r[0] * r[0] + r[1] * r[1] + (r[2] - 1.0) * (r[2] - 1.0)).sqrt();
-            [r[0] / m + 0.5, r[1] / m + 0.5, 0.0]
+            if m == 0.0 { [0.5, 0.5, 0.0] } else { [r[0] / m + 0.5, r[1] / m + 0.5, 0.0] }
         }
     };
     [g[0], g[1], g[2], 1.0]
@@ -2666,7 +2754,11 @@ impl D3d9 {
 
     /// what tells apart the set a stage reads (SetKey)
     fn set_key(&self, st: u32) -> SetKey {
-        SetKey { tci: self.tss(st, 11), xform: match self.tss(st, 24) { 0 => None, t => Some((t, st)) } }
+        let tci = self.tss(st, 11);
+        // (untransformed vertices alone are generated for; a transformed one's stage of a mode
+        // reads no set where the vertex has none of the stage's own number)
+        let tci = if self.draw.fvf & 0x400e == 4 { placed_tci(tci, st, self.draw.fvf >> 8 & 0xf) } else { tci };
+        SetKey { tci, xform: match self.tss(st, 24) { 0 => None, t => Some((t, st)) } }
     }
 
     /// one stage's color and alpha operations
@@ -2724,6 +2816,7 @@ impl D3d9 {
         let slots = tci_slots(STAGES.map(|st| self.set_key(st)), STAGES.map(|st| self.tss(st, 1))).ok_or(Fail::Bad)?;
         let keys: [SetKey; NSET] = std::array::from_fn(|i| slots.get(i).copied().unwrap_or(slots[0]));
         self.draw.slots = slots;
+        let lacking = stray(STAGES.map(|st| self.set_key(st)), STAGES.map(|st| self.tss(st, 1)), fvf >> 8 & 0xf);
         let tcis = keys.map(|k| k.tci);
         let sets = tcis.map(|t| (t & 0xffff) as usize);
         if tcis.iter().any(|&t| t != 0) {
@@ -2773,9 +2866,10 @@ impl D3d9 {
                     // CAMERASPACEREFLECTIONVECTOR R = 2 (E.N) N - E, E = -P / |P| (LOCALVIEWER);
                     // SPHEREMAP from R, m = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2), (Rx / m + 1/2,
                     // Ry / m + 1/2); D3D9.STAGE.TCIGEN)
-                    let uv: [Res<[f64; 3]>; NSET] = std::array::from_fn(|k| {
-                        let v: [f32; 4] = match TexGen::of(tcis[k], self.v8) {
-                            TexGen::Passthru => passed[k],
+                    let made = |key: SetKey, (row, passed): ([f32; 4], [f32; 4])| -> Res<[f64; 3]> {
+                        let v: [f32; 4] = match TexGen::of(key.tci, self.v8) {
+                            TexGen::Passthru if key.xform.is_some() && !self.v8 => row,
+                            TexGen::Passthru => passed,
                             texgen => {
                                 hit(clause::D3D9_STAGE_TCIGEN);
                                 let c = self.camera_space(p);
@@ -2785,11 +2879,26 @@ impl D3d9 {
                                 tex_gen(texgen, c, nn, self.rs(142) != 0)
                             }
                         };
-                        match keys[k].xform {
+                        match key.xform {
                             Some((t, st)) => self.ttf(t, st, v),
                             None => Ok([v[0] as f64, v[1] as f64, 1.0]),
                         }
-                    });
+                    };
+                    let flat = |[u, v, ..]: [f32; 4]| [f64::from(u), f64::from(v), 1.0];
+                    let of = |key: SetKey, set: usize, passed: ([f32; 4], [f32; 4])| -> Res<[f64; 3]> {
+                        if !self.v8 || TexGen::of(key.tci, self.v8) != TexGen::Passthru || set < ntex {
+                            return made(key, passed);
+                        }
+                        // (MEASURED tci-lack-*: a set the vertex lacks, on Direct3D 8)
+                        hit(clause::D3D9_STAGE_STRAY);
+                        match lacking {
+                            Stray::Zero => Ok([0.0, 0.0, 1.0]),
+                            Stray::First if ntex == 0 => Ok(flat([p[0], p[1], p[2], 1.0])),
+                            Stray::First => Ok(flat(coord_row(tex, &sizes, 0).ok_or(Fail::Bad)?.1)),
+                            Stray::Made(_, key) => made(key, passed),
+                        }
+                    };
+                    let uv: [Res<[f64; 3]>; NSET] = std::array::from_fn(|k| of(keys[k], sets[k], rows[k]));
                     let [u0, u1, u2] = uv;
                     let uv = [u0?, u1?, u2?];
                     let (x, y, z, rhw, clip) = self.transform(p);
@@ -2940,6 +3049,17 @@ impl D3d9 {
         Ok(())
     }
 
+    /// a clipped triangle's polygon as a fan from its first vertex, under flat shading in the
+    /// triangle's first vertex's colors still
+    fn fan(&mut self, poly: &[Vtx], flat: ([f64; 4], [f64; 4])) -> Res<()> {
+        let Some((hub, rim)) = poly.split_first() else { return Ok(()) };
+        let mut hub = *hub;
+        if self.rs(9) == 1 {
+            (hub.diffuse, hub.specular) = flat;
+        }
+        rim.array_windows::<2>().try_for_each(|[p, q]| self.triangle(hub, *p, *q))
+    }
+
     fn triangle(&mut self, a: Vtx, b: Vtx, c: Vtx) -> Res<()> {
         let Some(rt) = &self.draw.rt else {
             hit(clause::D3D9_CLEAR_BACKBUFFER);
@@ -2967,34 +3087,25 @@ impl D3d9 {
             // (untransformed vertices: clipped in clip space to the viewport's pixels, the planes
             // half a pixel in, x = vx - 0.5 .. vx + w - 0.5 (as pretransformed vertices are,
             // D3D9.RASTER.CLIP), each new vertex a + (b - a) t; the polygon cut into a fan)
-            let (vx, vy, vw, vh, ..) = self.viewport();
+            let vp = self.viewport();
+            let (vx, vy, vw, vh, ..) = vp;
             let poly: Vec<([f32; 4], [f32; ATTRS])> = vs.iter().zip(&clips).map(|(v, c)| (*c, v.attrs())).collect();
+            // (MEASURED tci-far-4 .. -7: to the depths 0 .. w first, each piece of the fan then as
+            // a triangle of its own)
+            if let Some(poly) = clip_depth(&poly) {
+                let vtx = |(c, at): ([f32; 4], [f32; ATTRS])| {
+                    let (x, y, z, rhw) = to_screen(c, vp);
+                    Vtx { x, y, z: f64::from(z), rhw: f64::from(rhw), clip: Some(c), ..Vtx::of_attrs(at) }
+                };
+                return self.fan(&poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
+            }
             if let Some(poly) = clip_xyz(&poly, vw, vh) {
                 let vtx = |(q, at): ([f32; 4], [f32; ATTRS])| {
                     let (x, y, rhw, clip) = xyz_vertex(q, (vx, vy, vw, vh));
-                    Vtx {
-                        x,
-                        y,
-                        z: at[0] as f64,
-                        rhw: rhw as f64,
-                        diffuse: std::array::from_fn(|k| at[1 + k] as f64),
-                        specular: std::array::from_fn(|k| at[5 + k] as f64),
-                        uv: std::array::from_fn(|i| [at[UV_AT[i]] as f64, at[UV_AT[i] + 1] as f64, at[Q_AT[i]] as f64]),
-                        clip: Some(clip),
-                        size: PointSize::ONE,
-                    }
+                    Vtx { x, y, rhw: f64::from(rhw), clip: Some(clip), ..Vtx::of_attrs(at) }
                 };
-                let flat = (a.diffuse, a.specular);
                 self.draw.in_piece = true;
-                let mut r = Ok(());
-                for i in 1..poly.len().saturating_sub(1) {
-                    let (mut p0, p1, p2) = (vtx(poly[0]), vtx(poly[i]), vtx(poly[i + 1]));
-                    if self.rs(9) == 1 {
-                        // (flat shading: the first vertex's colors still)
-                        (p0.diffuse, p0.specular) = flat;
-                    }
-                    r = r.and(self.triangle(p0, p1, p2));
-                }
+                let r = self.fan(&poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
                 self.draw.in_piece = false;
                 return r;
             }
