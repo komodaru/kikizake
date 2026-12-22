@@ -5,6 +5,9 @@ use kikizake::rng::XorShift32;
 
 use crate::generate::{Out, TARGETS};
 
+// A read marks what it read, and the time of access is written at the next look at it, or by the
+// system at a moment of its own: so every case looks right after what may have marked something.
+
 /// What shows every time that a call on the names of a case can have changed.
 const TIMES: &[&str] = &["times a", "times b", "times a/b", "times c", "times d", "times ."];
 
@@ -27,25 +30,28 @@ pub(crate) fn times() -> String {
     for (what, make, name) in TARGETS {
         for (n, call) in single.iter().enumerate() {
             let mut lines = owned(make);
-            lines.extend(["tick".to_owned(), call.replace('@', name), "tick".to_owned()]);
+            lines.extend(["tick".to_owned(), call.replace('@', name), format!("times {name}"), "tick".to_owned()]);
             lines.extend(owned(TIMES));
             put(&mut o, &format!("{what}-{n}"), &lines);
         }
     }
     // calls on a descriptor, looked at at once, a moment later, and after close
-    let own: [(&str, &[&str]); 5] = [
+    let own: [(&str, &[&str]); 7] = [
         ("empty", &["open a 0x202 0644"]),
         ("full", &["open a 0x202 0644", "write 3 hello", "close 3", "tick", "open a 2 0"]),
         ("append", &["open a 0x202 0644", "write 3 hello", "close 3", "tick", "open a 0xa 0"]),
         ("read-only", &["open a 0x202 0644", "write 3 hello", "close 3", "tick", "open a 0 0"]),
         ("directory", &["mkdir a 0755", "mkdir a/b 0755", "tick", "open a 0 0"]),
+        ("directory-empty", &["mkdir a 0755", "tick", "open a 0 0"]),
+        ("pipe", &["pipe", "fcntl 3 4 4"]),
     ];
-    let calls: [&[&str]; 26] = [
-        &["read 3 0"], &["read 3 5"], &["read 3 5", "tick", "times a", "read 3 5"], &["lseek 3 0 2", "read 3 5"], &["pread 3 5 0"],
-        &["pread 3 5 0", "tick", "times a", "tick", "pread 3 5 0"], &["write 3 ''"], &["write 3 x"], &["write 3 x", "tick", "times a", "write 3 y"],
+    let calls: [&[&str]; 28] = [
+        &["read 3 0"], &["read 3 5"], &["read 3 5", "ftimes 3", "tick", "times a", "read 3 5"], &["lseek 3 0 2", "read 3 5"], &["pread 3 5 0"],
+        &["pread 3 5 0", "ftimes 3", "tick", "times a", "tick", "pread 3 5 0"], &["write 3 ''"], &["write 3 x"], &["write 3 x", "tick", "times a", "write 3 y"],
         &["pwrite 3 x 0"], &["pwrite 3 '' 0"], &["write 3 x", "tick", "times a", "pread 3 5 0"], &["ftruncate 3 0"], &["ftruncate 3 5"], &["ftruncate 3 9"],
         &["ftruncate 3 2"], &["fsync 3"], &["write 3 x", "tick", "fsync 3"], &["fstat 3"], &["dup 3"], &["fcntl 3 4 4"], &["futimes 3 1000 5 2000 6"],
-        &["list 3 1024"], &["list 3 1024", "tick", "times a", "tick", "lseek 3 0 0", "list 3 1024"], &["list 3 16"], &["lseek 3 0 0"],
+        &["list 3 1024"], &["list 3 1024", "ftimes 3", "tick", "times a", "tick", "lseek 3 0 0", "list 3 1024"], &["list 3 16"], &["lseek 3 0 0"],
+        &["list 3 1024", "futimes 3 1000 0 2000 0", "tick", "list 3 1024"], &["futimes 3 1000 0 2000 0", "tick", "read 3 0"],
     ];
     for (what, make) in own {
         for (n, call) in calls.iter().enumerate() {
@@ -58,7 +64,7 @@ pub(crate) fn times() -> String {
     }
     // when a read renews the time of access: after times set to be older and younger than each other
     for (a, m) in [("1000 0", "2000 0"), ("2000 0", "1000 0"), ("1000 0", "1000 0"), ("0 0", "0 0"), ("-5 0", "-9 0"), ("1000 999999", "3000 1"), ("4000000000 0", "4000000001 0")] {
-        for (n, read) in [&["read 3 5"][..], &["read 3 5", "tick", "times a", "read 3 5"], &["write 3 x", "tick", "read 3 5"], &["chmod a 0600", "tick", "read 3 5"], &["link a b", "tick", "read 3 5"], &["fstat 3"]].iter().enumerate() {
+        for (n, read) in [&["read 3 5"][..], &["read 3 5", "times a", "tick", "times a", "read 3 5"], &["write 3 x", "tick", "read 3 5"], &["chmod a 0600", "tick", "read 3 5"], &["link a b", "tick", "read 3 5"], &["fstat 3"]].iter().enumerate() {
             let mut lines = owned(&["open a 0x202 0644", "write 3 hellohello", "lseek 3 0 0", "tick"]);
             lines.push(format!("utimes a {a} {m}"));
             lines.extend(owned(&["times a", "tick"]));
@@ -79,10 +85,10 @@ pub(crate) fn times() -> String {
     for (n, call) in [
         "rename a/a b/b", "rename a/a b/a", "rename a/a a/b", "rename a/a a/c", "rename a/d b/d", "rename a/d b/b", "rename a/d a/b", "rename a/d a/d",
         "link a/a b/b", "link a/a a/b", "unlink a/a", "unlink b/c", "rmdir a/d", "symlink x a/b", "mkdir a/b 0700", "open a/b 0x201 0600", "open a/a 0x201 0600", "open a/a 0xa01 0600",
-        "rename a/a b/d", "rmdir a", "unlink a/b",
+        "rename a/a b/d", "rmdir a", "unlink a/b", "rename a/a a/A", "rename a/d b", "rename a b", "rename a/a A/A",
     ].iter().enumerate() {
         let mut lines = owned(&made);
-        lines.extend(["tick".to_owned(), (*call).to_owned(), "tick".to_owned()]);
+        lines.extend(["tick".to_owned(), (*call).to_owned(), "times a".to_owned(), "times b".to_owned(), "tick".to_owned()]);
         lines.extend(owned(&["times a", "times b", "times a/a", "times a/b", "times a/c", "times a/d", "times b/a", "times b/b", "times b/c", "times b/d", "times ."]));
         put(&mut o, &format!("names-{n}"), &lines);
     }
@@ -117,6 +123,8 @@ fn random(o: &mut Out) {
                 _ => format!("close {fd}"),
             });
             lines.push(format!("times {p}"));
+            lines.push(format!("times {q}"));
+            lines.push(format!("ftimes {fd}"));
         }
         lines.extend(owned(TIMES));
         put(o, &format!("program-{n:03}"), &lines);
@@ -145,7 +153,7 @@ pub(crate) fn lists() -> String {
     let mut o = Out::new("lists");
     let whole = ["list 3 4096", "list 3 4096"];
     // names of one directory: they come in the volume's order, whatever order they were made in
-    let sets: [(&str, &[&str]); 12] = [
+    let sets: [(&str, &[&str]); 13] = [
         ("none", &[]),
         ("one", &["a"]),
         ("five", &["a", "b", "c", "d", "A2"]),
@@ -158,6 +166,7 @@ pub(crate) fn lists() -> String {
         ("kana", &["\u{304c}", "\u{304b}\u{3099}2", "\u{ff76}", "\u{30ab}", "\u{6f22}\u{5b57}", "\u{ac00}"]),
         ("greek", &["\u{3a3}", "\u{3c2}2", "\u{3c3}3", "\u{1f600}", "\u{10400}"]),
         ("marks", &["a-b", "a_b", "a+b", "a,b", "a=b", "a~b", "a@b", "a#b", "a%b"]),
+        ("folded", &["\u{131}", "ss", "fi2", "\u{212a}", "\u{1e9e}3", "\u{1c4}", "\u{390}", "\u{13a0}", "\u{1100}\u{1161}"]),
     ];
     let with = |names: &[&str]| -> (Vec<String>, Vec<String>) {
         (names.iter().flat_map(|n| [format!("open {n} 0x201 0644"), "close 3".to_owned()]).collect(), names.iter().map(|n| format!("unlink {n}")).collect())
@@ -177,10 +186,28 @@ pub(crate) fn lists() -> String {
         let (make, unmake) = with(&names);
         put(&mut o, &format!("many-{n}"), &[make, owned(&["open . 0 0"]), owned(&[whole[0], whole[0], whole[0], whole[0]]), unmake].concat());
     }
+    // two spellings: whether they name one file, and which one the directory keeps
+    let spellings = [
+        ("a", "A"), ("\u{df}", "ss"), ("\u{fb01}", "fi"), ("\u{131}", "i"), ("\u{130}", "i\u{307}"), ("\u{e9}", "\u{c9}"), ("\u{e9}", "e\u{301}"), ("\u{3a3}", "\u{3c2}"),
+        ("\u{212a}", "k"), ("\u{212b}", "\u{e5}"), ("\u{ff76}", "\u{30ab}"), ("\u{ac00}", "\u{1100}\u{1161}"), ("\u{304c}", "\u{304b}"), ("\u{1c4}", "\u{1c6}"), ("\u{13a0}", "\u{ab70}"),
+        ("a\u{323}\u{307}", "a\u{307}\u{323}"), ("\u{200d}a", "a"),
+    ];
+    for (n, (one, other)) in spellings.iter().enumerate() {
+        put(&mut o, &format!("spelled-{n}"), &[vec![format!("open {one} 0x201 0644"), format!("lstat {other}"), format!("open {other} 0x201 0644")], owned(&["open . 0 0", "list 5 1024"]), vec![format!("rename {one} {other}")], owned(&["lseek 5 0 0", "list 5 1024"]), vec![format!("unlink {one}"), format!("unlink {other}")]].concat());
+    }
+    // many short names: where a buffer ends, and what its flags take of it
+    let forty: Vec<String> = (0..40).map(|n| format!("n{n}")).collect();
+    let (make, unmake) = with(&forty.iter().map(String::as_str).collect::<Vec<_>>());
+    for size in [992, 1020, 1023, 1024, 1027, 1028, 1055, 1056, 1059, 1060, 1344, 1347, 1348] {
+        put(&mut o, &format!("forty-{size}"), &[make.clone(), owned(&["open . 0 0"]), vec![format!("list 3 {size}"); 3], owned(&["lseek 3 0 1"]), unmake.clone()].concat());
+    }
     let kinds = ["open a 0x201 0644", "close 3", "mkdir b 0755", "symlink a c", "mkdir b/a 0755", "open b/b 0x201 0644", "close 3"];
     // the size of the buffer
     for size in [0, 1, 20, 31, 32, 33, 63, 64, 65, 95, 96, 100, 127, 128, 160, 1023, 1024, 1025, 2048, 4095, 4096] {
         put(&mut o, &format!("size-{size}"), &[owned(&kinds), owned(&["open . 0 0"]), vec![format!("list 3 {size}"); 6], owned(&["lseek 3 0 1"])].concat());
+    }
+    for size in [0, 16, 31, 32, 33] {
+        put(&mut o, &format!("size-then-{size}"), &[owned(&kinds), owned(&["open . 0 0", "list 3 64"]), vec![format!("list 3 {size}"); 5], owned(&["lseek 3 0 1"])].concat());
     }
     // what a descriptor of another kind answers
     for (what, make) in [("file", "open a 0 0"), ("directory", "open b 0 0"), ("link", "open c 0x200000 0"), ("link-to-file", "open c 0 0"), ("pipe", "pipe"), ("closed", "close 9"), ("directory-only", "open b 0x100000 0")] {
@@ -197,12 +224,22 @@ pub(crate) fn lists() -> String {
             put(&mut o, &format!("change-{n}-{size}"), &[owned(&kinds), owned(&["open . 0 0"]), vec![format!("list 3 {size}"), (*change).to_owned()], vec!["list 3 1024".to_owned(); 2], owned(&["lseek 3 0 0", "list 3 1024", after])].concat());
         }
     }
-    for to in ["0 0", "1 0", "2 0", "3 0", "-1 0", "0 1", "-1 1", "1 1", "0 2", "-1 2", "100000 0", "0 3", "0 4", "0x7fffffffffffffff 0"] {
+    for to in ["0 0", "1 0", "2 0", "3 0", "-1 0", "0 1", "-1 1", "1 1", "0 2", "-1 2", "100000 0", "0 3", "0 4", "0x7fffffffffffffff 0",
+        "0x7ffffffe 0", "0x7fffffff 0", "0x80000000 0", "0xffffffff 0", "0x100000000 0", "0x100000001 0", "0x100000002 0", "0x100000003 0", "0x200000002 0", "0x4000000000000000 0"] {
         put(&mut o, &format!("seek-{to}").replace(' ', "."), &[owned(&kinds), owned(&["open . 0 0", "list 3 64"]), vec![format!("lseek 3 {to}")], owned(&["list 3 1024", "list 3 1024", "lseek 3 0 1"])].concat());
     }
+    // back to a position the directory gave, after a change
+    for (n, change) in ["fstat 3", "unlink a", "open d 0x201 0644", "rename a d", "unlink c", "mkdir A2 0755"].iter().enumerate() {
+        for to in ["0x100000002", "0x200000003", "3", "0x100000003"] {
+            let after = if change.contains("A2") { "rmdir A2" } else { "stat ." };
+            put(&mut o, &format!("back-{n}-{to}"), &[owned(&kinds), owned(&["open . 0 0", "list 3 64", "list 3 32", change]), vec![format!("lseek 3 {to} 0")], owned(&["list 3 1024", "list 3 1024", after])].concat());
+        }
+    }
+    put(&mut o, "two-readers", &[owned(&kinds), owned(&["open . 0 0", "open . 0 0", "list 3 64", "list 4 64", "list 3 32", "list 4 32", "unlink a", "list 3 1024", "list 4 1024"])].concat());
+    put(&mut o, "two-directories", &[owned(&kinds), owned(&["open . 0 0", "open b 0 0", "list 3 64", "list 4 64", "list 3 32", "list 4 32", "list 3 32", "list 4 32"])].concat());
     // descriptors that share a position, and one that does not
     put(&mut o, "shared", &[owned(&kinds), owned(&["open . 0 0", "dup 3", "open . 0 0", "list 3 64", "list 4 64", "list 5 64", "lseek 4 0 0", "list 3 64"])].concat());
-    put(&mut o, "removed", &owned(&["mkdir a 0755", "open a 0 0", "rmdir a", "list 3 1024", "fstat 3"]));
+    put(&mut o, "removed", &owned(&["mkdir a 0755", "open a 0 0", "rmdir a", "list 3 1024", "list 3 1024", "fstat 3"]));
     o.0
 }
 
@@ -210,7 +247,7 @@ pub(crate) fn memory() -> String {
     let mut o = Out::new("memory");
     // (MAP_SHARED 1, MAP_PRIVATE 2, MAP_FIXED 0x10, MAP_ANON 0x1000; the file has three pages, the
     // last of one byte)
-    let file = |flags: &str| vec!["open a 0x202 0644".to_owned(), "write 3 A".into(), "pwrite 3 B 4096".into(), "pwrite 3 C 8192".into(), "close 3".into(), format!("open a {flags} 0")];
+    let file = |flags: &str| [owned(&["open a 0x202 0644", "write 3 A", "pwrite 3 B 4096", "pwrite 3 C 8192", "close 3"]), vec![format!("open a {flags} 0")]].concat();
     for prot in 0..8 {
         for flags in [0x1012, 0x1011, 0x1010, 0x1013, 0x1002, 0x1001, 0x12, 0x11, 0x10, 0x13, 0x2, 0x1] {
             for (mode, access) in [("read", "0"), ("write", "1"), ("both", "2")] {
@@ -237,6 +274,32 @@ pub(crate) fn memory() -> String {
     for (what, make) in [("directory", &["mkdir b 0755", "open b 0 0"][..]), ("pipe", &["pipe"]), ("removed", &["open b 0x202 0644", "write 3 z", "unlink b"]), ("empty", &["open b 0x202 0644"])] {
         put(&mut o, &format!("map-of-{what}"), &[owned(make), owned(&["mmap 0 4096 1 0x12 3 0", "mmap 0 4096 1 0x11 3 0", "pages"])].concat());
     }
+    // which of two faults is told
+    let (descriptors, places) = ([("file", "3"), ("none", "9"), ("pipe", "4"), ("nothing", "-1"), ("read-only", "6")], ["0 4096", "1 4096", "0 0", "0 -1", "0 -4096", "-4096 8192"]);
+    for (what, fd) in descriptors {
+        for (n, place) in places.iter().enumerate() {
+            for flags in ["0x11", "0x12", "0x1012", "0x2"] {
+                let lines = ["0", "1", "-4096"].map(|offset| format!("mmap {place} 3 {flags} {fd} {offset}"));
+                put(&mut o, &format!("faults-{what}-{n}-{flags}"), &[file("2"), owned(&["pipe", "open a 0 0"]), lines.to_vec(), owned(&["pages"])].concat());
+            }
+        }
+    }
+    // each bit of the protection, of the flags and of the tag that stands for a descriptor
+    for bit in 0..32 {
+        let value = 1_i64 << bit;
+        put(&mut o, &format!("bit-{bit}"), &[file("2"), vec![
+            format!("mmap 0 4096 {value} 0x1012 -1 0"), format!("mmap 4096 4096 {value} 0x11 3 0"), format!("mmap 8192 4096 3 {:#x} -1 0", 0x1012 | value), format!("mmap 12288 4096 3 {:#x} 3 0", 0x12 | value),
+            format!("mmap 16384 4096 3 0x1012 {value} 0"), "pages".into(), format!("mprotect 0 4096 {value}"), format!("mprotect 4096 4096 {value}"), "pages".into(), format!("msync 0 4096 {value}"), "pages".into(),
+        ]].concat());
+    }
+    // what a mapping lets itself be made into
+    for access in ["0", "2"] {
+        for flags in ["0x11", "0x12"] {
+            for before in [0, 1, 3, 4] {
+                put(&mut o, &format!("raise-{access}-{flags}-{before}"), &[file(access), vec![format!("mmap 0 8192 {before} {flags} 3 0")], owned(&["pages", "mprotect 0 4096 3", "pages", "mprotect 0 8192 7", "pages", "mprotect 0 8192 1", "pages"])].concat());
+            }
+        }
+    }
     // calls on parts of what is mapped: five pages, one free, three pages
     let laid = ["mmap 0 20480 3 0x1012 -1 0", "mmap 24576 12288 1 0x12 3 0", "pages"];
     let mut calls: Vec<String> = Vec::new();
@@ -254,11 +317,13 @@ pub(crate) fn memory() -> String {
     }
     // a file and its mappings, and the end of the file
     let steps = [
-        "fill 0 5 3 4096", "spill 0 5 3 100", "pwrite 3 Z 0", "ftruncate 3 1", "ftruncate 3 0", "ftruncate 3 20000", "unlink a", "close 3", "msync 0 16384 0x10", "munmap 0 4096", "fill 4095 2 3 0", "spill 12287 2 3 0",
-        "fill 16000 1000 3 0", "spill 16000 1000 3 0", "mprotect 0 16384 1", "mprotect 0 16384 0",
+        "fill 3 0 5 4096", "spill 3 0 5 100", "pwrite 3 Z 0", "ftruncate 3 1", "ftruncate 3 0", "ftruncate 3 20000", "unlink a", "close 3", "msync 0 16384 0x10", "munmap 0 4096", "fill 3 4095 2 0", "spill 3 12287 2 0",
+        "fill 3 16000 1000 0", "spill 3 16000 1000 0", "fill 3 12000 1000 0", "spill 3 12000 1000 0", "fill 3 12000 1000 9000", "spill 9 40960 5 0", "fill 3 40960 0 0", "fill 3 0 5 -1", "mprotect 0 16384 1", "mprotect 0 16384 0",
     ];
     for shared in ["0x11", "0x12"] {
         for first in steps {
+            // (pages writes to every page it can: a private one is a copy from then on)
+            put(&mut o, &format!("untouched-{shared}-{first}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&["pages", first, "pages", "mprotect 0 16384 3", "pwrite 3 Y 1", "pwrite 3 Y 4096", "pages", "pwrite 3 X 4096", "pages"])].concat());
             for second in steps {
                 put(&mut o, &format!("file-{shared}-{first}-{second}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 3 {shared} 3 0")], owned(&["pages", first, "pages", second, "pages", "stat a", "pread 3 1 0"])].concat());
             }
@@ -276,8 +341,8 @@ pub(crate) fn memory() -> String {
                 4 => format!("mmap {at} {size} {prot} 0x11 3 {}", r.range(0, 2) * 4096),
                 5 => format!("munmap {at} {size}"),
                 6 => format!("mprotect {at} {size} {prot}"),
-                7 => format!("fill {} {} 3 {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
-                8 => format!("spill {} {} 3 {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
+                7 => format!("fill 3 {} {} {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
+                8 => format!("spill 3 {} {} {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
                 _ => format!("ftruncate 3 {}", r.pick(&[0, 1, 4096, 4097, 9000, 16384])),
             });
             lines.push("pages".to_owned());

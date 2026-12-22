@@ -142,11 +142,15 @@ static void boundary(void) {
   while (now() < moments[moment] + 1000) {}
 }
 // A time of a struct stat: its moment, `old` from before the case, or the time itself when it is
-// from the 20th century, as only a case sets it.
+// from the 20th century or is still to come, as only a case sets it.
 static void moment_of(const char *name, u32 at) {
   i64 s = *(i64 *)(buffer + at), ns = *(i64 *)(buffer + at + 8);
   puts_(name);
-  if (s < 978307200) { put('='); dec(s); put('.'); dec(ns); return; }
+  // (a time after the year 100000 would not fit in microseconds)
+  if (s < 978307200 || s > 3155760000000 || s * 1000000 + ns / 1000 > now()) {
+    put('='); dec(s); put('.'); dec(ns);
+    return;
+  }
   i64 us = s * 1000000 + ns / 1000;
   if (us < moments[0]) { puts_("old"); return; }
   u32 m = moment;
@@ -172,8 +176,9 @@ static void entries(i64 fd, u64 size, i64 position) {
   }
 }
 
-// The region of the memory calls: 64 pages that nothing else has.
+// The region of the memory calls: nothing else has the 64 pages before this address and after it.
 #define REGION 0x500000000000
+#define AROUND (64 * 4096)
 #define PAGES 16
 
 // What the first pages of the region are: `-` cannot be read, `r` can, `w` can also be written, with
@@ -196,15 +201,15 @@ static void pages(void) {
 }
 
 static void reset(void) {
-  // The current directory goes back to the suite's own, which is then emptied of every name a
-  // case may use: up to three levels of the letters a to d (and A, for the names that differ
-  // only in case).
+  // The suite's directory is emptied of every name a case may use, up to three levels of the
+  // letters a to d (and A, for the names that differ only in case), and made anew: what a case
+  // did to its times and to its readers' positions ends with it.
   static const char letters[] = "abcdA";
   sys(15, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
   if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
   sys(60, (i64[6]){022});
   for (i64 fd = 3; fd < 256; fd++) sys(6, (i64[6]){fd});
-  sys(73, (i64[6]){REGION, 64 * 4096});
+  sys(73, (i64[6]){REGION - AROUND, 2 * AROUND});
   for (int pass = 0; pass < 2; pass++)
     for (int step = 1; step <= 3; step++) {
       // (a directory is made searchable before what is in it, and emptied before it is removed)
@@ -226,17 +231,17 @@ static void reset(void) {
         }
       }
     }
-}
-
-// The suite's directory is empty when a case starts (its link count and size on APFS): anything
-// left by an earlier case would change the answers of this one.
-static void empty(void) {
-  sys(338, (i64[6]){(i64) ".", (i64)buffer});
-  if (*(u16 *)(buffer + 6) != 2 || *(i64 *)(buffer + 96) != 64) {
+  sys(12, (i64[6]){(i64) "/"});
+  if (sys(137, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) {
     puts_("not empty\n");
     flush();
     sys(1, (i64[6]){125});
   }
+}
+
+static void enter(void) {
+  sys(136, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
+  if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
 }
 
 static void bad(u32 line) {
@@ -292,7 +297,8 @@ static void call(int count, u32 line) {
   } else {
     put(' ');
     if (*op->shown != 'm') dec((i64)r.rax);
-    else if (r.rax - REGION < 64 * 4096) dec((i64)(r.rax - REGION));
+    else if (r.rax - (REGION - AROUND) < 2 * AROUND) dec((i64)(r.rax - REGION));
+    else if (!r.rax) puts_("null");
     else puts_("elsewhere");
     if (*op->shown == '2') { put(' '); dec((i64)r.rdx); }
     if (*op->shown == 'd') {
@@ -331,8 +337,7 @@ static void call(int count, u32 line) {
 void run(void) {
   // the number of descriptors differs from shell to shell: setrlimit(RLIMIT_NOFILE, 64)
   if (sys(195, (i64[6]){8, (i64)(u64[2]){64, 64}}).carry) sys(1, (i64[6]){125});
-  sys(136, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
-  if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
+  enter();
   u32 line = 0;
   for (const char *p = cases; p < cases_end;) {
     int count = 0;
@@ -355,7 +360,7 @@ void run(void) {
     if (comment || !count) continue;
     if (same(words[0], "case") && count == 2) {
       reset();
-      empty();
+      enter();
       moment = 0;
       boundary();
       puts_("case "); puts_(words[1]); put('\n');
@@ -370,8 +375,6 @@ void run(void) {
     else call(count, line);
   }
   reset();
-  sys(12, (i64[6]){(i64) "/"});
-  sys(137, (i64[6]){(i64) "/private/tmp/kikizake"});
   puts_("done\n");
   flush();
   sys(1, (i64[6]){0});

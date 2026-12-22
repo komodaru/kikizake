@@ -257,6 +257,38 @@ unlink a@b
 unlink a#b
 unlink a%b
 end
+case names-folded
+open ı 0x201 0644
+close 3
+open ss 0x201 0644
+close 3
+open fi2 0x201 0644
+close 3
+open K 0x201 0644
+close 3
+open ẞ3 0x201 0644
+close 3
+open Ǆ 0x201 0644
+close 3
+open ΐ 0x201 0644
+close 3
+open Ꭰ 0x201 0644
+close 3
+open 가 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink ı
+unlink ss
+unlink fi2
+unlink K
+unlink ẞ3
+unlink Ǆ
+unlink ΐ
+unlink Ꭰ
+unlink 가
+end
 case many-0
 open 0aäaE..äqqaä 0x201 0644
 close 3
@@ -1895,6 +1927,1861 @@ unlink 6..7-ä
 unlink 7aä-qZZq7.ä_
 unlink 8Zb-_あE07-_7q.0.
 end
+case spelled-0
+open a 0x201 0644
+lstat A
+open A 0x201 0644
+open . 0 0
+list 5 1024
+rename a A
+lseek 5 0 0
+list 5 1024
+unlink a
+unlink A
+end
+case spelled-1
+open ß 0x201 0644
+lstat ss
+open ss 0x201 0644
+open . 0 0
+list 5 1024
+rename ß ss
+lseek 5 0 0
+list 5 1024
+unlink ß
+unlink ss
+end
+case spelled-2
+open ﬁ 0x201 0644
+lstat fi
+open fi 0x201 0644
+open . 0 0
+list 5 1024
+rename ﬁ fi
+lseek 5 0 0
+list 5 1024
+unlink ﬁ
+unlink fi
+end
+case spelled-3
+open ı 0x201 0644
+lstat i
+open i 0x201 0644
+open . 0 0
+list 5 1024
+rename ı i
+lseek 5 0 0
+list 5 1024
+unlink ı
+unlink i
+end
+case spelled-4
+open İ 0x201 0644
+lstat i̇
+open i̇ 0x201 0644
+open . 0 0
+list 5 1024
+rename İ i̇
+lseek 5 0 0
+list 5 1024
+unlink İ
+unlink i̇
+end
+case spelled-5
+open é 0x201 0644
+lstat É
+open É 0x201 0644
+open . 0 0
+list 5 1024
+rename é É
+lseek 5 0 0
+list 5 1024
+unlink é
+unlink É
+end
+case spelled-6
+open é 0x201 0644
+lstat é
+open é 0x201 0644
+open . 0 0
+list 5 1024
+rename é é
+lseek 5 0 0
+list 5 1024
+unlink é
+unlink é
+end
+case spelled-7
+open Σ 0x201 0644
+lstat ς
+open ς 0x201 0644
+open . 0 0
+list 5 1024
+rename Σ ς
+lseek 5 0 0
+list 5 1024
+unlink Σ
+unlink ς
+end
+case spelled-8
+open K 0x201 0644
+lstat k
+open k 0x201 0644
+open . 0 0
+list 5 1024
+rename K k
+lseek 5 0 0
+list 5 1024
+unlink K
+unlink k
+end
+case spelled-9
+open Å 0x201 0644
+lstat å
+open å 0x201 0644
+open . 0 0
+list 5 1024
+rename Å å
+lseek 5 0 0
+list 5 1024
+unlink Å
+unlink å
+end
+case spelled-10
+open ｶ 0x201 0644
+lstat カ
+open カ 0x201 0644
+open . 0 0
+list 5 1024
+rename ｶ カ
+lseek 5 0 0
+list 5 1024
+unlink ｶ
+unlink カ
+end
+case spelled-11
+open 가 0x201 0644
+lstat 가
+open 가 0x201 0644
+open . 0 0
+list 5 1024
+rename 가 가
+lseek 5 0 0
+list 5 1024
+unlink 가
+unlink 가
+end
+case spelled-12
+open が 0x201 0644
+lstat か
+open か 0x201 0644
+open . 0 0
+list 5 1024
+rename が か
+lseek 5 0 0
+list 5 1024
+unlink が
+unlink か
+end
+case spelled-13
+open Ǆ 0x201 0644
+lstat ǆ
+open ǆ 0x201 0644
+open . 0 0
+list 5 1024
+rename Ǆ ǆ
+lseek 5 0 0
+list 5 1024
+unlink Ǆ
+unlink ǆ
+end
+case spelled-14
+open Ꭰ 0x201 0644
+lstat ꭰ
+open ꭰ 0x201 0644
+open . 0 0
+list 5 1024
+rename Ꭰ ꭰ
+lseek 5 0 0
+list 5 1024
+unlink Ꭰ
+unlink ꭰ
+end
+case spelled-15
+open ạ̇ 0x201 0644
+lstat ạ̇
+open ạ̇ 0x201 0644
+open . 0 0
+list 5 1024
+rename ạ̇ ạ̇
+lseek 5 0 0
+list 5 1024
+unlink ạ̇
+unlink ạ̇
+end
+case spelled-16
+open ‍a 0x201 0644
+lstat a
+open a 0x201 0644
+open . 0 0
+list 5 1024
+rename ‍a a
+lseek 5 0 0
+list 5 1024
+unlink ‍a
+unlink a
+end
+case forty-992
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 992
+list 3 992
+list 3 992
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1020
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1020
+list 3 1020
+list 3 1020
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1023
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1023
+list 3 1023
+list 3 1023
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1024
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1024
+list 3 1024
+list 3 1024
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1027
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1027
+list 3 1027
+list 3 1027
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1028
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1028
+list 3 1028
+list 3 1028
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1055
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1055
+list 3 1055
+list 3 1055
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1056
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1056
+list 3 1056
+list 3 1056
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1059
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1059
+list 3 1059
+list 3 1059
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1060
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1060
+list 3 1060
+list 3 1060
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1344
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1344
+list 3 1344
+list 3 1344
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1347
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1347
+list 3 1347
+list 3 1347
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
+case forty-1348
+open n0 0x201 0644
+close 3
+open n1 0x201 0644
+close 3
+open n2 0x201 0644
+close 3
+open n3 0x201 0644
+close 3
+open n4 0x201 0644
+close 3
+open n5 0x201 0644
+close 3
+open n6 0x201 0644
+close 3
+open n7 0x201 0644
+close 3
+open n8 0x201 0644
+close 3
+open n9 0x201 0644
+close 3
+open n10 0x201 0644
+close 3
+open n11 0x201 0644
+close 3
+open n12 0x201 0644
+close 3
+open n13 0x201 0644
+close 3
+open n14 0x201 0644
+close 3
+open n15 0x201 0644
+close 3
+open n16 0x201 0644
+close 3
+open n17 0x201 0644
+close 3
+open n18 0x201 0644
+close 3
+open n19 0x201 0644
+close 3
+open n20 0x201 0644
+close 3
+open n21 0x201 0644
+close 3
+open n22 0x201 0644
+close 3
+open n23 0x201 0644
+close 3
+open n24 0x201 0644
+close 3
+open n25 0x201 0644
+close 3
+open n26 0x201 0644
+close 3
+open n27 0x201 0644
+close 3
+open n28 0x201 0644
+close 3
+open n29 0x201 0644
+close 3
+open n30 0x201 0644
+close 3
+open n31 0x201 0644
+close 3
+open n32 0x201 0644
+close 3
+open n33 0x201 0644
+close 3
+open n34 0x201 0644
+close 3
+open n35 0x201 0644
+close 3
+open n36 0x201 0644
+close 3
+open n37 0x201 0644
+close 3
+open n38 0x201 0644
+close 3
+open n39 0x201 0644
+close 3
+open . 0 0
+list 3 1348
+list 3 1348
+list 3 1348
+lseek 3 0 1
+unlink n0
+unlink n1
+unlink n2
+unlink n3
+unlink n4
+unlink n5
+unlink n6
+unlink n7
+unlink n8
+unlink n9
+unlink n10
+unlink n11
+unlink n12
+unlink n13
+unlink n14
+unlink n15
+unlink n16
+unlink n17
+unlink n18
+unlink n19
+unlink n20
+unlink n21
+unlink n22
+unlink n23
+unlink n24
+unlink n25
+unlink n26
+unlink n27
+unlink n28
+unlink n29
+unlink n30
+unlink n31
+unlink n32
+unlink n33
+unlink n34
+unlink n35
+unlink n36
+unlink n37
+unlink n38
+unlink n39
+end
 case size-0
 open a 0x201 0644
 close 3
@@ -2250,6 +4137,91 @@ list 3 4096
 list 3 4096
 list 3 4096
 list 3 4096
+lseek 3 0 1
+end
+case size-then-0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 0
+list 3 0
+list 3 0
+list 3 0
+list 3 0
+lseek 3 0 1
+end
+case size-then-16
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 16
+list 3 16
+list 3 16
+list 3 16
+list 3 16
+lseek 3 0 1
+end
+case size-then-31
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 31
+list 3 31
+list 3 31
+list 3 31
+list 3 31
+lseek 3 0 1
+end
+case size-then-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+list 3 32
+list 3 32
+list 3 32
+list 3 32
+lseek 3 0 1
+end
+case size-then-33
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 33
+list 3 33
+list 3 33
+list 3 33
+list 3 33
 lseek 3 0 1
 end
 case kind-file
@@ -3040,6 +5012,599 @@ list 3 1024
 list 3 1024
 lseek 3 0 1
 end
+case seek-0x7ffffffe.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x7ffffffe 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x7fffffff.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x7fffffff 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x80000000.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x80000000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0xffffffff.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0xffffffff 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x100000000.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x100000000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x100000001.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x100000001 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x100000002.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x100000003.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x200000002.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x200000002 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x4000000000000000.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x4000000000000000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case back-0-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+fstat 3
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-0-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+fstat 3
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-0-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+fstat 3
+lseek 3 3 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-0-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+fstat 3
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-1-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink a
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-1-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink a
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-1-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink a
+lseek 3 3 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-1-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink a
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-2-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+open d 0x201 0644
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-2-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+open d 0x201 0644
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-2-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+open d 0x201 0644
+lseek 3 3 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-2-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+open d 0x201 0644
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-3-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+rename a d
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-3-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+rename a d
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-3-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+rename a d
+lseek 3 3 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-3-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+rename a d
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-4-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink c
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-4-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink c
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-4-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink c
+lseek 3 3 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-4-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+unlink c
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+stat .
+end
+case back-5-0x100000002
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+mkdir A2 0755
+lseek 3 0x100000002 0
+list 3 1024
+list 3 1024
+rmdir A2
+end
+case back-5-0x200000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+mkdir A2 0755
+lseek 3 0x200000003 0
+list 3 1024
+list 3 1024
+rmdir A2
+end
+case back-5-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+mkdir A2 0755
+lseek 3 3 0
+list 3 1024
+list 3 1024
+rmdir A2
+end
+case back-5-0x100000003
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 32
+mkdir A2 0755
+lseek 3 0x100000003 0
+list 3 1024
+list 3 1024
+rmdir A2
+end
+case two-readers
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+open . 0 0
+list 3 64
+list 4 64
+list 3 32
+list 4 32
+unlink a
+list 3 1024
+list 4 1024
+end
+case two-directories
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+open b 0 0
+list 3 64
+list 4 64
+list 3 32
+list 4 32
+list 3 32
+list 4 32
+end
 case shared
 open a 0x201 0644
 close 3
@@ -3061,6 +5626,7 @@ case removed
 mkdir a 0755
 open a 0 0
 rmdir a
+list 3 1024
 list 3 1024
 fstat 3
 end
