@@ -259,3 +259,7 @@ GdiplusStartup@12
 GdipGetGenericFontFamilySansSerif@4
 GdipGetGenericFontFamilySerif@4
 GdipGetGenericFontFamilyMonospace@4
+    GdipDrawString@28
+    GdipMeasureString@36
+    GdipMeasureCharacterRanges@32
+    GdipGraphicsClear@8

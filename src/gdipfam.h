@@ -1,4 +1,4 @@
-/* GDI+ の書体を測るゲストが共に使う宣言と、番号だけが違う名前の小さい書体。gdiplus.h と kzfont.h の後に取り込む。 */
+/* GDI+ の書体を測るゲストが共に使う宣言と書き出し。gdiplus.h の後に取り込む。 */
 #ifndef SAKE_GUEST_GDIPFAM_H
 #define SAKE_GUEST_GDIPFAM_H
 
@@ -160,107 +160,6 @@ static inline void say_logfont(const char *name, GPOBJ font, GPOBJ graphics) {
     say_status(GdipGetLogFontA(font, graphics, narrow));
     say_words(narrow, 15);
     end_line();
-}
-
-/* kzfont.h の書体の、書き換える表の位置。 */
-#define AT_OS2 172
-#define AT_HEAD 1144
-#define AT_HHEA 1200
-#define AT_NAMES 1392
-
-static void put_be(unsigned char *at, DWORD value) {
-    at[0] = (unsigned char)(value >> 8);
-    at[1] = (unsigned char)value;
-}
-
-static DWORD get_be(const unsigned char *at) {
-    return ((DWORD)at[0] << 24) | ((DWORD)at[1] << 16) | ((DWORD)at[2] << 8) | at[3];
-}
-
-/* `from` から `length` バイトの、四バイトずつの和。表は四バイトの境まで 0 で埋まっている。 */
-static DWORD sum_be(const unsigned char *from, DWORD length) {
-    DWORD sum = 0;
-    DWORD i;
-    for (i = 0; i < length; i += 4) {
-        sum += get_be(from + i);
-    }
-    return sum;
-}
-
-static void put_be32(unsigned char *at, DWORD value) {
-    put_be(at, value >> 16);
-    put_be(at + 2, value);
-}
-
-/* 書き換えた書体の、表ごとの和と全体の和を付け直す。 */
-static void seal_face(unsigned char *face) {
-    DWORD i;
-    put_be32(face + AT_HEAD + 8, 0);
-    for (i = 0; i < face[5]; i++) {
-        unsigned char *entry = face + 12 + 16 * i;
-        put_be32(entry + 4, sum_be(face + get_be(entry + 8), get_be(entry + 12)));
-    }
-    put_be32(face + AT_HEAD + 8, 0xb1b0afbau - sum_be(face, sizeof FONT_OS2));
-}
-
-/* 名前の番号の下の三桁を `number` にした書体の写しを `to` に作る。GDI+ は渡した番地を後で読み直すので、写しごとに場所を分ける。 */
-static void copy_face(unsigned char *to, DWORD number) {
-    static const DWORD PLACES[4] = {1476, 1524, 1574, 1622};
-    DWORD i;
-    DWORD k;
-    for (i = 0; i < sizeof FONT_OS2; i++) {
-        to[i] = FONT_OS2[i];
-    }
-    for (i = 0; i < 4; i++) {
-        DWORD rest = number;
-        for (k = 8; k > 5; k--) {
-            to[PLACES[i] + 2 * k - 1] = (unsigned char)('0' + rest % 10u);
-            rest /= 10u;
-        }
-    }
-    seal_face(to);
-}
-
-/* [`copy_face`] の族の名前。 */
-static const U16 *face_name(DWORD number) {
-    static U16 name[] = u"Kikizake 7e471000";
-    DWORD k;
-    for (k = 16; k > 13; k--) {
-        name[k] = (U16)('0' + number % 10u);
-        number /= 10u;
-    }
-    return name;
-}
-
-/* `size` バイトの `count` 個の中身を順に足し、番号 `numbers` の族が全て見つかる新しい集まり。番号が NULL なら、族が一つも無い集まり。
- *
- * Windows の書体の控えは、メモリの書体を渡し先の中の番地で見分ける。同じ番地を前に使った書体 (前のプロセスのものも) が控えに残ると、
- * 新しい中身の代わりに古い中身で答える。だから、合わない集まりは消さずに残し、別の番地で作り直す。 */
-static GPOBJ gather(const unsigned char *const *given, const DWORD *numbers, int count, int size) {
-    GPOBJ collection = NULL;
-    DWORD tries;
-    for (tries = 0; tries < 256; tries++) {
-        int held = -1;
-        int good = 0;
-        int i;
-        GdipNewPrivateFontCollection(&collection);
-        for (i = 0; i < count; i++) {
-            GdipPrivateAddMemoryFont(collection, given[i], size);
-        }
-        GdipGetFontCollectionFamilyCount(collection, &held);
-        for (i = 0; i < count && numbers != NULL; i++) {
-            GPOBJ family = NULL;
-            if (GdipCreateFontFamilyFromName(face_name(numbers[i]), collection, &family) == 0) {
-                GdipDeleteFontFamily(family);
-                good++;
-            }
-        }
-        if (held == good && good == (numbers == NULL ? 0 : count)) {
-            break;
-        }
-    }
-    refused("gathered", tries == 256);
-    return collection;
 }
 
 /* 絵とその描く先。 */
