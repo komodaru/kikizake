@@ -52,6 +52,7 @@ IMPORT DWORD WINAPI GdipRotateLineTransform(GPOBJ brush, REAL degrees, int order
 #define SET_PRESET GdipSetLinePresetBlend
 #define SET_LINEAR GdipSetLineLinearBlend
 #define SET_SIGMA GdipSetLineSigmaBlend
+#define PRESET_AT_END 0
 #include "gdipblend.h"
 
 static GPOBJ plain(void) {

@@ -79,11 +79,13 @@ static inline void preset(GPOBJ brush, const DWORD *color, const REAL *place, in
     end_line();
 }
 
-/* 溜めの長さごとの読み出し。色の並びは、Windows が確保したままの内容を写す所を書かない: 並びを持たない筆の色と、並びより後。 */
+/* 溜めの長さごとの読み出し。色の並びは、Windows が確保したままの内容を写す所を書かない: 並びを持たない筆の色と、並びの外。
+ * 道のグラデーション (PRESET_AT_END が 1) は、溜めが並びより長ければ初めに、断るときも色に、確保したままの内容を写す。 */
 static inline void lengths(const char *name, GPOBJ brush, int held) {
     int count;
     int i;
     for (count = -1; count < 6; count++) {
+        int first = PRESET_AT_END && count > held ? count - held : 0;
         DWORD status;
         clear();
         say(name);
@@ -101,16 +103,16 @@ static inline void lengths(const char *name, GPOBJ brush, int held) {
         status = GET_PRESET(brush, factors, places, count);
         say_status(status);
         for (i = 0; i < 5; i++) {
-            BOOL written = status == 0 || held == 0;
+            BOOL copied = i >= first && i < first + held;
             say(" ");
-            if (i >= count || !written || i < held) {
+            if (i >= count || (status == 0 ? copied : held != 0 && !PRESET_AT_END)) {
                 say_hex(factors[i]);
             }
         }
         say(" /");
         for (i = 0; i < 5; i++) {
             say(" ");
-            if (i >= count || status != 0 || i < held) {
+            if (i >= count || status != 0 || (i >= first && i < first + held)) {
                 say_hex(places[i]);
             }
         }

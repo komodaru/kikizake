@@ -63,6 +63,7 @@ IMPORT DWORD WINAPI GdipSetPathGradientFocusScales(GPOBJ brush, REAL x, REAL y);
 #define SET_PRESET GdipSetPathGradientPresetBlend
 #define SET_LINEAR GdipSetPathGradientLinearBlend
 #define SET_SIGMA GdipSetPathGradientSigmaBlend
+#define PRESET_AT_END 1
 #include "gdipblend.h"
 
 static GPOBJ plain(void) {
