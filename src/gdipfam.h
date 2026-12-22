@@ -6,6 +6,8 @@
 
 typedef unsigned short U16;
 
+IMPORT void WINAPI Sleep(DWORD milliseconds);
+
 IMPORT DWORD WINAPI GdipCreateFontFamilyFromName(const U16 *name, GPOBJ collection, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCloneFontFamily(GPOBJ family, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteFontFamily(GPOBJ family);
@@ -232,7 +234,7 @@ static const U16 *face_name(DWORD number) {
     return name;
 }
 
-/* 書体 `face` を集まりに足す。Windows はまれに、Ok と答えながら書体を足さない (同じ書体を渡し直すと足す)。数が増えるまで渡し直す。 */
+/* 書体 `face` を集まりに足す。Windows はまれに、Ok と答えながら書体を足さない (同じ書体を渡し直すと足す)。数が増えるまで、間を置いて渡し直す。 */
 static void add_face(const char *name, GPOBJ collection, const unsigned char *face) {
     int before = 0;
     int after = 0;
@@ -240,7 +242,10 @@ static void add_face(const char *name, GPOBJ collection, const unsigned char *fa
     DWORD tries;
     GdipGetFontCollectionFamilyCount(collection, &before);
     after = before;
-    for (tries = 0; tries < 16 && status == 0 && after == before; tries++) {
+    for (tries = 0; tries < 40 && status == 0 && after == before; tries++) {
+        if (tries != 0) {
+            Sleep(50);
+        }
         status = GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2);
         GdipGetFontCollectionFamilyCount(collection, &after);
     }
