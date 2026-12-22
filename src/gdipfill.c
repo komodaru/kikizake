@@ -144,6 +144,40 @@ static void edges(void) {
     }
 }
 
+/* 答えが ValueOverflow に替わる大きさ。 */
+static void limits(void) {
+    static const REAL AT[8] = {0, ONE, 0x40e00000, 0x41200000, 0xc0400000, 0xc1200000, 0xca000000, 0xcc800000};
+    int mode, power, less, side, i;
+    REAL rect[4];
+    for (mode = 3; mode <= 4; mode++) {
+        for (power = 22; power <= 32; power++) {
+            for (less = -1; less <= 1; less++) {
+                REAL big = (REAL)((power + 127) << 23) + (DWORD)less;
+                for (side = 0; side < 2; side++) {
+                    rect[1 - side] = 0;
+                    rect[3 - side] = 0x40400000;
+                    rect[side] = big;
+                    rect[2 + side] = 0x40400000;
+                    edge(rect, mode, 2, ONE);
+                    rect[side] = big | 0x80000000;
+                    edge(rect, mode, 2, ONE);
+                    rect[2 + side] = big;
+                    edge(rect, mode, 2, ONE);
+                    rect[2 + side] = big + 0x00800000;
+                    edge(rect, mode, 2, ONE);
+                    for (i = 0; i < 8; i++) {
+                        if (side == 0 || i == 0) {
+                            rect[side] = AT[i];
+                            rect[2 + side] = big;
+                            edge(rect, mode, 2, ONE);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* 網かけ。 */
 static void hatches(void) {
     static const DWORD FORMS[5] = {0x0026200a, 0x00022009, 0x00021006, 0x00030803, 0x001c400e};
@@ -221,6 +255,7 @@ void entry(void) {
     qualities();
     smooth();
     edges();
+    limits();
     hatches();
     refusals();
     GdiplusShutdown(token);
