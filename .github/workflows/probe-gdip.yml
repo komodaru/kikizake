@@ -1,0 +1,25 @@
+name: probe-gdip
+on:
+  push:
+    branches: [claude/project-thread-hyb5dw]
+permissions:
+  contents: read
+concurrency:
+  group: probe-gdip
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - shell: bash
+        run: |
+          export PATH="/c/Program Files/LLVM/bin:$PATH"
+          bash build.sh out
+          cd out
+          for exe in gdip*.exe; do
+            code=0; timeout 60 ./"$exe" > "${exe%.exe}.txt" 2> "${exe%.exe}.err" || code=$?
+            echo "$exe exit $code $(sha256sum < "${exe%.exe}.txt")"
+          done
+          tar -cJf - *.txt | base64 -w 2000 | sed 's/^/@@/'
