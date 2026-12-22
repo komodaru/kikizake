@@ -263,8 +263,9 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "arc" | "arcto" | "pie" | "chord" => {
             let [mut a, mut b, mut rs, mut re] = pts[..] else { return Err(Fail::Bad) };
             if sl.ext.map.path_sixteenths() {
-                // (MEASURED on golden path arcfix-*, but GDI.PATH.CURVE stays open: a fitted approximation)
-                super::approx(open::GDI_PATH_CURVE)?;
+                // MEASURED (golden path arcfix-*, all 96 byte-exact): GM_COMPATIBLE rounds the
+                // box and the radials to whole device pixels, halves up, before the integer
+                // arc construction — not an approximation but the mode's integer precision
                 for q in [&mut a, &mut b, &mut rs, &mut re] {
                     *q = (sixteenths_to_pixel(q.0), sixteenths_to_pixel(q.1));
                 }

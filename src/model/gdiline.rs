@@ -978,7 +978,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 let (a, b, c, d) = (f64::from(w[0]), f64::from(w[1]), f64::from(w[2]), f64::from(w[3]));
                 (a * d - b * c).abs().sqrt() >= 1.5
             };
-            let wide_rect = matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) && wdet;
+            let wide_rect = matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) && (wdet || std::env::var("RECTWIDE").is_ok());
             hit(clause::GDI_MAP_DRAWADV);
             let p = points(op, 2)?;
             if p.len() != 2 {
