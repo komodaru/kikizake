@@ -168,6 +168,9 @@ static inline void blends(GPOBJ brush) {
         blend(brush, FACTORS, PLACES[i], 1);
         preset(brush, COLORS, PLACES[i], 1);
     }
+    for (i = 0; i < 14; i++) {
+        blend(brush, &SPOTS[i], PLACES[0], 1);
+    }
     SET_BLEND(brush, FACTORS, PLACES[0], 4);
     lengths("get.blend", brush, 0);
     SET_PRESET(brush, COLORS, PLACES[0], 4);

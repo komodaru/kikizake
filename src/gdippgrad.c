@@ -342,6 +342,7 @@ static void values(void) {
     static const int WHOLE[3][2] = {{1, 2}, {16777217, -16777219}, {2147483647, -2147483647 - 1}};
     static const DWORD COLORS[8] = {0x11111111, 0x22222222, 0x33333333, 0x44444444, 0x55555555, 0x66666666, 0x77777777, 0x88888888};
     static const DWORD SAME[8] = {5, 5, 5, 5, 5, 5, 5, 5};
+    static const DWORD MIXED[5][4] = {{1, 2, 2, 2}, {1, 1, 2, 2}, {1, 1, 1, 2}, {2, 1, 1, 1}, {1, 2, 1, 2}};
     GPOBJ brush = plain();
     DWORD i;
     int count;
@@ -381,6 +382,19 @@ static void values(void) {
             say_hex((DWORD)given);
             say_surround(brush, 4);
             say_surround(brush, 6);
+            end_line();
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        for (count = 1; count < 5; count++) {
+            int given = count;
+            GdipSetPathGradientSurroundColorsWithCount(brush, MIXED[i], &given);
+            say("mixed ");
+            say_dec(i);
+            say(" ");
+            say_hex((DWORD)count);
+            say("=");
+            say_surround(brush, 4);
             end_line();
         }
     }
