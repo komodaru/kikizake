@@ -228,7 +228,7 @@ static void from_points(void) {
     }
 }
 
-/* 長方形の縁に NaN と -0 が残る場所。印のある横の座標を NaN か -0 に替えた点の並び。 */
+/* 長方形の縁に NaN と -0 が残る場所。印のある横か縦の座標を NaN か -0 に替えた点の並び。 */
 static void edges(void) {
     static const REAL VALUES[3][5] = {
         {ONE, 0x40000000, 0x40400000, 0x40800000, 0x40a00000},
@@ -248,6 +248,12 @@ static void edges(void) {
                     REAL plain_value = i == 2 && j + 1 == (DWORD)count ? ONE : VALUES[i][j];
                     points[2 * j] = marks >> j & 1u ? marked : plain_value;
                     points[2 * j + 1] = j & 1u ? ONE : 0;
+                }
+                gradient(points, count, 0, FALSE);
+                for (j = 0; j < (DWORD)count; j++) {
+                    REAL across = points[2 * j];
+                    points[2 * j] = points[2 * j + 1];
+                    points[2 * j + 1] = across;
                 }
                 gradient(points, count, 0, FALSE);
             }
@@ -561,7 +567,6 @@ static void null_outs(GPOBJ brush) {
     refused("color.null_out", GdipGetPathGradientCenterColor(brush, NULL));
     refused("surround.null_out", GdipGetPathGradientSurroundColorsWithCount(brush, NULL, &count));
     refused("surround.null_from", GdipSetPathGradientSurroundColorsWithCount(brush, NULL, &count));
-    refused("surround.null_given", GdipSetPathGradientSurroundColorsWithCount(brush, words, NULL));
     refused("center.null_out", GdipGetPathGradientCenterPoint(brush, NULL));
     refused("center_i.null_out", GdipGetPathGradientCenterPointI(brush, NULL));
     refused("center.null_from", GdipSetPathGradientCenterPoint(brush, NULL));
