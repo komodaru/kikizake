@@ -4,11 +4,16 @@
 
 use super::{Write, XorShift32};
 
+/// a random number of `lo..=hi` as bits
+fn pick(r: &mut XorShift32, lo: i64, hi: i64) -> u32 {
+    u32::try_from(r.range(lo, hi)).unwrap_or(0)
+}
+
 /// bits whose exponent field lies in `lo..=hi`, of either sign
 fn spread(r: &mut XorShift32, lo: i64, hi: i64) -> u32 {
-    let sign = (r.range(0, 1) as u32) << 31;
-    let mantissa = (r.range(0, 0x7f) as u32) << 16 | r.range(0, 0xffff) as u32;
-    sign | (r.range(lo, hi) as u32) << 23 | mantissa
+    let sign = pick(r, 0, 1) << 31;
+    let mantissa = pick(r, 0, 0x7f) << 16 | pick(r, 0, 0xffff);
+    sign | pick(r, lo, hi) << 23 | mantissa
 }
 
 /// two quiet NaNs told apart by their payload, a signaling one, both infinities, both zeros
@@ -69,7 +74,7 @@ pub fn d2dmatrix() -> String {
     for (name, from, to, joint) in [("decode", 1, 2, 0.04045f32), ("encode", 2, 1, 0.003_130_8)] {
         for step in 0..9u32 {
             let v = joint.to_bits().wrapping_add(step).wrapping_sub(4);
-            writeln!(s, "case joint-{name}-{step}\nd2cs {from} {to} 0x{v:08x} 0x{:08x} 0x{:08x} 1\nend", step + 1, 0x3f7f_ffff - step);
+            writeln!(s, "case joint-{name}-{step}\nd2cs {from} {to} 0x{v:08x} 0x{:08x} 0x{:08x} 1\nend", step.wrapping_add(1), 0x3f7f_ffffu32.wrapping_sub(step));
         }
     }
     s

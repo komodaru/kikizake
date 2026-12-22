@@ -93,38 +93,38 @@ impl Trig {
     }
 }
 
-/// `a` as an integer of 2^-65, `None` where a bit of it is lower (such an angle is under 2^-41,
-/// far inside the first quarter)
-fn fixed(a: f32) -> Option<u128> {
-    let bits = a.to_bits();
-    let exponent = (bits >> 23) & 0xff;
-    let significand = u128::from(bits & 0x7f_ffff | 0x80_0000);
-    // (the last bit of the significand is worth 2^(exponent - 150))
-    exponent.checked_sub(150 - 65).and_then(|up| (exponent != 0).then(|| significand << up))
+/// the exponent field and the significand of a finite `a`: |a| is the significand times
+/// 2^(field - 150) (a subnormal has field 0, and its angle needs no reduction)
+fn parts(a: f32) -> (u32, u128) {
+    let bits = a.to_bits() & !SIGN;
+    (bits >> 23, u128::from(bits & 0x7f_ffff | 0x80_0000))
+}
+
+/// `value` 2^-65 as f64, rounded once (a value under 2^66: its upper parts add up exactly)
+fn from_units(value: u128) -> f64 {
+    let part = |bits: u128, power: i32| u32::try_from(bits & 0xffff_ffff).map_or(0.0, f64::from) * 2f64.powi(power);
+    part(value >> 64, -1) + part(value >> 32, -33) + part(value, -65)
 }
 
 /// the x87's FSIN, FCOS, FPTAN of an f32, stored as f64 and rounded to f32: reduced with a pi of
-/// 66 bits; from 2^63 up the angle first becomes its remainder (FPREM1) by 2^62 pi
+/// 66 bits; from 2^63 up (field 190) the angle first becomes its remainder (FPREM1) by 2^62 pi
 fn x87(f: Trig, a: f32) -> f32 {
-    // (2^63, where the instructions stop)
-    let size = a.abs();
-    let (backward, units) = if size >= 9_223_372_036_854_775_808.0 {
-        let whole = size as u128;
-        let rest = whole % FAR_TURNS;
-        if rest > FAR_TURNS / 2 { (true, (FAR_TURNS - rest) << 65) } else { (false, rest << 65) }
+    let (field, significand) = parts(a);
+    let (backward, units) = if let Some(up) = field.checked_sub(190) {
+        let rest = (significand << 40 << up) % FAR_TURNS;
+        if rest > FAR_TURNS / 2 { (true, FAR_TURNS.abs_diff(rest) << 65) } else { (false, rest << 65) }
+    } else if let Some(up) = field.checked_sub(150 - 65) {
+        (false, significand << up)
     } else {
-        match fixed(size) {
-            Some(units) => (false, units),
-            None => return single(f.exact(f64::from(a))),
-        }
+        // (under 2^-41: far inside the first quarter)
+        return single(f.exact(f64::from(a)));
     };
     // (PI_66 of 2^-65 is a right angle)
     let (quarters, rest) = (units / PI_66, units % PI_66);
-    let unit = 2f64.powi(-65);
     let value = if rest > PI_66 / 2 {
-        f.at(quarters + 1, -((PI_66 - rest) as f64 * unit))
+        f.at(quarters.wrapping_add(1), -from_units(PI_66.abs_diff(rest)))
     } else {
-        f.at(quarters, rest as f64 * unit)
+        f.at(quarters, from_units(rest))
     };
     single(if f != Trig::Cos && backward != a.is_sign_negative() { -value } else { value })
 }
@@ -145,11 +145,17 @@ pub fn trig(f: Trig, a: f32) -> f32 {
 pub fn rotate(angle: f32, cx: f32, cy: f32) -> M {
     let rest = within_turn(angle);
     let r = if rest < 0.0 { rest + 360.0 } else { rest };
-    let right = [(0.0, (0.0, 1.0)), (90.0, (1.0, 0.0)), (180.0, (0.0, -1.0)), (270.0, (-1.0, 0.0))];
-    let (s, c) = match right.iter().find(|(at, _)| *at == r) {
-        Some((_, exact)) => {
+    let exact = match r.to_bits() & !SIGN {
+        0 => Some((0.0, 1.0)),
+        0x42b4_0000 => Some((1.0, 0.0)),
+        0x4334_0000 => Some((0.0, -1.0)),
+        0x4387_0000 => Some((-1.0, 0.0)),
+        _ => None,
+    };
+    let (s, c) = match exact {
+        Some(exact) => {
             hit(clause::D2D_ROT_RIGHT);
-            *exact
+            exact
         }
         None => {
             hit(if r.is_nan() { clause::D2D_ROT_NAN } else { clause::D2D_ROT });
