@@ -66,7 +66,7 @@ static void state(const char *name, GPOBJ graphics) {
     int pair[2] = {(int)UNSET, (int)UNSET};
     REAL scale = UNSET;
     say(name);
-    say(":");
+    say("=");
     for (i = 0; i < 5; i++) {
         int value = (int)UNSET;
         say(" ");
@@ -312,8 +312,9 @@ static void bitmaps(GPOBJ graphics) {
     for (i = 0; i < 8; i++) {
         GPOBJ image = (GPOBJ)UNSET;
         DWORD format = UNSET, status = GdipCreateBitmapFromGraphics(SIZES[i][0], SIZES[i][1], graphics, &image);
+        say("bitmap");
         say_words((const DWORD *)SIZES[i], 2);
-        made(" bitmap", status, image);
+        made("", status, image);
         if (status == 0) {
             GdipGetImagePixelFormat(image, &format);
             say("format");
