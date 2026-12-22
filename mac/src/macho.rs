@@ -487,6 +487,11 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
         slices.push((X, 3, 0x4000, None, &plain));
         all.push((format!("fat-rows-{name}"), fat(FAT, None, &slices)));
     }
+    // two that run as well: the subtype's high byte is no part of the grade
+    let mut told = other.clone();
+    told.head[2] = 0x8000_0003;
+    all.push(("fat-equals".into(), fat(FAT, None, &[(X, 3, 0x4000, None, &plain), (X, 0x8000_0003, 0x8000, None, &told)])));
+    all.push(("fat-equals-other".into(), fat(FAT, None, &[(X, 0x8000_0003, 0x4000, None, &told), (X, 3, 0x8000, None, &plain)])));
     let whole = File::plain().size(0x4000);
     for (name, first, second) in [("touch", 0x4000, 0x8000), ("touch-back", 0x8000, 0x4000), ("overlap-end", 0x4000, 0x7FFF), ("overlap-back", 0x7FFF, 0x4000), ("same", 0x4000, 0x4000)] {
         all.push((format!("fat-slices-{name}"), fat(FAT, None, &[(0x0100_000C, 0, first, None, &whole), (X, 3, second, None, &whole)])));

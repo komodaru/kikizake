@@ -19,10 +19,10 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | names | 2,400 | every call that takes a name on every kind of name; rename and link on every pair |
 | descriptors | 641 | every descriptor call on 12 kinds of descriptor; what descriptors share |
 | rights | 2,748 | which node each call asks which right of |
-| loads | 488 | execve of right and wrong executable files, and what a program finds in memory |
+| loads | 490 | execve of right and wrong executable files, and what a program finds in memory |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 
-The specification gives macOS' answer to every line of the 14,997 cases.
+The specification gives macOS' answer to every line of the 14,999 cases.
 
 ## The reference
 
