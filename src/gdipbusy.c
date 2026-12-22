@@ -6,7 +6,6 @@
 #include "gdiplus.h"
 #include "gdipbmp.h"
 
-IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *flags);
 IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *height);
 IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);

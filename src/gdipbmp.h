@@ -14,6 +14,7 @@ typedef struct {
 } BITMAPDATA;
 
 IMPORT DWORD WINAPI GdipCreateBitmapFromScan0(int width, int height, int stride, DWORD format, PIXEL_BYTE *scan0, GPOBJ *made);
+IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
 IMPORT DWORD WINAPI GdipBitmapGetPixel(GPOBJ bitmap, int x, int y, DWORD *color);
 IMPORT DWORD WINAPI GdipBitmapSetPixel(GPOBJ bitmap, int x, int y, DWORD color);
