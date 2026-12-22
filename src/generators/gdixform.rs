@@ -188,13 +188,11 @@ pub fn xform() -> String {
     stretched_pens(&mut s, 0x1b87_3593, 240..360, 240..480);
     // rectangles whose sharp corners' miters end near ten half widths of the pen
     for (i, [a, b, c, d]) in MITER_LIMIT.into_iter().enumerate() {
-        let q = quarters;
-        writeln!(s, "case miterlimit-{i}\ndib 0 64 64 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} 32 32\nrectangle 0 0 0 2 2\ndump 0\nend", q(a), q(b), q(c), q(d));
+        writeln!(s, "case miterlimit-{i}\n{}", corner_rectangle([a, b, c, d]));
     }
     // sides that leave the pen exactly halfway between two sixteenths of a pixel
     for (i, [a, b, c, d]) in SIDE_HALVES.into_iter().enumerate() {
-        let q = quarters;
-        writeln!(s, "case sidehalf-{i}\ndib 0 64 64 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} 32 32\nrectangle 0 0 0 2 2\ndump 0\nend", q(a), q(b), q(c), q(d));
+        writeln!(s, "case sidehalf-{i}\n{}", corner_rectangle([a, b, c, d]));
     }
     // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
     // (GDI.MAP.DRAW)
@@ -238,6 +236,14 @@ const SIDE_HALVES: [[i64; 4]; 45] = [
     [-14, -6, -13, -13], [-2, 1, 10, -2], [-4, -8, 12, 6], [6, 4, 12, 1], [-5, 14, -6, 14],
 ];
 
+/// a rectangle of two units a side in the middle of a surface, through a world of quarter steps
+fn corner_rectangle([a, b, c, d]: [i64; 4]) -> String {
+    let q = quarters;
+    // (whole pixels: the world's own steps say where between pixels the corners fall)
+    let at = |x: i64, y: i64| 24i64.saturating_sub(x.saturating_add(y).div_euclid(4));
+    format!("dib 0 48 48 4\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}\nrectangle 0 0 0 2 2\ndump 0\nend", q(a), q(b), q(c), q(d), at(a, c), at(b, d))
+}
+
 /// a world of quarter steps that has an inverse and takes a unit along an axis past √2 pixels
 fn stretches([a, b, c, d]: [i64; 4]) -> bool {
     let length2 = |x: i64, y: i64| x.saturating_mul(x).saturating_add(y.saturating_mul(y));
@@ -253,7 +259,7 @@ fn quarters(v: i64) -> f64 {
 fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectangles: std::ops::Range<i32>) {
     let mut r = XorShift32::new(seed);
     for i in lines {
-        writeln!(s, "case stretch-{i}\ndib 0 24 24 8\npen 0 0 1 #ffffff");
+        writeln!(s, "case stretch-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff");
         // (the logical range that keeps most of the line on the surface)
         let (kx, ky) = if i % 2 == 0 {
             let w = loop {
@@ -290,7 +296,7 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
             }
         };
         let q = quarters;
-        writeln!(s, "case stretchrect-{i}\ndib 0 24 24 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
+        writeln!(s, "case stretchrect-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
         let (a, b) = ((r.range(-4, 0), r.range(-4, 0)), (r.range(1, 5), r.range(1, 5)));
         writeln!(s, "rectangle 0 {} {} {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
     }
