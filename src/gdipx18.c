@@ -13,7 +13,7 @@ static void run(const char*tag,GPOBJ font,GPOBJ fmt,const U16*s,int sixteenths){
  say(tag);say_dec((DWORD)sixteenths);say(":");y=22;for(x=0;x<W;x++)if(px[y][x]!=0xffffffff&&(!x||px[y][x-1]==0xffffffff)){say(" ");say_dec((DWORD)x);}
  end_line();}
 void entry(void){DWORD token;int k,f,i,b,n,e;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();GPOBJ fams[5],fmt[2];
- static const U16 BASE[3]={65,0x3042,0xff71};static const char*const T[2]={"plain ","typo "};static const char*const D[]={"0 ","1 ","2 ","3 ","4 ","5 "};
+ static const U16 BASE[3]={65,0x3042,0xff71};static const char*const T[2]={"plain ","typo "};static const char*const D[]={"0 ","1 ","2 ","3 ","4 ","5 ","6 "};
  static const int EM[]={20,16,24};
  static const U16*const MIX[]={u"FAFAFAFA",u"\u3047AB\u3047CDE\u3047",u"ABCDEABCDE",u"\u3042\u3043\uff71\uff72\u3044\u3045",u"\u3047\uff71\u3047\uff75\uff75\uff75\u3047",u"\u3047A\u3044BE\u3047",u"EEEEE\u3047EEEEE"};
  fams[0]=family_of(XV0,sizeof XV0);fams[1]=family_of(XV1,sizeof XV1);fams[2]=family_of(XV2,sizeof XV2);fams[3]=family_of(XV3,sizeof XV3);
