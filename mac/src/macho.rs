@@ -286,6 +286,10 @@ fn files() -> Vec<(String, Vec<u8>)> {
             segments(&format!("{what}-{name}"), &list);
         }
     }
+    segments("page-zero-byte", &[Segment { vm: (0, 1), ..zero() }, text(), data()]);
+    for (name, at) in [("limit", 0x7FFF_FFDF_F000), ("shared-region", 0x7FF8_0000_0000)] {
+        segments(&format!("data-at-{name}"), &[zero(), text(), data(), Segment { name: "__FAR", vm: (at, 0x1000), ..data() }]);
+    }
     segments("read-only-flag-twice", &[zero(), Segment { flags: 0x10, ..text() }, Segment { flags: 0x10, ..data() }]);
     segments("data-inside-text", &[zero(), text(), Segment { vm: (TEXT + 0x1000, 0x1000), ..data() }]);
     segments("text-over-data", &[zero(), data(), Segment { vm: (TEXT, 0x3000), ..text() }]);
@@ -305,6 +309,23 @@ fn files() -> Vec<(String, Vec<u8>)> {
         }
     }
     add("data-allows-more-bits", File::with(&[zero(), text(), Segment { init: 0xFFFF_FFF3, max: 0xFFFF_FFF3, ..data() }]).steps(&own[..2]));
+    for (init, max) in [(3, 1), (3, 2), (5, 1), (5, 4), (7, 3), (7, 5)] {
+        for (n, step) in own.iter().enumerate() {
+            add(&format!("data-allows-{init}-of-{max}-{n}"), File::with(&[zero(), text(), Segment { init, max, ..data() }]).steps(&[*step]));
+        }
+    }
+    for bit in [3, 4, 5, 6, 7, 8, 16, 31] {
+        let bits = 3 | 1 << bit;
+        for (name, init, max) in [("now", bits, 7), ("most", 3, bits | 7)] {
+            let more = Segment { init, max, ..data() };
+            add(&format!("data-bit-{bit}-{name}"), File::with(&[zero(), text(), more.clone()]).steps(&own[..2]));
+            // (with nothing after the file's pages)
+            add(&format!("data-bit-{bit}-{name}-whole"), File::with(&[zero(), text(), Segment { vm: (DATA, 0x1000), ..more }]).steps(&own[..2]));
+        }
+    }
+    for (name, vm) in [("page", 0x1000), ("byte", 1), ("one-less", 0x101F)] {
+        add(&format!("data-file-over-{name}"), File::with(&[zero(), text(), Segment { vm: (DATA, vm), file: (0x2000, 0x1020), ..data() }]).steps(&[Show(DATA, 4), Show(DATA + 0x1000, 0x28), Show(DATA + 0x2000, 1)]));
+    }
     for (name, step) in [("below", Show(TEXT - 1, 1)), ("after", Show(DATA + 0x3000, 1)), ("zero", Show(0, 1)), ("across", Show(DATA + 0x2FFC, 8)), ("store-after", Store(DATA + 0x3000)), ("store-zero", Store(0)), ("store-last", Store(DATA + 0x2FFF)), ("call-zero", Call(0)), ("store-high", Store(0x8000_0000_0000))] {
         add(&format!("reach-{name}"), File::plain().steps(&[step]));
     }
@@ -335,6 +356,13 @@ fn files() -> Vec<(String, Vec<u8>)> {
     both.truncate(both.len() - 4);
     both[4..8].copy_from_slice(&(size - 4).to_le_bytes());
     threads("state-cut", &[both]);
+    for (name, first, second) in [("last-good", (TEXT, 0), (TEXT + CODE, 0)), ("last-bad", (TEXT + CODE, 0), (DATA, 0)), ("last-zero", (TEXT + CODE, 0), (0, 0)), ("stack-first", (TEXT + CODE, 0x7000_0000), (TEXT + CODE, 0)), ("stack-last", (TEXT + CODE, 0), (TEXT + CODE, 0x7000_0000))] {
+        let mut c = thread(4, 42, first.0, first.1);
+        c.extend(&thread(4, 42, second.0, second.1)[8..]);
+        let size = c.len() as u32;
+        c[4..8].copy_from_slice(&size.to_le_bytes());
+        threads(&format!("states-{name}"), &[c]);
+    }
     threads("state-none", &[command(5, &[])]);
     threads("state-half", &[command(5, &[4])]);
     for (name, rsp) in [("data", DATA + 0x2000), ("uneven", DATA + 0x2003), ("nowhere", 0x7000_0000), ("beyond", 0x8000_0000_0000)] {
@@ -362,12 +390,34 @@ fn files() -> Vec<(String, Vec<u8>)> {
     extra("signature-outside", command(0x1D, &[0x4000, 0x20]));
     extra("signature-short", command(0x1D, &[0x3000]));
     extra("encryption-none", command(0x2C, &[0x1000, 0x1000, 0, 0]));
+    extra("encryption-32", command(0x21, &[0x1000, 0x1000, 0]));
+    extra("encryption-short", command(0x2C, &[0x1000, 0x1000]));
+    extra("encryption-kind", command(0x2C, &[0x1000, 0x1000, 1, 0]));
+    extra("encryption-nothing", command(0x2C, &[0x1000, 0, 1, 0]));
+    for platform in [0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 99, u32::MAX] {
+        extra(&format!("platform-{platform}"), command(0x32, &[platform, 0x000D_0000, 0x000D_0000, 0]));
+    }
+    for id in [0x25, 0x2F, 0x30] {
+        extra(&format!("minimum-version-{id:x}"), command(id, &[0x000A_0F00, 0x000B_0000]));
+    }
+    extra("linker-none", command(0xE, &[12, 0x776F_6E2F, 0x65726568, 0]));
+    extra("linker-open", command(0xE, &[12, 0x7273_752F]));
+    extra("linker-short", command(0xE, &[]));
     extra("segment-32", command(1, &[0; 12]));
     extra("segment-short", command(0x19, &[0; 14]));
     let mut f = File::plain();
     f.commands.push(command(0x24, &[0x000A_0F00, 0x000B_0000]));
     f.commands.push(command(0x32, &[1, 0x000D_0000, 0x000D_0000, 0]));
     add("with-both-versions", f);
+    let linker = command(0xE, &[12, 0x7273_752F, 0x62696C2F, 0x6C79642F, 0x64]);
+    let mut f = File::plain();
+    f.commands.extend([linker.clone(), linker.clone()]);
+    add("with-linker-twice", f);
+    for flags in [4, 0x85] {
+        let mut f = File::extra(linker.clone());
+        f.head[4] = flags;
+        add(&format!("with-linker-flags-{flags:x}"), f);
+    }
     // fat files
     let (plain, arm) = (File::plain(), File::head(1, 0x0100_000C));
     let other = File::plain().steps(&[Show(TEXT, 8)]);
