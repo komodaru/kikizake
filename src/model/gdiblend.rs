@@ -510,7 +510,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                     let idx = if m.s.get(mx + i, my + j) == 1 { fore } else { back };
                     let dv = dsl.s.get(px, py);
-                    dsl.s.set(px, py, rop3(idx, pv, tr.pixel_hole_zero(&s.s, &dsl.s, s.s.get(sx + i, sy + j))?, dv) & mask);
+                    dsl.s.set(px, py, rop3(idx, pv, tr.pixel(&s.s, &dsl.s, s.s.get(sx + i, sy + j))?, dv) & mask);
                 }
             }
             out.push("ret 1".into());

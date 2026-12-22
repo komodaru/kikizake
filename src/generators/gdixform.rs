@@ -182,11 +182,22 @@ pub fn xform() -> String {
         let (a, b) = (p(), p());
         writeln!(s, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
     }
-    // a pen of width 1 stretched past a cosmetic line (GDI.MAP.DRAWADV), its two segments drawn
-    // one after the other: worlds of quarter steps, and mappings, whose x grows past √2
-    // (their own stream)
-    let mut r = XorShift32::new(0x57e7_c4ed);
-    for i in 0..120 {
+    // (two streams: the pen's rule was found on the first and tested on the second)
+    stretched_pens(&mut s, 0x57e7_c4ed, 0..120, 0..60);
+    stretched_pens(&mut s, 0x3c6e_f372, 120..240, 60..240);
+    // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
+    // (GDI.MAP.DRAW)
+    for (i, (w, rop)) in [("1 0.5 0 1 6 4", "0x5a0049"), ("1 0.5 0 1 6 4", "0x550009"), ("1 1 -1 1 12 2", "0x5a0049"), ("1 1 -1 1 12 2", "0x550009")].iter().enumerate() {
+        writeln!(s, "case patrop-{i}\ndib 0 24 24 8\nfill 0 7\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {w}\npatblt 0 1 1 7 6 {rop}\ndump 0\nend");
+    }
+    s
+}
+
+/// a pen of width 1 stretched past a cosmetic line (GDI.MAP.DRAWADV), its two segments drawn one
+/// after the other: worlds of quarter steps, and mappings, whose x grows past √2
+fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectangles: std::ops::Range<i32>) {
+    let mut r = XorShift32::new(seed);
+    for i in lines {
         writeln!(s, "case stretch-{i}\ndib 0 24 24 8\npen 0 0 1 #ffffff");
         // (the logical range that keeps most of the line on the surface)
         let (kx, ky) = if i % 2 == 0 {
@@ -212,7 +223,7 @@ pub fn xform() -> String {
         writeln!(s, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1, c.0, c.1);
     }
     // a rectangle outlined with such a pen through a rotating or shearing world
-    for i in 0..60 {
+    for i in rectangles {
         let w = loop {
             let w = [r.range(-10, 10), r.range(-10, 10), r.range(-10, 10), r.range(-10, 10)];
             if w[0] * w[3] != w[1] * w[2] && (w[1], w[2]) != (0, 0) && (w[0] * w[0] + w[1] * w[1]).max(w[2] * w[2] + w[3] * w[3]) > 32 {
@@ -224,10 +235,4 @@ pub fn xform() -> String {
         let (a, b) = ((r.range(-4, 0), r.range(-4, 0)), (r.range(1, 5), r.range(1, 5)));
         writeln!(s, "rectangle 0 {} {} {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
     }
-    // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
-    // (GDI.MAP.DRAW)
-    for (i, (w, rop)) in [("1 0.5 0 1 6 4", "0x5a0049"), ("1 0.5 0 1 6 4", "0x550009"), ("1 1 -1 1 12 2", "0x5a0049"), ("1 1 -1 1 12 2", "0x550009")].iter().enumerate() {
-        writeln!(s, "case patrop-{i}\ndib 0 24 24 8\nfill 0 7\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {w}\npatblt 0 1 1 7 6 {rop}\ndump 0\nend");
-    }
-    s
 }

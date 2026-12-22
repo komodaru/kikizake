@@ -914,15 +914,6 @@ impl Translation {
         self.color(dest, src.to_rgb(value))
     }
 
-    /// MaskBlt reads the inverse table's holes as zero (MEASURED: the colormap memory
-    /// starts zeroed), unlike gradients where they are still unmodeled.
-    pub(super) fn pixel_hole_zero(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
-        match self.pixel(src, dest, value) {
-            Err(Fail::Unmodeled(open::GDI_GRAD_HOLE)) => Ok(0),
-            r => r,
-        }
-    }
-
     pub(super) fn color(&self, dest: &Surf, rgb: u32) -> Res<u32> {
         if let Some(table) = &self.0 {
             hit(clause::GDI_FMT_INVERSE);
@@ -1320,7 +1311,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = sl.s.get(x, y);
-                            o.set(x, y, translate.pixel_hole_zero(&sl.s, &o, v)?);
+                            o.set(x, y, translate.pixel(&sl.s, &o, v)?);
                         }
                     }
                     out.push(format!("dibits {h}"));
@@ -1346,7 +1337,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = translate.pixel_hole_zero(&o, &sl.s, v)?;
+                            let d = translate.pixel(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
@@ -2280,7 +2271,7 @@ impl Gdi {
                         } else if d.s.ddb && d.s.bpp == 1 && s.s.bpp != 1 {
                             u32::from(v == s.s.from_rgb(s.bk))
                         } else {
-                            translate.pixel_hole_zero(&s.s, &d.s, v)?
+                            translate.pixel(&s.s, &d.s, v)?
                         }
                     }
                 };

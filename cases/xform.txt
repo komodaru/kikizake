@@ -9966,6 +9966,3066 @@ setxform 0 -1 2.25 2.5 -2.25 11.75 13
 rectangle 0 -4 -4 1 5
 dump 0
 end
+case stretch-120
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 3 1.75 1.75 12.75 12
+moveto 0 1 -1
+lineto 0 0 2
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-121
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 2 0
+lineto 0 1 7
+dump 0
+lineto 0 1 5
+dump 0
+end
+case stretch-122
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 2 0.25 0.5 10 13.25
+moveto 0 -2 5
+lineto 0 -2 2
+dump 0
+lineto 0 3 -8
+dump 0
+end
+case stretch-123
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 0 14
+lineto 0 -3 -7
+dump 0
+lineto 0 -3 -17
+dump 0
+end
+case stretch-124
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -0.25 -0.75 0.75 13.25 10
+moveto 0 -1 5
+lineto 0 -1 3
+dump 0
+lineto 0 0 4
+dump 0
+end
+case stretch-125
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -3 58
+lineto 0 -2 83
+dump 0
+lineto 0 1 -26
+dump 0
+end
+case stretch-126
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -0.5 2.5 2.25 12.75 10.75
+moveto 0 2 -1
+lineto 0 3 0
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-127
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 6 -20
+lineto 0 2 -3
+dump 0
+lineto 0 -6 12
+dump 0
+end
+case stretch-128
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 0 0.25 2.25 11.5 12.75
+moveto 0 -1 -1
+lineto 0 3 0
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-129
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 4 0
+lineto 0 -5 5
+dump 0
+lineto 0 2 4
+dump 0
+end
+case stretch-130
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 2.5 2.75 -0.5 10 13
+moveto 0 -2 2
+lineto 0 -1 0
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-131
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 3 1
+vporg 0 12 12
+moveto 0 0 0
+lineto 0 3 -27
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-132
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -3 -3.25 -3.5 13.5 10
+moveto 0 -1 0
+lineto 0 0 -1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-133
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 -3 -13
+lineto 0 -3 3
+dump 0
+lineto 0 -2 -13
+dump 0
+end
+case stretch-134
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 1.5 2.75 -1.5 13.5 12.25
+moveto 0 1 0
+lineto 0 3 -2
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-135
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 0 -8
+lineto 0 1 1
+dump 0
+lineto 0 7 -4
+dump 0
+end
+case stretch-136
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -2.5 1.75 -2.5 14 10.5
+moveto 0 -1 -2
+lineto 0 1 -2
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-137
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -5 23
+lineto 0 1 10
+dump 0
+lineto 0 5 -2
+dump 0
+end
+case stretch-138
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 -1.75 2.25 3.5 14 11.75
+moveto 0 2 0
+lineto 0 -2 1
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-139
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 0 10
+lineto 0 3 6
+dump 0
+lineto 0 0 14
+dump 0
+end
+case stretch-140
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 -3.5 1.5 1.5 11 14
+moveto 0 -1 2
+lineto 0 0 -4
+dump 0
+lineto 0 0 -4
+dump 0
+end
+case stretch-141
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 -3 4
+lineto 0 -3 6
+dump 0
+lineto 0 -4 -11
+dump 0
+end
+case stretch-142
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -0.5 -1.25 -1.75 12.75 12.5
+moveto 0 -3 0
+lineto 0 -2 -2
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-143
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -7 -5
+vporg 0 12 12
+moveto 0 2 4
+lineto 0 3 3
+dump 0
+lineto 0 3 2
+dump 0
+end
+case stretch-144
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -2 -0.5 -1.75 13.5 13.5
+moveto 0 3 1
+lineto 0 1 0
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-145
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 7 -3
+vporg 0 12 12
+moveto 0 3 -3
+lineto 0 3 3
+dump 0
+lineto 0 -1 2
+dump 0
+end
+case stretch-146
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 -2.5 0.75 -1 13.75 11.25
+moveto 0 1 1
+lineto 0 2 3
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-147
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 1 1
+lineto 0 -1 -2
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-148
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -3 1.25 -0.25 12 13.5
+moveto 0 1 -3
+lineto 0 -1 -2
+dump 0
+lineto 0 -2 3
+dump 0
+end
+case stretch-149
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -5 -2
+vporg 0 12 12
+moveto 0 1 14
+lineto 0 4 13
+dump 0
+lineto 0 -2 -8
+dump 0
+end
+case stretch-150
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 2.5 -2.5 2 11.25 12.25
+moveto 0 2 0
+lineto 0 2 -1
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-151
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -4 -5
+vporg 0 12 12
+moveto 0 -1 4
+lineto 0 1 4
+dump 0
+lineto 0 2 7
+dump 0
+end
+case stretch-152
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -3.5 -3 -0.25 13.5 12.25
+moveto 0 0 -2
+lineto 0 0 2
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-153
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -2 3
+vporg 0 12 12
+moveto 0 -2 0
+lineto 0 -4 -3
+dump 0
+lineto 0 -4 -2
+dump 0
+end
+case stretch-154
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 2.25 3.5 2.75 10.25 10
+moveto 0 2 -1
+lineto 0 -1 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-155
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -7 -1
+vporg 0 12 12
+moveto 0 3 68
+lineto 0 0 -69
+dump 0
+lineto 0 3 35
+dump 0
+end
+case stretch-156
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 1.75 2 0 14 11
+moveto 0 0 -3
+lineto 0 -2 0
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-157
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 0 5
+lineto 0 -3 -2
+dump 0
+lineto 0 -2 5
+dump 0
+end
+case stretch-158
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.75 -1 -2.75 0.5 11 13.5
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-159
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -4 -5
+vporg 0 12 12
+moveto 0 0 -4
+lineto 0 -2 5
+dump 0
+lineto 0 2 -8
+dump 0
+end
+case stretch-160
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 3.25 2 -3.25 10 12.5
+moveto 0 -1 -1
+lineto 0 1 0
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-161
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 -2 14
+lineto 0 -1 10
+dump 0
+lineto 0 0 5
+dump 0
+end
+case stretch-162
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -2.25 -0.75 -0.25 14 13.5
+moveto 0 2 6
+lineto 0 2 8
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-163
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -5 23
+lineto 0 4 -13
+dump 0
+lineto 0 1 26
+dump 0
+end
+case stretch-164
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 2.25 2.5 -0.25 13.5 12
+moveto 0 -2 -1
+lineto 0 -1 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-165
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -4 -1
+vporg 0 12 12
+moveto 0 -2 -3
+lineto 0 0 -46
+dump 0
+lineto 0 -2 -49
+dump 0
+end
+case stretch-166
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1 -2.5 0 2.25 12 10.75
+moveto 0 0 2
+lineto 0 2 -2
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-167
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 6 -5
+lineto 0 6 1
+dump 0
+lineto 0 3 3
+dump 0
+end
+case stretch-168
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 0 3.25 1 11.5 11.75
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-169
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 8
+vpext 0 5 -1
+vporg 0 12 12
+moveto 0 2 -47
+lineto 0 3 3
+dump 0
+lineto 0 1 18
+dump 0
+end
+case stretch-170
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 0.25 2.25 1.25 13.5 13.5
+moveto 0 0 -1
+lineto 0 -2 2
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-171
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 6 14
+lineto 0 -4 18
+dump 0
+lineto 0 -6 -21
+dump 0
+end
+case stretch-172
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 -0.5 -2 2.25 10.5 10
+moveto 0 3 -1
+lineto 0 1 0
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-173
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -3 -3
+vporg 0 12 12
+moveto 0 -1 -4
+lineto 0 -2 -3
+dump 0
+lineto 0 -2 6
+dump 0
+end
+case stretch-174
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -1.75 -3.25 -0.75 13.75 12
+moveto 0 -2 0
+lineto 0 2 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-175
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 -1 -28
+lineto 0 -1 22
+dump 0
+lineto 0 -3 -5
+dump 0
+end
+case stretch-176
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 -0.25 -2 -1.5 13 12.5
+moveto 0 -1 0
+lineto 0 -1 0
+dump 0
+lineto 0 0 3
+dump 0
+end
+case stretch-177
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 3 -11
+lineto 0 0 -5
+dump 0
+lineto 0 1 7
+dump 0
+end
+case stretch-178
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -3.5 0.75 -2.75 12.25 14
+moveto 0 -1 0
+lineto 0 0 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-179
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 0 -9
+lineto 0 0 14
+dump 0
+lineto 0 -1 7
+dump 0
+end
+case stretch-180
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -3 -3.25 -0.75 13.25 11.25
+moveto 0 1 0
+lineto 0 -1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-181
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -3 3
+vporg 0 12 12
+moveto 0 2 2
+lineto 0 -1 2
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-182
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 2 -0.75 -2.25 14 10
+moveto 0 -1 1
+lineto 0 -3 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-183
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -7 -1
+vporg 0 12 12
+moveto 0 -2 32
+lineto 0 3 8
+dump 0
+lineto 0 -3 4
+dump 0
+end
+case stretch-184
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 -1.5 0.25 3.5 13.75 13.75
+moveto 0 1 0
+lineto 0 1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-185
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 5 3
+vporg 0 12 12
+moveto 0 3 -2
+lineto 0 6 3
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-186
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -3.25 -1.75 -1 11.25 10.25
+moveto 0 0 -2
+lineto 0 1 -2
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-187
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 1 -4
+lineto 0 -3 -9
+dump 0
+lineto 0 -7 -1
+dump 0
+end
+case stretch-188
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -2.25 -2.25 3 10 13
+moveto 0 -1 0
+lineto 0 1 1
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-189
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 5 12
+lineto 0 2 -15
+dump 0
+lineto 0 4 -20
+dump 0
+end
+case stretch-190
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 3.25 -1.75 0.5 10.25 14
+moveto 0 -1 -3
+lineto 0 1 -3
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-191
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 -1
+vporg 0 12 12
+moveto 0 1 36
+lineto 0 0 -10
+dump 0
+lineto 0 1 -11
+dump 0
+end
+case stretch-192
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.25 -0.75 -3 -2.25 12.5 12.25
+moveto 0 4 0
+lineto 0 4 1
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-193
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 0 0
+lineto 0 0 3
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-194
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 2.5 2.25 -2 10.75 11
+moveto 0 -2 2
+lineto 0 0 -2
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-195
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 -5 -73
+lineto 0 1 -77
+dump 0
+lineto 0 -4 -30
+dump 0
+end
+case stretch-196
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -0.5 3.5 -0.25 11.5 14
+moveto 0 6 0
+lineto 0 -5 1
+dump 0
+lineto 0 8 0
+dump 0
+end
+case stretch-197
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 -1 7
+lineto 0 -4 -33
+dump 0
+lineto 0 3 25
+dump 0
+end
+case stretch-198
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 1.75 -1.5 -1 11.25 13.5
+moveto 0 2 3
+lineto 0 2 4
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-199
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 5 2
+vporg 0 12 12
+moveto 0 0 -16
+lineto 0 -4 6
+dump 0
+lineto 0 0 3
+dump 0
+end
+case stretch-200
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -2.25 0 -3.25 11.75 13
+moveto 0 -2 0
+lineto 0 2 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-201
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 3 -5
+vporg 0 12 12
+moveto 0 3 -1
+lineto 0 -3 4
+dump 0
+lineto 0 -3 8
+dump 0
+end
+case stretch-202
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -2.75 -0.5 0.5 10.5 10.25
+moveto 0 -2 -4
+lineto 0 -2 4
+dump 0
+lineto 0 1 -3
+dump 0
+end
+case stretch-203
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 5 1
+vporg 0 12 12
+moveto 0 -2 18
+lineto 0 -2 -19
+dump 0
+lineto 0 -5 18
+dump 0
+end
+case stretch-204
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 0.25 1.75 -2 12.25 13.5
+moveto 0 -2 -3
+lineto 0 3 0
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-205
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 5
+vporg 0 12 12
+moveto 0 2 5
+lineto 0 -1 -1
+dump 0
+lineto 0 1 -8
+dump 0
+end
+case stretch-206
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 3 0.75 2.25 10.5 11.75
+moveto 0 0 2
+lineto 0 2 0
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-207
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 3 2
+vporg 0 12 12
+moveto 0 7 -8
+lineto 0 -3 5
+dump 0
+lineto 0 6 12
+dump 0
+end
+case stretch-208
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 1.75 1 -0.5 10.75 12.25
+moveto 0 1 -3
+lineto 0 -1 2
+dump 0
+lineto 0 0 -5
+dump 0
+end
+case stretch-209
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 6 0
+lineto 0 7 9
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-210
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -0.75 -2 -1.5 13.5 12.75
+moveto 0 1 1
+lineto 0 -1 0
+dump 0
+lineto 0 6 -3
+dump 0
+end
+case stretch-211
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 5 -5
+vporg 0 12 12
+moveto 0 -4 -6
+lineto 0 0 -8
+dump 0
+lineto 0 -3 4
+dump 0
+end
+case stretch-212
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 3.5 -1.5 2.5 12 13.5
+moveto 0 -1 0
+lineto 0 0 -2
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-213
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 7 -2
+vporg 0 12 12
+moveto 0 0 14
+lineto 0 0 -2
+dump 0
+lineto 0 3 -4
+dump 0
+end
+case stretch-214
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -0.5 1 -1.5 11 12
+moveto 0 0 3
+lineto 0 -1 3
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-215
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 -3 23
+lineto 0 0 -9
+dump 0
+lineto 0 3 79
+dump 0
+end
+case stretch-216
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -3.5 1.75 3.5 13.25 11.75
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-217
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 3
+vporg 0 12 12
+moveto 0 -2 3
+lineto 0 0 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-218
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 2.75 -1 -3.5 12.5 10.75
+moveto 0 2 1
+lineto 0 1 -1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-219
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 6 3
+lineto 0 -3 -5
+dump 0
+lineto 0 4 -11
+dump 0
+end
+case stretch-220
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 3.25 -2.25 2.75 13.5 10.5
+moveto 0 1 -2
+lineto 0 -1 0
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-221
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -4 -3
+vporg 0 12 12
+moveto 0 -1 0
+lineto 0 -2 -3
+dump 0
+lineto 0 1 -6
+dump 0
+end
+case stretch-222
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 2.75 -3 3 10.5 10.25
+moveto 0 -1 1
+lineto 0 1 1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-223
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 -1 -15
+lineto 0 -4 14
+dump 0
+lineto 0 5 -14
+dump 0
+end
+case stretch-224
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.25 0.5 0.5 -1.5 13 11.75
+moveto 0 2 0
+lineto 0 2 -3
+dump 0
+lineto 0 2 0
+dump 0
+end
+case stretch-225
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 -3 14
+lineto 0 -4 7
+dump 0
+lineto 0 -4 -10
+dump 0
+end
+case stretch-226
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 2.25 0 -3.25 10.25 12.5
+moveto 0 0 0
+lineto 0 -2 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-227
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 -1 -7
+lineto 0 -3 7
+dump 0
+lineto 0 2 -6
+dump 0
+end
+case stretch-228
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 -3.25 0 -0.75 10.5 10.75
+moveto 0 1 -3
+lineto 0 -1 4
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-229
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 1 -4
+lineto 0 2 17
+dump 0
+lineto 0 3 -16
+dump 0
+end
+case stretch-230
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 0 -0.25 -1.25 12.5 12.75
+moveto 0 2 3
+lineto 0 0 1
+dump 0
+lineto 0 1 3
+dump 0
+end
+case stretch-231
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 4 1
+vporg 0 12 12
+moveto 0 1 -80
+lineto 0 -2 81
+dump 0
+lineto 0 1 56
+dump 0
+end
+case stretch-232
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.25 2 2.5 0.25 10 11.5
+moveto 0 -1 -1
+lineto 0 0 -1
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-233
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 4 -2
+vporg 0 12 12
+moveto 0 0 13
+lineto 0 0 -10
+dump 0
+lineto 0 1 -13
+dump 0
+end
+case stretch-234
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 -1 -0.25 -3.5 12.75 13.75
+moveto 0 0 -1
+lineto 0 1 1
+dump 0
+lineto 0 3 1
+dump 0
+end
+case stretch-235
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 1 -28
+lineto 0 2 -20
+dump 0
+lineto 0 6 -8
+dump 0
+end
+case stretch-236
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -1.25 -3.5 -1 10.25 13
+moveto 0 0 1
+lineto 0 4 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-237
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 5 -3
+vporg 0 12 12
+moveto 0 2 -4
+lineto 0 1 -2
+dump 0
+lineto 0 -1 4
+dump 0
+end
+case stretch-238
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 3 -0.75 0.5 13.25 11.25
+moveto 0 0 -3
+lineto 0 0 -8
+dump 0
+lineto 0 -1 -5
+dump 0
+end
+case stretch-239
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 -1 0
+lineto 0 3 2
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretchrect-60
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 -1 0.5 -2 11.5 10.25
+rectangle 0 -2 -1 1 2
+dump 0
+end
+case stretchrect-61
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 2 -0.25 -2.25 12.75 12.75
+rectangle 0 -4 0 3 1
+dump 0
+end
+case stretchrect-62
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 1.5 2 2.25 14 12.5
+rectangle 0 -1 0 5 5
+dump 0
+end
+case stretchrect-63
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 0.75 -2.25 1.75 11.5 13.75
+rectangle 0 -3 -2 4 1
+dump 0
+end
+case stretchrect-64
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -2.25 1 -0.5 13.25 12
+rectangle 0 -1 -4 5 5
+dump 0
+end
+case stretchrect-65
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 -1 -2.5 2 12 11.25
+rectangle 0 -3 -2 2 4
+dump 0
+end
+case stretchrect-66
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 0.75 0.5 -2 13.75 10.75
+rectangle 0 -3 -4 1 4
+dump 0
+end
+case stretchrect-67
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 0.75 2 0 11.75 10.75
+rectangle 0 -3 -3 4 5
+dump 0
+end
+case stretchrect-68
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 2 -2 -1.75 10.25 11
+rectangle 0 -2 -1 2 5
+dump 0
+end
+case stretchrect-69
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -2.25 -0.5 0.25 14 10.75
+rectangle 0 -4 0 5 4
+dump 0
+end
+case stretchrect-70
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 0.5 -1.25 2.25 11.25 13.25
+rectangle 0 -3 0 5 3
+dump 0
+end
+case stretchrect-71
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 -1 2 2 11 12.75
+rectangle 0 -1 -2 1 5
+dump 0
+end
+case stretchrect-72
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 0 1.5 -1 12.75 10
+rectangle 0 0 0 4 3
+dump 0
+end
+case stretchrect-73
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 2.5 -2.25 1.25 10.5 13.75
+rectangle 0 -3 -3 3 4
+dump 0
+end
+case stretchrect-74
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -2.25 1.5 1.25 13.5 11.75
+rectangle 0 -3 -1 5 4
+dump 0
+end
+case stretchrect-75
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -0.75 2.25 1.25 13.5 12.25
+rectangle 0 -1 0 4 1
+dump 0
+end
+case stretchrect-76
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 -1.25 -1.75 -2.25 13.5 13.5
+rectangle 0 -1 -4 1 5
+dump 0
+end
+case stretchrect-77
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1.5 2.5 0.25 11.5 12.25
+rectangle 0 -3 0 3 2
+dump 0
+end
+case stretchrect-78
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 1.75 -1.75 2 10.75 10.75
+rectangle 0 -1 -4 4 4
+dump 0
+end
+case stretchrect-79
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 -1.25 -2.25 -2.25 10.75 13.75
+rectangle 0 -1 -1 5 3
+dump 0
+end
+case stretchrect-80
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 0.75 0.25 2 13.75 12.25
+rectangle 0 -1 -1 3 3
+dump 0
+end
+case stretchrect-81
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -0.5 -0.5 -1.75 12.25 12.5
+rectangle 0 0 -2 4 2
+dump 0
+end
+case stretchrect-82
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 -1.25 -0.75 1.5 10.25 13
+rectangle 0 -4 -3 1 3
+dump 0
+end
+case stretchrect-83
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 0.25 -2.25 -0.25 12.25 10.75
+rectangle 0 -4 -1 1 1
+dump 0
+end
+case stretchrect-84
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 0.5 -2.5 -0.75 12.25 13.5
+rectangle 0 -3 -2 1 5
+dump 0
+end
+case stretchrect-85
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 1.25 0.75 -2.25 14 11
+rectangle 0 -2 -4 1 1
+dump 0
+end
+case stretchrect-86
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 -0.5 2 -1 10.5 11.75
+rectangle 0 -3 0 2 3
+dump 0
+end
+case stretchrect-87
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -1.75 0.75 -0.5 10.5 13
+rectangle 0 -3 -2 5 1
+dump 0
+end
+case stretchrect-88
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -1.25 1.25 -1.5 13.25 10.75
+rectangle 0 -1 -3 1 2
+dump 0
+end
+case stretchrect-89
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -0.5 -0.75 2 12.25 13.75
+rectangle 0 -2 0 2 3
+dump 0
+end
+case stretchrect-90
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 2 -1.75 -1.5 11.5 10.5
+rectangle 0 -4 -1 4 2
+dump 0
+end
+case stretchrect-91
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -2 2.5 0 12.25 12
+rectangle 0 -4 0 3 4
+dump 0
+end
+case stretchrect-92
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 -2 1.5 -0.5 13.75 13
+rectangle 0 0 -1 2 3
+dump 0
+end
+case stretchrect-93
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 0.5 -0.5 -2 12.75 12.75
+rectangle 0 0 0 2 2
+dump 0
+end
+case stretchrect-94
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 -0.75 -1.5 -2.25 13.75 12.75
+rectangle 0 0 -3 4 5
+dump 0
+end
+case stretchrect-95
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 2.5 2.25 -0.5 12.5 11.5
+rectangle 0 -2 0 2 4
+dump 0
+end
+case stretchrect-96
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 -1.25 -2.5 0.75 12.5 12
+rectangle 0 -1 -1 4 3
+dump 0
+end
+case stretchrect-97
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -1 -0.5 1.5 11 10.75
+rectangle 0 -3 -1 1 1
+dump 0
+end
+case stretchrect-98
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 1.5 2.25 -2 10.75 12.5
+rectangle 0 -1 0 3 5
+dump 0
+end
+case stretchrect-99
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 -2 0.25 1.25 10.5 11
+rectangle 0 -3 -3 4 4
+dump 0
+end
+case stretchrect-100
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -2.25 0 -1 10.5 12.75
+rectangle 0 -1 -3 5 5
+dump 0
+end
+case stretchrect-101
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 2.5 2.5 -2 12.5 14
+rectangle 0 -1 -1 4 1
+dump 0
+end
+case stretchrect-102
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 1.75 0.25 -0.25 11.75 12.5
+rectangle 0 -1 -2 4 3
+dump 0
+end
+case stretchrect-103
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 -0.75 -1 1.5 10.75 11.25
+rectangle 0 -1 -4 4 2
+dump 0
+end
+case stretchrect-104
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -0.25 -0.25 1.5 12.25 14
+rectangle 0 -4 -2 2 4
+dump 0
+end
+case stretchrect-105
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 2.5 1.25 2.5 13.5 11.25
+rectangle 0 -3 -1 1 1
+dump 0
+end
+case stretchrect-106
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -2 0.5 -0.5 10.75 10
+rectangle 0 -1 -1 4 5
+dump 0
+end
+case stretchrect-107
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -2.25 -0.25 1.25 10 10.75
+rectangle 0 -4 0 5 5
+dump 0
+end
+case stretchrect-108
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 -1.25 0.5 0.5 14 10.75
+rectangle 0 0 -4 1 2
+dump 0
+end
+case stretchrect-109
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 -2.25 2 2.25 10.25 13.25
+rectangle 0 -2 -3 1 3
+dump 0
+end
+case stretchrect-110
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 2.5 1.75 1.25 10.25 13.5
+rectangle 0 0 -4 2 4
+dump 0
+end
+case stretchrect-111
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 -0.5 2.25 -0.25 13 10.25
+rectangle 0 -1 -2 3 1
+dump 0
+end
+case stretchrect-112
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -0.25 1.75 -2.5 14 11
+rectangle 0 -4 0 4 3
+dump 0
+end
+case stretchrect-113
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -2.25 1.25 0.75 12.5 10
+rectangle 0 -3 -1 1 1
+dump 0
+end
+case stretchrect-114
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -0.75 -1 -2 13 10.25
+rectangle 0 0 -3 2 2
+dump 0
+end
+case stretchrect-115
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 0.25 1.5 -0.25 11.5 13
+rectangle 0 -4 -4 5 2
+dump 0
+end
+case stretchrect-116
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 2.25 -2.5 -0.5 12.5 13.75
+rectangle 0 -2 -3 5 5
+dump 0
+end
+case stretchrect-117
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -0.25 2 1.5 12.5 11.25
+rectangle 0 0 -1 2 1
+dump 0
+end
+case stretchrect-118
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -1.5 -0.5 2.25 12.75 12
+rectangle 0 0 0 1 5
+dump 0
+end
+case stretchrect-119
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 -1.75 1.5 -1.25 10.75 11.5
+rectangle 0 0 0 3 3
+dump 0
+end
+case stretchrect-120
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 1.5 -2.25 2.5 10.5 12.5
+rectangle 0 -4 -4 4 2
+dump 0
+end
+case stretchrect-121
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.5 -2.25 1 11.5 10
+rectangle 0 -4 0 2 5
+dump 0
+end
+case stretchrect-122
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 0 1.75 2.25 11.25 12.5
+rectangle 0 -3 -1 1 5
+dump 0
+end
+case stretchrect-123
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.75 -2.25 -0.25 13.5 10
+rectangle 0 -2 0 1 5
+dump 0
+end
+case stretchrect-124
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -2.5 -0.5 -2 13.5 12
+rectangle 0 -2 -1 4 4
+dump 0
+end
+case stretchrect-125
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 -2 -0.25 -1 12.75 12.5
+rectangle 0 -3 -2 1 1
+dump 0
+end
+case stretchrect-126
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -1.25 0.75 1.75 11.25 12.5
+rectangle 0 -3 -4 1 4
+dump 0
+end
+case stretchrect-127
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 1.75 2.25 0.5 10.75 11.5
+rectangle 0 -2 -2 4 5
+dump 0
+end
+case stretchrect-128
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1.75 -2 2.25 13 14
+rectangle 0 -2 -4 1 2
+dump 0
+end
+case stretchrect-129
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 -0.75 1 -1.5 10 11.5
+rectangle 0 -4 -1 3 5
+dump 0
+end
+case stretchrect-130
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1 -2.5 0.25 12.75 13.5
+rectangle 0 0 -4 1 4
+dump 0
+end
+case stretchrect-131
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -2 2.5 1.5 10.5 11
+rectangle 0 -3 -4 4 1
+dump 0
+end
+case stretchrect-132
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -2 -1.75 -1.5 12.75 13.75
+rectangle 0 -1 -1 2 1
+dump 0
+end
+case stretchrect-133
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 -2.25 -1 -1.75 10.25 11.75
+rectangle 0 -3 -3 3 1
+dump 0
+end
+case stretchrect-134
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 1 1 1.75 12.75 14
+rectangle 0 -2 -4 3 3
+dump 0
+end
+case stretchrect-135
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 -2 0 1.5 13 12.5
+rectangle 0 0 -4 3 1
+dump 0
+end
+case stretchrect-136
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 1.5 -1.5 -1.25 11 10
+rectangle 0 -3 -4 2 5
+dump 0
+end
+case stretchrect-137
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -1.25 2 1.5 13.5 11.75
+rectangle 0 0 -3 5 1
+dump 0
+end
+case stretchrect-138
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 -0.75 2.25 -1.5 11 13.75
+rectangle 0 0 -1 5 3
+dump 0
+end
+case stretchrect-139
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -1.5 -0.75 -1.5 10.75 10.5
+rectangle 0 -2 -4 4 3
+dump 0
+end
+case stretchrect-140
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -0.75 0 2.25 12.75 10
+rectangle 0 -2 0 2 1
+dump 0
+end
+case stretchrect-141
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.5 -2 1 12 11.5
+rectangle 0 0 -1 1 2
+dump 0
+end
+case stretchrect-142
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -1.5 1.5 -0.25 11.5 13.75
+rectangle 0 -2 -1 1 2
+dump 0
+end
+case stretchrect-143
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 2.5 -2 -1.75 13.25 10.5
+rectangle 0 -1 -2 1 4
+dump 0
+end
+case stretchrect-144
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 1.75 -2.25 -0.5 11 14
+rectangle 0 -2 0 3 2
+dump 0
+end
+case stretchrect-145
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -0.75 1.75 -2.25 13 10.75
+rectangle 0 0 -2 5 5
+dump 0
+end
+case stretchrect-146
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 -0.25 0.75 -2 10.75 12.5
+rectangle 0 -1 -4 2 5
+dump 0
+end
+case stretchrect-147
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 2.5 0.5 2.5 12.5 13.25
+rectangle 0 0 0 4 1
+dump 0
+end
+case stretchrect-148
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 1.75 -1.75 -1.25 11.25 11.5
+rectangle 0 0 -4 3 4
+dump 0
+end
+case stretchrect-149
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -1 -1.25 -1.25 13 13.75
+rectangle 0 -1 -2 4 1
+dump 0
+end
+case stretchrect-150
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 2 -0.5 1.25 13 13.25
+rectangle 0 -3 -1 5 5
+dump 0
+end
+case stretchrect-151
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 2.5 0.5 0.25 11.75 13
+rectangle 0 -2 -1 3 1
+dump 0
+end
+case stretchrect-152
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -2 1.25 0 13.75 10.25
+rectangle 0 -1 0 5 2
+dump 0
+end
+case stretchrect-153
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -0.5 0 -1.75 14 11.5
+rectangle 0 -1 0 2 2
+dump 0
+end
+case stretchrect-154
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -2.25 -2.5 -1.25 12.75 11.25
+rectangle 0 -2 -1 2 4
+dump 0
+end
+case stretchrect-155
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 1.75 -0.75 2.25 12.25 10.5
+rectangle 0 -2 -4 3 5
+dump 0
+end
+case stretchrect-156
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -1.5 -2.5 -1.75 11.5 11.75
+rectangle 0 -1 0 4 2
+dump 0
+end
+case stretchrect-157
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -1.75 0 -2.25 10 11.75
+rectangle 0 -4 -1 5 5
+dump 0
+end
+case stretchrect-158
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 0.75 2.5 -1.5 10.25 10.25
+rectangle 0 0 -1 4 2
+dump 0
+end
+case stretchrect-159
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -1.25 0.5 -2.5 12 13.75
+rectangle 0 -4 -1 3 3
+dump 0
+end
+case stretchrect-160
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 1 1 2.25 12 12
+rectangle 0 -3 0 1 1
+dump 0
+end
+case stretchrect-161
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.5 -2.5 2.25 11 14
+rectangle 0 -3 -1 3 4
+dump 0
+end
+case stretchrect-162
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 2.5 -2.25 -1.75 11.5 10
+rectangle 0 -3 -1 5 4
+dump 0
+end
+case stretchrect-163
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 0 1.75 2 12.25 12.25
+rectangle 0 -1 -4 3 1
+dump 0
+end
+case stretchrect-164
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -2 0.25 1.25 11.25 12
+rectangle 0 0 -2 3 2
+dump 0
+end
+case stretchrect-165
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -2 -2.25 -2 13.5 10
+rectangle 0 -3 -3 4 4
+dump 0
+end
+case stretchrect-166
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 0 0.75 -0.75 13.5 11
+rectangle 0 -3 0 5 4
+dump 0
+end
+case stretchrect-167
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 0.25 0.75 -0.75 13.5 11
+rectangle 0 -4 -1 1 1
+dump 0
+end
+case stretchrect-168
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 1.5 1 -1.75 11 12.25
+rectangle 0 -3 -3 2 2
+dump 0
+end
+case stretchrect-169
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.25 2.25 -1 12.5 11
+rectangle 0 -2 -4 5 4
+dump 0
+end
+case stretchrect-170
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 2.25 -0.5 1.75 12.75 12.5
+rectangle 0 -4 -3 2 3
+dump 0
+end
+case stretchrect-171
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 2 0.5 -1.25 12 13.75
+rectangle 0 -4 -3 3 2
+dump 0
+end
+case stretchrect-172
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 1.75 0.5 0 11 10.25
+rectangle 0 0 0 5 4
+dump 0
+end
+case stretchrect-173
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -2 2 0.5 14 12.75
+rectangle 0 -4 -2 5 2
+dump 0
+end
+case stretchrect-174
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.5 0.25 -1.25 14 12.5
+rectangle 0 0 -3 3 3
+dump 0
+end
+case stretchrect-175
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.25 -0.5 -1.5 1.5 11.5 10.75
+rectangle 0 -4 -3 1 1
+dump 0
+end
+case stretchrect-176
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 0.5 -0.5 1.75 11.75 12.25
+rectangle 0 0 -1 2 5
+dump 0
+end
+case stretchrect-177
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -1.75 -1 0 11 11.25
+rectangle 0 -4 -1 4 1
+dump 0
+end
+case stretchrect-178
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1.25 -1.5 -2.5 14 13.75
+rectangle 0 -2 -4 3 2
+dump 0
+end
+case stretchrect-179
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -2.25 -1.75 1.75 10.5 12
+rectangle 0 -3 -4 5 1
+dump 0
+end
+case stretchrect-180
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -1.5 1.25 -0.5 10.75 12.75
+rectangle 0 -4 -1 4 3
+dump 0
+end
+case stretchrect-181
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 0.25 -0.75 -2 12.75 10.5
+rectangle 0 -3 -1 1 4
+dump 0
+end
+case stretchrect-182
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1 -1.25 -1 -0.25 10.25 12
+rectangle 0 -3 -4 1 5
+dump 0
+end
+case stretchrect-183
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 -1.25 1 -2.25 10.25 12.5
+rectangle 0 -3 -4 5 3
+dump 0
+end
+case stretchrect-184
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 -1 -0.75 2 10.75 13
+rectangle 0 -3 -4 3 1
+dump 0
+end
+case stretchrect-185
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 0.25 2.5 -0.25 10.75 10.5
+rectangle 0 -3 -4 1 4
+dump 0
+end
+case stretchrect-186
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -1 0.25 2 12.5 11.75
+rectangle 0 -4 -4 4 2
+dump 0
+end
+case stretchrect-187
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -0.25 1.75 -0.25 10.25 11
+rectangle 0 -4 -4 5 2
+dump 0
+end
+case stretchrect-188
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 1 -2 -2 10 14
+rectangle 0 -3 -2 3 1
+dump 0
+end
+case stretchrect-189
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 2.5 0 -2 11.75 12.25
+rectangle 0 0 -4 5 3
+dump 0
+end
+case stretchrect-190
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -2 -2.5 -2.5 14 10.5
+rectangle 0 -2 0 2 4
+dump 0
+end
+case stretchrect-191
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 -0.25 0.25 -1.25 10.25 10
+rectangle 0 -4 -1 4 1
+dump 0
+end
+case stretchrect-192
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -0.75 -1 1.25 11.5 11.5
+rectangle 0 -1 -3 2 5
+dump 0
+end
+case stretchrect-193
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -0.25 -2 -1.25 11 12.75
+rectangle 0 -4 -3 5 2
+dump 0
+end
+case stretchrect-194
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -1 2 1.5 10.25 13.5
+rectangle 0 -1 -2 4 1
+dump 0
+end
+case stretchrect-195
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 2 -1 2.25 10.25 13.25
+rectangle 0 -1 0 5 4
+dump 0
+end
+case stretchrect-196
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 1.25 1 -0.25 11.75 12.25
+rectangle 0 -2 -1 4 3
+dump 0
+end
+case stretchrect-197
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -2 1.75 1.75 10.25 11.75
+rectangle 0 -3 -2 2 4
+dump 0
+end
+case stretchrect-198
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 0.5 -1.5 2.5 12.5 13.25
+rectangle 0 -1 -4 4 3
+dump 0
+end
+case stretchrect-199
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.5 -2.25 1.5 -0.5 12.25 10.5
+rectangle 0 -4 -4 3 3
+dump 0
+end
+case stretchrect-200
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.75 -0.5 2 0.5 14 11
+rectangle 0 -4 0 4 4
+dump 0
+end
+case stretchrect-201
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -1.25 1.5 -1.75 10.75 10
+rectangle 0 -4 -4 2 2
+dump 0
+end
+case stretchrect-202
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0 0.75 -2 -1.25 11.75 13.25
+rectangle 0 -4 -3 5 5
+dump 0
+end
+case stretchrect-203
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 2 -1.75 -2.5 12.75 11.75
+rectangle 0 -4 -3 5 2
+dump 0
+end
+case stretchrect-204
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 -1.75 -2 -1.25 12.25 10.5
+rectangle 0 -2 -1 3 1
+dump 0
+end
+case stretchrect-205
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1.5 -1.25 -2.5 14 12.75
+rectangle 0 -4 0 5 3
+dump 0
+end
+case stretchrect-206
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -1 -1.75 2 10 11.25
+rectangle 0 0 -4 5 4
+dump 0
+end
+case stretchrect-207
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 -1.25 -1.5 -0.5 13.75 13.75
+rectangle 0 0 0 4 5
+dump 0
+end
+case stretchrect-208
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 -0.75 1.75 -1 11.25 12
+rectangle 0 -4 -4 5 4
+dump 0
+end
+case stretchrect-209
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 0.25 0.75 1.5 11.75 14
+rectangle 0 -2 -3 4 3
+dump 0
+end
+case stretchrect-210
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 -0.25 -0.5 -2 12.5 12.75
+rectangle 0 0 -4 5 4
+dump 0
+end
+case stretchrect-211
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -0.5 -2 -0.75 11.5 12
+rectangle 0 0 -1 3 3
+dump 0
+end
+case stretchrect-212
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2.5 -1.5 -1.75 0.75 10.25 11
+rectangle 0 -3 -1 3 1
+dump 0
+end
+case stretchrect-213
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.75 -0.75 -0.5 0.5 12.25 11
+rectangle 0 -3 -4 5 4
+dump 0
+end
+case stretchrect-214
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.5 0.5 -0.25 -2.25 14 11.75
+rectangle 0 -1 -1 3 4
+dump 0
+end
+case stretchrect-215
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 -2.5 1.25 -2.25 13.25 11
+rectangle 0 0 -4 4 1
+dump 0
+end
+case stretchrect-216
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 1.5 -2 -0.25 10.25 13.75
+rectangle 0 0 -1 1 1
+dump 0
+end
+case stretchrect-217
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 -1.25 0.75 -2.25 10.5 12.25
+rectangle 0 0 -2 2 1
+dump 0
+end
+case stretchrect-218
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.5 1 0.5 1 13 12.25
+rectangle 0 -3 -2 1 2
+dump 0
+end
+case stretchrect-219
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1.25 -2 0 11.5 13
+rectangle 0 -3 -1 5 5
+dump 0
+end
+case stretchrect-220
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -0.75 0.75 2 12.5 11
+rectangle 0 0 -4 4 1
+dump 0
+end
+case stretchrect-221
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 0 -0.75 2.5 11 11.5
+rectangle 0 0 -1 5 4
+dump 0
+end
+case stretchrect-222
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 -1.5 0 -0.75 12.5 13
+rectangle 0 -1 0 2 3
+dump 0
+end
+case stretchrect-223
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 -1.5 -0.25 1.5 10 13.25
+rectangle 0 -3 -2 3 4
+dump 0
+end
+case stretchrect-224
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -1.75 -0.25 1.5 11.25 11.75
+rectangle 0 0 -4 5 2
+dump 0
+end
+case stretchrect-225
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -0.25 -2.5 0.75 2.25 11.5 10.75
+rectangle 0 -3 -4 5 4
+dump 0
+end
+case stretchrect-226
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 0.75 -0.5 -0.5 11 10.5
+rectangle 0 0 -4 1 2
+dump 0
+end
+case stretchrect-227
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.5 -0.25 1.25 1.5 11.75 12.5
+rectangle 0 -2 -2 2 1
+dump 0
+end
+case stretchrect-228
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2 0.25 -1.25 2 13.5 10.25
+rectangle 0 -4 -2 5 5
+dump 0
+end
+case stretchrect-229
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.25 1.75 -1.25 -2.25 13.75 13.75
+rectangle 0 -3 -2 1 4
+dump 0
+end
+case stretchrect-230
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 2.25 1.75 -0.75 1.5 14 12.75
+rectangle 0 0 -2 4 3
+dump 0
+end
+case stretchrect-231
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 2.25 -0.25 1.75 13.75 11
+rectangle 0 -4 0 3 3
+dump 0
+end
+case stretchrect-232
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.75 -1.25 -2 -2.25 13.75 10.5
+rectangle 0 0 -2 4 1
+dump 0
+end
+case stretchrect-233
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 2.5 -1.25 1 10 11.5
+rectangle 0 -2 -1 1 1
+dump 0
+end
+case stretchrect-234
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 0.75 2.5 2.25 11.5 10
+rectangle 0 -4 -3 4 5
+dump 0
+end
+case stretchrect-235
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.25 -2.5 0.75 2.5 10.25 13
+rectangle 0 -1 -1 1 5
+dump 0
+end
+case stretchrect-236
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -1.5 0.5 -0.75 2 13.5 12.5
+rectangle 0 0 0 4 5
+dump 0
+end
+case stretchrect-237
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1.75 0.75 0.75 0 13 10.5
+rectangle 0 -3 0 4 5
+dump 0
+end
+case stretchrect-238
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 -2 -0.75 0.75 -0.5 11 10.25
+rectangle 0 -4 0 4 1
+dump 0
+end
+case stretchrect-239
+dib 0 24 24 8
+pen 0 0 1 #ffffff
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 0.25 1.25 -1.75 -0.5 10.25 13.5
+rectangle 0 -4 -3 1 5
+dump 0
+end
 case patrop-0
 dib 0 24 24 8
 fill 0 7

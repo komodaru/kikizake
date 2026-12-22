@@ -758,3 +758,24 @@ fn mip_shifts_and_lod_checks_stay_with_their_proofs() {
     assert!(!rust("src/model/d3d11.rs", &format!("fn normalize() {{ {hit} }}")).is_empty());
     assert!(rust("src/model/d3d11.rs", &format!("fn validate_lod() {{ {hit} }}")).is_empty());
 }
+
+#[test]
+fn a_model_choosing_its_rule_by_the_environment_is_found() {
+    // (the knobs that chose between the rules for a stretched pen, src/model/gdiline.rs)
+    let file = "src/model/gdiline.rs";
+    for read in ["std::env::var(\"WIDEVR\").is_err()", "env::var_os(\"WIDEDBG\").is_some()", "std :: env :: vars().count() > 0", "option_env!(\"WIDEVR\").is_some()"] {
+        let r = rust(file, &format!("fn f() -> bool {{ {read} }}"));
+        assert!(r.iter().any(|b| b.contains("model-reads-env")), "{read} {r:?}");
+    }
+    assert!(!rust(file, "use std::env::{var, var_os};").is_empty());
+    assert!(rust(file, "fn f() { let _ = \"std::env::var\"; } // env::var").is_empty());
+    // (outside the models, a command may read it)
+    assert!(rust("src/main.rs", "fn f() { std::env::var(\"KIKIZAKE_ARCH\"); }").is_empty());
+    // (a counted file: one more is found, and one fewer lowers its count)
+    let &(known, n) = MODEL_ENV.first().unwrap();
+    let body = |n: usize| format!("fn f() {{ {} }}", "std::env::var(K);".repeat(n));
+    assert!(rust(known, &body(n)).is_empty());
+    assert!(rust(known, &body(n + 1))[0].contains("allowed"));
+    assert!(model_env_slack(known, &body(n)).is_none());
+    assert!(model_env_slack(known, &body(n - 1)).unwrap().contains("lower it"));
+}

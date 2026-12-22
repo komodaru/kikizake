@@ -294,14 +294,14 @@ impl Slot {
     /// eighth), any other one the ellipse that pen becomes (GDI.MAP.DRAWADV)
     fn stretched_line(&mut self, a: (i64, i64), b: (i64, i64), whole: bool) -> Res<()> {
         let (color, m) = (self.stretched_color()?, self.linear()?);
+        use super::gdiwide::{hobby_pen, widen_open_pen, Cap, Join};
+        let end = |p: (i64, i64)| if whole { (super::gdipenxf::snap_pixel(p.0), super::gdipenxf::snap_pixel(p.1)) } else { p };
         let contours = if m[1] == 0.0 && m[2] == 0.0 && m[0].abs() == m[3].abs() {
-            use super::gdipenxf::snap_pixel;
-            use super::gdiwide::{hobby_pen, widen_open_pen, Cap, Join};
             let width = (f64::from(m[0]).abs() * 16.0).round() as i64;
-            let end = |p: (i64, i64)| if whole { (snap_pixel(p.0), snap_pixel(p.1)) } else { p };
-            hobby_pen(i128::from(width)).and_then(|pen| widen_open_pen(&[end(a), end(b)], width, Cap::Round, Join::Round, pen)).ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?
+            let pen = hobby_pen(i128::from(width)).ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?;
+            widen_open_pen(&[end(a), end(b)], width, Cap::Round, Join::Round, pen).ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?
         } else {
-            vec![super::gdipenxf::line(m, a, b, whole)]
+            super::gdiwide::widen_stretched([end(a), end(b)], &super::gdipenxf::pen(m))
         };
         self.fill_wide(contours, color);
         Ok(())
@@ -310,7 +310,8 @@ impl Slot {
     /// corners in 28.4
     fn stretched_outline(&mut self, q: [(i64, i64); 4]) -> Res<()> {
         let (color, m) = (self.stretched_color()?, self.linear()?);
-        self.fill_wide(super::gdipenxf::outline(m, q), color);
+        let contours = super::gdiwide::widen_stretched_corners(q, &super::gdipenxf::pen(m)).ok_or(Fail::Unmodeled(open::GDI_MAP_DRAW))?;
+        self.fill_wide(contours, color);
         Ok(())
     }
     /// the linear part of the slot's device matrix
@@ -552,11 +553,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
         };
         // MEASURED (xform fracmirror-*, draw-45, fracclip-*): in GM_COMPATIBLE a pen of width 1
-        // follows the mapping's x stretch alone: cosmetic up to √2 (5/4 measured) whatever y does,
-        // stretched past it (3/2 measured), between ends on whole pixels
+        // follows the mapping's x stretch alone: cosmetic below 3/2 whatever y does (4/3 measured),
+        // stretched from there (3/2 measured), between ends on whole pixels
         if t0 == "lineto" && matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) {
             let (w, e) = (i64::from(sl.ext.map.wext.0), i64::from(sl.ext.map.ve_points().0));
-            if e.saturating_mul(e) > w.saturating_mul(w).saturating_mul(2) {
+            if e.saturating_abs().saturating_mul(2) >= w.saturating_abs().saturating_mul(3) {
                 let to = (low32(n(op, 2)?), low32(n(op, 3)?));
                 let (a, b) = (sl.ext.map.lp_to_fix(pos)?, sl.ext.map.lp_to_fix(to)?);
                 hit(clause::GDI_MAP_DRAWPTS);
@@ -857,9 +858,9 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
 }
 
 /// whether a GM_ADVANCED transform makes a pen of width 1 more than a cosmetic one: MEASURED,
-/// when it takes a logical unit along either axis past √2 pixels (xform draw-13, draw-22 at √2
-/// and draw-19, draw-28 below cosmetic; draw-31 at 1.58 and up stretched)
+/// when it takes a logical unit along either axis to 3/2 pixels, a width that rounds to 2 (xform
+/// stretch-94 at 1.46, draw-13, draw-22 at √2 cosmetic; stretch-10, stretch-22 and up stretched)
 fn stretched(m: [f32; 6], pen: &Pen) -> bool {
     let [a, b, c, d, _, _] = m.map(f64::from);
-    matches!(pen, Pen::Plain { width: 1, style, .. } if *style != 5) && (a * a + b * b).max(c * c + d * d) > 2.0
+    matches!(pen, Pen::Plain { width: 1, style, .. } if *style != 5) && (a * a + b * b).max(c * c + d * d) >= 2.25
 }

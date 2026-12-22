@@ -709,8 +709,6 @@ end
 case holes
 dib 0 64 19 32
 fill 0 0
-dib 1 64 19 8
-dib 2 64 19 8
 poke 0 0 0 f8100000
 poke 0 1 0 f8280000
 poke 0 2 0 f8380000
@@ -1876,6 +1874,8 @@ poke 0 9 18 f8c0f800
 poke 0 10 18 f8c8f800
 poke 0 11 18 f8e0f800
 poke 0 12 18 f8e8f800
+dib 1 64 19 8
+dib 2 64 19 8
 getdibits 0 8
 bitblt 1 0 0 64 19 0 0 0 0xcc0020
 bitblt 2 0 0 64 19 0 0 0 0xcc0020

@@ -315,6 +315,14 @@ end");
     probe(&mut s, "step-0".into(), 2, 2, 7, 1, -1, 7, 0, 0, 8, 8);
     probe(&mut s, "step-1".into(), 2, 2, 9, 1, -1, 9, 0, 0, 8, 8);
     probe(&mut s, "step-2".into(), 2, 2, 11, 2, -2, 11, 0, 0, 8, 8);
+    // the cells GDI's inverse table builder never writes, through MaskBlt into 8 bpp twice
+    // (GDI.GRAD.HOLE)
+    let (w, h, source) = super::gdi::inverse_table_holes(1);
+    writeln!(s, "case maskholes\n{source}dib 2 {w} {h} 1\nbrush 2 solid #ffffff\npatblt 2 0 0 {w} {h} 0xf00021");
+    for k in [0, 3] {
+        writeln!(s, "dib {k} {w} {h} 8\nmaskblt {k} 0 0 {w} {h} 1 0 0 2 0 0 0xaacc0020\ndump {k}");
+    }
+    writeln!(s, "end");
     s
 }
 

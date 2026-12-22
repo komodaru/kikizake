@@ -25,7 +25,7 @@ pub enum Join {
 }
 
 /// Hobby pen 1 pixel (MEASURED through WidenPath)
-pub(super) const HOBBY1: &[(i32, i32)] = &[(0, -8), (-8, 0), (0, 8), (8, 0)];
+const HOBBY1: &[(i32, i32)] = &[(0, -8), (-8, 0), (0, 8), (8, 0)];
 const HOBBY2: &[(i32, i32)] = &[(8, -16), (-8, -16), (-16, 0), (-8, 16), (8, 16), (16, 0)];
 const HOBBY3: &[(i32, i32)] = &[(8, -24), (-8, -24), (-24, -8), (-24, 8), (-8, 24), (8, 24), (24, 8), (24, -8)];
 const HOBBY4: &[(i32, i32)] = &[(8, -32), (-8, -32), (-24, -24), (-32, -8), (-32, 8), (-24, 24), (-8, 32), (8, 32), (24, 24), (32, 8), (32, -8), (24, -24)];
@@ -71,12 +71,12 @@ fn vertex(pen: &[(i32, i32)], index: usize) -> Pt {
 }
 
 /// a pen vertex 1/16 of a pixel nearer the pen's centre on each axis it leaves
-pub(super) fn inward(q: Pt) -> Pt {
+fn inward(q: Pt) -> Pt {
     (sub(q.0, q.0.signum()), sub(q.1, q.1.signum()))
 }
 
 /// rounds to the half-pixel (8/16) grid, away from zero on ties
-pub(super) fn half_pixel(value: i128) -> i128 {
+fn half_pixel(value: i128) -> i128 {
     let magnitude = floor_div(add(value.saturating_abs(), 4), 8);
     mul(value.signum(), mul(8, magnitude))
 }
@@ -109,6 +109,24 @@ fn draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
     (best, ring_step(best, half, n))
 }
 
+/// the draw vertices of a stretched pen, in gdipenxf's order: the first of the first half's
+/// furthest vertices, or the last of the second half's where it is further still — MEASURED
+/// where an edge runs parallel (xform stretch-20, -22, -40, -64, -72, -96, -112, -114) and on a
+/// point, where every vertex ties (stretch-16, stretch-42)
+fn stretched_draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
+    let n = pen.len();
+    let half = n / 2;
+    let reach = |index: usize| {
+        let (x, y) = vertex(pen, index);
+        sub(mul(dy, x), mul(dx, y))
+    };
+    // (max_by_key keeps the last of equals)
+    let near = (0..half).rev().max_by_key(|&i| reach(i)).unwrap_or(0);
+    let far = (half..n).max_by_key(|&i| reach(i)).unwrap_or(0);
+    let best = if reach(far) > reach(near) { far } else { near };
+    (best, ring_step(best, half, n))
+}
+
 /// rational num/den rounded onto the half-pixel grid: win32k's `8 floor((v + 4) / 8)`
 fn round_half_grid(num: i128, den: i128) -> i128 {
     mul(8, floor_div(add(num, mul(4, den)), mul(8, den)))
@@ -116,9 +134,10 @@ fn round_half_grid(num: i128, den: i128) -> i128 {
 
 /// the perpendicular vector of a flat side line, from the pen's center: the boundary point
 /// whose tangent parallels the segment, parabola-interpolated between the draw vertex and
-/// its neighbors as a rational, biased a half unit by direction, onto the half-pixel grid
-fn flat_vector(pen: &[(i32, i32)], width: i128, dx0: i128, dy0: i128) -> Pt {
-    let _ = width;
+/// its neighbors as a rational, onto the half-pixel grid: biased a half unit by direction for a
+/// Hobby pen; for a stretched one, halves toward the center in x and away from it in y (MEASURED:
+/// xform stretchrect-14, -16, -17, -38, -45)
+fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt {
     let flip = dx0 < 0 || (dx0 == 0 && dy0 < 0);
     let dx = if flip { neg(dx0) } else { dx0 };
     let dy = if flip { neg(dy0) } else { dy0 };
@@ -145,14 +164,17 @@ fn flat_vector(pen: &[(i32, i32)], width: i128, dx0: i128, dy0: i128) -> Pt {
         return if flip { (neg(draw.0), neg(draw.1)) } else { draw };
     }
     let wnum = sub(high_near, high_other);
-    let coordinate = |d: i128, b: i128, bias_sign: i128| {
-        let mut num = mul(d, den);
-        num = add(num, mul(sub(b, d), wnum));
-        num = add(num, mul(bias_sign, den / 2));
-        round_half_grid(num, den)
+    // (the coordinate times den)
+    let between = |d: i128, b: i128| add(mul(d, den), mul(sub(b, d), wnum));
+    let (x, y) = (between(draw.0, near.0), between(draw.1, near.1));
+    let (vx, vy) = if stretched {
+        // to 1/16 of a pixel first
+        let (x, y) = (round_ratio(x, den), round_ratio(y, den));
+        (mul(x.signum(), half_pixel(sub(x.saturating_abs(), 1))), half_pixel(y))
+    } else {
+        let toward = |value: i128, sign: i128| round_half_grid(add(value, mul(sign, den / 2)), den);
+        (toward(x, dy.signum()), toward(y, dx.signum()))
     };
-    let vx = coordinate(draw.0, near.0, dy.signum());
-    let vy = coordinate(draw.1, near.1, dx.signum());
     if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
 }
 
@@ -255,7 +277,7 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Opti
 
 /// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
 /// None for parallel lines
-pub(super) fn miter_tip(sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+fn miter_tip(sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
     Some((round_ratio(numx, den), round_ratio(numy, den)))
 }
@@ -287,6 +309,8 @@ struct Outliner<'a> {
     pen: &'a [(i32, i32)],
     round_round: bool,
     round_join_sides: bool,
+    /// a pen gdipenxf stretched, not a Hobby one
+    stretched: bool,
     closed: bool,
     max_x: i128,
     points: Vec<Pt>,
@@ -303,6 +327,7 @@ impl<'a> Outliner<'a> {
             pen,
             round_round: cap == Cap::Round && join == Join::Round,
             round_join_sides: join == Join::Round && (cap != Cap::Flat || std::env::var("WIDEFLATSIDES").is_ok()),
+            stretched: false,
             closed: false,
             max_x,
             points: Vec::new(),
@@ -313,13 +338,14 @@ impl<'a> Outliner<'a> {
     fn seg(&self, a: Pt, b: Pt) -> Seg {
         let dx = sub(b.0, a.0);
         let dy = sub(b.1, a.1);
-        let (left, right) = draw_vertices(self.pen, dx, dy);
+        let choose = if self.stretched { stretched_draw_vertices } else { draw_vertices };
+        let (left, right) = choose(self.pen, dx, dy);
         Seg {
             dx,
             dy,
             left,
             right,
-            perpendicular: flat_vector(self.pen, self.width, dx, dy),
+            perpendicular: flat_vector(self.pen, self.stretched, dx, dy),
             extension: square_extension(self.width, dx, dy),
         }
     }
@@ -329,7 +355,7 @@ impl<'a> Outliner<'a> {
             eprintln!("    push rel=({},{})", v.0, v.1);
         }
         if std::env::var_os("KIKIZAKE_WIDE_DEBUG").is_some() {
-            eprintln!("push p=({},{}) v=({},{}) -> ({},{})", p.0, p.1, v.0, v.1, p.0 + v.0, p.1 + v.1);
+            eprintln!("push p=({},{}) v=({},{}) -> ({},{})", p.0, p.1, v.0, v.1, add(p.0, v.0), add(p.1, v.1));
         }
         self.points.push((add(p.0, v.0), add(p.1, v.1)));
     }
@@ -337,7 +363,7 @@ impl<'a> Outliner<'a> {
     /// the pen vertex at p, pulled 1/16 inward when p lies on an integer pixel
     fn pen_at(&mut self, p: Pt, index: usize) {
         let q = vertex(self.pen, index);
-        let on_pixel = p.0 % 16 == 0 && p.1 % 16 == 0;
+        let on_pixel = p.0.rem_euclid(16) == 0 && p.1.rem_euclid(16) == 0;
         self.push(p, if on_pixel { inward(q) } else { q });
     }
 
@@ -529,7 +555,9 @@ impl<'a> Outliner<'a> {
                 }
                 Join::Bevel => {}
                 Join::Miter => {
-                    if let Some(miter) = miter_point(sa, (before.dx, before.dy), sb, (after.dx, after.dy), self.width, 10) {
+                    let (da, db) = ((before.dx, before.dy), (after.dx, after.dy));
+                    let tip = if self.stretched { miter_tip(sa, da, sb, db) } else { miter_point(sa, da, sb, db, self.width, 10) };
+                    if let Some(miter) = tip {
                         self.push(p, miter);
                     }
                 }
@@ -580,13 +608,26 @@ impl<'a> Outliner<'a> {
         self.points.clear();
     }
 
+    /// the closed figures gathered
+    fn figures(self) -> Vec<Vec<(i64, i64)>> {
+        let narrow = |v: i128| i64::try_from(v).unwrap_or(i64::MAX);
+        self.out.into_iter().map(|figure| figure.into_iter().map(|(x, y)| (narrow(x), narrow(y))).collect()).collect()
+    }
+
     /// a zero-length figure: the whole pen on round caps, nothing otherwise
     fn dot(&mut self, p: Pt) {
         if self.cap != Cap::Round {
             return;
         }
-        for index in 0..self.pen.len() {
-            self.pen_at(p, index);
+        if self.stretched {
+            // MEASURED (stretch-42): a line of no length, its two draw vertices to half a pixel
+            let seg = self.seg(p, p);
+            self.cap_at(p, &seg, true);
+            self.cap_at(p, &seg, false);
+        } else {
+            for index in 0..self.pen.len() {
+                self.pen_at(p, index);
+            }
         }
         self.flush();
     }
@@ -657,75 +698,49 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
 /// the widening with the pen vertices given directly (a transform's scaled Hobby pen):
 /// the vertex list must be even, centered and point-symmetric
 pub fn widen_open_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
-    let width = i128::from(width);
-    let path = distinct(points);
-    if path.is_empty() {
-        return Some(Vec::new());
-    }
-    let mut outliner = Outliner::new(width, cap, join, pen);
-    outliner.open(&path);
-    let mut figures = Vec::new();
-    for figure in outliner.out {
-        let mut converted = Vec::new();
-        for (x, y) in figure {
-            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
-        }
-        figures.push(converted);
-    }
-    Some(figures)
+    Some(outline_open(points, Outliner::new(i128::from(width), cap, join, pen)))
 }
 
-/// widen_closed_fixed with an explicit pen ring (the transformed-ring experiments)
-pub fn widen_closed_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
-    let width128 = i128::from(width);
-    let path = distinct(points);
-    if path.len() < 3 {
-        return Some(Vec::new());
-    }
-    let n = path.len();
-    let mut outliner = Outliner::new(width128, cap, join, pen);
-    outliner.closed = true;
-    let segs: Vec<Seg> = (0..n).filter_map(|i| Some(outliner.seg(*path.get(i)?, *path.get(ring_step(i, 1, n))?))).collect();
-    let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
-    for right in [true, false] {
-        outliner.points.clear();
-        for i in 0..n {
-            let end = ring_step(i, 1, n);
-            let (Some(before), Some(after), Some(&p)) = (segs.get(i), segs.get(end), path.get(end)) else { continue };
-            let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
-            let outer = if right { turn < 0 } else { turn > 0 };
-            outliner.join_at(p, before, after, right, outer);
-        }
-        if !right {
-            outliner.points.reverse();
-        }
-        outliner.flush();
-    }
-    for figure in outliner.out {
-        let mut converted = Vec::new();
-        for (x, y) in figure {
-            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
-        }
-        figures.push(converted);
-    }
-    Some(figures)
+/// a line under a pen a transform stretches (gdipenxf::pen), round at its ends
+pub(super) fn widen_stretched(line: [(i64, i64); 2], pen: &[(i32, i32)]) -> Vec<Vec<(i64, i64)>> {
+    // (round caps and joins take their sides from the pen's vertices, never its width)
+    let mut outliner = Outliner::new(0, Cap::Round, Join::Round, pen);
+    outliner.stretched = true;
+    outline_open(&line, outliner)
+}
+
+fn outline_open(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, i64)>> {
+    outliner.open(&distinct(points));
+    outliner.figures()
 }
 
 /// the contours of a closed figure under a wide pen: the right side walked forward as one
 /// closed loop and the left side as another, a join at every vertex and no caps
 pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
-    let width128 = i128::from(width);
-    let pen = hobby_pen(width128)?;
+    let width = i128::from(width);
+    Some(outline_closed(points, Outliner::new(width, cap, join, hobby_pen(width)?)))
+}
+
+/// a rectangle's four transformed corners under a pen its transform stretches (gdipenxf::pen).
+/// MEASURED (xform draw-31, draw-52, stretchrect-*): its corners are mitered, however sharp the
+/// transform makes them, since the limit is of the corners before it; None where the transform
+/// or the rectangle leaves fewer than three corners apart
+pub(super) fn widen_stretched_corners(corners: [(i64, i64); 4], pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let mut outliner = Outliner::new(0, Cap::Round, Join::Miter, pen);
+    outliner.stretched = true;
+    let figures = outline_closed(&corners, outliner);
+    (!figures.is_empty()).then_some(figures)
+}
+
+fn outline_closed(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, i64)>> {
     let path = distinct(points);
     if path.len() < 3 {
-        return Some(Vec::new());
+        return Vec::new();
     }
     let n = path.len();
-    // the ring closes: segment i runs pi -> p(i+1 mod n)
-    let mut outliner = Outliner::new(width128, cap, join, pen);
     outliner.closed = true;
+    // the ring closes: segment i runs pi -> p(i+1 mod n)
     let segs: Vec<Seg> = (0..n).filter_map(|i| Some(outliner.seg(*path.get(i)?, *path.get(ring_step(i, 1, n))?))).collect();
-    let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
     for right in [true, false] {
         outliner.points.clear();
         // walk the segments forward, emitting the join at each segment's end vertex
@@ -733,9 +748,7 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
             let end = ring_step(i, 1, n);
             let (Some(before), Some(after), Some(&p)) = (segs.get(i), segs.get(end), path.get(end)) else { continue };
             let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
-            let flip = std::env::var("WIDEFLIP").is_ok();
             let outer = if right { turn < 0 } else { turn > 0 };
-            let outer = if flip { !outer } else { outer };
             outliner.join_at(p, before, after, right, outer);
         }
         if !right {
@@ -744,12 +757,5 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
         }
         outliner.flush();
     }
-    for figure in outliner.out {
-        let mut converted = Vec::new();
-        for (x, y) in figure {
-            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
-        }
-        figures.push(converted);
-    }
-    Some(figures)
+    outliner.figures()
 }

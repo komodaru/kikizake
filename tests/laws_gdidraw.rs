@@ -105,8 +105,9 @@ end
             assert!(out.iter().any(|l| l == "ret 1"), "{df}<-{sf}: {out:?}");
         }
     }
-    // the inverse colormap and its zero holes, one controlled pixel at a time
-    for (rgb, index) in [("2574cb00", 0xd1), ("d1d01a00", 0x3a), ("fae27e00", 0x00), ("ff94ba00", 0x00)] {
+    // the inverse colormap, one controlled pixel at a time: two written cells, and two never
+    // written, whose memory the model does not guess (GDI.GRAD.HOLE)
+    for (rgb, index) in [("2574cb00", Some(0xd1)), ("d1d01a00", Some(0x3a)), ("fae27e00", None), ("ff94ba00", None)] {
         let case = format!("case c
 dib 0 1 1 8
 fill 0 0
@@ -121,8 +122,11 @@ maskblt 0 0 0 1 1 1 0 0 2 0 0 0xaacc0020
 dump 0
 end
 ");
-        let out = run_case(&parse_cases(&case)[0]).expect("maskblt");
-        assert!(out.iter().any(|l| l == &format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}");
+        match (run_case(&parse_cases(&case)[0]), index) {
+            (Ok(out), Some(index)) => assert!(out.contains(&format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}"),
+            (Err(kikizake::model::Fail::Unmodeled(id)), None) => assert_eq!(id.as_str(), "GDI.GRAD.HOLE", "{rgb}"),
+            (got, want) => panic!("{rgb}: {got:?}, not {want:?}"),
+        }
     }
 }
 
