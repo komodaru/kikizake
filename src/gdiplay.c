@@ -54,11 +54,11 @@ static void one(const GRID *grid) {
     if (grid->about == 0) {
         trimming = below(6);
         if (trimming == 5) {
-            /* 道の削り方では、一字も入らない幅・二行目から後ろの行・… のある行が別の規則になる。字の入る幅の、初めの行だけを測る。 */
+            /* 道の削り方では、一字も入らない幅・二行目から後ろの行・U+000D のある行が別の規則になる。字の入る幅の、初めの行だけを測る。 */
             width += 2800;
             height %= 2800;
             for (i = 0; i < length; i++) {
-                text[i] = text[i] == 0x2026 ? 0x3002 : text[i];
+                text[i] = text[i] == 0x0d ? 0x3002 : text[i];
             }
         }
         flags |= below(5) == 0 ? NO_WRAP : 0;

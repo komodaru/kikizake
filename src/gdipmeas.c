@@ -106,7 +106,7 @@ static void rects(void) {
         for (i = 0; i < sizeof EDGES / sizeof EDGES[0]; i++) {
             for (kind = 0; kind < 4; kind++) {
                 REAL rect[4] = {0, 0, 0x42200000, 0x42200000};
-                GPOBJ format = new_format(FALSE, NO_CLIP | ((kind & 1) != 0 ? 0x2000 : 0));
+                GPOBJ format = new_format(FALSE, NO_CLIP | ((kind & 1) != 0 ? 0x2000u : 0) | (trimming == 5 ? 0x1000u : 0));
                 rect[(kind & 2) != 0 ? 2 : 3] = EDGES[i];
                 GdipSetStringFormatTrimming(format, trimming);
                 GdipSetStringFormatAlign(format, kind >> 1);
