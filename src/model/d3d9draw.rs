@@ -1118,7 +1118,7 @@ pub enum Step {
 /// operation not under ALPHAOP DISABLE; spec/lean/Kikizake/D3d9/Chain.lean `readsTexture`
 pub fn reads_texture(cop: u32, aop: u32, args: [u32; 6]) -> bool {
     let [c1, c2, c0, a1, a2, a0] = args.map(|a| a & 0xf == 2);
-    let reads = |op: u32, s1: bool, s2: bool, s0: bool| (op != 3 && s1) || (op != 2 && s2) || (matches!(op, 25 | 26) && s0) || matches!(op, 13 | 14);
+    let reads = |op: u32, s1: bool, s2: bool, s0: bool| (op != 3 && s1) || (op != 2 && s2) || (matches!(op, 25 | 26) && s0) || matches!(op, 13 | 15);
     reads(cop, c1, c2, c0) || aop != 1 && reads(aop, a1, a2, a0)
 }
 
@@ -1661,21 +1661,28 @@ pub fn camera_space(p: [f32; 3], world: [f32; 16], view: [f32; 16]) -> [f32; 4] 
     xv(xv([p[0], p[1], p[2], 1.0], world), view)
 }
 
-/// D3D9.STAGE.TCIGEN: a normal in camera space: through the inverse transpose of WORLD VIEW's upper
-/// 3 x 3 (its cofactors over the determinant), in f32, normalized when `normalize`
+/// the determinant of the columns a, b, c, d, in f64: the 2 x 2 minors of a and b times those of
+/// c and d
+fn volume([a, b, c, d]: [[f64; 4]; 4]) -> f64 {
+    let m = |x: [f64; 4], y: [f64; 4], i: usize, j: usize| x[i] * y[j] - x[j] * y[i];
+    m(a, b, 0, 1) * m(c, d, 2, 3) - m(a, b, 0, 2) * m(c, d, 1, 3) + m(a, b, 0, 3) * m(c, d, 1, 2) + m(a, b, 1, 2) * m(c, d, 0, 3)
+        - m(a, b, 1, 3) * m(c, d, 0, 2)
+        + m(a, b, 2, 3) * m(c, d, 0, 1)
+}
+
+/// D3D9.STAGE.TCIGEN: a normal in camera space: (n, 0) through the inverse transpose of the whole
+/// 4 x 4 WORLD VIEW (the product in f32, Cramer's rule in f64, each quotient rounded to f32), its
+/// first three, normalized in f32 when `normalize`
 pub fn camera_normal(n: [f32; 3], world: [f32; 16], view: [f32; 16], normalize: bool) -> [f32; 3] {
-    let (a, b) = (world, view);
-    let wv: [f32; 9] = std::array::from_fn(|i| (0..3).fold(0.0f32, |s, k| s + a[i / 3 * 4 + k] * b[k * 4 + i % 3]));
-    // (the cofactors: the inverse transpose up to 1 / det)
-    let e = |r: usize, c: usize| wv[r * 3 + c];
-    let cof: [f32; 9] = std::array::from_fn(|i| {
-        let (r, c) = (i / 3, i % 3);
-        let (r0, r1, c0, c1) = ((r + 1) % 3, (r + 2) % 3, (c + 1) % 3, (c + 2) % 3);
-        e(r0, c0) * e(r1, c1) - e(r0, c1) * e(r1, c0)
+    let wv: [f32; 16] = std::array::from_fn(|i| (0..4).fold(0.0f32, |s, k| s + world[i / 4 * 4 + k] * view[k * 4 + i % 4]));
+    let columns: [[f64; 4]; 4] = std::array::from_fn(|c| std::array::from_fn(|r| f64::from(wv[r * 4 + c])));
+    let whole = volume(columns);
+    let normal = [f64::from(n[0]), f64::from(n[1]), f64::from(n[2]), 0.0];
+    let t: [f32; 3] = std::array::from_fn(|j| {
+        let mut with = columns;
+        with[j] = normal;
+        (volume(with) / whole) as f32
     });
-    let det = e(0, 0) * cof[0] + e(0, 1) * cof[1] + e(0, 2) * cof[2];
-    // n' = n (M^-1)^T: (M^-1)^T = cof / det, row vector times it
-    let t: [f32; 3] = std::array::from_fn(|j| (0..3).fold(0.0f32, |s, k| s + n[k] * cof[k * 3 + j]) / det);
     if normalize {
         let l = (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]).sqrt();
         t.map(|x| x / l)

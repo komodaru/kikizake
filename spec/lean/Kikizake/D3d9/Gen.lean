@@ -11,26 +11,29 @@ namespace Kikizake.D3d9.Gen
 open Kikizake.F32 (add sub mul div)
 open Kikizake.D3d9.Clip (zero half)
 open Kikizake.D3d9.Line (one)
-open Kikizake.D3d9.Xyz (xv two)
+open Kikizake.D3d9.Xyz (mat xv two)
 
 /-- D3D9.STAGE.TCIGEN: the camera-space position: the row (p, 1) times WORLD, then VIEW -/
 def cameraSpace (p world view : List Nat) : List Nat := xv (xv [p.getD 0 0, p.getD 1 0, p.getD 2 0, one] world) view
 
-/-- the sum from 0 of f k for k = 0, 1, 2 in turn, in f32 -/
-def sum3 (f : Nat → Nat) : Nat := (List.range 3).foldl (fun s k => add s (f k)) zero
+/-- the determinant of the columns a, b, c, d, in f64: the 2 x 2 minors of a and b times those of
+c and d -/
+def volume (a b c d : List Nat) : Nat :=
+  let m := fun (x y : List Nat) i j => F64.sub (F64.mul (x.getD i 0) (y.getD j 0)) (F64.mul (x.getD j 0) (y.getD i 0))
+  let p := fun i j k l => F64.mul (m a b i j) (m c d k l)
+  F64.add (F64.sub (F64.add (F64.add (F64.sub (p 0 1 2 3) (p 0 2 1 3)) (p 0 3 1 2)) (p 1 2 0 3)) (p 1 3 0 2)) (p 2 3 0 1)
 
-/-- D3D9.STAGE.TCIGEN: the normal through the inverse transpose of WORLD VIEW's upper 3 x 3 (its
-cofactors over the determinant), normalized when asked -/
+/-- D3D9.STAGE.TCIGEN: (n, 0) through the inverse transpose of the whole 4 x 4 WORLD VIEW (the
+product in f32, Cramer's rule in f64, each quotient rounded to f32), its first three, normalized in
+f32 when asked -/
 def cameraNormal (n a b : List Nat) (normalize : Bool) : List Nat :=
-  let wv := (List.range 9).map fun i => sum3 fun k => mul (a.getD (i / 3 * 4 + k) 0) (b.getD (k * 4 + i % 3) 0)
-  let e := fun r c => wv.getD (r * 3 + c) 0
-  let cof := (List.range 9).map fun i =>
-    let r := i / 3
-    let c := i % 3
-    sub (mul (e ((r + 1) % 3) ((c + 1) % 3)) (e ((r + 2) % 3) ((c + 2) % 3)))
-      (mul (e ((r + 1) % 3) ((c + 2) % 3)) (e ((r + 2) % 3) ((c + 1) % 3)))
-  let det := add (add (mul (e 0 0) (cof.getD 0 0)) (mul (e 0 1) (cof.getD 1 0))) (mul (e 0 2) (cof.getD 2 0))
-  let t := (List.range 3).map fun j => div (sum3 fun k => mul (n.getD k 0) (cof.getD (k * 3 + j) 0)) det
+  let wv := mat a b
+  let col := fun c => (List.range 4).map fun r => F64.ofF32 (wv.getD (r * 4 + c) 0)
+  let normal := (List.range 4).map fun i => if i < 3 then F64.ofF32 (n.getD i 0) else 0
+  let whole := volume (col 0) (col 1) (col 2) (col 3)
+  let t := (List.range 3).map fun j =>
+    let w := fun c => if c == j then normal else col c
+    F64.toF32 (F64.div (volume (w 0) (w 1) (w 2) (w 3)) whole)
   if normalize then
     let l := F32.sqrt (add (add (mul (t.getD 0 0) (t.getD 0 0)) (mul (t.getD 1 0) (t.getD 1 0))) (mul (t.getD 2 0) (t.getD 2 0)))
     t.map fun x => div x l

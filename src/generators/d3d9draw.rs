@@ -1229,6 +1229,38 @@ fn suite(v8: bool) -> String {
             writeln!(s, "end");
         }
     }
+    // which operations of a stage without a texture read it for themselves (BLENDDIFFUSEALPHA ..
+    // BLENDCURRENTALPHA, no argument of D3DTA_TEXTURE), before a bump mapping stage followed by
+    // another
+    for op in 12..=16u32 {
+        open(&mut s, &format!("bump-late-op-{op}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9tex 2 16 16 60\nd9texfill 2 {:#x}\nd9tex 3 16 16 21\nd9texfill 3 {:#x}", r.next(), r.next(), r.next());
+        writeln!(s, "d9settex 0 0\nd9settex 1 none\nd9settex 2 2\nd9settex 3 3\nrs set 60 0x60a040c0");
+        writeln!(s, "tss set 0 1 2\ntss set 0 4 2\ntss set 1 1 {op}\ntss set 1 2 1\ntss set 1 3 0\ntss set 1 4 {op}\ntss set 1 5 1\ntss set 1 6 0\ntss set 2 1 22\ntss set 2 4 2\ntss set 3 1 4\ntss set 3 2 2\ntss set 3 3 1\ntss set 3 4 4\ntss set 3 5 2\ntss set 3 6 1");
+        writeln!(s, "tss set 1 11 0\ntss set 2 11 0\ntss set 3 11 0");
+        for k in 7..=10 {
+            writeln!(s, "tss set 2 {k} {}", fb(r.range(-8, 8) as f32 / 16.0));
+        }
+        quad(&mut s, 0.0, 0.0, 16.0, 16.0, 0.0, r.next());
+        writeln!(s, "d9rt\nend");
+    }
+    // generated coordinates from normals through a WORLD (0..3) or VIEW (4..7) whose last column
+    // is not (0, 0, 0, 1): CAMERASPACENORMAL and the reflection vector, NORMALIZENORMALS or not
+    for i in 0..8u32 {
+        open(&mut s, &format!("tci-turn-{i}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9settex 0 0", r.next());
+        texture_stage(&mut s);
+        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", [0x10000u32, 0x30000][(i % 2) as usize], i / 2 % 2);
+        writeln!(s, "d9xform {}{}", if i < 4 { 256 } else { 2 }, mat([0.9, 0.2, 0.1, 0.25, -0.3, 0.8, 0.2, -0.125, 0.1, 0.0, 0.7, 0.5, 0.1, -0.2, 0.2, 1.0]));
+        let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
+        for (x, y) in [(-0.6f32, 0.6f32), (0.6, 0.6), (-0.6, -0.6), (0.6, -0.6)] {
+            let (nx, ny) = (r.range(-8, 8) as f32 / 10.0, r.range(-8, 8) as f32 / 10.0);
+            let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
+            write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx), fb(ny), fb(nz));
+            write!(l, " {:#x} {} {}", r.next() | 0xff00_0000, fb(x * 0.5 + 0.5), fb(0.5 - y * 0.5));
+        }
+        writeln!(s, "{l}\nd9rt\nend");
+    }
     s
 }
 
