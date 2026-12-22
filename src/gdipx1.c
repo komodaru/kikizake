@@ -9,7 +9,7 @@ static void t(const char*n,int hint,const U16*s,int size4,int x16,int y16){
   say(n);say(" h");say_dec(hint);say(" s");say_dec(size4);say(" x");say_dec(x16);say(" y");say_dec(y16);say(" =");say_dec(st);
   dump(0xffffffff,hint==0||hint==5);GdipDeleteFont(font);
 }
-void entry(void){int h,i;DWORD token=gp_start();
+void entry(void){int h,i;DWORD token;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();
  static const U16*const L[]={u"A",u"B",u"C",u"D",u"E"};static const char*const N[]={"A","B","C","D","E"};
  fam=family_of(DRAWFONT,sizeof DRAWFONT);fmt=new_format(TRUE,0x4000|0x1000);
  open_canvas(0x26200a);GdipCreateSolidFill(0xff000000,&brush);
