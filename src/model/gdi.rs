@@ -2070,7 +2070,7 @@ impl Gdi {
             0
         };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
-        let hxmode = std::env::var("HALFMIXX").unwrap_or_default();
+        let hxedge = std::env::var("HALFMIXX").unwrap_or_default() == "edge";
         for ry in 0..shu {
             for rx in 0..swu {
                 let mut xq = sxq(i32::try_from(rx).unwrap_or_default());
