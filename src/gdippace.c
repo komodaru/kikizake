@@ -17,7 +17,11 @@
 static const int SPACE[SPACES] = {180, 522, 1230};
 static const int LETTER[LETTERS] = {974, 1010, 1074};
 static const int SIZE[] = {15, 17, 20};
-/* 空白でない字の終わりの行・区切りの中の空白・文字の種類の区切り。 */
+/* 折り返す行の幅。 */
+#define ROOM 200
+/* 測り方の数。 */
+#define WAYS 6
+/* 空白でない字の終わりの行・区切りの中の空白・文字の種類の区切り・改行しない空白・タブ。 */
 static const U16 *const TEXT[] = {
     u"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
     u"LLLLLLLL LLLLLLLLL LLLLLLL",
@@ -28,6 +32,7 @@ static const U16 *const TEXT[] = {
     u"LLLLLLLLLLLLLLL\u6f22\u5b57\u30ab\u30ca\u304b\u306a\u3001LLLLLLLLLLLLLLL LLLLLLLLLLLL\u3042",
     u"LLLLLLLL \u3042\u3042\u3042 LLLLLLLLLLLLLL\u3000LLLLLLLLLLLLLL  \u6f22",
     u"LLLLLLLLLLLLLL\u00a0LLLLLLLLLLLLLL\u00a0\u00a0LLLLLLLLLLLLLLLLLL \u00a0LL",
+    u"LLLLLLLLLLLLLLLLLLLL LLLLL\tLLLLLLLLLLLLLLLLLLLLL\t",
 };
 
 static DWORD pixels[HEIGHT][WIDTH];
@@ -55,8 +60,9 @@ static GPOBJ strips(int index, int space, int letter) {
 }
 
 void entry(void) {
-    /* 測り方: 字を足すだけの活字と既定、行に割り付ける活字と既定。 */
-    GPOBJ formats[4];
+    /* 測り方: 字を足すだけの活字と既定、行に割り付ける活字と既定、折り返して右に寄せる活字と既定。 */
+    GPOBJ formats[WAYS];
+    static const REAL STOP[1] = {0x43960000};
     DWORD token;
     GPOBJ image;
     GPOBJ graphics;
@@ -70,8 +76,11 @@ void entry(void) {
     token = gp_start();
     graphics = strip_canvas(pixels[0], WIDTH, HEIGHT, &image);
     GdipCreateSolidFill(BLACK, &black);
-    for (way = 0; way < 4; way++) {
-        formats[way] = new_format(way % 2 == 0, NO_WRAP | NO_CLIP | (way < 2 ? 0 : ALWAYS_LAID));
+    for (way = 0; way < WAYS; way++) {
+        formats[way] = new_format(way % 2 == 0, NO_CLIP | (way < 4 ? NO_WRAP : 0) | (way < 2 ? 0 : ALWAYS_LAID));
+        GdipSetStringFormatAlign(formats[way], way < 4 ? 0 : 2);
+        GdipSetStringFormatTrimming(formats[way], 0);
+        GdipSetStringFormatTabStops(formats[way], 0, 1, STOP);
     }
     for (space = 0; space < SPACES; space++) {
         for (letter = 0; letter < LETTERS; letter++) {
@@ -79,13 +88,14 @@ void entry(void) {
             for (size = 0; size < sizeof SIZE / sizeof SIZE[0]; size++) {
                 GPOBJ font = NULL;
                 GdipCreateFont(family, part(SIZE[size], 0), 0, PIXELS, &font);
-                for (way = 0; way < 4; way++) {
+                for (way = 0; way < WAYS; way++) {
                     for (text = 0; text < sizeof TEXT / sizeof TEXT[0]; text++) {
-                        static const REAL AT[4] = {0x41200000, 0, 0, 0};
+                        REAL at[4] = {0x41200000, 0, 0, 0};
                         DWORD *row = pixels[ROW];
                         DWORD last = WHITE;
                         int x;
-                        GdipDrawString(graphics, TEXT[text], -1, font, AT, formats[way], black);
+                        at[2] = part(way < 4 ? 0 : ROOM, 0);
+                        GdipDrawString(graphics, TEXT[text], -1, font, at, formats[way], black);
                         say("pace ");
                         say_dec(way);
                         say(" ");
