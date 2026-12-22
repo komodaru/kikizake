@@ -19,6 +19,9 @@ IMPORT DWORD WINAPI GdipCreateFontFromLogfontW(HDC dc, const void *logfont, GPOB
 
 static GPOBJ families[MOST];
 static GPOBJ painter;
+/* 英語の名前と違う名前の、族の番号と言語。 */
+static DWORD localized[MOST][2];
+static DWORD localized_count;
 
 /* 名前を、0 の前まで四桁の 16 進で続けて書く。 */
 static void say_units(const U16 *text) {
@@ -81,6 +84,9 @@ static void say_languages(int index) {
         for (k = 0; text[k] == english[k] && text[k] != 0; k++) {
         }
         if (text[k] != english[k]) {
+            localized[localized_count][0] = (DWORD)index;
+            localized[localized_count][1] = language;
+            localized_count++;
             say("named ");
             say_dec((DWORD)index);
             say(" ");
@@ -205,6 +211,11 @@ void entry(void) {
     }
     for (i = 0; i < NAMED; i++) {
         say_faces(dc, OTHER_NAMES[i], found);
+    }
+    for (i = 0; i < (int)localized_count; i++) {
+        U16 name[33];
+        GdipGetFamilyName(families[localized[i][0]], name, localized[i][1]);
+        say_faces(dc, name, found);
     }
     DeleteDC(dc);
     GdiplusShutdown(token);
