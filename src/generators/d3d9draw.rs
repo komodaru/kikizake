@@ -1266,6 +1266,72 @@ fn suite(v8: bool) -> String {
         }
         writeln!(s, "{l}\nd9rt\nend");
     }
+    // the reflection vector and the sphere map without LOCALVIEWER, from normals (a WORLD matrix
+    // that turns and scales from 4 on, NORMALIZENORMALS every other pair)
+    for i in 0..8u32 {
+        open(&mut s, &format!("tci-far-{i}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nrs set 142 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9settex 0 0", r.next());
+        texture_stage(&mut s);
+        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", if i % 2 == 0 { 0x30000 } else { 0x40000 }, i / 2 % 2);
+        if i >= 4 {
+            writeln!(s, "d9xform 256{}", mat([0.6, 0.2, 0.0, 0.0, -0.3, 0.8, 0.1, 0.0, 0.0, 0.2, 1.5, 0.0, 0.1, 0.0, 0.2, 1.0]));
+        }
+        let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
+        for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
+            let (nx, ny) = (drawn(&mut r, -8, 8) / 10.0, drawn(&mut r, -8, 8) / 10.0);
+            let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
+            write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx), fb(ny), fb(nz));
+            write!(l, " {:#x} {} {}", r.next() | 0xff00_0000, fb(x * 0.5 + 0.5), fb(0.5 - y * 0.5));
+        }
+        writeln!(s, "{l}\nd9rt\nend");
+    }
+    // the generated coordinates of transformed vertices: every count of sets 0..3, stage 0..2 and
+    // generator, naming set 0 and 1
+    for sets in 0..4u32 {
+        for at in 0..3u32 {
+            for tci in [0u32, 1, 0x10000, 0x10001, 0x20000, 0x20001, 0x30000, 0x30001] {
+                open(&mut s, &format!("tci-placed-{sets}-{at}-{tci:x}"), 21, 16, 16);
+                writeln!(s, "d9clear 1 0x12345678 0 0\nrs set 22 1\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}", r.next());
+                for before in 0..at {
+                    writeln!(s, "tss set {before} 1 2\ntss set {before} 2 0\ntss set {before} 4 2\ntss set {before} 5 0");
+                }
+                writeln!(s, "d9settex {at} 0\ntss set {at} 1 2\ntss set {at} 2 2\ntss set {at} 4 2\ntss set {at} 5 2\ntss set {at} 11 {tci:#x}");
+                let mut l = format!("d9fvf {:#x}\nd9draw 5 4", 0x44 | sets << 8);
+                for (x, y) in [(0.0f32, 0.0f32), (16.0, 0.0), (0.0, 16.0), (16.0, 16.0)] {
+                    write!(l, " {} {} {} {} {:#x}", fb(x), fb(y), fb(0.5), fb(1.0), r.next() | 0xff00_0000);
+                    for shift in [0.0f32, 0.25, 0.5].into_iter().zip(0..sets).map(|(shift, _)| shift) {
+                        write!(l, " {} {}", fb(x / 16.0 + shift), fb(y / 16.0 - shift));
+                    }
+                }
+                writeln!(s, "{l}\nd9rt\nend");
+            }
+        }
+    }
+    // the sets an untransformed vertex lacks (of 0..1 it has), read by two stages: 0 as it is, the
+    // lacking one as it is or through a texture matrix, and generated from the position
+    let ways = [("own", 0u32, 0u32), ("lack", 1, 0), ("turn", 1, 2), ("spot", 0x20000, 0)];
+    for sets in 0..2u32 {
+        for (first, tci0, flags0) in ways {
+            for (second, tci1, flags1) in ways {
+                open(&mut s, &format!("tci-lack-{sets}-{first}-{second}"), 21, 16, 16);
+                writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9tex 1 16 16 21\nd9texfill 1 {:#x}\nd9settex 0 0\nd9settex 1 1", r.next(), r.next());
+                texture_stage(&mut s);
+                writeln!(s, "tss set 1 1 6\ntss set 1 2 2\ntss set 1 3 1\ntss set 1 4 2\ntss set 1 5 2");
+                writeln!(s, "tss set 0 11 {tci0:#x}\ntss set 0 24 {flags0}\ntss set 1 11 {tci1:#x}\ntss set 1 24 {flags1}");
+                for turn in [16, 17] {
+                    writeln!(s, "d9xform {turn}{}", mat([0.5, 0.25, 0.0, 0.0, -0.25, 0.75, 0.0, 0.0, 0.3, 0.1, 1.0, 0.0, 0.2, 0.4, 0.0, 1.0]));
+                }
+                let mut l = format!("d9fvf {:#x}\nd9draw 5 4", 0x42 | sets << 8);
+                for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
+                    write!(l, " {} {} {} {:#x}", fb(x), fb(y), fb(0.5), r.next() | 0xff00_0000);
+                    if sets == 1 {
+                        write!(l, " {} {}", fb(x * 0.5 + 0.75), fb(0.25 - y * 0.5));
+                    }
+                }
+                writeln!(s, "{l}\nd9rt\nend");
+            }
+        }
+    }
     s
 }
 
