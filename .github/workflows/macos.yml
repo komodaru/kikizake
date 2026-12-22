@@ -46,7 +46,17 @@ jobs:
           echo $st > ref/loads/exit
           # (which cases these answers are to: kikizake-lint holds it against mac/cases)
           for n in $(ls ref); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "ref/$n/cases.sha256"; done
+      - name: Run again, for what differs between two runs
+        run: |
+          for x in exe/*; do
+            n=$(basename "$x"); n=${n#kikizake_}
+            mkdir -p "again/$n"
+            perl -e 'alarm 300; exec @ARGV' "$x" > "again/$n/stdout.txt" || true
+            diff "ref/$n/stdout.txt" "again/$n/stdout.txt" > "again/$n/differs.txt" || differs="$differs $n"
+          done
+          if [ -n "$differs" ]; then echo "differs between two runs:$differs"; head -40 again/*/differs.txt; exit 1; fi
       - name: Compare with the recorded answers
+        if: ${{ !cancelled() }}
         run: diff -ru mac/golden ref
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
@@ -54,4 +64,5 @@ jobs:
           name: macos
           path: |
             ref
+            again/*/differs.txt
           retention-days: 30

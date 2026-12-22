@@ -74,7 +74,9 @@ static void oct(u32 v) {
 // What a line's arguments are: i a number, s a path, b bytes (the address and the length),
 // o an output buffer of the length the line gives, z an output buffer whose length the kernel
 // knows. What the answer shows after the result: d the bytes read, 2 the second register,
-// t a struct stat.
+// t a struct stat; e its times, w what a file takes on the volume; p where the kernel puts the
+// position of a directory, l the entries read; m an address, told from the start of the region
+// that the memory calls work in; v two times, each its seconds and microseconds.
 struct op { const char *name, *arguments, *shown; u32 number; };
 static const struct op ops[] = {
   {"read", "io", "d", 3},        {"write", "ib", "", 4},        {"open", "sii", "", 5},
@@ -86,6 +88,11 @@ static const struct op ops[] = {
   {"rmdir", "s", "", 137},       {"pread", "ioi", "d", 153},    {"pwrite", "ibi", "", 154},
   {"lseek", "iii", "", 199},     {"truncate", "si", "", 200},   {"ftruncate", "ii", "", 201},
   {"stat", "sz", "t", 338},      {"fstat", "iz", "t", 339},     {"lstat", "sz", "t", 340},
+  {"times", "sz", "e", 340},     {"ftimes", "iz", "e", 339},    {"space", "sz", "w", 340},
+  {"utimes", "sv", "", 138},     {"futimes", "iv", "", 139},    {"touch", "s", "", 138},
+  {"fsync", "i", "", 95},        {"list", "iop", "l", 344},     {"mmap", "miiiii", "m", 197},
+  {"munmap", "mi", "", 73},      {"mprotect", "mii", "", 74},   {"msync", "mii", "", 65},
+  {"fill", "imii", "", 153},     {"spill", "imii", "", 154},
 };
 
 #define WORDS 8
@@ -118,6 +125,76 @@ static int number(const char *s, i64 *out) {
   return 1;
 }
 
+// The clock of a case: `tick` starts a new moment, and a time is shown as the number of the
+// moment it is in. Two milliseconds pass around the boundary, more than any clock's step.
+#define MOMENTS 64
+static i64 moments[MOMENTS];
+static u32 moment;
+
+static i64 now(void) {
+  i64 tv[2] = {0, 0};
+  if (sys(116, (i64[6]){(i64)tv}).carry) sys(1, (i64[6]){125});
+  return tv[0] * 1000000 + (u32)tv[1];
+}
+static void boundary(void) {
+  for (i64 from = now(); now() < from + 1000;) {}
+  moments[moment] = now();
+  while (now() < moments[moment] + 1000) {}
+}
+// A time of a struct stat: its moment, `old` from before the case, or the time itself when it is
+// from the 20th century, as only a case sets it.
+static void moment_of(const char *name, u32 at) {
+  i64 s = *(i64 *)(buffer + at), ns = *(i64 *)(buffer + at + 8);
+  puts_(name);
+  if (s < 978307200) { put('='); dec(s); put('.'); dec(ns); return; }
+  i64 us = s * 1000000 + ns / 1000;
+  if (us < moments[0]) { puts_("old"); return; }
+  u32 m = moment;
+  while (us < moments[m]) m--;
+  dec(m);
+}
+
+// The entries getdirentries64 put in the buffer (xnu bsd/sys/dirent.h): the inode number at 0, the
+// position after the entry at 8, the entry's length at 16, the name's at 18, the type at 20,
+// the name at 21. Whether the inode number is the one lstat gives is shown, not the number.
+static void entries(i64 fd, u64 size, i64 position) {
+  static u8 one[144];
+  puts_(" at "); dec(position);
+  for (u64 at = 0; at + 21 <= size;) {
+    const u8 *e = buffer + at;
+    u32 step = *(u16 *)(e + 16), count = *(u16 *)(e + 18);
+    puts_(" ["); dec(step); put(' '); dec(*(i64 *)(e + 8)); put(' '); dec(e[20]); put(' ');
+    for (u32 i = 0; i < count; i++) put((char)e[21 + i]);
+    int known = !sys(470, (i64[6]){fd, (i64)(e + 21), (i64)one, 0x20}).carry;
+    puts_(!known ? " gone]" : *(u64 *)(one + 8) == *(u64 *)e ? " same]" : " other]");
+    if (step == 0) break;
+    at += step;
+  }
+}
+
+// The region of the memory calls: 64 pages that nothing else has.
+#define REGION 0x500000000000
+#define PAGES 16
+
+// What the first pages of the region are: `-` cannot be read, `r` can, `w` can also be written, with
+// the first byte. The kernel is asked, whose copies fail with EFAULT: access reads a name there,
+// getrlimit writes its answer over the last bytes, which are put back.
+static void pages(void) {
+  puts_("pages");
+  for (i64 at = REGION; at < REGION + PAGES * 4096; at += 4096) {
+    put(' ');
+    struct ret name = sys(33, (i64[6]){at, 0});
+    if (name.carry && name.rax == 14) { put('-'); continue; }
+    volatile u64 *last = (volatile u64 *)(at + 4080);
+    u64 a = last[0], b = last[1];
+    int writes = !sys(194, (i64[6]){8, at + 4080}).carry;
+    if (writes) last[0] = a, last[1] = b;
+    put(writes ? 'w' : 'r');
+    dec(*(volatile u8 *)at);
+  }
+  put('\n');
+}
+
 static void reset(void) {
   // The current directory goes back to the suite's own, which is then emptied of every name a
   // case may use: up to three levels of the letters a to d (and A, for the names that differ
@@ -127,6 +204,7 @@ static void reset(void) {
   if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
   sys(60, (i64[6]){022});
   for (i64 fd = 3; fd < 256; fd++) sys(6, (i64[6]){fd});
+  sys(73, (i64[6]){REGION, 64 * 4096});
   for (int pass = 0; pass < 2; pass++)
     for (int step = 1; step <= 3; step++) {
       // (a directory is made searchable before what is in it, and emptied before it is removed)
@@ -176,8 +254,17 @@ static void call(int count, u32 line) {
   if (!op) return bad(line);
   i64 a[6] = {0};
   int to = 0, from = 1;
+  i64 position = -1;
+  static i64 times[4];
   for (const char *k = op->arguments; *k; k++) {
     if (*k == 'z') { a[to++] = (i64)buffer; continue; }
+    if (*k == 'p') { a[to++] = (i64)&position; continue; }
+    if (*k == 'v') {
+      for (int i = 0; i < 4; i++)
+        if (from >= count || !number(words[from++], &times[i])) return bad(line);
+      a[to++] = (i64)times;
+      continue;
+    }
     if (from >= count) return bad(line);
     const char *w = words[from++];
     if (*k == 's') a[to++] = (i64)(same(w, "''") ? "" : w);
@@ -191,6 +278,7 @@ static void call(int count, u32 line) {
         if (v < 0 || v > (i64)sizeof buffer) return bad(line);
         a[to++] = (i64)buffer;
       }
+      if (*k == 'm') v += REGION;
       a[to++] = v;
     }
   }
@@ -203,7 +291,9 @@ static void call(int count, u32 line) {
     dec((i64)r.rax);
   } else {
     put(' ');
-    dec((i64)r.rax);
+    if (*op->shown != 'm') dec((i64)r.rax);
+    else if (r.rax - REGION < 64 * 4096) dec((i64)(r.rax - REGION));
+    else puts_("elsewhere");
     if (*op->shown == '2') { put(' '); dec((i64)r.rdx); }
     if (*op->shown == 'd') {
       put(' ');
@@ -211,6 +301,20 @@ static void call(int count, u32 line) {
         put("0123456789abcdef"[buffer[i] >> 4]);
         put("0123456789abcdef"[buffer[i] & 15]);
       }
+    }
+    if (*op->shown == 'l') {
+      entries(a[0], r.rax, position);
+      // (a buffer of 1024 bytes and more ends in flags: 1, nothing is left)
+      if (a[2] >= 1024) { puts_(" flags "); dec(*(u32 *)(buffer + a[2] - 4)); }
+    }
+    if (*op->shown == 'e') {
+      moment_of(" a ", 32); moment_of(" m ", 48); moment_of(" c ", 64); moment_of(" b ", 80);
+    }
+    if (*op->shown == 'w') {
+      puts_(" size "); dec(*(i64 *)(buffer + 96));
+      puts_(" blocks "); dec(*(i64 *)(buffer + 104));
+      puts_(" of "); dec(*(int *)(buffer + 112));
+      puts_(" flags "); dec(*(u32 *)(buffer + 116));
     }
     if (*op->shown == 't') {
       // struct stat with 64-bit inode numbers (xnu bsd/sys/stat.h): the mode at 4, the link
@@ -252,11 +356,18 @@ void run(void) {
     if (same(words[0], "case") && count == 2) {
       reset();
       empty();
+      moment = 0;
+      boundary();
       puts_("case "); puts_(words[1]); put('\n');
     } else if (same(words[0], "end") && count == 1) {
       puts_("end\n");
       flush();
-    } else call(count, line);
+    } else if (same(words[0], "tick") && count == 1) {
+      if (++moment == MOMENTS) return bad(line);
+      boundary();
+      puts_("tick\n");
+    } else if (same(words[0], "pages") && count == 1) pages();
+    else call(count, line);
   }
   reset();
   sys(12, (i64[6]){(i64) "/"});

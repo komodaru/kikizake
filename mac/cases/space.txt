@@ -1,0 +1,784 @@
+# kikizake-mac suite space (mac/README.md). Made by `kikizake-mac gen space`.
+case write-at-0
+open a 0x202 0644
+pwrite 3 x 0
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-0
+open a 0x202 0644
+ftruncate 3 0
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-0
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 0
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-0
+open a 0x202 0644
+ftruncate 3 0
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-1
+open a 0x202 0644
+pwrite 3 x 1
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-1
+open a 0x202 0644
+ftruncate 3 1
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-1
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 1
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-1
+open a 0x202 0644
+ftruncate 3 1
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-4095
+open a 0x202 0644
+pwrite 3 x 4095
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-4095
+open a 0x202 0644
+ftruncate 3 4095
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-4095
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 4095
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-4095
+open a 0x202 0644
+ftruncate 3 4095
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-4096
+open a 0x202 0644
+pwrite 3 x 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-4096
+open a 0x202 0644
+ftruncate 3 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-4096
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-4096
+open a 0x202 0644
+ftruncate 3 4096
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-4097
+open a 0x202 0644
+pwrite 3 x 4097
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-4097
+open a 0x202 0644
+ftruncate 3 4097
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-4097
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 4097
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-4097
+open a 0x202 0644
+ftruncate 3 4097
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-8191
+open a 0x202 0644
+pwrite 3 x 8191
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-8191
+open a 0x202 0644
+ftruncate 3 8191
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-8191
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 8191
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-8191
+open a 0x202 0644
+ftruncate 3 8191
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-8192
+open a 0x202 0644
+pwrite 3 x 8192
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-8192
+open a 0x202 0644
+ftruncate 3 8192
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-8192
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 8192
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-8192
+open a 0x202 0644
+ftruncate 3 8192
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-12288
+open a 0x202 0644
+pwrite 3 x 12288
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-12288
+open a 0x202 0644
+ftruncate 3 12288
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-12288
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 12288
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-12288
+open a 0x202 0644
+ftruncate 3 12288
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-65535
+open a 0x202 0644
+pwrite 3 x 65535
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-65535
+open a 0x202 0644
+ftruncate 3 65535
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-65535
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 65535
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-65535
+open a 0x202 0644
+ftruncate 3 65535
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-65536
+open a 0x202 0644
+pwrite 3 x 65536
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-65536
+open a 0x202 0644
+ftruncate 3 65536
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-65536
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 65536
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-65536
+open a 0x202 0644
+ftruncate 3 65536
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-131072
+open a 0x202 0644
+pwrite 3 x 131072
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-131072
+open a 0x202 0644
+ftruncate 3 131072
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-131072
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 131072
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-131072
+open a 0x202 0644
+ftruncate 3 131072
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-1048576
+open a 0x202 0644
+pwrite 3 x 1048576
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-1048576
+open a 0x202 0644
+ftruncate 3 1048576
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-1048576
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 1048576
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-1048576
+open a 0x202 0644
+ftruncate 3 1048576
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case write-at-16777216
+open a 0x202 0644
+pwrite 3 x 16777216
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case size-16777216
+open a 0x202 0644
+ftruncate 3 16777216
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case cut-16777216
+open a 0x202 0644
+pwrite 3 x 200000
+pwrite 3 x 0
+space a
+ftruncate 3 16777216
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case filled-16777216
+open a 0x202 0644
+ftruncate 3 16777216
+pwrite 3 x 0
+pwrite 3 y 4096
+space a
+tick
+fsync 3
+space a
+close 3
+space a
+end
+case kind-missing
+space a
+space .
+end
+case kind-file
+open a 0x201 0644
+write 3 hello
+close 3
+space a
+space .
+end
+case kind-file-other-case
+open a 0x201 0644
+write 3 hello
+close 3
+space A
+space .
+end
+case kind-file-read-only
+open a 0x201 0444
+write 3 hello
+close 3
+space a
+space .
+end
+case kind-file-no-access
+open a 0x201 0
+write 3 hello
+close 3
+space a
+space .
+end
+case kind-directory
+mkdir a 0755
+space a
+space .
+end
+case kind-directory-full
+mkdir a 0755
+mkdir a/b 0755
+space a
+space .
+end
+case kind-directory-read-only
+mkdir a 0755
+chmod a 0555
+space a
+space .
+end
+case kind-link-to-file
+open b 0x201 0644
+write 3 hello
+close 3
+symlink b a
+space a
+space .
+end
+case kind-link-to-directory
+mkdir b 0755
+symlink b a
+space a
+space .
+end
+case kind-link-to-missing
+symlink b a
+space a
+space .
+end
+case kind-link-to-itself
+symlink a a
+space a
+space .
+end
+case kind-empty
+space ''
+space .
+end
+case kind-dot
+space .
+space .
+end
+case kind-dot-dot
+mkdir a 0755
+chdir a
+space ..
+space .
+end
+case kind-in-directory-dot
+mkdir a 0755
+space a/.
+space .
+end
+case kind-in-directory-dot-dot
+mkdir a 0755
+space a/..
+space .
+end
+case kind-missing-slash
+space a/
+space .
+end
+case kind-file-slash
+open a 0x201 0644
+close 3
+space a/
+space .
+end
+case kind-directory-slash
+mkdir a 0755
+space a/
+space .
+end
+case kind-link-to-directory-slash
+mkdir b 0755
+symlink b a
+space a/
+space .
+end
+case kind-link-to-file-slash
+open b 0x201 0644
+close 3
+symlink b a
+space a/
+space .
+end
+case kind-link-to-missing-slash
+symlink b a
+space a/
+space .
+end
+case kind-in-missing
+space a/b
+space .
+end
+case kind-in-file
+open a 0x201 0644
+close 3
+space a/b
+space .
+end
+case kind-in-directory
+mkdir a 0755
+space a/b
+space .
+end
+case kind-in-directory-read-only
+mkdir a 0755
+chmod a 0555
+space a/b
+space .
+end
+case kind-in-directory-no-search
+mkdir a 0755
+open a/b 0x201 0644
+close 3
+chmod a 0600
+space a/b
+space .
+end
+case kind-in-link-to-directory
+mkdir b 0755
+symlink b a
+space a/b
+space .
+end
+case kind-in-link-to-itself
+symlink a a
+space a/b
+space .
+end
+case link-1
+symlink x a
+space a
+end
+case link-63
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end
+case link-64
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end
+case link-127
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end
+case link-128
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end
+case link-200
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end
+case link-250
+symlink xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx a
+space a
+end

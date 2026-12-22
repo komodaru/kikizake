@@ -1,0 +1,3066 @@
+# kikizake-mac suite lists (mac/README.md). Made by `kikizake-mac gen lists`.
+case names-none
+open . 0 0
+list 3 4096
+list 3 4096
+end
+case names-one
+open a 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink a
+end
+case names-five
+open a 0x201 0644
+close 3
+open b 0x201 0644
+close 3
+open c 0x201 0644
+close 3
+open d 0x201 0644
+close 3
+open A2 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink a
+unlink b
+unlink c
+unlink d
+unlink A2
+end
+case names-made-backwards
+open d 0x201 0644
+close 3
+open c 0x201 0644
+close 3
+open b 0x201 0644
+close 3
+open a 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink d
+unlink c
+unlink b
+unlink a
+end
+case names-cases
+open Readme 0x201 0644
+close 3
+open README2 0x201 0644
+close 3
+open readme3 0x201 0644
+close 3
+open ReadMe4 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink Readme
+unlink README2
+unlink readme3
+unlink ReadMe4
+end
+case names-lengths
+open x 0x201 0644
+close 3
+open xx 0x201 0644
+close 3
+open xxx 0x201 0644
+close 3
+open xxxx 0x201 0644
+close 3
+open xxxxx 0x201 0644
+close 3
+open xxxxxx 0x201 0644
+close 3
+open xxxxxxx 0x201 0644
+close 3
+open xxxxxxxx 0x201 0644
+close 3
+open xxxxxxxxx 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink x
+unlink xx
+unlink xxx
+unlink xxxx
+unlink xxxxx
+unlink xxxxxx
+unlink xxxxxxx
+unlink xxxxxxxx
+unlink xxxxxxxxx
+end
+case names-dots
+open .a 0x201 0644
+close 3
+open ..b 0x201 0644
+close 3
+open a.b 0x201 0644
+close 3
+open a. 0x201 0644
+close 3
+open ... 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink .a
+unlink ..b
+unlink a.b
+unlink a.
+unlink ...
+end
+case names-digits
+open 0 0x201 0644
+close 3
+open 1 0x201 0644
+close 3
+open 2 0x201 0644
+close 3
+open 3 0x201 0644
+close 3
+open 4 0x201 0644
+close 3
+open 5 0x201 0644
+close 3
+open 6 0x201 0644
+close 3
+open 7 0x201 0644
+close 3
+open 8 0x201 0644
+close 3
+open 9 0x201 0644
+close 3
+open 10 0x201 0644
+close 3
+open 11 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink 0
+unlink 1
+unlink 2
+unlink 3
+unlink 4
+unlink 5
+unlink 6
+unlink 7
+unlink 8
+unlink 9
+unlink 10
+unlink 11
+end
+case names-latin
+open é 0x201 0644
+close 3
+open é2 0x201 0644
+close 3
+open ß 0x201 0644
+close 3
+open Å 0x201 0644
+close 3
+open İ 0x201 0644
+close 3
+open ﬁ 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink é
+unlink é2
+unlink ß
+unlink Å
+unlink İ
+unlink ﬁ
+end
+case names-kana
+open が 0x201 0644
+close 3
+open が2 0x201 0644
+close 3
+open ｶ 0x201 0644
+close 3
+open カ 0x201 0644
+close 3
+open 漢字 0x201 0644
+close 3
+open 가 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink が
+unlink が2
+unlink ｶ
+unlink カ
+unlink 漢字
+unlink 가
+end
+case names-greek
+open Σ 0x201 0644
+close 3
+open ς2 0x201 0644
+close 3
+open σ3 0x201 0644
+close 3
+open 😀 0x201 0644
+close 3
+open 𐐀 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink Σ
+unlink ς2
+unlink σ3
+unlink 😀
+unlink 𐐀
+end
+case names-marks
+open a-b 0x201 0644
+close 3
+open a_b 0x201 0644
+close 3
+open a+b 0x201 0644
+close 3
+open a,b 0x201 0644
+close 3
+open a=b 0x201 0644
+close 3
+open a~b 0x201 0644
+close 3
+open a@b 0x201 0644
+close 3
+open a#b 0x201 0644
+close 3
+open a%b 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+unlink a-b
+unlink a_b
+unlink a+b
+unlink a,b
+unlink a=b
+unlink a~b
+unlink a@b
+unlink a#b
+unlink a%b
+end
+case many-0
+open 0aäaE..äqqaä 0x201 0644
+close 3
+open 1qb-q-b77b7-b.aZ07qaq 0x201 0644
+close 3
+open 2q_qa0EZ. 0x201 0644
+close 3
+open 3a7ä7-あ.ba7あä 0x201 0644
+close 3
+open 4äあq 0x201 0644
+close 3
+open 5_...aあä0_E 0x201 0644
+close 3
+open 6aE0ä.E0あ-_E-0..0 0x201 0644
+close 3
+open 7ä 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0aäaE..äqqaä
+unlink 1qb-q-b77b7-b.aZ07qaq
+unlink 2q_qa0EZ.
+unlink 3a7ä7-あ.ba7あä
+unlink 4äあq
+unlink 5_...aあä0_E
+unlink 6aE0ä.E0あ-_E-0..0
+unlink 7ä
+end
+case many-1
+open 00bZqZäa 0x201 0644
+close 3
+open 1qEabあb7EbあZ-_q7E- 0x201 0644
+close 3
+open 2qbZbあq7E7あbaZ-ä77Zあ- 0x201 0644
+close 3
+open 3q7..ZE_EZä.aEaä 0x201 0644
+close 3
+open 4あäq-b 0x201 0644
+close 3
+open 5qZ7äZ7_qä_a 0x201 0644
+close 3
+open 67a_E7あ__q-ää 0x201 0644
+close 3
+open 7bあZ70._aä- 0x201 0644
+close 3
+open 8a0あE0ääab__70Zあ0あE 0x201 0644
+close 3
+open 9bbZEZ7qZ_b0Eqaああ 0x201 0644
+close 3
+open 10_aあZZ77q-7qあZä._a.E 0x201 0644
+close 3
+open 11_あ__あ7ä7ä0 0x201 0644
+close 3
+open 12Z00Z 0x201 0644
+close 3
+open 13a0_Z0._Z.bä_Eq0 0x201 0644
+close 3
+open 14E7 0x201 0644
+close 3
+open 150ZEäE0 0x201 0644
+close 3
+open 160Zあä_Zaaa._Z-Z7あä-あ 0x201 0644
+close 3
+open 17b.b.äあ_äqaZ 0x201 0644
+close 3
+open 18Z7あ-bあ-_あEあEqb-70bä 0x201 0644
+close 3
+open 19-qああ 0x201 0644
+close 3
+open 20.E0__0äqE7bEq 0x201 0644
+close 3
+open 21-ä.a77_あ0ää.あqaä7Z 0x201 0644
+close 3
+open 22E0_a 0x201 0644
+close 3
+open 23ä7Z77a 0x201 0644
+close 3
+open 24.-7a_äあq.ä.7ä_qEあä0b 0x201 0644
+close 3
+open 25Ea707-bäZ77ZaZ_a 0x201 0644
+close 3
+open 267 0x201 0644
+close 3
+open 27bq_qaqqä 0x201 0644
+close 3
+open 28_ 0x201 0644
+close 3
+open 29b_EqaZZä_.bb.7 0x201 0644
+close 3
+open 307äq_ab_-bあ_0__あ-. 0x201 0644
+close 3
+open 31.7q-77-a-_aäE0q 0x201 0644
+close 3
+open 32あ0bEZbq.Zä0.-Zq.E 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 00bZqZäa
+unlink 1qEabあb7EbあZ-_q7E-
+unlink 2qbZbあq7E7あbaZ-ä77Zあ-
+unlink 3q7..ZE_EZä.aEaä
+unlink 4あäq-b
+unlink 5qZ7äZ7_qä_a
+unlink 67a_E7あ__q-ää
+unlink 7bあZ70._aä-
+unlink 8a0あE0ääab__70Zあ0あE
+unlink 9bbZEZ7qZ_b0Eqaああ
+unlink 10_aあZZ77q-7qあZä._a.E
+unlink 11_あ__あ7ä7ä0
+unlink 12Z00Z
+unlink 13a0_Z0._Z.bä_Eq0
+unlink 14E7
+unlink 150ZEäE0
+unlink 160Zあä_Zaaa._Z-Z7あä-あ
+unlink 17b.b.äあ_äqaZ
+unlink 18Z7あ-bあ-_あEあEqb-70bä
+unlink 19-qああ
+unlink 20.E0__0äqE7bEq
+unlink 21-ä.a77_あ0ää.あqaä7Z
+unlink 22E0_a
+unlink 23ä7Z77a
+unlink 24.-7a_äあq.ä.7ä_qEあä0b
+unlink 25Ea707-bäZ77ZaZ_a
+unlink 267
+unlink 27bq_qaqqä
+unlink 28_
+unlink 29b_EqaZZä_.bb.7
+unlink 307äq_ab_-bあ_0__あ-.
+unlink 31.7q-77-a-_aäE0q
+unlink 32あ0bEZbq.Zä0.-Zq.E
+end
+case many-2
+open 0äqä--7Ea7 0x201 0644
+close 3
+open 1bあb 0x201 0644
+close 3
+open 20ああ_Zあ.Z0E 0x201 0644
+close 3
+open 3.あä 0x201 0644
+close 3
+open 47Eä0あäa_0 0x201 0644
+close 3
+open 5あ0a-äa0aa- 0x201 0644
+close 3
+open 6aEäEqE7ä- 0x201 0644
+close 3
+open 7Zb 0x201 0644
+close 3
+open 8あE_Eqb77 0x201 0644
+close 3
+open 9äあä0_-Z07.ZE00あäbbb 0x201 0644
+close 3
+open 10qZあb... 0x201 0644
+close 3
+open 110aqäb7_00baä0b_0qa0 0x201 0644
+close 3
+open 127ZZZ.EääE 0x201 0644
+close 3
+open 13Z_EZbäZ-äZbbäa7あ-E 0x201 0644
+close 3
+open 14aEäa-0_q 0x201 0644
+close 3
+open 15b_.-- 0x201 0644
+close 3
+open 16あEbaä 0x201 0644
+close 3
+open 17-_EZE 0x201 0644
+close 3
+open 18bE7qq-7あqäaä-ZqE_- 0x201 0644
+close 3
+open 19qE00a. 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0äqä--7Ea7
+unlink 1bあb
+unlink 20ああ_Zあ.Z0E
+unlink 3.あä
+unlink 47Eä0あäa_0
+unlink 5あ0a-äa0aa-
+unlink 6aEäEqE7ä-
+unlink 7Zb
+unlink 8あE_Eqb77
+unlink 9äあä0_-Z07.ZE00あäbbb
+unlink 10qZあb...
+unlink 110aqäb7_00baä0b_0qa0
+unlink 127ZZZ.EääE
+unlink 13Z_EZbäZ-äZbbäa7あ-E
+unlink 14aEäa-0_q
+unlink 15b_.--
+unlink 16あEbaä
+unlink 17-_EZE
+unlink 18bE7qq-7あqäaä-ZqE_-
+unlink 19qE00a.
+end
+case many-3
+open 0äää.Z 0x201 0644
+close 3
+open 17q_--- 0x201 0644
+close 3
+open 2_.äa 0x201 0644
+close 3
+open 3baZ0. 0x201 0644
+close 3
+open 4-qäZ._ 0x201 0644
+close 3
+open 5q 0x201 0644
+close 3
+open 6aa7-0ääあä7 0x201 0644
+close 3
+open 7äq 0x201 0644
+close 3
+open 8b-aあE_ZEäaあ_Z.-あ7 0x201 0644
+close 3
+open 9.0aあ_-Eäあ 0x201 0644
+close 3
+open 10ZEqaあaEa7qEあb_ 0x201 0644
+close 3
+open 11E--あ- 0x201 0644
+close 3
+open 12bq-_Ebä.._ 0x201 0644
+close 3
+open 13a7b.Eq0-Z0ä-- 0x201 0644
+close 3
+open 14070あ_7707Eb00ä 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0äää.Z
+unlink 17q_---
+unlink 2_.äa
+unlink 3baZ0.
+unlink 4-qäZ._
+unlink 5q
+unlink 6aa7-0ääあä7
+unlink 7äq
+unlink 8b-aあE_ZEäaあ_Z.-あ7
+unlink 9.0aあ_-Eäあ
+unlink 10ZEqaあaEa7qEあb_
+unlink 11E--あ-
+unlink 12bq-_Ebä.._
+unlink 13a7b.Eq0-Z0ä--
+unlink 14070あ_7707Eb00ä
+end
+case many-4
+open 0_--0äEあ.0あE_ZEE7E- 0x201 0644
+close 3
+open 1_あ.aEq7Zä-_qZE7 0x201 0644
+close 3
+open 2__a-.a 0x201 0644
+close 3
+open 3aZ_q7_Z 0x201 0644
+close 3
+open 4Zä.あaä_aZ7-.__aEaa 0x201 0644
+close 3
+open 5Z_aa-ä0__qあä. 0x201 0644
+close 3
+open 6__.7Ea__Z.q77b-qZ 0x201 0644
+close 3
+open 7äあb-E 0x201 0644
+close 3
+open 870あa. 0x201 0644
+close 3
+open 9b0-ä_ZZE__.0Z 0x201 0644
+close 3
+open 100-a.äZ-..qq 0x201 0644
+close 3
+open 11あZ_qqああEZ7Z 0x201 0644
+close 3
+open 12äあ- 0x201 0644
+close 3
+open 13aäZb-ああ0_7 0x201 0644
+close 3
+open 147.-0b 0x201 0644
+close 3
+open 15ä0_qbああqqあ7EZEab 0x201 0644
+close 3
+open 16bäbb0.äqaä_ZbEä__ 0x201 0644
+close 3
+open 1700baあb0ZZb 0x201 0644
+close 3
+open 18Z07Eäqa_ä7qZEE0E_ 0x201 0644
+close 3
+open 19qqäqE.aaZb0Eä7あq_ä0E 0x201 0644
+close 3
+open 20あq-あbbä7あ-äq 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0_--0äEあ.0あE_ZEE7E-
+unlink 1_あ.aEq7Zä-_qZE7
+unlink 2__a-.a
+unlink 3aZ_q7_Z
+unlink 4Zä.あaä_aZ7-.__aEaa
+unlink 5Z_aa-ä0__qあä.
+unlink 6__.7Ea__Z.q77b-qZ
+unlink 7äあb-E
+unlink 870あa.
+unlink 9b0-ä_ZZE__.0Z
+unlink 100-a.äZ-..qq
+unlink 11あZ_qqああEZ7Z
+unlink 12äあ-
+unlink 13aäZb-ああ0_7
+unlink 147.-0b
+unlink 15ä0_qbああqqあ7EZEab
+unlink 16bäbb0.äqaä_ZbEä__
+unlink 1700baあb0ZZb
+unlink 18Z07Eäqa_ä7qZEE0E_
+unlink 19qqäqE.aaZb0Eä7あq_ä0E
+unlink 20あq-あbbä7あ-äq
+end
+case many-5
+open 0.-.-a_7 0x201 0644
+close 3
+open 1q_Z_E.Z.0a 0x201 0644
+close 3
+open 20.ääqab0E--あaq0bあ 0x201 0644
+close 3
+open 3q 0x201 0644
+close 3
+open 4_a0-EEEa 0x201 0644
+close 3
+open 5bあ70a..bq.-_770 0x201 0644
+close 3
+open 6--0あZä-bああ-q_ 0x201 0644
+close 3
+open 7qqaEa_あ00あ_Eä-.0E07a 0x201 0644
+close 3
+open 87EqE-7-._äあ7-bあä.qa 0x201 0644
+close 3
+open 9qEääあ.ZE0q7ä07. 0x201 0644
+close 3
+open 10EEあä7qääZ7あ07. 0x201 0644
+close 3
+open 11ä-q7Zqqq__E 0x201 0644
+close 3
+open 12Eあ-0b 0x201 0644
+close 3
+open 13Z.-ääE.a 0x201 0644
+close 3
+open 14b.äb7あä_.._-Eaä 0x201 0644
+close 3
+open 15aああäqE7aあ.7_.-qb0 0x201 0644
+close 3
+open 16.ZE-E0qa.b 0x201 0644
+close 3
+open 17qaqqä-Eä_ä-0Z.Zqq_- 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0.-.-a_7
+unlink 1q_Z_E.Z.0a
+unlink 20.ääqab0E--あaq0bあ
+unlink 3q
+unlink 4_a0-EEEa
+unlink 5bあ70a..bq.-_770
+unlink 6--0あZä-bああ-q_
+unlink 7qqaEa_あ00あ_Eä-.0E07a
+unlink 87EqE-7-._äあ7-bあä.qa
+unlink 9qEääあ.ZE0q7ä07.
+unlink 10EEあä7qääZ7あ07.
+unlink 11ä-q7Zqqq__E
+unlink 12Eあ-0b
+unlink 13Z.-ääE.a
+unlink 14b.äb7あä_.._-Eaä
+unlink 15aああäqE7aあ.7_.-qb0
+unlink 16.ZE-E0qa.b
+unlink 17qaqqä-Eä_ä-0Z.Zqq_-
+end
+case many-6
+open 0.-EbE.ZZEZ0b7 0x201 0644
+close 3
+open 1aa-Z0_q- 0x201 0644
+close 3
+open 2-__. 0x201 0644
+close 3
+open 3.qab-_ 0x201 0644
+close 3
+open 4..aqb7Ea0 0x201 0644
+close 3
+open 5あ-. 0x201 0644
+close 3
+open 6_Eb7.äあZあq0_7-7 0x201 0644
+close 3
+open 70_ 0x201 0644
+close 3
+open 87.bb-_-E0q0bZ 0x201 0644
+close 3
+open 9ääab 0x201 0644
+close 3
+open 10aaZ._0b.Z.äbäEあääEあ 0x201 0644
+close 3
+open 11äあ-.E 0x201 0644
+close 3
+open 12qb 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0.-EbE.ZZEZ0b7
+unlink 1aa-Z0_q-
+unlink 2-__.
+unlink 3.qab-_
+unlink 4..aqb7Ea0
+unlink 5あ-.
+unlink 6_Eb7.äあZあq0_7-7
+unlink 70_
+unlink 87.bb-_-E0q0bZ
+unlink 9ääab
+unlink 10aaZ._0b.Z.äbäEあääEあ
+unlink 11äあ-.E
+unlink 12qb
+end
+case many-7
+open 07あ.q.qb7Eä_qあ_7E 0x201 0644
+close 3
+open 1あäあaaEあb_ä0Eあ0 0x201 0644
+close 3
+open 2あaäああ7Z_bあ-700aZ_あä 0x201 0644
+close 3
+open 3bqäZZ.7Z..aä 0x201 0644
+close 3
+open 4_-a0bEäbq.あ7- 0x201 0644
+close 3
+open 5-あ0q.ああ 0x201 0644
+close 3
+open 6Z-äqq7.q 0x201 0644
+close 3
+open 7E- 0x201 0644
+close 3
+open 8a-Eä0 0x201 0644
+close 3
+open 9Eb00_qbäbあa7_.- 0x201 0644
+close 3
+open 10qEa-qあ0 0x201 0644
+close 3
+open 11-- 0x201 0644
+close 3
+open 12-77._aq.__0Z0aa_ 0x201 0644
+close 3
+open 1377E-_あq 0x201 0644
+close 3
+open 14a-aあEEEaba0ä0äあ7bあqb 0x201 0644
+close 3
+open 15a_7あ.-Z0 0x201 0644
+close 3
+open 16aE_7-0ZäZあ 0x201 0644
+close 3
+open 17Z.Eä7äE-_あ 0x201 0644
+close 3
+open 18.-q7.a 0x201 0644
+close 3
+open 190b77_07b 0x201 0644
+close 3
+open 20b_Z7äqZäbb.7q 0x201 0644
+close 3
+open 21Z.bb7ä 0x201 0644
+close 3
+open 220Zq07äa0--qqqq-__ 0x201 0644
+close 3
+open 23あ7_0E_EEb-a..あä0qq0Z 0x201 0644
+close 3
+open 24bZaあ.aqあZb0 0x201 0644
+close 3
+open 25ZZ-bEaあ.7.b. 0x201 0644
+close 3
+open 26_Z.ääq7.bb7äb7あ-Z 0x201 0644
+close 3
+open 27ää0E 0x201 0644
+close 3
+open 28EZEE.0ZE__E-ä 0x201 0644
+close 3
+open 29あ_0bああ.Z7 0x201 0644
+close 3
+open 30_äqq_Z 0x201 0644
+close 3
+open 31a 0x201 0644
+close 3
+open 32baE007あ. 0x201 0644
+close 3
+open 3300q0Z_äZZああ__._Z0_7 0x201 0644
+close 3
+open 34abあ-.Ea7aqE7äE 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 07あ.q.qb7Eä_qあ_7E
+unlink 1あäあaaEあb_ä0Eあ0
+unlink 2あaäああ7Z_bあ-700aZ_あä
+unlink 3bqäZZ.7Z..aä
+unlink 4_-a0bEäbq.あ7-
+unlink 5-あ0q.ああ
+unlink 6Z-äqq7.q
+unlink 7E-
+unlink 8a-Eä0
+unlink 9Eb00_qbäbあa7_.-
+unlink 10qEa-qあ0
+unlink 11--
+unlink 12-77._aq.__0Z0aa_
+unlink 1377E-_あq
+unlink 14a-aあEEEaba0ä0äあ7bあqb
+unlink 15a_7あ.-Z0
+unlink 16aE_7-0ZäZあ
+unlink 17Z.Eä7äE-_あ
+unlink 18.-q7.a
+unlink 190b77_07b
+unlink 20b_Z7äqZäbb.7q
+unlink 21Z.bb7ä
+unlink 220Zq07äa0--qqqq-__
+unlink 23あ7_0E_EEb-a..あä0qq0Z
+unlink 24bZaあ.aqあZb0
+unlink 25ZZ-bEaあ.7.b.
+unlink 26_Z.ääq7.bb7äb7あ-Z
+unlink 27ää0E
+unlink 28EZEE.0ZE__E-ä
+unlink 29あ_0bああ.Z7
+unlink 30_äqq_Z
+unlink 31a
+unlink 32baE007あ.
+unlink 3300q0Z_äZZああ__._Z0_7
+unlink 34abあ-.Ea7aqE7äE
+end
+case many-8
+open 0aäbあa0.qあE 0x201 0644
+close 3
+open 1.-ä7a 0x201 0644
+close 3
+open 2-b-bq.---あaqZ.0Z.E0 0x201 0644
+close 3
+open 30Eq7ZqaZbb.b_aqq 0x201 0644
+close 3
+open 4_äあ_あbZ 0x201 0644
+close 3
+open 5E7qäb0 0x201 0644
+close 3
+open 6E7Z.あqäaE7bZaq 0x201 0644
+close 3
+open 7bZ_0bZä.qZ-ä-aE0_qあ- 0x201 0644
+close 3
+open 8ああaa 0x201 0644
+close 3
+open 9aä7あ_Zaあb 0x201 0644
+close 3
+open 10Ea_ä7Z.EあZ- 0x201 0644
+close 3
+open 11_.0qEEä7あq. 0x201 0644
+close 3
+open 12E-Z-äb-Z0ab7. 0x201 0644
+close 3
+open 13..ZZb_Z- 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0aäbあa0.qあE
+unlink 1.-ä7a
+unlink 2-b-bq.---あaqZ.0Z.E0
+unlink 30Eq7ZqaZbb.b_aqq
+unlink 4_äあ_あbZ
+unlink 5E7qäb0
+unlink 6E7Z.あqäaE7bZaq
+unlink 7bZ_0bZä.qZ-ä-aE0_qあ-
+unlink 8ああaa
+unlink 9aä7あ_Zaあb
+unlink 10Ea_ä7Z.EあZ-
+unlink 11_.0qEEä7あq.
+unlink 12E-Z-äb-Z0ab7.
+unlink 13..ZZb_Z-
+end
+case many-9
+open 07ああ 0x201 0644
+close 3
+open 1EqE-E_q0Z7__あq 0x201 0644
+close 3
+open 2あE-b0q7E 0x201 0644
+close 3
+open 3abEEa0b_ 0x201 0644
+close 3
+open 4_--äq-_E.aääbZ-_あaあ 0x201 0644
+close 3
+open 5あZäあäaaäあ-.bEqあZ70_Z 0x201 0644
+close 3
+open 6bあE.---a 0x201 0644
+close 3
+open 7-_Eあa_Zあ0äb07_ 0x201 0644
+close 3
+open 8ZEあbあ77あ0a.ä 0x201 0644
+close 3
+open 9-qあE- 0x201 0644
+close 3
+open 10ä.b07abZb 0x201 0644
+close 3
+open 110äZäEbab-_7.a.äq7bbE 0x201 0644
+close 3
+open 12あEqaあ0 0x201 0644
+close 3
+open 13aäääbあ0-_Zあ-0EZ7aqqE 0x201 0644
+close 3
+open 14qE-qqaäb.あ07あ 0x201 0644
+close 3
+open 15bZあ. 0x201 0644
+close 3
+open 16あbあ7q_Zb07Eq. 0x201 0644
+close 3
+open 17E_äba_ 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 07ああ
+unlink 1EqE-E_q0Z7__あq
+unlink 2あE-b0q7E
+unlink 3abEEa0b_
+unlink 4_--äq-_E.aääbZ-_あaあ
+unlink 5あZäあäaaäあ-.bEqあZ70_Z
+unlink 6bあE.---a
+unlink 7-_Eあa_Zあ0äb07_
+unlink 8ZEあbあ77あ0a.ä
+unlink 9-qあE-
+unlink 10ä.b07abZb
+unlink 110äZäEbab-_7.a.äq7bbE
+unlink 12あEqaあ0
+unlink 13aäääbあ0-_Zあ-0EZ7aqqE
+unlink 14qE-qqaäb.あ07あ
+unlink 15bZあ.
+unlink 16あbあ7q_Zb07Eq.
+unlink 17E_äba_
+end
+case many-10
+open 0E0ZbあaE_a 0x201 0644
+close 3
+open 1bbqEあqEZZäbqあ0a 0x201 0644
+close 3
+open 2ああa7.-E 0x201 0644
+close 3
+open 30a0äqq0_07aあ_a_0 0x201 0644
+close 3
+open 4a. 0x201 0644
+close 3
+open 5-あ_abE7qあ.0_ 0x201 0644
+close 3
+open 6.. 0x201 0644
+close 3
+open 7äE-あEb77_q 0x201 0644
+close 3
+open 8ああabあb-.ä..ä.bZZE 0x201 0644
+close 3
+open 9ä.あa0 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0E0ZbあaE_a
+unlink 1bbqEあqEZZäbqあ0a
+unlink 2ああa7.-E
+unlink 30a0äqq0_07aあ_a_0
+unlink 4a.
+unlink 5-あ_abE7qあ.0_
+unlink 6..
+unlink 7äE-あEb77_q
+unlink 8ああabあb-.ä..ä.bZZE
+unlink 9ä.あa0
+end
+case many-11
+open 0-äEb0EE7ä 0x201 0644
+close 3
+open 1__Zaa.q- 0x201 0644
+close 3
+open 2-.qZE0a0äZE70あaaZ0 0x201 0644
+close 3
+open 30-__-_.ä_qqqq..あ.7. 0x201 0644
+close 3
+open 4-7q-bä 0x201 0644
+close 3
+open 5あäZあ0あääaZE.あ77 0x201 0644
+close 3
+open 6EZ_qa707_7.ä_a 0x201 0644
+close 3
+open 7bE 0x201 0644
+close 3
+open 8あbbE7äqäq0qä-7Z_ä 0x201 0644
+close 3
+open 9äあqa0äあbあ-_-_Z0a 0x201 0644
+close 3
+open 100.EE.-a-_0.EE_あ_bZä 0x201 0644
+close 3
+open 11あa0aZ_a.bE0äaあb0 0x201 0644
+close 3
+open 12bäEäqqabZ 0x201 0644
+close 3
+open 130abää00.äあ7E7Za 0x201 0644
+close 3
+open 14.q-07Eä 0x201 0644
+close 3
+open 15bä.あEaZEあ.あä.. 0x201 0644
+close 3
+open 16bE.Z_7q7 0x201 0644
+close 3
+open 17あ7E_a..aqäEあ--ä-abZa 0x201 0644
+close 3
+open 18_b07ä7_00.Eääaあ 0x201 0644
+close 3
+open 19EEE__7qä-ZbäE__- 0x201 0644
+close 3
+open 20Z_0Z.7 0x201 0644
+close 3
+open 21b__.-あäZ.bäb 0x201 0644
+close 3
+open 22-.b- 0x201 0644
+close 3
+open 23あZbあ-0_Ebäあb. 0x201 0644
+close 3
+open 24_あa-aああ 0x201 0644
+close 3
+open 25E_a_äE_ああ 0x201 0644
+close 3
+open 26ä-äEa_EäZb007-Zb 0x201 0644
+close 3
+open 270qZE.7-ZZ_あa0äa 0x201 0644
+close 3
+open 28-.aあ0E.Z7あ.a 0x201 0644
+close 3
+open 29あEqZ 0x201 0644
+close 3
+open 30a.0bあäZ0-あäab 0x201 0644
+close 3
+open 31ä.aä.äq00 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0-äEb0EE7ä
+unlink 1__Zaa.q-
+unlink 2-.qZE0a0äZE70あaaZ0
+unlink 30-__-_.ä_qqqq..あ.7.
+unlink 4-7q-bä
+unlink 5あäZあ0あääaZE.あ77
+unlink 6EZ_qa707_7.ä_a
+unlink 7bE
+unlink 8あbbE7äqäq0qä-7Z_ä
+unlink 9äあqa0äあbあ-_-_Z0a
+unlink 100.EE.-a-_0.EE_あ_bZä
+unlink 11あa0aZ_a.bE0äaあb0
+unlink 12bäEäqqabZ
+unlink 130abää00.äあ7E7Za
+unlink 14.q-07Eä
+unlink 15bä.あEaZEあ.あä..
+unlink 16bE.Z_7q7
+unlink 17あ7E_a..aqäEあ--ä-abZa
+unlink 18_b07ä7_00.Eääaあ
+unlink 19EEE__7qä-ZbäE__-
+unlink 20Z_0Z.7
+unlink 21b__.-あäZ.bäb
+unlink 22-.b-
+unlink 23あZbあ-0_Ebäあb.
+unlink 24_あa-aああ
+unlink 25E_a_äE_ああ
+unlink 26ä-äEa_EäZb007-Zb
+unlink 270qZE.7-ZZ_あa0äa
+unlink 28-.aあ0E.Z7あ.a
+unlink 29あEqZ
+unlink 30a.0bあäZ0-あäab
+unlink 31ä.aä.äq00
+end
+case many-12
+open 0__äZああ-あb- 0x201 0644
+close 3
+open 1Eあb 0x201 0644
+close 3
+open 2E.EäEZZ0bZ7äE-あ.0あZ 0x201 0644
+close 3
+open 3.Eb7ä-b7Eq. 0x201 0644
+close 3
+open 4ä-.あ_Z.-aäZa 0x201 0644
+close 3
+open 577Zbqあ0 0x201 0644
+close 3
+open 6Z 0x201 0644
+close 3
+open 7a-7ZEあäE.Z-あ 0x201 0644
+close 3
+open 8-E_あ. 0x201 0644
+close 3
+open 9-ba..あaZ0 0x201 0644
+close 3
+open 10E_aあE 0x201 0644
+close 3
+open 11b_-あ-bあä0.__.-.-7aああ 0x201 0644
+close 3
+open 12070q-q-a._b-aZEZ-あq_ 0x201 0644
+close 3
+open 13-70b_ääE 0x201 0644
+close 3
+open 147あ-aaあaE7--aq7-EZä. 0x201 0644
+close 3
+open 15あE-EZä7b.ääq-b._あ 0x201 0644
+close 3
+open 16.ZEああ0q 0x201 0644
+close 3
+open 17-Zbb-q0E 0x201 0644
+close 3
+open 18_bE 0x201 0644
+close 3
+open 197qäEEb0.b7E-.ä_b-ä-b 0x201 0644
+close 3
+open 20ääb_Z-Eaq-Z. 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0__äZああ-あb-
+unlink 1Eあb
+unlink 2E.EäEZZ0bZ7äE-あ.0あZ
+unlink 3.Eb7ä-b7Eq.
+unlink 4ä-.あ_Z.-aäZa
+unlink 577Zbqあ0
+unlink 6Z
+unlink 7a-7ZEあäE.Z-あ
+unlink 8-E_あ.
+unlink 9-ba..あaZ0
+unlink 10E_aあE
+unlink 11b_-あ-bあä0.__.-.-7aああ
+unlink 12070q-q-a._b-aZEZ-あq_
+unlink 13-70b_ääE
+unlink 147あ-aaあaE7--aq7-EZä.
+unlink 15あE-EZä7b.ääq-b._あ
+unlink 16.ZEああ0q
+unlink 17-Zbb-q0E
+unlink 18_bE
+unlink 197qäEEb0.b7E-.ä_b-ä-b
+unlink 20ääb_Z-Eaq-Z.
+end
+case many-13
+open 0äあa-7aEあ07.7a-あ 0x201 0644
+close 3
+open 1.a7qqq__7EbE..a 0x201 0644
+close 3
+open 27äq7qa 0x201 0644
+close 3
+open 3äあEZ_-0bä0あqq0_E7ä- 0x201 0644
+close 3
+open 4Ebaa_E0a 0x201 0644
+close 3
+open 50qbqbqEE0b. 0x201 0644
+close 3
+open 6q-ä7あE_bEabä7. 0x201 0644
+close 3
+open 7_あ7あbEa-ba_qあ 0x201 0644
+close 3
+open 80ä._70 0x201 0644
+close 3
+open 9あZZ_Z0-Zä.Z 0x201 0644
+close 3
+open 10_äqZあZ_70あ 0x201 0644
+close 3
+open 117baa..ä7_7qq7- 0x201 0644
+close 3
+open 12.äa00ZZZ-7__.7Z_.q_ 0x201 0644
+close 3
+open 13qあ 0x201 0644
+close 3
+open 147qäqaa_0.q-qä.EE0a 0x201 0644
+close 3
+open 15_-ä-_-äZ_ 0x201 0644
+close 3
+open 16b_. 0x201 0644
+close 3
+open 17E_0あ._Z-あEあq.7Eq-aqZ 0x201 0644
+close 3
+open 18.Za.äE_7Z_ä_0Eb.あ 0x201 0644
+close 3
+open 19070Eあ.a_7あ 0x201 0644
+close 3
+open 20Z__a.ä-E 0x201 0644
+close 3
+open 21q_.あE_Z 0x201 0644
+close 3
+open 22-q- 0x201 0644
+close 3
+open 23あZ07.b7b7 0x201 0644
+close 3
+open 240äZa.a0qäbb 0x201 0644
+close 3
+open 25.あaあa-EäあZbZq 0x201 0644
+close 3
+open 26EああE_ab_70q0aaqäあ 0x201 0644
+close 3
+open 27q.bqZäbqa77q7 0x201 0644
+close 3
+open 28bEZ_0Zqあ.EあEあ0ZE 0x201 0644
+close 3
+open 29q.EE 0x201 0644
+close 3
+open 30q-Z..あ-b_Eあäあa.bäZ 0x201 0644
+close 3
+open 31qa7äE. 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0äあa-7aEあ07.7a-あ
+unlink 1.a7qqq__7EbE..a
+unlink 27äq7qa
+unlink 3äあEZ_-0bä0あqq0_E7ä-
+unlink 4Ebaa_E0a
+unlink 50qbqbqEE0b.
+unlink 6q-ä7あE_bEabä7.
+unlink 7_あ7あbEa-ba_qあ
+unlink 80ä._70
+unlink 9あZZ_Z0-Zä.Z
+unlink 10_äqZあZ_70あ
+unlink 117baa..ä7_7qq7-
+unlink 12.äa00ZZZ-7__.7Z_.q_
+unlink 13qあ
+unlink 147qäqaa_0.q-qä.EE0a
+unlink 15_-ä-_-äZ_
+unlink 16b_.
+unlink 17E_0あ._Z-あEあq.7Eq-aqZ
+unlink 18.Za.äE_7Z_ä_0Eb.あ
+unlink 19070Eあ.a_7あ
+unlink 20Z__a.ä-E
+unlink 21q_.あE_Z
+unlink 22-q-
+unlink 23あZ07.b7b7
+unlink 240äZa.a0qäbb
+unlink 25.あaあa-EäあZbZq
+unlink 26EああE_ab_70q0aaqäあ
+unlink 27q.bqZäbqa77q7
+unlink 28bEZ_0Zqあ.EあEあ0ZE
+unlink 29q.EE
+unlink 30q-Z..あ-b_Eあäあa.bäZ
+unlink 31qa7äE.
+end
+case many-14
+open 0E0bE-ああ-ä_qä7_-あEE-q 0x201 0644
+close 3
+open 1あa-Zä 0x201 0644
+close 3
+open 2qqb_abq0aZ..0Zba 0x201 0644
+close 3
+open 3q-_q 0x201 0644
+close 3
+open 4b-bあEq00あ_-bb 0x201 0644
+close 3
+open 50ZE_bあE-Ea.ää 0x201 0644
+close 3
+open 6_--7b_qZq.q0EE0 0x201 0644
+close 3
+open 7Eq.qäZ77Eä_77 0x201 0644
+close 3
+open 8E-0_äqa0äあ0aqbああ 0x201 0644
+close 3
+open 97_.ZbZ-_あ7_Z7_ 0x201 0644
+close 3
+open 10-07E..Z0_aEb.-bEqb 0x201 0644
+close 3
+open 11qq7ä 0x201 0644
+close 3
+open 12-_aEq 0x201 0644
+close 3
+open 13-qqZaZaa.7あ-_ 0x201 0644
+close 3
+open 14--bq.Eqあ0qqあ_7 0x201 0644
+close 3
+open 157ZEa_E7EE_äq.00q 0x201 0644
+close 3
+open 1670a770_.7_.bZb--bあ7 0x201 0644
+close 3
+open 17Ea-aあä-70qqä0-.qあ 0x201 0644
+close 3
+open 18a0qqEZqbqbäaaäあ7ZZE7 0x201 0644
+close 3
+open 19äEqEあq._--qqEq. 0x201 0644
+close 3
+open 20- 0x201 0644
+close 3
+open 21qq0-.äbb.-qbEあa7-0äq 0x201 0644
+close 3
+open 22b_q.ZZあ7あ0a-qあ-äaE 0x201 0644
+close 3
+open 237.a_.bqaä 0x201 0644
+close 3
+open 24_.7E__ 0x201 0644
+close 3
+open 250_7_7a.0äZq0a_a_ 0x201 0644
+close 3
+open 26bあ0Za7ba- 0x201 0644
+close 3
+open 27äあ__あaä7abあ0.a7aZ 0x201 0644
+close 3
+open 28baaEEqäZ7 0x201 0644
+close 3
+open 29ZEqq-q 0x201 0644
+close 3
+open 30qZE0qä.7 0x201 0644
+close 3
+open 31Eq.7.0 0x201 0644
+close 3
+open 32E0E 0x201 0644
+close 3
+open 337bZ_-Eäb-bä 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0E0bE-ああ-ä_qä7_-あEE-q
+unlink 1あa-Zä
+unlink 2qqb_abq0aZ..0Zba
+unlink 3q-_q
+unlink 4b-bあEq00あ_-bb
+unlink 50ZE_bあE-Ea.ää
+unlink 6_--7b_qZq.q0EE0
+unlink 7Eq.qäZ77Eä_77
+unlink 8E-0_äqa0äあ0aqbああ
+unlink 97_.ZbZ-_あ7_Z7_
+unlink 10-07E..Z0_aEb.-bEqb
+unlink 11qq7ä
+unlink 12-_aEq
+unlink 13-qqZaZaa.7あ-_
+unlink 14--bq.Eqあ0qqあ_7
+unlink 157ZEa_E7EE_äq.00q
+unlink 1670a770_.7_.bZb--bあ7
+unlink 17Ea-aあä-70qqä0-.qあ
+unlink 18a0qqEZqbqbäaaäあ7ZZE7
+unlink 19äEqEあq._--qqEq.
+unlink 20-
+unlink 21qq0-.äbb.-qbEあa7-0äq
+unlink 22b_q.ZZあ7あ0a-qあ-äaE
+unlink 237.a_.bqaä
+unlink 24_.7E__
+unlink 250_7_7a.0äZq0a_a_
+unlink 26bあ0Za7ba-
+unlink 27äあ__あaä7abあ0.a7aZ
+unlink 28baaEEqäZ7
+unlink 29ZEqq-q
+unlink 30qZE0qä.7
+unlink 31Eq.7.0
+unlink 32E0E
+unlink 337bZ_-Eäb-bä
+end
+case many-15
+open 07あZbb-.Z 0x201 0644
+close 3
+open 1Zあqあ7qa__7qq 0x201 0644
+close 3
+open 2_あa-aEabäq_ä7 0x201 0644
+close 3
+open 3あä7Z-aあaa7-_a 0x201 0644
+close 3
+open 4Zaaäa- 0x201 0644
+close 3
+open 5ZEあ0.あä_ 0x201 0644
+close 3
+open 6_a.あ..7EZ_E 0x201 0644
+close 3
+open 7E_ää 0x201 0644
+close 3
+open 8aあb_baaZ 0x201 0644
+close 3
+open 9EあaEa7aqE 0x201 0644
+close 3
+open 10.-qZbあ.aäZ0Z 0x201 0644
+close 3
+open 11bZ0_aZEEbaZ_abあZa 0x201 0644
+close 3
+open 12ä-Z_7q.ää-7ä__..b 0x201 0644
+close 3
+open 137Z.bq_0EqZaäZあ_00 0x201 0644
+close 3
+open 14qqEa--bZaZ7Z-a7Zbä0E 0x201 0644
+close 3
+open 15.あ_0q0bZZbE_ 0x201 0644
+close 3
+open 16_aEEäq_-__-q7b.7_ 0x201 0644
+close 3
+open 17_Zq0Eあ-_7a707.qä7 0x201 0644
+close 3
+open 18あE.7q7Eäbq.. 0x201 0644
+close 3
+open 19ä.-.00Zb-あ 0x201 0644
+close 3
+open 207EE0_-.qaq.77aあ 0x201 0644
+close 3
+open 21E.-E-_- 0x201 0644
+close 3
+open 22Eä-äEE 0x201 0644
+close 3
+open 237.0あ0-äb-_E 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 07あZbb-.Z
+unlink 1Zあqあ7qa__7qq
+unlink 2_あa-aEabäq_ä7
+unlink 3あä7Z-aあaa7-_a
+unlink 4Zaaäa-
+unlink 5ZEあ0.あä_
+unlink 6_a.あ..7EZ_E
+unlink 7E_ää
+unlink 8aあb_baaZ
+unlink 9EあaEa7aqE
+unlink 10.-qZbあ.aäZ0Z
+unlink 11bZ0_aZEEbaZ_abあZa
+unlink 12ä-Z_7q.ää-7ä__..b
+unlink 137Z.bq_0EqZaäZあ_00
+unlink 14qqEa--bZaZ7Z-a7Zbä0E
+unlink 15.あ_0q0bZZbE_
+unlink 16_aEEäq_-__-q7b.7_
+unlink 17_Zq0Eあ-_7a707.qä7
+unlink 18あE.7q7Eäbq..
+unlink 19ä.-.00Zb-あ
+unlink 207EE0_-.qaq.77aあ
+unlink 21E.-E-_-
+unlink 22Eä-äEE
+unlink 237.0あ0-äb-_E
+end
+case many-16
+open 0_あZb07ZE-qZ-_ 0x201 0644
+close 3
+open 1EE 0x201 0644
+close 3
+open 2_-q70-E.E77aZ_EあaZa0 0x201 0644
+close 3
+open 3q-.bZあZaqqあEaa_77 0x201 0644
+close 3
+open 4qqabE0ääa_あE7Z0Z7ä0- 0x201 0644
+close 3
+open 5qaあ-bEEZ 0x201 0644
+close 3
+open 6__ä_0E0_7äa.あq7abE 0x201 0644
+close 3
+open 7b7b_.- 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0_あZb07ZE-qZ-_
+unlink 1EE
+unlink 2_-q70-E.E77aZ_EあaZa0
+unlink 3q-.bZあZaqqあEaa_77
+unlink 4qqabE0ääa_あE7Z0Z7ä0-
+unlink 5qaあ-bEEZ
+unlink 6__ä_0E0_7äa.あq7abE
+unlink 7b7b_.-
+end
+case many-17
+open 0-.ä._bq-Eq__qEあ0E- 0x201 0644
+close 3
+open 1q.あ__00ba 0x201 0644
+close 3
+open 2EEb 0x201 0644
+close 3
+open 3qa7ääb__0qa7あZ0Zあ_ 0x201 0644
+close 3
+open 4ZäZ-あäEqäZbbE0E 0x201 0644
+close 3
+open 57あaEqZ0 0x201 0644
+close 3
+open 6.b--7ああbZZ0あ0--b0--. 0x201 0644
+close 3
+open 7qa7あEa_7 0x201 0644
+close 3
+open 8Z_ 0x201 0644
+close 3
+open 9E.a-.0bää0ä 0x201 0644
+close 3
+open 107Z.ZZbあEqEあ_ 0x201 0644
+close 3
+open 11EEZあ_äbaa0q.qE 0x201 0644
+close 3
+open 12-ZEaqa-0Zあ707b7Zb7 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0-.ä._bq-Eq__qEあ0E-
+unlink 1q.あ__00ba
+unlink 2EEb
+unlink 3qa7ääb__0qa7あZ0Zあ_
+unlink 4ZäZ-あäEqäZbbE0E
+unlink 57あaEqZ0
+unlink 6.b--7ああbZZ0あ0--b0--.
+unlink 7qa7あEa_7
+unlink 8Z_
+unlink 9E.a-.0bää0ä
+unlink 107Z.ZZbあEqEあ_
+unlink 11EEZあ_äbaa0q.qE
+unlink 12-ZEaqa-0Zあ707b7Zb7
+end
+case many-18
+open 0bあEZ--7_E7a-0ä.a_0あb 0x201 0644
+close 3
+open 1あbba.あ 0x201 0644
+close 3
+open 2Eb..あ7qあZq-äあ 0x201 0644
+close 3
+open 3aaä7Eaäaaqä_ 0x201 0644
+close 3
+open 4E-a0_aZZZä 0x201 0644
+close 3
+open 5_äあEq7EbZbEb 0x201 0644
+close 3
+open 6a7Zäあ 0x201 0644
+close 3
+open 7q-0_.a0_7b7ä__-qあ 0x201 0644
+close 3
+open 8ZEaEa-.7-EZ_. 0x201 0644
+close 3
+open 9a.ä 0x201 0644
+close 3
+open 10b07äq0ZaE07a_ 0x201 0644
+close 3
+open 11EEaaää_ 0x201 0644
+close 3
+open 12qb.7-aあEZ7._あ7E.a0_ 0x201 0644
+close 3
+open 137...7aä-_aあäaE--..0 0x201 0644
+close 3
+open 14-_ 0x201 0644
+close 3
+open 15--_EaZ._bE_q 0x201 0644
+close 3
+open 16Z.--b_.. 0x201 0644
+close 3
+open 17a0a.07ZEZ_a._q.あaあ- 0x201 0644
+close 3
+open 18-Zq7あäあ7-_0ZbZ7E 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0bあEZ--7_E7a-0ä.a_0あb
+unlink 1あbba.あ
+unlink 2Eb..あ7qあZq-äあ
+unlink 3aaä7Eaäaaqä_
+unlink 4E-a0_aZZZä
+unlink 5_äあEq7EbZbEb
+unlink 6a7Zäあ
+unlink 7q-0_.a0_7b7ä__-qあ
+unlink 8ZEaEa-.7-EZ_.
+unlink 9a.ä
+unlink 10b07äq0ZaE07a_
+unlink 11EEaaää_
+unlink 12qb.7-aあEZ7._あ7E.a0_
+unlink 137...7aä-_aあäaE--..0
+unlink 14-_
+unlink 15--_EaZ._bE_q
+unlink 16Z.--b_..
+unlink 17a0a.07ZEZ_a._q.あaあ-
+unlink 18-Zq7あäあ7-_0ZbZ7E
+end
+case many-19
+open 0ZäあEZZ_ 0x201 0644
+close 3
+open 1bZqa.0qqあa-EE__あbbaa 0x201 0644
+close 3
+open 2_ä7aE7bあ0 0x201 0644
+close 3
+open 30-7.7_E-äa_a0q 0x201 0644
+close 3
+open 4qa0äa 0x201 0644
+close 3
+open 5q_bEE.-Eあ0 0x201 0644
+close 3
+open 60.あ00あ--q0Eあ 0x201 0644
+close 3
+open 7.EbE_0bää_q.b 0x201 0644
+close 3
+open 8.-abあäああbEq0b7_äqbZ 0x201 0644
+close 3
+open 9Z-qZ 0x201 0644
+close 3
+open 10äEaZZ0.あ_7.qbqEE-Zbあ 0x201 0644
+close 3
+open 11_aäあ_.bäあba-qääあa 0x201 0644
+close 3
+open 12q.7あbEq7EZ0_0_ä_ 0x201 0644
+close 3
+open 13ZEZ0-_.7.._._あZ- 0x201 0644
+close 3
+open 14b 0x201 0644
+close 3
+open 15aa7__0.b.Zä0EE.qZあ 0x201 0644
+close 3
+open 16_ä_.bあZa.bq_.. 0x201 0644
+close 3
+open 17q 0x201 0644
+close 3
+open 180baZ 0x201 0644
+close 3
+open 19Z..qZ 0x201 0644
+close 3
+open 20bb7 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0ZäあEZZ_
+unlink 1bZqa.0qqあa-EE__あbbaa
+unlink 2_ä7aE7bあ0
+unlink 30-7.7_E-äa_a0q
+unlink 4qa0äa
+unlink 5q_bEE.-Eあ0
+unlink 60.あ00あ--q0Eあ
+unlink 7.EbE_0bää_q.b
+unlink 8.-abあäああbEq0b7_äqbZ
+unlink 9Z-qZ
+unlink 10äEaZZ0.あ_7.qbqEE-Zbあ
+unlink 11_aäあ_.bäあba-qääあa
+unlink 12q.7あbEq7EZ0_0_ä_
+unlink 13ZEZ0-_.7.._._あZ-
+unlink 14b
+unlink 15aa7__0.b.Zä0EE.qZあ
+unlink 16_ä_.bあZa.bq_..
+unlink 17q
+unlink 180baZ
+unlink 19Z..qZ
+unlink 20bb7
+end
+case many-20
+open 0-70qb_あ-.bq_77aäZäZ7 0x201 0644
+close 3
+open 1a0baq-700E0 0x201 0644
+close 3
+open 2E_abq0qZEqq 0x201 0644
+close 3
+open 3-.b-EEq 0x201 0644
+close 3
+open 47E 0x201 0644
+close 3
+open 5EbqZ.qZ...7qaあ_a_ 0x201 0644
+close 3
+open 6aEbqZq07bqqb7 0x201 0644
+close 3
+open 7a__..あZZ. 0x201 0644
+close 3
+open 80b.. 0x201 0644
+close 3
+open 9_EaaaZq.E_E 0x201 0644
+close 3
+open 10äあbäqqq.a-äE.äあ0あ 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0-70qb_あ-.bq_77aäZäZ7
+unlink 1a0baq-700E0
+unlink 2E_abq0qZEqq
+unlink 3-.b-EEq
+unlink 47E
+unlink 5EbqZ.qZ...7qaあ_a_
+unlink 6aEbqZq07bqqb7
+unlink 7a__..あZZ.
+unlink 80b..
+unlink 9_EaaaZq.E_E
+unlink 10äあbäqqq.a-äE.äあ0あ
+end
+case many-21
+open 0äあ-_-Za70_b70.qEE.-b 0x201 0644
+close 3
+open 1.. 0x201 0644
+close 3
+open 20b 0x201 0644
+close 3
+open 3___Zあä-ああ7.bq 0x201 0644
+close 3
+open 4ä-a.q70E 0x201 0644
+close 3
+open 5E7Z-äEb.あa-a 0x201 0644
+close 3
+open 6._7qE.ä-0ä-ZZ. 0x201 0644
+close 3
+open 7_-qa77 0x201 0644
+close 3
+open 8qあ-_ 0x201 0644
+close 3
+open 9_07_äあZ.q0Z7_q-7 0x201 0644
+close 3
+open 10.b7qZbq-あq0ää 0x201 0644
+close 3
+open 11q_bqäあE7E.qあZ 0x201 0644
+close 3
+open 12q7äaqqあ0qZ-_あZqZ 0x201 0644
+close 3
+open 13-__Zä_EZZ..b_- 0x201 0644
+close 3
+open 14bb0.EZZ7..ä7-Eäqa0 0x201 0644
+close 3
+open 15あäZbä7_-äEbäあ7q.qa 0x201 0644
+close 3
+open 16ä7あ77Z 0x201 0644
+close 3
+open 17qああ 0x201 0644
+close 3
+open 180EEあ 0x201 0644
+close 3
+open 19Zあäab 0x201 0644
+close 3
+open 20あ7Z--a-7Zああbb0qäa_Z0 0x201 0644
+close 3
+open 21bZ_.--a_Z0.äあ.EZあäa 0x201 0644
+close 3
+open 22qE..070q00...b_あああa 0x201 0644
+close 3
+open 23Z 0x201 0644
+close 3
+open 24Eq- 0x201 0644
+close 3
+open 25_ä0Eq_aä 0x201 0644
+close 3
+open 26bああZabä-qZEbäbあ0qZä 0x201 0644
+close 3
+open 27EE_ 0x201 0644
+close 3
+open 280ZaZ-7.._E 0x201 0644
+close 3
+open 290 0x201 0644
+close 3
+open 30ä_aää-aあb.0qb 0x201 0644
+close 3
+open 3107b-E_--q.あ 0x201 0644
+close 3
+open 32E_-Zあ-_-EbZqbEE.b7 0x201 0644
+close 3
+open 33_ZZZ_Z--aZ- 0x201 0644
+close 3
+open 34.äZä0q0Eq 0x201 0644
+close 3
+open 350あaE 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 0äあ-_-Za70_b70.qEE.-b
+unlink 1..
+unlink 20b
+unlink 3___Zあä-ああ7.bq
+unlink 4ä-a.q70E
+unlink 5E7Z-äEb.あa-a
+unlink 6._7qE.ä-0ä-ZZ.
+unlink 7_-qa77
+unlink 8qあ-_
+unlink 9_07_äあZ.q0Z7_q-7
+unlink 10.b7qZbq-あq0ää
+unlink 11q_bqäあE7E.qあZ
+unlink 12q7äaqqあ0qZ-_あZqZ
+unlink 13-__Zä_EZZ..b_-
+unlink 14bb0.EZZ7..ä7-Eäqa0
+unlink 15あäZbä7_-äEbäあ7q.qa
+unlink 16ä7あ77Z
+unlink 17qああ
+unlink 180EEあ
+unlink 19Zあäab
+unlink 20あ7Z--a-7Zああbb0qäa_Z0
+unlink 21bZ_.--a_Z0.äあ.EZあäa
+unlink 22qE..070q00...b_あああa
+unlink 23Z
+unlink 24Eq-
+unlink 25_ä0Eq_aä
+unlink 26bああZabä-qZEbäbあ0qZä
+unlink 27EE_
+unlink 280ZaZ-7.._E
+unlink 290
+unlink 30ä_aää-aあb.0qb
+unlink 3107b-E_--q.あ
+unlink 32E_-Zあ-_-EbZqbEE.b7
+unlink 33_ZZZ_Z--aZ-
+unlink 34.äZä0q0Eq
+unlink 350あaE
+end
+case many-22
+open 00qbäq_äあq0b.a7 0x201 0644
+close 3
+open 1Z7E.あqあ_EZ 0x201 0644
+close 3
+open 2a7_qäあ_E_b7Ea-_7qE. 0x201 0644
+close 3
+open 3ä.ääqä0-0.-0.あä_b 0x201 0644
+close 3
+open 4a_q7あ0qa_q0 0x201 0644
+close 3
+open 5あq0Z 0x201 0644
+close 3
+open 6Z7あäq..77b_q-a-ba-.あ 0x201 0644
+close 3
+open 7äあ0ああ-あZ_ab7 0x201 0644
+close 3
+open 8E-Eä_Z0qb0E--0007a0 0x201 0644
+close 3
+open 9Z__qEq0aあ0 0x201 0644
+close 3
+open 100あEqあZ7äq70baEq-Zq- 0x201 0644
+close 3
+open 11_aあ-bä- 0x201 0644
+close 3
+open 12a.qaEZ.b7_あ.E-あ. 0x201 0644
+close 3
+open 13Ebq..ääあä0-0äあ-äq7 0x201 0644
+close 3
+open 140Z-Z.q-._abqb._. 0x201 0644
+close 3
+open 15E_Z7-a.-Ea.b0b 0x201 0644
+close 3
+open 167あaあ_ä7_aあqb 0x201 0644
+close 3
+open 17ä_-7EZZE.0Z.a_ 0x201 0644
+close 3
+open 18707Z0q 0x201 0644
+close 3
+open 19-b 0x201 0644
+close 3
+open 20_E_b 0x201 0644
+close 3
+open 21-qbあ_ba0-.a_.-0 0x201 0644
+close 3
+open 22_-_äqbZZ7 0x201 0644
+close 3
+open 23Zq._a 0x201 0644
+close 3
+open 24.E_äbEZ.-_.Z._0_--.ä 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 00qbäq_äあq0b.a7
+unlink 1Z7E.あqあ_EZ
+unlink 2a7_qäあ_E_b7Ea-_7qE.
+unlink 3ä.ääqä0-0.-0.あä_b
+unlink 4a_q7あ0qa_q0
+unlink 5あq0Z
+unlink 6Z7あäq..77b_q-a-ba-.あ
+unlink 7äあ0ああ-あZ_ab7
+unlink 8E-Eä_Z0qb0E--0007a0
+unlink 9Z__qEq0aあ0
+unlink 100あEqあZ7äq70baEq-Zq-
+unlink 11_aあ-bä-
+unlink 12a.qaEZ.b7_あ.E-あ.
+unlink 13Ebq..ääあä0-0äあ-äq7
+unlink 140Z-Z.q-._abqb._.
+unlink 15E_Z7-a.-Ea.b0b
+unlink 167あaあ_ä7_aあqb
+unlink 17ä_-7EZZE.0Z.a_
+unlink 18707Z0q
+unlink 19-b
+unlink 20_E_b
+unlink 21-qbあ_ba0-.a_.-0
+unlink 22_-_äqbZZ7
+unlink 23Zq._a
+unlink 24.E_äbEZ.-_.Z._0_--.ä
+end
+case many-23
+open 070qbEZäあ-0E00 0x201 0644
+close 3
+open 1.あ77a7.-.ab 0x201 0644
+close 3
+open 2Z___äZE 0x201 0644
+close 3
+open 3aEaqbqbZääEa 0x201 0644
+close 3
+open 4Eq-7EaZあEZ0Z 0x201 0644
+close 3
+open 5aäEää 0x201 0644
+close 3
+open 6..7-ä 0x201 0644
+close 3
+open 7aä-qZZq7.ä_ 0x201 0644
+close 3
+open 8Zb-_あE07-_7q.0. 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+unlink 070qbEZäあ-0E00
+unlink 1.あ77a7.-.ab
+unlink 2Z___äZE
+unlink 3aEaqbqbZääEa
+unlink 4Eq-7EaZあEZ0Z
+unlink 5aäEää
+unlink 6..7-ä
+unlink 7aä-qZZq7.ä_
+unlink 8Zb-_あE07-_7q.0.
+end
+case size-0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 0
+list 3 0
+list 3 0
+list 3 0
+list 3 0
+list 3 0
+lseek 3 0 1
+end
+case size-1
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 1
+list 3 1
+list 3 1
+list 3 1
+list 3 1
+list 3 1
+lseek 3 0 1
+end
+case size-20
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 20
+list 3 20
+list 3 20
+list 3 20
+list 3 20
+list 3 20
+lseek 3 0 1
+end
+case size-31
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 31
+list 3 31
+list 3 31
+list 3 31
+list 3 31
+list 3 31
+lseek 3 0 1
+end
+case size-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+list 3 32
+list 3 32
+list 3 32
+list 3 32
+list 3 32
+lseek 3 0 1
+end
+case size-33
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 33
+list 3 33
+list 3 33
+list 3 33
+list 3 33
+list 3 33
+lseek 3 0 1
+end
+case size-63
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 63
+list 3 63
+list 3 63
+list 3 63
+list 3 63
+list 3 63
+lseek 3 0 1
+end
+case size-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 64
+list 3 64
+list 3 64
+list 3 64
+list 3 64
+lseek 3 0 1
+end
+case size-65
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 65
+list 3 65
+list 3 65
+list 3 65
+list 3 65
+list 3 65
+lseek 3 0 1
+end
+case size-95
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 95
+list 3 95
+list 3 95
+list 3 95
+list 3 95
+list 3 95
+lseek 3 0 1
+end
+case size-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+list 3 96
+list 3 96
+list 3 96
+list 3 96
+list 3 96
+lseek 3 0 1
+end
+case size-100
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 100
+list 3 100
+list 3 100
+list 3 100
+list 3 100
+list 3 100
+lseek 3 0 1
+end
+case size-127
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 127
+list 3 127
+list 3 127
+list 3 127
+list 3 127
+list 3 127
+lseek 3 0 1
+end
+case size-128
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 128
+list 3 128
+list 3 128
+list 3 128
+list 3 128
+list 3 128
+lseek 3 0 1
+end
+case size-160
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 160
+list 3 160
+list 3 160
+list 3 160
+list 3 160
+list 3 160
+lseek 3 0 1
+end
+case size-1023
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 1023
+list 3 1023
+list 3 1023
+list 3 1023
+list 3 1023
+list 3 1023
+lseek 3 0 1
+end
+case size-1024
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 1024
+list 3 1024
+list 3 1024
+list 3 1024
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case size-1025
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 1025
+list 3 1025
+list 3 1025
+list 3 1025
+list 3 1025
+list 3 1025
+lseek 3 0 1
+end
+case size-2048
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 2048
+list 3 2048
+list 3 2048
+list 3 2048
+list 3 2048
+list 3 2048
+lseek 3 0 1
+end
+case size-4095
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 4095
+list 3 4095
+list 3 4095
+list 3 4095
+list 3 4095
+list 3 4095
+lseek 3 0 1
+end
+case size-4096
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+list 3 4096
+lseek 3 0 1
+end
+case kind-file
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open a 0 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-directory
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-link
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open c 0x200000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-link-to-file
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open c 0 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-pipe
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+pipe
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-closed
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+close 9
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case kind-directory-only
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0x100000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case mode-0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+chmod b 0
+open b 0 0
+list 3 1024
+chmod b 0700
+end
+case mode-after-0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+chmod b 0
+list 3 1024
+chmod b 0700
+end
+case mode-0100
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+chmod b 0100
+open b 0 0
+list 3 1024
+chmod b 0700
+end
+case mode-after-0100
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+chmod b 0100
+list 3 1024
+chmod b 0700
+end
+case mode-0300
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+chmod b 0300
+open b 0 0
+list 3 1024
+chmod b 0700
+end
+case mode-after-0300
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+chmod b 0300
+list 3 1024
+chmod b 0700
+end
+case mode-0400
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+chmod b 0400
+open b 0 0
+list 3 1024
+chmod b 0700
+end
+case mode-after-0400
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+chmod b 0400
+list 3 1024
+chmod b 0700
+end
+case mode-0500
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+chmod b 0500
+open b 0 0
+list 3 1024
+chmod b 0700
+end
+case mode-after-0500
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open b 0 0
+chmod b 0500
+list 3 1024
+chmod b 0700
+end
+case change-0-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+unlink a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-0-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+unlink a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-0-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+unlink a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-1-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+rmdir d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-1-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+rmdir d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-1-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+rmdir d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-2-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+open d 0x201 0644
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-2-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+open d 0x201 0644
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-2-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+open d 0x201 0644
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-3-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+rename a d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-3-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+rename a d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-3-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+rename a d
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-4-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+unlink c
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-4-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+unlink c
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-4-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+unlink c
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-5-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+rename c a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-5-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+rename c a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-5-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+rename c a
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+stat .
+end
+case change-6-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 32
+mkdir A2 0755
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+rmdir A2
+end
+case change-6-64
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+mkdir A2 0755
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+rmdir A2
+end
+case change-6-96
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 96
+mkdir A2 0755
+list 3 1024
+list 3 1024
+lseek 3 0 0
+list 3 1024
+rmdir A2
+end
+case seek-0.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-1.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 1 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-2.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 2 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-3.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 3 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek--1.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 -1 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0.1
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0 1
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek--1.1
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 -1 1
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-1.1
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 1 1
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0.2
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0 2
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek--1.2
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 -1 2
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-100000.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 100000 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0.3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0 3
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0.4
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0 4
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-0x7fffffffffffffff.0
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 0x7fffffffffffffff 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case shared
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+dup 3
+open . 0 0
+list 3 64
+list 4 64
+list 5 64
+lseek 4 0 0
+list 3 64
+end
+case removed
+mkdir a 0755
+open a 0 0
+rmdir a
+list 3 1024
+fstat 3
+end
