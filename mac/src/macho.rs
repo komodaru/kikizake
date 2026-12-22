@@ -224,6 +224,10 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     for (name, count) in [("fewer", 3), ("fewest", 0), ("more", 5), ("most", u32::MAX)] {
         add(&format!("commands-{name}"), File::plain().counts(Some(count), None));
     }
+    // (the commands up to the file's last byte, and one more)
+    for size in [0x2FE0, 0x2FE1] {
+        add(&format!("commands-to-{size:x}"), File::plain().counts(None, Some(size)).size(0x3000));
+    }
     for size in [0, 7, 8, 399, 401, 407, 408, 0x1000, 0x2FFF, 0x3000, 0x3001, 0x10_0000, 0x7FFF_FFFF, 0xFFFF_F000, u32::MAX] {
         add(&format!("commands-size-{size:x}"), File::plain().counts(None, Some(size)));
     }
@@ -294,6 +298,16 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     segments("read-only-flag-twice", &[zero(), Segment { flags: 0x10, ..text() }, Segment { flags: 0x10, ..data() }]);
     segments("data-inside-text", &[zero(), text(), Segment { vm: (TEXT + 0x1000, 0x1000), ..data() }]);
     segments("text-over-data", &[zero(), data(), Segment { vm: (TEXT, 0x3000), ..text() }]);
+    for (name, sections, room) in [("one", 1, 80), ("one-less", 1, 79), ("two", 2, 80), ("one-more", 1, 81)] {
+        let mut c = Segment { sections, ..data() }.bytes();
+        c.resize(72 + room, 0);
+        let size = c.len() as u32;
+        c[4..8].copy_from_slice(&size.to_le_bytes());
+        add(&format!("sections-{name}"), File::new(vec![zero().bytes(), text().bytes(), c, start()]));
+    }
+    let mut segments = |name: &str, list: &[Segment]| add(&format!("segments-{name}"), File::with(list));
+    segments("page-zero-to-the-end", &[Segment { vm: (0, 0x7FFF_FFE0_0000), ..zero() }]);
+    segments("page-zero-same", &[zero(), zero(), text(), data()]);
     segments("data-far", &[zero(), text(), data(), Segment { name: "__FAR", vm: (0x6000_0000_0000, 0x1000), ..data() }]);
     // what the pages allow
     let own = [Show(DATA, 1), Store(DATA), Call(DATA + 8)];
@@ -313,6 +327,14 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
         add(&format!("text-at-most-{max:x}"), File::with(&[zero(), Segment { max, ..text() }, data()]));
     }
     add("data-allows-more-bits", File::with(&[zero(), text(), Segment { init: 0xFFFF_FFF3, max: 0xFFFF_FFF3, ..data() }]).steps(&own[..2]));
+    // (and the pages after the file's)
+    for init in 0..8 {
+        for max in [init, 7] {
+            for (n, step) in [Show(DATA + 0x1000, 1), Store(DATA + 0x1000)].iter().enumerate() {
+                add(&format!("zeros-allow-{init}-{max}-{n}"), File::with(&[zero(), text(), Segment { init, max, ..data() }]).steps(&[*step]));
+            }
+        }
+    }
     for (init, max) in [(3, 1), (3, 2), (5, 1), (5, 4), (7, 3), (7, 5)] {
         for (n, step) in own.iter().enumerate() {
             add(&format!("data-allows-{init}-of-{max}-{n}"), File::with(&[zero(), text(), Segment { init, max, ..data() }]).steps(&[*step]));
@@ -320,7 +342,7 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     }
     for bit in [3, 4, 5, 6, 7, 8, 16, 31] {
         let bits = 3 | 1 << bit;
-        for (name, init, max) in [("now", bits, 7), ("most", 3, bits | 7)] {
+        for (name, init, max) in [("now", bits, 7), ("most", 3, bits | 7), ("both", bits, bits | 7)] {
             let more = Segment { init, max, ..data() };
             add(&format!("data-bit-{bit}-{name}"), File::with(&[zero(), text(), more.clone()]).steps(&own[..2]));
             // (with nothing after the file's pages)
@@ -455,6 +477,17 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
         ("beyond", fat(FAT, None, &[(X, 3, last, Some(0x3020), &File::plain().size(0))])),
     ] {
         all.push((format!("fat-{name}"), bytes));
+    }
+    // the table's bounds: rows of no bytes, each of another subtype
+    let empty = File::plain().size(0);
+    for (name, rows, at) in [("full", 204, 0x2000), ("over", 205, 0x2000), ("touches", 3, 68), ("reaches", 3, 67), ("in-first", 3, 8)] {
+        let mut slices: Vec<_> = (1..rows).map(|n| (0x0100_000C, n, at, Some(0), &empty)).collect();
+        slices.push((X, 3, 0x4000, None, &plain));
+        all.push((format!("fat-rows-{name}"), fat(FAT, None, &slices)));
+    }
+    let whole = File::plain().size(0x4000);
+    for (name, first, second) in [("touch", 0x4000, 0x8000), ("touch-back", 0x8000, 0x4000), ("overlap-end", 0x4000, 0x7FFF), ("overlap-back", 0x7FFF, 0x4000), ("same", 0x4000, 0x4000)] {
+        all.push((format!("fat-slices-{name}"), fat(FAT, None, &[(0x0100_000C, 0, first, Some(0x4000), &empty), (X, 3, second, None, &whole)])));
     }
     all.push(("fat-in-fat".into(), {
         let inner = fat(FAT, None, &[(X, 3, 0x4000, None, &plain)]);
