@@ -10173,6 +10173,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.0.5.4096
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 0 5 4096
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.0.5.4096-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -10541,6 +10558,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-spill.3.0.5.100
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+spill 3 0 5 100
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-spill.3.0.5.100-fill.3.0.5.4096
@@ -10913,6 +10947,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-pwrite.3.Z.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+pwrite 3 Z 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-pwrite.3.Z.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -11281,6 +11332,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-ftruncate.3.1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+ftruncate 3 1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-ftruncate.3.1-fill.3.0.5.4096
@@ -11653,6 +11721,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-ftruncate.3.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+ftruncate 3 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-ftruncate.3.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -12021,6 +12106,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-ftruncate.3.20000
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+ftruncate 3 20000
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-ftruncate.3.20000-fill.3.0.5.4096
@@ -12393,6 +12495,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-unlink.a
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+unlink a
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-unlink.a-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -12761,6 +12880,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-close.3
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+close 3
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-close.3-fill.3.0.5.4096
@@ -13133,6 +13269,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-msync.0.16384.0x10
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+msync 0 16384 0x10
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-msync.0.16384.0x10-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -13501,6 +13654,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-munmap.0.4096
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+munmap 0 4096
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-munmap.0.4096-fill.3.0.5.4096
@@ -13873,6 +14043,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.4095.2.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 4095 2 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.4095.2.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -14241,6 +14428,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-spill.3.12287.2.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+spill 3 12287 2 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-spill.3.12287.2.0-fill.3.0.5.4096
@@ -14613,6 +14817,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.16000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 16000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.16000.1000.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -14981,6 +15202,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-spill.3.16000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+spill 3 16000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-spill.3.16000.1000.0-fill.3.0.5.4096
@@ -15353,6 +15591,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.12000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 12000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.12000.1000.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -15721,6 +15976,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-spill.3.12000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+spill 3 12000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-spill.3.12000.1000.0-fill.3.0.5.4096
@@ -16093,6 +16365,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.12000.1000.9000
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 12000 1000 9000
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.12000.1000.9000-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -16461,6 +16750,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-spill.9.40960.5.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+spill 9 40960 5 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-spill.9.40960.5.0-fill.3.0.5.4096
@@ -16833,6 +17139,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-fill.3.40960.0.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 40960 0 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-fill.3.40960.0.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -17201,6 +17524,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-fill.3.0.5.-1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+fill 3 0 5 -1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-fill.3.0.5.-1-fill.3.0.5.4096
@@ -17573,6 +17913,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x11-mprotect.0.16384.1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+mprotect 0 16384 1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x11-mprotect.0.16384.1-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -17941,6 +18298,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x11-mprotect.0.16384.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x11 3 0
+mprotect 0 16384 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x11-mprotect.0.16384.0-fill.3.0.5.4096
@@ -18313,6 +18687,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.0.5.4096
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 0 5 4096
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.0.5.4096-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -18681,6 +19072,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-spill.3.0.5.100
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+spill 3 0 5 100
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-spill.3.0.5.100-fill.3.0.5.4096
@@ -19053,6 +19461,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-pwrite.3.Z.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+pwrite 3 Z 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-pwrite.3.Z.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -19421,6 +19846,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-ftruncate.3.1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+ftruncate 3 1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-ftruncate.3.1-fill.3.0.5.4096
@@ -19793,6 +20235,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-ftruncate.3.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+ftruncate 3 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-ftruncate.3.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -20161,6 +20620,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-ftruncate.3.20000
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+ftruncate 3 20000
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-ftruncate.3.20000-fill.3.0.5.4096
@@ -20533,6 +21009,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-unlink.a
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+unlink a
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-unlink.a-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -20901,6 +21394,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-close.3
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+close 3
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-close.3-fill.3.0.5.4096
@@ -21273,6 +21783,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-msync.0.16384.0x10
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+msync 0 16384 0x10
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-msync.0.16384.0x10-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -21641,6 +22168,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-munmap.0.4096
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+munmap 0 4096
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-munmap.0.4096-fill.3.0.5.4096
@@ -22013,6 +22557,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.4095.2.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 4095 2 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.4095.2.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -22381,6 +22942,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-spill.3.12287.2.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+spill 3 12287 2 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-spill.3.12287.2.0-fill.3.0.5.4096
@@ -22753,6 +23331,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.16000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 16000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.16000.1000.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -23121,6 +23716,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-spill.3.16000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+spill 3 16000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-spill.3.16000.1000.0-fill.3.0.5.4096
@@ -23493,6 +24105,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.12000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 12000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.12000.1000.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -23861,6 +24490,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-spill.3.12000.1000.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+spill 3 12000 1000 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-spill.3.12000.1000.0-fill.3.0.5.4096
@@ -24233,6 +24879,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.12000.1000.9000
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 12000 1000 9000
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.12000.1000.9000-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -24601,6 +25264,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-spill.9.40960.5.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+spill 9 40960 5 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-spill.9.40960.5.0-fill.3.0.5.4096
@@ -24973,6 +25653,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-fill.3.40960.0.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 40960 0 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-fill.3.40960.0.0-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -25341,6 +26038,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-fill.3.0.5.-1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+fill 3 0 5 -1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-fill.3.0.5.-1-fill.3.0.5.4096
@@ -25713,6 +26427,23 @@ pages
 pwrite 3 X 4096
 pages
 end
+case unseen-0x12-mprotect.0.16384.1
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+mprotect 0 16384 1
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
+pages
+end
 case file-0x12-mprotect.0.16384.1-fill.3.0.5.4096
 open a 0x202 0644
 write 3 A
@@ -26081,6 +26812,23 @@ pwrite 3 Y 1
 pwrite 3 Y 4096
 pages
 pwrite 3 X 4096
+pages
+end
+case unseen-0x12-mprotect.0.16384.0
+open a 0x202 0644
+write 3 A
+pwrite 3 B 4096
+pwrite 3 C 8192
+close 3
+open a 2 0
+mmap 0 16384 1 0x12 3 0
+mprotect 0 16384 0
+pages
+pwrite 3 W 4096
+pages
+ftruncate 3 0
+pages
+pwrite 3 VVV 8191
 pages
 end
 case file-0x12-mprotect.0.16384.0-fill.3.0.5.4096

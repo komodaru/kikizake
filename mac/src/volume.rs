@@ -325,6 +325,7 @@ pub(crate) fn memory() -> String {
         for first in steps {
             // (pages writes to every page it can: a private one is a copy from then on)
             put(&mut o, &format!("untouched-{shared}-{first}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&["pages", first, "pages", "mprotect 0 16384 3", "pwrite 3 Y 1", "pwrite 3 Y 4096", "pages", "pwrite 3 X 4096", "pages"])].concat());
+            put(&mut o, &format!("unseen-{shared}-{first}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&[first, "pages", "pwrite 3 W 4096", "pages", "ftruncate 3 0", "pages", "pwrite 3 VVV 8191", "pages"])].concat());
             for second in steps {
                 put(&mut o, &format!("file-{shared}-{first}-{second}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 3 {shared} 3 0")], owned(&["pages", first, "pages", second, "pages", "stat a", "pread 3 1 0"])].concat());
             }
