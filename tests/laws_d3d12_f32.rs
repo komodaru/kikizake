@@ -105,6 +105,25 @@ fn snorm_is_the_nearest_for_every_float() {
     }
 }
 
+/// The exact original f32 clamp/adjust/cast rule at both endpoints, including
+/// widths above f32's integer precision where adding 0.5 may itself round.
+#[test]
+fn snorm_endpoint_casts_preserve_precise_f32_rule() {
+    for n in 1..=63u32 {
+        for c in [f32::NEG_INFINITY, -f32::MAX, -1.0, -0.99999994, -0.5, -0.0, 0.0, 0.5, 0.99999994, 1.0, f32::MAX, f32::INFINITY, f32::NAN] {
+            let expected = if c.is_nan() {
+                0
+            } else {
+                let m = ((1u64 << (n - 1)) - 1) as f32;
+                let p = c.clamp(-1.0, 1.0) * m;
+                let q = if p >= 0.0 { (p + 0.5) as i64 } else { (p - 0.5) as i64 };
+                (q as u64) & ((1u64 << n) - 1)
+            };
+            assert_eq!(to_snorm(c, n), expected, "width {n} input bits {:08x}", c.to_bits());
+        }
+    }
+}
+
 /// D3D12.CLEAR.SRGB: for every float: NaN 0, clamped to 0..1, the documented curve (12.92c up to
 /// 0.0031308, else 1.055c^(1/2.4) - 0.055, here in f64) then as UNORM: the level within half a step
 /// of it (and 1/1000 of a step for the f32 power the conversion takes)
