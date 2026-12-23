@@ -41,17 +41,48 @@ fn unorm_is_the_nearest_level_for_every_float() {
     }
 }
 
+/// Check every adjacent pair in order. Each lane starts with its predecessor,
+/// so a decrease at a lane boundary is tested too, and the lowest failure wins.
+fn first_decrease(last: u32, f: impl Fn(u32) -> u64 + Sync) -> Option<u32> {
+    let n = u64::try_from(std::thread::available_parallelism().map_or(4, |n| n.get()).min(16)).unwrap();
+    let count = u64::from(last);
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n).map(|k| {
+            let f = &f;
+            let lo = k.wrapping_mul(count).checked_div(n).unwrap();
+            let hi = k.wrapping_add(1).wrapping_mul(count).checked_div(n).unwrap();
+            s.spawn(move || {
+                if lo == hi { return None; }
+                let mut prev = f(u32::try_from(lo).unwrap());
+                for v in lo.wrapping_add(1)..=hi {
+                    let v = u32::try_from(v).unwrap();
+                    let now = f(v);
+                    if now < prev { return Some(v); }
+                    prev = now;
+                }
+                None
+            })
+        }).collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
+#[test]
+fn monotonic_lanes_check_every_boundary_and_return_the_first_decrease() {
+    assert_eq!(first_decrease(0, u64::from), None);
+    assert_eq!(first_decrease(31, u64::from), None);
+    for broken in 2..=31 {
+        assert_eq!(first_decrease(31, |v| if v == broken { 0 } else { u64::from(v) }), Some(broken));
+    }
+}
+
 /// D3D12.CLEAR.UNORM: the conversion never decreases: over the floats 0..1 in order (their bit
 /// patterns are in order)
 #[test]
 fn unorm_never_decreases() {
     for n in [8u32, 16] {
-        let mut last = 0;
-        for v in 0..=1.0f32.to_bits() {
-            let r = to_unorm(f32::from_bits(v), n);
-            assert!(r >= last, "n {n} {v:#x}");
-            last = r;
-        }
+        assert_eq!(to_unorm(0.0, n), 0);
+        assert_eq!(first_decrease(1.0f32.to_bits(), |v| to_unorm(f32::from_bits(v), n)), None, "n {n}");
     }
 }
 
@@ -94,12 +125,7 @@ fn srgb_is_the_curve_for_every_float() {
 /// D3D12.CLEAR.SRGB: never decreasing over 0..1, 0 at 0, the top at 1
 #[test]
 fn srgb_never_decreases() {
-    let mut last = 0;
-    for v in 0..=1.0f32.to_bits() {
-        let r = to_srgb(f32::from_bits(v), 8);
-        assert!(r >= last, "{v:#x}");
-        last = r;
-    }
+    assert_eq!(first_decrease(1.0f32.to_bits(), |v| to_srgb(f32::from_bits(v), 8)), None);
     assert_eq!((to_srgb(0.0, 8), to_srgb(1.0, 8)), (0, 255));
 }
 
