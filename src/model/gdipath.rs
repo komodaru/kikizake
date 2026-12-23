@@ -882,13 +882,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             for (f, closed) in &figures {
                 let contours = if *closed {
                     super::approx(open::GDI_PATH_WIDEN)?;
-                    if std::env::var("WIDEPIPES").is_ok() && join == super::gdiwide::Join::Round {
-                        let Some(c) = super::gdiwide::widen_closed_pipes(f, width) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
-                        c
-                    } else {
-                        let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
-                        c
-                    }
+                    // The two-pipe experiment is not yet verified for closed
+                    // figures. Keep the checked model on its measured rule;
+                    // research can call widen_closed_pipes directly.
+                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                    c
                 } else {
                     let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
