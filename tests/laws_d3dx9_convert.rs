@@ -206,6 +206,30 @@ fn every_f32_writes_signed_as_the_clause() {
     }), None);
 }
 
+/// Verify the exact power-of-two shortcut edges for both architectures and
+/// signs. The existing exhaustive laws independently check every accepted word.
+#[test]
+fn tiny_write_cutoffs_preserve_the_original_rounding() {
+    for n in 1..=16u32 {
+        let edge = f32::from_bits(126u32.saturating_sub(n) << 23);
+        for x in [0.0, edge.next_down(), edge, edge.next_up(), 1.0, f32::INFINITY, f32::NAN] {
+            for v in [x, -x] {
+                let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(0.0, 1.0)) };
+                let (x86, x64) = unsigned_reference(c, n);
+                assert_eq!(unorm_write(v, n, false), x86);
+                assert_eq!(unorm_write(v, n, true), x64);
+            }
+        }
+        let edge = f32::from_bits(127u32.saturating_sub(n) << 23);
+        for x in [0.0, edge.next_down(), edge, edge.next_up(), 1.0, f32::INFINITY, f32::NAN] {
+            for v in [x, -x] {
+                let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(-1.0, 1.0)) };
+                assert_eq!(snorm_write(v, n), signed_reference(c, n));
+            }
+        }
+    }
+}
+
 /// D3DX9.LOAD.CONVERT: luminance of every (r, g, b) of 8-bit reads: 0.2125 r + 0.7154 g +
 /// 0.0721 b, each product and sum in f32, left to right
 #[test]
