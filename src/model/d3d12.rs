@@ -508,14 +508,33 @@ pub fn clear_input(v: u32) -> u32 {
     v
 }
 
-/// the bytes of a texel of format f cleared to `rgba` (float bits)
+/// A cleared texel, at most sixteen bytes, kept inline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClearTexel {
+    bytes: [u8; 16],
+    len: usize,
+}
+
+impl ClearTexel {
+    /// The format's exact bytes, without the unused suffix.
+    pub fn as_slice(&self) -> &[u8] {
+        &self.bytes[..self.len]
+    }
+}
+
+/// The bytes of a texel of format f cleared to `rgba` (float bits).
 pub fn clear_texel(f: u32, rgba: [u32; 4]) -> Option<Vec<u8>> {
+    clear_texel_bytes(f, rgba).map(|texel| texel.as_slice().to_vec())
+}
+
+/// The same model output without heap allocation for the fixed-size texel.
+pub fn clear_texel_bytes(f: u32, rgba: [u32; 4]) -> Option<ClearTexel> {
     // R32_FLOAT is a single full-width channel. Preserve denormal and
     // clause handling, without constructing a generic channel layout.
     if f == 41 {
         let value = clear_input(rgba[0]);
         hit(clause::D3D12_CLEAR_FLOAT32);
-        return Some(value.to_le_bytes().to_vec());
+        return Some(ClearTexel { bytes: u128::from(value).to_le_bytes(), len: 4 });
     }
     let chans = channel_array(f)?;
     let (bytes, _, _) = block(f)?;
@@ -524,7 +543,7 @@ pub fn clear_texel(f: u32, rgba: [u32; 4]) -> Option<Vec<u8>> {
         let v = chan_value(ch, clear_input(rgba[ch.src]));
         t |= (v as u128) << ch.at;
     }
-    Some(t.to_le_bytes()[..bytes as usize].to_vec())
+    Some(ClearTexel { bytes: t.to_le_bytes(), len: bytes as usize })
 }
 
 /// the planes of a depth stencil texel cleared to `depth` (float bits) and `stencil`
@@ -698,8 +717,8 @@ impl D3d12 {
                     out.push(format!("clear12 hr {DXGI_ERROR_DEVICE_REMOVED:08x}"));
                     return Ok(true);
                 }
-                match clear_texel(w[0], [w[1], w[2], w[3], w[4]]) {
-                    Some(b) => out.push(format!("clear12 {}", hex(&b))),
+                match clear_texel_bytes(w[0], [w[1], w[2], w[3], w[4]]) {
+                    Some(b) => out.push(format!("clear12 {}", hex(b.as_slice()))),
                     None => {
                         hit(clause::D3D12_CLEAR_FORMAT);
                         out.push(format!("clear12 hr {E_INVALIDARG:08x}"));

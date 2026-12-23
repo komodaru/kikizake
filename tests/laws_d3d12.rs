@@ -137,6 +137,8 @@ proptest! {
     fn clears_fill_one_texel(f in 0u32..200, rgba: [u32; 4]) {
         if let (Some(t), Some((bytes, _, _))) = (clear_texel(f, rgba), block(f)) {
             prop_assert_eq!(t.len(), bytes as usize);
+            let texel = kikizake::model::d3d12::clear_texel_bytes(f, rgba).unwrap();
+            prop_assert_eq!(texel.as_slice(), t.as_slice());
             prop_assert_eq!(Some(t), clear_texel(f, rgba));
             prop_assert!(channels(f).is_some());
         }
