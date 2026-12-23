@@ -378,8 +378,18 @@ pub fn to_snorm(c: f32, n: u32) -> u64 {
         return 0;
     }
     let m = ((1u64 << (n - 1)) - 1) as f32;
-    let c = c.clamp(-1.0, 1.0) * m;
-    let v = if c >= 0.0 { (c + 0.5) as i64 } else { (c - 0.5) as i64 };
+    // At either clamp endpoint the product is exactly the signed scale.
+    // Retain the original f32 addition/subtraction and cast even when the
+    // scale is wider than the set of exactly represented integer values.
+    let adjusted = if c >= 1.0 {
+        m + 0.5
+    } else if c <= -1.0 {
+        -m - 0.5
+    } else {
+        let p = c * m;
+        if p >= 0.0 { p + 0.5 } else { p - 0.5 }
+    };
+    let v = adjusted as i64;
     (v as u64) & ((1u64 << n) - 1)
 }
 
