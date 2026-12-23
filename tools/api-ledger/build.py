@@ -864,6 +864,156 @@ NATIVE_API_TESTS = {
             IUnknown_Release
         """,
     },
+    "tests/windows_d3d9_adapter_ex_api.rs": {
+        "direct3d9_device_caps_and_failed_software_device_registration": """
+            Direct3DCreate9 IDirect3D9_GetDeviceCaps IDirect3D9_RegisterSoftwareDevice
+        """,
+        "direct3d9ex_adapter_modes_luid_and_device_creation": """
+            Direct3DCreate9Ex IDirect3D9Ex_GetAdapterModeCountEx
+            IDirect3D9Ex_EnumAdapterModesEx IDirect3D9Ex_GetAdapterDisplayModeEx
+            IDirect3D9Ex_CreateDeviceEx IDirect3D9Ex_GetAdapterLUID
+        """,
+    },
+    "tests/windows_d3d9_perf_api.rs": {
+        "d3d9_perf_events_and_status_exports_round_trip": """
+            D3DPERF_BeginEvent D3DPERF_EndEvent D3DPERF_GetStatus
+            D3DPERF_QueryRepeatFrame D3DPERF_SetMarker D3DPERF_SetOptions
+            D3DPERF_SetRegion
+        """,
+    },
+    "tests/windows_d3d9_resource_api.rs": {
+        "d3d9_texture_resource_private_data_mipmaps_levels_and_dirty_rects": """
+            IDirect3DDevice9_CreateTexture
+            IDirect3DResource9_GetDevice IDirect3DResource9_SetPrivateData
+            IDirect3DResource9_GetPrivateData IDirect3DResource9_FreePrivateData
+            IDirect3DResource9_SetPriority IDirect3DResource9_GetPriority
+            IDirect3DResource9_PreLoad IDirect3DResource9_GetType
+            IDirect3DBaseTexture9_SetLOD IDirect3DBaseTexture9_GetLOD
+            IDirect3DBaseTexture9_GetLevelCount IDirect3DBaseTexture9_SetAutoGenFilterType
+            IDirect3DBaseTexture9_GetAutoGenFilterType IDirect3DBaseTexture9_GenerateMipSubLevels
+            IDirect3DTexture9_GetLevelDesc IDirect3DTexture9_GetSurfaceLevel
+            IDirect3DTexture9_LockRect IDirect3DTexture9_UnlockRect
+            IDirect3DTexture9_AddDirtyRect IDirect3DSurface9_GetContainer
+        """,
+        "d3d9_cube_texture_faces_levels_locking_and_dirty_rects": """
+            IDirect3DDevice9_CreateCubeTexture
+            IDirect3DCubeTexture9_GetLevelDesc IDirect3DCubeTexture9_GetCubeMapSurface
+            IDirect3DCubeTexture9_LockRect IDirect3DCubeTexture9_UnlockRect
+            IDirect3DCubeTexture9_AddDirtyRect
+        """,
+        "d3d9_volume_texture_volumes_locking_containers_and_private_data": """
+            IDirect3DDevice9_CreateVolumeTexture
+            IDirect3DVolumeTexture9_GetLevelDesc IDirect3DVolumeTexture9_GetVolumeLevel
+            IDirect3DVolumeTexture9_LockBox IDirect3DVolumeTexture9_UnlockBox
+            IDirect3DVolumeTexture9_AddDirtyBox
+            IDirect3DVolume9_GetDevice IDirect3DVolume9_SetPrivateData
+            IDirect3DVolume9_GetPrivateData IDirect3DVolume9_FreePrivateData
+            IDirect3DVolume9_GetContainer IDirect3DVolume9_GetDesc
+            IDirect3DVolume9_LockBox IDirect3DVolume9_UnlockBox
+        """,
+        "d3d9_surface_dc_and_state_block_device_round_trip": """
+            IDirect3DDevice9_CreateOffscreenPlainSurface
+            IDirect3DSurface9_GetDC IDirect3DSurface9_ReleaseDC
+            IDirect3DDevice9_CreateStateBlock IDirect3DStateBlock9_GetDevice
+        """,
+    },
+    "tests/windows_d3d9_shader_query_api.rs": {
+        "d3d9_vertex_shader_constants_and_function_round_trip": """
+            IDirect3DDevice9_CreateVertexShader IDirect3DDevice9_SetVertexShader
+            IDirect3DDevice9_GetVertexShader IDirect3DDevice9_SetVertexShaderConstantF
+            IDirect3DDevice9_GetVertexShaderConstantF IDirect3DDevice9_SetVertexShaderConstantI
+            IDirect3DDevice9_GetVertexShaderConstantI IDirect3DDevice9_SetVertexShaderConstantB
+            IDirect3DDevice9_GetVertexShaderConstantB
+            IDirect3DVertexShader9_GetDevice IDirect3DVertexShader9_GetFunction
+        """,
+        "d3d9_pixel_shader_constants_and_function_round_trip": """
+            IDirect3DDevice9_CreatePixelShader IDirect3DDevice9_SetPixelShader
+            IDirect3DDevice9_GetPixelShader IDirect3DDevice9_SetPixelShaderConstantF
+            IDirect3DDevice9_GetPixelShaderConstantF IDirect3DDevice9_SetPixelShaderConstantI
+            IDirect3DDevice9_GetPixelShaderConstantI IDirect3DDevice9_SetPixelShaderConstantB
+            IDirect3DDevice9_GetPixelShaderConstantB
+            IDirect3DPixelShader9_GetDevice IDirect3DPixelShader9_GetFunction
+        """,
+        "d3d9_event_query_lifecycle_completes": """
+            IDirect3DDevice9_CreateQuery
+            IDirect3DQuery9_GetDevice IDirect3DQuery9_GetType
+            IDirect3DQuery9_GetDataSize IDirect3DQuery9_Issue IDirect3DQuery9_GetData
+        """,
+    },
+    "tests/windows_d3d9_draw_api.rs": {
+        "d3d9_index_buffer_stream_state_and_indexed_draws": """
+            IDirect3DDevice9_CreateIndexBuffer
+            IDirect3DIndexBuffer9_Lock IDirect3DIndexBuffer9_Unlock
+            IDirect3DIndexBuffer9_GetDesc
+            IDirect3DDevice9_SetStreamSource IDirect3DDevice9_GetStreamSource
+            IDirect3DDevice9_SetStreamSourceFreq IDirect3DDevice9_GetStreamSourceFreq
+            IDirect3DDevice9_SetIndices IDirect3DDevice9_GetIndices
+            IDirect3DDevice9_DrawPrimitive IDirect3DDevice9_DrawIndexedPrimitive
+            IDirect3DDevice9_DrawIndexedPrimitiveUP
+        """,
+        "d3d9_process_vertices_and_vertex_declaration_device": """
+            IDirect3DDevice9_ProcessVertices IDirect3DDevice9_CreateVertexDeclaration
+            IDirect3DVertexDeclaration9_GetDevice
+        """,
+        "d3d9_rect_tri_patch_entry_points_and_delete": """
+            IDirect3DDevice9_DrawRectPatch IDirect3DDevice9_DrawTriPatch
+            IDirect3DDevice9_DeletePatch
+        """,
+    },
+    "tests/windows_d3d9_device_state_api.rs": {
+        "d3d9_device_transform_material_light_clip_validate_and_processing_state": """
+            IDirect3DDevice9_EvictManagedResources IDirect3DDevice9_MultiplyTransform
+            IDirect3DDevice9_SetMaterial IDirect3DDevice9_GetMaterial
+            IDirect3DDevice9_SetLight IDirect3DDevice9_GetLight
+            IDirect3DDevice9_LightEnable IDirect3DDevice9_GetLightEnable
+            IDirect3DDevice9_SetClipStatus IDirect3DDevice9_GetClipStatus
+            IDirect3DDevice9_SetSoftwareVertexProcessing IDirect3DDevice9_GetSoftwareVertexProcessing
+            IDirect3DDevice9_SetNPatchMode IDirect3DDevice9_GetNPatchMode
+            IDirect3DDevice9_ValidateDevice
+        """,
+        "d3d9_device_palette_gamma_cursor_and_dialog_state": """
+            IDirect3DDevice9_SetPaletteEntries IDirect3DDevice9_GetPaletteEntries
+            IDirect3DDevice9_SetCurrentTexturePalette IDirect3DDevice9_GetCurrentTexturePalette
+            IDirect3DDevice9_SetGammaRamp IDirect3DDevice9_GetGammaRamp
+            IDirect3DDevice9_SetCursorProperties IDirect3DDevice9_SetCursorPosition
+            IDirect3DDevice9_ShowCursor IDirect3DDevice9_SetDialogBoxMode
+        """,
+        "d3d9_device_and_swapchain_transfer_present_and_raster_methods": """
+            IDirect3DDevice9_CreateAdditionalSwapChain
+            IDirect3DSwapChain9_GetBackBuffer IDirect3DSwapChain9_GetRasterStatus
+            IDirect3DSwapChain9_GetDisplayMode IDirect3DDevice9_GetRasterStatus
+            IDirect3DDevice9_GetFrontBufferData IDirect3DSwapChain9_GetFrontBufferData
+            IDirect3DDevice9_ColorFill IDirect3DDevice9_UpdateSurface
+            IDirect3DDevice9_GetRenderTargetData IDirect3DDevice9_UpdateTexture
+            IDirect3DDevice9_Present IDirect3DSwapChain9_Present
+        """,
+        "d3d9_device_reset_round_trip": """
+            IDirect3DDevice9_Reset
+        """,
+    },
+    "tests/windows_d3d9ex_api.rs": {
+        "d3d9ex_device_priority_latency_residency_convolution_and_state": """
+            IDirect3DDevice9Ex_SetConvolutionMonoKernel
+            IDirect3DDevice9Ex_GetGPUThreadPriority IDirect3DDevice9Ex_SetGPUThreadPriority
+            IDirect3DDevice9Ex_WaitForVBlank IDirect3DDevice9Ex_CheckResourceResidency
+            IDirect3DDevice9Ex_SetMaximumFrameLatency IDirect3DDevice9Ex_GetMaximumFrameLatency
+            IDirect3DDevice9Ex_CheckDeviceState
+        """,
+        "d3d9ex_compose_rects_entry_point_reports_driver_support": """
+            IDirect3DDevice9Ex_ComposeRects
+        """,
+        "d3d9ex_extended_surface_creation_display_mode_and_reset": """
+            IDirect3DDevice9Ex_CreateRenderTargetEx
+            IDirect3DDevice9Ex_CreateOffscreenPlainSurfaceEx
+            IDirect3DDevice9Ex_CreateDepthStencilSurfaceEx
+            IDirect3DDevice9Ex_GetDisplayModeEx IDirect3DDevice9Ex_ResetEx
+        """,
+        "d3d9ex_present_ex_and_swapchain_statistics": """
+            IDirect3DDevice9Ex_PresentEx
+            IDirect3DSwapChain9Ex_GetLastPresentCount
+            IDirect3DSwapChain9Ex_GetPresentStats IDirect3DSwapChain9Ex_GetDisplayModeEx
+        """,
+    },
     "tests/windows_dxgi_adapter_api.rs": {
         "dxgi_factory1_enumerates_adapters_with_valid_desc1": """
             CreateDXGIFactory1 IDXGIFactory_EnumAdapters
