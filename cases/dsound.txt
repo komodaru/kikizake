@@ -1,0 +1,1052 @@
+# kikizake suite dsound: DirectSound and DirectSoundCapture conformance (SPEC.md). Made by `kikizake gen dsound`.
+case create7
+ds
+dsinit
+dsverify
+end
+case create8-coop
+ds8
+dscoop 0
+dscoop 1
+dscoop 2
+dscoop 3
+dscoop 4
+dscoop 5
+dscoop 4294967295
+dsinit
+dsverify
+end
+case device-misc
+ds8
+dscoop 2
+dscaps
+dscompact
+dsspeaker
+dsspeakerset 0
+dsspeaker
+dsspeakerset 4
+dsspeaker
+dsspeakerset 9
+dsspeaker
+dsspeakerset 10
+dsspeaker
+dsspeakerset 0x140004
+dsspeaker
+dsspeakerset 0xffffffff
+dsspeaker
+end
+case enum-deviceid
+dsenum
+dsenumw
+dscenum
+dscenumw
+dsdeviceid null
+dsdeviceid zero
+dsdeviceid playback
+dsdeviceid capture
+dsdeviceid voiceplayback
+dsdeviceid voicecapture
+end
+case buffer-create-errors
+ds8
+dscoop 2
+dsbuf 0 1000 pcm16s44 freq pan vol
+dsbcaps 0
+dsbfmt 0
+dsbuf 1 0 pcm16s44 freq
+dsbuf 1 1 pcm16s44 freq
+dsbuf 1 3 pcm16s44 freq
+dsbuf 1 4 pcm16s44 freq
+dsbuf 1 1001 pcm16s44 freq
+dsbuf 1 268435454 pcm16s44 freq
+dsbuf 1 268435455 pcm16s44 freq
+dsbuf 1 268435456 pcm16s44 freq
+dsbuf 1 1000 badtag freq
+dsbuf 1 1000 badalign freq
+dsbuf 1 1000 pcm16s44 x80000000
+dsbuf 2 0 none primary
+dsbuf 2 1000 none primary
+dsbuf 2 0 pcm16s44 primary
+dsbuf 3 1000 pcm16s44 primary freq
+end
+case buffer-create-matrix
+ds8
+dscoop 2
+dsbuf 0 4096 pcm8m8 freq
+dsbfmt 0
+dsbuf 1 4096 pcm8s44 freq
+dsbfmt 1
+dsbuf 2 4096 pcm16m22 freq
+dsbfmt 2
+dsbuf 3 4096 pcm16s44 freq
+dsbfmt 3
+dsbuf 4 4096 pcm16s48 freq
+dsbfmt 4
+dsbuf 5 4096 float32s44 freq
+dsbfmt 5
+dsbuf 0 4096 pcm16s44 lochw freq
+dsbuf 0 4096 pcm16s44 locsw freq
+dsbuf 0 4096 pcm16s44 lochw locsw freq
+dsbuf 0 4096 pcm16s44 static freq
+dsbuf 0 4096 pcm16s44 static lochw freq
+dsbuf 0 4096 pcm16s44 static locsw freq
+dsbuf 0 4096 pcm16s44 posnotify
+dsbuf 0 4096 pcm16s44 pos2 freq
+dsbuf 0 4096 pcm16s44 sticky freq
+dsbuf 0 4096 pcm16s44 global freq
+dsbuf 0 4096 pcm16s44 defer freq
+dsbuf 0 4096 pcm16s44 ctrlall
+dsbuf 0 4096 pcm16s44 mute3d
+dsbuf 0 4096 pcm16s44 mute3d ctrl3d
+dsbuf 0 4096 pcm16m22 mute3d ctrl3d
+dsbuf 0 4096 pcm16s44 locsw defer
+dsbuf 0 4096 pcm16s44 lochw defer
+dsbuf 0 4096 pcm16s44 static locsw freq
+dsbuf 0 4096 pcm16s44 sticky global freq
+dsbuf 0 4096 pcm16s44 pos2 defer freq
+dsbuf 0 4096 pcm16s44 posnotify fx
+end
+case buffer-create-primary-flags
+ds8
+dscoop 2
+dsbuf 0 0 none primary static
+dsbuf 0 0 none primary locsw
+dsbuf 0 0 none primary lochw
+dsbuf 0 0 none primary lochw locsw
+dsbuf 0 0 none primary locsw defer
+dsbuf 0 0 none primary lochw defer
+dsbuf 0 0 none primary defer
+dsbuf 0 0 none primary mute3d
+dsbuf 0 0 none primary mute3d ctrl3d
+dsbuf 0 0 none primary ctrl3d pan
+dsbuf 0 0 none primary ctrl3d vol
+dsbuf 0 0 none primary ctrl3d freq
+dsbuf 0 0 none primary sticky
+dsbuf 0 0 none primary global
+dsbuf 0 0 none primary pos2
+dsbuf 0 0 none primary pan
+dsbuf 0 0 none primary vol
+dsbuf 0 0 none primary freq
+dsbuf 0 0 none primary posnotify
+dsbuf 0 0 none primary fx
+dsbuf 0 0 none primary x80000000
+end
+case fx-create
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16m22 ctrl3d
+dsbuf 0 4096 pcm16s44 ctrl3d
+dsbuf 0 4096 pcm16m22 ctrl3d pan
+dsbuf 0 4096 pcm16m22 ctrl3d freq
+dsbuf 0 8192 pcm16s44 fx
+dsbuf 0 16384 pcm16s44 fx
+dsbuf 0 26459 pcm16s44 fx
+dsbuf 0 26460 pcm16s44 fx
+dsbuf 0 32768 pcm16s44 fx locsw
+dsbuf 0 32768 pcm16s44 fx ctrlall
+end
+case buffer-state
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 freq pan vol
+dsbget 0 freq
+dsbget 0 pan
+dsbget 0 vol
+dsbget 0 status
+dsbget 0 pos
+dsbset 0 freq 0
+dsbget 0 freq
+dsbset 0 freq 1
+dsbget 0 freq
+dsbset 0 freq 99
+dsbget 0 freq
+dsbset 0 freq 100
+dsbget 0 freq
+dsbset 0 freq 101
+dsbget 0 freq
+dsbset 0 freq 44100
+dsbget 0 freq
+dsbset 0 freq 100000
+dsbget 0 freq
+dsbset 0 freq 100001
+dsbget 0 freq
+dsbset 0 freq 200000
+dsbget 0 freq
+dsbset 0 freq 200001
+dsbget 0 freq
+dsbset 0 pan -10001
+dsbget 0 pan
+dsbset 0 pan -10000
+dsbget 0 pan
+dsbset 0 pan -1
+dsbget 0 pan
+dsbset 0 pan 0
+dsbget 0 pan
+dsbset 0 pan 1
+dsbget 0 pan
+dsbset 0 pan 10000
+dsbget 0 pan
+dsbset 0 pan 10001
+dsbget 0 pan
+dsbset 0 vol -10001
+dsbget 0 vol
+dsbset 0 vol -10000
+dsbget 0 vol
+dsbset 0 vol -1
+dsbget 0 vol
+dsbset 0 vol 0
+dsbget 0 vol
+dsbset 0 vol 1
+dsbget 0 vol
+dsbset 0 vol 10000
+dsbget 0 vol
+dsbset 0 vol 10001
+dsbget 0 vol
+dsbset 0 pos 0
+dsbget 0 pos
+dsbset 0 pos 1
+dsbget 0 pos
+dsbset 0 pos 3
+dsbget 0 pos
+dsbset 0 pos 4
+dsbget 0 pos
+dsbset 0 pos 5
+dsbget 0 pos
+dsbset 0 pos 4095
+dsbget 0 pos
+dsbset 0 pos 4096
+dsbget 0 pos
+dsbset 0 pos 4097
+dsbget 0 pos
+dsbset 0 pos 8192
+dsbget 0 pos
+end
+case buffer-play
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 freq
+dsbget 0 status
+dsbplay 0 0
+dsbget 0 status
+dsbstop 0
+dsbget 0 status
+dsbplay 0 1
+dsbget 0 status
+dsbstop 0
+dsbget 0 status
+dsbplay 0 2
+dsbget 0 status
+dsbstop 0
+dsbget 0 status
+dsbplay 0 16
+dsbget 0 status
+dsbstop 0
+dsbget 0 status
+dsbplay 0 4294967295
+dsbget 0 status
+dsbstop 0
+dsbget 0 status
+dsbrestore 0
+dsbinit 0
+end
+case buffer-primary
+ds8
+dscoop 2
+dsbuf 0 0 none primary
+dsbcaps 0
+dsbfmt 0
+dsbget 0 freq
+dsbget 0 pan
+dsbget 0 vol
+dsbget 0 status
+dsbget 0 pos
+dsbsetfmt 0 pcm16s44
+dsbfmt 0
+dsbsetfmt 0 pcm8m8
+dsbfmt 0
+dsbsetfmt 0 float32s44
+dsbfmt 0
+dsbsetfmt 0 badtag
+dsbfmt 0
+dsbsetfmt 0 badalign
+dsbfmt 0
+dsbsetfmt 0 none
+dsbfmt 0
+dsbcaps 0
+dsbset 0 freq 44100
+dsbset 0 pan 0
+dsbset 0 vol 0
+dsbset 0 pos 0
+dsbplay 0 0
+dsbget 0 status
+dsbstop 0
+dsblock 0 0 16 0
+dsbwrite 0 1
+dsbunlock 0
+dsbnotify 0 0
+dsbuf 1 4096 pcm16s44 freq
+dsbsetfmt 1 pcm8m8
+dsbfmt 1
+dsbinit 0
+dsbrestore 0
+end
+case buffer-primary-writeprimary
+ds8
+dscoop 4
+dsbuf 0 0 none primary
+dsbget 0 pos
+dsbset 0 pos 0
+dsbsetfmt 0 pcm16s44
+dsbfmt 0
+dsblock 0 0 8 0
+dsbwrite 0 1
+dsbunlock 0
+dsblock 0 0 16 0
+dsbunlock 0
+end
+case lock-grid
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 freq
+dsblock 0 0 0 0
+dsbunlock 0
+dsblock 0 0 1 0
+dsbunlock 0
+dsblock 0 0 4 0
+dsbunlock 0
+dsblock 0 1 4 0
+dsbunlock 0
+dsblock 0 4095 1 0
+dsbunlock 0
+dsblock 0 4095 2 0
+dsbunlock 0
+dsblock 0 4096 0 0
+dsbunlock 0
+dsblock 0 4096 1 0
+dsbunlock 0
+dsblock 0 4097 1 0
+dsbunlock 0
+dsblock 0 0 4096 0
+dsbunlock 0
+dsblock 0 0 4097 0
+dsbunlock 0
+dsblock 0 4080 32 0
+dsbunlock 0
+dsblock 0 0 0 1
+dsbunlock 0
+dsblock 0 0 1 1
+dsbunlock 0
+dsblock 0 100 0 1
+dsbunlock 0
+dsblock 0 4096 1 1
+dsbunlock 0
+dsblock 0 0 4097 1
+dsbunlock 0
+dsblock 0 0 0 2
+dsbunlock 0
+dsblock 0 1 0 2
+dsbunlock 0
+dsblock 0 0 16 2
+dsbunlock 0
+dsblock 0 0 16 3
+dsbunlock 0
+dsblock 0 0 16 4
+dsbunlock 0
+end
+case lock-memory
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 freq
+dsblock 0 0 32 0
+dsbwrite 0 1234
+dsbunlock 0
+dsblock 0 0 32 0
+dsbunlock 0
+dsblock 0 4080 32 0
+dsbwrite 0 99
+dsbunlock 0
+dsblock 0 4080 32 0
+dsbunlock 0
+dsbwrite 0 99
+dsbunlock 0
+end
+case buffer-duplicate
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 freq pan vol posnotify
+dsbset 0 vol -100
+dsblock 0 0 16 0
+dsbwrite 0 7
+dsbunlock 0
+dsbdup 1 0
+dsblock 1 0 16 0
+dsbunlock 1
+dsbget 1 vol
+dsbset 1 vol -200
+dsbget 0 vol
+dsbget 1 vol
+dsbinit 0
+dsbrestore 0
+end
+case buffer-notify
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16s44 posnotify
+dsbnotify 0 0
+dsbnotify 0 1 0
+dsbnotify 0 1 4095
+dsbnotify 0 1 4096
+dsbnotify 0 2 0 4095
+dsbnotify 0 2 0 1
+dsbnotify 0 2 1 2
+dsbnotify 0 2 1 3
+dsbnotify 0 2 1 4
+dsbnotify 0 1 4294967295
+dsbnotify 0 2 4095 4294967295
+dsbnotify 0 2 4294967295 4294967295
+dsbnotify 0 3 0 4095 4294967295
+end
+case notify-align
+ds8
+dscoop 2
+dsbuf 0 4096 pcm8m8 posnotify
+dsbnotify 0 2 0 1
+dsbnotify 0 2 0 2
+dsbuf 1 4096 pcm16s44 freq
+dsbnotify 1 0
+dsbnotify 1 1 0
+end
+case threed-listener
+ds8
+dscoop 2
+dsbuf 0 0 none primary ctrl3d
+ds3l 0
+ds3lget 0 all
+ds3lget 0 pos
+ds3lget 0 vel
+ds3lget 0 orient
+ds3lget 0 distance
+ds3lget 0 doppler
+ds3lget 0 rolloff
+ds3lcommit 0
+ds3b 0
+ds3lset 0 pos 0x3f800000 0x00000000 0x80000000 0
+ds3lget 0 pos
+ds3lset 0 vel 0x7fc00000 0x7f800000 0xbf800000 0
+ds3lget 0 vel
+ds3lset 0 orient 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x00000000 0
+ds3lget 0 orient
+ds3lset 0 orient 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0
+ds3lset 0 orient 0x00000000 0x00000000 0x3f800000 0x00000000 0x00000000 0x80000000 0
+ds3lset 0 distance 0x00000000 0
+ds3lset 0 distance 0x3f000000 0
+ds3lset 0 distance 0x7f800000 0
+ds3lset 0 distance 0x7fc00000 0
+ds3lset 0 doppler 0xbf800000 0
+ds3lset 0 doppler 0x00000000 0
+ds3lset 0 doppler 0x41200000 0
+ds3lset 0 doppler 0x41200001 0
+ds3lset 0 doppler 0x7fc00000 0
+ds3lset 0 rolloff 0xbf800000 0
+ds3lset 0 rolloff 0x00000000 0
+ds3lset 0 rolloff 0x41200000 0
+ds3lset 0 rolloff 0x41200001 0
+ds3lset 0 rolloff 0x7fc00000 0
+ds3lset 0 pos 0x3f800000 0x00000000 0x00000000 2
+ds3lset 0 pos 0x3f800000 0x00000000 0x00000000 4294967295
+ds3lget 0 all
+end
+case threed-all
+ds8
+dscoop 2
+dsbuf 0 0 none primary ctrl3d
+ds3lall 0 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x3f800000 0x3f800000 0
+ds3lget 0 all
+ds3lall 0 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x00000000 0x00000000 0x3f800000 0x3f800000 0
+ds3lget 0 all
+ds3lall 0 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x3f800000 0x3f800000 0
+ds3lget 0 all
+ds3lall 0 0x40000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x3f800000 0x3f800000 1
+ds3lget 0 all
+ds3lall 0 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x00000000 0x3f800000 0x3f800000 0x3f800000 2
+ds3lget 0 all
+ds3lcommit 0
+ds3lget 0 all
+end
+case threed-buffer-all
+ds8
+dscoop 2
+dsbuf 0 0 none primary ctrl3d
+dsbuf 1 4096 pcm16m22 ctrl3d
+ds3ball 1 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 10 20 0x3f800000 0x00000000 0x00000000 0 0x3f800000 0x42c80000 1 0
+ds3bget 1 all
+ds3ball 1 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 361 20 0x3f800000 0x00000000 0x00000000 0 0x3f800000 0x42c80000 1 0
+ds3bget 1 all
+ds3ball 1 0x40000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 10 20 0x3f800000 0x00000000 0x00000000 0 0x3f800000 0x42c80000 1 1
+ds3bget 1 pos
+ds3lcommit 0
+ds3bget 1 pos
+ds3ball 1 0x3f800000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 10 20 0x3f800000 0x00000000 0x00000000 0 0x3f800000 0x42c80000 1 2
+end
+case threed-buffer
+ds8
+dscoop 2
+dsbuf 0 4096 pcm16m22 ctrl3d freq
+ds3b 0
+ds3bget 0 all
+ds3bget 0 pos
+ds3bget 0 vel
+ds3bget 0 coneorient
+ds3bget 0 coneangles
+ds3bget 0 conevol
+ds3bget 0 maxdist
+ds3bget 0 mindist
+ds3bget 0 mode
+ds3bset 0 pos 0x3f800000 0x00000000 0x80000000 0
+ds3bget 0 pos
+ds3bset 0 vel 0x7fc00000 0x7f800000 0xbf800000 0
+ds3bget 0 vel
+ds3bset 0 coneorient 0x3f800000 0x00000000 0x00000000 0
+ds3bget 0 coneorient
+ds3bset 0 coneorient 0x00000000 0x00000000 0x80000000 0
+ds3bset 0 coneangles 10 20 0
+ds3bget 0 coneangles
+ds3bset 0 coneangles 0 360 0
+ds3bset 0 coneangles 361 360 0
+ds3bset 0 coneangles 30 20 0
+ds3bset 0 conevol -10000 0
+ds3bset 0 conevol 0 0
+ds3bset 0 conevol 1 0
+ds3bset 0 conevol -10001 0
+ds3bset 0 mindist 0x3f800000 0
+ds3bset 0 mindist 0x00000000 0
+ds3bset 0 mindist 0x7f800000 0
+ds3bset 0 maxdist 0x42c80000 0
+ds3bset 0 maxdist 0xbf800000 0
+ds3bset 0 maxdist 0x7f800000 0
+ds3bset 0 mode 0 0
+ds3bget 0 mode
+ds3bset 0 mode 1 0
+ds3bget 0 mode
+ds3bset 0 mode 2 0
+ds3bget 0 mode
+ds3bset 0 mode 3 0
+ds3bget 0 mode
+ds3bset 0 mode 4294967295 0
+ds3bget 0 mode
+ds3bset 0 pos 0x3f800000 0x00000000 0x00000000 2
+ds3bset 0 pos 0x3f800000 0x00000000 0x00000000 4294967295
+ds3bget 0 all
+end
+case threed-listener-deferred
+ds8
+dscoop 2
+dsbuf 0 0 none primary ctrl3d
+dsbuf 1 4096 pcm16m22 ctrl3d
+ds3lset 0 pos 0x3f800000 0x00000000 0x00000000 1
+ds3lget 0 pos
+ds3bset 1 pos 0x40000000 0x00000000 0x00000000 1
+ds3bget 1 pos
+ds3lcommit 0
+ds3lget 0 pos
+ds3bget 1 pos
+ds3lset 0 pos 0x40000000 0x00000000 0x00000000 0
+ds3lget 0 pos
+ds3lset 0 pos 0x3f800000 0x00000000 0x00000000 2
+ds3lget 0 pos
+ds3bset 1 pos 0x3f800000 0x00000000 0x00000000 2
+ds3bget 1 pos
+end
+case threed-buffer-deferred
+ds8
+dscoop 2
+dsbuf 0 0 none primary ctrl3d
+dsbuf 1 4096 pcm16m22 ctrl3d
+ds3bset 1 pos 0x00000000 0x00000000 0x00000000 0
+ds3bget 1 pos
+ds3lcommit 0
+ds3bget 1 pos
+ds3bset 1 pos 0x3f800000 0x00000000 0x00000000 1
+ds3bget 1 pos
+ds3lcommit 0
+ds3bget 1 pos
+ds3bset 1 pos 0x40000000 0x00000000 0x00000000 2
+ds3bget 1 pos
+ds3lcommit 0
+ds3bget 1 pos
+ds3bset 1 pos 0x4f800000 0x00000000 0x00000000 4294967295
+ds3bget 1 pos
+ds3lcommit 0
+ds3bget 1 pos
+end
+case fx-chain
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbacquire 0 0 1
+dsbfx 0 echo distortion compressor parameq waves
+dsbacquire 0 0 5
+dsbacquire 0 1 1
+dsbacquire 0 0 0
+dsbfxobj 0 0 echo
+dsbfxobj 0 1 echo
+dsbfxobj 0 0 distortion
+dsbfxobj 0 1 distortion
+dsbfxobj 0 0 compressor
+dsbfxobj 0 1 compressor
+dsbfxobj 0 0 parameq
+dsbfxobj 0 1 parameq
+dsbfxobj 0 0 waves
+dsbfxobj 0 1 waves
+dsbfxobj 0 0 gargle
+dsbfxobj 0 1 gargle
+dsbfxget 0 echo
+dsbfxget 0 distortion
+dsbfxget 0 compressor
+dsbfxget 0 parameq
+dsbfxget 0 waves
+dsbfx 0
+dsbfxget 0 echo
+end
+case fx-i3dl2-missing
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx
+dsbfx 0 i3dl2
+dsbfxobj 0 0 i3dl2
+dsbfxget 0 i3dl2
+dsbfxset 0 i3dl2 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+dsbfx 0 echo i3dl2 waves
+dsbfxobj 0 0 echo
+dsbfxpreset 0 0
+dsbfxgetpreset 0
+dsbfxquality 0 0
+dsbfxgetquality 0
+end
+case fx-gargle
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 gargle
+dsbfxget 0 gargle
+dsbfxset 0 gargle 1400000000000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle 0100000000000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle e803000001000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle 0000000000000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle e903000000000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle 1400000002000000
+dsbfxget 0 gargle
+dsbfxset 0 gargle 14000000ffffffff
+dsbfxget 0 gargle
+end
+case fx-chorus
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 chorus
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00000000000020410000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 0000c842000020410000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 0100c842000020410000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 0000c07f000020410000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000000000000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 000048420000c8420000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 000048420100c8420000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c6c2cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c642cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410100c642cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410100c6c2cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c84100000000010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c84100002041010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c84101002041010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f000000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f020000000000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3fffffffff0000804103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000000003000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000a04103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000100a04103000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000804100000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000804104000000
+dsbfxget 0 chorus
+dsbfxset 0 chorus 00004842000020410000c841cdcc8c3f010000000000804105000000
+dsbfxget 0 chorus
+end
+case fx-flanger
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 flanger
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000000000000c842000048c20000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 0000c8420000c842000048c20000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 0100c8420000c842000048c20000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c8420000c6c20000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c8420000c6420000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c8420100c6420000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e000000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e020000000000004002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000000002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000804002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000100804002000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000004000000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000004004000000
+dsbfxget 0 flanger
+dsbfxset 0 flanger 000048420000c842000048c20000803e010000000000004005000000
+dsbfxget 0 flanger
+end
+case fx-echo
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 echo
+dsbfxget 0 echo
+dsbfxset 0 echo 00000000000048420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 0000c842000048420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 0100c842000048420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000000000000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 000048420000c8420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 000048420100c8420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000803f0000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa440000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 0000484200004842ffff7f3f0000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420100fa440000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa430000803f00000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa430000fa4400000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa43ffff7f3f00000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa430000fa4300000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa430000fa4301000000
+dsbfxget 0 echo
+dsbfxset 0 echo 00004842000048420000fa430000fa4302000000
+dsbfxget 0 echo
+end
+case fx-distortion
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 distortion
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000070c10000704100001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000000000000704100001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 010070c10000704100001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 010000000000704100001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10000000000001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10000c84200001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10100c84200001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c1000070410000c842000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c1000070410000fa45000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c100007041ffffc742000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c1000070410100fa45000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10000704100001645000016450000c842
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10000704100001645000016450000fa45
+dsbfxget 0 distortion
+dsbfxset 0 distortion 000090c10000704100001645000016450100fa45
+dsbfxget 0 distortion
+end
+case fx-compressor
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 compressor
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000070c100002041000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000704200002041000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 010070c100002041000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0100704200002041000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000ad7233c000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000fa43000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000d0233c000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000100fa43000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048420000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000204100803b450000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041ffff47420000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000204101803b450000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000204100004843000070c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000204100004843000000000000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 000000000000204100004843010000000000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10000803f00008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10000c84200008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c1ffff7f3f00008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10100c84200008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10000404000000000
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10000404000008040
+dsbfxget 0 compressor
+dsbfxset 0 compressor 0000000000002041000048430000a0c10000404001008040
+dsbfxget 0 compressor
+end
+case fx-parameq
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 parameq
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000a0420000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 00007a460000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq ffff9f420000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 01007a460000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000c07f0000404100000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450000803f00000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450000104200000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa45ffff7f3f00000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450100104200000000
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa4500004041000070c1
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450000404100007041
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa4500004041010070c1
+dsbfxget 0 parameq
+dsbfxset 0 parameq 0000fa450000404101007041
+dsbfxget 0 parameq
+end
+case fx-waves
+ds8
+dscoop 2
+dsbuf 0 32768 pcm16s44 fx freq pan vol
+dsbfx 0 waves
+dsbfxget 0 waves
+dsbfxset 0 waves 0000c0c20000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 0100c0c20000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 010000000000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000c0c200007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000100c0c200007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 00000000000000006f12833a6f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000803b456f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 00000000000000000010833a6f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000001803b456f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a446f12833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a4477be7f3f
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a440010833a
+dsbfxget 0 waves
+dsbfxset 0 waves 000000000000000000007a440000803f
+dsbfxget 0 waves
+end
+case capture-create
+dscap8
+dscapinit
+dscapcaps
+capbuf 0 0 pcm16s44
+capbuf 0 1 pcm16s44
+capbuf 0 3 pcm16s44
+capbuf 0 4 pcm16s44
+capbuf 0 5 pcm16s44
+capbuf 0 8 pcm16s44
+capbuf 0 1000 pcm16s44
+capbuf 0 1001 pcm16s44
+capbuf 0 1004 pcm16s44
+capbuf 0 26460 pcm16s44
+capbuf 0 268435452 pcm16s44
+capbuf 0 268435453 pcm16s44
+capbuf 0 268435454 pcm16s44
+capbuf 0 268435455 pcm16s44
+capbuf 0 268435456 pcm16s44
+capbuf 1 1000 badtag
+capbuf 1 1000 badalign
+capbuf 1 1000 none
+capbuf 1 1000 pcm8m8
+capbuf 1 1001 pcm8m8
+capbuf 1 1000 pcm16m22
+capbuf 1 1002 pcm16m22
+capbuf 1 4096 pcm16s44
+capbcaps 1
+capbfmt 1
+end
+case capture-state
+dscap8
+dscapcaps
+capbuf 0 4096 pcm16s44
+capbcaps 0
+capbfmt 0
+capbget 0 status
+capbget 0 pos
+capbinit 0
+capblock 0 0 0 0
+capbunlock 0
+capblock 0 0 1 0
+capbunlock 0
+capblock 0 0 16 0
+capbunlock 0
+capblock 0 4095 2 0
+capbunlock 0
+capblock 0 4096 1 0
+capbunlock 0
+capblock 0 0 4096 0
+capbunlock 0
+capblock 0 0 4097 0
+capbunlock 0
+capblock 0 0 0 1
+capbunlock 0
+capblock 0 1 0 1
+capbunlock 0
+capblock 0 100 32 1
+capbunlock 0
+capblock 0 4095 16 1
+capbunlock 0
+capblock 0 4096 16 1
+capbunlock 0
+capblock 0 0 1 2
+capbunlock 0
+capbstart 0 0
+capbget 0 status
+capbstop 0
+capbget 0 status
+capbstart 0 1
+capbget 0 status
+capbstop 0
+capbget 0 status
+capbstart 0 2
+capbget 0 status
+capbstop 0
+capbget 0 status
+capbstart 0 16
+capbget 0 status
+capbstop 0
+capbget 0 status
+capbstart 0 4294967295
+capbget 0 status
+capbstop 0
+capbget 0 status
+end
+case capture7
+dscap
+dscapinit
+dscapcaps
+capbuf 0 4096 pcm16s44
+capbfxstatus 0 2
+capbfxobj 0 0 aec
+capbfxget 0 aec
+capbfxset 0 aec 000000000000000000000000
+capbfxreset 0 aec
+capbfxaecstatus 0
+end
+case capture-fx
+dscap8
+capbuf 0 4096 pcm16s44 fx aec ns
+capbcaps 0
+capbfxstatus 0 2
+capbfxobj 0 0 aec
+capbfxobj 0 1 aec
+capbfxobj 0 0 ns
+capbfxget 0 aec
+capbfxget 0 ns
+capbfxset 0 aec 000000000000000000000000
+capbfxset 0 ns 00000000
+capbfxreset 0 aec
+capbfxreset 0 ns
+capbfxaecstatus 0
+end
+case fullduplex
+dsfd
+end

@@ -15,6 +15,7 @@ pub const FILES: &[(&str, &str)] = &[
     file!("d3d11"),
     file!("wic"),
     file!("ddraw"),
+    file!("dsound"),
     file!("opengl"),
     file!("d3d7"),
     file!("gdiplus"),
