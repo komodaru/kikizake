@@ -114,6 +114,24 @@ proptest! {
         }
     }
 
+    // Compare the new narrow cast with the former widened truncation for every width,
+    // including the unchanged wide fallback. Raw bits exercise NaNs and signed zero.
+    #[test]
+    fn ints_match_widened_truncation(bits: u32) {
+        let c = f32::from_bits(bits);
+        for n in 1..64u32 {
+            for signed in [false, true] {
+                let e = i32::try_from(n.wrapping_sub(u32::from(signed))).unwrap();
+                let bound = 2f64.powi(e);
+                let min = if signed { -bound } else { 0.0 };
+                let max = bound - 1.0;
+                let t = if c.is_nan() { 0.0 } else { f64::from(c).trunc() };
+                let want = (t.clamp(min, max) as i64).cast_unsigned() & u64::MAX.wrapping_shr(64u32.wrapping_sub(n));
+                prop_assert_eq!(to_int(c, n, signed), want, "width {} signed {} bits {:08x}", n, signed, bits);
+            }
+        }
+    }
+
     /// a cleared texel is as wide as its format and the same color gives the same bytes
     #[test]
     fn clears_fill_one_texel(f in 0u32..200, rgba: [u32; 4]) {
