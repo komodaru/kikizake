@@ -1,12 +1,14 @@
 /*
  * GdipDrawString の描いた画素を書くゲストが共に使う絵。gdiplus.h の後に取り込む。
  *
- * 一つの場合は一行: 名前、状態、背景と違う画素の範囲 (左 上 右 下)、範囲の画素のハッシュ。SHOWN を定めて作ると、続けて画素も書く。
+ * 一つの場合は一行: 名前、状態、背景と違う画素の範囲 (左 上 右 下)、違う画素の場所と値のハッシュ。
  */
 #ifndef SAKE_GUEST_GDIPSHOW_H
 #define SAKE_GUEST_GDIPSHOW_H
 
 #include "gdipdraw.h"
+
+IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ brush);
 
 #define WIDTH 240
 #define HEIGHT 96
@@ -20,13 +22,9 @@ static GPOBJ graphics, black;
 static inline void canvas(DWORD format, DWORD back) {
     static DWORD shown;
     static GPOBJ image;
-    int x;
-    int y;
-    for (y = 0; y < HEIGHT; y++) {
-        for (x = 0; x < WIDTH; x++) {
-            pixels[y][x] = back;
-        }
-    }
+    DWORD *at = pixels[0];
+    DWORD count = WIDTH * HEIGHT;
+    __asm__ volatile("rep stosl" : "+D"(at), "+c"(count) : "a"(back) : "memory");
     if (shown == format) {
         return;
     }
@@ -40,6 +38,14 @@ static inline void canvas(DWORD format, DWORD back) {
     GdipSetPageUnit(graphics, PIXELS);
 }
 
+/* `at` からの `count` 個の画素の、`back` と違う初めの画素の番号。無ければ `count`。 */
+static inline int until_drawn(const DWORD *at, DWORD count, DWORD back) {
+    DWORD left = count;
+    BYTE equal;
+    __asm__ volatile("cmpl %%eax, %%eax\n\trepe scasl\n\tsete %2" : "+D"(at), "+c"(left), "=q"(equal) : "a"(back) : "cc", "memory");
+    return (int)(count - left) - (equal ? 0 : 1);
+}
+
 /* 描いた状態と、`back` と違う画素の範囲と中身。 */
 static inline void tell(DWORD status, DWORD back) {
     int left = WIDTH;
@@ -47,15 +53,23 @@ static inline void tell(DWORD status, DWORD back) {
     int top = HEIGHT;
     int bottom = 0;
     DWORD hash = 0x811c9dc5u;
-    int x;
     int y;
     for (y = 0; y < HEIGHT; y++) {
-        for (x = 0; x < WIDTH; x++) {
-            if (pixels[y][x] != back) {
-                left = x < left ? x : left;
-                right = x >= right ? x + 1 : right;
-                top = y < top ? y : top;
-                bottom = y + 1;
+        const DWORD *row = pixels[y];
+        int x = until_drawn(row, WIDTH, back);
+        if (x == WIDTH) {
+            continue;
+        }
+        left = x < left ? x : left;
+        top = y < top ? y : top;
+        bottom = y + 1;
+        while (x < WIDTH) {
+            hash = (hash ^ row[x] ^ (DWORD)(y * WIDTH + x)) * 0x01000193u;
+            hash ^= hash >> 15;
+            x++;
+            right = x > right ? x : right;
+            if (x < WIDTH && row[x] == back) {
+                x += until_drawn(row + x, (DWORD)(WIDTH - x), back);
             }
         }
     }
@@ -63,38 +77,19 @@ static inline void tell(DWORD status, DWORD back) {
     /* Windows は、中の表を初めて作るか広げるときだけ、最後のエラーを 0 にする。いつ広げるかは答えでないので見ない。 */
     SetLastError(MARK);
     say_status(status);
-    if (right == 0) {
-        end_line();
-        return;
+    if (right != 0) {
+        say(" ");
+        say_dec((DWORD)left);
+        say(" ");
+        say_dec((DWORD)top);
+        say(" ");
+        say_dec((DWORD)right);
+        say(" ");
+        say_dec((DWORD)bottom);
+        say(" ");
+        say_hex(hash);
     }
-    for (y = top; y < bottom; y++) {
-        for (x = left; x < right; x++) {
-            hash = (hash ^ pixels[y][x]) * 0x01000193u;
-            hash ^= hash >> 15;
-        }
-    }
-    say(" ");
-    say_dec((DWORD)left);
-    say(" ");
-    say_dec((DWORD)top);
-    say(" ");
-    say_dec((DWORD)right);
-    say(" ");
-    say_dec((DWORD)bottom);
-    say(" ");
-    say_hex(hash);
     end_line();
-    for (y = top; y < bottom; y++) {
-        say("|");
-        for (x = left; x < right; x++) {
-            DWORD p = pixels[y][x];
-            if (p == back) { say("."); }
-            else if (p == BLACK) { say("#"); }
-            else if (p >> 24 == 255 && (p & 255) == (p >> 8 & 255) && (p & 255) == (p >> 16 & 255)) { static const char H[] = "0123456789abcdef"; char c[3]; c[0] = H[p >> 4 & 15]; c[1] = H[p & 15]; c[2] = 0; say(c); }
-            else { say("("); say_hex(p); say(")"); }
-        }
-        end_line();
-    }
 }
 
 /* 白い絵に黒で描いた答え。 */
