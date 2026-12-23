@@ -211,7 +211,28 @@ pub fn from_rgb9e5(b: u32) -> [f32; 3] {
     [(b & 511) as f64 * scale, (b >> 9 & 511) as f64 * scale, (b >> 18 & 511) as f64 * scale].map(|v| v as f32)
 }
 
+/// A complete little-endian byte range for a whole-byte field.
+fn byte_range(at: u32, n: u32) -> Option<std::ops::Range<usize>> {
+    if !at.is_multiple_of(8) || !n.is_multiple_of(8) || n > 64 {
+        return None;
+    }
+    let start = usize::try_from(at / 8).ok()?;
+    let width = usize::try_from(n / 8).ok()?;
+    Some(start..start.checked_add(width)?)
+}
+
 fn put(out: &mut [u8], at: u32, n: u32, v: u64) {
+    if let Some(range) = byte_range(at, n) {
+        if range.is_empty() {
+            return;
+        }
+        let bytes = v.to_le_bytes();
+        let width = range.len();
+        if let (Some(dst), Some(src)) = (out.get_mut(range), bytes.get(..width)) {
+            dst.copy_from_slice(src);
+            return;
+        }
+    }
     for i in 0..n {
         let bit = at + i;
         let byte = (bit / 8) as usize;
@@ -224,6 +245,17 @@ fn put(out: &mut [u8], at: u32, n: u32, v: u64) {
 }
 
 fn get(b: &[u8], at: u32, n: u32) -> u64 {
+    if let Some(range) = byte_range(at, n) {
+        if range.is_empty() {
+            return 0;
+        }
+        let mut bytes = [0; 8];
+        let width = range.len();
+        if let (Some(dst), Some(src)) = (bytes.get_mut(..width), b.get(range)) {
+            dst.copy_from_slice(src);
+            return u64::from_le_bytes(bytes);
+        }
+    }
     (0..n).fold(0, |v, i| v | ((b[((at + i) / 8) as usize] >> ((at + i) % 8) & 1) as u64) << i)
 }
 
@@ -339,7 +371,7 @@ pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
         }
         47 => {
             hit(clause::CONV_STENCIL);
-            v = [0, get(b, 24, 8) as u32, 0, 1];
+            v = [0, u32::from(*b.get(3).ok_or(Fail::Bad)?), 0, 1];
         }
         88 | 93 => {
             // (the X byte reads as an alpha of 1)
@@ -542,6 +574,40 @@ pub fn decode_f(f: &Format, b: &[u8]) -> Res<[f32; 4]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn fields_match_bitwise_reference() {
+        let samples = [
+            [0; 16], [255; 16],
+            std::array::from_fn(|i| u8::try_from(i).unwrap().wrapping_mul(17)),
+            std::array::from_fn(|i| 255u8.wrapping_sub(u8::try_from(i).unwrap().wrapping_mul(13))),
+        ];
+        for before in samples {
+            for at in 0..=128u32 {
+                for width in 0..=64u32.min(128u32.wrapping_sub(at)) {
+                    let expected = (0..width).fold(0, |v, i| {
+                        let bit = at.wrapping_add(i);
+                        let byte = before.get(usize::try_from(bit / 8).unwrap()).unwrap();
+                        v | u64::from(byte.wrapping_shr(bit % 8) & 1).wrapping_shl(i)
+                    });
+                    assert_eq!(get(&before, at, width), expected);
+                    for value in [0u64, u64::MAX, 0x1357_9bdf_2468_ace0] {
+                        let mut reference = before;
+                        for i in 0..width {
+                            let bit = at.wrapping_add(i);
+                            let byte = reference.get_mut(usize::try_from(bit / 8).unwrap()).unwrap();
+                            let mask = 1u8.wrapping_shl(bit % 8);
+                            let v = u8::try_from(value.wrapping_shr(i) & 1).unwrap();
+                            *byte = (*byte & !mask) | v.wrapping_shl(bit % 8);
+                        }
+                        let mut actual = before;
+                        put(&mut actual, at, width, value);
+                        assert_eq!(actual, reference);
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn half_floats() {
         let h = |v: f32| to_small_float(v, 5, 10, true);

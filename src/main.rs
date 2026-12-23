@@ -109,7 +109,7 @@ fn cli() -> Result<i32, Code> {
         ["spec"] => {
             let cov = kikizake::spec::coverage();
             for c in kikizake::spec::clauses() {
-                println!("{:24} {:9} {:5}  {}", c.id, c.status, cov.get(&c.id).map_or(0, |v| v.len()), c.text);
+                println!("{}", c.coverage_line(cov.get(&c.id).map_or(0, |v| v.len())));
             }
         }
         ["learn", rest @ ..] => return Ok(kikizake::learn::main(rest)),

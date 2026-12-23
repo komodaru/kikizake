@@ -382,7 +382,14 @@ pub fn to_srgb(c: f32, n: u32) -> u64 {
     if c.is_nan() {
         return 0;
     }
-    let c = c.clamp(0.0, 1.0);
+    // Clamped endpoints have known curve values, regardless of how far
+    // the input lies outside [0, 1]. Keep the original f32 arithmetic at 1.
+    if c <= 0.0 {
+        return to_unorm(0.0, n);
+    }
+    if c >= 1.0 {
+        return to_unorm(1.055f32 - 0.055, n);
+    }
     let s = if c <= 0.0031308 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
     to_unorm(s, n)
 }
@@ -500,6 +507,13 @@ pub fn clear_input(v: u32) -> u32 {
 
 /// the bytes of a texel of format f cleared to `rgba` (float bits)
 pub fn clear_texel(f: u32, rgba: [u32; 4]) -> Option<Vec<u8>> {
+    // R32_FLOAT is a single full-width channel. Preserve denormal and
+    // clause handling, without constructing a generic channel layout.
+    if f == 41 {
+        let value = clear_input(rgba[0]);
+        hit(clause::D3D12_CLEAR_FLOAT32);
+        return Some(value.to_le_bytes().to_vec());
+    }
     let chans = channel_array(f)?;
     let (bytes, _, _) = block(f)?;
     let mut t = 0u128;

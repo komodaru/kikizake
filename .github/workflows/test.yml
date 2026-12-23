@@ -175,7 +175,13 @@ jobs:
         run: |
           grep -E '^kikizake_|test result' test.log >> "$GITHUB_STEP_SUMMARY" || true
           set -o pipefail
-          cargo run -q --release -- spec | tail -1 >> "$GITHUB_STEP_SUMMARY"
+          # Reuse the already verified empty-recording coverage scan. If the
+          # test did not produce exactly one row, retain the original CLI scan.
+          if [ "$(grep -c '^spec-summary: ' test.log || true)" = 1 ]; then
+            sed -n 's/^spec-summary: //p' test.log >> "$GITHUB_STEP_SUMMARY"
+          else
+            cargo run -q --release -- spec | tail -1 >> "$GITHUB_STEP_SUMMARY"
+          fi
           # (the coverage dashboard: the models against Windows per suite, the clauses per API,
           # the open and assumed wells — one scan, the one `kikizake trace` makes)
           cargo run -q --release -- coverage | tee coverage.md >> "$GITHUB_STEP_SUMMARY"
