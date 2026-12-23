@@ -1,6 +1,6 @@
 /* GdipDrawString の、下線と打ち消し線。太さと高さ、行の中の範囲、字との重なり方を測る。 */
 #include "gdiplus.h"
-#include "gdipshow.h"
+#include "gdipdump.h"
 
 IMPORT DWORD WINAPI GdipSetSmoothingMode(GPOBJ graphics, int mode);
 
