@@ -499,19 +499,19 @@ pub fn dxt_colour(c0: u16, c1: u16, idx: u32) -> [f32; 3] {
         f32::from(c & m) * (1.0 / f32::from(m))
     };
     let ex = |c: u16| [unit(c >> 11, 5), unit(c >> 5, 6), unit(c, 5)];
-    let (e0, e1) = (ex(c0), ex(c1));
-    let four = c0 > c1;
-    std::array::from_fn(|k| {
-        let (a, b) = (e0[k], e1[k]);
-        match (idx, four) {
-            (0, _) => a,
-            (1, _) => b,
-            (2, true) => a + (b - a) * (1.0 / 3.0),
-            (3, true) => a + (b - a) * (2.0 / 3.0),
-            (2, false) => a + (b - a) * 0.5,
-            (_, false) | (_, true) => 0.0,
-        }
-    })
+    // Choose the palette entry before expanding the endpoints. Endpoints
+    // and the transparent entry do not require the other endpoint at all.
+    let factor = match (idx, c0 > c1) {
+        (0, _) => return ex(c0),
+        (1, _) => return ex(c1),
+        (2, true) => 1.0 / 3.0,
+        (3, true) => 2.0 / 3.0,
+        (2, false) => 0.5,
+        _ => return [0.0; 3],
+    };
+    let [a0, a1, a2] = ex(c0);
+    let [b0, b1, b2] = ex(c1);
+    [(a0, b0), (a1, b1), (a2, b2)].map(|(a, b)| a + (b - a) * factor)
 }
 
 /// DXT3's alpha of 4 bits a4 as D3DX reads it: a4 * (1/15) in f32 (D3DX9.LOAD.DXT)
