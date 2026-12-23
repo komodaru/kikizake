@@ -190,6 +190,43 @@ DDRAW_FLIP_RULES = [
     ("ddchain 0 1", r"chain [1-8]", "IDirectDrawSurface7_GetAttachedSurface", True),
     ("ddflip", rf"flip {DDRAW_HRESULT}", "IDirectDrawSurface7_Flip", True),
 ]
+D3D7_BOOT_RESULT = r"d3d (?:ok|qi [0-9a-f]{8})"
+D3D7_DEV_RESULT = r"d3ddev(?: ok| (?:surface |z |attach |viewport )?hr [0-9a-f]{8})"
+D3D7_RT_DUMP = r"dd rt \d+ \d+ \d+"
+D3D7_Z_DUMP = r"dd z \d+ \d+ \d+"
+D3D7_RULES = [
+    ("d3d 1", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 2", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 3", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 1", D3D7_DEV_RESULT, "IDirectDraw_CreateSurface", True),
+    ("d3d 2", D3D7_DEV_RESULT, "IDirectDraw_CreateSurface", True),
+    ("d3d 3", D3D7_DEV_RESULT, "IDirectDraw4_CreateSurface", True),
+    ("d3d 7", D3D7_DEV_RESULT, "IDirectDraw7_CreateSurface", True),
+    ("d3d 1", D3D7_RT_DUMP, "IDirectDrawSurface_Lock IDirectDrawSurface_Unlock", True),
+    ("d3d 2", D3D7_RT_DUMP, "IDirectDrawSurface_Lock IDirectDrawSurface_Unlock", True),
+    ("d3d 3", D3D7_RT_DUMP, "IDirectDrawSurface4_Lock IDirectDrawSurface4_Unlock", True),
+    ("d3d 7", D3D7_RT_DUMP, "IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock", True),
+    (
+        "d3d 3",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface4_AddAttachedSurface IDirectDrawSurface4_Lock IDirectDrawSurface4_Unlock",
+        True,
+    ),
+    (
+        "d3d 7",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface7_AddAttachedSurface IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock",
+        True,
+    ),
+]
+D3D7_DEV_RULES = [
+    (
+        "d3d 2",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface_AddAttachedSurface IDirectDrawSurface_Lock IDirectDrawSurface_Unlock",
+        True,
+    ),
+]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
     "ddraw": DDRAW_BASE_RULES,
@@ -199,6 +236,8 @@ RULES = {
     "ddlock": DDRAW_BASE_RULES + DDRAW_LOCK_RULES,
     "ddflip": DDRAW_BASE_RULES + DDRAW_LOCK_RULES + DDRAW_FLIP_RULES,
     "dd8": DDRAW_BASE_RULES + DDRAW_CLIP_RULES + DDRAW_PALETTE_RULES + DDRAW_DC_RULES + DDRAW_LOCK_RULES,
+    "d3d7": D3D7_RULES,
+    "d3d7dev": D3D7_DEV_RULES,
     "ntstr": [
         (op, op, api)
         for op, api in zip(
