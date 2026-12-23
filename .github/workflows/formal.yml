@@ -85,6 +85,8 @@ jobs:
       - name: Lean proofs (every theorem; a warning, sorry among them, is an error)
         working-directory: spec/lean
         run: lake build
+      - name: Check the Lean batch wire protocol
+        run: python3 -B tests/lean_batch.py spec/lean/.lake/build/bin/mirror
       - run: cargo build -q --release
       - name: The Lean definitions against the models
         run: |
@@ -95,7 +97,7 @@ jobs:
           pids=()
           for ((shard = 0; shard < workers; shard++)); do
             (
-              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --balanced-shard "$shard" "$workers" \
+              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --batch-shard "$shard" "$workers" \
                 | tee "lean-$shard.log" | sed -u "s/^/[Lean $shard] /"
             ) &
             pids+=("$!")

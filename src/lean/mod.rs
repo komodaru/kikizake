@@ -7,6 +7,7 @@
 
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, BufWriter, Write};
+mod batch;
 use std::process::{Command, Stdio};
 
 mod d3d11;
@@ -313,16 +314,33 @@ pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
     Ok(reports)
 }
 
-fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) -> Result<(), String> {
+fn compare(exe: &str, ms: Vec<&'static Mirror>, report: impl FnMut(Report)) -> Result<(), String> {
+    compare_wire(exe, ms, false, report)
+}
+
+fn compare_wire(exe: &str, ms: Vec<&'static Mirror>, binary: bool, mut report: impl FnMut(Report)) -> Result<(), String> {
     if ms.is_empty() {
         return Err("no mirror by that name".into());
     }
-    let mut child = Command::new(exe).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("{exe}: {e}"))?;
+    let mut command = Command::new(exe);
+    if binary { command.arg("--binary"); }
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("{exe}: {e}"))?;
     let stdin = child.stdin.take().ok_or("no stdin")?;
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let feed = ms.clone();
     let writer = std::thread::spawn(move || -> std::io::Result<()> {
         let mut w = BufWriter::with_capacity(1 << 20, stdin);
+        if binary {
+            let mut bw = batch::Writer::new(w);
+            for m in feed {
+                let mut err = Ok(());
+                (m.inputs)(&mut |a| {
+                    if err.is_ok() { err = bw.push(m.name, a); }
+                });
+                err?;
+            }
+            return bw.finish();
+        }
         for m in feed {
             let mut err = Ok(());
             (m.inputs)(&mut |a| {
@@ -337,12 +355,34 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
     let mut reader = BufReader::with_capacity(1 << 20, stdout);
     let mut got = String::new();
     let mut want = String::new();
+    let mut numeric = Vec::new();
     let mut lost = None;
     for m in &ms {
         let mut r = Report { name: m.name, calls: 0, differ: Vec::new() };
         let mut differ = 0usize;
         (m.inputs)(&mut |a| {
             if lost.is_some() {
+                return;
+            }
+            if binary {
+                let present = match batch::read_answer(&mut reader, &mut numeric) {
+                    Ok(Some(v)) => v,
+                    Ok(None) => { lost = Some("the mirror stopped answering".into()); return; }
+                    Err(e) => { lost = Some(e.to_string()); return; }
+                };
+                r.calls = r.calls.saturating_add(1);
+                let expected = (m.model)(a);
+                if !present || expected.as_deref() != Some(numeric.as_slice()) {
+                    differ = differ.saturating_add(1);
+                    if r.differ.len() < 5 {
+                        let display = |v: Option<&[i64]>| match v {
+                            Some(v) => v.iter().map(i64::to_string).collect::<Vec<_>>().join(" "),
+                            None => "outside".into(),
+                        };
+                        r.differ.push(format!("{}: lean {}, model {}", line(m.name, a),
+                            display(present.then_some(numeric.as_slice())), display(expected.as_deref())));
+                    }
+                }
                 return;
             }
             match read_answer(&mut reader, &mut got) {
@@ -377,11 +417,17 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
     // Require exactly one answer per input. Close the pipe on a protocol error
     // so a child blocked writing extra answers cannot keep the writer waiting.
     if lost.is_none() {
-        lost = match read_answer(&mut reader, &mut got) {
+        lost = if binary {
+            match batch::read_answer(&mut reader, &mut numeric) {
+                Ok(None) => None,
+                Ok(Some(_)) => Some("unexpected extra mirror answer".into()),
+                Err(e) => Some(e.to_string()),
+            }
+        } else { match read_answer(&mut reader, &mut got) {
             Ok(false) => None,
             Ok(true) => Some(format!("unexpected extra mirror answer: {got}")),
             Err(e) => Some(e.to_string()),
-        };
+        }};
     }
     drop(reader);
     if lost.is_some() {
@@ -402,10 +448,10 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
 }
 
 pub fn main(args: &[&str]) -> i32 {
-    let (exe, only, shard, balanced) = match args {
-        [exe] => (*exe, None, (0, 1), false),
-        [exe, only] => (*exe, Some(*only), (0, 1), false),
-        [exe, mode @ ("--shard" | "--balanced-shard"), index, count, filter @ ..] if filter.len() <= 1 => {
+    let (exe, only, shard, balanced, binary) = match args {
+        [exe] => (*exe, None, (0, 1), false, false),
+        [exe, only] => (*exe, Some(*only), (0, 1), false, false),
+        [exe, mode @ ("--shard" | "--balanced-shard" | "--batch-shard"), index, count, filter @ ..] if filter.len() <= 1 => {
             let (Ok(index), Ok(count)) = (index.parse::<usize>(), count.parse::<usize>()) else {
                 eprintln!("invalid Lean shard: {index} of {count}");
                 return 2;
@@ -414,10 +460,10 @@ pub fn main(args: &[&str]) -> i32 {
                 eprintln!("invalid Lean shard: {index} of {count}");
                 return 2;
             }
-            (*exe, filter.first().copied(), (index, count), *mode == "--balanced-shard")
+            (*exe, filter.first().copied(), (index, count), *mode != "--shard", *mode == "--batch-shard")
         }
         _ => {
-            eprintln!("usage: kikizake lean <mirror> [--shard|--balanced-shard <zero-based index> <count>] [mirror name prefix]");
+            eprintln!("usage: kikizake lean <mirror> [--shard|--balanced-shard|--batch-shard <zero-based index> <count>] [mirror name prefix]");
             return 2;
         }
     };
@@ -429,7 +475,7 @@ pub fn main(args: &[&str]) -> i32 {
     } else {
         selected_mirrors(only, shard)
     };
-    let result = compare(exe, ms, |r| {
+    let result = compare_wire(exe, ms, binary, |r| {
         checked = checked.saturating_add(1);
         let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
         println!("{} {} calls {state}", r.name, r.calls);
