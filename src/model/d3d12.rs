@@ -16,7 +16,7 @@
 //! "IDXGIFactory::MakeWindowAssociation".
 
 use crate::spec::clause;
-use super::dxgi_format::{block, channels, dims, planar_depth, Chan, Enc, FLIP};
+use super::dxgi_format::{block, channel_array, dims, planar_depth, Chan, Enc, FLIP};
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::resource_desc::Desc;
@@ -500,10 +500,10 @@ pub fn clear_input(v: u32) -> u32 {
 
 /// the bytes of a texel of format f cleared to `rgba` (float bits)
 pub fn clear_texel(f: u32, rgba: [u32; 4]) -> Option<Vec<u8>> {
-    let chans = channels(f)?;
+    let chans = channel_array(f)?;
     let (bytes, _, _) = block(f)?;
     let mut t = 0u128;
-    for ch in &chans {
+    for ch in chans.iter().flatten() {
         let v = chan_value(ch, clear_input(rgba[ch.src]));
         t |= (v as u128) << ch.at;
     }
