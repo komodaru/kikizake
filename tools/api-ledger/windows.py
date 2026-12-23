@@ -132,8 +132,73 @@ D2D_SUITES = (
     "d2d d2dgradientmap d2dhugecurve d2dlimits d2dmatrix d2doutlinehollow d2droundturn "
     "d2dwidendash d2dwidendashcurve d2dwidenstyle d2dwidenworld"
 ).split()
+DDRAW_HRESULT = r"[0-9a-f]{8}"
+DDRAW_SURFACE_DUMP = r"dd \d+ \d+ \d+ \d+"
+DDRAW_BASE_RULES = [
+    ("dd", r"dd ok", "DirectDrawCreateEx IDirectDraw7_SetCooperativeLevel", True),
+    ("ddsurf", rf"ddsurf failed {DDRAW_HRESULT}", "IDirectDraw7_CreateSurface", True),
+    ("ddsurf", DDRAW_SURFACE_DUMP, "IDirectDraw7_CreateSurface", True),
+    ("dddump", DDRAW_SURFACE_DUMP, "IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock", True),
+    ("ddblt", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_Blt", True),
+    ("ddcolor", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_Blt", True),
+    ("ddfast", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_BltFast", True),
+    ("ddkey", rf"ddkey hr {DDRAW_HRESULT}", "IDirectDrawSurface7_SetColorKey", True),
+]
+DDRAW_CLIP_RULES = [
+    (
+        "ddclip 0 2 1 9 6 4 5 14 11",
+        r"cliplist",
+        "IDirectDraw7_CreateClipper IDirectDrawClipper_SetClipList IDirectDrawSurface7_SetClipper",
+    ),
+    ("ddcliplist", r"cliplist", "IDirectDrawSurface7_GetClipper IDirectDrawClipper_GetClipList"),
+    ("ddcliplist", rf"cliplist clipper hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetClipper", True),
+    ("ddcliplist", rf"cliplist hr {DDRAW_HRESULT}", "IDirectDrawClipper_GetClipList", True),
+]
+DDRAW_PALETTE_RULES = [
+    ("ddpal", rf"ddpal hr {DDRAW_HRESULT}", "IDirectDraw7_CreatePalette", True),
+    ("ddpal", rf"palcaps {DDRAW_HRESULT}", "IDirectDraw7_CreatePalette", True),
+    ("ddpalcaps", rf"palcaps {DDRAW_HRESULT}", "IDirectDrawPalette_GetCaps", True),
+    ("ddpalget", r"pal [0-9a-f]+", "IDirectDrawPalette_GetEntries", True),
+    ("ddpalget", rf"palget hr {DDRAW_HRESULT}", "IDirectDrawPalette_GetEntries", True),
+    ("ddpalset", rf"palset hr {DDRAW_HRESULT}", "IDirectDrawPalette_SetEntries", True),
+    ("ddsetpal", rf"setpal hr {DDRAW_HRESULT}", "IDirectDrawSurface7_SetPalette", True),
+    ("ddgetpal", r"getpal \d+", "IDirectDrawSurface7_GetPalette", True),
+    ("ddgetpal", rf"getpal hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetPalette", True),
+]
+DDRAW_DC_RULES = [
+    ("ddgetdc", rf"getdc hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetDC", True),
+    ("ddgetdc", r"dcbpp \d+ -?\d+ -?\d+ -?\d+", "IDirectDrawSurface7_GetDC", True),
+    ("ddgetdc", r"pixel [0-9a-f]{6}", "IDirectDrawSurface7_GetDC", True),
+    ("ddreldc", rf"reldc hr {DDRAW_HRESULT}", "IDirectDrawSurface7_ReleaseDC", True),
+]
+DDRAW_LOCK_RULES = [
+    ("ddlock", r"lock -?\d+ -?\d+", "IDirectDrawSurface7_Lock", True),
+    ("ddlock", rf"lock hr {DDRAW_HRESULT}", "IDirectDrawSurface7_Lock", True),
+    ("ddunlock", rf"unlock {DDRAW_HRESULT}", "IDirectDrawSurface7_Unlock", True),
+    (
+        "dddesc",
+        r"desc [0-9a-f]{8} \d+ \d+ -?\d+ [0-9a-f]{8} [0-9a-f]{8} \d+ "
+        r"[0-9a-f]{8} [0-9a-f]{8} [0-9a-f]{8} [0-9a-f]{8}",
+        "IDirectDrawSurface7_GetSurfaceDesc",
+        True,
+    ),
+]
+DDRAW_FLIP_RULES = [
+    ("ddcoop", rf"coop {DDRAW_HRESULT}", "IDirectDraw7_SetCooperativeLevel", True),
+    ("ddchain", rf"chain hr {DDRAW_HRESULT}", "IDirectDraw7_CreateSurface", True),
+    ("ddchain", r"chain [1-8]", "IDirectDraw7_CreateSurface", True),
+    ("ddchain 0 1", r"chain [1-8]", "IDirectDrawSurface7_GetAttachedSurface", True),
+    ("ddflip", rf"flip {DDRAW_HRESULT}", "IDirectDrawSurface7_Flip", True),
+]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    "ddraw": DDRAW_BASE_RULES,
+    "ddclip": DDRAW_BASE_RULES + DDRAW_CLIP_RULES,
+    "ddpal": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES,
+    "dddc": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES + DDRAW_DC_RULES + DDRAW_LOCK_RULES,
+    "ddlock": DDRAW_BASE_RULES + DDRAW_LOCK_RULES,
+    "ddflip": DDRAW_BASE_RULES + DDRAW_LOCK_RULES + DDRAW_FLIP_RULES,
+    "dd8": DDRAW_BASE_RULES + DDRAW_CLIP_RULES + DDRAW_PALETTE_RULES + DDRAW_DC_RULES + DDRAW_LOCK_RULES,
     "ntstr": [
         (op, op, api)
         for op, api in zip(

@@ -31,6 +31,7 @@ REVIEWED = {
     "d3dres": "6ac7d289cf336414b004ce6eb99d4352e9f137c1af485baf91299c1b5166f4ec",
     "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
     "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
+    "ddraw": "bb99a6313e649acc0f52c705f2775e254e25a36da2cda83e04ce159ee157f50c",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
     "ntcase": "ad3a908853d6c5a73ce32382e1262c6891f41ca1fee626d522f93cd3f5452264",
     "ntstr": "d843ee13046be98bb40741edb47fbb360a0aad3051b117109400f0f3cde6988f",
@@ -50,6 +51,7 @@ RUNNER = {
     "d3d11res": ("d3dres", "d3d11"),
     "d3d11dxgi": ("d3dsync", "d3d11", "d3dres"),
     "d3d12rm": "d3d12",
+    **{suite: "ddraw" for suite in "ddclip ddpal dddc ddlock ddflip dd8".split()},
     "wicpalette": "wicimage",
 }
 
