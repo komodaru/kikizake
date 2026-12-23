@@ -5,6 +5,7 @@
 //! of the code the goldens test: over the whole stated domain when the mirror is `Every`, on the stated
 //! samples when it is `Sampled` (spec/lean/README.md lists which).
 
+use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::process::{Command, Stdio};
 
@@ -182,11 +183,43 @@ fn line(name: &str, args: &[i64]) -> String {
     s
 }
 
-fn answer(m: &Mirror, args: &[i64]) -> String {
-    match (m.model)(args) {
-        Some(v) => v.iter().map(i64::to_string).collect::<Vec<_>>().join(" "),
-        None => "outside".into(),
+fn write_request(w: &mut impl Write, name: &str, args: &[i64]) -> std::io::Result<()> {
+    w.write_all(name.as_bytes())?;
+    for a in args {
+        write!(w, " {a}")?;
     }
+    w.write_all(b"\n")
+}
+
+fn answer_into(m: &Mirror, args: &[i64], s: &mut String) -> std::fmt::Result {
+    s.clear();
+    match (m.model)(args) {
+        Some(v) => {
+            for (i, value) in v.iter().enumerate() {
+                if i != 0 {
+                    s.push(' ');
+                }
+                write!(s, "{value}")?;
+            }
+        }
+        None => s.push_str("outside"),
+    }
+    Ok(())
+}
+
+// Match BufRead::lines exactly, but reuse the allocation across answers.
+fn read_answer(reader: &mut impl BufRead, s: &mut String) -> std::io::Result<bool> {
+    s.clear();
+    if reader.read_line(s)? == 0 {
+        return Ok(false);
+    }
+    if s.ends_with('\n') {
+        s.truncate(s.len().saturating_sub(1));
+        if s.ends_with('\r') {
+            s.truncate(s.len().saturating_sub(1));
+        }
+    }
+    Ok(true)
 }
 
 fn selected_mirrors(only: Option<&str>, shard: (usize, usize)) -> Vec<&'static Mirror> {
@@ -218,14 +251,16 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
             let mut err = Ok(());
             (m.inputs)(&mut |a| {
                 if err.is_ok() {
-                    err = writeln!(w, "{}", line(m.name, a));
+                    err = write_request(&mut w, m.name, a);
                 }
             });
             err?;
         }
         w.flush()
     });
-    let mut lines = BufReader::with_capacity(1 << 20, stdout).lines();
+    let mut reader = BufReader::with_capacity(1 << 20, stdout);
+    let mut got = String::new();
+    let mut want = String::new();
     let mut lost = None;
     for m in &ms {
         let mut r = Report { name: m.name, calls: 0, differ: Vec::new() };
@@ -234,13 +269,16 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
             if lost.is_some() {
                 return;
             }
-            let got = match lines.next() {
-                Some(Ok(l)) => l,
-                Some(Err(e)) => { lost = Some(e.to_string()); return; }
-                None => { lost = Some("the mirror stopped answering".into()); return; }
-            };
+            match read_answer(&mut reader, &mut got) {
+                Ok(true) => {}
+                Err(e) => { lost = Some(e.to_string()); return; }
+                Ok(false) => { lost = Some("the mirror stopped answering".into()); return; }
+            }
             r.calls = r.calls.saturating_add(1);
-            let want = answer(m, a);
+            if let Err(e) = answer_into(m, a, &mut want) {
+                lost = Some(e.to_string());
+                return;
+            }
             // (a mirror's inputs are its domain: an answer of neither side is a malformed input,
             // which would hide every difference)
             if got != want || want == "outside" {
@@ -263,13 +301,13 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
     // Require exactly one answer per input. Close the pipe on a protocol error
     // so a child blocked writing extra answers cannot keep the writer waiting.
     if lost.is_none() {
-        lost = match lines.next() {
-            None => None,
-            Some(Ok(line)) => Some(format!("unexpected extra mirror answer: {line}")),
-            Some(Err(e)) => Some(e.to_string()),
+        lost = match read_answer(&mut reader, &mut got) {
+            Ok(false) => None,
+            Ok(true) => Some(format!("unexpected extra mirror answer: {got}")),
+            Err(e) => Some(e.to_string()),
         };
     }
-    drop(lines);
+    drop(reader);
     if lost.is_some() {
         if let Err(e) = child.kill() {
             eprintln!("stopping {exe}: {e}");
@@ -329,6 +367,55 @@ pub fn main(args: &[&str]) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reused_protocol_buffers_match_line_protocol() {
+        for args in [&[][..], &[i64::MIN, 0, i64::MAX][..], &[1, -1][..]] {
+            let mut sent = Vec::new();
+            write_request(&mut sent, "mirror", args).expect("encode");
+            assert_eq!(sent, format!("{}\n", line("mirror", args)).as_bytes());
+        }
+        for input in [&b"a\r\n\nlast\r"[..], &b"\xff\n"[..], &b""[..]] {
+            let mut old = input.lines();
+            let mut reader = input;
+            let mut buf = String::new();
+            loop {
+                let next = old.next();
+                let got = read_answer(&mut reader, &mut buf);
+                match next {
+                    Some(Ok(expected)) => {
+                        assert!(got.expect("read"));
+                        assert_eq!(buf, expected);
+                    }
+                    Some(Err(expected)) => {
+                        assert_eq!(got.expect_err("invalid input").kind(), expected.kind());
+                        break;
+                    }
+                    None => {
+                        assert!(!got.expect("EOF"));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reused_answer_buffer_handles_empty_and_outside() {
+        let m = Mirror {
+            name: "probe", lean: "", domain: Domain::Every("probe"),
+            inputs: |_| {},
+            model: |args| if args == [0] { None } else { Some(args.to_vec()) },
+        };
+        let mut buf = String::new();
+        for args in [&[i64::MIN, i64::MAX][..], &[0][..], &[][..], &[1][..]] {
+            answer_into(&m, args, &mut buf).expect("format");
+            let expected = if args == [0] { "outside".into() } else {
+                args.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")
+            };
+            assert_eq!(buf, expected);
+        }
+    }
 
     #[test]
     fn lean_shards_partition_the_selected_mirrors() {
