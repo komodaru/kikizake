@@ -603,10 +603,9 @@ pub fn snorm_read(raw: u64, bits: u32) -> f32 {
 /// times 2^n - 1; on x86 at more than f32's precision rounded to nearest, on x64 the f32
 /// product plus 1/2 truncated
 pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
-    use super::d3d9draw::round_even;
     let v = if v.is_nan() { 1.0 } else { v.clamp(0.0, 1.0) };
     let m = ((1u64 << bits) - 1) as f32;
-    if x64 { (v * m + 0.5) as u64 } else { round_even(v as f64 * m as f64) as u64 }
+    if x64 { (v * m + 0.5) as u64 } else { (f64::from(v) * f64::from(m)).round_ties_even() as u64 }
 }
 
 /// a value into an n-bit signed channel (D3DX9.LOAD.SIGNED, MEASURED load-*-signed): clamped
