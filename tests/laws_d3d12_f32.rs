@@ -199,6 +199,6 @@ fn ints_truncate_and_clamp_for_every_float() {
 #[test]
 fn float32_holds_every_float() {
     assert_eq!(all_u32(|v| {
-        kikizake::model::d3d12::clear_texel(41, [v, 0, 0, 0]).is_some_and(|t| t == clear_input(v).to_le_bytes())
+        std::hint::black_box(kikizake::model::d3d12::clear_texel_bytes(41, [std::hint::black_box(v), 0, 0, 0])).is_some_and(|t| t.as_slice() == std::hint::black_box(clear_input(v).to_le_bytes()))
     }), None);
 }
