@@ -14,6 +14,13 @@ pub struct Clause {
     pub file: &'static str,
 }
 
+impl Clause {
+    /// The same coverage row for CLI output and the CI summary.
+    pub fn coverage_line(&self, count: usize) -> String {
+        format!("{:24} {:9} {:5}  {}", self.id, self.status, count, self.text)
+    }
+}
+
 #[path = "clause_files.rs"]
 mod files;
 pub use files::{FILES, STATUSES};
@@ -135,8 +142,8 @@ pub fn take() -> BTreeSet<&'static str> {
 
 /// every suite's cases through the models: clause -> the cases ("suite:case") that reach it
 pub fn coverage() -> std::collections::BTreeMap<String, Vec<String>> {
-    let mut m: std::collections::BTreeMap<String, Vec<String>> = Default::default();
-    for (suite, generate) in crate::generators::GENERATORS {
+    let parts = crate::ordered_parallel::map(crate::generators::GENERATORS, |(suite, generate)| {
+        let mut m: std::collections::BTreeMap<String, Vec<String>> = Default::default();
         let input = generate();
         let cases = crate::case::parse_cases(&input);
         let mut reached = vec![BTreeSet::new(); cases.len()];
@@ -152,6 +159,13 @@ pub fn coverage() -> std::collections::BTreeMap<String, Vec<String>> {
             for id in ids {
                 m.entry(id.to_string()).or_default().push(format!("{suite}:{}", case.name));
             }
+        }
+        m
+    });
+    let mut m: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+    for part in parts {
+        for (id, cases) in part {
+            m.entry(id).or_default().extend(cases);
         }
     }
     m

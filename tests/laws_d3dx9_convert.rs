@@ -3,8 +3,6 @@
 //! of the clamp's range and every f32 of each sign and exponent past it (kind exhaustive).
 use kikizake::model::d3dx9::{luminance, snorm_read, snorm_write, unorm_read, unorm_write};
 
-mod every;
-use every::all_u32;
 
 /// a binary64 rounded to the nearest binary32 (the products and sums below are exact in
 /// binary64, so this is the binary32 operation)
@@ -16,10 +14,78 @@ fn r32(x: f64) -> f64 {
 const UNSIGNED: [u32; 9] = [1, 2, 3, 4, 5, 6, 8, 10, 16];
 const SIGNED: [u32; 4] = [5, 8, 10, 16];
 
-/// the writes' domain: every f32 from lo to hi (bit patterns of one sign), and every f32 whose
-/// low 16 bits are 0 (each sign and exponent, the infinities and NaNs among them)
-fn within(w: u32, lo: u32, hi: u32) -> bool {
-    (lo..=hi).contains(&w) || w & 0xffff == 0
+/// The exact accepted raw-word domain. Each sign half contains all words
+/// whose magnitude is below 1.0, then only the low-zero word of each high half.
+const FULL_HIGH: u64 = 0x3f80;
+const FULL: u64 = FULL_HIGH << 16;
+const HALF_HIGH: u64 = 0x8000;
+const HALF_COUNT: u64 = FULL + HALF_HIGH - FULL_HIGH;
+const UNSIGNED_COUNT: u64 = FULL + 0x1_0000 - FULL_HIGH;
+const SIGNED_COUNT: u64 = 2 * HALF_COUNT;
+
+fn raw_at(index: u64, signed: bool) -> u32 {
+    let (sign, offset) = if signed && index >= HALF_COUNT {
+        (0x8000_0000, index.wrapping_sub(HALF_COUNT))
+    } else { (0, index) };
+    let word = if offset < FULL { offset } else { FULL_HIGH.wrapping_add(offset.wrapping_sub(FULL)).wrapping_shl(16) };
+    sign | u32::try_from(word).expect("valid accepted index")
+}
+
+/// Partition by accepted count, rather than high word, to keep lanes balanced.
+/// The first failing raw word still wins across all lanes.
+fn all_writes(signed: bool, f: impl Fn(u32) -> bool + Sync) -> Option<u32> {
+    let count = if signed { SIGNED_COUNT } else { UNSIGNED_COUNT };
+    let n = u64::try_from(std::thread::available_parallelism().map_or(4, |n| n.get()).min(16)).unwrap();
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n).map(|k| {
+            let f = &f;
+            let lo = k.wrapping_mul(count).checked_div(n).unwrap();
+            let hi = k.wrapping_add(1).wrapping_mul(count).checked_div(n).unwrap();
+            s.spawn(move || (lo..hi).map(|i| raw_at(i, signed)).find(|&v| !f(v)))
+        }).collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
+#[test]
+fn write_domain_matches_old_predicate() {
+    for signed in [false, true] {
+        let count = if signed { SIGNED_COUNT } else { UNSIGNED_COUNT };
+        let mut at = 0u64;
+        for high in 0..=u16::MAX {
+            let first = u32::from(high) << 16;
+            let magnitude = if signed { first & 0x7fff_ffff } else { first };
+            let len = if magnitude < 0x3f80_0000 { 65536 } else { 1 };
+            // Every included range is contiguous and ordered. For a partial
+            // high word, only low == 0 was accepted by the old predicate.
+            assert_eq!(raw_at(at, signed), first);
+            assert_eq!(raw_at(at.wrapping_add(len).wrapping_sub(1), signed), first.wrapping_add(u32::try_from(len.wrapping_sub(1)).unwrap()));
+            for low in [0u64, 1, 0x8000, 0xffff] {
+                let w = first | u32::try_from(low).unwrap();
+                let m = if signed { w & 0x7fff_ffff } else { w };
+                let old_accepts = m <= 0x3f80_0000 || m & 0xffff == 0;
+                assert_eq!(old_accepts, low < len);
+                if old_accepts {
+                    assert_eq!(raw_at(at.wrapping_add(low), signed), w);
+                }
+            }
+            at = at.wrapping_add(len);
+        }
+        assert_eq!(at, count);
+        assert_eq!(raw_at(count.wrapping_sub(1), signed), 0xffff_0000);
+    }
+    assert_eq!((UNSIGNED_COUNT, SIGNED_COUNT), (1_065_402_496, 2_130_739_456));
+}
+
+#[test]
+fn write_domain_keeps_minimum_failing_word() {
+    let n = u64::try_from(std::thread::available_parallelism().map_or(4, |n| n.get()).min(16)).unwrap();
+    for signed in [false, true] {
+        let count = if signed { SIGNED_COUNT } else { UNSIGNED_COUNT };
+        let mut fails = vec![5];
+        fails.extend((1..n).map(|k| raw_at(k.wrapping_mul(count).checked_div(n).unwrap(), signed)));
+        assert_eq!(all_writes(signed, |v| !fails.contains(&v)), Some(5));
+    }
 }
 
 /// D3DX9.LOAD.CONVERT, LOAD.SIGNED: every raw value of every width 1..16 (signed 2..16): v
@@ -53,10 +119,7 @@ fn every_raw_channel_reads_as_the_clause() {
 /// half to even), x64 the f32 product plus 1/2 in f32, truncated
 #[test]
 fn every_f32_writes_unsigned_as_the_clause() {
-    assert_eq!(all_u32(|w| {
-        if !within(w, 0, 0x3f80_0000) {
-            return true;
-        }
+    assert_eq!(all_writes(false, |w| {
         let v = f32::from_bits(w);
         let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(0.0, 1.0)) };
         UNSIGNED.iter().all(|&n| {
@@ -76,10 +139,7 @@ fn every_f32_writes_unsigned_as_the_clause() {
 /// the channel's two's complement
 #[test]
 fn every_f32_writes_signed_as_the_clause() {
-    assert_eq!(all_u32(|w| {
-        if !within(w & 0x7fff_ffff, 0, 0x3f80_0000) {
-            return true;
-        }
+    assert_eq!(all_writes(true, |w| {
         let v = f32::from_bits(w);
         let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(-1.0, 1.0)) };
         SIGNED.iter().all(|&n| {

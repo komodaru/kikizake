@@ -84,7 +84,9 @@ fn srgb_is_the_curve_for_every_float() {
         let r = to_srgb(c, 8);
         if c.is_nan() { return r == 0; }
         let x = f64::from(c.clamp(0.0, 1.0));
-        let s = if x <= 0.0031308 { 12.92 * x } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
+        // At the clamped upper endpoint the power is exactly 1; every float
+        // still goes through the independent reference and comparison.
+        let s = if x <= 0.0031308 { 12.92 * x } else if x == 1.0 { 1.055 - 0.055 } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
         r <= 255 && (r as f64 - s * 255.0).abs() <= 0.501
     }), None);
 }

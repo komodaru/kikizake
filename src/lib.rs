@@ -20,6 +20,7 @@ pub mod dxbc;
 pub mod shaders;
 pub mod generators;
 mod image_format;
+mod ordered_parallel;
 pub mod json;
 pub mod learn;
 pub mod lean;

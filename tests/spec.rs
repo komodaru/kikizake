@@ -21,6 +21,10 @@ fn every_clause_is_reached_and_known() {
     for c in &cl {
         eprintln!("{:24} {:8} {:5} cases", c.id, c.status, cov.get(&c.id).map_or(0, |v| v.len()));
     }
+    // The CI summary needs only the last row of the equivalent CLI scan.
+    // Emit it after the coverage assertions, from this very same evidence.
+    let last = cl.last().expect("the registered clause files are nonempty");
+    eprintln!("spec-summary: {}", last.coverage_line(cov.get(&last.id).map_or(0, |v| v.len())));
 }
 
 /// Every declared suite has exactly one file, and every case file is exercised.

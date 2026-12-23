@@ -286,9 +286,9 @@ pub struct Scan {
 /// every suite's cases, each executor, through the models and against Windows' answers in `dir`
 pub fn scan(dir: &Path) -> std::io::Result<Scan> {
     verify_sources(dir, crate::generators::SUITES)?;
-    let mut m: BTreeMap<String, Evidence> = BTreeMap::new();
-    let mut suites = Vec::new();
-    for (s, generate) in crate::generators::GENERATORS {
+    let parts = crate::ordered_parallel::map(crate::generators::GENERATORS, |(s, generate)| {
+        let mut m: BTreeMap<String, Evidence> = BTreeMap::new();
+        let mut suites = Vec::new();
         let text = generate();
         let cases = crate::case::parse_cases(&text);
         for arch in crate::generators::architectures(&text) {
@@ -339,6 +339,25 @@ pub fn scan(dir: &Path) -> std::io::Result<Scan> {
             });
             if report.cases > 0 {
                 suites.push(report);
+            }
+        }
+        Ok::<_, std::io::Error>(Scan { clauses: m, suites })
+    });
+    let mut m: BTreeMap<String, Evidence> = BTreeMap::new();
+    let mut suites = Vec::new();
+    for part in parts {
+        let part = part?;
+        suites.extend(part.suites);
+        for (id, evidence) in part.clauses {
+            let e = m.entry(id).or_default();
+            e.same = e.same.saturating_add(evidence.same);
+            e.differ = e.differ.saturating_add(evidence.differ);
+            e.unmodeled = e.unmodeled.saturating_add(evidence.unmodeled);
+            e.unanswered = e.unanswered.saturating_add(evidence.unanswered);
+            e.cases.extend(evidence.cases.into_iter().take(3usize.saturating_sub(e.cases.len())));
+            for (why, count) in evidence.blocked {
+                let dst = e.blocked.entry(why).or_default();
+                *dst = dst.saturating_add(count);
             }
         }
     }
