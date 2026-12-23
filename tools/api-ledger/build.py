@@ -34,6 +34,7 @@ REVIEWED = {
     "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
     "ddraw": "bb99a6313e649acc0f52c705f2775e254e25a36da2cda83e04ce159ee157f50c",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
+    "dxgi": "4ae12c10f8fa9b2f73e3b8a173a967bce8438536938e4973c13b7c0c39e7d14a",
     "ntcase": "ad3a908853d6c5a73ce32382e1262c6891f41ca1fee626d522f93cd3f5452264",
     "ntstr": "d843ee13046be98bb40741edb47fbb360a0aad3051b117109400f0f3cde6988f",
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
@@ -886,6 +887,160 @@ NATIVE_API_TESTS = {
         "dxgi_device_get_adapter_and_gpu_thread_priority_round_trip": """
             D3D11CreateDevice IDXGIDevice_GetAdapter
             IDXGIDevice_SetGPUThreadPriority IDXGIDevice_GetGPUThreadPriority
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_factory_api.rs": {
+        "dxgi_exports_create_factories_and_declare_process_preferences": """
+            CreateDXGIFactory CreateDXGIFactory1 CreateDXGIFactory2
+            DXGIDeclareAdapterRemovalSupport DXGIDisableVBlankVirtualization
+            IUnknown_Release
+        """,
+        "dxgi_factory_chain_exercises_creation_and_notification_entrypoints": """
+            D3D11CreateDevice
+            IDXGIFactory_EnumAdapters IDXGIFactory_MakeWindowAssociation
+            IDXGIFactory_GetWindowAssociation IDXGIFactory_CreateSwapChain
+            IDXGIFactory_CreateSoftwareAdapter
+            IDXGIFactory1_EnumAdapters1 IDXGIFactory1_IsCurrent
+            IDXGIFactory2_IsWindowedStereoEnabled IDXGIFactory2_CreateSwapChainForHwnd
+            IDXGIFactory2_CreateSwapChainForCoreWindow IDXGIFactory2_GetSharedResourceAdapterLuid
+            IDXGIFactory2_RegisterStereoStatusWindow IDXGIFactory2_RegisterStereoStatusEvent
+            IDXGIFactory2_UnregisterStereoStatus IDXGIFactory2_RegisterOcclusionStatusWindow
+            IDXGIFactory2_RegisterOcclusionStatusEvent IDXGIFactory2_UnregisterOcclusionStatus
+            IDXGIFactory2_CreateSwapChainForComposition
+            IDXGIFactory3_GetCreationFlags
+            IDXGIFactory4_EnumAdapterByLuid IDXGIFactory4_EnumWarpAdapter
+            IDXGIFactory5_CheckFeatureSupport IDXGIFactory6_EnumAdapterByGpuPreference
+            IDXGIFactory7_RegisterAdaptersChangedEvent IDXGIFactory7_UnregisterAdaptersChangedEvent
+            IDXGIFactory8_CreateSwapChainForHwnd1 IDXGIFactory8_CreateSwapChainForCoreWindow1
+            IDXGIFactory8_CreateSwapChainForComposition1
+            IDXGIAdapter_GetDesc IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_factory_media_and_display_control_are_exercised_when_present": """
+            D3D11CreateDevice IDXGIDisplayControl_IsStereoEnabled IDXGIDisplayControl_SetStereoEnabled
+            IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia2_CreateSwapChainForCompositionSurfaceHandle1
+            IDXGIResource_GetSharedHandle IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_adapter_chain_exercises_descriptions_memory_and_notifications": """
+            IDXGIAdapter_EnumOutputs IDXGIAdapter_GetDesc IDXGIAdapter_CheckInterfaceSupport
+            IDXGIAdapter2_GetDesc2
+            IDXGIAdapter3_RegisterHardwareContentProtectionTeardownStatusEvent
+            IDXGIAdapter3_UnregisterHardwareContentProtectionTeardownStatus
+            IDXGIAdapter3_QueryVideoMemoryInfo IDXGIAdapter3_SetVideoMemoryReservation
+            IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotificationEvent
+            IDXGIAdapter3_UnregisterVideoMemoryBudgetChangeNotification
+            IDXGIAdapter4_GetDesc3
+            IDXGIAdapter5_GetDesc4 IDXGIAdapter5_GetSingleAdapterHybridMode
+            IDXGIAdapter5_SetSingleAdapterHybridMode
+            IDXGIFactory1_EnumAdapters1 IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_debug_and_graphics_analysis_interfaces_are_exercised_when_present": """
+            DXGIGetDebugInterface1 IDXGIDebug_ReportLiveObjects
+            IDXGIDebug1_EnableLeakTrackingForThread IDXGIDebug1_DisableLeakTrackingForThread
+            IDXGIDebug1_IsLeakTrackingEnabledForThread
+            IDXGraphicsAnalysis_BeginCapture IDXGraphicsAnalysis_EndCapture
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_infoqueue_api.rs": {
+        "dxgi_info_queue_complete_method_surface_round_trips": """
+            DXGIGetDebugInterface1
+            IDXGIInfoQueue_SetMessageCountLimit IDXGIInfoQueue_ClearStoredMessages
+            IDXGIInfoQueue_GetMessage IDXGIInfoQueue_GetNumStoredMessagesAllowedByRetrievalFilters
+            IDXGIInfoQueue_GetNumStoredMessages IDXGIInfoQueue_GetNumMessagesDiscardedByMessageCountLimit
+            IDXGIInfoQueue_GetMessageCountLimit IDXGIInfoQueue_GetNumMessagesAllowedByStorageFilter
+            IDXGIInfoQueue_GetNumMessagesDeniedByStorageFilter IDXGIInfoQueue_AddStorageFilterEntries
+            IDXGIInfoQueue_GetStorageFilter IDXGIInfoQueue_ClearStorageFilter
+            IDXGIInfoQueue_PushEmptyStorageFilter IDXGIInfoQueue_PushDenyAllStorageFilter
+            IDXGIInfoQueue_PushCopyOfStorageFilter IDXGIInfoQueue_PushStorageFilter
+            IDXGIInfoQueue_PopStorageFilter IDXGIInfoQueue_GetStorageFilterStackSize
+            IDXGIInfoQueue_AddRetrievalFilterEntries IDXGIInfoQueue_GetRetrievalFilter
+            IDXGIInfoQueue_ClearRetrievalFilter IDXGIInfoQueue_PushEmptyRetrievalFilter
+            IDXGIInfoQueue_PushDenyAllRetrievalFilter IDXGIInfoQueue_PushCopyOfRetrievalFilter
+            IDXGIInfoQueue_PushRetrievalFilter IDXGIInfoQueue_PopRetrievalFilter
+            IDXGIInfoQueue_GetRetrievalFilterStackSize IDXGIInfoQueue_AddMessage
+            IDXGIInfoQueue_AddApplicationMessage IDXGIInfoQueue_SetBreakOnCategory
+            IDXGIInfoQueue_SetBreakOnSeverity IDXGIInfoQueue_SetBreakOnID
+            IDXGIInfoQueue_GetBreakOnCategory IDXGIInfoQueue_GetBreakOnSeverity
+            IDXGIInfoQueue_GetBreakOnID IDXGIInfoQueue_SetMuteDebugOutput
+            IDXGIInfoQueue_GetMuteDebugOutput IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_device_object_api.rs": {
+        "dxgi_object_private_data_and_parent_round_trip": """
+            D3D11CreateDevice IDXGIObject_SetPrivateData IDXGIObject_SetPrivateDataInterface
+            IDXGIObject_GetPrivateData IDXGIObject_GetParent
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_device_chain_exercises_surfaces_residency_latency_offer_and_trim": """
+            D3D11CreateDevice IDXGIDevice_CreateSurface IDXGIDevice_QueryResourceResidency
+            IDXGIDevice1_SetMaximumFrameLatency IDXGIDevice1_GetMaximumFrameLatency
+            IDXGIDevice2_OfferResources IDXGIDevice2_ReclaimResources IDXGIDevice2_EnqueueSetEvent
+            IDXGIDevice3_Trim IDXGIDevice4_OfferResources1 IDXGIDevice4_ReclaimResources1
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_resource_and_surface_interfaces_round_trip": """
+            D3D11CreateDevice IDXGIDeviceSubObject_GetDevice
+            IDXGIResource_GetSharedHandle IDXGIResource_GetUsage
+            IDXGIResource_SetEvictionPriority IDXGIResource_GetEvictionPriority
+            IDXGIResource1_CreateSubresourceSurface IDXGIResource1_CreateSharedHandle
+            IDXGISurface_GetDesc IDXGISurface_Map IDXGISurface_Unmap
+            IDXGISurface2_GetResource IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_swapchain_api.rs": {
+        "dxgi_hwnd_swapchain_complete_interface_chain_is_exercised": """
+            D3D11CreateDevice IDXGIFactory2_CreateSwapChainForHwnd
+            IDXGISwapChain_Present IDXGISwapChain_GetBuffer IDXGISwapChain_SetFullscreenState
+            IDXGISwapChain_GetFullscreenState IDXGISwapChain_GetDesc IDXGISwapChain_ResizeBuffers
+            IDXGISwapChain_ResizeTarget IDXGISwapChain_GetContainingOutput
+            IDXGISwapChain_GetFrameStatistics IDXGISwapChain_GetLastPresentCount
+            IDXGISwapChain1_GetDesc1 IDXGISwapChain1_GetFullscreenDesc IDXGISwapChain1_GetHwnd
+            IDXGISwapChain1_GetCoreWindow IDXGISwapChain1_Present1
+            IDXGISwapChain1_IsTemporaryMonoSupported IDXGISwapChain1_GetRestrictToOutput
+            IDXGISwapChain1_SetBackgroundColor IDXGISwapChain1_GetBackgroundColor
+            IDXGISwapChain1_SetRotation IDXGISwapChain1_GetRotation
+            IDXGISwapChain2_SetSourceSize IDXGISwapChain2_GetSourceSize
+            IDXGISwapChain2_SetMaximumFrameLatency IDXGISwapChain2_GetMaximumFrameLatency
+            IDXGISwapChain2_GetFrameLatencyWaitableObject
+            IDXGISwapChain2_SetMatrixTransform IDXGISwapChain2_GetMatrixTransform
+            IDXGISwapChain3_GetCurrentBackBufferIndex IDXGISwapChain3_CheckColorSpaceSupport
+            IDXGISwapChain3_SetColorSpace1 IDXGISwapChain3_ResizeBuffers1
+            IDXGISwapChain4_SetHDRMetaData
+            IDXGISwapChain5_GetDesc2 IDXGISwapChain5_GetColorSpace1 IDXGISwapChain5_ResizeBuffers2
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_media_and_decode_swapchain_interfaces_are_exercised_when_created": """
+            D3D11CreateDevice IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle
+            IDXGISwapChainMedia_GetFrameStatisticsMedia IDXGISwapChainMedia_SetPresentDuration
+            IDXGISwapChainMedia_CheckPresentDurationSupport
+            IDXGIDecodeSwapChain_PresentBuffer IDXGIDecodeSwapChain_SetSourceRect
+            IDXGIDecodeSwapChain_SetTargetRect IDXGIDecodeSwapChain_SetDestSize
+            IDXGIDecodeSwapChain_GetSourceRect IDXGIDecodeSwapChain_GetTargetRect
+            IDXGIDecodeSwapChain_GetDestSize IDXGIDecodeSwapChain_SetColorSpace
+            IDXGIDecodeSwapChain_GetColorSpace IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_output_more_api.rs": {
+        "dxgi_output_complete_interface_chain_is_exercised": """
+            D3D11CreateDevice IDXGIOutput_GetDesc IDXGIOutput_GetDisplayModeList
+            IDXGIOutput_FindClosestMatchingMode IDXGIOutput_WaitForVBlank
+            IDXGIOutput_TakeOwnership IDXGIOutput_ReleaseOwnership
+            IDXGIOutput_GetGammaControlCapabilities IDXGIOutput_SetGammaControl
+            IDXGIOutput_GetGammaControl IDXGIOutput_SetDisplaySurface
+            IDXGIOutput_GetDisplaySurfaceData IDXGIOutput_GetFrameStatistics
+            IDXGIOutput1_GetDisplayModeList1 IDXGIOutput1_FindClosestMatchingMode1
+            IDXGIOutput1_GetDisplaySurfaceData1 IDXGIOutput1_DuplicateOutput
+            IDXGIOutput2_SupportsOverlays IDXGIOutput3_CheckOverlaySupport
+            IDXGIOutput4_CheckOverlayColorSpaceSupport IDXGIOutput5_DuplicateOutput1
+            IDXGIOutput6_GetDesc1 IDXGIOutput6_CheckHardwareCompositionSupport
+            IDXGIOutputDuplication_GetDesc IDXGIOutputDuplication_AcquireNextFrame
+            IDXGIOutputDuplication_GetFrameDirtyRects IDXGIOutputDuplication_GetFrameMoveRects
+            IDXGIOutputDuplication_GetFramePointerShape IDXGIOutputDuplication_MapDesktopSurface
+            IDXGIOutputDuplication_UnMapDesktopSurface IDXGIOutputDuplication_ReleaseFrame
             IUnknown_QueryInterface IUnknown_Release
         """,
     },
