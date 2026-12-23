@@ -818,8 +818,7 @@ fn half_ring(width: i128) -> Option<&'static [(i32, i32)]> {
 }
 
 fn hval(half: &[(i32, i32)], idx: usize, par: bool) -> (i128, i128) {
-    let (x, y) = half.get(idx % half.len()).copied().unwrap_or((0, 0));
-    let (x, y) = (i128::from(x), i128::from(y));
+    let (x, y) = vertex(half, ring_step(idx, 0, half.len()));
     if par { (neg(x), neg(y)) } else { (x, y) }
 }
 
@@ -874,9 +873,9 @@ fn pipe_rec(half: &[(i32, i32)], dx: i128, dy: i128) -> PipeRec {
     // the boundary crosses: perpendicular crosses of the ring edges before/after the
     // support vertex — MEASURED fit for widen-4-11's fan endpoint inclusion
     let n = half.len();
-    let (x0, y0) = hval(half, idx.wrapping_add(n).wrapping_sub(1) % n, false);
-    let (x1, y1) = hval(half, idx % n, false);
-    let (x2, y2) = hval(half, idx.wrapping_add(1) % n, false);
+    let (x0, y0) = hval(half, idx.wrapping_add(n).wrapping_sub(1), false);
+    let (x1, y1) = hval(half, idx, false);
+    let (x2, y2) = hval(half, idx.wrapping_add(1), false);
     let px = neg(dy);
     let py = dx;
     let cross = |ex: i128, ey: i128| sub(mul(ey, px), mul(ex, py)).saturating_abs();
