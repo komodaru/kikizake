@@ -5116,7 +5116,7 @@ fn scaler_format_matrix_and_size_errors_are_exhaustive() {
         (0, 0xffff_ffff), (0xffff_ffff, 0), (0x8000_0000, 0), (0xffff_ffff, 0xffff_ffff),
     ];
     for (fmt, answers) in [("bw", "oooooo........iiio"), ("gray8", "ooooooo.......iiio"), ("bgr24", "oooooooooo....iiio"), ("bgra", "ooooooooooo...iiio"), ("rgba64", "ooooooooooooo.iiio")] {
-        for ((w, h), answer) in SIZES.into_iter().zip(answers.chars()) {
+        for ((w, h), answer) in zip_eq(SIZES, answers.chars()) {
             let text = format!("case law\nwbits {fmt} 1 1 9\nwscale {w} {h} nn\nend");
             let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
             let hr = match answer {
