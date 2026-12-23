@@ -95,25 +95,41 @@ partial def readExact (i : IO.FS.Stream) (n : Nat) (acc : ByteArray := ByteArray
   if bytes.isEmpty then throw (IO.userError "truncated batch")
   readExact i n (acc ++ bytes)
 
-def le (b : ByteArray) (offset width : Nat) : UInt64 := Id.run do
-  let mut value : UInt64 := 0
-  for j in [:width] do
-    value := value ||| (b.get! (offset+j)).toUInt64 <<< (j*8).toUInt64
-  return value
+-- Fixed widths in the wire protocol have no dynamic byte loop.
+@[inline] def le2 (b : ByteArray) (offset : Nat) : UInt64 :=
+  (b.get! offset).toUInt64 ||| (b.get! (offset+1)).toUInt64 <<< 8
 
-def putLe (b : ByteArray) (v : UInt64) (width : Nat) : ByteArray := Id.run do
-  let mut out := b
-  for j in [:width] do
-    out := out.push ((v >>> (j*8).toUInt64).toUInt8)
-  return out
+@[inline] def le4 (b : ByteArray) (offset : Nat) : UInt64 :=
+  le2 b offset ||| le2 b (offset+2) <<< 16
+
+@[inline] def le8 (b : ByteArray) (offset : Nat) : UInt64 :=
+  le4 b offset ||| le4 b (offset+4) <<< 32
+
+@[inline] def put2 (b : ByteArray) (v : UInt64) : ByteArray :=
+  (b.push v.toUInt8).push ((v >>> 8).toUInt8)
+
+@[inline] def put4 (b : ByteArray) (v : UInt64) : ByteArray :=
+  put2 (put2 b v) (v >>> 16)
+
+@[inline] def put8 (b : ByteArray) (v : UInt64) : ByteArray :=
+  put4 (put4 b v) (v >>> 32)
+
+-- Check the little-endian layout independently of round trips, including
+-- a nonzero offset and both signed endpoints of the wire representation.
+#guard (put8 ByteArray.empty 0xFEDCBA9876543210).data.toList ==
+  [0x10, 0x32, 0x54, 0x76, 0x98, 0xBA, 0xDC, 0xFE]
+#guard le2 (put4 ByteArray.empty 0x12345678) 2 == 0x1234
+#guard le4 (put8 ByteArray.empty 0xFEDCBA9876543210) 4 == 0xFEDCBA98
+#guard le8 (put8 ByteArray.empty 0x8000000000000000) 0 == 0x8000000000000000
+#guard le8 (put8 ByteArray.empty 0x7FFFFFFFFFFFFFFF) 0 == 0x7FFFFFFFFFFFFFFF
 
 partial def binaryLoop (i o : IO.FS.Stream) : IO Unit := do
   let first ← i.read 8
   if first.isEmpty then return
   let header ← readExact i 8 first
-  let nameLen := (le header 0 2).toNat
-  let arity := (le header 2 2).toNat
-  let count := (le header 4 4).toNat
+  let nameLen := (le2 header 0).toNat
+  let arity := (le2 header 2).toNat
+  let count := (le4 header 4).toNat
   let payloadSize := nameLen + arity * count * 8
   if nameLen == 0 || count == 0 || count > 4096 || payloadSize > 1048576 then
     throw (IO.userError "invalid batch size")
@@ -125,16 +141,16 @@ partial def binaryLoop (i o : IO.FS.Stream) : IO Unit := do
     let mut args : List Int := []
     for j in [:arity] do
       let off := nameLen + (row * arity + arity - 1 - j) * 8
-      args := (le data off 8).toInt64.toInt :: args
+      args := (le8 data off).toInt64.toInt :: args
     match mirror.run args with
-    | none => out := putLe out 65535 2
+    | none => out := put2 out 65535
     | some xs =>
       if xs.length >= 65535 then throw (IO.userError "too many answers")
-      out := putLe out xs.length.toUInt64 2
+      out := put2 out xs.length.toUInt64
       for x in xs do
         let v := Int64.ofInt x
         if v.toInt != x then throw (IO.userError "answer outside signed 64-bit range")
-        out := putLe out v.toUInt64 8
+        out := put8 out v.toUInt64
   o.write out
   binaryLoop i o
 
