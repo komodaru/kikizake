@@ -362,8 +362,14 @@ pub fn to_unorm(c: f32, n: u32) -> u64 {
         return 0;
     }
     let m = ((1u64 << n) - 1) as f32;
+    // At the clamped endpoints the product is exactly zero or the
+    // integer-valued f32 scale. Only interior inputs need the rounding.
+    if c <= 0.0 {
+        return 0;
+    }
     // (MEASURED: the product rounded to nearest even, not plus 0.5 truncated)
-    (c.clamp(0.0, 1.0) * m).round_ties_even() as u64
+    let rounded = if c >= 1.0 { m } else { (c * m).round_ties_even() };
+    rounded as u64
 }
 
 /// FLOAT to SNORM n (two's complement, n bits)
@@ -568,7 +574,7 @@ pub fn unorm_depth(depth: u32, n: u32) -> u64 {
         hit(clause::D3D12_CLEARDSV_NAN);
         0.0
     } else {
-        raw.clamp(0.0, 1.0)
+        raw
     };
     to_unorm(d, n)
 }
