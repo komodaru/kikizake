@@ -521,7 +521,7 @@ pub fn uses_d(idx: u8) -> bool {
 /// top-only bit down when an adjacent column is exactly bottom-only. (MEASURED exhaustively
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
-fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
+fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
     let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
     let at = |i: usize| i32::try_from(i).unwrap_or_default();
     // MEASURED (nrprobe: both table orders corrupt identically — the pipeline sees
@@ -565,14 +565,6 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
             if let Some(cell) = rows.get_mut(y).and_then(|row| row.get_mut(x)) {
                 *cell = if mono_lit(pb, orig, t) { light_idx } else { 1u8.wrapping_sub(light_idx) };
             }
-        }
-    }
-    // MEASURED (mp1probe + orgprobe rotation analysis): at positive horizontal origins
-    // the realized tile rotates four columns left — the total observed phase minus the
-    // sampling shift is exactly 4 at ox 2, 3, 8 and exactly 0 at negative origins
-    if ox > 0 {
-        for row in rows.iter_mut() {
-            row.rotate_left(4usize.wrapping_rem(w.max(1)));
         }
     }
     rows
@@ -2414,7 +2406,7 @@ impl Gdi {
         // On a 1 bpp target a 1 bpp pattern tiles its realized bits, not its memory bits.
         let realized = match &d.brush {
             Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
-                let bits = mono_brush_realize(p, d.org.0);
+                let bits = mono_brush_realize(p);
                 let mut rows = vec![vec![0u8; p.stride]; usize::try_from(p.h).unwrap_or_default()];
                 for (y, row) in bits.iter().enumerate() {
                     for (x, &b) in row.iter().enumerate() {
@@ -2475,7 +2467,7 @@ impl Gdi {
                     }
                     Brush::Pattern(p) if p.bpp == 1 => {
                         if pattern_used {
-                            mono_pattern_pixel(realized.as_ref().unwrap_or(p), &d.s, general_pattern, d.org, (px, py), span_left(px, py))
+                            mono_pattern_pixel(realized.as_ref().unwrap_or(p), &d.s, general_pattern || realized.is_some(), d.org, (px, py), span_left(px, py))
                         } else {
                             0
                         }
