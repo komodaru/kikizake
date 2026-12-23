@@ -114,6 +114,40 @@ fn every_raw_channel_reads_as_the_clause() {
     }
 }
 
+// The clamped products are non-negative and at most 65535. Their integer
+// floor is exactly a u32 truncation, and the fractional remainder decides
+// ties without a floating remainder or floor operation.
+fn unsigned_reference(c: f64, n: u32) -> (u64, u64) {
+    let m = f64::from((1u32 << n) - 1);
+    let x = c * m;
+    let lo = x as u32;
+    let frac = x - f64::from(lo);
+    let x86 = u64::from(lo) + u64::from(frac > 0.5 || frac == 0.5 && lo & 1 != 0);
+    let x64 = r32(r32(x) + 0.5) as u64;
+    (x86, x64)
+}
+
+#[test]
+fn unsigned_integer_reference_preserves_floor_and_tie_rule() {
+    for n in UNSIGNED {
+        let m = f64::from((1u32 << n) - 1);
+        for value in [0.0f64, 0.5, 1.0, 1.0 / 3.0, f64::from(f32::from_bits(0x3eff_ffff)), f64::from(f32::from_bits(0x3f00_0001))] {
+            let x = value * m;
+            let lo = x.floor();
+            let old = if x-lo > 0.5 || x-lo == 0.5 && lo % 2.0 != 0.0 { lo + 1.0 } else { lo };
+            assert_eq!(unsigned_reference(value,n), (old as u64,r32(r32(x) + 0.5).trunc() as u64));
+        }
+        // Every exact midpoint between adjacent levels, including both parities.
+        for lo in 0..((1u32 << n) - 1) {
+            let value = (f64::from(lo)+0.5) / m;
+            let x = value*m;
+            let floor = x.floor();
+            let old = if x-floor > 0.5 || x-floor == 0.5 && floor % 2.0 != 0.0 { floor + 1.0 } else { floor };
+            assert_eq!(unsigned_reference(value,n), (old as u64,r32(r32(x)+0.5).trunc() as u64));
+        }
+    }
+}
+
 /// D3DX9.LOAD.CONVERT: every f32 in 0..1 and every one of low 16 bits 0 into every unsigned
 /// width: clamped to 0..1 (NaN 1), times 2^n - 1; x86 the exact product rounded to nearest (a
 /// half to even), x64 the f32 product plus 1/2 in f32, truncated
@@ -123,13 +157,8 @@ fn every_f32_writes_unsigned_as_the_clause() {
         let v = f32::from_bits(w);
         let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(0.0, 1.0)) };
         UNSIGNED.iter().all(|&n| {
-            let m = f64::from(u32::try_from((1u64 << n) - 1).unwrap());
-            let x = c * m;
-            let lo = x.floor();
-            let x86 = if x - lo > 0.5 || x - lo == 0.5 && lo % 2.0 != 0.0 { lo + 1.0 } else { lo };
-            let x64 = r32(r32(x) + 0.5).trunc();
-            let u = |q: u64| f64::from(u32::try_from(q).unwrap());
-            u(unorm_write(v, n, false)) == x86 && u(unorm_write(v, n, true)) == x64
+            let (x86, x64) = unsigned_reference(c, n);
+            unorm_write(v, n, false) == x86 && unorm_write(v, n, true) == x64
         })
     }), None);
 }
