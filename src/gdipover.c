@@ -88,7 +88,7 @@ static void clear(GPOBJ gothic, GPOBJ proportional, GPOBJ plain) {
     touched(4, BACK[0], u"ab\ncde\n\nf", small, plain, black);
     touched(5, BACK[0], u"  a  ", large, plain, black);
     touched(6, BACK[0], u" ", large, plain, black);
-    view(160, 88);
+    view(200, 88);
     for (ink = 0; ink < 2; ink++) {
         GPOBJ brush = NULL;
         GdipCreateSolidFill(INK[ink], &brush);
