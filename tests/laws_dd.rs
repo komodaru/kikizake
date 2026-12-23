@@ -790,6 +790,28 @@ fn ramp_clip_triangles() -> impl Strategy<Value = (i64, i64, [i32; 6])> {
     })
 }
 
+/// Windows x86 RGB: the flat-top triangle clipped at the right edge has one pixel
+/// in three of six call orders, and none in the other three (native run 51279408855).
+#[test]
+fn equal_top_vertex_order_matches_native_edge_rounding() {
+    let x = [74, 171, 0];
+    let y = [50, 50, 64];
+    let base = "d3d 7\nd3ddev rgb 32 10 8\nd3drs set 22 1\nd3dclear 0xff000000\n";
+    for (o, draws) in [
+        ([0, 1, 2], false), ([0, 2, 1], false), ([1, 0, 2], true),
+        ([1, 2, 0], true), ([2, 0, 1], true), ([2, 1, 0], false),
+    ] {
+        let tri = format!("d3dtri 0xff000001 {} {} {} {} {} {}\n", x[o[0]], y[o[0]], x[o[1]], y[o[1]], x[o[2]], y[o[2]]);
+        let out = run(&format!("{base}{tri}d3ddump\n"));
+        let image: Vec<u32> = rows(&out, "dd rt").iter().flat_map(|row| {
+            (0..row.len()).step_by(8).map(move |at| u32::from_str_radix(&row[at..at+8], 16).unwrap())
+        }).collect();
+        let mut expected = vec![0u32; 80];
+        if draws { expected[40] = 0x0100_0000; }
+        assert_eq!(image, expected, "{o:?}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig { cases: 128, ..ProptestConfig::default() })]
 
@@ -804,8 +826,9 @@ proptest! {
         }
     }
 
-    /// with culling off a triangle's vertex order does not matter, and two triangles of one color
-    /// drawn twice change nothing more
+    /// With culling off, orders that give the same Y-sorted vertices have the same coverage.
+    /// Tied tops can swap the long and short edges and round differently, as measured on Windows.
+    /// Drawing the same flat-colored triangle twice is idempotent for every order, including ties.
     #[test]
     fn vertex_order_and_redraw(x: [i64; 3], y: [i64; 3], c in 0u32..0x100_0000) {
         let x = x.map(|v| v.rem_euclid(200) - 20);
@@ -814,10 +837,23 @@ proptest! {
         let base = "d3d 7\nd3ddev rgb 32 10 8\nd3drs set 22 1\nd3dclear 0xff000000\n";
         let a = try_run(&format!("{base}{}d3ddump\n", t([0, 1, 2])));
         if let Ok(a) = a {
-            for o in [[0, 2, 1], [1, 2, 0], [2, 1, 0]] {
-                prop_assert_eq!(&a, &run(&format!("{base}{}d3ddump\n", t(o))));
+            let mut groups = std::collections::BTreeMap::new();
+            for o in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+                // Y ties keep call order except when the two later vertices are
+                // both higher than the first, in which case the last comes first.
+                let mut key = o;
+                key.sort_by_key(|i| y[*i]);
+                if y[o[1]] == y[o[2]] && y[o[1]] < y[o[0]] {
+                    key.swap(0, 1);
+                }
+                let actual = if o == [0, 1, 2] { a.clone() } else { run(&format!("{base}{}d3ddump\n", t(o))) };
+                if let Some(expected) = groups.get(&key) {
+                    prop_assert_eq!(&actual, expected);
+                } else {
+                    groups.insert(key, actual.clone());
+                }
+                prop_assert_eq!(&actual, &run(&format!("{base}{}{}d3ddump\n", t(o), t(o))));
             }
-            prop_assert_eq!(&a, &run(&format!("{base}{}{}d3ddump\n", t([0, 1, 2]), t([0, 1, 2]))));
         }
     }
 

@@ -213,6 +213,10 @@ def capture_equal_top_order(executor):
                 pixel = row[x * 8:x * 8 + 8]
                 if pixel != "00000000":
                     pixels.append((x, y, pixel))
+        # Measured on Windows x86 in workflow run 51279408855.
+        expected = [(0, 4, "01000000")] if label in {"102", "120", "201"} else []
+        if pixels != expected:
+            raise ValueError(f"equal-top order {label}: expected {expected}, got {pixels}")
         print(f"equal-top order {label}: {pixels}")
     expect(lines, "done", "equal-top order")
     if next(lines, None) is not None:
