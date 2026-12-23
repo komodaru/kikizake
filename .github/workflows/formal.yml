@@ -95,7 +95,7 @@ jobs:
           pids=()
           for ((shard = 0; shard < workers; shard++)); do
             (
-              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --shard "$shard" "$workers" \
+              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --balanced-shard "$shard" "$workers" \
                 | tee "lean-$shard.log" | sed -u "s/^/[Lean $shard] /"
             ) &
             pids+=("$!")
