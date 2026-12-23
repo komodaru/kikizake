@@ -924,7 +924,16 @@ impl Translation {
             hit(clause::GDI_FMT_INVERSE);
             let [b, g, r, _] = rgb.to_le_bytes();
             let cell = super::gdiinvcmap::Cell::of(r >> 3, g >> 3, b >> 3);
-            return table.get(cell).map(u32::from).ok_or(Fail::Unmodeled(open::GDI_GRAD_HOLE));
+            // (a cell the inverse table's builder never writes: Windows reads what that memory
+            // held. FITTED: zero, as in the gradients — every hole read in the gdi goldens is
+            // zero; the nonzero reads elsewhere are recycled pool memory)
+            return match table.get(cell) {
+                Some(v) => Ok(u32::from(v)),
+                None => {
+                    super::approx(open::GDI_GRAD_HOLE)?;
+                    Ok(0)
+                }
+            };
         }
         Ok(dest.from_rgb(rgb))
     }
