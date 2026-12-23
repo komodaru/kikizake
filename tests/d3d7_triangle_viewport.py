@@ -180,5 +180,46 @@ def verify(executor):
     print(f"Verified {total} solid and {wire_draws} wireframe inset Direct3D 7 draws.")
 
 
+def capture_equal_top_order(executor):
+    """Capture the six orders of the exact laws_dd failure without assuming equality."""
+    triangle = ((74, 50), (171, 50), (0, 64))
+    commands = []
+    for order in permutations(range(3)):
+        label = "".join(map(str, order))
+        points = " ".join(f"{triangle[i][0]} {triangle[i][1]}" for i in order)
+        commands.extend((
+            f"case order_{label}", "d3d 7", "d3ddev rgb 32 10 8",
+            "d3drs set 22 1", "d3dclear 0xff000000",
+            f"d3dtri 0xff000001 {points}", "d3ddump", "end",
+        ))
+    with TemporaryDirectory() as directory:
+        source = Path(directory) / "equal-top.txt"
+        source.write_text("\n".join(commands) + "\n", encoding="ascii")
+        result = subprocess.run([*executor, source], check=True, capture_output=True, text=True, timeout=30)
+    lines = iter(result.stdout.splitlines())
+    expect(lines, "kikizake d3d7", "equal-top order")
+    for order in permutations(range(3)):
+        label = "".join(map(str, order))
+        expect(lines, f"case order_{label}", label)
+        expect(lines, "d3d ok", label)
+        expect(lines, "d3ddev ok", label)
+        expect(lines, "dd rt 10 8 32", label)
+        pixels = []
+        for y in range(8):
+            row = next(lines, "")
+            if len(row) != 80:
+                raise ValueError(f"{label}: invalid row {y}")
+            for x in range(10):
+                pixel = row[x * 8:x * 8 + 8]
+                if pixel != "00000000":
+                    pixels.append((x, y, pixel))
+        print(f"equal-top order {label}: {pixels}")
+    expect(lines, "done", "equal-top order")
+    if next(lines, None) is not None:
+        raise ValueError("Unexpected trailing equal-top order output")
+
+
 if __name__ == "__main__":
-    verify(executor_command(sys.argv[1:]))
+    executor = executor_command(sys.argv[1:])
+    capture_equal_top_order(executor)
+    verify(executor)
