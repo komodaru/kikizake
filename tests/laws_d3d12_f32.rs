@@ -101,11 +101,19 @@ fn srgb_never_decreases() {
     assert_eq!((to_srgb(0.0, 8), to_srgb(1.0, 8)), (0, 255));
 }
 
+/// Every possible encoded value has the same reference value regardless of
+/// which input produced it. Tabulate that independent arithmetic once, not
+/// billions of times in the exhaustive input walk.
+fn small_values(e: u32, m: u32, signed: bool) -> Vec<f64> {
+    (0..(1u64 << (e + m + u32::from(signed)))).map(|h| small_value(h, e, m, signed).abs()).collect()
+}
+
 /// D3D12.CLEAR.FLOAT16: for every float: round to zero (the result's value at most the input's,
 /// the next one away from zero past it), too large the largest finite with the sign, infinities
 /// kept, NaN a quiet NaN
 #[test]
 fn float16_rounds_to_zero_for_every_float() {
+    let values = small_values(5, 10, true);
     assert_eq!(all_u32(|v| {
         let c = f32::from_bits(v);
         let h = to_small_float(v, 5, 10, true);
@@ -113,8 +121,8 @@ fn float16_rounds_to_zero_for_every_float() {
         if c.is_nan() { return h & 0x7c00 == 0x7c00 && h & 0x3ff != 0; }
         if c.is_infinite() { return h & 0x7fff == 0x7c00 && (h >> 15 == 1) == (c < 0.0); }
         if h & 0x7c00 == 0x7c00 { return false; }
-        let (x, val) = (f64::from(c).abs(), small_value(h, 5, 10, true).abs());
-        let next_past = h & 0x7fff == 0x7bff || small_value(h + 1, 5, 10, true).abs() > x;
+        let (x, val) = (f64::from(c).abs(), values[usize::try_from(h).unwrap()]);
+        let next_past = h & 0x7fff == 0x7bff || values[usize::try_from(h + 1).unwrap()] > x;
         // (the sign kept, a zero's too)
         val <= x && next_past && ((h >> 15 == 1) == c.is_sign_negative())
     }), None);
@@ -128,6 +136,7 @@ fn small_floats_round_to_zero_for_every_float() {
         let ones = (1u64 << (e + m)) - 1;
         let inf = 31u64 << m;
         let top = (30u64 << m) | ((1 << m) - 1);
+        let values = small_values(e, m, false);
         assert_eq!(all_u32(|v| {
             let c = f32::from_bits(v);
             let h = to_small_float(v, e, m, false);
@@ -135,8 +144,8 @@ fn small_floats_round_to_zero_for_every_float() {
             if c.is_sign_negative() || c == 0.0 { return h == 0; }
             if c.is_infinite() { return h == inf; }
             if h > top { return false; }
-            let (x, val) = (f64::from(c), small_value(h, e, m, false));
-            val <= x && (h == top || small_value(h + 1, e, m, false) > x)
+            let (x, val) = (f64::from(c), values[usize::try_from(h).unwrap()]);
+            val <= x && (h == top || values[usize::try_from(h + 1).unwrap()] > x)
         }), None, "{e} {m}");
     }
 }

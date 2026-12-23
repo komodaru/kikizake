@@ -15,9 +15,9 @@ class Dashboard(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name)
         self.apis = [
-            ("a", "function", "Windows.Win32.Graphics.Gdi", "実機結果あり"),
-            ("b", "function", "Windows.Win32.Graphics.Gdi", "未着手候補"),
-            ("c", "method", "Windows.Win32.Graphics.Direct3D9", "実機結果あり"),
+            ("a", "function", "Windows.Win32.Graphics.Gdi", "実機結果あり", "golden+same", "golden"),
+            ("b", "function", "Windows.Win32.Graphics.Gdi", "未着手候補", "", ""),
+            ("c", "method", "Windows.Win32.Graphics.Direct3D9", "実機結果あり", "same", ""),
         ]
         self.tests = [("a",), ("a",), ("b",), ("",)]
         self.summary = {
@@ -37,7 +37,7 @@ class Dashboard(unittest.TestCase):
     def write(self):
         (self.path / "summary.json").write_text(json.dumps(self.summary), encoding="utf8")
         for name, header, rows in (
-            ("windows-api.csv", ("id", "kind", "namespace", "status"), self.apis),
+            ("windows-api.csv", ("id", "kind", "namespace", "status", "x86", "x64"), self.apis),
             ("api-tests.csv", ("id",), self.tests),
         ):
             with (self.path / name).open("w", encoding="utf-8-sig", newline="") as stream:
@@ -74,6 +74,18 @@ class Dashboard(unittest.TestCase):
 
     def test_summary_mismatch_is_rejected(self):
         self.summary["groups"]["all"]["windows"] = 3
+        self.write()
+        with self.assertRaises(ValueError):
+            dashboard.render(self.path)
+
+    def test_both_architecture_count_must_match_records(self):
+        self.summary["groups"]["all"]["both"] = 0
+        self.write()
+        with self.assertRaises(ValueError):
+            dashboard.render(self.path)
+
+    def test_status_must_match_architecture_records(self):
+        self.apis[2] = (*self.apis[2][:4], "", "")
         self.write()
         with self.assertRaises(ValueError):
             dashboard.render(self.path)
