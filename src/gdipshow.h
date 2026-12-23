@@ -24,9 +24,11 @@ static inline void fill(DWORD *at, DWORD count, DWORD back) {
     __asm__ volatile("rep stosl" : "+D"(at), "+c"(count) : "a"(back) : "memory");
 }
 
+/* 今の絵の並び。GDI+ を終えたら 0 にすると、次の canvas が作り直す。 */
+static DWORD shown;
+
 /* 並び `format` の絵を描く先にし、調べる所の画素を全て `back` にする。 */
 static inline void canvas(DWORD format, DWORD back) {
-    static DWORD shown;
     static GPOBJ image;
     int y;
     for (y = 0; y < down; y++) {
