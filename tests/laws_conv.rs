@@ -27,17 +27,41 @@ fn fmt(id: u32) -> &'static Format {
     format(id).unwrap()
 }
 
-/// a float's value truncated toward zero, exactly, from its bits (None: NaN or an infinity)
-fn trunc_exact(v: u32) -> Option<i128> {
-    let (sign, ex, man) = (v >> 31, (v >> 23 & 0xff) as i32, i128::from(v & 0x7f_ffff));
+/// A float's value truncated toward zero, from its bits, bounded to
+/// +/-2^32 (None: NaN or infinity). All tested integer ranges are
+/// strictly inside these endpoints, so clamping the exact value or this
+/// bounded value to any tested range gives the same integer.
+fn trunc_for_clamp(v: u32) -> Option<i64> {
+    let (sign, ex, man) = (v >> 31, (v >> 23 & 0xff) as i32, i64::from(v & 0x7f_ffff));
     if ex == 255 {
         return None;
     }
-    // (value = m 2^(e - 150), m with the hidden bit)
+    // value = m * 2^e; a normal mantissa has at least 23 bits.
     let (m, e) = if ex == 0 { (man, -149) } else { (man | 1 << 23, ex - 150) };
-    // (past 2^80 every type clamps: the shift stops there)
-    let t = if e >= 0 { m << e.min(56) } else if e <= -25 { 0 } else { m >> -e };
+    let t = if e >= 9 { 1 << 32 } else if e >= 0 { m << e } else if e <= -25 { 0 } else { m >> -e };
     Some(if sign == 1 { -t } else { t })
+}
+
+
+// Check the reference's bounded representation against the previous wide
+// arithmetic at both signs and every exponent, including mantissa edges.
+#[test]
+fn bounded_integer_reference_preserves_clamping() {
+    for sign in 0..2u32 {
+        for exp in 0..256u32 {
+            for man in [0, 1, 0x3f_ffff, 0x40_0000, 0x7f_ffff] {
+                let bits = sign << 31 | exp << 23 | man;
+                let want = if exp == 255 {
+                    None
+                } else {
+                    let (m, e) = if exp == 0 { (i128::from(man), -149) } else { (i128::from(man | 1 << 23), i32::try_from(exp).unwrap() - 150) };
+                    let wide = if e >= 0 { m << e.min(56) } else if e <= -25 { 0 } else { m >> -e };
+                    Some(i64::try_from((if sign == 1 { -wide } else { wide }).clamp(-(1i128 << 32), 1i128 << 32)).unwrap())
+                };
+                assert_eq!(trunc_for_clamp(bits), want, "{bits:08x}");
+            }
+        }
+    }
 }
 
 /// the exact sRGB curve of a linear value in 0..1
@@ -232,10 +256,10 @@ fn stencil_reads_as_green() {
 fn int_clears_truncate_and_clamp() {
     assert_eq!(all_u32(|v| {
         let f = f32::from_bits(v);
-        let t = trunc_exact(v);
+        let t = trunc_for_clamp(v);
         [8u32, 16, 32].iter().all(|&n| {
             [false, true].iter().all(|&signed| {
-                let (lo, hi) = if signed { (-(1i128 << (n - 1)), (1i128 << (n - 1)) - 1) } else { (0, (1i128 << n) - 1) };
+                let (lo, hi) = if signed { (-(1i64 << (n - 1)), (1i64 << (n - 1)) - 1) } else { (0, (1i64 << n) - 1) };
                 let want = match t {
                     _ if f.is_nan() => 0,
                     None => if f > 0.0 { hi } else { lo },
