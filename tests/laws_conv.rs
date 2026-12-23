@@ -628,3 +628,23 @@ fn depth_clears_clamp_unorm_and_keep_floats() {
         }
     }
 }
+
+/// Keep the complete previous rounding expression as an independent reference
+/// for bit widths beyond the formats covered by the exhaustive format laws.
+#[test]
+fn unorm_endpoints_match_clamping_for_all_bit_widths() {
+    for n in 0..64 {
+        let scale = ((1u64 << n) - 1) as f32;
+        for bits in [
+            0, 1, 0x007f_ffff, 0x0080_0000, 0x3eff_ffff, 0x3f00_0000,
+            0x3f00_0001, 0x3f7f_ffff, 0x3f80_0000, 0x3f80_0001,
+            0x7f7f_ffff, 0x7f80_0000, 0x7f80_0001, 0x7fc0_0000,
+            0x8000_0000, 0x8000_0001, 0xbf80_0000, 0xff7f_ffff,
+            0xff80_0000, 0xff80_0001, 0xffc0_0000,
+        ] {
+            let input = f32::from_bits(bits);
+            let expected = if input.is_nan() { 0 } else { (input.clamp(0.0, 1.0) * scale).round_ties_even() as u64 };
+            assert_eq!(d3d12::to_unorm(input, n), expected, "{bits:08x} {n}");
+        }
+    }
+}
