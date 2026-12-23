@@ -163,6 +163,35 @@ fn every_f32_writes_unsigned_as_the_clause() {
     }), None);
 }
 
+// The clamped value, including the rounded +1/2, stays within i32 for
+// each tested signed width. Truncating to i32 is the documented truncation;
+// adding the channel modulus only for negative values gives the same residue.
+fn signed_reference(c: f64, n: u32) -> u64 {
+    let half = 1i32 << (n - 1);
+    let t = r32(r32(c * f64::from(half - 1)) + 0.5) as i32;
+    u64::try_from(if t < 0 { t + 2 * half } else { t }).unwrap()
+}
+
+#[test]
+fn signed_integer_reference_preserves_truncation_and_modulo() {
+    for n in SIGNED {
+        let half = 1i64 << (n - 1);
+        let old = |c: f64| {
+            let t = r32(r32(c * f64::from(i32::try_from(half - 1).unwrap())) + 0.5).trunc();
+            let t = i64::from(i32::try_from(t as i64).unwrap());
+            u64::try_from(t.rem_euclid(2 * half)).unwrap()
+        };
+        for c in [-1.0,-0.99999994,-0.5,-0.0,0.0,0.5,0.99999994,1.0] { assert_eq!(signed_reference(c,n),old(c)); }
+        for q in -half+1..half {
+            let c = (q as f64 - 0.5)/(half - 1) as f64;
+            for adjacent in [f64::from((c as f32).next_down()), c, f64::from((c as f32).next_up())] {
+                let x = adjacent.clamp(-1.0,1.0);
+                assert_eq!(signed_reference(x,n),old(x));
+            }
+        }
+    }
+}
+
 /// D3DX9.LOAD.SIGNED: every f32 in -1..1 and every one of low 16 bits 0 into every signed
 /// width: clamped to -1..1 (NaN 1), times 2^(n-1) - 1 plus 1/2 in f32, truncated toward 0, as
 /// the channel's two's complement
@@ -172,10 +201,7 @@ fn every_f32_writes_signed_as_the_clause() {
         let v = f32::from_bits(w);
         let c = if v.is_nan() { 1.0 } else { f64::from(v.clamp(-1.0, 1.0)) };
         SIGNED.iter().all(|&n| {
-            let half = 1i64 << (n - 1);
-            let t = r32(r32(c * f64::from(i32::try_from(half - 1).unwrap())) + 0.5).trunc();
-            let t = i64::from(i32::try_from(t as i64).unwrap());
-            u64::try_from(t.rem_euclid(2 * half)).unwrap() == snorm_write(v, n)
+            signed_reference(c, n) == snorm_write(v, n)
         })
     }), None);
 }
