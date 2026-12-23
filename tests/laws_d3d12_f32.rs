@@ -197,19 +197,64 @@ fn small_floats_round_to_zero_for_every_float() {
     }
 }
 
+// Decode the binary32 exponent and significand rather than using the host
+// floating-point conversion. The sentinel 2^32 is larger than all channels
+// tested below; larger magnitudes can be saturated before shifting.
+fn integer_magnitude(bits: u32) -> Option<u64> {
+    let exponent = bits >> 23 & 255;
+    let fraction = bits & 0x7f_ffff;
+    if exponent == 255 && fraction != 0 { return None; }
+    if exponent < 127 { return Some(0); }
+    if exponent >= 159 { return Some(1u64 << 32); }
+    let significand = u64::from(fraction | 0x80_0000);
+    Some(if exponent >= 150 { significand << (exponent - 150) } else { significand >> (150 - exponent) })
+}
+
+fn int_reference(bits: u32, n: u32) -> (u64, u64) {
+    let Some(mag) = integer_magnitude(bits) else { return (0, 0); };
+    let mask = (1u64 << n) - 1;
+    let half = 1u64 << (n - 1);
+    if bits >> 31 == 1 {
+        (0, mag.min(half).wrapping_neg() & mask)
+    } else {
+        (mag.min(mask), mag.min(half - 1))
+    }
+}
+
+#[test]
+fn integer_bit_reference_matches_widened_truncation() {
+    for n in [8u32, 16, 32] {
+        let mask = (1u64 << n) - 1;
+        let half = 1u64 << (n - 1);
+        let old = |bits: u32| {
+            let c = f32::from_bits(bits);
+            if c.is_nan() { return (0, 0); }
+            let t = f64::from(c).trunc();
+            (t.clamp(0.0, mask as f64) as u64, (t.clamp(-(half as f64), (half - 1) as f64) as i64 as u64) & mask)
+        };
+        for sign in [0, 0x8000_0000] {
+            for exponent in 0..=255u32 {
+                for fraction in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                    let bits = sign | exponent << 23 | fraction;
+                    assert_eq!(int_reference(bits, n), old(bits), "{bits:08x} {n}");
+                }
+            }
+        }
+        for value in [0.0, -0.0, 1.0, -1.0, half as f32, -(half as f32), mask as f32, -(mask as f32)] {
+            for x in [value.next_down(), value, value.next_up()] {
+                assert_eq!(int_reference(x.to_bits(), n), old(x.to_bits()));
+            }
+        }
+    }
+}
+
 /// D3D12.CLEAR.INT: for every float: NaN 0, truncated toward zero and clamped to the channel's range
 #[test]
 fn ints_truncate_and_clamp_for_every_float() {
     for n in [8u32, 16, 32] {
         assert_eq!(all_u32(|v| {
             let c = f32::from_bits(v);
-            let (u, s) = (to_int(c, n, false), to_int(c, n, true));
-            if c.is_nan() { return u == 0 && s == 0; }
-            let t = f64::from(c).trunc();
-            let umax = ((1u64 << n) - 1) as f64;
-            let (smin, smax) = (-((1i64 << (n - 1)) as f64), ((1i64 << (n - 1)) - 1) as f64);
-            let sv = if s >> (n - 1) & 1 == 1 { s as i64 - (1i64 << n) } else { s as i64 };
-            u as f64 == t.clamp(0.0, umax) && sv as f64 == t.clamp(smin, smax)
+            (to_int(c, n, false), to_int(c, n, true)) == int_reference(v, n)
         }), None, "n {n}");
     }
 }
