@@ -1,7 +1,7 @@
 #include "gdiplus.h"
 #include "gdipshow.h"
 /* rows of the text rectangle where whole-width line drawn: print picture runs of a text of spaces/letters with style */
-static void rows(void){int x,y; for(y=0;y<HEIGHT;y++){int l=-1,r=-1;DWORD v=0,m=0;for(x=0;x<WIDTH;x++) if(pixels[y][x]!=WHITE){if(l<0){l=x;v=pixels[y][x];}r=x;} if(l>=0){ for(x=l;x<=r;x++) if(pixels[y][x]!=v)m++; say(" ");say_dec(y);say(":");say_dec(l);say("-");say_dec(r+1);say("/");say_hex(v);if(m){say("*");say_dec(m);} } } end_line();}
+static void rows(void){int x,y; for(y=0;y<HEIGHT;y++){int l=-1,r=-1;DWORD v=0,m=0;for(x=0;x<WIDTH;x++) if(pixels[y][x]!=WHITE){if(l<0){l=x;v=pixels[y][x];}r=x;} if(l>=0){ for(x=l;x<=r;x++) if(pixels[y][x]!=v)m++; say(" ");say_dec(y);say(":");say_dec(l);say("-");say_dec(r+1);say("/");say_hex(v);say("/");say_hex(pixels[y][(l+r)/2]);say("/");say_hex(pixels[y][r]); } } end_line();}
 static void go(const char*n,GPOBJ fam,int s16,int style,const U16*t,GPOBJ f,int h,DWORD fx,DWORD fy){GPOBJ font=NULL;REAL a[4]={part(160+fx,4),part(160+fy,4),0,0};DWORD st;
  GdipCreateFont(fam,part(s16,4),style,PIXELS,&font); canvas(ARGB,WHITE);GdipSetTextRenderingHint(graphics,h);st=GdipDrawString(graphics,t,-1,font,a,f,black);
  say(n);say(" ");say_dec(s16);say(" ");say_dec(style);say(" ");say_dec(h);say(" ");say_dec(fx);say(" ");say_dec(fy);say(" =");say_dec(st);rows();GdipDeleteFont(font);}
