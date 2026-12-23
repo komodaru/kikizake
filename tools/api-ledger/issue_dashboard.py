@@ -24,7 +24,7 @@ def rows(path):
 def coverage(directory, summary):
     tested = {row["id"] for row in rows(directory / "api-tests.csv") if row["id"]}
     seen = set()
-    totals, observed, presence = Counter(), Counter(), Counter()
+    totals, observed, both, presence = Counter(), Counter(), Counter(), Counter()
     for row in rows(directory / "windows-api.csv"):
         api = row["id"]
         if not api or api in seen:
@@ -34,9 +34,16 @@ def coverage(directory, summary):
         kind = row["kind"]
         if kind not in ("function", "method") or not group:
             raise ValueError("invalid catalog group")
+        if row.get("x86") is None or row.get("x64") is None:
+            raise ValueError("missing architecture evidence")
+        arch_observed = [bool({"golden", "same"} & set(row[arch].split("+")))
+                         for arch in ("x86", "x64")]
+        if (row["status"] == OBSERVED) != any(arch_observed):
+            raise ValueError(f"observation status does not agree with architectures: {api}")
         for scope in ("all", kind, "ns." + group, "family." + group.split(".")[0]):
             totals[scope] += 1
-            observed[scope] += int(row["status"] == OBSERVED)
+            observed[scope] += int(any(arch_observed))
+            both[scope] += int(all(arch_observed))
             presence[scope] += int(api in tested)
     if tested - seen:
         raise ValueError("test presence refers to an API outside the catalog")
@@ -47,7 +54,7 @@ def coverage(directory, summary):
         raise ValueError("catalog scopes do not agree with summary")
     for scope, value in groups.items():
         if (totals[scope] != value["total"] or observed[scope] != value["windows"]
-                or type(value["both"]) is not int or not 0 <= value["both"] <= observed[scope]):
+                or type(value["both"]) is not int or both[scope] != value["both"]):
             raise ValueError(f"catalog counts do not agree with summary: {scope}")
     return presence
 
