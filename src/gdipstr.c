@@ -18,6 +18,15 @@ static void sizes(GPOBJ gothic, GPOBJ proportional) {
     int hint;
     for (size = 0; size < sizeof SIZE / sizeof SIZE[0]; size++) {
         GPOBJ first = new_font(gothic, part(SIZE[size], 4));
+        if (size == 0) {
+            view(80, 32);
+        } else if (size == 4) {
+            view(112, 48);
+        } else if (size == 9) {
+            view(144, 56);
+        } else if (size == 11) {
+            view(WIDTH, HEIGHT);
+        }
         GPOBJ second = new_font(proportional, part(SIZE[size], 4));
         for (text = 0; text < 4; text++) {
             for (hint = 0; hint < HINTS; hint++) {
@@ -36,17 +45,18 @@ static void sizes(GPOBJ gothic, GPOBJ proportional) {
 /* 始まりの端数。 */
 static void places(GPOBJ gothic) {
     GPOBJ font = new_font(gothic, part(24, 0));
-    int across;
+    int moved;
     int hint;
-    for (across = 0; across < 32; across++) {
+    view(64, 48);
+    for (moved = 0; moved < 32; moved++) {
         REAL at[4];
-        at[0] = part(320 + across, 5);
-        at[1] = part(320 + (across * 11) % 32, 5);
+        at[0] = part(320 + moved, 5);
+        at[1] = part(320 + (moved * 11) % 32, 5);
         at[2] = 0;
         at[3] = 0;
         for (hint = 1; hint < HINTS; hint++) {
-            one("at", (DWORD)across, 0, u"Ag", font, at, plain, hint);
-            one("at", (DWORD)across, 1, u"\u6f22A", font, at, plain, hint);
+            one("at", (DWORD)moved, 0, u"Ag", font, at, plain, hint);
+            one("at", (DWORD)moved, 1, u"\u6f22A", font, at, plain, hint);
         }
     }
     GdipDeleteFont(font);
@@ -119,10 +129,13 @@ void entry(void) {
     GPOBJ gothic = named(u"MS Gothic");
     typographic = new_format(TRUE, NO_CLIP | NO_WRAP);
     plain = new_format(FALSE, 0);
-    refusals(gothic);
     sizes(gothic, named(u"MS PGothic"));
     places(gothic);
+    view(160, HEIGHT);
     units(gothic);
+    view(64, 48);
+    refusals(gothic);
+    view(WIDTH, HEIGHT);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

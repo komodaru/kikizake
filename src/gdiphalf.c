@@ -7,7 +7,11 @@ static void halves(const char *name, GPOBJ family, GPOBJ typographic, GPOBJ plai
     static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
     int twice;
     int hint;
+    view(176, 56);
     for (twice = 17; twice < 128; twice += twice < 63 ? 2 : 10) {
+        if (twice == 63) {
+            view(WIDTH, HEIGHT);
+        }
         GPOBJ font = new_font(family, part(twice, 1));
         for (hint = 1; hint < HINTS; hint += 2) {
             one(name, (DWORD)twice, 0, u"Wab FF", font, AT, plain, hint);
@@ -24,6 +28,7 @@ static void sixteenths(GPOBJ family, GPOBJ plain) {
     static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
     int size;
     DWORD text;
+    view(112, 48);
     for (size = 144; size < 384; size += 3) {
         GPOBJ font = new_font(family, part(size, 4));
         for (text = 0; text < 3; text++) {
@@ -41,6 +46,7 @@ void entry(void) {
     halves("prop", proportional, typographic, plain);
     halves("mono", named(u"MS Gothic"), typographic, plain);
     sixteenths(proportional, plain);
+    view(WIDTH, HEIGHT);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

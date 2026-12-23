@@ -37,6 +37,7 @@ static void overlaps(GPOBJ typographic) {
     static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
     int index;
     DWORD text;
+    view(128, 80);
     for (index = 0; index < OVERLAPS; index++) {
         BOOL fixed = index >= 7;
         GPOBJ font = new_font(narrowed(index, fixed ? 26 + (index - 7) * 84 : 32 + index * 32, fixed), part(64, 0));
@@ -79,6 +80,7 @@ static void clear(GPOBJ gothic, GPOBJ proportional, GPOBJ plain) {
     GPOBJ wide = new_font(proportional, part(24, 0));
     DWORD ink;
     DWORD back;
+    view(96, 88);
     touched(0, BACK[0], u"\u6f22g", large, plain, black);
     touched(1, BACK[0], u"\u6f22g", small, plain, black);
     touched(2, BACK[0], u"a b\u3042", wide, plain, black);
@@ -102,6 +104,7 @@ static void edges(GPOBJ gothic) {
     GPOBJ format = new_format(FALSE, NO_WRAP);
     int side;
     int part32;
+    view(112, 64);
     for (side = 0; side < 4; side++) {
         for (part32 = 0; part32 < 32; part32++) {
             REAL at[4];
@@ -120,6 +123,7 @@ void entry(void) {
     overlaps(new_format(TRUE, NO_CLIP | NO_WRAP));
     clear(gothic, named(u"MS PGothic"), new_format(FALSE, 0));
     edges(gothic);
+    view(WIDTH, HEIGHT);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

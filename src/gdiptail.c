@@ -46,21 +46,21 @@ static GPOBJ strip(int index, int advance, int ink) {
     return family_of(file, sizeof STRIPFONT);
 }
 
-/* 今の絵の、字の真ん中の行の塗った所。 */
+/* 今の絵の、一番下の塗った行の塗った所。 */
 static void spans(void) {
     int x = 0;
     int y;
-    for (y = HEIGHT - 1; y > 0 && until_drawn(pixels[y], WIDTH, WHITE) == WIDTH; y--) {
+    for (y = down - 1; y > 0 && until_drawn(pixels[y], (DWORD)across, WHITE) == across; y--) {
     }
     say("=");
-    while (x < WIDTH) {
-        x += until_drawn(pixels[y] + x, (DWORD)(WIDTH - x), WHITE);
-        if (x == WIDTH) {
+    while (x < across) {
+        x += until_drawn(pixels[y] + x, (DWORD)(across - x), WHITE);
+        if (x == across) {
             break;
         }
         say(" ");
         say_dec((DWORD)x);
-        while (x < WIDTH && pixels[y][x] != WHITE) {
+        while (x < across && pixels[y][x] != WHITE) {
             x++;
         }
         say(" ");
@@ -98,6 +98,7 @@ void entry(void) {
     GPOBJ laid = new_format(FALSE, ALWAYS_LAID | NO_CLIP);
     int index;
     int size;
+    view(WIDTH, 48);
     for (index = 0; index < STRIPS; index++) {
         GPOBJ family = strip(index, WIDE[index][0], WIDE[index][1]);
         for (size = 9; size < 34; size++) {
@@ -107,6 +108,7 @@ void entry(void) {
             GdipDeleteFont(font);
         }
     }
+    view(128, 80);
     for (index = 0; index < SPILLS; index++) {
         int advance = 32 + index * 68;
         unsigned char *at;
@@ -126,6 +128,7 @@ void entry(void) {
             GdipDeleteFont(font);
         }
     }
+    view(WIDTH, HEIGHT);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

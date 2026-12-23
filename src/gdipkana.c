@@ -60,18 +60,18 @@ static void advances(DWORD face, GPOBJ family, GPOBJ format) {
                 int x;
                 int y;
                 letters(LETTER[letter], 1, font, format, hint);
-                for (y = 0; y < HEIGHT; y++) {
-                    if (until_drawn(pixels[y], WIDTH, WHITE) == WIDTH) {
+                for (y = 0; y < down; y++) {
+                    if (until_drawn(pixels[y], (DWORD)across, WHITE) == across) {
                         continue;
                     }
                     top = y < top ? y : top;
                     bottom = y + 1;
-                    for (x = 0; x < WIDTH; x++) {
+                    for (x = 0; x < across; x++) {
                         alone[y][x] = pixels[y][x];
                     }
                 }
                 letters(LETTER[letter], 2, font, format, hint);
-                for (apart = 1; apart < FARTHEST && !doubled(top, bottom, 2 * FARTHEST, apart); apart++) {
+                for (apart = 1; apart < FARTHEST && !doubled(top, bottom, across, apart); apart++) {
                 }
                 say(" ");
                 say_dec((DWORD)apart);
@@ -85,8 +85,10 @@ static void advances(DWORD face, GPOBJ family, GPOBJ format) {
 void entry(void) {
     DWORD token = show_start();
     GPOBJ format = new_format(FALSE, 0);
+    view(80, 48);
     advances(0, named(u"MS PGothic"), format);
     advances(1, named(u"MS UI Gothic"), format);
+    view(WIDTH, HEIGHT);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

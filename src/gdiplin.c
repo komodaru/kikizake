@@ -15,15 +15,16 @@ static void lines(GPOBJ gothic) {
     DWORD text;
     DWORD rect;
     int hint;
-    for (flags = 0; flags < 5; flags++) {
-        for (align = 0; align < 9; align++) {
-            GPOBJ format = new_format(FALSE, FLAGS[flags]);
-            GdipSetStringFormatAlign(format, align % 3);
-            GdipSetStringFormatLineAlign(format, align / 3);
-            GdipSetStringFormatHotkeyPrefix(format, 2);
-            GdipSetStringFormatTrimming(format, 0);
-            for (text = 0; text < 4; text++) {
-                for (rect = 0; rect < 4; rect++) {
+    for (rect = 0; rect < 4; rect++) {
+        view(rect < 3 ? 96 : WIDTH, rect < 3 ? 88 : HEIGHT);
+        for (flags = 0; flags < 5; flags++) {
+            for (align = 0; align < 9; align++) {
+                GPOBJ format = new_format(FALSE, FLAGS[flags]);
+                GdipSetStringFormatAlign(format, align % 3);
+                GdipSetStringFormatLineAlign(format, align / 3);
+                GdipSetStringFormatHotkeyPrefix(format, 2);
+                GdipSetStringFormatTrimming(format, 0);
+                for (text = 0; text < 4; text++) {
                     /* アクセス キーの印とタブのある行の折り返しは、行を測るゲストが見る。 */
                     if (text == 3 && rect == 2 && (FLAGS[flags] & NO_WRAP) == 0) {
                         continue;
@@ -32,10 +33,11 @@ static void lines(GPOBJ gothic) {
                         one("line", flags * 10 + align, text * 10 + rect, TEXT[text], font, RECT[rect], format, hint);
                     }
                 }
+                GdipDeleteStringFormat(format);
             }
-            GdipDeleteStringFormat(format);
         }
     }
+    view(WIDTH, HEIGHT);
     GdipDeleteFont(font);
 }
 

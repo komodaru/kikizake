@@ -19,37 +19,36 @@ static void colors(GPOBJ gothic, GPOBJ drawn) {
     GPOBJ shapes = new_font(drawn, part(64, 0));
     DWORD ink;
     DWORD back;
-    DWORD layout;
+    DWORD which;
     DWORD contrast;
     int hint;
-    for (ink = 0; ink < sizeof INK / sizeof INK[0]; ink++) {
-        GPOBJ brush = NULL;
-        GdipCreateSolidFill(INK[ink], &brush);
-        for (back = 0; back < sizeof BACK / sizeof BACK[0]; back++) {
-            for (layout = 0; layout < 3; layout++) {
-                for (hint = 1; hint < HINTS; hint += 2) {
-                    DWORD which;
-                    for (which = 0; which < 3; which++) {
-                        DWORD status;
-                        canvas(LAYOUT[layout], BACK[back]);
-                        GdipSetTextRenderingHint(graphics, hint);
-                        status = GdipDrawString(graphics, which == 2 ? u"FG" : u"\u6f22g", -1, which == 0 ? font : which == 1 ? small : shapes, AT, typographic, brush);
-                        say("color ");
-                        say_dec(ink);
-                        say(" ");
-                        say_dec(back);
-                        say(" ");
-                        say_dec(layout);
-                        say(" ");
-                        say_dec(which);
-                        say(" ");
-                        say_dec((DWORD)hint);
-                        tell(status, BACK[back]);
-                    }
-                }
+    for (which = 0; which < 3; which++) {
+        view(which < 2 ? 56 : 128, which < 2 ? 48 : 80);
+        for (ink = 0; ink < sizeof INK / sizeof INK[0]; ink++) {
+            GPOBJ brush = NULL;
+            GdipCreateSolidFill(INK[ink], &brush);
+            for (back = 0; back < (sizeof BACK / sizeof BACK[0]) * 3 * 3; back++) {
+                DWORD layout = back / 3 % 3;
+                DWORD under = BACK[back / 9];
+                DWORD status;
+                hint = (int)(back % 3) * 2 + 1;
+                canvas(LAYOUT[layout], under);
+                GdipSetTextRenderingHint(graphics, hint);
+                status = GdipDrawString(graphics, which == 2 ? u"FG" : u"\u6f22g", -1, which == 0 ? font : which == 1 ? small : shapes, AT, typographic, brush);
+                say("color ");
+                say_dec(which);
+                say(" ");
+                say_dec(ink);
+                say(" ");
+                say_dec(back / 9);
+                say(" ");
+                say_dec(layout);
+                say(" ");
+                say_dec((DWORD)hint);
+                tell(status, under);
             }
+            GdipDeleteBrush(brush);
         }
-        GdipDeleteBrush(brush);
     }
     canvas(ARGB, WHITE);
     for (contrast = 0; contrast < 15; contrast++) {
@@ -75,6 +74,7 @@ static void colors(GPOBJ gothic, GPOBJ drawn) {
         }
     }
     GdipSetCompositingQuality(graphics, 0);
+    view(WIDTH, HEIGHT);
     GdipDeleteFont(font);
     GdipDeleteFont(small);
     GdipDeleteFont(shapes);

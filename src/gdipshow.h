@@ -17,14 +17,21 @@ IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ brush);
 
 static DWORD pixels[HEIGHT][WIDTH];
 static GPOBJ graphics, black;
+/* 塗り直して調べる、左上からの幅と高さ。 */
+static int across = WIDTH, down = HEIGHT;
 
-/* 並び `format` の絵を描く先にし、画素を全て `back` にする。 */
+static inline void fill(DWORD *at, DWORD count, DWORD back) {
+    __asm__ volatile("rep stosl" : "+D"(at), "+c"(count) : "a"(back) : "memory");
+}
+
+/* 並び `format` の絵を描く先にし、調べる所の画素を全て `back` にする。 */
 static inline void canvas(DWORD format, DWORD back) {
     static DWORD shown;
     static GPOBJ image;
-    DWORD *at = pixels[0];
-    DWORD count = WIDTH * HEIGHT;
-    __asm__ volatile("rep stosl" : "+D"(at), "+c"(count) : "a"(back) : "memory");
+    int y;
+    for (y = 0; y < down; y++) {
+        fill(pixels[y], (DWORD)across, back);
+    }
     if (shown == format) {
         return;
     }
@@ -46,6 +53,24 @@ static inline int until_drawn(const DWORD *at, DWORD count, DWORD back) {
     return (int)(count - left) - (equal ? 0 : 1);
 }
 
+/* 今まで調べた所の外に描いていないことを書いてから、調べる所を左上から `width` と `height` にする。 */
+static inline void view(int width, int height) {
+    static BOOL filled;
+    int stray = 0;
+    int y;
+    for (y = 0; y < HEIGHT; y++) {
+        int inside = y < down ? across : 0;
+        stray += filled && until_drawn(pixels[y] + inside, (DWORD)(WIDTH - inside), UNSET) != WIDTH - inside;
+        fill(pixels[y], WIDTH, UNSET);
+    }
+    say("outside=");
+    say_dec((DWORD)stray);
+    end_line();
+    filled = TRUE;
+    across = width;
+    down = height;
+}
+
 /* 描いた状態と、`back` と違う画素の範囲と中身。 */
 static inline void tell(DWORD status, DWORD back) {
     int left = WIDTH;
@@ -54,22 +79,22 @@ static inline void tell(DWORD status, DWORD back) {
     int bottom = 0;
     DWORD hash = 0x811c9dc5u;
     int y;
-    for (y = 0; y < HEIGHT; y++) {
+    for (y = 0; y < down; y++) {
         const DWORD *row = pixels[y];
-        int x = until_drawn(row, WIDTH, back);
-        if (x == WIDTH) {
+        int x = until_drawn(row, (DWORD)across, back);
+        if (x == across) {
             continue;
         }
         left = x < left ? x : left;
         top = y < top ? y : top;
         bottom = y + 1;
-        while (x < WIDTH) {
+        while (x < across) {
             hash = (hash ^ row[x] ^ (DWORD)(y * WIDTH + x)) * 0x01000193u;
             hash ^= hash >> 15;
             x++;
             right = x > right ? x : right;
-            if (x < WIDTH && row[x] == back) {
-                x += until_drawn(row + x, (DWORD)(WIDTH - x), back);
+            if (x < across && row[x] == back) {
+                x += until_drawn(row + x, (DWORD)(across - x), back);
             }
         }
     }
