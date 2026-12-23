@@ -252,7 +252,7 @@ tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the neu
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED | the fixed set of malformed executor lines
 tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16 | the whole 16-bit gray domain (all 65536 levels)
 tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16 | every one of the 2^24 BGR colors, alpha varying over its domain and ignored
-tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors, alpha varying and ignored
+tests/laws_wic.rs::gray8_of_every_color_is_windows_own exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors against the hash of Windows' own levels, alpha varying and ignored
 tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2 | every 8-bit gray level (all 256) through both the gray-source path and the color conversion path
 tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR | every ordered pair of the format table (the complete pair domain)
 tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN | every conversion pair of the format table
@@ -1406,7 +1406,8 @@ tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive 
 tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT | all 23 WIC source formats x all seven containers (the complete matrix)
 tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE | the metadata/flipbit option lattice x the indexed formats
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING | the frame index boundary cases
-tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 15x5 format table x the zero-size validation cases
+tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 23x5 format table x the zero-size validation cases x 18 sizes about the limits in five formats
+tests/wicimage_laws.rs::scaled_reordered_formats_are_windows_own exhaustive WICIMAGE.SCALE.FORMAT | Windows' first and last rows of four formats x five modes
 tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING | the unknown byte sequences x the absent codec containers
 tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW | every begin mode 0..9 x invalid values x attribute stack depths 1..16
 tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS | the measured fixed query table
