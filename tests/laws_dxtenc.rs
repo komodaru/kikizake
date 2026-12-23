@@ -3,7 +3,7 @@
 use kikizake::model::dxtenc::{step_index, Below, Real, X87};
 
 mod every;
-use every::all_u32;
+use every::all_u32_with;
 
 /// D3DX9.LOAD.NEGFAULT: for every f32 dot and both step counts, x64 (f32) and x86 (the x87
 /// rounding toward zero, as in OptimizeRGB's loop): a dot not below the steps' count (or NaN)
@@ -12,15 +12,14 @@ use every::all_u32;
 /// rounds, one of the table's
 #[test]
 fn the_step_of_every_dot() {
+    // The x64 path never consults X87 rounding, and each worker has its own RC.
     for n in [3usize, 4] {
         let fs = if n == 3 { 2.0f32 } else { 3.0 };
-        assert_eq!(all_u32(|w| {
+        assert_eq!(all_u32_with(|| X87::chop(true), |w| {
             let dot = f32::from_bits(w);
             let low = f64::from(dot) <= -1.5;
             let x64 = step_index(dot, fs, n);
-            X87::chop(true);
             let x86 = step_index(X87::of(dot), X87::of(fs), n);
-            X87::chop(false);
             if !(fs > dot) {
                 return x64 == Ok(n - 1) && x86 == Ok(n - 1);
             }
