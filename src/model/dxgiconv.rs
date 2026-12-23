@@ -61,7 +61,16 @@ impl Unorm12 {
 /// of a step) and clear-srgb-curve: the value first to 12-bit UNORM, then the exact curve of that
 /// code, rounded: so a step lands up to 0.4 of a code off the exact curve near black)
 pub fn srgb8(v: f32) -> u8 {
-    let q = f64::from(Unorm12::of(v).get()) / f64::from(Unorm12::MAX);
+    // The curve has only 4096 possible inputs. Evaluate each once, rather than
+    // repeating powf for every float that quantizes to the same 12-bit code.
+    static TABLE: std::sync::LazyLock<[u8; 4096]> = std::sync::LazyLock::new(|| {
+        std::array::from_fn(|k| srgb_code(u16::try_from(k).unwrap_or(Unorm12::MAX)))
+    });
+    TABLE.get(usize::from(Unorm12::of(v).get())).copied().unwrap_or(u8::MAX)
+}
+
+fn srgb_code(code: u16) -> u8 {
+    let q = f64::from(code) / f64::from(Unorm12::MAX);
     let c = if q <= 0.003_130_8 { q * 12.92 } else { 1.055 * q.powf(1.0 / 2.4) - 0.055 };
     // (no code of the 4096 lands within 4e-4 of a half step: the rounding is not in doubt)
     let k = (c * 255.0 + 0.5).floor().clamp(0.0, 255.0);
