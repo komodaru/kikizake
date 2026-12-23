@@ -831,10 +831,11 @@ fn walk_order(half: &[(i32, i32)]) -> Vec<(usize, bool)> {
     for _ in 0..n.saturating_mul(2) {
         out.push((idx, par));
         idx = idx.wrapping_add(1);
-        if idx >= n {
+        let wrapped = idx >= n;
+        if wrapped {
             idx = 0;
-            par.toggle();
         }
+        par ^= wrapped;
     }
     out
 }
@@ -928,19 +929,12 @@ fn fan_walk(half: &[(i32, i32)], left: &mut Vec<Pt>, right: &mut Vec<Pt>, center
     }
     let (mut idx, mut par) = (inrec.idx, inrec.par);
     for _ in 0..64 {
-        if fwd {
-            idx = idx.wrapping_add(1);
-            if idx >= n {
-                idx = 0;
-                par.toggle();
-            }
-        } else {
-            idx = idx.wrapping_sub(1);
-            if idx >= n {
-                idx = n.wrapping_sub(1);
-                par.toggle();
-            }
+        idx = if fwd { idx.wrapping_add(1) } else { idx.wrapping_sub(1) };
+        let wrapped = idx >= n;
+        if wrapped {
+            idx = if fwd { 0 } else { n.wrapping_sub(1) };
         }
+        par ^= wrapped;
         if idx == outrec.idx && par == outrec.par {
             if fwd {
                 if outrec.c18 > outrec.c20 {
