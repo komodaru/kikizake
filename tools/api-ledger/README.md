@@ -9,8 +9,17 @@ Windows output and runner code. The index works offline. Evidence links open Git
 catalog and observed counts against the generated CSV and summary, then shows
 separate Windows observation and test-source presence for every catalog family
 and namespace. It links to the same CI run for the full offline ledger. This
-file is generated in the existing api-ledger job; the job does not write to an
-issue or require an additional token.
+file is generated in the existing read-only api-ledger job. After the test
+workflow's ledger, Windows, model-test and D3D12 barrier jobs succeed, the small
+`api-dashboard-publish` job on trusted `main` updates
+[Issue #676 artifact 1](https://github.com/komodaru/kikizake/issues/676/artifacts/1)
+with the compact report from that same run. PRs cannot publish; no additional
+native build runs. Pending publishers queue rather than replacing each other, so
+an older run that finishes testing late cannot evict the newest pending report.
+The publisher checks the latest main SHA and the existing
+artifact's identity before writing, skips stale/identical reports, and verifies
+the response and readback. It uses job-local `issues: write` and never creates or
+deletes artifacts; a publication failure does not fabricate an updated report.
 
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
