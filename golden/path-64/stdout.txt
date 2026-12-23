@@ -29830,4 +29830,88 @@ e0ff000000000000
 ff00000000000000
 0000000000000000
 0000000000000000
+case rrneg-0
+beginpath 1
+ret 1
+endpath 1
+path 16
+pt 22 5 6
+pt 22 3 4
+pt 21 2 4
+pt 20 2 4
+pt 5 2 2
+pt 4 2 4
+pt 3 3 4
+pt 3 5 4
+pt 3 15 2
+pt 3 17 4
+pt 4 18 4
+pt 5 18 4
+pt 20 18 2
+pt 21 18 4
+pt 22 17 4
+pt 22 15 5
+case rrneg-1
+beginpath 1
+ret 1
+endpath 1
+path 16
+pt 22 4 6
+pt 22 3 4
+pt 21 2 4
+pt 19 2 4
+pt 6 2 2
+pt 4 2 4
+pt 3 3 4
+pt 3 4 4
+pt 3 16 2
+pt 3 17 4
+pt 4 18 4
+pt 6 18 4
+pt 19 18 2
+pt 21 18 4
+pt 22 17 4
+pt 22 16 5
+case rrneg-2
+beginpath 1
+ret 1
+endpath 1
+path 16
+pt 22 5 6
+pt 22 3 4
+pt 21 2 4
+pt 20 2 4
+pt 5 2 2
+pt 4 2 4
+pt 3 3 4
+pt 3 5 4
+pt 3 15 2
+pt 3 17 4
+pt 4 18 4
+pt 5 18 4
+pt 20 18 2
+pt 21 18 4
+pt 22 17 4
+pt 22 15 5
+case rrneg-3
+beginpath 1
+ret 1
+endpath 1
+path 16
+pt 22 5 6
+pt 22 3 4
+pt 18 2 4
+pt 13 2 4
+pt 13 2 2
+pt 7 2 4
+pt 3 3 4
+pt 3 5 4
+pt 3 15 2
+pt 3 17 4
+pt 7 18 4
+pt 13 18 4
+pt 13 18 2
+pt 18 18 4
+pt 22 17 4
+pt 22 15 5
 done

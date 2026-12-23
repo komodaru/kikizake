@@ -1,0 +1,51 @@
+# macOS' answers (mac/golden/): the static executors are built and run on GitHub's Intel Macs, and
+# their output is compared with the recorded one. A difference fails the run; the fresh answers
+# are kept as the artifact `macos`, whose ref/ is copied over mac/golden/ to record them.
+#
+# Started by hand, when cases or executors change: Macs are few and their queue is long. Every other
+# run holds the specification against the recorded answers on Linux (test.yml).
+name: macos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the executors
+        run: mac/runner/build.sh exe
+      - name: Run on macOS
+        run: |
+          sw_vers
+          uname -v
+          mount | grep -E ' on /(private/tmp|System/Volumes/Data)? '
+          otool -lv exe/kikizake_open | head -60
+          mac/runner/pass.sh ref
+      - name: Run again, for what differs between two runs
+        if: ${{ !cancelled() }}
+        run: |
+          mac/runner/pass.sh again || true
+          diff -r ref again
+      - name: Compare with the recorded answers
+        if: ${{ !cancelled() }}
+        run: diff -ru mac/golden ref
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ always() }}
+        with:
+          name: macos
+          path: |
+            ref
+            again
+          retention-days: 30

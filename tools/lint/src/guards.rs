@@ -39,12 +39,38 @@
 //!   `.zip(`, so an output missing its lines fails instead of comparing nothing.
 //! * `header-unflushed` (review of 8480456, 4): runner/main.c writes a case's header out at once
 //!   (`oflush()` right after it), so a stop inside a case names that case.
+//! * `model-reads-env` (the stretched pen's red main, 2026-12-22): a model answers the same
+//!   whatever the environment holds: an experiment's knob read with `env::var` in src/model/ was
+//!   how two rules for one line lived side by side, the wrong one left on. The knobs still there
+//!   are counted (`MODEL_ENV`), and the counts only go down.
 use std::path::Path;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
 use crate::code::{code_only, line_of};
+
+/// (file, environment reads it still holds): `model-reads-env`
+pub const MODEL_ENV: &[(&str, usize)] = &[("src/model/gdi.rs", 8), ("src/model/gdipath.rs", 3), ("src/model/gdiwide.rs", 11)];
+
+/// the places a source reads the environment, at run time or when built
+fn env_reads(code: &str) -> usize {
+    rx(r"\benv\s*::\s*(?:vars?|vars?_os)\b|\benv\s*::\s*[{*]|\boption_env!").map_or(usize::MAX, |r| r.find_iter(code).count())
+}
+
+/// a model's environment reads past its count in MODEL_ENV (none for a file not there)
+fn model_env(rel: &str, code: &str) -> Option<String> {
+    let (found, known) = (env_reads(code), MODEL_ENV.iter().find(|m| m.0 == rel).map_or(0, |m| m.1));
+    (rel.starts_with("src/model/") && found > known)
+        .then(|| format!("{rel}: model-reads-env: {found} environment reads, {known} allowed: a model's rule is chosen by the measurement, not by a knob"))
+}
+
+/// a count in MODEL_ENV above what the file still holds
+fn model_env_slack(rel: &str, text: &str) -> Option<String> {
+    let known = MODEL_ENV.iter().find(|m| m.0 == rel)?.1;
+    let found = env_reads(&code_only(text, false));
+    (found < known).then(|| format!("{rel}: model-reads-env: {found} environment reads, MODEL_ENV says {known}: lower it"))
+}
 
 /// (file, what (a regular expression), the functions it may appear in): `confined`
 pub const CONFINED: &[(&str, &str, &[&str])] = &[
@@ -155,10 +181,11 @@ pub const CONFINED: &[(&str, &str, &[&str])] = &[
     // mirrors d3d9.assemble, vertices, pointpixel, pack hold to spec/lean/Kikizake/D3d9/Draw.lean)
     ("src/model/d3d9draw.rs", r"D3D9_DRAW_(ASSEMBLY|STRIDE)\b|-\s*0\.5\)\.ceil\(\)|\|\|\s*x_alpha\b|chunks\(stride\)", &["assemble", "vertex_words", "point_pixel", "pack"]),
     // (a line's cut, an untransformed vertex's transform and clipping and the perspective-correct
-    // attributes are line_cut, transform_xyz, clip_xyz, xyz_vertex, rhw_attrs and rhw_value, which
-    // the Lean mirrors d3d9.linecut, xyz, clipxyz, xyzvertex, rhw hold to
+    // attributes are line_cut, to_screen (transform_xyz's), clip_depth, clip_xyz, xyz_vertex,
+    // rhw_attrs and rhw_value, which the Lean mirrors d3d9.linecut, xyz, clipdepth, clipxyz,
+    // xyzvertex, rhw hold to
     // spec/lean/Kikizake/D3d9/Line.lean and Xyz.lean)
-    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(LINECLIP(_NEAR)?|XYZ_CLIP|RHW)\b|\*=?\s*at\[11\]|/\s*at32\[11\]|1\.0\s*/\s*[cq]\[3\]", &["line_cut", "transform_xyz", "clip_xyz", "xyz_vertex", "rhw_attrs", "rhw_value"]),
+    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(LINECLIP(_NEAR)?|XYZ_CLIP|XYZ_DEPTH|RHW)\b|\*=?\s*at\[11\]|/\s*at32\[11\]|1\.0\s*/\s*[cq]\[3\]", &["line_cut", "to_screen", "clip_depth", "clip_xyz", "xyz_vertex", "rhw_attrs", "rhw_value"]),
     // (the anisotropic footprint, its taps and their averaging, the generated coordinates and the
     // projected footprint are aniso_footprint, aniso_taps, pair_average, camera_space,
     // camera_normal, tex_gen, quad_origin and quad_duv, which the Lean mirrors d3d9.footprint,
@@ -562,6 +589,7 @@ pub fn rust(rel: &str, text: &str) -> Vec<String> {
             bad.push(format!("{rel}: model-uses-generators: {n} sites: move what both need to a neutral module"));
         }
     }
+    bad.extend(model_env(rel, &code));
     bad.extend(confined(rel, &code, text));
     if rel.starts_with("src/lean/") {
         bad.extend(code.match_indices("XorShift32").map(|(at, _)| format!("{rel}:{}: lean-sampler: a mirror's samples come from rng::Sample64 (64 bits a draw), not the cases' 32-bit XorShift32", line_of(text, at))));
@@ -726,13 +754,14 @@ pub fn check(root: &Path) -> Result<(), String> {
                 }
                 bad.extend(if ext == "rs" { rust(&rel, &text) } else { c(&rel, &text) });
                 if ext == "rs" {
+                    bad.extend(model_env_slack(&rel, &text));
                     rust_sources.push((rel.clone(), text));
                 }
                 seen.push(rel);
             }
         }
     }
-    for f in CONFINED.iter().map(|c| c.0).chain(FORBIDDEN.iter().map(|f| f.0).filter(|f| f.starts_with("src/"))).chain(FORBIDDEN_IN.iter().map(|f| f.0)) {
+    for f in CONFINED.iter().map(|c| c.0).chain(FORBIDDEN.iter().map(|f| f.0).filter(|f| f.starts_with("src/"))).chain(FORBIDDEN_IN.iter().map(|f| f.0)).chain(MODEL_ENV.iter().map(|m| m.0)) {
         if !seen.iter().any(|s| s == f) {
             bad.push(format!("{f}: listed in guards.rs but gone: take its line out"));
         }

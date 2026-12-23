@@ -1,0 +1,784 @@
+case write-at-0
+open 3
+pwrite 1
+space 0 size 1 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1 blocks 8 of 4096 flags 0
+close 0
+space 0 size 1 blocks 8 of 4096 flags 0
+end
+case size-0
+open 3
+ftruncate 0
+space 0 size 0 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 0 blocks 0 of 4096 flags 0
+close 0
+space 0 size 0 blocks 0 of 4096 flags 0
+end
+case cut-0
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 0 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 0 blocks 0 of 4096 flags 0
+close 0
+space 0 size 0 blocks 0 of 4096 flags 0
+end
+case filled-0
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 4097 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+end
+case write-at-1
+open 3
+pwrite 1
+space 0 size 2 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 2 blocks 8 of 4096 flags 0
+close 0
+space 0 size 2 blocks 8 of 4096 flags 0
+end
+case size-1
+open 3
+ftruncate 0
+space 0 size 1 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1 blocks 0 of 4096 flags 0
+close 0
+space 0 size 1 blocks 0 of 4096 flags 0
+end
+case cut-1
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 1 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1 blocks 8 of 4096 flags 0
+close 0
+space 0 size 1 blocks 8 of 4096 flags 0
+end
+case filled-1
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 4097 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+end
+case write-at-4095
+open 3
+pwrite 1
+space 0 size 4096 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4096 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4096 blocks 8 of 4096 flags 0
+end
+case size-4095
+open 3
+ftruncate 0
+space 0 size 4095 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4095 blocks 0 of 4096 flags 0
+close 0
+space 0 size 4095 blocks 0 of 4096 flags 0
+end
+case cut-4095
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 4095 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4095 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4095 blocks 8 of 4096 flags 0
+end
+case filled-4095
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 4097 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+end
+case write-at-4096
+open 3
+pwrite 1
+space 0 size 4097 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 8 of 4096 flags 0
+end
+case size-4096
+open 3
+ftruncate 0
+space 0 size 4096 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4096 blocks 0 of 4096 flags 0
+close 0
+space 0 size 4096 blocks 0 of 4096 flags 0
+end
+case cut-4096
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 4096 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4096 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4096 blocks 8 of 4096 flags 0
+end
+case filled-4096
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 4097 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+end
+case write-at-4097
+open 3
+pwrite 1
+space 0 size 4098 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4098 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4098 blocks 8 of 4096 flags 0
+end
+case size-4097
+open 3
+ftruncate 0
+space 0 size 4097 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 0 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 0 of 4096 flags 0
+end
+case cut-4097
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 4097 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 8 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 8 of 4096 flags 0
+end
+case filled-4097
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 4097 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+close 0
+space 0 size 4097 blocks 16 of 4096 flags 0
+end
+case write-at-8191
+open 3
+pwrite 1
+space 0 size 8192 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8192 blocks 8 of 4096 flags 0
+close 0
+space 0 size 8192 blocks 8 of 4096 flags 0
+end
+case size-8191
+open 3
+ftruncate 0
+space 0 size 8191 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8191 blocks 0 of 4096 flags 0
+close 0
+space 0 size 8191 blocks 0 of 4096 flags 0
+end
+case cut-8191
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 8191 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8191 blocks 8 of 4096 flags 0
+close 0
+space 0 size 8191 blocks 8 of 4096 flags 0
+end
+case filled-8191
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 8191 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8191 blocks 16 of 4096 flags 0
+close 0
+space 0 size 8191 blocks 16 of 4096 flags 0
+end
+case write-at-8192
+open 3
+pwrite 1
+space 0 size 8193 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8193 blocks 8 of 4096 flags 0
+close 0
+space 0 size 8193 blocks 8 of 4096 flags 0
+end
+case size-8192
+open 3
+ftruncate 0
+space 0 size 8192 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8192 blocks 0 of 4096 flags 0
+close 0
+space 0 size 8192 blocks 0 of 4096 flags 0
+end
+case cut-8192
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 8192 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8192 blocks 8 of 4096 flags 0
+close 0
+space 0 size 8192 blocks 8 of 4096 flags 0
+end
+case filled-8192
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 8192 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 8192 blocks 16 of 4096 flags 0
+close 0
+space 0 size 8192 blocks 16 of 4096 flags 0
+end
+case write-at-12288
+open 3
+pwrite 1
+space 0 size 12289 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 12289 blocks 8 of 4096 flags 0
+close 0
+space 0 size 12289 blocks 8 of 4096 flags 0
+end
+case size-12288
+open 3
+ftruncate 0
+space 0 size 12288 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 12288 blocks 0 of 4096 flags 0
+close 0
+space 0 size 12288 blocks 0 of 4096 flags 0
+end
+case cut-12288
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 12288 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 12288 blocks 8 of 4096 flags 0
+close 0
+space 0 size 12288 blocks 8 of 4096 flags 0
+end
+case filled-12288
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 12288 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 12288 blocks 16 of 4096 flags 0
+close 0
+space 0 size 12288 blocks 16 of 4096 flags 0
+end
+case write-at-65535
+open 3
+pwrite 1
+space 0 size 65536 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65536 blocks 8 of 4096 flags 0
+close 0
+space 0 size 65536 blocks 8 of 4096 flags 0
+end
+case size-65535
+open 3
+ftruncate 0
+space 0 size 65535 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65535 blocks 0 of 4096 flags 0
+close 0
+space 0 size 65535 blocks 0 of 4096 flags 0
+end
+case cut-65535
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 65535 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65535 blocks 8 of 4096 flags 0
+close 0
+space 0 size 65535 blocks 8 of 4096 flags 0
+end
+case filled-65535
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 65535 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65535 blocks 16 of 4096 flags 0
+close 0
+space 0 size 65535 blocks 16 of 4096 flags 0
+end
+case write-at-65536
+open 3
+pwrite 1
+space 0 size 65537 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65537 blocks 8 of 4096 flags 0
+close 0
+space 0 size 65537 blocks 8 of 4096 flags 0
+end
+case size-65536
+open 3
+ftruncate 0
+space 0 size 65536 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65536 blocks 0 of 4096 flags 0
+close 0
+space 0 size 65536 blocks 0 of 4096 flags 0
+end
+case cut-65536
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 65536 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65536 blocks 8 of 4096 flags 0
+close 0
+space 0 size 65536 blocks 8 of 4096 flags 0
+end
+case filled-65536
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 65536 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 65536 blocks 16 of 4096 flags 0
+close 0
+space 0 size 65536 blocks 16 of 4096 flags 0
+end
+case write-at-131072
+open 3
+pwrite 1
+space 0 size 131073 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 131073 blocks 8 of 4096 flags 0
+close 0
+space 0 size 131073 blocks 8 of 4096 flags 0
+end
+case size-131072
+open 3
+ftruncate 0
+space 0 size 131072 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 131072 blocks 0 of 4096 flags 0
+close 0
+space 0 size 131072 blocks 0 of 4096 flags 0
+end
+case cut-131072
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 131072 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 131072 blocks 8 of 4096 flags 0
+close 0
+space 0 size 131072 blocks 8 of 4096 flags 0
+end
+case filled-131072
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 131072 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 131072 blocks 16 of 4096 flags 0
+close 0
+space 0 size 131072 blocks 16 of 4096 flags 0
+end
+case write-at-1048576
+open 3
+pwrite 1
+space 0 size 1048577 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1048577 blocks 8 of 4096 flags 0
+close 0
+space 0 size 1048577 blocks 8 of 4096 flags 0
+end
+case size-1048576
+open 3
+ftruncate 0
+space 0 size 1048576 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1048576 blocks 0 of 4096 flags 0
+close 0
+space 0 size 1048576 blocks 0 of 4096 flags 0
+end
+case cut-1048576
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 1048576 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1048576 blocks 16 of 4096 flags 0
+close 0
+space 0 size 1048576 blocks 16 of 4096 flags 0
+end
+case filled-1048576
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 1048576 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 1048576 blocks 16 of 4096 flags 0
+close 0
+space 0 size 1048576 blocks 16 of 4096 flags 0
+end
+case write-at-16777216
+open 3
+pwrite 1
+space 0 size 16777217 blocks 8 of 4096 flags 0
+tick
+fsync 0
+space 0 size 16777217 blocks 8 of 4096 flags 0
+close 0
+space 0 size 16777217 blocks 8 of 4096 flags 0
+end
+case size-16777216
+open 3
+ftruncate 0
+space 0 size 16777216 blocks 0 of 4096 flags 0
+tick
+fsync 0
+space 0 size 16777216 blocks 0 of 4096 flags 0
+close 0
+space 0 size 16777216 blocks 0 of 4096 flags 0
+end
+case cut-16777216
+open 3
+pwrite 1
+pwrite 1
+space 0 size 200001 blocks 16 of 4096 flags 0
+ftruncate 0
+space 0 size 16777216 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 16777216 blocks 16 of 4096 flags 0
+close 0
+space 0 size 16777216 blocks 16 of 4096 flags 0
+end
+case filled-16777216
+open 3
+ftruncate 0
+pwrite 1
+pwrite 1
+space 0 size 16777216 blocks 16 of 4096 flags 0
+tick
+fsync 0
+space 0 size 16777216 blocks 16 of 4096 flags 0
+close 0
+space 0 size 16777216 blocks 16 of 4096 flags 0
+end
+case kind-missing
+space errno 2
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-file
+open 3
+write 5
+close 0
+space 0 size 5 blocks 8 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-file-other-case
+open 3
+write 5
+close 0
+space 0 size 5 blocks 8 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-file-read-only
+open 3
+write 5
+close 0
+space 0 size 5 blocks 8 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-file-no-access
+open 3
+write 5
+close 0
+space 0 size 5 blocks 8 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-directory
+mkdir 0
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-directory-full
+mkdir 0
+mkdir 0
+space 0 size 96 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-directory-read-only
+mkdir 0
+chmod 0
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-link-to-file
+open 3
+write 5
+close 0
+symlink 0
+space 0 size 1 blocks 0 of 4096 flags 0
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case kind-link-to-directory
+mkdir 0
+symlink 0
+space 0 size 1 blocks 0 of 4096 flags 0
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case kind-link-to-missing
+symlink 0
+space 0 size 1 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-link-to-itself
+symlink 0
+space 0 size 1 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-empty
+space errno 2
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-dot
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-dot-dot
+mkdir 0
+chdir 0
+space 0 size 96 blocks 0 of 4096 flags 0
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-in-directory-dot
+mkdir 0
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-directory-dot-dot
+mkdir 0
+space 0 size 96 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-missing-slash
+space errno 2
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-file-slash
+open 3
+close 0
+space errno 20
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-directory-slash
+mkdir 0
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-link-to-directory-slash
+mkdir 0
+symlink 0
+space 0 size 64 blocks 0 of 4096 flags 0
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case kind-link-to-file-slash
+open 3
+close 0
+symlink 0
+space errno 20
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case kind-link-to-missing-slash
+symlink 0
+space errno 2
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-missing
+space errno 2
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case kind-in-file
+open 3
+close 0
+space errno 20
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-directory
+mkdir 0
+space errno 2
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-directory-read-only
+mkdir 0
+chmod 0
+space errno 2
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-directory-no-search
+mkdir 0
+open 3
+close 0
+chmod 0
+space errno 13
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case kind-in-link-to-directory
+mkdir 0
+symlink 0
+space errno 2
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case kind-in-link-to-itself
+symlink 0
+space errno 62
+space 0 size 96 blocks 0 of 4096 flags 0
+end
+case link-1
+symlink 0
+space 0 size 1 blocks 0 of 4096 flags 0
+end
+case link-63
+symlink 0
+space 0 size 63 blocks 0 of 4096 flags 0
+end
+case link-64
+symlink 0
+space 0 size 64 blocks 0 of 4096 flags 0
+end
+case link-127
+symlink 0
+space 0 size 127 blocks 0 of 4096 flags 0
+end
+case link-128
+symlink 0
+space 0 size 128 blocks 0 of 4096 flags 0
+end
+case link-200
+symlink 0
+space 0 size 200 blocks 0 of 4096 flags 0
+end
+case link-250
+symlink 0
+space 0 size 250 blocks 0 of 4096 flags 0
+end
+done

@@ -7,10 +7,10 @@ name: formal
 on:
   push:
     branches: [main]
-    paths: [src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
+    paths: [src/**, mac/src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
   # Pull requests run the same proofs as main.
   pull_request:
-    paths: [src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
+    paths: [src/**, mac/src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,11 @@ jobs:
           key: kani-0.68.0
       - run: command -v cargo-kani || cargo install --locked kani-verifier --version 0.68.0
       - run: cargo kani setup
+      - name: Kani proofs of the macOS specification
+        run: |
+          set -o pipefail
+          cargo kani -p kikizake-mac 2>&1 | tee mac.log
+          grep -E "^Complete - $(grep -r 'kani::proof' mac/src | wc -l) successfully verified harnesses, 0 failures" mac.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Kani proofs
         # (a run that verified no harness, or whose summary is missing, is a failure, not a pass:
         # a setup that stopped early or a filter that selected nothing proves nothing)

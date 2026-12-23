@@ -605,7 +605,8 @@ impl D3d12 {
                 self.rs_more.extend(t[1..].iter().cloned());
             }
             "rootsig12" => {
-                use super::rootsig::{checksum, cost, dxbc, parse, rts0, valid, Version, MAXTOK};
+                use super::rootcheck::verify;
+                use super::rootsig::{checksum, cost, dxbc, parse, rts0, Version, MAXTOK};
                 // (the executor reads the first MAXTOK tokens of a line)
                 let t = &t[..t.len().min(MAXTOK)];
                 let more = std::mem::take(&mut self.rs_more);
@@ -620,9 +621,8 @@ impl D3d12 {
                     return Err(Fail::Bad);
                 }
                 let (ps, ss) = parse(&rest).ok_or(Fail::Empty)?;
-                hit(clause::D3D12_ROOTSIG_VALID);
                 let ver = match Version::of(w[0]) {
-                    Some(v) if valid(v, w[1], &ps, &ss) => v,
+                    Some(v) if verify(v, w[1], &ps, &ss).is_ok() => v,
                     Some(_) | None => {
                         out.push(format!("rs hr {E_INVALIDARG:08x}"));
                         return Ok(true);

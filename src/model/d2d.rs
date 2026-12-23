@@ -15,6 +15,7 @@
 
 use crate::spec::open;
 use crate::spec::clause;
+use super::d2dmatrix::{rotate, skew, trig, Trig};
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::spec::hit;
@@ -85,62 +86,6 @@ fn inverse_matrix(m: &M) -> Option<M> {
 /// the x86 "indefinite" NaN an invalid operation gives
 pub const INDEFINITE: u32 = 0xffc0_0000;
 
-/// a f32 function computed in f64 of the f32 argument and rounded (D2D1SinCos, D2D1Tan:
-/// MEASURED bit for bit on 43 angles): a NaN argument comes back, an infinite one gives the
-/// indefinite NaN
-pub fn via_f64(a: f32, f: fn(f64) -> f64) -> f32 {
-    if a.is_nan() {
-        return a;
-    }
-    if a.is_infinite() {
-        return f32::from_bits(INDEFINITE);
-    }
-    single(f(f64::from(a)))
-}
-
-/// pi / 180 as f32
-const DEG: f32 = std::f32::consts::PI / 180.0;
-
-/// D2D1MakeRotateMatrix. MEASURED (golden d2d-32/-64, 60 angles bit for bit): the angle reduced
-/// to 0 <= r < 360 in f32 (fmod, plus 360 when negative); a multiple of 90 degrees gives the
-/// exact sine and cosine; else sin and cos (in f64, rounded) of r * (pi / 180 as f32);
-/// dx = cx (1 - cos) - cy (-sin), dy = cy (1 - cos) - cx sin, in f32. A NaN or infinite angle
-/// makes every element that NaN (the indefinite one for an infinity), m21 with its sign flipped.
-pub fn rotate(angle: f32, cx: f32, cy: f32) -> M {
-    if !angle.is_finite() {
-        hit(clause::D2D_ROT_NAN);
-        let n = if angle.is_nan() { angle.to_bits() } else { INDEFINITE };
-        let v = f32::from_bits(n);
-        return [v, v, f32::from_bits(n ^ 0x8000_0000), v, v, v];
-    }
-    let mut r = angle % 360.0;
-    if r < 0.0 {
-        r += 360.0;
-    }
-    let (s, c) = if r % 90.0 == 0.0 {
-        hit(clause::D2D_ROT_RIGHT);
-        [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(r / 90.0) as usize]
-    } else {
-        hit(clause::D2D_ROT);
-        let t = f64::from(r * DEG);
-        (single(t.sin()), single(t.cos()))
-    };
-    let (m11, m12, m21, m22) = (c, s, -s, c);
-    [m11, m12, m21, m22, cx * (1.0 - m11) - cy * m21, cy * (1.0 - m22) - cx * m12]
-}
-
-/// D2D1MakeSkewMatrix. MEASURED (golden d2d-32/-64, 38 skews bit for bit): m12 tan(angleY), m21
-/// tan(angleX) (f64 tan of the angle times pi / 180 as f32, rounded), the diagonal 1,
-/// dx = cx - (cx + cy m21), dy = cy - (cx m12 + cy) in f32
-pub fn skew(ax: f32, ay: f32, cx: f32, cy: f32) -> M {
-    hit(clause::D2D_SKEW);
-    let tx = via_f64(ax * DEG, f64::tan);
-    let ty = via_f64(ay * DEG, f64::tan);
-    let (m11, m12, m21, m22) = (1.0f32, ty, tx, 1.0f32);
-    // (m11 and m22 are 1: cx m11 is cx)
-    [m11, m12, m21, m22, cx - (cx + cy * m21), cy - (cx * m12 + cy)]
-}
-
 /// D2D1ConvertColorSpace. MEASURED (golden d2d-32/-64, cs-*): a space other than sRGB (1) or
 /// scRGB (2) on either side gives four zeros; the same space gives the color as given; between
 /// them the color channels are clamped to 0..1 (NaN to 0) and the alpha kept; 0 and 1 map to
@@ -180,13 +125,13 @@ pub fn srgb_to_linear(v: f32) -> f32 {
     }
 }
 
-/// MEASURED (D2D.CS.CURVE, csd-2-1, csr-2-1): scRGB to sRGB in f32 as v 12.92 below 0.0031308,
-/// else 1.055 pow(v, 1 / 2.4) - 0.055, 1 / 2.4 an f32 and the power correctly rounded
+/// MEASURED (D2D.CS.CURVE, csd-2-1, csr-2-1): scRGB to sRGB in f32 as v 12.92 up to 0.0031308,
+/// above it 1.055 pow(v, 1 / 2.4) - 0.055, 1 / 2.4 an f32 and the power correctly rounded
 pub fn linear_to_srgb(v: f32) -> f32 {
-    if v < 0.0031308 {
-        v * 12.92
-    } else {
+    if v > 0.0031308 {
         1.055 * single(f64::from(v).powf(f64::from(1.0f32 / 2.4))) - 0.055
+    } else {
+        v * 12.92
     }
 }
 
@@ -2893,13 +2838,13 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
             // ties uniformly and the column spacing matches the accumulation noise).
             let mut rowu = 0.5 * c + tx;
             let mut rowv = 0.5 * d + ty;
-            for _ in 0..(y as i64) {
+            for _ in 0..y {
                 rowu += c;
                 rowv += d;
             }
             let mut u = rowu + 0.5 * a;
             let mut v = rowv + 0.5 * b;
-            for _ in 0..(x as i64) {
+            for _ in 0..x {
                 u += a;
                 v += b;
             }
@@ -3603,9 +3548,9 @@ impl D2d {
                 want(2)?;
                 hit(clause::D2D_TRIG);
                 out.push(if command == "d2tan" {
-                    format!("tan {}", hex(via_f64(a, f64::tan)))
+                    format!("tan {}", hex(trig(Trig::Tan, a)))
                 } else {
-                    format!("sincos {} {}", hex(via_f64(a, f64::sin)), hex(via_f64(a, f64::cos)))
+                    format!("sincos {} {}", hex(trig(Trig::Sin, a)), hex(trig(Trig::Cos, a)))
                 });
             }
             "d2vec3" => {
@@ -8195,9 +8140,10 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
     };
     let s = |p: P| (snap(f64::from(p.0)), snap(f64::from(p.1)));
     // (the target in 28.4: in the antialiased frame WPF's 28.4 point plus 8)
+    let (w16, h16) = (16 * tg.w as i64, 16 * tg.h as i64);
     let clip = match frame {
-        Frame::Aliased | Frame::AliasedWarp => [0, 0, 16 * tg.w as i64, 16 * tg.h as i64],
-        Frame::Antialiased => [8, 8, 16 * tg.w as i64 + 8, 16 * tg.h as i64 + 8],
+        Frame::Aliased | Frame::AliasedWarp => [0, 0, w16, h16],
+        Frame::Antialiased => [8, 8, w16 + 8, h16 + 8],
     };
     let mut ps = Vec::new();
     for f in figs {

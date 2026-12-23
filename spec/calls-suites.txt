@@ -8,6 +8,8 @@ pixel
 lines
 region
 xform
+penline
+penrect
 path
 text
 blend

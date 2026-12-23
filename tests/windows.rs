@@ -708,7 +708,7 @@ fn models_match_windows() {
             }
             // These suites have deterministic, fully modeled output on their recorded architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7" | "d3d7dev" | "d3d7wide" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dmatrix" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7" | "d3d7dev" | "d3d7wide" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
@@ -1864,6 +1864,29 @@ fn no_generated_line_is_bad() {
         }
     }
     assert!(bad.is_empty(), "cases a model calls bad lines:\n{}", bad.join("\n"));
+}
+
+/// a cell GDI's inverse color table never fills answers whatever that memory held, once the
+/// environment of the program before: a case that reads one records a stranger's data, not a rule
+/// (GDI.GRAD.HOLE), so those that did already are listed and no other may
+#[test]
+fn only_listed_cases_read_unwritten_memory() {
+    const HOLE: &str = "unmodeled GDI.GRAD.HOLE";
+    let listed = std::fs::read_to_string(root().join("spec/unstable.txt")).unwrap();
+    let listed: std::collections::HashSet<&str> = listed.lines().filter_map(|l| l.split_whitespace().next()).collect();
+    let reads = |suite: &str, text: &str| -> Vec<String> {
+        let cases = case::checked_cases(text).unwrap_or_else(|e| panic!("{suite}: {e}"));
+        let (report, _) = model::ModelContext::recorded(64, "").evaluate(|| model::run_report(suite, &cases));
+        case::parse_output(&report).cases.into_iter().filter(|(_, lines)| lines.iter().any(|l| l == HOLE)).map(|(name, _)| name).collect()
+    };
+    // (the check finds such a case: the color of the cell 15 28 31)
+    assert_eq!(reads("gdi", "case hole\ndib 0 1 1 32\ndib 1 1 1 8\npoke 0 0 0 fae27e00\nbitblt 1 0 0 1 1 0 0 0 0xcc0020\ndump 1\nend\n"), ["hole"]);
+    let mut unlisted = Vec::new();
+    for suite in ["gdi", "blend", "stretch", "pixel", "plgformat"] {
+        let text = generators::suite(suite).unwrap();
+        unlisted.extend(reads(suite, &text).into_iter().filter(|name| !listed.contains(name.as_str())).map(|name| format!("{suite} {name}")));
+    }
+    assert!(unlisted.is_empty(), "cases that would record leftover memory:\n{}", unlisted.join("\n"));
 }
 
 /// the model's token limit is the executor's (a longer line is cut there, as region

@@ -178,10 +178,10 @@ theorem alpha_disable (pre : List Desc) (m : Bool) (x : Desc) (rest : List Desc)
   exact ⟨(x.cop == 17 || x.aop == 17) && nextOn rest && nextTex rest, by simp [go, hc, hb, alphaOf, ha, h24, this]⟩
 
 /-- a stage's operations read its texture: an argument used of D3DTA_TEXTURE (COLORARG1, 2, 0,
-ALPHAARG1, 2, 0), or BLENDTEXTUREALPHA(PM); the alpha operation not under ALPHAOP DISABLE -/
+ALPHAARG1, 2, 0), BLENDTEXTUREALPHA(PM) not counted; the alpha operation not under ALPHAOP DISABLE -/
 def readsTexture (cop aop c1 c2 c0 a1 a2 a0 : Nat) : Bool :=
   let r (op s1 s2 s0 : Nat) : Bool := (op != 3 && s1 % 16 == 2) || (op != 2 && s2 % 16 == 2) ||
-    ((op == 25 || op == 26) && s0 % 16 == 2) || op == 13 || op == 14
+    ((op == 25 || op == 26) && s0 % 16 == 2)
   r cop c1 c2 c0 || (aop != 1 && r aop a1 a2 a0)
 
 /-- a color operation reads the diffuse color or CURRENT: an argument used of either, or
@@ -195,7 +195,8 @@ BLENDDIFFUSEALPHA and BLENDCURRENTALPHA read the given alpha whatever their argu
 theorem reads_args (c1 c2 c0 : Nat) :
     readsCurrent 2 c1 c2 c0 = (c1 % 16 == 0 || c1 % 16 == 1) ∧ readsCurrent 3 c1 c2 c0 = (c2 % 16 == 0 || c2 % 16 == 1) ∧
     readsCurrent 12 c1 c2 c0 = true ∧ readsCurrent 16 c1 c2 c0 = true ∧
-    readsTexture 2 1 c1 c2 c0 0 0 0 = (c1 % 16 == 2) ∧ readsTexture 13 1 0 0 0 0 0 0 = true := by
+    readsTexture 2 1 c1 c2 c0 0 0 0 = (c1 % 16 == 2) ∧ readsTexture 13 1 0 0 0 0 0 0 = false ∧
+    readsTexture 15 1 0 0 0 0 0 0 = false := by
   simp [readsCurrent, readsTexture]
 
 def one64 : Nat := 0x3ff0000000000000

@@ -1,4 +1,4 @@
-kikizake calls path-64 cases f976ad774f113035 src 5518f36e2b8d426dcb0099221954230224a87334e62ad168727549b07d04c505 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 54268 other 0
+kikizake calls path-64 cases 71c735e5ced2c6fc src 81bad5e073126239c054aa94da8acb455bfcaf6d0b1eb53cc08187d3a315aa54 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 54412 other 0
 case shape-0-2
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -18865,3 +18865,51 @@ SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
 DeleteObject(h4) = 1
+case rrneg-0
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+BeginPath(h1) = 1
+RoundRect(h1,3,2,23,19,-4,6) = 1
+EndPath(h1) = 1
+GetPath(h1,h0,h0,0) = 16
+GetPath(h1,p,p,16) = 16
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case rrneg-1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+BeginPath(h1) = 1
+RoundRect(h1,3,2,23,19,6,-4) = 1
+EndPath(h1) = 1
+GetPath(h1,h0,h0,0) = 16
+GetPath(h1,p,p,16) = 16
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case rrneg-2
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+BeginPath(h1) = 1
+RoundRect(h1,3,2,23,19,-4,-6) = 1
+EndPath(h1) = 1
+GetPath(h1,h0,h0,0) = 16
+GetPath(h1,p,p,16) = 16
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case rrneg-3
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+BeginPath(h1) = 1
+RoundRect(h1,3,2,23,19,-40,6) = 1
+EndPath(h1) = 1
+GetPath(h1,h0,h0,0) = 16
+GetPath(h1,p,p,16) = 16
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1

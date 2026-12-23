@@ -37,6 +37,8 @@ jobs:
           fi
           python3 -B tools/api-ledger/build.py --metadata target/win32.tsv $base
           python3 -B tools/api-ledger/test_ledger.py
+          python3 -B tools/api-ledger/test_issue_dashboard.py
+          python3 -B tools/api-ledger/issue_dashboard.py target/api-ledger --run-id "$GITHUB_RUN_ID"
           cat target/api-ledger/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -114,6 +116,8 @@ jobs:
       - run: python3 -B tests/golden.py
       - name: Compile both fuzz targets against the model
         run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+      - name: The macOS specification against macOS, its laws
+        run: cargo test --locked --release -p kikizake-mac
       - name: Laws, case files, clauses, models against Windows
         run: cargo test --locked --release --no-fail-fast -- --nocapture 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
       - name: Compare Direct3D 7 software viewports with Windows recordings

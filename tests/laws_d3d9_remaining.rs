@@ -2,7 +2,7 @@
 //! of the model's field decoding, stride division and polygon clipper.
 
 use kikizake::case::checked_cases;
-use kikizake::model::d3d9draw::{ATTRS, clip_xyz, decl_ok, rhw_attrs, rhw_value, vertex_words, xyz_vertex};
+use kikizake::model::d3d9draw::{ATTRS, clip_depth, clip_xyz, decl_ok, rhw_attrs, rhw_value, vertex_words, xyz_vertex};
 use kikizake::{model::run_case, spec};
 
 /// All types 0..17, usages 0..13 and indices 0..16, including the
@@ -224,4 +224,69 @@ fn xyz_clip_vertices_are_exactly_the_supported_corners() {
         }
     }
     assert!(spec::take().contains("D3D9.DRAW.XYZ.CLIP"));
+}
+
+/// Every triangle whose vertices take any of the depths behind the near plane, on it and past
+/// the far plane, with W=1,2,4. The oracle walks the edges of the given triangle and keeps the
+/// part of each between the planes; every place it meets is a halving, exact in f32.
+#[test]
+fn depth_clip_keeps_the_part_of_every_edge_between_the_planes() {
+    let at = |k: usize, depth: i32| [[0, 16, 0][k], [0, 0, 16][k], depth];
+    // bytes a color may hold where the attributes are read back, integers elsewhere
+    let attrs = |[x, y, z]: [i32; 3]| {
+        std::array::from_fn::<_, ATTRS, _>(|k| {
+            let i = k as i32;
+            let whole = 128 + (i % 3) * x + (i % 5) * y + 2 * z;
+            if (1..9).contains(&k) { whole as f32 / 255.0 } else { whole as f32 }
+        })
+    };
+    let mut cases = 0;
+    spec::take();
+    for code in 0..27 {
+        let depths = [1, 3, 9].map(|p| [-8, 0, 8][code / p % 3]);
+        let corners: [[i32; 3]; 3] = std::array::from_fn(|k| at(k, depths[k]));
+        let mut expected: Vec<[i32; 3]> = Vec::new();
+        for k in 0..3 {
+            let (a, b) = (corners[k], corners[(k + 1) % 3]);
+            // sixteenths of the edge that lie between depth 0 and 4, both ends of the run
+            let inside: Vec<[i32; 3]> = (0..=16)
+                .map(|t| std::array::from_fn(|n| a[n] * 16 + (b[n] - a[n]) * t))
+                .filter(|p: &[i32; 3]| (0..=64).contains(&p[2]))
+                .map(|p| p.map(|x| x / 16))
+                .collect();
+            for p in inside.first().into_iter().chain(inside.last()) {
+                if expected.last() != Some(p) {
+                    expected.push(*p);
+                }
+            }
+        }
+        if expected.len() > 1 && expected.first() == expected.last() {
+            expected.pop();
+        }
+        for w in [1.0f32, 2.0, 4.0] {
+            let place = |[x, y, z]: [i32; 3]| [x as f32 * w, y as f32 * w, z as f32 * w / 4.0, w];
+            let input = corners.map(|p| (place(p), attrs(p)));
+            let Some(polygon) = clip_depth(&input) else {
+                assert!(depths.iter().all(|z| *z == 0), "depths {depths:?}: not clipped");
+                continue;
+            };
+            assert!(depths.iter().any(|z| *z != 0), "depths {depths:?}: clipped");
+            let mut actual: Vec<[i32; 3]> = Vec::new();
+            for (q, values) in polygon {
+                let p = [q[0] / w, q[1] / w, q[2] / w * 4.0].map(|x| x as i32);
+                assert_eq!((q, values), (place(p), attrs(p)), "depths {depths:?} vertex {p:?}");
+                if actual.last() != Some(&p) {
+                    actual.push(p);
+                }
+            }
+            if actual.len() > 1 && actual.first() == actual.last() {
+                actual.pop();
+            }
+            let turned = |k: usize| actual.iter().cycle().skip(k).take(actual.len()).eq(expected.iter());
+            assert!(actual.len() == expected.len() && (actual.is_empty() || (0..actual.len()).any(turned)), "depths {depths:?} W={w}: {actual:?} {expected:?}");
+            cases += 1;
+        }
+    }
+    assert_eq!(cases, 26 * 3);
+    assert!(spec::take().contains("D3D9.DRAW.XYZ.DEPTH"));
 }
