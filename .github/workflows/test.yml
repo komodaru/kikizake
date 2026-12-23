@@ -61,6 +61,8 @@ jobs:
     concurrency:
       group: api-dashboard-publish-main
       cancel-in-progress: false
+      # A slower older CI run must not evict a queued current-main report.
+      queue: max
     steps:
       - uses: actions/checkout@v7.0.1
         with:
