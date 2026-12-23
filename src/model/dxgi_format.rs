@@ -58,12 +58,12 @@ pub fn planar_depth(f: u32) -> bool {
     matches!(f, 19..=22 | 44..=47)
 }
 
-fn rgba(bits: [u32; 4], enc: Enc) -> Vec<Chan> {
-    let mut v = Vec::new();
+fn rgba(bits: [u32; 4], enc: Enc) -> [Option<Chan>; 4] {
+    let mut v = [None; 4];
     let mut at = 0;
-    for (src, b) in bits.into_iter().enumerate() {
+    for (src, (slot, b)) in v.iter_mut().zip(bits).enumerate() {
         if b > 0 {
-            v.push(Chan { src, at, bits: b, enc });
+            *slot = Some(Chan { src, at, bits: b, enc });
             at += b;
         }
     }
@@ -73,7 +73,7 @@ fn rgba(bits: [u32; 4], enc: Enc) -> Vec<Chan> {
 /// the channels of a color format a render target can be cleared in (the formats of "Format
 /// support for Direct3D feature level 11.0 hardware" with render target support, required or
 /// optional); None for others
-pub fn channels(f: u32) -> Option<Vec<Chan>> {
+pub(super) fn channel_array(f: u32) -> Option<[Option<Chan>; 4]> {
     use Enc::*;
     let typed = |base: u32| -> Enc { [Float, Uint, Sint][(f - base) as usize] };
     Some(match f {
@@ -82,12 +82,12 @@ pub fn channels(f: u32) -> Option<Vec<Chan>> {
         10..=14 => rgba([16; 4], [Float, Unorm, Uint, Snorm, Sint][(f - 10) as usize]),
         16..=18 => rgba([32, 32, 0, 0], typed(16)),
         24 | 25 => rgba([10, 10, 10, 2], if f == 24 { Unorm } else { Uint }),
-        26 => vec![Chan { src: 0, at: 0, bits: 11, enc: Float }, Chan { src: 1, at: 11, bits: 11, enc: Float }, Chan { src: 2, at: 22, bits: 10, enc: Float }],
+        26 => [Some(Chan { src: 0, at: 0, bits: 11, enc: Float }), Some(Chan { src: 1, at: 11, bits: 11, enc: Float }), Some(Chan { src: 2, at: 22, bits: 10, enc: Float }), None],
         28..=32 => {
             let e = [Unorm, Srgb, Uint, Snorm, Sint][(f - 28) as usize];
             let mut v = rgba([8; 4], e);
-            if e == Srgb {
-                v[3].enc = Unorm;
+            if e == Srgb && let Some(alpha) = v.get_mut(3).and_then(Option::as_mut) {
+                alpha.enc = Unorm;
             }
             v
         }
@@ -96,10 +96,10 @@ pub fn channels(f: u32) -> Option<Vec<Chan>> {
         49..=52 => rgba([8, 8, 0, 0], [Unorm, Uint, Snorm, Sint][(f - 49) as usize]),
         54 | 56..=59 => rgba([16, 0, 0, 0], [Float, Unorm, Unorm, Uint, Snorm, Sint][(f - 54) as usize]),
         61..=64 => rgba([8, 0, 0, 0], [Unorm, Uint, Snorm, Sint][(f - 61) as usize]),
-        65 => vec![Chan { src: 3, at: 0, bits: 8, enc: Unorm }],
+        65 => [Some(Chan { src: 3, at: 0, bits: 8, enc: Unorm }), None, None, None],
         // (B5G6R5: blue in the low bits)
-        85 => vec![Chan { src: 2, at: 0, bits: 5, enc: Unorm }, Chan { src: 1, at: 5, bits: 6, enc: Unorm }, Chan { src: 0, at: 11, bits: 5, enc: Unorm }],
-        86 => vec![Chan { src: 2, at: 0, bits: 5, enc: Unorm }, Chan { src: 1, at: 5, bits: 5, enc: Unorm }, Chan { src: 0, at: 10, bits: 5, enc: Unorm }, Chan { src: 3, at: 15, bits: 1, enc: Unorm }],
+        85 => [Some(Chan { src: 2, at: 0, bits: 5, enc: Unorm }), Some(Chan { src: 1, at: 5, bits: 6, enc: Unorm }), Some(Chan { src: 0, at: 11, bits: 5, enc: Unorm }), None],
+        86 => [Some(Chan { src: 2, at: 0, bits: 5, enc: Unorm }), Some(Chan { src: 1, at: 5, bits: 5, enc: Unorm }), Some(Chan { src: 0, at: 10, bits: 5, enc: Unorm }), Some(Chan { src: 3, at: 15, bits: 1, enc: Unorm })],
         87 | 88 | 91 | 93 => {
             let e = if f >= 91 { Srgb } else { Unorm };
             let a = match f {
@@ -107,12 +107,17 @@ pub fn channels(f: u32) -> Option<Vec<Chan>> {
                 93 => Unused,
                 _ => Unorm,
             };
-            vec![Chan { src: 2, at: 0, bits: 8, enc: e }, Chan { src: 1, at: 8, bits: 8, enc: e }, Chan { src: 0, at: 16, bits: 8, enc: e }, Chan { src: 3, at: 24, bits: 8, enc: a }]
+            [Some(Chan { src: 2, at: 0, bits: 8, enc: e }), Some(Chan { src: 1, at: 8, bits: 8, enc: e }), Some(Chan { src: 0, at: 16, bits: 8, enc: e }), Some(Chan { src: 3, at: 24, bits: 8, enc: a })]
         }
-        115 => vec![Chan { src: 2, at: 0, bits: 4, enc: Unorm }, Chan { src: 1, at: 4, bits: 4, enc: Unorm }, Chan { src: 0, at: 8, bits: 4, enc: Unorm }, Chan { src: 3, at: 12, bits: 4, enc: Unorm }],
-        191 => vec![Chan { src: 3, at: 0, bits: 4, enc: Unorm }, Chan { src: 2, at: 4, bits: 4, enc: Unorm }, Chan { src: 1, at: 8, bits: 4, enc: Unorm }, Chan { src: 0, at: 12, bits: 4, enc: Unorm }],
+        115 => [Some(Chan { src: 2, at: 0, bits: 4, enc: Unorm }), Some(Chan { src: 1, at: 4, bits: 4, enc: Unorm }), Some(Chan { src: 0, at: 8, bits: 4, enc: Unorm }), Some(Chan { src: 3, at: 12, bits: 4, enc: Unorm })],
+        191 => [Some(Chan { src: 3, at: 0, bits: 4, enc: Unorm }), Some(Chan { src: 2, at: 4, bits: 4, enc: Unorm }), Some(Chan { src: 1, at: 8, bits: 4, enc: Unorm }), Some(Chan { src: 0, at: 12, bits: 4, enc: Unorm })],
         _ => return None,
     })
+}
+
+/// The public channel list, in its original order (without unused slots).
+pub fn channels(f: u32) -> Option<Vec<Chan>> {
+    Some(channel_array(f)?.into_iter().flatten().collect())
 }
 
 /// the depth formats a depth stencil view can be cleared in
