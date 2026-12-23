@@ -19,6 +19,7 @@ mod d3d9;
 mod d3d9draw;
 mod d3dx9;
 mod ddraw;
+mod dsound;
 mod gdi;
 mod gdiplus;
 mod opengl;
@@ -74,6 +75,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d11", d3d11::d3d11),
     ("wic", wic::wic),
     ("ddraw", ddraw::ddraw),
+    ("dsound", dsound::dsound),
     ("d2d", d2d::d2d),
     ("d2dlimits", d2d::d2dlimits),
     ("d2dmatrix", d2dmatrix::d2dmatrix),

@@ -52,6 +52,7 @@ pub mod d3dfmt_table;
 pub mod dxgiconv;
 pub mod dxgifmt;
 pub mod ddraw;
+pub mod dsound;
 pub mod d3d7;
 pub mod d3dim;
 pub mod warp;
@@ -353,6 +354,7 @@ fn apis(gl: opengl::Gl) -> Vec<Box<dyn Api>> {
         Box::new(d3dres::D3dres::default()),
         Box::new(Wic),
         Box::new(ddraw::Ddraw::default()),
+        Box::new(dsound::Dsound::default()),
         Box::new(d3d7::D3d7::default()),
         Box::new(gdiplus::Gdiplus::default()),
         Box::new(dwrite::Dwrite::default()),

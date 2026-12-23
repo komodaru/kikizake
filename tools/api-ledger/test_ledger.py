@@ -141,6 +141,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(c.resolve("IChild_Draw"), {("G", "IBase", "Draw")})
         self.assertEqual(len(c.entries), 1)
         self.assertEqual(c.entries["G", "IBase", "Draw"][3], 2)
+        c = Catalog([
+            "a\tfunction\tN.One\tApis\tGetDeviceID\tone.dll\tGetDeviceID",
+            "a\tfunction\tN.Two\tApis\tGetDeviceID\ttwo.dll\tGetDeviceID",
+        ])
+        self.assertEqual(len(c.resolve("GetDeviceID")), 2)
+        self.assertEqual(c.resolve("N.One.GetDeviceID"), {("N.One", "Apis", "GetDeviceID")})
 
     def test_no_comments_or_message_text(self):
         self.assertEqual(
