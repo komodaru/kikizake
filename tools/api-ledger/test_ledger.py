@@ -21,7 +21,6 @@ UNBOUND = {
     ("d9xform", r"xform hr"),
     ("device11b", r"device11b failed"),
     ("draw", r"draw hr"),
-    ("open", r"open = (?:[0-9a-fA-F]+ ){10}"),
     ("open", r"open = (?:[0-9a-fA-F]+ ){5}"),
     ("open 2 0 kmt", r"open hr"),
     ("rs set", r"rs -?\d+ set hr"),
