@@ -603,6 +603,12 @@ pub fn snorm_read(raw: u64, bits: u32) -> f32 {
 /// times 2^n - 1; on x86 at more than f32's precision rounded to nearest, on x64 the f32
 /// product plus 1/2 truncated
 pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
+    // At v <= 2^(-bits-1), the clamped positive product is at most
+    // 0.5 - 2^(-bits-1), exactly representable for these widths. Both
+    // the x86 ties-even and x64 f32-plus-half rules produce zero.
+    if (1..=16).contains(&bits) && v <= f32::from_bits(126u32.saturating_sub(bits) << 23) {
+        return 0;
+    }
     let v = if v.is_nan() { 1.0 } else { v.clamp(0.0, 1.0) };
     let m = ((1u64 << bits) - 1) as f32;
     if x64 { (v * m + 0.5) as u64 } else { (f64::from(v) * f64::from(m)).round_ties_even() as u64 }
@@ -612,6 +618,11 @@ pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
 /// to -1..1 (a NaN 1, as into unorm channels: load-R32F-signed), times 2^(n-1) - 1 plus 1/2
 /// truncated toward 0, the channel's two's complement
 pub fn snorm_write(v: f32, bits: u32) -> u64 {
+    // |v| <= 2^-bits bounds the exact f32 product by 0.5 - 2^-bits;
+    // adding 0.5 stays in [0, 1) and truncates to zero.
+    if (1..=16).contains(&bits) && v.to_bits() & 0x7fff_ffff <= 127u32.saturating_sub(bits) << 23 {
+        return 0;
+    }
     let half = 1i64 << (bits - 1);
     let v = if v.is_nan() { 1.0 } else { v.clamp(-1.0, 1.0) };
     let q = (v * (half - 1) as f32 + 0.5) as i64;
