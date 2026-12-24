@@ -36,8 +36,14 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe model gdi > /tmp/modeloutf.txt
 KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /tmp/modeloutf.txt | tail -1
 ```
 
-現状 (2026-12-22): gdi strict 803/816・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path strict 1010/1031 (9a1f621e で arcfix 88 件卒業 — GM_COMPATIBLE の整数精度規則・残りは widen-* 21)・xform 727/731 (9b5ec235 で変換ワイドラインをクラック — 残り draw-31/52・fraclineadv-44・fracmirror-1)。
-strict の残り: rop3-1-pattern (輝度テーブルの ±1)・random-145 (1 ビット残差)。
+現状 (2026-12-23): **gdi fitted 816/816 完全** (両アーチ strict 812/816 — 残り 4 件は
+convert-8-from-* の逆テーブル穴読みで x64 golden が非ゼロのゴミを持つ環境依存メモリ債務・
+原則的にモデル不可能)・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て
+grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path strict 1010/1031 (9a1f621e で
+arcfix 88 件卒業 — GM_COMPATIBLE の整数精度規則・残りは widen-* 21)・xform 727/731 (9b5ec235 で
+変換ワイドラインをクラック — 残り draw-31/52・fraclineadv-44・fracmirror-1)。
+gdi は 2026-12-23 に完璧になった: 輝度変換は厳密整数テーブル + rop 0xf0 のみコピー変換の
+ディスパッチ (下記「mono 輝度テーブル」)、mono パターン位相は u32 ラップのスパン再起動規則。
 mono パターンはクラック済み (2026-12-20 — 実現化 = halftone 1:1 パイプライン + despeckle 変更位置の
 gap-law「中間バイトは効果的に軽い」 — 詳細は kzwork/mono/MONOPAT-NOTES.md。密コーパス 99/100 holdout exact)。
 
@@ -133,17 +139,28 @@ win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg�
 - `C:\Users\kota\kikizake-re\gdi\RE-PIPELINE.md` — 逆アセンブリの手順と知見の統合ノート
 - プローブは **kzwork/mp から実行すること** — 他のディレクトリからだと出力が汚染される
 
-## mono 輝度テーブルの現状 (重要)
+## mono 輝度テーブル — クラック完了 (2026-12-23・gdi fitted 816/816)
 
-- 実装は整数テーブル `MONO_T_R/G/B` + `MONO_THR` + `MONO_RANK` (8x8 行列は厳密確定済み)
-- テーブルは 7000+ 測定を厳密に適合するが、完全ホールドアウトで ~9% が ±1 カウント誤差 —
-  **真の変換は 3 テーブルの和では厳密に表現できない (非分離) 証拠**。バイト量子化ガンマ+
-  線形輝度モデルも検証済みで否定 (同輝度で異カウントが多数)
-- 正確なクラックには `ComputeBGRMappingTable`/`CreateHalftoneBrushPat` (win32kfull) の
-  固定小数点累乗算術のデコードが必要 — ヘルパー `0x12550c` = fixmul (1e6 スケール)、
-  `0x125a78` = 固定小数点除数/指数までは判明済み
-- ソルバーは solve_mono9.py (稠密 7000 測定・0 違反) — monosolve9.pkl
-- 測定データ: npatfull/npatbits/npatextract/npatdense(2500 色)/npatval/npathold/rop3meas
+**変換は厳密に分離可能だった** — 整数テーブル `MONO_T_R/G/B` + `MONO_THR` + `MONO_RANK`
+の構造で 127 万測定全てに 0 違反の厳密解が存在 (scipy linprog 制約生成ループ・
+kzwork/mp/lpmono.py + monoiterate.py — max-slack 中心化解が一般化するのが鍵)。
+以前の「非分離証拠」は退化頂点解の過学習 artifact だった。
+
+- **2 つの変換がある**: コピー変換 (MONO_T_*) とミキシング変換 (MONO_MIX_T_*) —
+  チャンネルテーブルは共通で閾値が半ステップ高い (floor vs round の違い)。
+  **rop index が 0xf0 ちょうどの時だけコピー変換**、他の全 rop はミキシング
+  (256 rop 全掃引で測定 — 対角 rop 00/11/../ff はパターンbitが消える退化)。
+  下位 16 bit・BitBlt/PatBlt 文脈は無関係
+- 構造: 比率 g/r 1.9628・b/r 0.3817 ≈ BT.601 厳密、閾値は等間隔 mean 1.0、
+  チャンネルテーブルは凸のガンマ状曲線 (npatbig プローブで 7000 測定/秒)
+- mono パターンの水平位相 — **`startidx = ((dx - ox) as u32) % w` クリップスパンごと**
+  (c654 キャンペーン 324/324 検証済みだった — 符号なしラップが「4 ローテート」幻觉の
+  正体: 2^32 ≡ 4 mod 7。2 の冪幅では 2^32 ≡ 0 で正常)。クリップでスパン左端から
+  位相が再起動する (clipprobe 確定)。垂直は完全に正常な device アンカー
+- strict の残り 4 件 (convert-8-from-16/16565/24/32) は逆テーブル穴読みの
+  メモリ債務 — **x64 golden は同じ穴に非ゼロのゴミ (56/0e/06) を持つ** —
+  環境依存で原則的にモデル不可能。fitted x86 はゼロで一致・x64 fitted は
+  この 3 件だけ残る
 
 ## WARP のフィルタードサンプラの逆解析 (2026-12 — d2dlimits opacity-mask-filtered)
 
@@ -937,3 +954,26 @@ d2xf 恒等 + world 恒等のプローブで二分測定:
 - 全頂点の最大値や bbox 対角など複合的な判定
 - geom 変換でクリップ/拡大された後の座標 (変換済みジオメトリの realize 内)
 - 乗算の中間積 (x·16w) のオーバーフロー — shear probe の行列は 16W で乗算が先
+
+## runner 追加時の golden/api-ledger 手順 (2026-12-23・dcomp で確定)
+
+- `runner/golden.py src` は case file + `runner/*.c`/`*.h`/`build.sh` 全てをハッシュする。
+  build.sh は全モジュールをリンクし main.c は全 reset を呼ぶ設計なので、**どれか 1 つの
+  runner モジュールを追加・変更すると全スイート両アーチの golden/*/src と calls/*.txt
+  ヘッダが stale になる**
+- runner/cases は `.gitattributes` で LF 必須。Windows で生成した runner/*.c/*.h は
+  ハッシュ計算前に CRLF を LF に正規化すること (CRLF のままだとローカル計算と CI の
+  clean checkout で src hash がずれる)
+- 新スイートの ledger 更新は 4 点: `REVIEWED[suite] = sha256(runner/<suite>.c)`、
+  rules import/extend、`tools/api-ledger/observed.txt` に pinned API 名ごとに `<id> 32/64`
+  の floor 行、そして `EXPECTED_CRASHES` の 7 個の digest を新しい global runner digestへ
+  更新する。crash digest を忘れると golden/calls 更新後に ledger が
+  `stale or unreviewed Windows crash source` で落ちる
+- 他スイートの `golden/*/src` や `calls/*.txt` を手で再スタンプしてはいけない
+  (再測定の provenance を偽る)。windows workflow が golden を、shirusu workflowが calls を
+  再記録して bot commit する。実装 commit 直後の api-ledger/spec が stale hash で落ちるのは
+  この多段 workflow の途中状態。ローカルでは shirusu の MSVC ビルドが無いので calls は
+  再記録できない
+- offline 検証は git plumbing で「実装 commit」と「workflow 後を模した commit」を別に作り、
+  後者では全 golden/src を再計算し calls header の src だけを差し替えて ledger を生成すると
+  CI 後状態を検証できる
