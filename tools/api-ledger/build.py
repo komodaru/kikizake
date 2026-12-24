@@ -29,9 +29,12 @@ REVIEWED = {
     "d3d12": "11689ff20f777ee4c572cc8699c67b7be117de3a04f4626a02bca533a965aecb",
     "d3d12root": "d9d7697e96b4f8db831c63edf9789e5081eb301ccec3e598f7e3ec4c68784652",
     "d3dres": "6ac7d289cf336414b004ce6eb99d4352e9f137c1af485baf91299c1b5166f4ec",
+    "d3d7": "6c1809b97adc9916badb81db0d0c1aad5c1ee34b84a12a5733d16da2b34f22fb",
     "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
     "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
+    "ddraw": "bb99a6313e649acc0f52c705f2775e254e25a36da2cda83e04ce159ee157f50c",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
+    "dxgi": "4ae12c10f8fa9b2f73e3b8a173a967bce8438536938e4973c13b7c0c39e7d14a",
     "ntcase": "ad3a908853d6c5a73ce32382e1262c6891f41ca1fee626d522f93cd3f5452264",
     "ntstr": "d843ee13046be98bb40741edb47fbb360a0aad3051b117109400f0f3cde6988f",
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
@@ -43,6 +46,7 @@ REVIEWED = {
 RUNNER = {
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
+    "d3d7dev": "d3d7",
     "d3dx9load": "d3dx9",
     "d3d10draw": "d3dres",
     "d3d10res": "d3dres",
@@ -50,6 +54,7 @@ RUNNER = {
     "d3d11res": ("d3dres", "d3d11"),
     "d3d11dxgi": ("d3dsync", "d3d11", "d3dres"),
     "d3d12rm": "d3d12",
+    **{suite: "ddraw" for suite in "ddclip ddpal dddc ddlock ddflip dd8".split()},
     "wicpalette": "wicimage",
 }
 
@@ -57,6 +62,108 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_ddraw_core_api.rs": {
+        "ddraw_exports_enumerate_and_create": """
+            DirectDrawCreate DirectDrawCreateClipper DirectDrawCreateEx DirectDrawEnumerateA
+            DirectDrawEnumerateExA DirectDrawEnumerateExW DirectDrawEnumerateW
+        """,
+        "ddraw_object_interfaces_accept_versioned_calls": """
+            IDirectDraw_Compact IDirectDraw_CreateClipper IDirectDraw_CreatePalette IDirectDraw_CreateSurface
+            IDirectDraw_DuplicateSurface IDirectDraw_EnumDisplayModes IDirectDraw_EnumSurfaces IDirectDraw_FlipToGDISurface
+            IDirectDraw_GetCaps IDirectDraw_GetDisplayMode IDirectDraw_GetFourCCCodes IDirectDraw_GetGDISurface
+            IDirectDraw_GetMonitorFrequency IDirectDraw_GetScanLine IDirectDraw_GetVerticalBlankStatus IDirectDraw_Initialize
+            IDirectDraw_RestoreDisplayMode IDirectDraw_SetCooperativeLevel IDirectDraw_SetDisplayMode IDirectDraw_WaitForVerticalBlank
+            IDirectDraw2_Compact IDirectDraw2_CreateClipper IDirectDraw2_CreatePalette IDirectDraw2_CreateSurface
+            IDirectDraw2_DuplicateSurface IDirectDraw2_EnumDisplayModes IDirectDraw2_EnumSurfaces IDirectDraw2_FlipToGDISurface
+            IDirectDraw2_GetAvailableVidMem IDirectDraw2_GetCaps IDirectDraw2_GetDisplayMode IDirectDraw2_GetFourCCCodes
+            IDirectDraw2_GetGDISurface IDirectDraw2_GetMonitorFrequency IDirectDraw2_GetScanLine IDirectDraw2_GetVerticalBlankStatus
+            IDirectDraw2_Initialize IDirectDraw2_RestoreDisplayMode IDirectDraw2_SetCooperativeLevel IDirectDraw2_SetDisplayMode
+            IDirectDraw2_WaitForVerticalBlank IDirectDraw4_Compact IDirectDraw4_CreateClipper IDirectDraw4_CreatePalette
+            IDirectDraw4_CreateSurface IDirectDraw4_DuplicateSurface IDirectDraw4_EnumDisplayModes IDirectDraw4_EnumSurfaces
+            IDirectDraw4_FlipToGDISurface IDirectDraw4_GetAvailableVidMem IDirectDraw4_GetCaps IDirectDraw4_GetDeviceIdentifier
+            IDirectDraw4_GetDisplayMode IDirectDraw4_GetFourCCCodes IDirectDraw4_GetGDISurface IDirectDraw4_GetMonitorFrequency
+            IDirectDraw4_GetScanLine IDirectDraw4_GetSurfaceFromDC IDirectDraw4_GetVerticalBlankStatus IDirectDraw4_Initialize
+            IDirectDraw4_RestoreAllSurfaces IDirectDraw4_RestoreDisplayMode IDirectDraw4_SetCooperativeLevel IDirectDraw4_SetDisplayMode
+            IDirectDraw4_TestCooperativeLevel IDirectDraw4_WaitForVerticalBlank IDirectDraw7_Compact IDirectDraw7_CreateClipper
+            IDirectDraw7_CreatePalette IDirectDraw7_CreateSurface IDirectDraw7_DuplicateSurface IDirectDraw7_EnumDisplayModes
+            IDirectDraw7_EnumSurfaces IDirectDraw7_EvaluateMode IDirectDraw7_FlipToGDISurface IDirectDraw7_GetAvailableVidMem
+            IDirectDraw7_GetCaps IDirectDraw7_GetDeviceIdentifier IDirectDraw7_GetDisplayMode IDirectDraw7_GetFourCCCodes
+            IDirectDraw7_GetGDISurface IDirectDraw7_GetMonitorFrequency IDirectDraw7_GetScanLine IDirectDraw7_GetSurfaceFromDC
+            IDirectDraw7_GetVerticalBlankStatus IDirectDraw7_Initialize IDirectDraw7_RestoreAllSurfaces IDirectDraw7_RestoreDisplayMode
+            IDirectDraw7_SetCooperativeLevel IDirectDraw7_SetDisplayMode IDirectDraw7_StartModeTest IDirectDraw7_TestCooperativeLevel
+            IDirectDraw7_WaitForVerticalBlank
+        """,
+        "ddraw_palette_clipper_gamma_and_color_control_smoke": """
+            IDirectDrawPalette_GetCaps IDirectDrawPalette_GetEntries IDirectDrawPalette_Initialize IDirectDrawPalette_SetEntries
+            IDirectDrawClipper_GetClipList IDirectDrawClipper_GetHWnd IDirectDrawClipper_Initialize IDirectDrawClipper_IsClipListChanged
+            IDirectDrawClipper_SetClipList IDirectDrawClipper_SetHWnd IDirectDrawGammaControl_GetGammaRamp IDirectDrawGammaControl_SetGammaRamp
+            IDirectDrawColorControl_GetColorControls IDirectDrawColorControl_SetColorControls
+        """,
+    },
+    "tests/windows_ddraw_surface_api.rs": {
+        "ddraw_surface_interfaces_accept_versioned_calls": """
+            IDirectDrawSurface_AddAttachedSurface IDirectDrawSurface_AddOverlayDirtyRect IDirectDrawSurface_Blt IDirectDrawSurface_BltBatch
+            IDirectDrawSurface_BltFast IDirectDrawSurface_DeleteAttachedSurface IDirectDrawSurface_EnumAttachedSurfaces IDirectDrawSurface_EnumOverlayZOrders
+            IDirectDrawSurface_Flip IDirectDrawSurface_GetAttachedSurface IDirectDrawSurface_GetBltStatus IDirectDrawSurface_GetCaps
+            IDirectDrawSurface_GetClipper IDirectDrawSurface_GetColorKey IDirectDrawSurface_GetDC IDirectDrawSurface_GetFlipStatus
+            IDirectDrawSurface_GetOverlayPosition IDirectDrawSurface_GetPalette IDirectDrawSurface_GetPixelFormat IDirectDrawSurface_GetSurfaceDesc
+            IDirectDrawSurface_Initialize IDirectDrawSurface_IsLost IDirectDrawSurface_Lock IDirectDrawSurface_ReleaseDC
+            IDirectDrawSurface_Restore IDirectDrawSurface_SetClipper IDirectDrawSurface_SetColorKey IDirectDrawSurface_SetOverlayPosition
+            IDirectDrawSurface_SetPalette IDirectDrawSurface_Unlock IDirectDrawSurface_UpdateOverlay IDirectDrawSurface_UpdateOverlayDisplay
+            IDirectDrawSurface_UpdateOverlayZOrder IDirectDrawSurface2_AddAttachedSurface IDirectDrawSurface2_AddOverlayDirtyRect IDirectDrawSurface2_Blt
+            IDirectDrawSurface2_BltBatch IDirectDrawSurface2_BltFast IDirectDrawSurface2_DeleteAttachedSurface IDirectDrawSurface2_EnumAttachedSurfaces
+            IDirectDrawSurface2_EnumOverlayZOrders IDirectDrawSurface2_Flip IDirectDrawSurface2_GetAttachedSurface IDirectDrawSurface2_GetBltStatus
+            IDirectDrawSurface2_GetCaps IDirectDrawSurface2_GetClipper IDirectDrawSurface2_GetColorKey IDirectDrawSurface2_GetDC
+            IDirectDrawSurface2_GetDDInterface IDirectDrawSurface2_GetFlipStatus IDirectDrawSurface2_GetOverlayPosition IDirectDrawSurface2_GetPalette
+            IDirectDrawSurface2_GetPixelFormat IDirectDrawSurface2_GetSurfaceDesc IDirectDrawSurface2_Initialize IDirectDrawSurface2_IsLost
+            IDirectDrawSurface2_Lock IDirectDrawSurface2_PageLock IDirectDrawSurface2_PageUnlock IDirectDrawSurface2_ReleaseDC
+            IDirectDrawSurface2_Restore IDirectDrawSurface2_SetClipper IDirectDrawSurface2_SetColorKey IDirectDrawSurface2_SetOverlayPosition
+            IDirectDrawSurface2_SetPalette IDirectDrawSurface2_Unlock IDirectDrawSurface2_UpdateOverlay IDirectDrawSurface2_UpdateOverlayDisplay
+            IDirectDrawSurface2_UpdateOverlayZOrder IDirectDrawSurface3_AddAttachedSurface IDirectDrawSurface3_AddOverlayDirtyRect IDirectDrawSurface3_Blt
+            IDirectDrawSurface3_BltBatch IDirectDrawSurface3_BltFast IDirectDrawSurface3_DeleteAttachedSurface IDirectDrawSurface3_EnumAttachedSurfaces
+            IDirectDrawSurface3_EnumOverlayZOrders IDirectDrawSurface3_Flip IDirectDrawSurface3_GetAttachedSurface IDirectDrawSurface3_GetBltStatus
+            IDirectDrawSurface3_GetCaps IDirectDrawSurface3_GetClipper IDirectDrawSurface3_GetColorKey IDirectDrawSurface3_GetDC
+            IDirectDrawSurface3_GetDDInterface IDirectDrawSurface3_GetFlipStatus IDirectDrawSurface3_GetOverlayPosition IDirectDrawSurface3_GetPalette
+            IDirectDrawSurface3_GetPixelFormat IDirectDrawSurface3_GetSurfaceDesc IDirectDrawSurface3_Initialize IDirectDrawSurface3_IsLost
+            IDirectDrawSurface3_Lock IDirectDrawSurface3_PageLock IDirectDrawSurface3_PageUnlock IDirectDrawSurface3_ReleaseDC
+            IDirectDrawSurface3_Restore IDirectDrawSurface3_SetClipper IDirectDrawSurface3_SetColorKey IDirectDrawSurface3_SetOverlayPosition
+            IDirectDrawSurface3_SetPalette IDirectDrawSurface3_SetSurfaceDesc IDirectDrawSurface3_Unlock IDirectDrawSurface3_UpdateOverlay
+            IDirectDrawSurface3_UpdateOverlayDisplay IDirectDrawSurface3_UpdateOverlayZOrder IDirectDrawSurface4_AddAttachedSurface IDirectDrawSurface4_AddOverlayDirtyRect
+            IDirectDrawSurface4_Blt IDirectDrawSurface4_BltBatch IDirectDrawSurface4_BltFast IDirectDrawSurface4_ChangeUniquenessValue
+            IDirectDrawSurface4_DeleteAttachedSurface IDirectDrawSurface4_EnumAttachedSurfaces IDirectDrawSurface4_EnumOverlayZOrders IDirectDrawSurface4_Flip
+            IDirectDrawSurface4_FreePrivateData IDirectDrawSurface4_GetAttachedSurface IDirectDrawSurface4_GetBltStatus IDirectDrawSurface4_GetCaps
+            IDirectDrawSurface4_GetClipper IDirectDrawSurface4_GetColorKey IDirectDrawSurface4_GetDC IDirectDrawSurface4_GetDDInterface
+            IDirectDrawSurface4_GetFlipStatus IDirectDrawSurface4_GetOverlayPosition IDirectDrawSurface4_GetPalette IDirectDrawSurface4_GetPixelFormat
+            IDirectDrawSurface4_GetPrivateData IDirectDrawSurface4_GetSurfaceDesc IDirectDrawSurface4_GetUniquenessValue IDirectDrawSurface4_Initialize
+            IDirectDrawSurface4_IsLost IDirectDrawSurface4_Lock IDirectDrawSurface4_PageLock IDirectDrawSurface4_PageUnlock
+            IDirectDrawSurface4_ReleaseDC IDirectDrawSurface4_Restore IDirectDrawSurface4_SetClipper IDirectDrawSurface4_SetColorKey
+            IDirectDrawSurface4_SetOverlayPosition IDirectDrawSurface4_SetPalette IDirectDrawSurface4_SetPrivateData IDirectDrawSurface4_SetSurfaceDesc
+            IDirectDrawSurface4_Unlock IDirectDrawSurface4_UpdateOverlay IDirectDrawSurface4_UpdateOverlayDisplay IDirectDrawSurface4_UpdateOverlayZOrder
+            IDirectDrawSurface7_AddAttachedSurface IDirectDrawSurface7_AddOverlayDirtyRect IDirectDrawSurface7_Blt IDirectDrawSurface7_BltBatch
+            IDirectDrawSurface7_BltFast IDirectDrawSurface7_ChangeUniquenessValue IDirectDrawSurface7_DeleteAttachedSurface IDirectDrawSurface7_EnumAttachedSurfaces
+            IDirectDrawSurface7_EnumOverlayZOrders IDirectDrawSurface7_Flip IDirectDrawSurface7_FreePrivateData IDirectDrawSurface7_GetAttachedSurface
+            IDirectDrawSurface7_GetBltStatus IDirectDrawSurface7_GetCaps IDirectDrawSurface7_GetClipper IDirectDrawSurface7_GetColorKey
+            IDirectDrawSurface7_GetDC IDirectDrawSurface7_GetDDInterface IDirectDrawSurface7_GetFlipStatus IDirectDrawSurface7_GetLOD
+            IDirectDrawSurface7_GetOverlayPosition IDirectDrawSurface7_GetPalette IDirectDrawSurface7_GetPixelFormat IDirectDrawSurface7_GetPriority
+            IDirectDrawSurface7_GetPrivateData IDirectDrawSurface7_GetSurfaceDesc IDirectDrawSurface7_GetUniquenessValue IDirectDrawSurface7_Initialize
+            IDirectDrawSurface7_IsLost IDirectDrawSurface7_Lock IDirectDrawSurface7_PageLock IDirectDrawSurface7_PageUnlock
+            IDirectDrawSurface7_ReleaseDC IDirectDrawSurface7_Restore IDirectDrawSurface7_SetClipper IDirectDrawSurface7_SetColorKey
+            IDirectDrawSurface7_SetLOD IDirectDrawSurface7_SetOverlayPosition IDirectDrawSurface7_SetPalette IDirectDrawSurface7_SetPriority
+            IDirectDrawSurface7_SetPrivateData IDirectDrawSurface7_SetSurfaceDesc IDirectDrawSurface7_Unlock IDirectDrawSurface7_UpdateOverlay
+            IDirectDrawSurface7_UpdateOverlayDisplay IDirectDrawSurface7_UpdateOverlayZOrder
+        """,
+    },
+    "tests/windows_ddraw_video_api.rs": {
+        "ddraw_video_port_and_kernel_interfaces_smoke": """
+            IDDVideoPortContainer_CreateVideoPort IDDVideoPortContainer_EnumVideoPorts IDDVideoPortContainer_GetVideoPortConnectInfo IDDVideoPortContainer_QueryVideoPortStatus
+            IDirectDrawVideoPort_Flip IDirectDrawVideoPort_GetBandwidthInfo IDirectDrawVideoPort_GetColorControls IDirectDrawVideoPort_GetFieldPolarity
+            IDirectDrawVideoPort_GetInputFormats IDirectDrawVideoPort_GetOutputFormats IDirectDrawVideoPort_GetVideoLine IDirectDrawVideoPort_GetVideoSignalStatus
+            IDirectDrawVideoPort_SetColorControls IDirectDrawVideoPort_SetTargetSurface IDirectDrawVideoPort_StartVideo IDirectDrawVideoPort_StopVideo
+            IDirectDrawVideoPort_UpdateVideo IDirectDrawVideoPort_WaitForSync IDirectDrawVideoPortNotify_AcquireNotification IDirectDrawVideoPortNotify_ReleaseNotification
+            IDirectDrawKernel_GetCaps IDirectDrawKernel_GetKernelHandle IDirectDrawKernel_ReleaseKernelHandle IDirectDrawSurfaceKernel_GetKernelHandle
+            IDirectDrawSurfaceKernel_ReleaseKernelHandle
+        """,
+    },
     "tests/windows_fxc_api.rs": {
         "fxc_compile_preprocess_and_blob_helpers": """
             D3DCompile D3DPreprocess D3DCompile2 D3DCompileFromFile
@@ -780,6 +887,160 @@ NATIVE_API_TESTS = {
         "dxgi_device_get_adapter_and_gpu_thread_priority_round_trip": """
             D3D11CreateDevice IDXGIDevice_GetAdapter
             IDXGIDevice_SetGPUThreadPriority IDXGIDevice_GetGPUThreadPriority
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_factory_api.rs": {
+        "dxgi_exports_create_factories_and_declare_process_preferences": """
+            CreateDXGIFactory CreateDXGIFactory1 CreateDXGIFactory2
+            DXGIDeclareAdapterRemovalSupport DXGIDisableVBlankVirtualization
+            IUnknown_Release
+        """,
+        "dxgi_factory_chain_exercises_creation_and_notification_entrypoints": """
+            D3D11CreateDevice
+            IDXGIFactory_EnumAdapters IDXGIFactory_MakeWindowAssociation
+            IDXGIFactory_GetWindowAssociation IDXGIFactory_CreateSwapChain
+            IDXGIFactory_CreateSoftwareAdapter
+            IDXGIFactory1_EnumAdapters1 IDXGIFactory1_IsCurrent
+            IDXGIFactory2_IsWindowedStereoEnabled IDXGIFactory2_CreateSwapChainForHwnd
+            IDXGIFactory2_CreateSwapChainForCoreWindow IDXGIFactory2_GetSharedResourceAdapterLuid
+            IDXGIFactory2_RegisterStereoStatusWindow IDXGIFactory2_RegisterStereoStatusEvent
+            IDXGIFactory2_UnregisterStereoStatus IDXGIFactory2_RegisterOcclusionStatusWindow
+            IDXGIFactory2_RegisterOcclusionStatusEvent IDXGIFactory2_UnregisterOcclusionStatus
+            IDXGIFactory2_CreateSwapChainForComposition
+            IDXGIFactory3_GetCreationFlags
+            IDXGIFactory4_EnumAdapterByLuid IDXGIFactory4_EnumWarpAdapter
+            IDXGIFactory5_CheckFeatureSupport IDXGIFactory6_EnumAdapterByGpuPreference
+            IDXGIFactory7_RegisterAdaptersChangedEvent IDXGIFactory7_UnregisterAdaptersChangedEvent
+            IDXGIFactory8_CreateSwapChainForHwnd1 IDXGIFactory8_CreateSwapChainForCoreWindow1
+            IDXGIFactory8_CreateSwapChainForComposition1
+            IDXGIAdapter_GetDesc IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_factory_media_and_display_control_are_exercised_when_present": """
+            D3D11CreateDevice IDXGIDisplayControl_IsStereoEnabled IDXGIDisplayControl_SetStereoEnabled
+            IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia2_CreateSwapChainForCompositionSurfaceHandle1
+            IDXGIResource_GetSharedHandle IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_adapter_chain_exercises_descriptions_memory_and_notifications": """
+            IDXGIAdapter_EnumOutputs IDXGIAdapter_GetDesc IDXGIAdapter_CheckInterfaceSupport
+            IDXGIAdapter2_GetDesc2
+            IDXGIAdapter3_RegisterHardwareContentProtectionTeardownStatusEvent
+            IDXGIAdapter3_UnregisterHardwareContentProtectionTeardownStatus
+            IDXGIAdapter3_QueryVideoMemoryInfo IDXGIAdapter3_SetVideoMemoryReservation
+            IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotificationEvent
+            IDXGIAdapter3_UnregisterVideoMemoryBudgetChangeNotification
+            IDXGIAdapter4_GetDesc3
+            IDXGIAdapter5_GetDesc4 IDXGIAdapter5_GetSingleAdapterHybridMode
+            IDXGIAdapter5_SetSingleAdapterHybridMode
+            IDXGIFactory1_EnumAdapters1 IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_debug_and_graphics_analysis_interfaces_are_exercised_when_present": """
+            DXGIGetDebugInterface1 IDXGIDebug_ReportLiveObjects
+            IDXGIDebug1_EnableLeakTrackingForThread IDXGIDebug1_DisableLeakTrackingForThread
+            IDXGIDebug1_IsLeakTrackingEnabledForThread
+            IDXGraphicsAnalysis_BeginCapture IDXGraphicsAnalysis_EndCapture
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_infoqueue_api.rs": {
+        "dxgi_info_queue_complete_method_surface_round_trips": """
+            DXGIGetDebugInterface1
+            IDXGIInfoQueue_SetMessageCountLimit IDXGIInfoQueue_ClearStoredMessages
+            IDXGIInfoQueue_GetMessage IDXGIInfoQueue_GetNumStoredMessagesAllowedByRetrievalFilters
+            IDXGIInfoQueue_GetNumStoredMessages IDXGIInfoQueue_GetNumMessagesDiscardedByMessageCountLimit
+            IDXGIInfoQueue_GetMessageCountLimit IDXGIInfoQueue_GetNumMessagesAllowedByStorageFilter
+            IDXGIInfoQueue_GetNumMessagesDeniedByStorageFilter IDXGIInfoQueue_AddStorageFilterEntries
+            IDXGIInfoQueue_GetStorageFilter IDXGIInfoQueue_ClearStorageFilter
+            IDXGIInfoQueue_PushEmptyStorageFilter IDXGIInfoQueue_PushDenyAllStorageFilter
+            IDXGIInfoQueue_PushCopyOfStorageFilter IDXGIInfoQueue_PushStorageFilter
+            IDXGIInfoQueue_PopStorageFilter IDXGIInfoQueue_GetStorageFilterStackSize
+            IDXGIInfoQueue_AddRetrievalFilterEntries IDXGIInfoQueue_GetRetrievalFilter
+            IDXGIInfoQueue_ClearRetrievalFilter IDXGIInfoQueue_PushEmptyRetrievalFilter
+            IDXGIInfoQueue_PushDenyAllRetrievalFilter IDXGIInfoQueue_PushCopyOfRetrievalFilter
+            IDXGIInfoQueue_PushRetrievalFilter IDXGIInfoQueue_PopRetrievalFilter
+            IDXGIInfoQueue_GetRetrievalFilterStackSize IDXGIInfoQueue_AddMessage
+            IDXGIInfoQueue_AddApplicationMessage IDXGIInfoQueue_SetBreakOnCategory
+            IDXGIInfoQueue_SetBreakOnSeverity IDXGIInfoQueue_SetBreakOnID
+            IDXGIInfoQueue_GetBreakOnCategory IDXGIInfoQueue_GetBreakOnSeverity
+            IDXGIInfoQueue_GetBreakOnID IDXGIInfoQueue_SetMuteDebugOutput
+            IDXGIInfoQueue_GetMuteDebugOutput IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_device_object_api.rs": {
+        "dxgi_object_private_data_and_parent_round_trip": """
+            D3D11CreateDevice IDXGIObject_SetPrivateData IDXGIObject_SetPrivateDataInterface
+            IDXGIObject_GetPrivateData IDXGIObject_GetParent
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_device_chain_exercises_surfaces_residency_latency_offer_and_trim": """
+            D3D11CreateDevice IDXGIDevice_CreateSurface IDXGIDevice_QueryResourceResidency
+            IDXGIDevice1_SetMaximumFrameLatency IDXGIDevice1_GetMaximumFrameLatency
+            IDXGIDevice2_OfferResources IDXGIDevice2_ReclaimResources IDXGIDevice2_EnqueueSetEvent
+            IDXGIDevice3_Trim IDXGIDevice4_OfferResources1 IDXGIDevice4_ReclaimResources1
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_resource_and_surface_interfaces_round_trip": """
+            D3D11CreateDevice IDXGIDeviceSubObject_GetDevice
+            IDXGIResource_GetSharedHandle IDXGIResource_GetUsage
+            IDXGIResource_SetEvictionPriority IDXGIResource_GetEvictionPriority
+            IDXGIResource1_CreateSubresourceSurface IDXGIResource1_CreateSharedHandle
+            IDXGISurface_GetDesc IDXGISurface_Map IDXGISurface_Unmap
+            IDXGISurface2_GetResource IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_swapchain_api.rs": {
+        "dxgi_hwnd_swapchain_complete_interface_chain_is_exercised": """
+            D3D11CreateDevice IDXGIFactory2_CreateSwapChainForHwnd
+            IDXGISwapChain_Present IDXGISwapChain_GetBuffer IDXGISwapChain_SetFullscreenState
+            IDXGISwapChain_GetFullscreenState IDXGISwapChain_GetDesc IDXGISwapChain_ResizeBuffers
+            IDXGISwapChain_ResizeTarget IDXGISwapChain_GetContainingOutput
+            IDXGISwapChain_GetFrameStatistics IDXGISwapChain_GetLastPresentCount
+            IDXGISwapChain1_GetDesc1 IDXGISwapChain1_GetFullscreenDesc IDXGISwapChain1_GetHwnd
+            IDXGISwapChain1_GetCoreWindow IDXGISwapChain1_Present1
+            IDXGISwapChain1_IsTemporaryMonoSupported IDXGISwapChain1_GetRestrictToOutput
+            IDXGISwapChain1_SetBackgroundColor IDXGISwapChain1_GetBackgroundColor
+            IDXGISwapChain1_SetRotation IDXGISwapChain1_GetRotation
+            IDXGISwapChain2_SetSourceSize IDXGISwapChain2_GetSourceSize
+            IDXGISwapChain2_SetMaximumFrameLatency IDXGISwapChain2_GetMaximumFrameLatency
+            IDXGISwapChain2_GetFrameLatencyWaitableObject
+            IDXGISwapChain2_SetMatrixTransform IDXGISwapChain2_GetMatrixTransform
+            IDXGISwapChain3_GetCurrentBackBufferIndex IDXGISwapChain3_CheckColorSpaceSupport
+            IDXGISwapChain3_SetColorSpace1 IDXGISwapChain3_ResizeBuffers1
+            IDXGISwapChain4_SetHDRMetaData
+            IDXGISwapChain5_GetDesc2 IDXGISwapChain5_GetColorSpace1 IDXGISwapChain5_ResizeBuffers2
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+        "dxgi_media_and_decode_swapchain_interfaces_are_exercised_when_created": """
+            D3D11CreateDevice IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle
+            IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle
+            IDXGISwapChainMedia_GetFrameStatisticsMedia IDXGISwapChainMedia_SetPresentDuration
+            IDXGISwapChainMedia_CheckPresentDurationSupport
+            IDXGIDecodeSwapChain_PresentBuffer IDXGIDecodeSwapChain_SetSourceRect
+            IDXGIDecodeSwapChain_SetTargetRect IDXGIDecodeSwapChain_SetDestSize
+            IDXGIDecodeSwapChain_GetSourceRect IDXGIDecodeSwapChain_GetTargetRect
+            IDXGIDecodeSwapChain_GetDestSize IDXGIDecodeSwapChain_SetColorSpace
+            IDXGIDecodeSwapChain_GetColorSpace IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_output_more_api.rs": {
+        "dxgi_output_complete_interface_chain_is_exercised": """
+            D3D11CreateDevice IDXGIOutput_GetDesc IDXGIOutput_GetDisplayModeList
+            IDXGIOutput_FindClosestMatchingMode IDXGIOutput_WaitForVBlank
+            IDXGIOutput_TakeOwnership IDXGIOutput_ReleaseOwnership
+            IDXGIOutput_GetGammaControlCapabilities IDXGIOutput_SetGammaControl
+            IDXGIOutput_GetGammaControl IDXGIOutput_SetDisplaySurface
+            IDXGIOutput_GetDisplaySurfaceData IDXGIOutput_GetFrameStatistics
+            IDXGIOutput1_GetDisplayModeList1 IDXGIOutput1_FindClosestMatchingMode1
+            IDXGIOutput1_GetDisplaySurfaceData1 IDXGIOutput1_DuplicateOutput
+            IDXGIOutput2_SupportsOverlays IDXGIOutput3_CheckOverlaySupport
+            IDXGIOutput4_CheckOverlayColorSpaceSupport IDXGIOutput5_DuplicateOutput1
+            IDXGIOutput6_GetDesc1 IDXGIOutput6_CheckHardwareCompositionSupport
+            IDXGIOutputDuplication_GetDesc IDXGIOutputDuplication_AcquireNextFrame
+            IDXGIOutputDuplication_GetFrameDirtyRects IDXGIOutputDuplication_GetFrameMoveRects
+            IDXGIOutputDuplication_GetFramePointerShape IDXGIOutputDuplication_MapDesktopSurface
+            IDXGIOutputDuplication_UnMapDesktopSurface IDXGIOutputDuplication_ReleaseFrame
             IUnknown_QueryInterface IUnknown_Release
         """,
     },
