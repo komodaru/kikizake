@@ -683,6 +683,273 @@ NATIVE_API_TESTS = {
             ID3D10Resource_GetType IUnknown_Release
         """,
     },
+    "tests/windows_d3d10_shader_api.rs": {
+        "d3d10_flat_shader_compile_preprocess_signatures_debug_and_profiles": """
+            D3D10CompileShader D3D10GetInputSignatureBlob D3D10GetOutputSignatureBlob
+            D3D10GetInputAndOutputSignatureBlob D3D10GetShaderDebugInfo
+            D3D10DisassembleShader D3D10PreprocessShader D3D10CreateBlob
+            D3D10GetVertexShaderProfile D3D10GetGeometryShaderProfile
+            D3D10GetPixelShaderProfile
+        """,
+        "d3d10_state_block_masks_and_object": """
+            D3D10StateBlockMaskEnableAll D3D10StateBlockMaskDisableCapture
+            D3D10StateBlockMaskEnableCapture D3D10StateBlockMaskGetSetting
+            D3D10StateBlockMaskDisableAll D3D10StateBlockMaskUnion
+            D3D10StateBlockMaskIntersect D3D10StateBlockMaskDifference
+            D3D10CreateStateBlock ID3D10StateBlock_Capture ID3D10StateBlock_Apply
+            ID3D10StateBlock_ReleaseAllDeviceObjects ID3D10StateBlock_GetDevice
+        """,
+    },
+    "tests/windows_d3d10_reflection_api.rs": {
+        "d3d10_shader_reflection_base_surface": """
+            D3D10ReflectShader ID3D10ShaderReflection_GetDesc
+            ID3D10ShaderReflection_GetConstantBufferByIndex
+            ID3D10ShaderReflection_GetConstantBufferByName
+            ID3D10ShaderReflection_GetResourceBindingDesc
+            ID3D10ShaderReflection_GetInputParameterDesc
+            ID3D10ShaderReflection_GetOutputParameterDesc
+            ID3D10ShaderReflectionConstantBuffer_GetDesc
+            ID3D10ShaderReflectionConstantBuffer_GetVariableByIndex
+            ID3D10ShaderReflectionConstantBuffer_GetVariableByName
+            ID3D10ShaderReflectionVariable_GetDesc ID3D10ShaderReflectionVariable_GetType
+            ID3D10ShaderReflectionType_GetDesc
+            ID3D10ShaderReflectionType_GetMemberTypeByIndex
+            ID3D10ShaderReflectionType_GetMemberTypeByName
+            ID3D10ShaderReflectionType_GetMemberTypeName
+        """,
+        "d3d10_shader_reflection1_extended_surface": """
+            ID3D10ShaderReflection1_GetDesc
+            ID3D10ShaderReflection1_GetConstantBufferByIndex
+            ID3D10ShaderReflection1_GetConstantBufferByName
+            ID3D10ShaderReflection1_GetResourceBindingDesc
+            ID3D10ShaderReflection1_GetInputParameterDesc
+            ID3D10ShaderReflection1_GetOutputParameterDesc
+            ID3D10ShaderReflection1_GetVariableByName
+            ID3D10ShaderReflection1_GetResourceBindingDescByName
+            ID3D10ShaderReflection1_GetMovInstructionCount
+            ID3D10ShaderReflection1_GetMovcInstructionCount
+            ID3D10ShaderReflection1_GetConversionInstructionCount
+            ID3D10ShaderReflection1_GetBitwiseInstructionCount
+            ID3D10ShaderReflection1_GetGSInputPrimitive
+            ID3D10ShaderReflection1_IsLevel9Shader
+            ID3D10ShaderReflection1_IsSampleFrequencyShader
+        """,
+    },
+    "tests/windows_d3d10_effect_api.rs": {
+        "d3d10_effect_root_variable_type_technique_and_pass": """
+            D3D10CompileEffectFromMemory D3D10CreateEffectFromMemory
+            ID3D10Effect_IsValid ID3D10Effect_IsPool ID3D10Effect_GetDevice
+            ID3D10Effect_GetDesc ID3D10Effect_GetConstantBufferByIndex
+            ID3D10Effect_GetConstantBufferByName ID3D10Effect_GetVariableByIndex
+            ID3D10Effect_GetVariableByName ID3D10Effect_GetVariableBySemantic
+            ID3D10Effect_GetTechniqueByIndex ID3D10Effect_GetTechniqueByName
+            ID3D10Effect_Optimize ID3D10Effect_IsOptimized
+            ID3D10EffectVariable_IsValid ID3D10EffectVariable_GetType
+            ID3D10EffectVariable_GetDesc ID3D10EffectVariable_GetAnnotationByIndex
+            ID3D10EffectVariable_GetAnnotationByName ID3D10EffectVariable_GetMemberByIndex
+            ID3D10EffectVariable_GetMemberByName ID3D10EffectVariable_GetMemberBySemantic
+            ID3D10EffectVariable_GetElement ID3D10EffectVariable_GetParentConstantBuffer
+            ID3D10EffectVariable_AsBlend ID3D10EffectVariable_AsConstantBuffer
+            ID3D10EffectVariable_AsDepthStencil ID3D10EffectVariable_AsDepthStencilView
+            ID3D10EffectVariable_AsMatrix ID3D10EffectVariable_AsRasterizer
+            ID3D10EffectVariable_AsRenderTargetView ID3D10EffectVariable_AsSampler
+            ID3D10EffectVariable_AsScalar ID3D10EffectVariable_AsShader
+            ID3D10EffectVariable_AsShaderResource ID3D10EffectVariable_AsString
+            ID3D10EffectVariable_AsVector ID3D10EffectVariable_SetRawValue
+            ID3D10EffectVariable_GetRawValue
+            ID3D10EffectType_IsValid ID3D10EffectType_GetDesc
+            ID3D10EffectType_GetMemberTypeByIndex ID3D10EffectType_GetMemberTypeByName
+            ID3D10EffectType_GetMemberTypeBySemantic ID3D10EffectType_GetMemberName
+            ID3D10EffectType_GetMemberSemantic
+            ID3D10EffectTechnique_IsValid ID3D10EffectTechnique_GetDesc
+            ID3D10EffectTechnique_GetAnnotationByIndex
+            ID3D10EffectTechnique_GetAnnotationByName
+            ID3D10EffectTechnique_GetPassByIndex ID3D10EffectTechnique_GetPassByName
+            ID3D10EffectTechnique_ComputeStateBlockMask
+            ID3D10EffectPass_IsValid ID3D10EffectPass_GetDesc
+            ID3D10EffectPass_GetVertexShaderDesc ID3D10EffectPass_GetGeometryShaderDesc
+            ID3D10EffectPass_GetPixelShaderDesc ID3D10EffectPass_GetAnnotationByIndex
+            ID3D10EffectPass_GetAnnotationByName ID3D10EffectPass_Apply
+            ID3D10EffectPass_ComputeStateBlockMask
+        """,
+        "d3d10_effect_scalar_vector_matrix_and_string_variables": """
+            ID3D10EffectScalarVariable_SetFloat ID3D10EffectScalarVariable_GetFloat
+            ID3D10EffectScalarVariable_SetFloatArray ID3D10EffectScalarVariable_GetFloatArray
+            ID3D10EffectScalarVariable_SetInt ID3D10EffectScalarVariable_GetInt
+            ID3D10EffectScalarVariable_SetIntArray ID3D10EffectScalarVariable_GetIntArray
+            ID3D10EffectScalarVariable_SetBool ID3D10EffectScalarVariable_GetBool
+            ID3D10EffectScalarVariable_SetBoolArray ID3D10EffectScalarVariable_GetBoolArray
+            ID3D10EffectVectorVariable_SetBoolVector ID3D10EffectVectorVariable_SetIntVector
+            ID3D10EffectVectorVariable_SetFloatVector ID3D10EffectVectorVariable_GetBoolVector
+            ID3D10EffectVectorVariable_GetIntVector ID3D10EffectVectorVariable_GetFloatVector
+            ID3D10EffectVectorVariable_SetBoolVectorArray
+            ID3D10EffectVectorVariable_SetIntVectorArray
+            ID3D10EffectVectorVariable_SetFloatVectorArray
+            ID3D10EffectVectorVariable_GetBoolVectorArray
+            ID3D10EffectVectorVariable_GetIntVectorArray
+            ID3D10EffectVectorVariable_GetFloatVectorArray
+            ID3D10EffectMatrixVariable_SetMatrix ID3D10EffectMatrixVariable_GetMatrix
+            ID3D10EffectMatrixVariable_SetMatrixArray ID3D10EffectMatrixVariable_GetMatrixArray
+            ID3D10EffectMatrixVariable_SetMatrixTranspose
+            ID3D10EffectMatrixVariable_GetMatrixTranspose
+            ID3D10EffectMatrixVariable_SetMatrixTransposeArray
+            ID3D10EffectMatrixVariable_GetMatrixTransposeArray
+            ID3D10EffectStringVariable_GetString ID3D10EffectStringVariable_GetStringArray
+        """,
+        "d3d10_effect_object_variables_constant_buffer_pool_and_flat_calls": """
+            D3D10CreateEffectPoolFromMemory D3D10DisassembleEffect ID3D10EffectPool_AsEffect
+            ID3D10EffectConstantBuffer_SetConstantBuffer
+            ID3D10EffectConstantBuffer_GetConstantBuffer
+            ID3D10EffectConstantBuffer_SetTextureBuffer
+            ID3D10EffectConstantBuffer_GetTextureBuffer
+            ID3D10EffectShaderResourceVariable_SetResource
+            ID3D10EffectShaderResourceVariable_GetResource
+            ID3D10EffectShaderResourceVariable_SetResourceArray
+            ID3D10EffectShaderResourceVariable_GetResourceArray
+            ID3D10EffectRenderTargetViewVariable_SetRenderTarget
+            ID3D10EffectRenderTargetViewVariable_GetRenderTarget
+            ID3D10EffectRenderTargetViewVariable_SetRenderTargetArray
+            ID3D10EffectRenderTargetViewVariable_GetRenderTargetArray
+            ID3D10EffectDepthStencilViewVariable_SetDepthStencil
+            ID3D10EffectDepthStencilViewVariable_GetDepthStencil
+            ID3D10EffectDepthStencilViewVariable_SetDepthStencilArray
+            ID3D10EffectDepthStencilViewVariable_GetDepthStencilArray
+            ID3D10EffectShaderVariable_GetShaderDesc
+            ID3D10EffectShaderVariable_GetVertexShader
+            ID3D10EffectShaderVariable_GetGeometryShader
+            ID3D10EffectShaderVariable_GetPixelShader
+            ID3D10EffectShaderVariable_GetInputSignatureElementDesc
+            ID3D10EffectShaderVariable_GetOutputSignatureElementDesc
+            ID3D10EffectBlendVariable_GetBlendState ID3D10EffectBlendVariable_GetBackingStore
+            ID3D10EffectDepthStencilVariable_GetDepthStencilState
+            ID3D10EffectDepthStencilVariable_GetBackingStore
+            ID3D10EffectRasterizerVariable_GetRasterizerState
+            ID3D10EffectRasterizerVariable_GetBackingStore
+            ID3D10EffectSamplerVariable_GetSampler ID3D10EffectSamplerVariable_GetBackingStore
+        """,
+    },
+    "tests/windows_d3d10_device_objects_api.rs": {
+        "d3d10_device_creates_shaders_input_layout_states_queries_and_checks_caps": """
+            ID3D10Device_CreateVertexShader ID3D10Device_CreateGeometryShader
+            ID3D10Device_CreateGeometryShaderWithStreamOutput ID3D10Device_CreatePixelShader
+            ID3D10Device_CreateInputLayout ID3D10Device_CreateBlendState
+            ID3D10Device_CreateDepthStencilState ID3D10Device_CreateRasterizerState
+            ID3D10Device_CreateSamplerState ID3D10Device_CreateQuery
+            ID3D10Device_CreatePredicate ID3D10Device_CreateCounter
+            ID3D10Device_CheckFormatSupport ID3D10Device_CheckMultisampleQualityLevels
+            ID3D10Device_CheckCounterInfo ID3D10Device_CheckCounter
+            ID3D10Device_GetCreationFlags ID3D10Device_OpenSharedResource
+            ID3D10Device_SetTextFilterSize ID3D10Device_GetTextFilterSize
+            ID3D10BlendState_GetDesc ID3D10DepthStencilState_GetDesc
+            ID3D10RasterizerState_GetDesc ID3D10SamplerState_GetDesc
+            ID3D10Counter_GetDesc
+        """,
+        "d3d10_resources_views_device_child_private_data_and_asynchronous_methods": """
+            ID3D10DeviceChild_GetDevice ID3D10DeviceChild_SetPrivateData
+            ID3D10DeviceChild_GetPrivateData ID3D10DeviceChild_SetPrivateDataInterface
+            ID3D10Device_GetPrivateData ID3D10Device_SetPrivateData
+            ID3D10Device_SetPrivateDataInterface
+            ID3D10Resource_GetType ID3D10Resource_SetEvictionPriority
+            ID3D10Resource_GetEvictionPriority
+            ID3D10Buffer_Map ID3D10Buffer_Unmap ID3D10Buffer_GetDesc
+            ID3D10Texture1D_Map ID3D10Texture1D_Unmap ID3D10Texture1D_GetDesc
+            ID3D10Texture2D_Map ID3D10Texture2D_Unmap ID3D10Texture2D_GetDesc
+            ID3D10Texture3D_Map ID3D10Texture3D_Unmap ID3D10Texture3D_GetDesc
+            ID3D10Device_CreateTexture1D ID3D10Device_CreateTexture2D
+            ID3D10Device_CreateTexture3D ID3D10Device_CreateShaderResourceView
+            ID3D10Device_CreateRenderTargetView ID3D10Device_CreateDepthStencilView
+            ID3D10View_GetResource ID3D10ShaderResourceView_GetDesc
+            ID3D10RenderTargetView_GetDesc ID3D10DepthStencilView_GetDesc
+            ID3D10Asynchronous_Begin ID3D10Asynchronous_End
+            ID3D10Asynchronous_GetData ID3D10Asynchronous_GetDataSize
+            ID3D10Query_GetDesc
+            ID3D10Device_ClearRenderTargetView ID3D10Device_ClearDepthStencilView
+            ID3D10Device_GenerateMips ID3D10Device_UpdateSubresource
+            ID3D10Device_CopyResource ID3D10Device_CopySubresourceRegion
+            ID3D10Device_ResolveSubresource
+        """,
+    },
+    "tests/windows_d3d10_pipeline_api.rs": {
+        "d3d10_pipeline_setters_and_draw_entry_points": """
+            ID3D10Device_VSSetConstantBuffers ID3D10Device_PSSetShaderResources
+            ID3D10Device_PSSetShader ID3D10Device_PSSetSamplers ID3D10Device_VSSetShader
+            ID3D10Device_DrawIndexed ID3D10Device_Draw ID3D10Device_PSSetConstantBuffers
+            ID3D10Device_IASetInputLayout ID3D10Device_IASetVertexBuffers
+            ID3D10Device_IASetIndexBuffer ID3D10Device_DrawIndexedInstanced
+            ID3D10Device_DrawInstanced ID3D10Device_GSSetConstantBuffers
+            ID3D10Device_GSSetShader ID3D10Device_IASetPrimitiveTopology
+            ID3D10Device_VSSetShaderResources ID3D10Device_VSSetSamplers
+            ID3D10Device_SetPredication ID3D10Device_GSSetShaderResources
+            ID3D10Device_GSSetSamplers ID3D10Device_OMSetRenderTargets
+            ID3D10Device_OMSetBlendState ID3D10Device_OMSetDepthStencilState
+            ID3D10Device_SOSetTargets ID3D10Device_DrawAuto ID3D10Device_RSSetState
+            ID3D10Device_RSSetViewports ID3D10Device_RSSetScissorRects
+        """,
+        "d3d10_pipeline_getters_and_device_control_methods": """
+            ID3D10Device_VSGetConstantBuffers ID3D10Device_PSGetShaderResources
+            ID3D10Device_PSGetShader ID3D10Device_PSGetSamplers ID3D10Device_VSGetShader
+            ID3D10Device_PSGetConstantBuffers ID3D10Device_IAGetInputLayout
+            ID3D10Device_IAGetVertexBuffers ID3D10Device_IAGetIndexBuffer
+            ID3D10Device_GSGetConstantBuffers ID3D10Device_GSGetShader
+            ID3D10Device_IAGetPrimitiveTopology ID3D10Device_VSGetShaderResources
+            ID3D10Device_VSGetSamplers ID3D10Device_GetPredication
+            ID3D10Device_GSGetShaderResources ID3D10Device_GSGetSamplers
+            ID3D10Device_OMGetRenderTargets ID3D10Device_OMGetBlendState
+            ID3D10Device_OMGetDepthStencilState ID3D10Device_SOGetTargets
+            ID3D10Device_RSGetState ID3D10Device_RSGetViewports
+            ID3D10Device_RSGetScissorRects ID3D10Device_GetDeviceRemovedReason
+            ID3D10Device_SetExceptionMode ID3D10Device_GetExceptionMode
+            ID3D10Device_ClearState ID3D10Device_Flush
+        """,
+    },
+    "tests/windows_d3d10_factory_api.rs": {
+        "d3d10_create_device_and_swapchain_flat_entry_points": """
+            D3D10CreateDevice D3D10CreateDevice1
+            D3D10CreateDeviceAndSwapChain D3D10CreateDeviceAndSwapChain1
+        """,
+        "d3d10_device1_feature_level_extended_views_blend_and_shared_resource": """
+            ID3D10Device1_GetFeatureLevel ID3D10Device1_CreateShaderResourceView1
+            ID3D10Device1_CreateBlendState1 ID3D10ShaderResourceView1_GetDesc1
+            ID3D10BlendState1_GetDesc1 ID3D10Device_OpenSharedResource
+        """,
+        "d3d10_multithread_interface_roundtrip": """
+            ID3D10Multithread_Enter ID3D10Multithread_Leave
+            ID3D10Multithread_SetMultithreadProtected ID3D10Multithread_GetMultithreadProtected
+        """,
+    },
+    "tests/windows_d3d10_debug_api.rs": {
+        "d3d10_debug_interface_complete_surface": """
+            ID3D10Debug_SetFeatureMask ID3D10Debug_GetFeatureMask
+            ID3D10Debug_SetPresentPerRenderOpDelay ID3D10Debug_GetPresentPerRenderOpDelay
+            ID3D10Debug_SetSwapChain ID3D10Debug_GetSwapChain ID3D10Debug_Validate
+        """,
+        "d3d10_switch_to_ref_interface_complete_surface": """
+            ID3D10SwitchToRef_SetUseRef ID3D10SwitchToRef_GetUseRef
+        """,
+        "d3d10_info_queue_complete_surface": """
+            ID3D10InfoQueue_SetMessageCountLimit ID3D10InfoQueue_ClearStoredMessages
+            ID3D10InfoQueue_GetMessage
+            ID3D10InfoQueue_GetNumMessagesAllowedByStorageFilter
+            ID3D10InfoQueue_GetNumMessagesDeniedByStorageFilter
+            ID3D10InfoQueue_GetNumStoredMessages
+            ID3D10InfoQueue_GetNumStoredMessagesAllowedByRetrievalFilter
+            ID3D10InfoQueue_GetNumMessagesDiscardedByMessageCountLimit
+            ID3D10InfoQueue_GetMessageCountLimit
+            ID3D10InfoQueue_AddStorageFilterEntries ID3D10InfoQueue_GetStorageFilter
+            ID3D10InfoQueue_ClearStorageFilter ID3D10InfoQueue_PushEmptyStorageFilter
+            ID3D10InfoQueue_PushCopyOfStorageFilter ID3D10InfoQueue_PushStorageFilter
+            ID3D10InfoQueue_PopStorageFilter ID3D10InfoQueue_GetStorageFilterStackSize
+            ID3D10InfoQueue_AddRetrievalFilterEntries ID3D10InfoQueue_GetRetrievalFilter
+            ID3D10InfoQueue_ClearRetrievalFilter ID3D10InfoQueue_PushEmptyRetrievalFilter
+            ID3D10InfoQueue_PushCopyOfRetrievalFilter ID3D10InfoQueue_PushRetrievalFilter
+            ID3D10InfoQueue_PopRetrievalFilter ID3D10InfoQueue_GetRetrievalFilterStackSize
+            ID3D10InfoQueue_AddMessage ID3D10InfoQueue_AddApplicationMessage
+            ID3D10InfoQueue_SetBreakOnCategory ID3D10InfoQueue_SetBreakOnSeverity
+            ID3D10InfoQueue_SetBreakOnID ID3D10InfoQueue_GetBreakOnCategory
+            ID3D10InfoQueue_GetBreakOnSeverity ID3D10InfoQueue_GetBreakOnID
+            ID3D10InfoQueue_SetMuteDebugOutput ID3D10InfoQueue_GetMuteDebugOutput
+        """,
+    },
     "tests/windows_d3d11_core_api.rs": {
         "d3d11_warp_device_context_and_dynamic_buffer_work": """
             D3D11CreateDevice ID3D11Device_GetFeatureLevel
