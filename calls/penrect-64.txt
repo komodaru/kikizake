@@ -1,4 +1,4 @@
-kikizake calls penrect-64 cases 422bad6bc8db89d2 src a49bce7411665b15aecc784229f682f789c56a5c04b470b915bb4b61195317ed shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 276628 other 0
+kikizake calls penrect-64 cases 422bad6bc8db89d2 src 44c60e45a65644896f0238d4ad56913ff3c43f57ae0aa72c18a3e932d1a7258b shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 276628 other 0
 case stretchrect-0
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
