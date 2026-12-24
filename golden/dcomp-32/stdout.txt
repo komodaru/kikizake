@@ -1,0 +1,377 @@
+kikizake dcomp
+case create
+dcdev 1 null hr 00000000 qi 41
+dcdev 1 d3d hr 00000000 qi 41
+dcdev 2 null hr 00000000 qi c7
+dcdev 2 d3d hr 00000000 qi c7
+dcdev 3 null hr 00000000 qi ff
+dcdev 3 d3d hr 00000000 qi ff
+case functions
+dcfn DCompositionAttachMouseDragToHwnd hr 00000000
+dcfn DCompositionAttachMouseWheelToHwnd hr 00000000
+dcfn DCompositionBoostCompositorClock hr 00000000
+dcfn DCompositionCreateSurfaceHandle hr 00000000
+dcfn DCompositionGetFrameId hr 00000000
+dcfn DCompositionGetStatistics hr 00000000
+dcfn DCompositionGetTargetStatistics hr d0000225
+dcfn DCompositionWaitForCompositorClock ret 00000102
+case animation
+dcall IDCompositionAnimation_Reset 0 call hr 00000000
+dcall IDCompositionAnimation_SetAbsoluteBeginTime 0 call hr 00000000
+dcall IDCompositionAnimation_AddCubic 0 call hr 00000000
+dcall IDCompositionAnimation_AddSinusoidal 0 call hr 00000000
+dcall IDCompositionAnimation_AddRepeat 0 call hr 00000000
+dcall IDCompositionAnimation_End 0 call hr 00000000
+case device
+dcall IDCompositionDevice_Commit 0 call hr 00000000
+dcall IDCompositionDevice_WaitForCommitCompletion 0 call hr 00000000
+dcall IDCompositionDevice_GetFrameStatistics 0 call hr 00000000
+dcall IDCompositionDevice_CreateTargetForHwnd 0 call hr 00000000
+dcall IDCompositionDevice_CreateVisual 0 call hr 00000000
+dcall IDCompositionDevice_CreateSurface 0 call hr 00000000
+dcall IDCompositionDevice_CreateVirtualSurface 0 call hr 00000000
+dcall IDCompositionDevice_CreateSurfaceFromHandle 0 call hr 00000000
+dcall IDCompositionDevice_CreateSurfaceFromHwnd 0 call hr 00000000
+dcall IDCompositionDevice_CreateTranslateTransform 0 call hr 00000000
+dcall IDCompositionDevice_CreateScaleTransform 0 call hr 00000000
+dcall IDCompositionDevice_CreateRotateTransform 0 call hr 00000000
+dcall IDCompositionDevice_CreateSkewTransform 0 call hr 00000000
+dcall IDCompositionDevice_CreateMatrixTransform 0 call hr 00000000
+dcall IDCompositionDevice_CreateTransformGroup 0 call hr 00000000
+dcall IDCompositionDevice_CreateTranslateTransform3D 0 call hr 00000000
+dcall IDCompositionDevice_CreateScaleTransform3D 0 call hr 00000000
+dcall IDCompositionDevice_CreateRotateTransform3D 0 call hr 00000000
+dcall IDCompositionDevice_CreateMatrixTransform3D 0 call hr 00000000
+dcall IDCompositionDevice_CreateTransform3DGroup 0 call hr 00000000
+dcall IDCompositionDevice_CreateEffectGroup 0 call hr 00000000
+dcall IDCompositionDevice_CreateRectangleClip 0 call hr 00000000
+dcall IDCompositionDevice_CreateAnimation 0 call hr 00000000
+dcall IDCompositionDevice_CheckDeviceState 0 call hr 00000000
+case target
+dcall IDCompositionTarget_SetRoot 0 call hr 00000000
+case visual
+dcall IDCompositionVisual_SetOffsetX 0 call hr 00000000
+dcall IDCompositionVisual_SetOffsetX 1 call hr 00000000
+dcall IDCompositionVisual_SetOffsetY 0 call hr 00000000
+dcall IDCompositionVisual_SetOffsetY 1 call hr 00000000
+dcall IDCompositionVisual_SetTransform 0 call hr 00000000
+dcall IDCompositionVisual_SetTransform 1 call hr 00000000
+dcall IDCompositionVisual_SetTransformParent 0 call hr 00000000
+dcall IDCompositionVisual_SetEffect 0 call hr 00000000
+dcall IDCompositionVisual_SetBitmapInterpolationMode 0 call hr 00000000
+dcall IDCompositionVisual_SetBorderMode 0 call hr 00000000
+dcall IDCompositionVisual_SetClip 0 call hr 00000000
+dcall IDCompositionVisual_SetClip 1 call hr 00000000
+dcall IDCompositionVisual_SetContent 0 call hr 00000000
+dcall IDCompositionVisual_AddVisual 0 call hr 00000000
+dcall IDCompositionVisual_RemoveVisual 0 call hr 00000000
+dcall IDCompositionVisual_RemoveAllVisuals 0 call hr 00000000
+dcall IDCompositionVisual_SetCompositeMode 0 call hr 00000000
+case translate-transform
+dcall IDCompositionTranslateTransform_SetOffsetX 0 call hr 00000000
+dcall IDCompositionTranslateTransform_SetOffsetX 1 call hr 00000000
+dcall IDCompositionTranslateTransform_SetOffsetY 0 call hr 00000000
+dcall IDCompositionTranslateTransform_SetOffsetY 1 call hr 00000000
+case scale-transform
+dcall IDCompositionScaleTransform_SetScaleX 0 call hr 00000000
+dcall IDCompositionScaleTransform_SetScaleX 1 call hr 00000000
+dcall IDCompositionScaleTransform_SetScaleY 0 call hr 00000000
+dcall IDCompositionScaleTransform_SetScaleY 1 call hr 00000000
+dcall IDCompositionScaleTransform_SetCenterX 0 call hr 00000000
+dcall IDCompositionScaleTransform_SetCenterX 1 call hr 00000000
+dcall IDCompositionScaleTransform_SetCenterY 0 call hr 00000000
+dcall IDCompositionScaleTransform_SetCenterY 1 call hr 00000000
+case rotate-transform
+dcall IDCompositionRotateTransform_SetAngle 0 call hr 00000000
+dcall IDCompositionRotateTransform_SetAngle 1 call hr 00000000
+dcall IDCompositionRotateTransform_SetCenterX 0 call hr 00000000
+dcall IDCompositionRotateTransform_SetCenterX 1 call hr 00000000
+dcall IDCompositionRotateTransform_SetCenterY 0 call hr 00000000
+dcall IDCompositionRotateTransform_SetCenterY 1 call hr 00000000
+case skew-transform
+dcall IDCompositionSkewTransform_SetAngleX 0 call hr 00000000
+dcall IDCompositionSkewTransform_SetAngleX 1 call hr 00000000
+dcall IDCompositionSkewTransform_SetAngleY 0 call hr 00000000
+dcall IDCompositionSkewTransform_SetAngleY 1 call hr 00000000
+dcall IDCompositionSkewTransform_SetCenterX 0 call hr 00000000
+dcall IDCompositionSkewTransform_SetCenterX 1 call hr 00000000
+dcall IDCompositionSkewTransform_SetCenterY 0 call hr 00000000
+dcall IDCompositionSkewTransform_SetCenterY 1 call hr 00000000
+case matrix-transform
+dcall IDCompositionMatrixTransform_SetMatrix 0 call hr 00000000
+dcall IDCompositionMatrixTransform_SetMatrixElement 0 call hr 00000000
+dcall IDCompositionMatrixTransform_SetMatrixElement 1 call hr 00000000
+case effect-group
+dcall IDCompositionEffectGroup_SetOpacity 0 call hr 00000000
+dcall IDCompositionEffectGroup_SetOpacity 1 call hr 00000000
+dcall IDCompositionEffectGroup_SetTransform3D 0 call hr 00000000
+case translate-transform-3-d
+dcall IDCompositionTranslateTransform3D_SetOffsetX 0 call hr 00000000
+dcall IDCompositionTranslateTransform3D_SetOffsetX 1 call hr 00000000
+dcall IDCompositionTranslateTransform3D_SetOffsetY 0 call hr 00000000
+dcall IDCompositionTranslateTransform3D_SetOffsetY 1 call hr 00000000
+dcall IDCompositionTranslateTransform3D_SetOffsetZ 0 call hr 00000000
+dcall IDCompositionTranslateTransform3D_SetOffsetZ 1 call hr 00000000
+case scale-transform-3-d
+dcall IDCompositionScaleTransform3D_SetScaleX 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetScaleX 1 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetScaleY 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetScaleY 1 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetScaleZ 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetScaleZ 1 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterX 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterX 1 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterY 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterY 1 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterZ 0 call hr 00000000
+dcall IDCompositionScaleTransform3D_SetCenterZ 1 call hr 00000000
+case rotate-transform-3-d
+dcall IDCompositionRotateTransform3D_SetAngle 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAngle 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisX 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisX 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisY 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisY 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisZ 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetAxisZ 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterX 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterX 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterY 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterY 1 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterZ 0 call hr 00000000
+dcall IDCompositionRotateTransform3D_SetCenterZ 1 call hr 00000000
+case matrix-transform-3-d
+dcall IDCompositionMatrixTransform3D_SetMatrix 0 call hr 00000000
+dcall IDCompositionMatrixTransform3D_SetMatrixElement 0 call hr 00000000
+dcall IDCompositionMatrixTransform3D_SetMatrixElement 1 call hr 00000000
+case rectangle-clip
+dcall IDCompositionRectangleClip_SetLeft 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetLeft 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetTop 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetTop 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetRight 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetRight 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottom 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottom 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopLeftRadiusX 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopLeftRadiusX 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopLeftRadiusY 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopLeftRadiusY 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopRightRadiusX 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopRightRadiusX 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopRightRadiusY 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetTopRightRadiusY 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomLeftRadiusX 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomLeftRadiusX 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomLeftRadiusY 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomLeftRadiusY 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomRightRadiusX 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomRightRadiusX 1 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomRightRadiusY 0 call hr 00000000
+dcall IDCompositionRectangleClip_SetBottomRightRadiusY 1 call hr 00000000
+case surface
+dcall IDCompositionSurface_BeginDraw 0 call hr 00000000
+dcall IDCompositionSurface_EndDraw 0 call hr 00000000
+dcall IDCompositionSurface_SuspendDraw 0 call hr 00000000
+dcall IDCompositionSurface_ResumeDraw 0 call hr 00000000
+dcall IDCompositionSurface_Scroll 0 call hr 00000000
+case virtual-surface
+dcall IDCompositionVirtualSurface_Resize 0 call hr 00000000
+dcall IDCompositionVirtualSurface_Trim 0 call hr 00000000
+case device-2
+dcall IDCompositionDevice2_Commit 0 call hr 00000000
+dcall IDCompositionDevice2_WaitForCommitCompletion 0 call hr 00000000
+dcall IDCompositionDevice2_GetFrameStatistics 0 call hr 00000000
+dcall IDCompositionDevice2_CreateVisual 0 call hr 00000000
+dcall IDCompositionDevice2_CreateSurfaceFactory 0 call hr 00000000
+dcall IDCompositionDevice2_CreateSurface 0 call hr 00000000
+dcall IDCompositionDevice2_CreateVirtualSurface 0 call hr 00000000
+dcall IDCompositionDevice2_CreateTranslateTransform 0 call hr 00000000
+dcall IDCompositionDevice2_CreateScaleTransform 0 call hr 00000000
+dcall IDCompositionDevice2_CreateRotateTransform 0 call hr 00000000
+dcall IDCompositionDevice2_CreateSkewTransform 0 call hr 00000000
+dcall IDCompositionDevice2_CreateMatrixTransform 0 call hr 00000000
+dcall IDCompositionDevice2_CreateTransformGroup 0 call hr 00000000
+dcall IDCompositionDevice2_CreateTranslateTransform3D 0 call hr 00000000
+dcall IDCompositionDevice2_CreateScaleTransform3D 0 call hr 00000000
+dcall IDCompositionDevice2_CreateRotateTransform3D 0 call hr 00000000
+dcall IDCompositionDevice2_CreateMatrixTransform3D 0 call hr 00000000
+dcall IDCompositionDevice2_CreateTransform3DGroup 0 call hr 00000000
+dcall IDCompositionDevice2_CreateEffectGroup 0 call hr 00000000
+dcall IDCompositionDevice2_CreateRectangleClip 0 call hr 00000000
+dcall IDCompositionDevice2_CreateAnimation 0 call hr 00000000
+case desktop-device
+dcall IDCompositionDesktopDevice_CreateTargetForHwnd 0 call hr 00000000
+dcall IDCompositionDesktopDevice_CreateSurfaceFromHandle 0 call hr 00000000
+dcall IDCompositionDesktopDevice_CreateSurfaceFromHwnd 0 call hr 00000000
+case device-debug
+dcall IDCompositionDeviceDebug_EnableDebugCounters 0 call hr 00000000
+dcall IDCompositionDeviceDebug_DisableDebugCounters 0 call hr 00000000
+case surface-factory
+dcall IDCompositionSurfaceFactory_CreateSurface 0 call hr 00000000
+dcall IDCompositionSurfaceFactory_CreateVirtualSurface 0 call hr 00000000
+case visual-2
+dcall IDCompositionVisual2_SetOpacityMode 0 call hr 00000000
+dcall IDCompositionVisual2_SetBackFaceVisibility 0 call hr 00000000
+case visual-debug
+dcall IDCompositionVisualDebug_EnableHeatMap 0 call hr 00000000
+dcall IDCompositionVisualDebug_DisableHeatMap 0 call hr 00000000
+dcall IDCompositionVisualDebug_EnableRedrawRegions 0 call hr 00000000
+dcall IDCompositionVisualDebug_DisableRedrawRegions 0 call hr 00000000
+case visual-3
+dcall IDCompositionVisual3_SetDepthMode 0 call hr 00000000
+dcall IDCompositionVisual3_SetOffsetZ 0 call hr 00000000
+dcall IDCompositionVisual3_SetOffsetZ 1 call hr 00000000
+dcall IDCompositionVisual3_SetOpacity 0 call hr 00000000
+dcall IDCompositionVisual3_SetOpacity 1 call hr 00000000
+dcall IDCompositionVisual3_SetTransform 0 call hr 00000000
+dcall IDCompositionVisual3_SetTransform 1 call hr 00000000
+dcall IDCompositionVisual3_SetVisible 0 call hr 00000000
+case device-3
+dcall IDCompositionDevice3_CreateGaussianBlurEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateBrightnessEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateColorMatrixEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateShadowEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateHueRotationEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateSaturationEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateTurbulenceEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateLinearTransferEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateTableTransferEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateCompositeEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateBlendEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateArithmeticCompositeEffect 0 call hr 00000000
+dcall IDCompositionDevice3_CreateAffineTransform2DEffect 0 call hr 00000000
+case filter-effect
+dcall IDCompositionFilterEffect_SetInput 0 call hr 00000000
+case gaussian-blur-effect
+dcall IDCompositionGaussianBlurEffect_SetStandardDeviation 0 call hr 00000000
+dcall IDCompositionGaussianBlurEffect_SetStandardDeviation 1 call hr 00000000
+dcall IDCompositionGaussianBlurEffect_SetBorderMode 0 call hr 00000000
+case brightness-effect
+dcall IDCompositionBrightnessEffect_SetWhitePoint 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetBlackPoint 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetWhitePointX 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetWhitePointX 1 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetWhitePointY 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetWhitePointY 1 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetBlackPointX 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetBlackPointX 1 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetBlackPointY 0 call hr 00000000
+dcall IDCompositionBrightnessEffect_SetBlackPointY 1 call hr 00000000
+case color-matrix-effect
+dcall IDCompositionColorMatrixEffect_SetMatrix 0 call hr 00000000
+dcall IDCompositionColorMatrixEffect_SetMatrixElement 0 call hr 00000000
+dcall IDCompositionColorMatrixEffect_SetMatrixElement 1 call hr 00000000
+dcall IDCompositionColorMatrixEffect_SetAlphaMode 0 call hr 00000000
+dcall IDCompositionColorMatrixEffect_SetClampOutput 0 call hr 00000000
+case shadow-effect
+dcall IDCompositionShadowEffect_SetStandardDeviation 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetStandardDeviation 1 call hr 00000000
+dcall IDCompositionShadowEffect_SetColor 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetRed 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetRed 1 call hr 00000000
+dcall IDCompositionShadowEffect_SetGreen 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetGreen 1 call hr 00000000
+dcall IDCompositionShadowEffect_SetBlue 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetBlue 1 call hr 00000000
+dcall IDCompositionShadowEffect_SetAlpha 0 call hr 00000000
+dcall IDCompositionShadowEffect_SetAlpha 1 call hr 00000000
+case hue-rotation-effect
+dcall IDCompositionHueRotationEffect_SetAngle 0 call hr 00000000
+dcall IDCompositionHueRotationEffect_SetAngle 1 call hr 00000000
+case saturation-effect
+dcall IDCompositionSaturationEffect_SetSaturation 0 call hr 00000000
+dcall IDCompositionSaturationEffect_SetSaturation 1 call hr 00000000
+case turbulence-effect
+dcall IDCompositionTurbulenceEffect_SetOffset 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetBaseFrequency 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetSize 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetNumOctaves 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetSeed 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetNoise 0 call hr 00000000
+dcall IDCompositionTurbulenceEffect_SetStitchable 0 call hr 00000000
+case linear-transfer-effect
+dcall IDCompositionLinearTransferEffect_SetRedYIntercept 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetRedYIntercept 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetRedSlope 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetRedSlope 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetRedDisable 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetGreenYIntercept 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetGreenYIntercept 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetGreenSlope 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetGreenSlope 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetGreenDisable 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetBlueYIntercept 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetBlueYIntercept 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetBlueSlope 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetBlueSlope 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetBlueDisable 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetAlphaYIntercept 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetAlphaYIntercept 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetAlphaSlope 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetAlphaSlope 1 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetAlphaDisable 0 call hr 00000000
+dcall IDCompositionLinearTransferEffect_SetClampOutput 0 call hr 00000000
+case table-transfer-effect
+dcall IDCompositionTableTransferEffect_SetRedTable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetGreenTable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetBlueTable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetAlphaTable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetRedDisable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetGreenDisable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetBlueDisable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetAlphaDisable 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetClampOutput 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetRedTableValue 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetRedTableValue 1 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetGreenTableValue 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetGreenTableValue 1 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetBlueTableValue 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetBlueTableValue 1 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetAlphaTableValue 0 call hr 00000000
+dcall IDCompositionTableTransferEffect_SetAlphaTableValue 1 call hr 00000000
+case composite-effect
+dcall IDCompositionCompositeEffect_SetMode 0 call hr 00000000
+case blend-effect
+dcall IDCompositionBlendEffect_SetMode 0 call hr 00000000
+case arithmetic-composite-effect
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficients 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetClampOutput 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient1 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient1 1 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient2 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient2 1 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient3 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient3 1 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient4 0 call hr 00000000
+dcall IDCompositionArithmeticCompositeEffect_SetCoefficient4 1 call hr 00000000
+case affine-transform-2-d-effect
+dcall IDCompositionAffineTransform2DEffect_SetInterpolationMode 0 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetBorderMode 0 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetTransformMatrix 0 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetTransformMatrixElement 0 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetTransformMatrixElement 1 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetSharpness 0 call hr 00000000
+dcall IDCompositionAffineTransform2DEffect_SetSharpness 1 call hr 00000000
+case delegated-ink-trail
+dcall IDCompositionDelegatedInkTrail_AddTrailPoints 0 call hr 00000000
+dcall IDCompositionDelegatedInkTrail_AddTrailPointsWithPrediction 0 call hr 00000000
+dcall IDCompositionDelegatedInkTrail_RemoveTrailPoints 0 call hr 00000000
+dcall IDCompositionDelegatedInkTrail_StartNewTrail 0 call hr 00000000
+case ink-trail-device
+dcall IDCompositionInkTrailDevice_CreateDelegatedInkTrail 0 call hr 00000000
+dcall IDCompositionInkTrailDevice_CreateDelegatedInkTrailForSwapChain 0 call hr 00000000
+case texture
+dcall IDCompositionTexture_SetSourceRect 0 call hr 00000000
+dcall IDCompositionTexture_SetColorSpace 0 call hr 00000000
+dcall IDCompositionTexture_SetAlphaMode 0 call hr 00000000
+dcall IDCompositionTexture_GetAvailableFence 0 call hr 00000000
+case device-4
+dcall IDCompositionDevice4_CheckCompositionTextureSupport 0 call hr 00000000
+dcall IDCompositionDevice4_CreateCompositionTexture 0 call hr 00000000
+case dynamic-texture
+dcall IDCompositionDynamicTexture_SetTexture 0 call hr 00000000
+dcall IDCompositionDynamicTexture_SetTexture 1 call hr 00000000
+case device-5
+dcall IDCompositionDevice5_CreateDynamicTexture 0 call hr 00000000
+done

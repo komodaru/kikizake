@@ -16,6 +16,56 @@ members = [".", "mac", "tools/lint"]
 proptest = "1.12"
 trybuild = "1"
 
+[target.'cfg(windows)'.dev-dependencies]
+winapi = { version = "0.3.9", features = [
+    "basetsd",
+    "cguid",
+    "combaseapi",
+    "d2d1",
+    "d2d1_1",
+    "d2d1_2",
+    "d2d1_3",
+    "d2d1effectauthor",
+    "d2d1effects",
+    "d2d1effects_1",
+    "d2d1effects_2",
+    "d2d1svg",
+    "d2dbasetypes",
+    "d3d11",
+    "d3dcommon",
+    "dcommon",
+    "documenttarget",
+    "dwrite",
+    "dwrite_1",
+    "dwrite_2",
+    "dwrite_3",
+    "dxgi",
+    "dxgi1_2",
+    "dxgiformat",
+    "dxgitype",
+    "guiddef",
+    "impl-default",
+    "minwindef",
+    "ntdef",
+    "oaidl",
+    "objbase",
+    "objidl",
+    "objidlbase",
+    "ocidl",
+    "propidl",
+    "unknwnbase",
+    "wincodec",
+    "wincodecsdk",
+    "windef",
+    "winuser",
+    "wingdi",
+    "memoryapi",
+    "handleapi",
+    "winerror",
+    "winnt",
+    "wtypes",
+] }
+
 [lints.rust]
 # (Rust 1.99: `&x as *const T` / `&mut x as *mut T` makes a reference first, with its aliasing
 # rules: write `&raw const x` / `&raw mut x`, or Box::as_ptr)

@@ -11,6 +11,7 @@ from d3d12_rules import RULES as D3D12_RULES
 from d3d12_more_rules import RULES as D3D12_MORE_RULES
 from d3d9_more_rules import RULES as D3D9_MORE_RULES
 from d3dx9_rules import RULES as D3DX9_RULES
+from dcomp_rules import RULES as DCOMP_RULES
 from dxgi_rules import RULES as DXGI_RULES
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
@@ -488,8 +489,58 @@ RULES = {
         (
             "convert",
             r"conv \d+ \d+ can",
+            "IWICImagingFactory_CreatePalette IWICPalette_InitializeCustom "
+            "IWICImagingFactory_CreateBitmapFromMemory IWICImagingFactory_CreateFormatConverter "
             "IWICFormatConverter_CanConvert IWICFormatConverter_Initialize IWICFormatConverter_CopyPixels",
-        )
+        ),
+        ("convert idx1", r"conv \d+ \d+ can", "IWICBitmap_SetPalette"),
+    ],
+    "wicscale": [
+        ("wscale", r"wscale(?= 00000000)", "IWICImagingFactory_CreateBitmapScaler IWICBitmapScaler_Initialize"),
+        ("winfo", r"winfo(?= 00000000)", "IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution"),
+    ],
+    "wictransform": [
+        ("wflip", r"wflip(?= 00000000)", "IWICImagingFactory_CreateBitmapFlipRotator IWICBitmapFlipRotator_Initialize"),
+        ("wclip", r"wclip(?= 00000000)", "IWICImagingFactory_CreateBitmapClipper IWICBitmapClipper_Initialize"),
+        ("wconv", r"wconv(?= 00000000)", "IWICImagingFactory_CreateFormatConverter IWICFormatConverter_Initialize"),
+    ],
+    "wiccolor": [
+        (
+            "wcolor",
+            r"wcolor(?= 00000000 00000000 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICImagingFactory_CreateColorTransformer IWICColorTransform_Initialize",
+        ),
+        (
+            "wctx",
+            r"wctx(?= 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICColorContext_GetType IWICColorContext_GetExifColorSpace",
+        ),
+    ],
+    "wicdecode": [
+        (
+            "wdecode",
+            r"wdecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
+        ("wframe", r"wframe(?= 00000000)", "IWICBitmapDecoder_GetFrame"),
+    ],
+    "wicencode": [
+        (
+            "wencode",
+            r"wencode(?= 00000000 [a-z0-9]+ ok)",
+            "IWICImagingFactory_CreateEncoder IWICBitmapEncoder_Initialize IWICBitmapEncoder_CreateNewFrame "
+            "IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetPixelFormat "
+            "IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapEncoder_Commit",
+        ),
+        (
+            "wredecode",
+            r"wredecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
     ],
     "wicpalette": [
         (
@@ -520,6 +571,7 @@ extend_rules(D3D11_PARTIAL_RULES)
 extend_rules(D3D12_RULES)
 extend_rules(D3D12_MORE_RULES)
 extend_rules(DXGI_RULES)
+extend_rules(DCOMP_RULES)
 extend_rules(D3DX9_RULES)
 
 
@@ -529,37 +581,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "72990d1a45440be13e11a9061c6c67977da842d12376d60d905d6c22c45ad6f1",
+        "bd74459855ae9b09ee2b5bde30cfafe3443141f2c4853808381540ea9b68c0da",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "72990d1a45440be13e11a9061c6c67977da842d12376d60d905d6c22c45ad6f1",
+        "bd74459855ae9b09ee2b5bde30cfafe3443141f2c4853808381540ea9b68c0da",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "acae1921f800b51fbb22bd706c737e51d1f13241812b62b06a26bf659ce0f77b",
+        "3973e3f8ef2aa9801f0f384f9b9cc2a57d360c465e8127df7d0765ee9e2e9c08",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "0779e133c881234597fde146820362284ff19829934e9f2b4c9c8783e11b688a",
+        "b07f6097bf3771950f60b938a5b5021c7bbb2df5332a77b8351202b839256794",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "0779e133c881234597fde146820362284ff19829934e9f2b4c9c8783e11b688a",
+        "b07f6097bf3771950f60b938a5b5021c7bbb2df5332a77b8351202b839256794",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "d7fd235e371342bf20f25fbb6f9845135c51a3d0e135fe53943b2a4e64dbfdfc",
+        "3378cb0d9848a3c0098aec159e3dc5dfdb41655e15a2d9c306268fda2f4e0cb7",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -567,7 +619,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "d47660128059d76870ae5ef71828169252b32291fe7968db30eecbc7f5011169",
+        "941a426d994fd0ec83b454521a676e5556d8085e7a24b18b97bacea78088f41d",
         (),
     ),
 }
