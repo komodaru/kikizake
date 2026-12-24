@@ -1,0 +1,867 @@
+# kikizake suite xaudio2: XAudio2 conformance (SPEC.md). Made by `kikizake gen xaudio2`.
+case engine-create
+xa 0 0xffffffff 0
+xaqi
+xaquantum
+xaprocessor
+xa 1 0xffffffff 0
+xa 2 0xffffffff 0
+xa 0x10000 0xffffffff 0
+xa 0xffffffff 0xffffffff 0
+xa 0 0 0
+xa 0 1 0
+xa 0 2 0
+xa 0 3 0
+xaprocessor
+xa 0 0x80000000 0
+xaprocessor
+xa 0 0xffffffff 27
+xa 0 0xffffffff 0xffffffff
+end
+case engine-ops
+xa 0 0xffffffff 0
+xaperf
+xacommit 0
+xacommit 1
+xacommit 255
+xacommit 256
+xacommit 0xffffffff
+xadebug 0 0
+xadebug 0xffffffff 0xffffffff
+xareg
+xareg
+xamaster 2 48000 0 0
+xastart
+xasleep 60
+xacb
+xaunreg
+xaunreg
+xastop
+xastart
+end
+case master-validation
+xa 0 0xffffffff 0
+xamaster 0 48000 0 0
+xadestroy m
+xamaster 1 48000 0 0
+xadestroy m
+xamaster 2 48000 0 0
+xadestroy m
+xamaster 4 48000 0 0
+xadestroy m
+xamaster 6 48000 0 0
+xadestroy m
+xamaster 8 48000 0 0
+xadestroy m
+xamaster 9 48000 0 0
+xadestroy m
+xamaster 64 48000 0 0
+xadestroy m
+xamaster 65 48000 0 0
+xadestroy m
+xamaster 2 999 0 0
+xadestroy m
+xamaster 2 1000 0 0
+xadestroy m
+xamaster 2 192000 0 0
+xadestroy m
+xamaster 2 192001 0 0
+xadestroy m
+xamaster 2 200000 0 0
+xadestroy m
+xamaster 2 200001 0 0
+xadestroy m
+xamaster 2 48000 1 0
+xadestroy m
+xamaster 2 48000 2 0
+xadestroy m
+xamaster 2 48000 65536 0
+xadestroy m
+xamaster 2 48000 65537 0
+xadestroy m
+xamaster 2 48000 4294967295 0
+xadestroy m
+end
+case master-categories
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xadestroy m
+xamaster 2 48000 0 1
+xadestroy m
+xamaster 2 48000 0 2
+xadestroy m
+xamaster 2 48000 0 3
+xadestroy m
+xamaster 2 48000 0 4
+xadestroy m
+xamaster 2 48000 0 5
+xadestroy m
+xamaster 2 48000 0 6
+xadestroy m
+xamaster 2 48000 0 7
+xadestroy m
+xamaster 2 48000 0 8
+xadestroy m
+xamaster 2 48000 0 9
+xadestroy m
+xamaster 2 48000 0 10
+xadestroy m
+xamaster 2 48000 0 11
+xadestroy m
+xamaster 2 48000 0 12
+xadestroy m
+xamaster 2 48000 0 255
+xadestroy m
+xamaster 2 48000 0 4294967295
+xadestroy m
+end
+case master-masks
+xa 0 0xffffffff 0
+xamaster 1 48000 0 0
+xamask
+xavdetails m
+xadestroy m
+xamaster 2 48000 0 0
+xamask
+xavdetails m
+xadestroy m
+xamaster 4 48000 0 0
+xamask
+xadestroy m
+xamaster 6 48000 0 0
+xamask
+xadestroy m
+xamaster 8 48000 0 0
+xamask
+end
+case submix-validation
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasub 0 0 48000 0 0 m null
+xasub 0 1 48000 0 0 m null
+xasub 0 2 48000 0 0 m null
+xasub 0 64 48000 0 0 m null
+xasub 0 65 48000 0 0 m null
+xasub 0 2 999 0 0 m null
+xasub 0 2 1000 0 0 m null
+xasub 0 2 192000 0 0 m null
+xasub 0 2 192001 0 0 m null
+xasub 0 2 200000 0 0 m null
+xasub 0 2 200001 0 0 m null
+xasub 0 2 48000 1 0 m null
+xasub 0 2 48000 2 0 m null
+xasub 0 2 48000 8 0 m null
+xasub 0 2 48000 16 0 m null
+xasub 0 2 48000 0 0 m null
+xasub 0 2 48000 0 1 m null
+xasub 0 2 48000 0 254 m null
+xasub 0 2 48000 0 255 m null
+xasub 0 2 48000 0 256 m null
+xasub 0 2 48000 0 0xffffffff m null
+xavdetails 0
+end
+case source-create
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xavdetails 0
+xasrc 0 pcm8m8 0 0x3f800000 nocb null null
+xavdetails 0
+xasrc 0 pcm16m22 0 0x3f800000 nocb null null
+xavdetails 0
+xasrc 0 float32s44 0 0x3f800000 nocb null null
+xavdetails 0
+xasrc 0 extpcm16s44 0 0x3f800000 nocb null null
+xasrc 0 extfloat32s44 0 0x3f800000 nocb null null
+xasrc 0 badtag 0 0x3f800000 nocb null null
+xasrc 0 badch0 0 0x3f800000 nocb null null
+xasrc 0 badch65 0 0x3f800000 nocb null null
+xasrc 0 badrate999 0 0x3f800000 nocb null null
+xasrc 0 badalign3 0 0x3f800000 nocb null null
+xasrc 0 badavg 0 0x3f800000 nocb null null
+xasrc 0 badbits20 0 0x3f800000 nocb null null
+xasrc 0 badsub 0 0x3f800000 nocb null null
+xasrc 0 badcb 0 0x3f800000 nocb null null
+end
+case source-flags-ratio
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 1 0x3f800000 nocb null null
+xasrc 0 pcm16s48 2 0x3f800000 nocb null null
+xasrc 0 pcm16s48 4 0x3f800000 nocb null null
+xasrc 0 pcm16s48 8 0x3f800000 nocb null null
+xasrc 0 pcm16s48 15 0x3f800000 nocb null null
+xasrc 0 pcm16s48 16 0x3f800000 nocb null null
+xasrc 0 pcm16s48 4294967295 0x3f800000 nocb null null
+xasrc 0 pcm16s48 0 0x3a7fffff nocb null null
+xasrc 0 pcm16s48 0 0x3a800000 nocb null null
+xasrc 0 pcm16s48 0 0x44800000 nocb null null
+xasrc 0 pcm16s48 0 0x44800001 nocb null null
+xasrc 0 pcm16s48 0 0x00000000 nocb null null
+xasrc 0 pcm16s48 0 0xbf800000 nocb null null
+xasrc 0 pcm16s48 0 0x7f800000 nocb null null
+xasrc 0 pcm16s48 0 0x7fc00000 nocb null null
+end
+case topology
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasub 1 2 48000 0 2 m null
+xasub 2 2 48000 0 1 v1 null
+xasub 3 2 48000 0 0 v2 null
+xasub 4 2 48000 0 1 m null
+xasub 5 2 48000 0 1 m null
+xasrc 6 pcm16s48 0 0x3f800000 nocb v3 null
+xasrc 7 pcm16s48 8 0x3f800000 nocb v4 null
+xavoutvoices 6 v4+v5
+xavoutvoices 6 v1+v2
+xavoutvoices 6 m+v2
+xavoutvoices 6 v2+v2
+xavoutvoices 6 zero
+xavoutvoices 6 empty
+xavoutvoices 6 null
+xavoutvoices 6 v6
+xavoutvoices 6 v7
+xavoutvoices 7 v4F
+xavoutvoices 7 v4X
+xavoutvoices 6 v4F
+xavoutvoices 1 v2
+xavoutvoices 2 v1
+xavoutvoices 4 v5
+xavoutvoices 4 m
+end
+case topology-rates
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasub 1 2 44100 0 1 m null
+xasub 2 2 48000 0 1 m null
+xasrc 6 pcm16s48 0 0x3f800000 nocb null null
+xavoutvoices 6 v1
+xavoutvoices 6 v2
+xavoutvoices 6 v1+v2
+xasub 3 2 44100 0 1 v1+v2 null
+xasub 4 2 48000 0 1 v1+v2 null
+end
+case volumes
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xavolget 0
+xavol 0 0x4b800000 0
+xavolget 0
+xavol 0 0x4b7fffff 0
+xavolget 0
+xavol 0 0xcb800000 0
+xavolget 0
+xavol 0 0xcb7fffff 0
+xavolget 0
+xavol 0 0x4b800001 0
+xavolget 0
+xavol 0 0xcb800001 0
+xavolget 0
+xavol 0 0x7f800000 0
+xavolget 0
+xavol 0 0xff800000 0
+xavolget 0
+xavol 0 0x7fc00000 0
+xavolget 0
+xachvolget 0 2
+xachvol 0 1 0 0x3f000000
+xachvol 0 3 0 0x3f000000 0x3f000000 0x3f000000
+xachvol 0 2 0 0x00000000 0x3f800000
+xachvolget 0 2
+xachvol 0 2 0 0x7fc00000 0x7f800000
+xachvolget 0 2
+xachvol 0 2 0xffffffff 0x3f000000 0x3f000000
+xachvolget 0 1
+xachvolget 0 3
+end
+case output-matrix
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xaoutmatrixget 0 m 2 2
+xaoutmatrix 0 m 2 0 0
+xaoutmatrix 0 m 2 1 0 0x3f800000 0
+xaoutmatrix 0 m 2 2 0 0x3f800000 0 0 0x3f800000
+xaoutmatrix 0 m 2 3 0 0x3f800000 0 0 0x3f800000 0 0
+xaoutmatrix 0 m 1 1 0 0x3f800000
+xaoutmatrix 0 m 1 2 0 0x3f800000 0
+xaoutmatrix 0 m 0 2 0
+xaoutmatrix 0 m 2 2 0xffffffff 0x3f800000 0 0 0x3f800000
+xaoutmatrix 0 m 2 2 0 0x40000000 0x7fc00000 0x7f800000 0xbf800000
+xaoutmatrixget 0 m 2 2
+xaoutmatrixget 0 m 2 1
+xaoutmatrixget 0 m 2 3
+xaoutmatrixget 0 m 1 2
+end
+case filter-validation
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 8 0x3f800000 nocb null null
+xafilter 0 0 0x00000000 0x3f800000 0
+xafilter 0 0 0x3f800000 0x3f800000 0
+xafilter 0 0 0x3f800001 0x3f800000 0
+xafilter 0 0 0xbf800000 0x3f800000 0
+xafilter 0 0 0x7fc00000 0x3f800000 0
+xafilter 0 0 0x3f000000 0x00000000 0
+xafilter 0 0 0x3f000000 0x3a000000 0
+xafilter 0 0 0x3f000000 0x3fc00000 0
+xafilter 0 0 0x3f000000 0x3fc00001 0
+xafilter 0 0 0x3f000000 0xbf800000 0
+xafilter 0 0 0x3f000000 0x7fc00000 0
+xafilter 0 6 0x3f000000 0x3f800000 0
+xafilter 0 5 0x3f000000 0x3f800000 0
+xafilter 0 0 0x3f000000 0x3f800000 0xffffffff
+xasrc 1 pcm16s48 0 0x3f800000 nocb null null
+xafilter 1 0 0x3f000000 0x3f800000 0
+xafilterget 1
+end
+case filter-async
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasub 1 2 48000 0 0 m null
+xasrc 0 pcm16s48 8 0x3f800000 nocb v1F null
+xasstart 0 0 0
+xafilterget 0
+xaoutfilterget 0 1
+xafilter 0 0 0x3f000000 0x3f800000 0
+xasleep 60
+xafilterget 0
+xafilter 0 4 0x3f000000 0x3f800000 0
+xasleep 60
+xafilterget 0
+xafilter 0 5 0x3f000000 0x3f800000 0
+xasleep 60
+xafilterget 0
+xaoutfilter 0 1 0 0x3f000000 0x3f800000 0
+xasleep 60
+xaoutfilterget 0 1
+xasrc 2 pcm16s48 0 0x3f800000 nocb v1 null
+xaoutfilterget 2 1
+xaoutfilter 2 1 0 0x3f000000 0x3f800000 0
+end
+case effect-chain
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xafxmake 0 eq
+xafxmake 1 echo
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xachain 0 fx0 1 2
+xafxstate 0 0
+xafxstate 0 1
+xafxstate 0 0xffffffff
+xachain 0 fx0+fx1 1 2
+xachain 0 fx0+fx0 1 2
+xachain 0 nullfx 1 2
+xachain 0 xafx 1 2
+xachain 0 empty 1 2
+xachain 0 fx0 1 0
+xachain 0 fx0 1 1
+xachain 0 fx0 1 2
+xachain 0 fx0 1 3
+xachain 0 null 1 2
+xafxstate 0 0
+end
+case effect-state-async
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xafxmake 0 eq
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xachain 0 fx0 1 2
+xafxstate 0 0
+xasleep 60
+xafxstate 0 0
+xafxdisable 0 0 0
+xafxstate 0 0
+xasleep 60
+xafxstate 0 0
+xafxenable 0 0 0
+xasleep 60
+xafxstate 0 0
+xafxdisable 0 0 1
+xasleep 60
+xafxstate 0 0
+xacommit 1
+xasleep 60
+xafxstate 0 0
+xafxenable 0 1 0
+xafxdisable 0 0xffffffff 0
+xafxenable 0 0 0xffffffff
+xasrc 1 pcm16s48 0 0x3f800000 nocb null null
+xachain 1 fx0 0 2
+xafxstate 1 0
+xasleep 60
+xafxstate 1 0
+end
+case effect-params
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xafxmake 0 eq
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xachain 0 fx0 1 2
+xasstart 0 0 0
+xavfxparamget 0 0 48
+xavfxparamset 0 0 - 0
+xavfxparamset 0 0 00 0
+xavfxparamget 0 0 48
+xavfxparamset 0 0 000048430000803f0000803f000048440000803f0000803f0000fa440000803f0000803f00401c460000803f0000803f 0
+xavfxparamget 0 0 48
+xasleep 60
+xavfxparamget 0 0 48
+xavfxparamget 0 0 0
+xavfxparamget 0 0 1
+xavfxparamget 0 0 47
+xavfxparamget 0 0 49
+xavfxparamget 0 1 48
+end
+case source-start-state
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 cb null null
+xasstate 0 0
+xasstate 0 0x100
+xasstate 0 0xffffffff
+xasstart 0 0 0
+xasstart 0 0 0
+xasstart 0 0x20 0
+xasstart 0 0xffffffff 0
+xasstart 0 0 1
+xasstart 0 0 0xffffffff
+xasstop 0 0 0
+xasstop 0 0 0
+xasstop 0 0x20 0
+xasstop 0 1 0
+xasstop 0 0xffffffff 0
+xasstop 0 0 0xffffffff
+xasflush 0
+xasdisc 0
+xasexitloop 0 0
+xasexitloop 0 0xffffffff
+end
+case submit-validation
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xassubmitnull 0 buffer
+xassubmitnull 0 data
+xassubmit 0 0 0 0 0 0 0 0 0
+xassubmit 0 0x40 0 0 0 0 0 0 0
+xassubmit 0 0 1 0 0 0 0 0 0
+xassubmit 0 0 2 0 0 0 0 0 0
+xassubmit 0 0 3 0 0 0 0 0 0
+xassubmit 0 0 4 0 0 0 0 0 0
+xasflush 0
+xassubmit 0 1 4 0 0 0 0 0 0
+xassubmit 0 0x20 4 0 0 0 0 0 0
+xassubmit 0 0x40 4 0 0 0 0 0 0
+xassubmit 0 0x80 4 0 0 0 0 0 0
+xassubmit 0 0xffffffff 4 0 0 0 0 0 0
+xasflush 0
+xassubmit 0 0 400 99 1 0 0 0 0
+xasflush 0
+xassubmit 0 0 400 100 0 0 0 0 0
+xassubmit 0 0 400 101 0 0 0 0 0
+xassubmit 0 0 400 0 101 0 0 0 0
+xassubmit 0 0 400 1 100 0 0 0 0
+xassubmit 0 0 400 0 100 0 0 0 0
+xasflush 0
+end
+case submit-loop
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xassubmit 0 0 400 10 50 20 20 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 10 1 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 10 50 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 10 51 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 59 1 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 60 1 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 0 10 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 0 11 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 0 60 1 0
+xasflush 0
+xassubmit 0 0 400 10 50 0 0 1 0
+xasflush 0
+xassubmit 0 0 400 10 0 20 20 1 0
+xasflush 0
+xassubmit 0 0 400 10 0 10 0 1 0
+xasflush 0
+xassubmit 0 0 400 0 0 0 100 254 0
+xasflush 0
+xassubmit 0 0 400 0 0 0 100 255 0
+xasflush 0
+xassubmit 0 0 400 0 0 0 100 256 0
+xasflush 0
+end
+case submit-queue-cap
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xassubmit 0 0 4 0 0 0 0 0 1
+xassubmit 0 0 4 0 0 0 0 0 2
+xassubmit 0 0 4 0 0 0 0 0 3
+xassubmit 0 0 4 0 0 0 0 0 4
+xassubmit 0 0 4 0 0 0 0 0 5
+xassubmit 0 0 4 0 0 0 0 0 6
+xassubmit 0 0 4 0 0 0 0 0 7
+xassubmit 0 0 4 0 0 0 0 0 8
+xassubmit 0 0 4 0 0 0 0 0 9
+xassubmit 0 0 4 0 0 0 0 0 10
+xassubmit 0 0 4 0 0 0 0 0 11
+xassubmit 0 0 4 0 0 0 0 0 12
+xassubmit 0 0 4 0 0 0 0 0 13
+xassubmit 0 0 4 0 0 0 0 0 14
+xassubmit 0 0 4 0 0 0 0 0 15
+xassubmit 0 0 4 0 0 0 0 0 16
+xassubmit 0 0 4 0 0 0 0 0 17
+xassubmit 0 0 4 0 0 0 0 0 18
+xassubmit 0 0 4 0 0 0 0 0 19
+xassubmit 0 0 4 0 0 0 0 0 20
+xassubmit 0 0 4 0 0 0 0 0 21
+xassubmit 0 0 4 0 0 0 0 0 22
+xassubmit 0 0 4 0 0 0 0 0 23
+xassubmit 0 0 4 0 0 0 0 0 24
+xassubmit 0 0 4 0 0 0 0 0 25
+xassubmit 0 0 4 0 0 0 0 0 26
+xassubmit 0 0 4 0 0 0 0 0 27
+xassubmit 0 0 4 0 0 0 0 0 28
+xassubmit 0 0 4 0 0 0 0 0 29
+xassubmit 0 0 4 0 0 0 0 0 30
+xassubmit 0 0 4 0 0 0 0 0 31
+xassubmit 0 0 4 0 0 0 0 0 32
+xassubmit 0 0 4 0 0 0 0 0 33
+xassubmit 0 0 4 0 0 0 0 0 34
+xassubmit 0 0 4 0 0 0 0 0 35
+xassubmit 0 0 4 0 0 0 0 0 36
+xassubmit 0 0 4 0 0 0 0 0 37
+xassubmit 0 0 4 0 0 0 0 0 38
+xassubmit 0 0 4 0 0 0 0 0 39
+xassubmit 0 0 4 0 0 0 0 0 40
+xassubmit 0 0 4 0 0 0 0 0 41
+xassubmit 0 0 4 0 0 0 0 0 42
+xassubmit 0 0 4 0 0 0 0 0 43
+xassubmit 0 0 4 0 0 0 0 0 44
+xassubmit 0 0 4 0 0 0 0 0 45
+xassubmit 0 0 4 0 0 0 0 0 46
+xassubmit 0 0 4 0 0 0 0 0 47
+xassubmit 0 0 4 0 0 0 0 0 48
+xassubmit 0 0 4 0 0 0 0 0 49
+xassubmit 0 0 4 0 0 0 0 0 50
+xassubmit 0 0 4 0 0 0 0 0 51
+xassubmit 0 0 4 0 0 0 0 0 52
+xassubmit 0 0 4 0 0 0 0 0 53
+xassubmit 0 0 4 0 0 0 0 0 54
+xassubmit 0 0 4 0 0 0 0 0 55
+xassubmit 0 0 4 0 0 0 0 0 56
+xassubmit 0 0 4 0 0 0 0 0 57
+xassubmit 0 0 4 0 0 0 0 0 58
+xassubmit 0 0 4 0 0 0 0 0 59
+xassubmit 0 0 4 0 0 0 0 0 60
+xassubmit 0 0 4 0 0 0 0 0 61
+xassubmit 0 0 4 0 0 0 0 0 62
+xassubmit 0 0 4 0 0 0 0 0 63
+xassubmit 0 0 4 0 0 0 0 0 64
+xasstate 0 0x100
+xassubmit 0 0 4 0 0 0 0 0 65
+xasstate 0 0x100
+xassubmit 0 0 4 0 0 0 0 0 66
+end
+case frequency
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x40000000 nocb null null
+xasfreqget 0
+xasfreq 0 0x00000000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x3a7fffff 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x3a800000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x3f000000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x40000000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x40000001 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x44800000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0xbf800000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x7f800000 0
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x7fc00000 0
+xasleep 60
+xasfreqget 0
+xasrc 1 pcm16s48 2 0x3f800000 nocb null null
+xasfreqget 1
+xasfreq 1 0x40000000 0
+xasfreqget 1
+end
+case frequency-opset
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x40000000 nocb null null
+xasfreq 0 0x3f000000 1
+xasleep 60
+xasfreqget 0
+xastop
+xasfreqget 0
+xastart
+xasleep 60
+xasfreqget 0
+xacommit 1
+xasleep 60
+xasfreqget 0
+xasfreq 0 0x40000000 0xffffffff
+end
+case source-sample-rate
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 nocb null null
+xassamplerate 0 0
+xassamplerate 0 999
+xassamplerate 0 1000
+xavdetails 0
+xassamplerate 0 192000
+xavdetails 0
+xassamplerate 0 192001
+xassamplerate 0 200000
+xavdetails 0
+xassamplerate 0 200001
+xassamplerate 0 48000
+xavdetails 0
+xassubmit 0 0 4 0 0 0 0 0 1
+xassamplerate 0 44100
+xavdetails 0
+end
+case voice-callback-basic
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 cb null null
+xassubmit 0 0x40 4 0 0 0 0 0 1
+xasstart 0 0 0
+xasleep 80
+xacb
+xasstate 0 0x100
+end
+case voice-callback-noeos
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 cb null null
+xassubmit 0 0 4 0 0 0 0 0 1
+xasstart 0 0 0
+xasleep 80
+xacb
+xasstate 0 0x100
+end
+case voice-callback-loop
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 cb null null
+xassubmit 0 0x40 4 0 0 0 1 2 1
+xasstart 0 0 0
+xasleep 80
+xacb
+xasstate 0 0x100
+end
+case flush-stopped
+xa 0 0xffffffff 0
+xamaster 2 48000 0 0
+xasrc 0 pcm16s48 0 0x3f800000 cb null null
+xassubmit 0 0x40 4 0 0 0 0 0 1
+xassubmit 0 0x40 4 0 0 0 0 0 2
+xasstate 0 0x100
+xasflush 0
+xasstate 0 0x100
+xasstart 0 0 0
+xasleep 80
+xasstate 0 0x100
+xacb
+end
+case performance
+xa 0 0xffffffff 0
+xaperf
+xamaster 2 48000 0 0
+xaperf
+xasub 1 2 48000 0 0 m null
+xaperf
+xasrc 2 pcm16s48 0 0x3f800000 nocb null null
+xaperf
+xasstart 2 0 0
+xaperf
+xasstop 2 0 0
+xaperf
+xasrc 3 pcm16s44 0 0x3f800000 nocb null null
+xaperf
+xasstart 3 0 0
+xaperf
+xadestroy 2
+xaperf
+xadestroy 1
+xaperf
+end
+case xapo-create
+xafxmake 0 meter
+xafxqi 0
+xafxreg 0
+xafxmake 1 areverb
+xafxqi 1
+xafxreg 1
+xafxmake 2 eq
+xafxqi 2
+xafxreg 2
+xafxmake 3 limiter
+xafxqi 3
+xafxreg 3
+xafxmake 4 fxreverb
+xafxqi 4
+xafxreg 4
+xafxmake 5 echo
+xafxqi 5
+xafxreg 5
+xafxmake 6 meterclsid
+xafxmake 6 areverbclsid
+xafxmake 6 zero
+end
+case xapo-format
+xafxmake 0 meter
+xafxfmt 0 in float32s44 float32s44
+xafxfmt 0 out float32s44 float32s44
+xafxfmt 0 in float32m44 float32m44
+xafxfmt 0 in float32m44 float32s44
+xafxfmt 0 in float32s44 float32m44
+xafxfmt 0 in float32s48 float32s48
+xafxfmt 0 in pcm16s44 float32s44
+xafxfmt 0 out float32m44 float32s44
+xafxmake 1 areverb
+xafxfmt 1 in float32m44 float32s44
+xafxfmt 1 out float32m44 float32s44
+xafxmake 2 hrtf
+xafxfmt 2 in float32m48 float32s48
+xafxfmt 2 out float32m48 float32s48
+xafxfmt 2 in float32s48 float32s48
+end
+case xapo-lock-calc
+xafxmake 0 meter
+xafxcalc 0 in 0
+xafxcalc 0 out 0
+xafxcalc 0 in 100
+xafxcalc 0 out 100
+xafxlock 0 float32s44 float32s44 100
+xafxcalc 0 in 100
+xafxcalc 0 out 100
+xafxunlock 0
+xafxlock 0 pcm16s44 pcm16s44 4
+xafxlock 0 float32m44 float32s44 4
+xafxlock 0 float32s48 float32s48 4
+xafxunlock 0
+xafxmake 1 echo
+xafxlock 1 pcm16s44 pcm16s44 4
+xafxunlock 1
+xafxmake 2 hrtf
+xafxlock 2 float32m48 float32s48 1024
+xafxcalc 2 in 100
+xafxcalc 2 out 100
+xafxunlock 2
+end
+case xapo-init-reset
+xafxmake 0 meter
+xafxinit 0 -
+xafxinit 0 00
+xafxinit 0 00000000
+xafxreset 0
+xafxmake 1 echo
+xafxinit 1 0000803f
+xafxreset 1
+end
+case xapo-meter-process
+xafxmake 0 meter
+xafxlock 0 float32s44 float32s44 16
+xafxproc 0 4 pattern 1
+xafxmeterlevels 0 2
+xafxproc 0 4 silent 1
+xafxmeterlevels 0 2
+xafxproc 0 4 pattern 0
+xafxmeterlevels 0 2
+xafxreset 0
+xafxmeterlevels 0 2
+xafxunlock 0
+end
+case xapo-direct-params
+xafxmake 0 eq
+xafxparamget 0 48
+xafxparamset 0 000048430000803f0000803f000048440000803f0000803f0000fa440000803f0000803f00401c460000803f0000803f
+xafxparamget 0 48
+xafxparamset 0 00
+xafxparamget 0 48
+xafxmake 1 limiter
+xafxparamget 1 16
+xafxmake 2 fxreverb
+xafxparamget 2 16
+xafxmake 3 echo
+xafxparamget 3 20
+end
+case createfx-init
+xafxmake 0 echo
+xafxmake 1 echo 0000803f
+xafxmake 2 echo 0000fa43
+xafxmake 3 echo 0000fa44
+xafxmake 4 echo 00000000
+xafxmake 5 echo 000080bf
+xafxmake 6 echo 0000c07f
+xafxmake 7 echo 00
+xafxmake 0 eq 00000000
+xafxmake 1 limiter 00000000
+xafxmake 2 fxreverb 00000000
+end
+case hrtf
+xafxmake 0 hrtf
+xafxqi 0
+xafxreg 0
+xahrtfset 0 gain 0x00000000
+xafxmake 1 hrtf custom
+xafxqi 1
+xahrtfset 1 gain 0x00000000
+xahrtfset 1 gain 0x3f800000
+xahrtfset 1 gain 0x41400000
+xahrtfset 1 gain 0x41400001
+xahrtfset 1 gain 0xc2800000
+xahrtfset 1 gain 0xc2c80000
+xahrtfset 1 gain 0x7fc00000
+xahrtfset 1 gain 0x7f800000
+xahrtfset 1 env 0
+xahrtfset 1 env 1
+xahrtfset 1 env 2
+xahrtfset 1 env 3
+xahrtfset 1 env 4
+xahrtfset 1 env 0xffffffff
+xahrtfset 1 pos 0x00000000 0x00000000 0x00000000
+xahrtfset 1 pos 0x3f800000 0x40000000 0x40400000
+xahrtfset 1 orient
+end
+case hrtf-init-variants
+xafxmake 0 hrtf natural
+xafxmake 1 hrtf custom
+xafxmake 2 hrtf baddecay
+xafxmake 3 hrtf cardioid
+xafxmake 4 hrtf cone
+xafxmake 5 hrtf baddir
+xafxmake 6 hrtf null
+end
