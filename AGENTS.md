@@ -955,6 +955,31 @@ d2xf 恒等 + world 恒等のプローブで二分測定:
 - geom 変換でクリップ/拡大された後の座標 (変換済みジオメトリの realize 内)
 - 乗算の中間積 (x·16w) のオーバーフロー — shear probe の行列は 16W で乗算が先
 
+## Direct2D native API テスト完結 (2026-12-24 — commit 99df6c68)
+
+- tests/windows_d2d_{core,device,svg,misc,commandsink,effect}_api.rs の 6 スイート 28 テスト —
+  全て skip なしで実機実行。カスタム COM オブジェクト (コマンドシンク・effect impl・各種 transform)
+  を OS が逆駆動する構成。ledger 登録 624 シンボルで **Direct2D カタログ 537/537 = 100%**
+- 深い隅の genuine 到達: source transform は OS パイプラインが CPU rasterize・analysis transform は
+  実行時に d3dcompiler_47.dll でコンパイルした compute shader (RWStructuredBuffer 契約 — i2ali/RAD
+  の DebugImageData が唯一の実装例) を WARP が実行し OS が ProcessAnalysisResults に返送
+  (1.0f32 画素で内容検証)・GdiMetafileSink1_ProcessRecord はメタファイル再生で発火・
+  print control は PrintDocumentPackageTargetFactory (CLSID 348ef17d-…) 経由の実ページレイアウト
+- winapi の罠 (gnullvm + MSVC コンパイル済み system DLL の ABI): struct 戻り値は MSVC 側が
+  sret (hidden 第2引数) — winapi の #[fixme] 付き宣言は正しいが未マークの宣言 (SVG GetViewportSize・
+  effectauthor GetOffset) は壊れる。大きな struct 戻り値では rustc-windows-gnu が引数レジスタを
+  MSVC と逆にする。正しい形は常に fn(this, ret, ...) の sret 手動 vtable 呼び出し。
+  winapi の ID2D1SvgElement は CreateChild (slot 18) 抜けでそれ以降の slot が全て +1 ずれ、
+  GetSvgGlyphImage は幻影の第1引数で全引数ずれ — これらは手動 vtable で呼ぶこと
+- FillOpacityMask と DrawSpriteBatch の記録は antialias mode を ALIASED にしないと失敗する
+- zero-input effect の登録 XML は `<Inputs/>` (属性なし自己完結) のみ通る。analysis effect は
+  `<Effect type='Analysis'>` + 入力 1 個 + compute transform 必須
+- d2dlimits strict は両アーチ 6596/6596 完全・fitted も完全 — simp-number-path-signaling-nan の
+  2 件は arch 対の罠 (アーチ跨ぎ比較) であり正しい対では残っていない
+- 残る open は spec の研究井戸のみ: D2D.SIMP (走査変換の adaptive subdivision・recut exchange の
+  crossing anchor 等) と D2D.RT (gradient tie sample・layer guard の backing copy 条件) —
+  どちらも measured controls を spec に蓄積済みの長期研究項目
+
 ## runner 追加時の golden/api-ledger 手順 (2026-12-23・dcomp で確定)
 
 - `runner/golden.py src` は case file + `runner/*.c`/`*.h`/`build.sh` 全てをハッシュする。
