@@ -167,6 +167,323 @@ NATIVE_API_TESTS = {
             IDirectDrawSurfaceKernel_ReleaseKernelHandle
         """,
     },
+    "tests/windows_d2d_core_api.rs": {
+        "d2d_factory_geometry_group_transformed_and_path_methods": """
+            ID2D1Factory1_CreateEllipseGeometry ID2D1Factory1_CreateGeometryGroup
+            ID2D1Factory1_CreatePathGeometry ID2D1Factory1_CreateRectangleGeometry
+            ID2D1Factory1_CreateRoundedRectangleGeometry ID2D1Factory1_CreateTransformedGeometry
+            ID2D1Factory1_GetDesktopDpi ID2D1Factory1_ReloadSystemMetrics ID2D1EllipseGeometry_GetEllipse
+            ID2D1RectangleGeometry_GetRect ID2D1RoundedRectangleGeometry_GetRoundedRect
+            ID2D1TransformedGeometry_GetSourceGeometry ID2D1TransformedGeometry_GetTransform
+            ID2D1GeometryGroup_GetFillMode ID2D1GeometryGroup_GetSourceGeometries
+            ID2D1GeometryGroup_GetSourceGeometryCount ID2D1Geometry_GetWidenedBounds
+            ID2D1Geometry_StrokeContainsPoint ID2D1Geometry_GetFactory ID2D1Geometry_ComputePointAtLength
+            ID2D1PathGeometry_Stream ID2D1PathGeometry_GetFigureCount ID2D1PathGeometry_Open
+            ID2D1GeometrySink_AddArc ID2D1GeometrySink_AddBeziers ID2D1GeometrySink_AddLines
+            ID2D1GeometrySink_AddQuadraticBezier ID2D1GeometrySink_AddQuadraticBeziers
+            ID2D1GeometrySink_BeginFigure ID2D1GeometrySink_Close ID2D1GeometrySink_EndFigure
+            ID2D1GeometrySink_SetFillMode ID2D1GeometrySink_SetSegmentFlags
+        """,
+        "d2d_factory_creates_hwnd_dxgi_and_dc_targets": """
+            ID2D1Factory_CreateHwndRenderTarget ID2D1Factory_CreateDxgiSurfaceRenderTarget
+            ID2D1Factory_CreateDCRenderTarget ID2D1HwndRenderTarget_CheckWindowState
+            ID2D1HwndRenderTarget_GetHwnd ID2D1HwndRenderTarget_Resize ID2D1DCRenderTarget_BindDC
+            ID2D1GdiInteropRenderTarget_GetDC ID2D1GdiInteropRenderTarget_ReleaseDC
+        """,
+        "d2d_render_target_text_brushes_state_and_shared_bitmaps": """
+            ID2D1RenderTarget_BeginDraw ID2D1RenderTarget_EndDraw ID2D1RenderTarget_CreateBitmap
+            ID2D1RenderTarget_CreateBitmapBrush ID2D1RenderTarget_CreateGradientStopCollection
+            ID2D1RenderTarget_CreateLayer ID2D1RenderTarget_CreateLinearGradientBrush
+            ID2D1RenderTarget_CreateRadialGradientBrush ID2D1RenderTarget_CreateSharedBitmap
+            ID2D1RenderTarget_CreateSolidColorBrush ID2D1RenderTarget_DrawGlyphRun ID2D1RenderTarget_DrawText
+            ID2D1RenderTarget_DrawTextLayout ID2D1RenderTarget_GetTextAntialiasMode
+            ID2D1RenderTarget_GetTextRenderingParams ID2D1RenderTarget_GetTransform
+            ID2D1RenderTarget_IsSupported ID2D1RenderTarget_SetTextAntialiasMode
+            ID2D1RenderTarget_SetTextRenderingParams ID2D1RenderTarget_SetTransform
+            ID2D1Factory1_CreateDrawingStateBlock ID2D1BitmapBrush_GetBitmap ID2D1BitmapBrush_GetExtendModeX
+            ID2D1BitmapBrush_GetExtendModeY ID2D1BitmapBrush_GetInterpolationMode ID2D1BitmapBrush_SetBitmap
+            ID2D1BitmapBrush_SetExtendModeX ID2D1BitmapBrush_SetExtendModeY
+            ID2D1BitmapBrush_SetInterpolationMode ID2D1Brush_GetOpacity ID2D1Brush_GetTransform
+            ID2D1Brush_SetOpacity ID2D1Brush_SetTransform ID2D1SolidColorBrush_GetColor
+            ID2D1SolidColorBrush_SetColor ID2D1LinearGradientBrush_GetEndPoint
+            ID2D1LinearGradientBrush_GetGradientStopCollection ID2D1LinearGradientBrush_GetStartPoint
+            ID2D1LinearGradientBrush_SetEndPoint ID2D1LinearGradientBrush_SetStartPoint
+            ID2D1RadialGradientBrush_GetCenter ID2D1RadialGradientBrush_GetGradientOriginOffset
+            ID2D1RadialGradientBrush_GetGradientStopCollection ID2D1RadialGradientBrush_GetRadiusX
+            ID2D1RadialGradientBrush_GetRadiusY ID2D1RadialGradientBrush_SetCenter
+            ID2D1RadialGradientBrush_SetGradientOriginOffset ID2D1RadialGradientBrush_SetRadiusX
+            ID2D1RadialGradientBrush_SetRadiusY ID2D1GradientStopCollection_GetColorInterpolationGamma
+            ID2D1GradientStopCollection_GetGradientStopCount ID2D1GradientStopCollection_GetGradientStops
+            ID2D1Layer_GetSize ID2D1DrawingStateBlock_GetDescription
+            ID2D1DrawingStateBlock_GetTextRenderingParams ID2D1DrawingStateBlock_SetDescription
+            ID2D1DrawingStateBlock_SetTextRenderingParams
+        """,
+    },
+    "tests/windows_d2d_misc_api.rs": {
+        "d2d_bitmap1_color_context_options_surface_and_mapping": """
+            ID2D1DeviceContext_CreateBitmap ID2D1DeviceContext_CreateBitmapFromDxgiSurface
+            ID2D1Bitmap1_GetColorContext ID2D1Bitmap1_GetOptions ID2D1Bitmap1_GetSurface ID2D1Bitmap1_Map
+            ID2D1Bitmap1_Unmap
+        """,
+        "d2d_device_texture_memory_limits_and_clear_resources": """
+            ID2D1Device_ClearResources ID2D1Device_GetMaximumTextureMemory ID2D1Device_SetMaximumTextureMemory
+        """,
+        "d2d_exported_functions_compute_scale_create_device_and_mesh_points": """
+            D2D1ComputeMaximumScaleFactor D2D1GetGradientMeshInteriorPointsFromCoonsPatch D2D1CreateDevice
+            D2D1CreateDeviceContext
+        """,
+        "d2d_factory_version_chain_creates_devices": """
+            ID2D1Factory1_CreateDevice ID2D1Factory2_CreateDevice ID2D1Factory3_CreateDevice
+            ID2D1Factory4_CreateDevice ID2D1Factory5_CreateDevice ID2D1Factory6_CreateDevice
+            ID2D1Factory7_CreateDevice ID2D1Factory8_CreateDevice
+        """,
+        "d2d_device_version_chain_creates_contexts": """
+            ID2D1Device_CreateDeviceContext ID2D1Device1_CreateDeviceContext ID2D1Device2_CreateDeviceContext
+            ID2D1Device3_CreateDeviceContext ID2D1Device4_CreateDeviceContext ID2D1Device5_CreateDeviceContext
+            ID2D1Device6_CreateDeviceContext ID2D1Device7_CreateDeviceContext
+        """,
+        "d2d_gdi_metafile_bounds_stream_sink_and_dpi": """
+            ID2D1GdiMetafile_GetBounds ID2D1GdiMetafile_Stream ID2D1GdiMetafileSink_ProcessRecord
+            ID2D1DeviceContext_GetDpi
+        """,
+        "d2d_path_geometry1_compute_point_and_segment_at_length": """
+            ID2D1Factory1_CreatePathGeometry ID2D1PathGeometry1_ComputePointAndSegmentAtLength
+            ID2D1PathGeometry_Open ID2D1GeometrySink_AddLines ID2D1GeometrySink_BeginFigure
+            ID2D1GeometrySink_Close ID2D1GeometrySink_EndFigure
+        """,
+        "d2d_drawing_state_block_description_and_text_state": """
+            ID2D1Factory1_CreateDrawingStateBlock ID2D1DrawingStateBlock_GetDescription
+            ID2D1DrawingStateBlock_GetTextRenderingParams ID2D1DrawingStateBlock_SetDescription
+            ID2D1DrawingStateBlock_SetTextRenderingParams
+        """,
+    },
+    "tests/windows_d2d_device_api.rs": {
+        "d2d_device_factory_version_chain_and_device_state": """
+            ID2D1Device_ClearResources ID2D1Device_GetMaximumTextureMemory ID2D1Device_SetMaximumTextureMemory
+            ID2D1Multithread_Enter ID2D1Multithread_Leave ID2D1Multithread_GetMultithreadProtected
+            ID2D1Factory1_GetRegisteredEffects ID2D1Factory1_GetEffectProperties
+            ID2D1Properties_GetPropertyCount ID2D1Factory1_CreateStrokeStyle
+            ID2D1StrokeStyle1_GetStrokeTransformType ID2D1Factory2_CreateGdiMetafile
+            ID2D1Device1_SetRenderingPriority ID2D1Device1_GetRenderingPriority ID2D1Device2_GetDxgiDevice
+            ID2D1Device2_FlushDeviceContexts ID2D1DeviceContext2_CreateBitmap
+            ID2D1Device4_SetMaximumColorGlyphCacheMemory ID2D1Device4_GetMaximumColorGlyphCacheMemory
+            ID2D1Factory1_CreateDevice ID2D1Factory2_CreateDevice ID2D1Factory3_CreateDevice
+            ID2D1Factory4_CreateDevice ID2D1Factory5_CreateDevice ID2D1Factory6_CreateDevice
+            ID2D1Factory7_CreateDevice ID2D1Device_CreateDeviceContext ID2D1Device1_CreateDeviceContext
+            ID2D1Device2_CreateDeviceContext ID2D1Device3_CreateDeviceContext ID2D1Device4_CreateDeviceContext
+            ID2D1Device5_CreateDeviceContext ID2D1Device6_CreateDeviceContext
+        """,
+        "d2d_device_context_creation_state_and_drawing_methods": """
+            ID2D1DeviceContext_BeginDraw ID2D1DeviceContext_EndDraw ID2D1DeviceContext_CreateBitmapBrush
+            ID2D1DeviceContext_CreateBitmapFromDxgiSurface ID2D1DeviceContext_CreateBitmapFromWicBitmap
+            ID2D1DeviceContext_CreateColorContext ID2D1DeviceContext_CreateColorContextFromFilename
+            ID2D1DeviceContext_CreateColorContextFromWicColorContext ID2D1DeviceContext_CreateCommandList
+            ID2D1DeviceContext_CreateEffect ID2D1DeviceContext_CreateGradientStopCollection
+            ID2D1DeviceContext_CreateImageBrush ID2D1DeviceContext_CreateLayer
+            ID2D1DeviceContext_CreateSolidColorBrush ID2D1DeviceContext_DrawBitmap
+            ID2D1DeviceContext_DrawGdiMetafile ID2D1DeviceContext_DrawGlyphRun ID2D1DeviceContext_DrawImage
+            ID2D1DeviceContext_FillOpacityMask ID2D1DeviceContext_GetGlyphRunWorldBounds
+            ID2D1DeviceContext_GetImageLocalBounds ID2D1DeviceContext_GetImageWorldBounds
+            ID2D1DeviceContext_GetPrimitiveBlend ID2D1DeviceContext_GetRenderingControls
+            ID2D1DeviceContext_GetUnitMode ID2D1DeviceContext_IsBufferPrecisionSupported
+            ID2D1DeviceContext_IsDxgiFormatSupported ID2D1DeviceContext_PopLayer ID2D1DeviceContext_PushLayer
+            ID2D1DeviceContext_SetAntialiasMode ID2D1DeviceContext_SetPrimitiveBlend
+            ID2D1DeviceContext_SetRenderingControls ID2D1DeviceContext_SetTarget ID2D1DeviceContext_SetUnitMode
+            ID2D1DeviceContext_GetDevice ID2D1DeviceContext_GetTarget ID2D1Effect_GetInput ID2D1Effect_SetInput
+            ID2D1Effect_GetInputCount ID2D1BitmapBrush1_GetInterpolationMode1
+            ID2D1BitmapBrush1_SetInterpolationMode1 ID2D1DeviceContext1_GetEffectInvalidRectangleCount
+            ID2D1DeviceContext1_GetEffectInvalidRectangles ID2D1DeviceContext1_GetEffectRequiredInputRectangles
+            ID2D1DeviceContext1_InvalidateEffectInputRectangle ID2D1CommandList_Close
+            ID2D1ImageBrush_GetExtendModeX ID2D1ImageBrush_GetExtendModeY ID2D1ImageBrush_GetImage
+            ID2D1ImageBrush_GetInterpolationMode ID2D1ImageBrush_GetSourceRectangle
+            ID2D1ImageBrush_SetExtendModeX ID2D1ImageBrush_SetExtendModeY ID2D1ImageBrush_SetImage
+            ID2D1ImageBrush_SetInterpolationMode ID2D1ImageBrush_SetSourceRectangle
+            ID2D1ColorContext_GetColorSpace ID2D1ColorContext_GetProfile ID2D1ColorContext_GetProfileSize
+            IWICColorContext_InitializeFromExifColorSpace IWICImagingFactory_CreateColorContext
+            ID2D1GradientStopCollection1_GetBufferPrecision
+            ID2D1GradientStopCollection1_GetColorInterpolationMode
+            ID2D1GradientStopCollection1_GetGradientStops1
+            ID2D1GradientStopCollection1_GetPostInterpolationSpace
+            ID2D1GradientStopCollection1_GetPreInterpolationSpace ID2D1Factory2_CreateGdiMetafile
+        """,
+        "d2d_device_context2_ink_mesh_image_sources_and_lookup_tables": """
+            ID2D1DeviceContext2_BeginDraw ID2D1DeviceContext2_EndDraw ID2D1DeviceContext2_CreateGradientMesh
+            ID2D1DeviceContext2_CreateImageSourceFromDxgi ID2D1DeviceContext2_CreateImageSourceFromWic
+            ID2D1DeviceContext2_CreateInk ID2D1DeviceContext2_CreateInkStyle
+            ID2D1DeviceContext2_CreateLookupTable3D ID2D1DeviceContext2_CreateTransformedImageSource
+            ID2D1DeviceContext2_DrawGdiMetafile ID2D1DeviceContext2_DrawGradientMesh
+            ID2D1DeviceContext2_DrawInk ID2D1DeviceContext2_CreateSolidColorBrush
+            ID2D1Factory1_CreatePathGeometry ID2D1Ink_AddSegments ID2D1Ink_GetBounds ID2D1Ink_GetSegmentCount
+            ID2D1Ink_GetSegments ID2D1Ink_RemoveSegmentsAtEnd ID2D1Ink_SetSegmentAtEnd ID2D1Ink_SetSegments
+            ID2D1Ink_SetStartPoint ID2D1Ink_GetStartPoint ID2D1Ink_StreamAsGeometry ID2D1InkStyle_GetNibShape
+            ID2D1InkStyle_GetNibTransform ID2D1InkStyle_SetNibShape ID2D1InkStyle_SetNibTransform
+            ID2D1GradientMesh_GetPatchCount ID2D1GradientMesh_GetPatches ID2D1ImageSourceFromWic_EnsureCached
+            ID2D1ImageSourceFromWic_TrimCache ID2D1ImageSource_OfferResources
+            ID2D1ImageSource_TryReclaimResources ID2D1TransformedImageSource_GetProperties
+            ID2D1DeviceContext2_GetGradientMeshWorldBounds ID2D1Factory2_CreateGdiMetafile
+        """,
+        "d2d_device_context1_geometry_realizations": """
+            ID2D1DeviceContext1_BeginDraw ID2D1DeviceContext1_EndDraw
+            ID2D1DeviceContext1_CreateFilledGeometryRealization
+            ID2D1DeviceContext1_CreateStrokedGeometryRealization ID2D1DeviceContext1_DrawGeometryRealization
+            ID2D1DeviceContext1_CreateSolidColorBrush ID2D1Factory1_CreateRectangleGeometry
+        """,
+        "d2d_device_context3_sprite_batches": """
+            ID2D1DeviceContext3_BeginDraw ID2D1DeviceContext3_EndDraw ID2D1DeviceContext3_Clear
+            ID2D1DeviceContext3_CreateBitmap ID2D1DeviceContext3_CreateSpriteBatch
+            ID2D1DeviceContext3_DrawSpriteBatch ID2D1DeviceContext3_SetAntialiasMode
+            ID2D1SpriteBatch_AddSprites ID2D1SpriteBatch_GetSpriteCount ID2D1SpriteBatch_GetSprites
+            ID2D1SpriteBatch_Clear
+        """,
+        "d2d_device_context4_svg_glyph_styles_and_color_glyphs": """
+            ID2D1DeviceContext4_BeginDraw ID2D1DeviceContext4_EndDraw ID2D1DeviceContext4_CreateSvgGlyphStyle
+            ID2D1DeviceContext4_CreateSolidColorBrush ID2D1DeviceContext4_DrawColorBitmapGlyphRun
+            ID2D1DeviceContext4_DrawSvgGlyphRun ID2D1DeviceContext4_DrawText ID2D1DeviceContext4_DrawTextLayout
+            ID2D1DeviceContext4_GetColorBitmapGlyphImage ID2D1DeviceContext4_GetSvgGlyphImage
+            ID2D1SvgGlyphStyle_GetFill ID2D1SvgGlyphStyle_GetStroke ID2D1SvgGlyphStyle_GetStrokeDashesCount
+            ID2D1SvgGlyphStyle_SetFill ID2D1SvgGlyphStyle_SetStroke
+        """,
+        "d2d_device_context5_color_contexts_and_context6_blend_image": """
+            ID2D1DeviceContext5_BeginDraw ID2D1DeviceContext5_EndDraw
+            ID2D1DeviceContext5_CreateColorContextFromDxgiColorSpace
+            ID2D1DeviceContext5_CreateColorContextFromSimpleColorProfile ID2D1ColorContext1_GetColorContextType
+            ID2D1ColorContext1_GetDXGIColorSpace ID2D1ColorContext1_GetSimpleColorProfile
+            ID2D1DeviceContext6_BlendImage
+        """,
+    },
+    "tests/windows_d2d_svg_api.rs": {
+        "d2d_svg_document_factory_and_attribute_objects": """
+            ID2D1DeviceContext5_CreateSvgDocument ID2D1SvgDocument_CreatePaint ID2D1SvgDocument_CreatePathData
+            ID2D1SvgDocument_CreatePointCollection ID2D1SvgDocument_CreateStrokeDashArray
+            ID2D1SvgDocument_Deserialize ID2D1SvgDocument_FindElementById ID2D1SvgDocument_GetRoot
+            ID2D1SvgDocument_SetRoot ID2D1SvgDocument_SetViewportSize ID2D1SvgDocument_GetViewportSize
+            ID2D1SvgPaint_GetColor ID2D1SvgPaint_GetId ID2D1SvgPaint_GetIdLength ID2D1SvgPaint_GetPaintType
+            ID2D1SvgPaint_SetColor ID2D1SvgPaint_SetId ID2D1SvgPaint_SetPaintType
+            ID2D1SvgStrokeDashArray_GetDashes ID2D1SvgStrokeDashArray_GetDashesCount
+            ID2D1SvgStrokeDashArray_RemoveDashesAtEnd ID2D1SvgStrokeDashArray_UpdateDashes
+            ID2D1SvgPointCollection_GetPoints ID2D1SvgPointCollection_GetPointsCount
+            ID2D1SvgPointCollection_RemovePointsAtEnd ID2D1SvgPointCollection_UpdatePoints
+            ID2D1SvgPathData_CreatePathGeometry ID2D1SvgPathData_GetCommands ID2D1SvgPathData_GetCommandsCount
+            ID2D1SvgPathData_GetSegmentData ID2D1SvgPathData_GetSegmentDataCount
+            ID2D1SvgPathData_RemoveCommandsAtEnd ID2D1SvgPathData_RemoveSegmentDataAtEnd
+            ID2D1SvgPathData_UpdateCommands ID2D1SvgPathData_UpdateSegmentData ID2D1SvgAttribute_Clone
+            ID2D1SvgAttribute_GetElement ID2D1SvgElement_GetTagName ID2D1SvgElement_GetTagNameLength
+        """,
+        "d2d_svg_element_tree_navigation_and_mutation": """
+            ID2D1SvgDocument_Deserialize ID2D1SvgDocument_GetRoot ID2D1SvgElement_AppendChild
+            ID2D1SvgElement_CreateChild ID2D1SvgElement_GetDocument ID2D1SvgElement_GetFirstChild
+            ID2D1SvgElement_GetLastChild ID2D1SvgElement_GetNextChild ID2D1SvgElement_GetParent
+            ID2D1SvgElement_GetPreviousChild ID2D1SvgElement_GetTagName ID2D1SvgElement_GetTagNameLength
+            ID2D1SvgElement_HasChildren ID2D1SvgElement_InsertChildBefore ID2D1SvgElement_IsTextContent
+            ID2D1SvgElement_RemoveChild ID2D1SvgElement_ReplaceChild
+        """,
+        "d2d_svg_element_attributes_pod_string_and_object": """
+            ID2D1SvgDocument_CreatePaint ID2D1SvgDocument_Deserialize ID2D1SvgDocument_FindElementById
+            ID2D1SvgElement_GetSpecifiedAttributeCount ID2D1SvgElement_IsAttributeSpecified
+            ID2D1SvgElement_RemoveAttribute ID2D1SvgElement_SetAttributeValue ID2D1SvgElement_GetAttributeValue
+            ID2D1SvgElement_GetAttributeValueLength ID2D1SvgElement_SetTextValue ID2D1SvgElement_GetTextValue
+            ID2D1SvgElement_GetTextValueLength
+        """,
+        "d2d_svg_draw_document_and_path_geometry_sink": """
+            ID2D1DeviceContext5_BeginDraw ID2D1DeviceContext5_EndDraw ID2D1DeviceContext5_CreateSvgDocument
+            ID2D1DeviceContext5_DrawSvgDocument ID2D1SvgDocument_Deserialize
+        """,
+    },
+    "tests/windows_d2d_commandsink_api.rs": {
+        "d2d_command_list_streams_recorded_commands_into_sink": """
+            ID2D1DeviceContext_CreateCommandList ID2D1DeviceContext_SetTarget ID2D1DeviceContext_BeginDraw
+            ID2D1DeviceContext_EndDraw ID2D1DeviceContext_SetAntialiasMode
+            ID2D1DeviceContext_SetTextAntialiasMode ID2D1DeviceContext_SetTags ID2D1DeviceContext_SetTransform
+            ID2D1DeviceContext_SetPrimitiveBlend ID2D1DeviceContext_SetUnitMode
+            ID2D1DeviceContext_SetTextRenderingParams ID2D1DeviceContext_Clear ID2D1DeviceContext_DrawLine
+            ID2D1DeviceContext_DrawRectangle ID2D1DeviceContext_DrawGeometry ID2D1DeviceContext_FillRectangle
+            ID2D1DeviceContext_FillGeometry ID2D1DeviceContext_FillMesh ID2D1DeviceContext_FillOpacityMask
+            ID2D1DeviceContext_DrawBitmap ID2D1DeviceContext_DrawImage ID2D1DeviceContext_DrawGlyphRun
+            ID2D1DeviceContext_PushAxisAlignedClip ID2D1DeviceContext_PopAxisAlignedClip
+            ID2D1DeviceContext_PushLayer ID2D1DeviceContext_PopLayer ID2D1DeviceContext_CreateSolidColorBrush
+            ID2D1DeviceContext_CreateLayer ID2D1DeviceContext_CreateBitmap ID2D1DeviceContext_CreateMesh
+            ID2D1DeviceContext2_CreateGradientMesh ID2D1DeviceContext2_CreateInk ID2D1DeviceContext2_DrawInk
+            ID2D1DeviceContext2_DrawGradientMesh ID2D1DeviceContext2_DrawGdiMetafile
+            ID2D1DeviceContext3_CreateSpriteBatch ID2D1DeviceContext3_DrawSpriteBatch
+            ID2D1DeviceContext6_BlendImage ID2D1CommandList_Stream ID2D1CommandList_Close
+            ID2D1Factory1_CreateRectangleGeometry ID2D1Mesh_Open ID2D1TessellationSink_AddTriangles
+            ID2D1TessellationSink_Close ID2D1Factory2_CreateGdiMetafile ID2D1CommandSink_BeginDraw
+            ID2D1CommandSink_EndDraw ID2D1CommandSink_SetAntialiasMode ID2D1CommandSink_SetTags
+            ID2D1CommandSink_SetTextAntialiasMode ID2D1CommandSink_SetTextRenderingParams
+            ID2D1CommandSink_SetTransform ID2D1CommandSink_SetPrimitiveBlend ID2D1CommandSink_SetUnitMode
+            ID2D1CommandSink_Clear ID2D1CommandSink_DrawGlyphRun ID2D1CommandSink_DrawLine
+            ID2D1CommandSink_DrawGeometry ID2D1CommandSink_DrawRectangle ID2D1CommandSink_DrawBitmap
+            ID2D1CommandSink_DrawImage ID2D1CommandSink_FillMesh ID2D1CommandSink_FillOpacityMask
+            ID2D1CommandSink_FillGeometry ID2D1CommandSink_FillRectangle ID2D1CommandSink_PushAxisAlignedClip
+            ID2D1CommandSink_PushLayer ID2D1CommandSink_PopAxisAlignedClip ID2D1CommandSink_PopLayer
+            ID2D1CommandSink2_DrawInk ID2D1CommandSink2_DrawGradientMesh ID2D1CommandSink2_DrawGdiMetafile
+            ID2D1CommandSink3_DrawSpriteBatch ID2D1CommandSink5_BlendImage
+        """,
+        "d2d_command_sink_version_fallbacks_for_primitive_blend": """
+            ID2D1DeviceContext_CreateCommandList ID2D1DeviceContext_SetTarget ID2D1DeviceContext_BeginDraw
+            ID2D1DeviceContext_EndDraw ID2D1DeviceContext_SetPrimitiveBlend ID2D1CommandList_Stream
+            ID2D1CommandList_Close ID2D1CommandSink_SetPrimitiveBlend ID2D1CommandSink1_SetPrimitiveBlend1
+            ID2D1CommandSink4_SetPrimitiveBlend2
+        """,
+    },
+    "tests/windows_d2d_effect_api.rs": {
+        "d2d_factory_effect_registration_string_stream_enumeration_and_removal": """
+            ID2D1Factory1_RegisterEffectFromStream ID2D1Factory1_RegisterEffectFromString
+            ID2D1Factory1_UnregisterEffect ID2D1Factory1_GetRegisteredEffects ID2D1Factory1_GetEffectProperties
+            ID2D1Properties_GetPropertyCount
+        """,
+        "d2d_effect_properties_inputs_and_output": """
+            ID2D1DeviceContext_CreateEffect ID2D1DeviceContext_CreateBitmap
+            ID2D1DeviceContext_CreateColorContext ID2D1Properties_GetPropertyCount
+            ID2D1Properties_GetPropertyIndex ID2D1Properties_GetPropertyName
+            ID2D1Properties_GetPropertyNameLength ID2D1Properties_GetSubProperties ID2D1Properties_GetType
+            ID2D1Properties_GetValue ID2D1Properties_GetValueByName ID2D1Properties_GetValueSize
+            ID2D1Properties_SetValue ID2D1Properties_SetValueByName ID2D1Effect_GetInput
+            ID2D1Effect_GetInputCount ID2D1Effect_GetOutput ID2D1Effect_SetInput ID2D1Effect_SetInputCount
+            ID2D1Bitmap1_Map ID2D1Bitmap1_Unmap ID2D1Transform_MapInputRectsToOutputRect
+            ID2D1Transform_MapInvalidRect ID2D1Transform_MapOutputRectToInputRects
+            ID2D1TransformNode_GetInputCount ID2D1RenderInfo_SetCached ID2D1RenderInfo_SetOutputBuffer
+            ID2D1BlendTransform_GetDescription ID2D1BlendTransform_SetDescription
+            ID2D1BorderTransform_GetExtendModeX ID2D1BorderTransform_GetExtendModeY
+            ID2D1BorderTransform_SetExtendModeX ID2D1BorderTransform_SetExtendModeY
+            ID2D1OffsetTransform_SetOffset ID2D1OffsetTransform_GetOffset
+        """,
+        "d2d_effect_impl_rendering_drives_authoring_callbacks": """
+            ID2D1Factory1_RegisterEffectFromString ID2D1Factory1_UnregisterEffect
+            ID2D1DeviceContext_CreateEffect ID2D1DeviceContext_CreateBitmap ID2D1DeviceContext_DrawImage
+            ID2D1DeviceContext_BeginDraw ID2D1DeviceContext_EndDraw ID2D1DeviceContext_SetTarget
+            ID2D1Effect_SetInput ID2D1Effect_GetOutput ID2D1EffectImpl_Initialize
+            ID2D1EffectImpl_PrepareForRender ID2D1EffectImpl_SetGraph ID2D1EffectContext_GetDpi
+            ID2D1EffectContext_CreateEffect ID2D1EffectContext_GetMaximumSupportedFeatureLevel
+            ID2D1EffectContext_CreateTransformNodeFromEffect ID2D1EffectContext_CreateBlendTransform
+            ID2D1EffectContext_CreateBorderTransform ID2D1EffectContext_CreateOffsetTransform
+            ID2D1EffectContext_CreateBoundsAdjustmentTransform ID2D1EffectContext_LoadPixelShader
+            ID2D1EffectContext_LoadVertexShader ID2D1EffectContext_LoadComputeShader
+            ID2D1EffectContext_IsShaderLoaded ID2D1EffectContext_CreateResourceTexture
+            ID2D1EffectContext_FindResourceTexture ID2D1EffectContext_CreateVertexBuffer
+            ID2D1EffectContext_FindVertexBuffer ID2D1EffectContext_CreateColorContext
+            ID2D1EffectContext_CreateColorContextFromFilename
+            ID2D1EffectContext_CreateColorContextFromWicColorContext ID2D1EffectContext_CheckFeatureSupport
+            ID2D1EffectContext_IsBufferPrecisionSupported ID2D1EffectContext1_CreateLookupTable3D
+            ID2D1EffectContext2_CreateColorContextFromDxgiColorSpace
+            ID2D1EffectContext2_CreateColorContextFromSimpleColorProfile ID2D1ResourceTexture_Update
+            ID2D1VertexBuffer_Map ID2D1VertexBuffer_Unmap ID2D1TransformGraph_GetInputCount
+            ID2D1TransformGraph_SetSingleTransformNode ID2D1TransformGraph_AddNode
+            ID2D1TransformGraph_RemoveNode ID2D1TransformGraph_SetOutputNode ID2D1TransformGraph_ConnectNode
+            ID2D1TransformGraph_ConnectToEffectInput ID2D1TransformGraph_Clear
+            ID2D1TransformGraph_SetPassthroughGraph ID2D1TransformNode_GetInputCount
+            ID2D1Transform_MapOutputRectToInputRects ID2D1Transform_MapInputRectsToOutputRect
+            ID2D1Transform_MapInvalidRect ID2D1RenderInfo_SetCached ID2D1RenderInfo_SetOutputBuffer
+            ID2D1DrawInfo_SetPixelShaderConstantBuffer ID2D1DrawInfo_SetResourceTexture
+            ID2D1DrawInfo_SetVertexProcessing ID2D1ComputeInfo_SetComputeShaderConstantBuffer
+            ID2D1ComputeInfo_SetResourceTexture ID2D1DrawTransform_SetDrawInfo
+            ID2D1ComputeTransform_SetComputeInfo ID2D1ComputeTransform_CalculateThreadgroups
+            ID2D1BlendTransform_GetDescription ID2D1BlendTransform_SetDescription
+            ID2D1BorderTransform_GetExtendModeX ID2D1BorderTransform_GetExtendModeY
+            ID2D1BorderTransform_SetExtendModeX ID2D1BorderTransform_SetExtendModeY
+            ID2D1OffsetTransform_SetOffset ID2D1OffsetTransform_GetOffset IWICImagingFactory_CreateColorContext
+        """,
+    },
     "tests/windows_fxc_api.rs": {
         "fxc_compile_preprocess_and_blob_helpers": """
             D3DCompile D3DPreprocess D3DCompile2 D3DCompileFromFile
