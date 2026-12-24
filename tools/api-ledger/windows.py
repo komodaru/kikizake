@@ -12,6 +12,7 @@ from d3d12_more_rules import RULES as D3D12_MORE_RULES
 from d3d9_more_rules import RULES as D3D9_MORE_RULES
 from d3dx9_rules import RULES as D3DX9_RULES
 from dcomp_rules import RULES as DCOMP_RULES
+from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
@@ -572,6 +573,7 @@ extend_rules(D3D12_RULES)
 extend_rules(D3D12_MORE_RULES)
 extend_rules(DXGI_RULES)
 extend_rules(DCOMP_RULES)
+extend_rules(XAUDIO2_RULES)
 extend_rules(D3DX9_RULES)
 
 
@@ -581,37 +583,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "bd74459855ae9b09ee2b5bde30cfafe3443141f2c4853808381540ea9b68c0da",
+        "5edc0ef2bb698712b2bf892bcbe79a997878f030eca509e49af0bf0680d266bd",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "bd74459855ae9b09ee2b5bde30cfafe3443141f2c4853808381540ea9b68c0da",
+        "5edc0ef2bb698712b2bf892bcbe79a997878f030eca509e49af0bf0680d266bd",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "3973e3f8ef2aa9801f0f384f9b9cc2a57d360c465e8127df7d0765ee9e2e9c08",
+        "5c2aeaa4a6c0a9fb1026232e72e300994b01f0d347f7f9cd0e15ab35aa4db3f1",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "b07f6097bf3771950f60b938a5b5021c7bbb2df5332a77b8351202b839256794",
+        "8b950dbd025820f41e2f99d3a9121a8ff44e53f5f0349e02f981a7dd7f0f93a5",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "b07f6097bf3771950f60b938a5b5021c7bbb2df5332a77b8351202b839256794",
+        "8b950dbd025820f41e2f99d3a9121a8ff44e53f5f0349e02f981a7dd7f0f93a5",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "3378cb0d9848a3c0098aec159e3dc5dfdb41655e15a2d9c306268fda2f4e0cb7",
+        "85604b641f8e82a3793a1a3fef1b7fb25217b651e1a40f10ba4ab62696b505e8",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -619,7 +621,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "941a426d994fd0ec83b454521a676e5556d8085e7a24b18b97bacea78088f41d",
+        "5568c4d28746a7a98af6e73596df9681568b3d8d2bfb29e4a20fd9986f084c87",
         (),
     ),
 }

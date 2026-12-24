@@ -20,6 +20,7 @@ mod d3d9draw;
 mod d3dx9;
 mod ddraw;
 mod dcomp;
+mod xaudio2;
 mod dsound;
 mod gdi;
 mod gdiplus;
@@ -77,6 +78,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("wic", wic::wic),
     ("ddraw", ddraw::ddraw),
     ("dcomp", dcomp::dcomp),
+    ("xaudio2", xaudio2::xaudio2),
     ("dsound", dsound::dsound),
     ("d2d", d2d::d2d),
     ("d2dlimits", d2d::d2dlimits),
