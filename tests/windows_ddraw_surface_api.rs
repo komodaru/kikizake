@@ -8,6 +8,7 @@
 #![cfg(windows)]
 
 mod native {
+    pub mod com_vtable;
     pub mod ddraw;
 }
 

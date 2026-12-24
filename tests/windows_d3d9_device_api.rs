@@ -3,6 +3,7 @@
 //! Native smoke coverage for creating and querying a classic D3D9 HAL device.
 
 mod native {
+    pub mod com_vtable;
     pub mod d3d9;
     pub mod d3d9_com;
 }

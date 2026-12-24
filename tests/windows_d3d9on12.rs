@@ -3,6 +3,7 @@
 //! Small native smoke tests for the dynamically exported D3D9On12 entrypoints.
 
 mod native {
+    pub mod com_vtable;
     pub mod d3d9;
 }
 use native::d3d9::{symbol, vtable_method};

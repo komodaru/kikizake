@@ -13,6 +13,8 @@ use std::mem::transmute_copy;
 
 use crate::GetProcAddress;
 
+pub use super::com_vtable::vtable_method;
+
 pub unsafe fn symbol<T: Copy>(module: *mut c_void, name: &'static [u8]) -> Option<T> {
     // SAFETY: Caller supplies a live module and a NUL-terminated symbol name.
     let address = unsafe { GetProcAddress(module, name.as_ptr()) };
@@ -24,11 +26,3 @@ pub unsafe fn symbol<T: Copy>(module: *mut c_void, name: &'static [u8]) -> Optio
     }
 }
 
-pub unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: object is a live COM interface and slot is a documented method slot.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: Caller selects the documented slot and matching function type.
-    let address = unsafe { *table.add(slot) };
-    // SAFETY: The selected vtable entry has the requested ABI and signature.
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
-}

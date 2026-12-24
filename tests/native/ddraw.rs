@@ -12,6 +12,8 @@ use std::{
     ptr,
 };
 
+use super::com_vtable::vtable_method;
+
 pub type HResult = i32;
 
 #[link(name = "kernel32")]
@@ -123,15 +125,6 @@ impl Drop for ComPtr {
             }
         }
     }
-}
-
-unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: object is a live COM interface and slot is a declared method slot.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: the caller selects a slot in the interface's vtable.
-    let address = unsafe { *table.add(slot) };
-    // SAFETY: the caller supplies the exact ABI type for the selected slot.
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
 }
 
 pub unsafe fn vcall0(object: *mut c_void, slot: usize) -> i32 {

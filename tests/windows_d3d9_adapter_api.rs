@@ -3,6 +3,7 @@
 //! Native smoke test for the stable classic IDirect3D9 adapter APIs.
 
 mod native {
+    pub mod com_vtable;
     pub mod d3d9;
     pub mod d3d9_com;
 }
