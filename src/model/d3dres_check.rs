@@ -6,6 +6,7 @@ use super::d3dres::{Dev, Resource};
 use super::Res;
 
 pub const E_INVALIDARG: u32 = 0x8007_0057;
+pub const E_OUTOFMEMORY: u32 = 0x8007_000e;
 pub const E_FAIL: u32 = 0x8000_4005;
 pub const S_FALSE: u32 = 1;
 
@@ -416,6 +417,57 @@ pub fn check_buf(dev: Dev, d: &Desc) -> Result<Desc, u32> {
     }
     g.misc &= if d11 { !0 } else { !4 };
     Ok(g)
+}
+
+fn aligned(x: u64, a: u64) -> u64 {
+    x.saturating_add(a - 1) / a * a
+}
+
+/// the allocation bytes of a one-subresource 2D texture, as WARP lays it out: rows of the
+/// format's bytes aligned to 4 (multisampled: the samples multiplied into the row, aligned to
+/// 32), the texture aligned to 64 KiB (kzwork/d3dbig probes, 192 one-sample and 162 multisample
+/// measurements at the 4 GiB boundary)
+pub fn texture2d_bytes(d: &Desc) -> u64 {
+    let Some(f) = super::dxgifmt::format(d.fmt) else { return u64::MAX };
+    let row = u64::from(f.row_bytes(d.w));
+    let mut bytes = if d.count > 1 {
+        aligned(row.saturating_mul(u64::from(d.count)), 32)
+    } else {
+        aligned(row, 4)
+    }
+    .saturating_mul(u64::from(f.rows(d.h)));
+    // (MEASURED: NV12, P010 and P016 add their half-height chroma plane to the luma bytes)
+    if (103..=105).contains(&d.fmt) {
+        bytes = bytes.saturating_add(bytes / 2);
+    }
+    aligned(bytes, 1 << 16)
+}
+
+/// a one-subresource 2D texture WARP cannot allocate, though check_desc passed it: its
+/// creation-only HRESULT
+pub fn allocation_refused(dev: Dev, d: &Desc) -> Option<u32> {
+    // (MEASURED, WARP: a multisampled texture past the level's sizes is invalid at creation,
+    // however small; a one-subresource texture is made while its allocation is below the
+    // architecture's limit. x86-64's limit is 4 GiB exactly. x86 answers out of memory from
+    // there down through an address-space-dependent zone — 1.625 GiB succeeded on every
+    // measured run, 1.75 GiB failed on every one and both answers appeared between; the model
+    // takes the middle of that zone, as DXGI_CHAIN_MEMORY does. big-make, big-make-huge and
+    // the kzwork/d3dbig probes)
+    if d.dim == 2 && d.mips == 1 && d.da == 1 {
+        let bytes = texture2d_bytes(d);
+        let past = past_level_size(dev, d);
+        if past || bytes > 64 << 20 {
+            hit(clause::D3DRES_DESC_BIGBYTES);
+        }
+        if d.count > 1 && past {
+            return Some(E_INVALIDARG);
+        }
+        let limit = if super::arch() == 64 { 1u64 << 32 } else { 0x6c00_0000 };
+        if bytes >= limit {
+            return Some(E_OUTOFMEMORY);
+        }
+    }
+    None
 }
 
 /// the creation of a description check_desc passed is refused all the same (what the check
