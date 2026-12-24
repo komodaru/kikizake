@@ -94,6 +94,7 @@ pub mod opengl;
 pub mod wic;
 pub mod dwrite;
 pub mod wicimage;
+pub mod wicapi;
 pub mod bc;
 pub mod jpeg;
 pub mod jxr;
@@ -308,6 +309,11 @@ impl Api for wicimage::WicImage {
         wicimage::WicImage::op(self, op, out)
     }
 }
+impl Api for wicapi::WicApi {
+    fn op(&mut self, op: &crate::case::Op, out: &mut Vec<String>) -> Res<bool> {
+        wicapi::WicApi::op(self, op, out)
+    }
+}
 impl Api for opengl::Gl {
     fn op(&mut self, op: &crate::case::Op, out: &mut Vec<String>) -> Res<bool> {
         opengl::Gl::op(self, op, out)
@@ -366,6 +372,7 @@ fn apis(gl: opengl::Gl) -> Vec<Box<dyn Api>> {
         Box::new(d3d12root::D3d12root),
         Box::new(d2d::D2d::default()),
         Box::new(wicimage::WicImage::default()),
+        Box::new(wicapi::WicApi::default()),
         Box::new(d3dx9::D3dx9),
         Box::new(gl),
         Box::new(ntstr::Ntstr),

@@ -43,6 +43,7 @@ REVIEWED = {
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
     "wic": "9d147018fa59c10d22ba0b28150abb31f302f70eb64dc2663ffd2b87484aaf63",
     "wicimage": "6293c6b0d55126786928398657d390763253748dadc9582e7953fab1cb079a4c",
+    "wicapi": "2aedf5c675f1ad16a239d6f0b7c7375bc283f64e440a2a88cf48371c2efe3831",
 }
 
 # Suites whose operations live in another module (the executor links every module).
@@ -1582,6 +1583,15 @@ NATIVE_API_TESTS = {
         """,
         "wic_tone_mapper_and_planar_format_converter_methods_execute": """
             IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
+        """,
+    },
+
+    "tests/windows_wic_raw_progress_api.rs": {
+        "wic_progress_notification_bridge_executes_when_supported": """
+            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
+        """,
+        "wic_develop_raw_method_surface_executes_when_supported": """
+            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
         """,
     },
 

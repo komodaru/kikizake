@@ -35,6 +35,7 @@ pub const FILES: &[(&str, &str)] = &[
     file!("gdiddb"),
     file!("d2d"),
     file!("wicimage"),
+    file!("wicapi"),
     file!("ntstr"),
     file!("ntcase"),
 ];

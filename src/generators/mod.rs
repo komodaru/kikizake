@@ -37,6 +37,7 @@ mod gdiddb;
 mod ntstr;
 mod ntcase;
 mod wicimage;
+mod wicapi;
 pub use wicimage::{bmp as wicimage_bmp, gif as wicimage_gif, png as wicimage_png, png_filter as wicimage_png_filter, png_channels as wicimage_png_channels, ico as wicimage_ico, tiff as wicimage_tiff, TiffImage as WicTiffImage, GifFrame as WicGifFrame, ADAM7 as WICIMAGE_ADAM7};
 
 pub use d3d11::{d3d11_base, d3d11_floats};
@@ -121,6 +122,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("wiccolor", wicimage::wiccolor),
     ("wicdecode", wicimage::wicdecode),
     ("wicencode", wicimage::wicencode),
+    ("wicapi", wicapi::wicapi),
     ("opengl", opengl::opengl),
     ("glstipple", opengl::glstipple),
     ("ntstr", ntstr::ntstr),
