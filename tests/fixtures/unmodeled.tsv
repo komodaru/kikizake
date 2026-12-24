@@ -102,14 +102,6 @@ blend	64	gradtri-fmt-5
 blend	64	gradtri-fmt-9
 blend	64	maskfmt-8-32-1
 blend	64	maskfmt-8-32-7
-d3d10res	32	big-make
-d3d10res	32	big-make-huge
-d3d10res	64	big-make
-d3d10res	64	big-make-huge
-d3d11res	32	big-make
-d3d11res	32	big-make-huge
-d3d11res	64	big-make
-d3d11res	64	big-make-huge
 d3dx9load	32	loadtex-dxt-negindex
 gdi	32	convert-8-from-16
 gdi	32	convert-8-from-16565

@@ -1946,7 +1946,7 @@ impl Slot {
         let r = m.res.get_mut(self.res)?;
         let base = r.subs[self.sub as usize].as_ref().ok_or(Fail::Unmodeled(open::D3DRES_READ_UNKNOWN))?;
         if base.len().saturating_mul(n) > 64 << 20 {
-            return Err(Fail::Unmodeled(open::D3DRES_DESC_BIGBYTES));
+            return Err(Fail::Unmodeled(open::D3DRES_READ_UNKNOWN));
         }
         let base = base.clone();
         if r.samples.len() <= self.sub as usize {
