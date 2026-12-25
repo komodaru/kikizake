@@ -1380,6 +1380,37 @@ fn dwrite_collection2_family2_builder2_surface() {
         let arial_path = wide("C:/Windows/Fonts/arial.ttf");
         assert_eq!(add_font_file(builder, arial_path.as_ptr()), 0, "builder2 AddFontFile");
 
+        // AddFont — the fully parameterized addition: a real font file object plus
+        // explicit axis values/ranges and property overrides.
+        let mut fontfile: *mut IDWriteFontFile = ptr::null_mut();
+        assert_eq!(
+            (*factory.0).CreateFontFileReference(arial_path.as_ptr(), ptr::null(), &mut fontfile),
+            S_OK
+        );
+        #[repr(C)]
+        struct AxisValue {
+            tag: u32,
+            value: f32,
+        }
+        #[repr(C)]
+        struct AxisRange {
+            tag: u32,
+            min: f32,
+            max: f32,
+        }
+        let wght = u32::from_be_bytes(*b"wght").swap_bytes();
+        let values = [AxisValue { tag: wght, value: 700.0 }];
+        let ranges = [AxisRange { tag: wght, min: 100.0, max: 900.0 }];
+        type AddFont2 = unsafe extern "system" fn(
+            *mut CvoidM, *mut CvoidM, u32, u32, *const AxisValue, u32, *const AxisRange, u32, *const u8, u32,
+        ) -> HrM;
+        let add_font: AddFont2 = manual_vtable(builder.cast(), 8);
+        let hr = add_font(
+            builder, fontfile.cast(), 0, 0, values.as_ptr(), 1, ranges.as_ptr(), 1, ptr::null(), 0,
+        );
+        assert_eq!(hr, 0, "builder2 AddFont hr={hr:#x}");
+        (*(fontfile.cast::<IUnknown>())).Release();
+
         // FontSet3 — source metadata on the system set (QI'd up from the backing set).
         if let Some(set3) = query_manual(backing_set, &IID_FONTSET3) {
             type SourceType = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
