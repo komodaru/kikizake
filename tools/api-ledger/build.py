@@ -2720,6 +2720,24 @@ NATIVE_API_TESTS = {
             IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
         """,
     },
+    "tests/windows_dxcore_api.rs": {
+        "dxcore_factory_lists_sorting_workloads_and_notifications_execute": """
+            DXCoreCreateAdapterFactory IDXCoreAdapterFactory_CreateAdapterList
+            IDXCoreAdapterFactory_IsNotificationTypeSupported
+            IDXCoreAdapterFactory_RegisterEventNotification IDXCoreAdapterFactory_UnregisterEventNotification
+            IDXCoreAdapterFactory1_CreateAdapterListByWorkload
+            IDXCoreAdapterList_GetAdapterCount IDXCoreAdapterList_IsStale IDXCoreAdapterList_GetFactory
+            IDXCoreAdapterList_IsAdapterPreferenceSupported IDXCoreAdapterList_Sort
+        """,
+        "dxcore_adapter_properties_states_luid_and_input_properties_execute": """
+            IDXCoreAdapterFactory_GetAdapterByLuid IDXCoreAdapterList_GetAdapter
+            IDXCoreAdapter_IsValid IDXCoreAdapter_IsAttributeSupported IDXCoreAdapter_IsPropertySupported
+            IDXCoreAdapter_GetPropertySize IDXCoreAdapter_GetProperty IDXCoreAdapter_GetFactory
+            IDXCoreAdapter_IsQueryStateSupported IDXCoreAdapter_QueryState
+            IDXCoreAdapter_IsSetStateSupported IDXCoreAdapter_SetState
+            IDXCoreAdapter1_GetPropertyWithInput
+        """,
+    },
 
     "tests/windows_d3d9on12.rs": {
         "direct3d_create9_on12_returns_a_d3d9_interface": """
