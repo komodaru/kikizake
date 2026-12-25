@@ -2685,9 +2685,39 @@ NATIVE_API_TESTS = {
             IWICBitmapSourceTransform2_GetColorContextsForPixelFormat IWICBitmapFrameChainReader_GetChainedFrameCount IWICBitmapFrameChainReader_GetChainedFrame IWICDisplayAdaptationControl_DoesSupportChangingMaxLuminance IWICDisplayAdaptationControl_SetDisplayMaxLuminance IWICDisplayAdaptationControl_GetDisplayMaxLuminance IWICDisplayAdaptationControl2_SetSdrWhiteLevel IWICDisplayAdaptationControl2_GetSdrWhiteLevel IWICDisplayAdaptationControl2_SetToneMappingMode IWICDisplayAdaptationControl2_GetToneMappingMode IWICDisplayAdaptationControl2_DoesSupportToneMappingMode IWICD3DTextureSource_GetTexture IWICD3DTextureSource_GetTransformedTexture IWICD3DTextureSource_DoesSupportD3DDeviceType IWICD3DTextureSource_GetD3DTextureOptions IWICBitmapFrameChainWriter_AppendFrameToChain IWICBitmapFrameChainWriter_DoesSupportChainType
         """,
         "wic_tone_mapper_and_planar_format_converter_methods_execute": """
-            IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
+            IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
         """,
     },
+    "tests/windows_wic_raw_progress_api.rs": {
+        "wic_progress_notification_bridge_executes_when_supported": """
+            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
+        """,
+        "wic_develop_raw_method_surface_executes_when_supported": """
+            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
+        """,
+    },
+
+    "tests/windows_wic_image_encoder_api.rs": {
+        "wic_image_encoder_write_frame_encodes_d2d_bitmap_to_png": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+        """,
+        "wic_image_encoder_frame_thumbnails_decode_and_container_thumbnail_is_explicit": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+            IWICImageEncoder_WriteFrameThumbnail IWICImageEncoder_WriteThumbnail
+        """,
+    },
+
+    "tests/windows_printticket_api.rs": {
+        "printticket_provider_schema_capabilities_and_resources_execute": """
+            PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
+            PTGetPrintCapabilities PTGetPrintDeviceCapabilities PTGetPrintDeviceResources
+        """,
+        "printticket_merge_validate_and_devmode_roundtrip_execute": """
+            PTMergeAndValidatePrintTicket PTConvertPrintTicketToDevMode
+            PTConvertDevModeToPrintTicket PTReleaseMemory
+        """,
+    },
+
     "tests/windows_dxcore_api.rs": {
         "dxcore_factory_lists_sorting_workloads_and_notifications_execute": """
             DXCoreCreateAdapterFactory IDXCoreAdapterFactory_CreateAdapterList
