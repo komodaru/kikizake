@@ -11,7 +11,7 @@ mod native {
 use std::ptr;
 
 use native::d2d::*;
-use native::dxgi_util::wide;
+use native::dxgi_util::{guid, wide};
 use winapi::shared::guiddef::GUID;
 use winapi::shared::winerror::S_OK;
 use winapi::um::dcommon::DWRITE_MEASURING_MODE_NATURAL;
@@ -21,6 +21,21 @@ use winapi::Interface;
 
 fn skip(reason: &str) {
     eprintln!("skipped: {reason}");
+}
+
+fn manual_vtable<T>(object: *mut std::ffi::c_void, slot: usize) -> T {
+    unsafe {
+        let vtbl = *(object as *const *const usize);
+        std::mem::transmute_copy(&*vtbl.add(slot))
+    }
+}
+
+fn com_release(object: *mut std::ffi::c_void) {
+    if !object.is_null() {
+        unsafe {
+            (*(object as *mut IUnknown)).Release();
+        }
+    }
 }
 
 fn dwrite_factory() -> Option<Com<IDWriteFactory>> {
@@ -207,6 +222,96 @@ fn dwrite_bitmap_render_target_draws_real_ink() {
         std::mem::forget(target_com);
         // ownership note: target_com wraps the same pointer released below — leak the wrapper
         // deliberately so the single real release stays balanced.
+
+        // BitmapRenderTarget2 — direct bitmap memory access through the data struct.
+        type QIFn = unsafe extern "system" fn(*mut CvoidM2, *const GUID, *mut *mut CvoidM2) -> HrM2;
+        type HrM2 = i32;
+        type CvoidM2 = std::ffi::c_void;
+        let mut target2: *mut CvoidM2 = ptr::null_mut();
+        let qi: QIFn = manual_vtable(target.cast(), 0);
+        let iid_brt2 = guid(0xc553a742, 0xfc01, 0x44da, [0xa6, 0x6e, 0xb8, 0xb9, 0xed, 0x6c, 0x39, 0x95]);
+        let brt2_hr = qi(target.cast(), &iid_brt2 as *const _ as *const GUID, &mut target2);
+        assert_eq!(brt2_hr, S_OK, "the target must expose BitmapRenderTarget2");
+        if !target2.is_null() {
+            type GetBitmapData = unsafe extern "system" fn(*mut CvoidM2, *mut u8) -> HrM2;
+            let get_data: GetBitmapData = manual_vtable(target2.cast(), 13);
+            // DWRITE_BITMAP_DATA_BGRA32 {u32 width, u32 height, pad, UINT32 *pixels}.
+            let mut data = [0u8; 32];
+            assert_eq!(get_data(target2, data.as_mut_ptr()), 0, "bitmap data");
+            let w = u32::from_le_bytes(data[0..4].try_into().unwrap());
+            let h = u32::from_le_bytes(data[4..8].try_into().unwrap());
+            let pixels = usize::from_le_bytes(data[8..16].try_into().unwrap());
+            assert_eq!((w, h), (96, 48), "the resized dimensions");
+            assert_ne!(pixels, 0, "a real pixel buffer");
+            // The ink drawn earlier is visible through the direct memory view.
+            let mut dark = 0u32;
+            for i in 0..(w as usize * h as usize) {
+                let px = *((pixels as *const u32).add(i));
+                if px & 0xff < 200 {
+                    dark += 1;
+                }
+            }
+            assert!(dark > 20, "ink is visible in the direct bitmap memory ({dark} dark pixels)");
+            com_release(target2);
+        }
+
+        // BitmapRenderTarget3 — the color-aware drawing surface.
+        let mut target3: *mut CvoidM2 = ptr::null_mut();
+        let iid_brt3 = guid(0xaeec37db, 0xc337, 0x40f1, [0x8e, 0x2a, 0x9a, 0x41, 0xb1, 0x67, 0xb2, 0x38]);
+        let brt3_hr = qi(target.cast(), &iid_brt3 as *const _ as *const GUID, &mut target3);
+        // BitmapRenderTarget3 is absent on some Windows builds — the color-support
+        // coverage is conditional on availability.
+        if brt3_hr == S_OK && !target3.is_null() {
+            type PaintLevel = unsafe extern "system" fn(*mut CvoidM2) -> u32;
+            let paint_level: PaintLevel = manual_vtable(target3.cast(), 14);
+            let level = paint_level(target3);
+            assert!(level <= 2, "a valid paint feature level {level}");
+
+            // DrawGlyphRunWithColorSupport — the same run through the color-aware path.
+            type DrawColor = unsafe extern "system" fn(*mut CvoidM2, f32, f32, u32, *const DWRITE_GLYPH_RUN, *mut CvoidM2, u32, u32, *mut CvoidM2) -> HrM2;
+            let draw_color: DrawColor = manual_vtable(target3.cast(), 16);
+            let hr = draw_color(target3, 4.0, 40.0, DWRITE_MEASURING_MODE_NATURAL, &run, render_params.0.cast(), black, 0, ptr::null_mut());
+            assert_eq!(hr, S_OK, "draw with color support hr={hr:#x}");
+
+            // DrawPaintGlyphRun — needs a COLR-paint font; Segoe UI Emoji is one.
+            let emoji = wide("Segoe UI Emoji");
+            let mut collection = Com::<IDWriteFontCollection>::null();
+            assert_eq!((*factory.0).GetSystemFontCollection(collection.as_mut_ptr(), 0), S_OK);
+            let mut findex = 0u32;
+            let mut exists = 0i32;
+            assert_eq!((*collection.0).FindFamilyName(emoji.as_ptr(), &mut findex, &mut exists), S_OK);
+            if exists != 0 {
+                let mut efamily: *mut IDWriteFontFamily = ptr::null_mut();
+                assert_eq!((*collection.0).GetFontFamily(findex, &mut efamily), S_OK);
+                let mut efont: *mut IDWriteFont = ptr::null_mut();
+                assert_eq!((*efamily).GetFirstMatchingFont(DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, &mut efont), S_OK);
+                let mut eface: *mut IDWriteFontFace = ptr::null_mut();
+                assert_eq!((*efont).CreateFontFace(&mut eface), S_OK);
+                let emoji_cp = [0x1F600u32];
+                let mut eidx = [0u16; 1];
+                assert_eq!((*eface).GetGlyphIndices(emoji_cp.as_ptr(), 1, eidx.as_mut_ptr()), S_OK);
+                let eadv = [32.0f32];
+                let erun = DWRITE_GLYPH_RUN {
+                    fontFace: eface,
+                    fontEmSize: 28.0,
+                    glyphCount: 1,
+                    glyphIndices: eidx.as_ptr(),
+                    glyphAdvances: eadv.as_ptr(),
+                    glyphOffsets: ptr::null(),
+                    isSideways: 0,
+                    bidiLevel: 0,
+                };
+                type DrawPaint = unsafe extern "system" fn(*mut CvoidM2, f32, f32, u32, *const DWRITE_GLYPH_RUN, u32, u32, u32, *mut CvoidM2) -> HrM2;
+                let draw_paint: DrawPaint = manual_vtable(target3.cast(), 15);
+                // COLR_PAINT_TREE format bit 0x100.
+                let hr = draw_paint(target3, 30.0, 40.0, DWRITE_MEASURING_MODE_NATURAL, &erun, 0x100, black, 0, ptr::null_mut());
+                assert_eq!(hr, S_OK, "paint glyph run hr={hr:#x}");
+                (*(eface.cast::<IUnknown>())).Release();
+                (*(efont.cast::<IUnknown>())).Release();
+                (*(efamily.cast::<IUnknown>())).Release();
+            }
+            com_release(target3);
+        }
 
         // GdiInterop1 — font signatures and LOGFONT matching.
         let interop_com = Com(gdi_interop);

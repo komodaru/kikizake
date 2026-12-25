@@ -2306,7 +2306,8 @@ NATIVE_API_TESTS = {
             IDWriteFontFamily2_GetFontSet IDWriteFontFamily2_GetMatchingFonts IDWriteFontList2_GetFontSet
             IDWriteFontSet3_GetFontSourceName IDWriteFontSet3_GetFontSourceNameLength
             IDWriteFontSet3_GetFontSourceType IDWriteFontSet4_ConvertWeightStretchStyleToFontAxisValues
-            IDWriteFontSet4_GetMatchingFonts IDWriteFontSetBuilder2_AddFontFile
+            IDWriteFontSet4_GetMatchingFonts IDWriteFontSetBuilder2_AddFont
+            IDWriteFontSetBuilder2_AddFontFile
         """,
         "dwrite_color_glyph_pipeline": """
             IDWriteColorGlyphRunEnumerator_GetCurrentRun IDWriteColorGlyphRunEnumerator_MoveNext
@@ -2420,12 +2421,13 @@ NATIVE_API_TESTS = {
     "tests/windows_dwrite_render_api.rs": {
         "dwrite_bitmap_render_target_draws_real_ink": """
             IDWriteBitmapRenderTarget1_GetTextAntialiasMode IDWriteBitmapRenderTarget1_SetTextAntialiasMode
-            IDWriteBitmapRenderTarget_DrawGlyphRun IDWriteBitmapRenderTarget_GetCurrentTransform
-            IDWriteBitmapRenderTarget_GetMemoryDC IDWriteBitmapRenderTarget_GetPixelsPerDip
-            IDWriteBitmapRenderTarget_GetSize IDWriteBitmapRenderTarget_Resize
-            IDWriteBitmapRenderTarget_SetCurrentTransform IDWriteBitmapRenderTarget_SetPixelsPerDip
-            IDWriteGdiInterop1_CreateFontFromLOGFONT IDWriteGdiInterop1_GetFontSignature
-            IDWriteGdiInterop1_GetMatchingFontsByLOGFONT IDWriteGdiInterop_CreateBitmapRenderTarget
+            IDWriteBitmapRenderTarget2_GetBitmapData IDWriteBitmapRenderTarget_DrawGlyphRun
+            IDWriteBitmapRenderTarget_GetCurrentTransform IDWriteBitmapRenderTarget_GetMemoryDC
+            IDWriteBitmapRenderTarget_GetPixelsPerDip IDWriteBitmapRenderTarget_GetSize
+            IDWriteBitmapRenderTarget_Resize IDWriteBitmapRenderTarget_SetCurrentTransform
+            IDWriteBitmapRenderTarget_SetPixelsPerDip IDWriteGdiInterop1_CreateFontFromLOGFONT
+            IDWriteGdiInterop1_GetFontSignature IDWriteGdiInterop1_GetMatchingFontsByLOGFONT
+            IDWriteGdiInterop_CreateBitmapRenderTarget
         """,
         "dwrite_gdi_interop_conversions": """
             IDWriteGdiInterop_ConvertFontFaceToLOGFONT IDWriteGdiInterop_ConvertFontToLOGFONT
@@ -2436,8 +2438,9 @@ NATIVE_API_TESTS = {
     "tests/windows_dwrite_versioned_api.rs": {
         "dwrite_text_analyzer_spacing_and_justification": """
             IDWriteTextAnalyzer1_ApplyCharacterSpacing IDWriteTextAnalyzer1_GetJustificationOpportunities
-            IDWriteTextAnalyzer1_JustifyGlyphAdvances IDWriteTextAnalyzer2_CheckTypographicFeature
-            IDWriteTextAnalyzer2_GetGlyphOrientationTransform IDWriteTextAnalyzer2_GetTypographicFeatures
+            IDWriteTextAnalyzer1_GetJustifiedGlyphs IDWriteTextAnalyzer1_JustifyGlyphAdvances
+            IDWriteTextAnalyzer2_CheckTypographicFeature IDWriteTextAnalyzer2_GetGlyphOrientationTransform
+            IDWriteTextAnalyzer2_GetTypographicFeatures
         """,
         "dwrite_text_analyzer_versioned_surfaces": """
             IDWriteTextAnalysisSink1_SetGlyphOrientation
