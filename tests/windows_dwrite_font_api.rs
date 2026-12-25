@@ -562,6 +562,41 @@ fn dwrite_font_face_versioned_surfaces() {
         assert_eq!(locality, DWRITE_LOCALITY_LOCAL, "system fonts are local");
         assert_eq!((*font3.0).HasCharacter('z' as u32), 1);
         assert_eq!((*font3.0).Equals(font), 1, "a font equals itself");
+
+        // FontFaceReference size/time getters — real values for a system font.
+        let file_size = (*reference).GetFileSize();
+        assert!(file_size > 1000, "the reference reports a real file size");
+        let mut file_time: winapi::shared::minwindef::FILETIME = std::mem::zeroed();
+        assert_eq!((*reference).GetFileTime(&mut file_time), S_OK);
+        let local_size = (*reference).GetLocalFileSize();
+        assert_eq!(local_size, file_size, "a local font is fully local");
+
+        // FontFamily1 / FontList1 — the versioned collection accessors.
+        let mut family: *mut IDWriteFontFamily = ptr::null_mut();
+        assert_eq!((*_collection.0).GetFontFamily(0, &mut family), S_OK);
+        let family_com = Com(family);
+        if let Some(family1) = family_com.query::<winapi::um::dwrite_3::IDWriteFontFamily1>() {
+            let mut font_out: *mut winapi::um::dwrite_3::IDWriteFont3 = ptr::null_mut();
+            assert_eq!((*family1.0).GetFont(0, &mut font_out), S_OK);
+            assert!(!font_out.is_null());
+            (*(font_out.cast::<IUnknown>())).Release();
+            let loc = (*family1.0).GetFontLocality(0);
+            assert_eq!(loc, DWRITE_LOCALITY_LOCAL);
+        }
+        let mut mlist: *mut IDWriteFontList = ptr::null_mut();
+        assert_eq!(
+            (*family).GetMatchingFonts(DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, &mut mlist),
+            S_OK
+        );
+        let mlist_com = Com(mlist);
+        if let Some(list1) = mlist_com.query::<winapi::um::dwrite_3::IDWriteFontList1>() {
+            let mut lfont: *mut winapi::um::dwrite_3::IDWriteFont3 = ptr::null_mut();
+            assert_eq!((*list1.0).GetFont(0, &mut lfont), S_OK);
+            assert!(!lfont.is_null());
+            (*(lfont.cast::<IUnknown>())).Release();
+            let _lloc = (*list1.0).GetFontLocality(0);
+        }
+
         (*(font3_ref.cast::<IUnknown>())).Release();
         (*(reference.cast::<IUnknown>())).Release();
     }

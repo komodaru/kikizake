@@ -196,6 +196,57 @@ fn dwrite_bitmap_render_target_draws_real_ink() {
         }
         assert!(dark > 20, "the glyph run left ink in the bitmap ({dark} dark pixels)");
 
+        // BitmapRenderTarget1 — the text antialias mode round trip.
+        let target_com = Com(target);
+        if let Some(target1) = target_com.query::<winapi::um::dwrite_1::IDWriteBitmapRenderTarget1>() {
+            let before = (*target1.0).GetTextAntialiasMode();
+            assert_eq!((*target1.0).SetTextAntialiasMode(winapi::um::dwrite_1::DWRITE_TEXT_ANTIALIAS_MODE_GRAYSCALE), S_OK);
+            assert_eq!((*target1.0).GetTextAntialiasMode(), winapi::um::dwrite_1::DWRITE_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+            let _ = before;
+        }
+        std::mem::forget(target_com);
+        // ownership note: target_com wraps the same pointer released below — leak the wrapper
+        // deliberately so the single real release stays balanced.
+
+        // GdiInterop1 — font signatures and LOGFONT matching.
+        let interop_com = Com(gdi_interop);
+        if let Some(interop1) = interop_com.query::<winapi::um::dwrite_3::IDWriteGdiInterop1>() {
+            // FONTSIGNATURE is 24 bytes (fsUsb[4] + fsCsb[2]) — winapi keeps it private.
+            let mut signature = [0u32; 6];
+            assert_eq!((*interop1.0).GetFontSignature_1(font, signature.as_mut_ptr() as *mut _), S_OK);
+            let mut face_for_sig: *mut IDWriteFontFace = ptr::null_mut();
+            assert_eq!((*font).CreateFontFace(&mut face_for_sig), S_OK);
+            assert_eq!((*interop1.0).GetFontSignature_2(face_for_sig, signature.as_mut_ptr() as *mut _), S_OK);
+            (*(face_for_sig.cast::<IUnknown>())).Release();
+            let mut logfont2: winapi::um::wingdi::LOGFONTW = std::mem::zeroed();
+            logfont2.lfHeight = -20;
+            // The input set is mandatory — filter the genuine system set.
+            let factory3_com = Com(factory.0 as *mut winapi::um::dwrite_3::IDWriteFactory3);
+            let mut factory3_ptr: *mut winapi::um::dwrite_3::IDWriteFactory3 = ptr::null_mut();
+            assert_eq!(
+                (*(factory.0.cast::<IUnknown>())).QueryInterface(
+                    &winapi::um::dwrite_3::IDWriteFactory3::uuidof() as *const _ as *const GUID,
+                    &mut factory3_ptr as *mut _ as *mut _,
+                ),
+                S_OK
+            );
+            std::mem::forget(factory3_com);
+            let mut system_set: *mut winapi::um::dwrite_3::IDWriteFontSet = ptr::null_mut();
+            let hr_set = if factory3_ptr.is_null() { -1 } else { (*factory3_ptr).GetSystemFontSet(&mut system_set) };
+            let mut filtered: *mut winapi::um::dwrite_3::IDWriteFontSet = ptr::null_mut();
+            if hr_set == S_OK && !system_set.is_null() {
+                assert_eq!((*interop1.0).GetMatchingFontsByLOGFONT(&logfont2, system_set, &mut filtered), S_OK);
+                (*(system_set.cast::<IUnknown>())).Release();
+            }
+            if !factory3_ptr.is_null() {
+                (*(factory3_ptr.cast::<IUnknown>())).Release();
+            }
+            if !filtered.is_null() {
+                (*(filtered.cast::<IUnknown>())).Release();
+            }
+        }
+        std::mem::forget(interop_com);
+
         (*(target.cast::<IUnknown>())).Release();
         (*(face.cast::<IUnknown>())).Release();
         (*(font.cast::<IUnknown>())).Release();

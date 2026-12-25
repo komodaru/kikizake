@@ -207,6 +207,22 @@ fn dwrite_fontset_builder_reference_and_resource() {
         };
         assert_eq!((*system_set).GetPropertyOccurrenceCount(&property, &mut occurrence_count), S_OK);
         assert!(occurrence_count >= 1, "the font's own family name occurs in the set");
+
+        // The values object is genuinely an IDWriteStringList — exercise its surface.
+        let string_list = values_list as *mut winapi::um::dwrite_3::IDWriteStringList;
+        assert!((*string_list).GetCount() >= 1);
+        // Property-value strings need not carry locales — E_INVALIDARG is the documented
+        // outcome for a locale-less entry, and a successful length round trip is the other.
+        let mut locale_len = 0u32;
+        let locale_hr = (*string_list).GetLocaleNameLength(0, &mut locale_len);
+        assert!(
+            locale_hr == S_OK || locale_hr == winapi::shared::winerror::E_INVALIDARG as i32,
+            "locale length query hr={locale_hr:#x}"
+        );
+        if locale_hr == S_OK && locale_len > 0 {
+            let mut locale_buf = vec![0u16; locale_len as usize + 1];
+            assert_eq!((*string_list).GetLocaleName(0, locale_buf.as_mut_ptr(), locale_len + 1), S_OK);
+        }
         (*(values_list.cast::<IUnknown>())).Release();
 
         // CreateFontFace from the reference — a real usable face.
@@ -359,6 +375,20 @@ fn dwrite_font_resource_and_versioned_collection() {
         let mut res_reference: *mut winapi::um::dwrite_3::IDWriteFontFaceReference1 = ptr::null_mut();
         assert_eq!((*res).CreateFontFaceReference(DWRITE_FONT_SIMULATIONS_NONE, ptr::null(), 0, &mut res_reference), S_OK);
         assert!(!res_reference.is_null());
+
+        // FontFaceReference1 — the axis-aware surface.
+        let mut ref_face: *mut winapi::um::dwrite_3::IDWriteFontFace5 = ptr::null_mut();
+        assert_eq!((*res_reference).CreateFontFace(&mut ref_face), S_OK);
+        assert!(!ref_face.is_null());
+        (*(ref_face.cast::<IUnknown>())).Release();
+        let ref_axis_count = (*res_reference).GetFontAxisValueCount();
+        if ref_axis_count > 0 {
+            let mut ref_values = vec![std::mem::zeroed::<winapi::um::dwrite_3::DWRITE_FONT_AXIS_VALUE>(); ref_axis_count as usize];
+            assert_eq!((*res_reference).GetFontAxisValues(ref_values.as_mut_ptr(), ref_axis_count), S_OK);
+        } else {
+            // Even without axes the query round-trips successfully with an empty array.
+            assert_eq!((*res_reference).GetFontAxisValues(ptr::null_mut(), 0), S_OK);
+        }
 
         (*(res_face.cast::<IUnknown>())).Release();
         (*(res_reference.cast::<IUnknown>())).Release();

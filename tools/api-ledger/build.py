@@ -2160,31 +2160,32 @@ NATIVE_API_TESTS = {
             IDWriteTextAnalyzer_GetGlyphPlacements IDWriteTextAnalyzer_GetGlyphs
         """,
         "dwrite_text_analyzer_script_bidi_breakpoints_and_substitution": """
+            IDWriteTextAnalysisSink_SetBidiLevel IDWriteTextAnalysisSink_SetLineBreakpoints
+            IDWriteTextAnalysisSink_SetNumberSubstitution IDWriteTextAnalysisSink_SetScriptAnalysis
+            IDWriteTextAnalysisSource_GetLocaleName IDWriteTextAnalysisSource_GetNumberSubstitution
+            IDWriteTextAnalysisSource_GetParagraphReadingDirection
+            IDWriteTextAnalysisSource_GetTextAtPosition IDWriteTextAnalysisSource_GetTextBeforePosition
             IDWriteTextAnalyzer_AnalyzeBidi IDWriteTextAnalyzer_AnalyzeLineBreakpoints
             IDWriteTextAnalyzer_AnalyzeNumberSubstitution IDWriteTextAnalyzer_AnalyzeScript
-            IDWriteTextAnalysisSource_GetLocaleName IDWriteTextAnalysisSource_GetNumberSubstitution
-            IDWriteTextAnalysisSource_GetParagraphReadingDirection IDWriteTextAnalysisSource_GetTextAtPosition
-            IDWriteTextAnalysisSource_GetTextBeforePosition IDWriteTextAnalysisSink_SetBidiLevel
-            IDWriteTextAnalysisSink_SetLineBreakpoints IDWriteTextAnalysisSink_SetNumberSubstitution
-            IDWriteTextAnalysisSink_SetScriptAnalysis
         """,
+    
     },
     "tests/windows_dwrite_core_api.rs": {
         "dwrite_factory_creation_surface": """
-            DWriteCreateFactory IDWriteFactory_GetSystemFontCollection IDWriteFactory_CreateCustomFontCollection
-            IDWriteFactory_RegisterFontCollectionLoader IDWriteFactory_UnregisterFontCollectionLoader
-            IDWriteFactory_CreateFontFileReference IDWriteFactory_CreateCustomFontFileReference
-            IDWriteFactory_CreateFontFace IDWriteFactory_CreateRenderingParams
-            IDWriteFactory_CreateMonitorRenderingParams IDWriteFactory_CreateCustomRenderingParams
-            IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontFileLoader
-            IDWriteFactory_CreateTextFormat IDWriteFactory_CreateTypography IDWriteFactory_GetGdiInterop
-            IDWriteFactory_CreateTextLayout IDWriteFactory_CreateGdiCompatibleTextLayout
-            IDWriteFactory_CreateEllipsisTrimmingSign IDWriteFactory_CreateTextAnalyzer
-            IDWriteFactory_CreateNumberSubstitution IDWriteFactory_CreateGlyphRunAnalysis
-            IDWriteFontFile_GetReferenceKey IDWriteFontFile_Analyze IDWriteFontFile_GetLoader
-            IDWriteFontFileLoader_CreateStreamFromKey IDWriteFontFileStream_ReadFileFragment
-            IDWriteFontFileStream_ReleaseFileFragment IDWriteFontFileStream_GetFileSize
-            IDWriteFontFileStream_GetLastWriteTime
+            DWriteCreateFactory IDWriteFactory_CreateCustomFontCollection
+            IDWriteFactory_CreateCustomFontFileReference IDWriteFactory_CreateCustomRenderingParams
+            IDWriteFactory_CreateEllipsisTrimmingSign IDWriteFactory_CreateFontFace
+            IDWriteFactory_CreateFontFileReference IDWriteFactory_CreateGdiCompatibleTextLayout
+            IDWriteFactory_CreateGlyphRunAnalysis IDWriteFactory_CreateMonitorRenderingParams
+            IDWriteFactory_CreateNumberSubstitution IDWriteFactory_CreateRenderingParams
+            IDWriteFactory_CreateTextAnalyzer IDWriteFactory_CreateTextFormat
+            IDWriteFactory_CreateTextLayout IDWriteFactory_CreateTypography IDWriteFactory_GetGdiInterop
+            IDWriteFactory_GetSystemFontCollection IDWriteFactory_RegisterFontCollectionLoader
+            IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontCollectionLoader
+            IDWriteFactory_UnregisterFontFileLoader IDWriteFontFileLoader_CreateStreamFromKey
+            IDWriteFontFileStream_GetFileSize IDWriteFontFileStream_GetLastWriteTime
+            IDWriteFontFileStream_ReadFileFragment IDWriteFontFileStream_ReleaseFileFragment
+            IDWriteFontFile_Analyze IDWriteFontFile_GetLoader IDWriteFontFile_GetReferenceKey
         """,
         "dwrite_text_format_properties": """
             IDWriteTextFormat_GetFlowDirection IDWriteTextFormat_GetFontCollection
@@ -2194,55 +2195,59 @@ NATIVE_API_TESTS = {
             IDWriteTextFormat_GetLineSpacing IDWriteTextFormat_GetLocaleName
             IDWriteTextFormat_GetLocaleNameLength IDWriteTextFormat_GetParagraphAlignment
             IDWriteTextFormat_GetReadingDirection IDWriteTextFormat_GetTextAlignment
-            IDWriteTextFormat_GetTrimming IDWriteTextFormat_GetWordWrapping IDWriteTextFormat_SetFlowDirection
-            IDWriteTextFormat_SetIncrementalTabStop IDWriteTextFormat_SetLineSpacing
-            IDWriteTextFormat_SetParagraphAlignment IDWriteTextFormat_SetReadingDirection
-            IDWriteTextFormat_SetTextAlignment IDWriteTextFormat_SetTrimming IDWriteTextFormat_SetWordWrapping
+            IDWriteTextFormat_GetTrimming IDWriteTextFormat_GetWordWrapping
+            IDWriteTextFormat_SetFlowDirection IDWriteTextFormat_SetIncrementalTabStop
+            IDWriteTextFormat_SetLineSpacing IDWriteTextFormat_SetParagraphAlignment
+            IDWriteTextFormat_SetReadingDirection IDWriteTextFormat_SetTextAlignment
+            IDWriteTextFormat_SetTrimming IDWriteTextFormat_SetWordWrapping
         """,
         "dwrite_text_layout_metrics_hit_testing_and_draw": """
+            IDWriteInlineObject_Draw IDWriteInlineObject_GetBreakConditions IDWriteInlineObject_GetMetrics
+            IDWriteInlineObject_GetOverhangMetrics IDWritePixelSnapping_GetCurrentTransform
+            IDWritePixelSnapping_GetPixelsPerDip IDWritePixelSnapping_IsPixelSnappingDisabled
             IDWriteTextLayout_DetermineMinWidth IDWriteTextLayout_Draw IDWriteTextLayout_GetClusterMetrics
-            IDWriteTextLayout_GetLineMetrics IDWriteTextLayout_GetMetrics IDWriteTextLayout_GetOverhangMetrics
-            IDWriteTextLayout_HitTestPoint IDWriteTextLayout_HitTestTextPosition
-            IDWriteTextLayout_HitTestTextRange IDWriteInlineObject_Draw IDWriteInlineObject_GetBreakConditions
-            IDWriteInlineObject_GetMetrics IDWriteInlineObject_GetOverhangMetrics
+            IDWriteTextLayout_GetLineMetrics IDWriteTextLayout_GetMetrics
+            IDWriteTextLayout_GetOverhangMetrics IDWriteTextLayout_HitTestPoint
+            IDWriteTextLayout_HitTestTextPosition IDWriteTextLayout_HitTestTextRange
             IDWriteTextRenderer_DrawGlyphRun IDWriteTextRenderer_DrawInlineObject
             IDWriteTextRenderer_DrawStrikethrough IDWriteTextRenderer_DrawUnderline
             IDWriteTextRenderer_GetCurrentTransform IDWriteTextRenderer_GetPixelsPerDip
-            IDWritePixelSnapping_IsPixelSnappingDisabled IDWritePixelSnapping_GetCurrentTransform
-            IDWritePixelSnapping_GetPixelsPerDip
         """,
         "dwrite_text_layout_surface": """
             IDWriteTextLayout_GetDrawingEffect IDWriteTextLayout_GetFontCollection
             IDWriteTextLayout_GetFontFamilyName IDWriteTextLayout_GetFontFamilyNameLength
             IDWriteTextLayout_GetFontSize IDWriteTextLayout_GetFontStretch IDWriteTextLayout_GetFontStyle
-            IDWriteTextLayout_GetFontWeight IDWriteTextLayout_GetInlineObject IDWriteTextLayout_GetLocaleName
-            IDWriteTextLayout_GetLocaleNameLength IDWriteTextLayout_GetMaxHeight IDWriteTextLayout_GetMaxWidth
-            IDWriteTextLayout_GetStrikethrough IDWriteTextLayout_GetTypography IDWriteTextLayout_GetUnderline
-            IDWriteTextLayout_SetDrawingEffect IDWriteTextLayout_SetFontCollection IDWriteTextLayout_SetFontSize
-            IDWriteTextLayout_SetFontStretch IDWriteTextLayout_SetFontStyle IDWriteTextLayout_SetFontWeight
-            IDWriteTextLayout_SetInlineObject IDWriteTextLayout_SetLocaleName IDWriteTextLayout_SetMaxHeight
-            IDWriteTextLayout_SetMaxWidth IDWriteTextLayout_SetStrikethrough IDWriteTextLayout_SetTypography
+            IDWriteTextLayout_GetFontWeight IDWriteTextLayout_GetInlineObject
+            IDWriteTextLayout_GetLocaleName IDWriteTextLayout_GetLocaleNameLength
+            IDWriteTextLayout_GetMaxHeight IDWriteTextLayout_GetMaxWidth IDWriteTextLayout_GetStrikethrough
+            IDWriteTextLayout_GetTypography IDWriteTextLayout_GetUnderline
+            IDWriteTextLayout_SetDrawingEffect IDWriteTextLayout_SetFontCollection
+            IDWriteTextLayout_SetFontSize IDWriteTextLayout_SetFontStretch IDWriteTextLayout_SetFontStyle
+            IDWriteTextLayout_SetFontWeight IDWriteTextLayout_SetInlineObject
+            IDWriteTextLayout_SetLocaleName IDWriteTextLayout_SetMaxHeight IDWriteTextLayout_SetMaxWidth
+            IDWriteTextLayout_SetStrikethrough IDWriteTextLayout_SetTypography
             IDWriteTextLayout_SetUnderline
         """,
         "dwrite_typography_renderingparams_and_localized_strings": """
-            IDWriteTypography_AddFontFeature IDWriteTypography_GetFontFeature
-            IDWriteTypography_GetFontFeatureCount IDWriteRenderingParams_GetClearTypeLevel
-            IDWriteRenderingParams_GetEnhancedContrast IDWriteRenderingParams_GetGamma
-            IDWriteRenderingParams_GetPixelGeometry IDWriteRenderingParams_GetRenderingMode
             IDWriteLocalizedStrings_FindLocaleName IDWriteLocalizedStrings_GetCount
             IDWriteLocalizedStrings_GetLocaleName IDWriteLocalizedStrings_GetLocaleNameLength
             IDWriteLocalizedStrings_GetString IDWriteLocalizedStrings_GetStringLength
+            IDWriteRenderingParams_GetClearTypeLevel IDWriteRenderingParams_GetEnhancedContrast
+            IDWriteRenderingParams_GetGamma IDWriteRenderingParams_GetPixelGeometry
+            IDWriteRenderingParams_GetRenderingMode IDWriteTypography_AddFontFeature
+            IDWriteTypography_GetFontFeature IDWriteTypography_GetFontFeatureCount
         """,
+    
     },
     "tests/windows_dwrite_font_api.rs": {
         "dwrite_font_collection_family_and_font_surface": """
             IDWriteFontCollection_FindFamilyName IDWriteFontCollection_GetFontFamily
             IDWriteFontCollection_GetFontFamilyCount IDWriteFontFamily_GetFamilyNames
-            IDWriteFontFamily_GetFirstMatchingFont IDWriteFontFamily_GetMatchingFonts IDWriteFontList_GetFont
-            IDWriteFontList_GetFontCount IDWriteFontList_GetFontCollection IDWriteFont_CreateFontFace
-            IDWriteFont_GetFaceNames IDWriteFont_GetInformationalStrings IDWriteFont_GetMetrics
-            IDWriteFont_GetSimulations IDWriteFont_GetStretch IDWriteFont_GetStyle IDWriteFont_GetWeight
-            IDWriteFont_HasCharacter IDWriteFont_IsSymbolFont
+            IDWriteFontFamily_GetFirstMatchingFont IDWriteFontFamily_GetMatchingFonts
+            IDWriteFontList_GetFont IDWriteFontList_GetFontCollection IDWriteFontList_GetFontCount
+            IDWriteFont_CreateFontFace IDWriteFont_GetFaceNames IDWriteFont_GetInformationalStrings
+            IDWriteFont_GetMetrics IDWriteFont_GetSimulations IDWriteFont_GetStretch IDWriteFont_GetStyle
+            IDWriteFont_GetWeight IDWriteFont_HasCharacter IDWriteFont_IsSymbolFont
         """,
         "dwrite_font_face_metrics_tables_and_outlines": """
             IDWriteFontFace_GetDesignGlyphMetrics IDWriteFontFace_GetFiles
@@ -2253,27 +2258,36 @@ NATIVE_API_TESTS = {
             IDWriteFontFace_ReleaseFontTable IDWriteFontFace_TryGetFontTable
         """,
         "dwrite_font_face_versioned_surfaces": """
-            IDWriteFont1_GetMetrics IDWriteFont1_GetPanose IDWriteFont1_IsMonospacedFont
-            IDWriteFont2_IsColorFont IDWriteFontFace1_GetCaretMetrics IDWriteFontFace1_GetDesignGlyphAdvances
-            IDWriteFontFace1_GetGdiCompatibleGlyphAdvances IDWriteFontFace1_GetGdiCompatibleMetrics
-            IDWriteFontFace1_GetKerningPairAdjustments IDWriteFontFace1_GetMetrics
-            IDWriteFontFace1_GetRecommendedRenderingMode IDWriteFontFace1_GetUnicodeRanges
-            IDWriteFontFace1_GetVerticalGlyphVariants IDWriteFontFace1_HasKerningPairs
-            IDWriteFontFace1_HasVerticalGlyphVariants IDWriteFontFace1_IsMonospacedFont
-            IDWriteFontFace2_IsColorFont IDWriteFontFace3_AreCharactersLocal IDWriteFontFace3_AreGlyphsLocal
-            IDWriteFontFace3_GetColorPaletteCount IDWriteFontFace3_GetFontFaceReference
-            IDWriteFontFace3_GetPaletteEntries IDWriteFontFace3_GetPaletteEntryCount
-            IDWriteFontFace3_GetRecommendedRenderingMode IDWriteFontFace3_IsCharacterLocal
-            IDWriteFontFace3_IsColorFont IDWriteFontFace3_IsGlyphLocal IDWriteFontFaceReference_GetLocality
-            IDWriteFontResource_HasVariations IDWriteFontFace5_Equals IDWriteFontFace5_GetFontResource
-            IDWriteFontFace5_HasVariations IDWriteFont3_Equals IDWriteFontFaceReference_Equals
-            IDWriteFontFace3_GetFaceNames IDWriteFontFace3_GetFamilyNames
-            IDWriteFontFace3_GetInformationalStrings
+            IDWriteFont1_GetMetrics IDWriteFont1_GetPanose IDWriteFont1_GetUnicodeRanges
+            IDWriteFont1_IsMonospacedFont IDWriteFont2_IsColorFont IDWriteFont3_CreateFontFace
+            IDWriteFont3_Equals IDWriteFont3_GetFontFaceReference IDWriteFont3_GetLocality
+            IDWriteFont3_HasCharacter IDWriteFontFace1_GetCaretMetrics
+            IDWriteFontFace1_GetDesignGlyphAdvances IDWriteFontFace1_GetGdiCompatibleGlyphAdvances
+            IDWriteFontFace1_GetGdiCompatibleMetrics IDWriteFontFace1_GetKerningPairAdjustments
+            IDWriteFontFace1_GetMetrics IDWriteFontFace1_GetRecommendedRenderingMode
+            IDWriteFontFace1_GetUnicodeRanges IDWriteFontFace1_GetVerticalGlyphVariants
+            IDWriteFontFace1_HasKerningPairs IDWriteFontFace1_HasVerticalGlyphVariants
+            IDWriteFontFace1_IsMonospacedFont IDWriteFontFace2_IsColorFont
+            IDWriteFontFace3_AreCharactersLocal IDWriteFontFace3_AreGlyphsLocal
+            IDWriteFontFace3_GetColorPaletteCount IDWriteFontFace3_GetFaceNames
+            IDWriteFontFace3_GetFamilyNames IDWriteFontFace3_GetFontFaceReference
+            IDWriteFontFace3_GetInformationalStrings IDWriteFontFace3_GetPaletteEntries
+            IDWriteFontFace3_GetPaletteEntryCount IDWriteFontFace3_GetPanose
+            IDWriteFontFace3_GetRecommendedRenderingMode IDWriteFontFace3_GetStretch
+            IDWriteFontFace3_GetStyle IDWriteFontFace3_GetWeight IDWriteFontFace3_HasCharacter
+            IDWriteFontFace3_IsCharacterLocal IDWriteFontFace3_IsColorFont IDWriteFontFace3_IsGlyphLocal
+            IDWriteFontFace5_Equals IDWriteFontFace5_GetFontResource IDWriteFontFace5_HasVariations
+            IDWriteFontFaceReference_Equals IDWriteFontFaceReference_GetFileSize
+            IDWriteFontFaceReference_GetFileTime IDWriteFontFaceReference_GetLocalFileSize
+            IDWriteFontFaceReference_GetLocality IDWriteFontFamily1_GetFont
+            IDWriteFontFamily1_GetFontLocality IDWriteFontList1_GetFont IDWriteFontList1_GetFontLocality
+            IDWriteFontResource_HasVariations
         """,
         "dwrite_glyph_run_analysis_surface": """
             IDWriteGlyphRunAnalysis_CreateAlphaTexture IDWriteGlyphRunAnalysis_GetAlphaBlendParams
             IDWriteGlyphRunAnalysis_GetAlphaTextureBounds
         """,
+    
     },
     "tests/windows_dwrite_modern_api.rs": {
         "dwrite_color_glyph_pipeline": """
@@ -2282,69 +2296,79 @@ NATIVE_API_TESTS = {
             IDWriteFontFace4_ReleaseGlyphImageData
         """,
         "dwrite_factory4_through_8_manual_dispatch": """
-            IDWriteFactory4_ComputeGlyphOrigins IDWriteFactory4_TranslateColorGlyphRun
-            IDWriteFactory8_TranslateColorGlyphRun IDWriteFactory5_AnalyzeContainerType
-            IDWriteFactory3_GetFontDownloadQueue
+            IDWriteFactory3_GetFontDownloadQueue IDWriteFactory4_ComputeGlyphOrigins
+            IDWriteFactory4_TranslateColorGlyphRun IDWriteFactory5_AnalyzeContainerType
+            IDWriteFactory8_TranslateColorGlyphRun
         """,
         "dwrite_factory5_loaders_and_unpack": """
-            IDWriteFactory5_CreateInMemoryFontFileLoader IDWriteFactory5_CreateHttpFontFileLoader
-            IDWriteFactory5_UnpackFontFile IDWriteFactory5_CreateFontSetBuilder
+            IDWriteFactory5_CreateFontSetBuilder IDWriteFactory5_CreateHttpFontFileLoader
+            IDWriteFactory5_CreateInMemoryFontFileLoader IDWriteFactory5_UnpackFontFile
             IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontFileLoader
+            IDWriteFontFileLoader_CreateStreamFromKey IDWriteFontFileStream_ReadFileFragment
+            IDWriteFontFileStream_ReleaseFileFragment
             IDWriteInMemoryFontFileLoader_CreateInMemoryFontFileReference
-            IDWriteInMemoryFontFileLoader_GetFileCount IDWriteFontFileLoader_CreateStreamFromKey
-            IDWriteFontFileStream_ReadFileFragment IDWriteFontFileStream_ReleaseFileFragment
+            IDWriteInMemoryFontFileLoader_GetFileCount
         """,
         "dwrite_factory6_7_axis_surface": """
-            IDWriteFactory6_CreateTextFormat IDWriteFactory6_GetSystemFontSet
-            IDWriteFactory6_GetSystemFontCollection IDWriteFactory6_CreateFontCollectionFromFontSet
-            IDWriteFactory6_CreateFontSetBuilder IDWriteFactory6_CreateFontFaceReference
-            IDWriteFactory6_CreateFontResource IDWriteFactory7_GetSystemFontSet
-            IDWriteFactory7_GetSystemFontCollection
+            IDWriteFactory6_CreateFontCollectionFromFontSet IDWriteFactory6_CreateFontFaceReference
+            IDWriteFactory6_CreateFontResource IDWriteFactory6_CreateFontSetBuilder
+            IDWriteFactory6_CreateTextFormat IDWriteFactory6_GetSystemFontCollection
+            IDWriteFactory6_GetSystemFontSet IDWriteFactory7_GetSystemFontCollection
+            IDWriteFactory7_GetSystemFontSet
         """,
         "dwrite_factory_version_chain_and_fontset": """
             IDWriteFactory1_CreateCustomRenderingParams IDWriteFactory2_CreateCustomRenderingParams
-            IDWriteFactory3_CreateCustomRenderingParams IDWriteFactory2_CreateGlyphRunAnalysis
-            IDWriteFactory3_CreateGlyphRunAnalysis IDWriteFactory2_GetSystemFontFallback
-            IDWriteFactory2_CreateFontFallbackBuilder IDWriteFactory2_TranslateColorGlyphRun
-            IDWriteFactory3_CreateFontFaceReference IDWriteFactory3_GetSystemFontSet
-            IDWriteFactory3_CreateFontSetBuilder IDWriteFactory3_CreateFontCollectionFromFontSet
-            IDWriteFactory3_GetSystemFontCollection IDWriteFactory3_GetFontDownloadQueue
-            IDWriteFontSet_FindFontFaceReference IDWriteFontSet_GetFontCount IDWriteFontSet_GetFontFaceReference
-            IDWriteFontSet_GetMatchingFonts IDWriteFontSet_GetPropertyOccurrenceCount
-            IDWriteFontSet_GetPropertyValues
+            IDWriteFactory2_CreateFontFallbackBuilder IDWriteFactory2_CreateGlyphRunAnalysis
+            IDWriteFactory2_GetSystemFontFallback IDWriteFactory2_TranslateColorGlyphRun
+            IDWriteFactory3_CreateCustomRenderingParams IDWriteFactory3_CreateFontCollectionFromFontSet
+            IDWriteFactory3_CreateFontFaceReference IDWriteFactory3_CreateFontSetBuilder
+            IDWriteFactory3_CreateGlyphRunAnalysis IDWriteFactory3_GetFontDownloadQueue
+            IDWriteFactory3_GetSystemFontCollection IDWriteFactory3_GetSystemFontSet
+            IDWriteFontSet_FindFontFaceReference IDWriteFontSet_GetFontCount
+            IDWriteFontSet_GetFontFaceReference IDWriteFontSet_GetMatchingFonts
+            IDWriteFontSet_GetPropertyOccurrenceCount IDWriteFontSet_GetPropertyValues
+            IDWriteStringList_GetCount IDWriteStringList_GetLocaleName IDWriteStringList_GetLocaleNameLength
+            IDWriteStringList_GetString IDWriteStringList_GetStringLength
         """,
         "dwrite_font_fallback_builder_and_mapping": """
             IDWriteFontFallbackBuilder_AddMapping IDWriteFontFallbackBuilder_AddMappings
             IDWriteFontFallbackBuilder_CreateFontFallback IDWriteFontFallback_MapCharacters
         """,
         "dwrite_font_resource_and_versioned_collection": """
+            IDWriteFontCollection1_GetFontFamily IDWriteFontCollection1_GetFontSet
+            IDWriteFontFaceReference1_CreateFontFace IDWriteFontFaceReference1_GetFontAxisValueCount
+            IDWriteFontFaceReference1_GetFontAxisValues IDWriteFontFamily1_GetFontFaceReference
+            IDWriteFontFamily1_GetMatchingFonts IDWriteFontList1_GetFontFaceReference
             IDWriteFontResource_CreateFontFace IDWriteFontResource_CreateFontFaceReference
             IDWriteFontResource_GetAxisNames IDWriteFontResource_GetAxisValueNameCount
             IDWriteFontResource_GetAxisValueNames IDWriteFontResource_GetDefaultFontAxisValues
             IDWriteFontResource_GetFontAxisAttributes IDWriteFontResource_GetFontAxisCount
             IDWriteFontResource_GetFontAxisRanges IDWriteFontResource_GetFontFaceIndex
-            IDWriteFontResource_GetFontFile IDWriteFontResource_HasVariations IDWriteFontCollection1_GetFontSet
-            IDWriteFontCollection1_GetFontFamily IDWriteFontFamily1_GetFontFaceReference
-            IDWriteFontFamily1_GetMatchingFonts IDWriteFontList1_GetFontFaceReference
+            IDWriteFontResource_GetFontFile IDWriteFontResource_HasVariations
         """,
         "dwrite_fontset_builder_reference_and_resource": """
+            IDWriteFontFaceReference_CreateFontFace IDWriteFontFaceReference_CreateFontFaceWithSimulations
+            IDWriteFontFaceReference_GetFontFaceIndex IDWriteFontFaceReference_GetFontFile
+            IDWriteFontFaceReference_GetLocality IDWriteFontFaceReference_GetSimulations
             IDWriteFontSetBuilder_AddFontFaceReference IDWriteFontSetBuilder_AddFontSet
-            IDWriteFontSetBuilder_CreateFontSet IDWriteFontFaceReference_CreateFontFace
-            IDWriteFontFaceReference_CreateFontFaceWithSimulations IDWriteFontFaceReference_GetFontFaceIndex
-            IDWriteFontFaceReference_GetFontFile IDWriteFontFaceReference_GetLocality
-            IDWriteFontFaceReference_GetSimulations
+            IDWriteFontSetBuilder_CreateFontSet
         """,
+    
     },
     "tests/windows_dwrite_render_api.rs": {
         "dwrite_bitmap_render_target_draws_real_ink": """
-            IDWriteBitmapRenderTarget_DrawGlyphRun IDWriteBitmapRenderTarget_GetMemoryDC
-            IDWriteBitmapRenderTarget_GetPixelsPerDip IDWriteBitmapRenderTarget_GetSize
-            IDWriteBitmapRenderTarget_Resize IDWriteBitmapRenderTarget_SetPixelsPerDip
+            IDWriteBitmapRenderTarget1_GetTextAntialiasMode IDWriteBitmapRenderTarget1_SetTextAntialiasMode
+            IDWriteBitmapRenderTarget_DrawGlyphRun IDWriteBitmapRenderTarget_GetCurrentTransform
+            IDWriteBitmapRenderTarget_GetMemoryDC IDWriteBitmapRenderTarget_GetPixelsPerDip
+            IDWriteBitmapRenderTarget_GetSize IDWriteBitmapRenderTarget_Resize
+            IDWriteBitmapRenderTarget_SetCurrentTransform IDWriteBitmapRenderTarget_SetPixelsPerDip
+            IDWriteGdiInterop1_GetFontSignature IDWriteGdiInterop1_GetMatchingFontsByLOGFONT
         """,
         "dwrite_gdi_interop_conversions": """
             IDWriteGdiInterop_ConvertFontFaceToLOGFONT IDWriteGdiInterop_ConvertFontToLOGFONT
             IDWriteGdiInterop_CreateFontFaceFromHdc IDWriteGdiInterop_CreateFontFromLOGFONT
         """,
+    
     },
     "tests/windows_dwrite_versioned_api.rs": {
         "dwrite_text_analyzer_spacing_and_justification": """
@@ -2353,27 +2377,29 @@ NATIVE_API_TESTS = {
             IDWriteTextAnalyzer2_GetTypographicFeatures
         """,
         "dwrite_text_analyzer_versioned_surfaces": """
+            IDWriteTextAnalysisSink1_SetGlyphOrientation
+            IDWriteTextAnalysisSource1_GetVerticalGlyphOrientation
             IDWriteTextAnalyzer1_AnalyzeVerticalGlyphOrientation IDWriteTextAnalyzer1_GetBaseline
             IDWriteTextAnalyzer1_GetGlyphOrientationTransform IDWriteTextAnalyzer1_GetScriptProperties
-            IDWriteTextAnalyzer1_GetTextComplexity IDWriteTextAnalysisSource1_GetVerticalGlyphOrientation
-            IDWriteTextAnalysisSink1_SetGlyphOrientation
+            IDWriteTextAnalyzer1_GetTextComplexity
         """,
         "dwrite_text_format_versioned_surfaces": """
-            IDWriteTextFormat1_GetLastLineWrapping IDWriteTextFormat1_SetLastLineWrapping
-            IDWriteTextFormat1_GetOpticalAlignment IDWriteTextFormat1_SetOpticalAlignment
-            IDWriteTextFormat1_GetVerticalGlyphOrientation IDWriteTextFormat1_SetVerticalGlyphOrientation
+            IDWriteTextFormat1_GetLastLineWrapping IDWriteTextFormat1_GetOpticalAlignment
+            IDWriteTextFormat1_GetVerticalGlyphOrientation IDWriteTextFormat1_SetLastLineWrapping
+            IDWriteTextFormat1_SetOpticalAlignment IDWriteTextFormat1_SetVerticalGlyphOrientation
             IDWriteTextFormat2_GetLineSpacing IDWriteTextFormat2_SetLineSpacing
         """,
         "dwrite_text_layout_versioned_surfaces": """
             IDWriteTextLayout1_GetCharacterSpacing IDWriteTextLayout1_GetPairKerning
             IDWriteTextLayout1_SetCharacterSpacing IDWriteTextLayout1_SetPairKerning
-            IDWriteTextLayout2_GetLastLineWrapping IDWriteTextLayout2_SetLastLineWrapping
-            IDWriteTextLayout2_GetMetrics IDWriteTextLayout2_GetOpticalAlignment
-            IDWriteTextLayout2_SetOpticalAlignment IDWriteTextLayout2_GetVerticalGlyphOrientation
+            IDWriteTextLayout2_GetLastLineWrapping IDWriteTextLayout2_GetMetrics
+            IDWriteTextLayout2_GetOpticalAlignment IDWriteTextLayout2_GetVerticalGlyphOrientation
+            IDWriteTextLayout2_SetLastLineWrapping IDWriteTextLayout2_SetOpticalAlignment
             IDWriteTextLayout2_SetVerticalGlyphOrientation IDWriteTextLayout3_GetLineMetrics
             IDWriteTextLayout3_GetLineSpacing IDWriteTextLayout3_InvalidateLayout
             IDWriteTextLayout3_SetLineSpacing
         """,
+    
     },
     "tests/windows_dxgi_adapter_api.rs": {
         "dxgi_factory1_enumerates_adapters_with_valid_desc1": """
