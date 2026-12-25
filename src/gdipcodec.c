@@ -94,6 +94,9 @@ static void status(const char *name, DWORD s) {
     say(" ");
     say_dec(s);
     end_line();
+    gp_flush();
+    return;
+    end_line();
 }
 
 void entry(void) {
