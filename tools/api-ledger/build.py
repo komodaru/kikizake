@@ -2739,6 +2739,127 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_gdi_core_api.rs": {
+        "gdi_dc_state_objects_coordinates_and_transforms_execute": """
+            CancelDC CombineTransform CreateBrushIndirect CreateCompatibleBitmap CreateCompatibleDC
+            CreateHatchBrush CreatePen CreatePenIndirect CreateRectRgn CreateSolidBrush
+            DPtoLP EnumObjects ExtCreatePen GdiFlush GdiGetBatchLimit
+            GdiSetBatchLimit GetArcDirection GetAspectRatioFilterEx GetBkColor GetBkMode
+            GetBoundsRect GetColorAdjustment GetCurrentObject GetCurrentPositionEx GetDC
+            GetDCBrushColor GetDCEx GetDCOrgEx GetDCPenColor GetDeviceCaps
+            GetGraphicsMode GetLayout GetMapMode GetMiterLimit GetNearestColor
+            GetObjectA GetObjectType GetObjectW GetPixel GetPolyFillMode
+            GetROP2 GetStockObject GetStretchBltMode GetTextAlign GetTextCharacterExtra
+            GetTextColor GetViewportExtEx GetViewportOrgEx GetWindowDC GetWindowExtEx
+            GetWindowOrgEx GetWorldTransform LPtoDP ModifyWorldTransform MoveToEx
+            OffsetViewportOrgEx OffsetWindowOrgEx ReleaseDC RestoreDC SaveDC
+            ScaleViewportExtEx ScaleWindowExtEx SelectObject SetArcDirection SetBkColor
+            SetBkMode SetBoundsRect SetColorAdjustment SetDCBrushColor SetDCPenColor
+            SetGraphicsMode SetLayout SetMapMode SetMapperFlags SetMiterLimit
+            SetPixel SetPixelV SetPolyFillMode SetROP2 SetStretchBltMode
+            SetTextAlign SetTextCharacterExtra SetTextColor SetTextJustification SetViewportExtEx
+            SetViewportOrgEx SetWindowExtEx SetWindowOrgEx SetWorldTransform UnrealizeObject
+            WindowFromDC
+        """,
+        "gdi_rectangles_regions_and_clipping_execute": """
+            AbortPath BeginPath CombineRgn CopyRect CreateEllipticRgn
+            CreateEllipticRgnIndirect CreatePolyPolygonRgn CreatePolygonRgn CreateRectRgn CreateRectRgnIndirect
+            CreateRoundRectRgn CreateSolidBrush EndPath EqualRect EqualRgn
+            ExcludeClipRect ExtCreateRegion ExtSelectClipRgn FillRect FillRgn
+            FrameRect FrameRgn GetClipBox GetClipRgn GetMetaRgn
+            GetRandomRgn GetRegionData GetRgnBox GetWindowRgn GetWindowRgnBox
+            InflateRect IntersectClipRect IntersectRect InvertRect InvertRgn
+            IsRectEmpty OffsetClipRgn OffsetRect OffsetRgn PaintRgn
+            PtInRect PtInRegion PtVisible RectInRegion RectVisible
+            Rectangle SelectClipPath SelectClipRgn SetMetaRgn SetRect
+            SetRectEmpty SetRectRgn SetWindowRgn SubtractRect UnionRect
+        """,
+        "gdi_bitmaps_dibs_and_palettes_execute": """
+            AnimatePalette CreateBitmap CreateBitmapIndirect CreateCompatibleBitmap CreateDIBPatternBrush
+            CreateDIBPatternBrushPt CreateDIBSection CreateDIBitmap CreateDiscardableBitmap CreateHalftonePalette
+            CreatePalette GetBitmapBits GetBitmapDimensionEx GetDC GetDIBColorTable
+            GetDIBits GetNearestPaletteIndex GetPaletteEntries GetSystemPaletteEntries GetSystemPaletteUse
+            RealizePalette ReleaseDC ResizePalette SelectObject SelectPalette
+            SetBitmapBits SetBitmapDimensionEx SetDIBColorTable SetDIBits SetDIBitsToDevice
+            SetPaletteEntries SetSystemPaletteUse StretchDIBits UpdateColors
+        """,
+    },
+    "tests/windows_gdi_draw_api.rs": {
+        "gdi_paths_lines_curves_and_filled_shapes_execute": """
+            AbortPath AngleArc Arc ArcTo BeginPath
+            Chord CloseFigure Ellipse EndPath FillPath
+            FixBrushOrgEx FlattenPath GetBrushOrgEx GetPath LineDDA
+            LineTo MoveToEx PathToRegion Pie PolyBezier
+            PolyBezierTo PolyDraw PolyPolygon PolyPolyline Polygon
+            Polyline PolylineTo Rectangle RoundRect SetBrushOrgEx
+            StrokeAndFillPath StrokePath WidenPath
+        """,
+        "gdi_bit_block_transfers_gradients_and_special_drawing_execute": """
+            AlphaBlend BitBlt CreateBitmap CreatePatternBrush CreateSolidBrush
+            DrawEdge DrawEscape DrawFocusRect DrawFrameControl DrawStateA
+            DrawStateW ExtFloodFill FloodFill GdiAlphaBlend GdiGradientFill
+            GdiTransparentBlt GradientFill GrayStringA GrayStringW LoadBitmapA
+            LoadBitmapW MaskBlt PaintDesktop PatBlt PlgBlt
+            SetPixel SetPixelV StretchBlt TransparentBlt
+        """,
+        "gdi_display_window_coordinate_and_paint_management_execute": """
+            BeginPaint ChangeDisplaySettingsA ChangeDisplaySettingsExA ChangeDisplaySettingsExW ChangeDisplaySettingsW
+            ClientToScreen CreateDCA CreateDCW CreateICA CreateICW
+            CreateRectRgn DeleteDC DrawAnimatedRects DrawCaption EndPaint
+            EnumDisplayDevicesA EnumDisplayDevicesW EnumDisplayMonitors EnumDisplaySettingsA EnumDisplaySettingsExA
+            EnumDisplaySettingsExW EnumDisplaySettingsW ExcludeUpdateRgn GetDC GetMonitorInfoA
+            GetMonitorInfoW GetSysColor GetSysColorBrush GetUpdateRect GetUpdateRgn
+            InvalidateRect InvalidateRgn LockWindowUpdate MapWindowPoints MonitorFromPoint
+            MonitorFromRect MonitorFromWindow RedrawWindow ReleaseDC ResetDCA
+            ResetDCW ScreenToClient SetSysColors UpdateWindow ValidateRect
+            ValidateRgn wglSwapMultipleBuffers
+        """,
+    },
+    "tests/windows_gdi_text_api.rs": {
+        "gdi_font_creation_text_output_and_metrics_execute": """
+            CreateFontA CreateFontIndirectA CreateFontIndirectExA CreateFontIndirectExW CreateFontIndirectW
+            CreateFontW DeleteObject DrawTextA DrawTextExA DrawTextExW
+            DrawTextW EnumFontFamiliesA EnumFontFamiliesExA EnumFontFamiliesExW EnumFontFamiliesW
+            EnumFontsA EnumFontsW ExtTextOutA ExtTextOutW GetCharABCWidthsA
+            GetCharABCWidthsFloatA GetCharABCWidthsFloatW GetCharABCWidthsI GetCharABCWidthsW GetCharWidth32A
+            GetCharWidth32W GetCharWidthA GetCharWidthFloatA GetCharWidthFloatW GetCharWidthI
+            GetCharWidthW GetCharacterPlacementA GetCharacterPlacementW GetFontData GetFontLanguageInfo
+            GetFontUnicodeRanges GetGlyphIndicesA GetGlyphIndicesW GetGlyphOutlineA GetGlyphOutlineW
+            GetKerningPairsA GetKerningPairsW GetOutlineTextMetricsA GetOutlineTextMetricsW GetRasterizerCaps
+            GetStockObject GetTabbedTextExtentA GetTabbedTextExtentW GetTextExtentExPointA GetTextExtentExPointI
+            GetTextExtentExPointW GetTextExtentPoint32A GetTextExtentPoint32W GetTextExtentPointA GetTextExtentPointI
+            GetTextExtentPointW GetTextFaceA GetTextFaceW GetTextMetricsA GetTextMetricsW
+            PolyTextOutA PolyTextOutW SelectObject TabbedTextOutA TabbedTextOutW
+            TextOutA TextOutW
+        """,
+    },
+    "tests/windows_gdi_metafile_api.rs": {
+        "gdi_classic_metafiles_bits_copy_playback_and_enumeration_execute": """
+            CopyMetaFileA CopyMetaFileW DeleteMetaFile EnumMetaFile GetMetaFileA
+            GetMetaFileBitsEx GetMetaFileW PlayMetaFile SetMetaFileBitsEx CloseMetaFile
+            CreateMetaFileA CreateMetaFileW PlayMetaFileRecord
+        """,
+        "gdi_enhanced_metafiles_records_conversion_and_enumeration_execute": """
+            CopyEnhMetaFileA CopyEnhMetaFileW DeleteEnhMetaFile EnumEnhMetaFile GdiComment
+            GetEnhMetaFileA GetEnhMetaFileBits GetEnhMetaFileDescriptionA GetEnhMetaFileDescriptionW GetEnhMetaFileHeader
+            GetEnhMetaFilePaletteEntries GetEnhMetaFileW GetWinMetaFileBits PlayEnhMetaFile SetEnhMetaFileBits
+            CloseEnhMetaFile CreateEnhMetaFileA CreateEnhMetaFileW PlayEnhMetaFileRecord
+        """,
+    },
+    "tests/windows_gdi_font_embedding_api.rs": {
+        "gdi_font_resources_memresources_and_scalable_resources_execute": """
+            AddFontMemResourceEx AddFontResourceA AddFontResourceExA AddFontResourceExW AddFontResourceW
+            CreateScalableFontResourceA CreateScalableFontResourceW RemoveFontMemResourceEx RemoveFontResourceA RemoveFontResourceExA
+            RemoveFontResourceExW RemoveFontResourceW
+        """,
+        "gdi_font_embedding_validation_and_subset_packages_execute": """
+            CreateFontPackage DeleteObject GetStockObject MergeFontPackage SelectObject
+            TTCharToUnicode TTDeleteEmbeddedFont TTEmbedFont TTEmbedFontEx TTEmbedFontFromFileA
+            TTEnableEmbeddingForFacename TTGetEmbeddedFontInfo TTGetEmbeddingType TTGetNewFontName TTIsEmbeddingEnabled
+            TTIsEmbeddingEnabledForFacename TTLoadEmbeddedFont TTRunValidationTests TTRunValidationTestsEx
+        """,
+    },
+
     "tests/windows_directmanipulation_api.rs": {
         "directmanipulation_manager_viewport_content_and_input_execute": """
             IDirectManipulationManager_Activate IDirectManipulationManager_Deactivate
