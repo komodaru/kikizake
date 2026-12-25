@@ -19,6 +19,9 @@ mod d3d9;
 mod d3d9draw;
 mod d3dx9;
 mod ddraw;
+mod dcomp;
+mod xaudio2;
+mod dsound;
 mod gdi;
 mod gdiplus;
 mod opengl;
@@ -34,6 +37,7 @@ mod gdiddb;
 mod ntstr;
 mod ntcase;
 mod wicimage;
+mod wicapi;
 pub use wicimage::{bmp as wicimage_bmp, gif as wicimage_gif, png as wicimage_png, png_filter as wicimage_png_filter, png_channels as wicimage_png_channels, ico as wicimage_ico, tiff as wicimage_tiff, TiffImage as WicTiffImage, GifFrame as WicGifFrame, ADAM7 as WICIMAGE_ADAM7};
 
 pub use d3d11::{d3d11_base, d3d11_floats};
@@ -74,6 +78,9 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d11", d3d11::d3d11),
     ("wic", wic::wic),
     ("ddraw", ddraw::ddraw),
+    ("dcomp", dcomp::dcomp),
+    ("xaudio2", xaudio2::xaudio2),
+    ("dsound", dsound::dsound),
     ("d2d", d2d::d2d),
     ("d2dlimits", d2d::d2dlimits),
     ("d2dmatrix", d2dmatrix::d2dmatrix),
@@ -115,6 +122,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("wiccolor", wicimage::wiccolor),
     ("wicdecode", wicimage::wicdecode),
     ("wicencode", wicimage::wicencode),
+    ("wicapi", wicapi::wicapi),
     ("opengl", opengl::opengl),
     ("glstipple", opengl::glstipple),
     ("ntstr", ntstr::ntstr),

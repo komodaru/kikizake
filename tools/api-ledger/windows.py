@@ -11,6 +11,8 @@ from d3d12_rules import RULES as D3D12_RULES
 from d3d12_more_rules import RULES as D3D12_MORE_RULES
 from d3d9_more_rules import RULES as D3D9_MORE_RULES
 from d3dx9_rules import RULES as D3DX9_RULES
+from dcomp_rules import RULES as DCOMP_RULES
+from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 
@@ -250,6 +252,126 @@ RULES = {
         ("tab up", "tab up", "RtlUpcaseUnicodeChar"),
         ("tab down", "tab down", "RtlDowncaseUnicodeChar"),
     ],
+    "dsound": [
+        ("ds", "ds", "DirectSoundCreate"),
+        ("ds8", "ds", "DirectSoundCreate8"),
+        ("dscoop 2", "coop", "IDirectSound_SetCooperativeLevel"),
+        ("dscaps", "caps", "IDirectSound_GetCaps"),
+        ("dscompact", "compact", "IDirectSound_Compact"),
+        ("dsspeaker", "speaker", "IDirectSound_GetSpeakerConfig"),
+        ("dsspeakerset 4", "speakerset", "IDirectSound_SetSpeakerConfig"),
+        ("dsinit", "dsinit", "IDirectSound_Initialize"),
+        ("dsverify", "verify", "IDirectSound8_VerifyCertification"),
+        ("dsdeviceid playback", "deviceid", "Windows.Win32.Media.Audio.DirectSound.GetDeviceID"),
+        ("dsbuf 0 1000 pcm16s44 freq pan vol", "dsbuf 0", "IDirectSound_CreateSoundBuffer"),
+        ("dsbdup 1 0", "bdup", "IDirectSound_DuplicateSoundBuffer"),
+        ("dsbcaps 0", "bcaps", "IDirectSoundBuffer_GetCaps"),
+        ("dsbfmt 0", "bfmt", "IDirectSoundBuffer_GetFormat"),
+        ("dsbget 0 freq", "bget freq", "IDirectSoundBuffer_GetFrequency"),
+        ("dsbget 0 pan", "bget pan", "IDirectSoundBuffer_GetPan"),
+        ("dsbget 0 vol", "bget vol", "IDirectSoundBuffer_GetVolume"),
+        ("dsbget 0 status", "bget status", "IDirectSoundBuffer_GetStatus"),
+        ("dsbget 0 pos", "bget pos", "IDirectSoundBuffer_GetCurrentPosition"),
+        ("dsbset 0 freq 44100", "bset freq", "IDirectSoundBuffer_SetFrequency"),
+        ("dsbset 0 pan 0", "bset pan", "IDirectSoundBuffer_SetPan"),
+        ("dsbset 0 vol 0", "bset vol", "IDirectSoundBuffer_SetVolume"),
+        ("dsbset 0 pos 0", "bset pos", "IDirectSoundBuffer_SetCurrentPosition"),
+        ("dsbplay 0 0", "bplay", "IDirectSoundBuffer_Play"),
+        ("dsbstop 0", "bstop", "IDirectSoundBuffer_Stop"),
+        ("dsbrestore 0", "brestore", "IDirectSoundBuffer_Restore"),
+        ("dsbinit 0", "binit", "IDirectSoundBuffer_Initialize"),
+        ("dsbsetfmt 0 pcm16s44", "bsetfmt", "IDirectSoundBuffer_SetFormat"),
+        ("dsblock 0 0 32 0", "block", "IDirectSoundBuffer_Lock"),
+        ("dsbunlock 0", "bunlock", "IDirectSoundBuffer_Unlock"),
+        ("dsbnotify 0 1 0", "bnotify", "IDirectSoundNotify_SetNotificationPositions"),
+        ("dsbfx 0 echo distortion compressor parameq waves", "bfx", "IDirectSoundBuffer8_SetFX"),
+        ("dsbacquire 0 0 5", "bacquire", "IDirectSoundBuffer8_AcquireResources"),
+        ("dsbfxobj 0 0 echo", "bfxobj", "IDirectSoundBuffer8_GetObjectInPath"),
+        ("dsenum", "enum", "DirectSoundEnumerateA"),
+        ("dsenumw", "enum", "DirectSoundEnumerateW"),
+        ("dscenum", "cenum", "DirectSoundCaptureEnumerateA"),
+        ("dscenumw", "cenum", "DirectSoundCaptureEnumerateW"),
+        ("ds3lget 0 all", "l3get all", "IDirectSound3DListener_GetAllParameters"),
+        ("ds3lget 0 pos", "l3get pos", "IDirectSound3DListener_GetPosition"),
+        ("ds3lset 0 pos", "l3set pos", "IDirectSound3DListener_SetPosition"),
+        ("ds3lget 0 vel", "l3get vel", "IDirectSound3DListener_GetVelocity"),
+        ("ds3lset 0 vel", "l3set vel", "IDirectSound3DListener_SetVelocity"),
+        ("ds3lget 0 orient", "l3get orient", "IDirectSound3DListener_GetOrientation"),
+        ("ds3lset 0 orient", "l3set orient", "IDirectSound3DListener_SetOrientation"),
+        ("ds3lget 0 distance", "l3get distance", "IDirectSound3DListener_GetDistanceFactor"),
+        ("ds3lset 0 distance", "l3set distance", "IDirectSound3DListener_SetDistanceFactor"),
+        ("ds3lget 0 doppler", "l3get doppler", "IDirectSound3DListener_GetDopplerFactor"),
+        ("ds3lset 0 doppler", "l3set doppler", "IDirectSound3DListener_SetDopplerFactor"),
+        ("ds3lget 0 rolloff", "l3get rolloff", "IDirectSound3DListener_GetRolloffFactor"),
+        ("ds3lset 0 rolloff", "l3set rolloff", "IDirectSound3DListener_SetRolloffFactor"),
+        ("ds3lall 0", "l3all", "IDirectSound3DListener_SetAllParameters"),
+        ("ds3lcommit 0", "l3commit", "IDirectSound3DListener_CommitDeferredSettings"),
+        ("ds3bget 0 all", "b3get all", "IDirectSound3DBuffer_GetAllParameters"),
+        ("ds3bget 0 pos", "b3get pos", "IDirectSound3DBuffer_GetPosition"),
+        ("ds3bset 0 pos", "b3set pos", "IDirectSound3DBuffer_SetPosition"),
+        ("ds3bget 0 vel", "b3get vel", "IDirectSound3DBuffer_GetVelocity"),
+        ("ds3bset 0 vel", "b3set vel", "IDirectSound3DBuffer_SetVelocity"),
+        ("ds3bget 0 coneorient", "b3get coneorient", "IDirectSound3DBuffer_GetConeOrientation"),
+        ("ds3bset 0 coneorient", "b3set coneorient", "IDirectSound3DBuffer_SetConeOrientation"),
+        ("ds3bget 0 coneangles", "b3get coneangles", "IDirectSound3DBuffer_GetConeAngles"),
+        ("ds3bset 0 coneangles", "b3set coneangles", "IDirectSound3DBuffer_SetConeAngles"),
+        ("ds3bget 0 conevol", "b3get conevol", "IDirectSound3DBuffer_GetConeOutsideVolume"),
+        ("ds3bset 0 conevol", "b3set conevol", "IDirectSound3DBuffer_SetConeOutsideVolume"),
+        ("ds3bget 0 maxdist", "b3get maxdist", "IDirectSound3DBuffer_GetMaxDistance"),
+        ("ds3bset 0 maxdist", "b3set maxdist", "IDirectSound3DBuffer_SetMaxDistance"),
+        ("ds3bget 0 mindist", "b3get mindist", "IDirectSound3DBuffer_GetMinDistance"),
+        ("ds3bset 0 mindist", "b3set mindist", "IDirectSound3DBuffer_SetMinDistance"),
+        ("ds3bget 0 mode", "b3get mode", "IDirectSound3DBuffer_GetMode"),
+        ("ds3bset 0 mode", "b3set mode", "IDirectSound3DBuffer_SetMode"),
+        ("ds3ball 1", "b3all", "IDirectSound3DBuffer_SetAllParameters"),
+        ("dsbfxget 0 gargle", "bfxget", "IDirectSoundFXGargle_GetAllParameters"),
+        ("dsbfxset 0 gargle", "bfxset", "IDirectSoundFXGargle_SetAllParameters"),
+        ("dsbfxget 0 chorus", "bfxget", "IDirectSoundFXChorus_GetAllParameters"),
+        ("dsbfxset 0 chorus", "bfxset", "IDirectSoundFXChorus_SetAllParameters"),
+        ("dsbfxget 0 flanger", "bfxget", "IDirectSoundFXFlanger_GetAllParameters"),
+        ("dsbfxset 0 flanger", "bfxset", "IDirectSoundFXFlanger_SetAllParameters"),
+        ("dsbfxget 0 echo", "bfxget", "IDirectSoundFXEcho_GetAllParameters"),
+        ("dsbfxset 0 echo", "bfxset", "IDirectSoundFXEcho_SetAllParameters"),
+        ("dsbfxget 0 distortion", "bfxget", "IDirectSoundFXDistortion_GetAllParameters"),
+        ("dsbfxset 0 distortion", "bfxset", "IDirectSoundFXDistortion_SetAllParameters"),
+        ("dsbfxget 0 compressor", "bfxget", "IDirectSoundFXCompressor_GetAllParameters"),
+        ("dsbfxset 0 compressor", "bfxset", "IDirectSoundFXCompressor_SetAllParameters"),
+        ("dsbfxget 0 parameq", "bfxget", "IDirectSoundFXParamEq_GetAllParameters"),
+        ("dsbfxset 0 parameq", "bfxset", "IDirectSoundFXParamEq_SetAllParameters"),
+        ("dsbfxget 0 waves", "bfxget", "IDirectSoundFXWavesReverb_GetAllParameters"),
+        ("dsbfxset 0 waves", "bfxset", "IDirectSoundFXWavesReverb_SetAllParameters"),
+        ("dsbfxget 0 i3dl2", "bfxget obj", "IDirectSoundFXI3DL2Reverb_GetAllParameters"),
+        ("dsbfxset 0 i3dl2", "bfxset obj", "IDirectSoundFXI3DL2Reverb_SetAllParameters"),
+        ("dsbfxpreset 0 0", "bfxpreset obj", "IDirectSoundFXI3DL2Reverb_SetPreset"),
+        ("dsbfxgetpreset 0", "bfxgetpreset obj", "IDirectSoundFXI3DL2Reverb_GetPreset"),
+        ("dsbfxquality 0 0", "bfxquality obj", "IDirectSoundFXI3DL2Reverb_SetQuality"),
+        ("dsbfxgetquality 0", "bfxgetquality obj", "IDirectSoundFXI3DL2Reverb_GetQuality"),
+        ("dscap", "cap", "DirectSoundCaptureCreate"),
+        ("dscap8", "cap", "DirectSoundCaptureCreate8"),
+        ("dscapinit", "capinit", "IDirectSoundCapture_Initialize"),
+        ("dscapcaps", "capcaps", "IDirectSoundCapture_GetCaps"),
+        ("capbuf 1 4096 pcm16s44", "capbuf 1", "IDirectSoundCapture_CreateCaptureBuffer"),
+        ("capbcaps 1", "capbcaps", "IDirectSoundCaptureBuffer_GetCaps"),
+        ("capbfmt 1", "capbfmt", "IDirectSoundCaptureBuffer_GetFormat"),
+        ("capbget 0 status", "capbget status", "IDirectSoundCaptureBuffer_GetStatus"),
+        ("capbget 0 pos", "capbget pos", "IDirectSoundCaptureBuffer_GetCurrentPosition"),
+        ("capbinit 0", "capbinit", "IDirectSoundCaptureBuffer_Initialize"),
+        ("capblock 0 0 16 0", "capblock", "IDirectSoundCaptureBuffer_Lock"),
+        ("capbunlock 0", "capbunlock", "IDirectSoundCaptureBuffer_Unlock"),
+        ("capbstart 0 0", "capbstart", "IDirectSoundCaptureBuffer_Start"),
+        ("capbstop 0", "capbstop", "IDirectSoundCaptureBuffer_Stop"),
+        ("capbfxstatus 0 2", "capbfxstatus", "IDirectSoundCaptureBuffer8_GetFXStatus"),
+        ("capbfxobj 0 0 aec", "capbfxobj", "IDirectSoundCaptureBuffer8_GetObjectInPath"),
+        ("capbfxget 0 aec", "capbfxget obj", "IDirectSoundCaptureFXAec_GetAllParameters"),
+        ("capbfxset 0 aec", "capbfxset obj", "IDirectSoundCaptureFXAec_SetAllParameters"),
+        ("capbfxreset 0 aec", "capbfxreset obj", "IDirectSoundCaptureFXAec_Reset"),
+        ("capbfxaecstatus 0", "capbfxaecstatus obj", "IDirectSoundCaptureFXAec_GetStatus"),
+        ("capbfxget 0 ns", "capbfxget obj", "IDirectSoundCaptureFXNoiseSuppress_GetAllParameters"),
+        ("capbfxset 0 ns", "capbfxset obj", "IDirectSoundCaptureFXNoiseSuppress_SetAllParameters"),
+        ("capbfxreset 0 ns", "capbfxreset obj", "IDirectSoundCaptureFXNoiseSuppress_Reset"),
+        ("dsfd", "fd", "DirectSoundFullDuplexCreate"),
+        ("dsfd", "fdinit", "IDirectSoundFullDuplex_Initialize"),
+    ],
     "opengl": [
         ("glpf", r"glpf \d+ n", "DescribePixelFormat"),
         ("glchoose", "glchoose", "ChoosePixelFormat"),
@@ -369,8 +491,80 @@ RULES = {
         (
             "convert",
             r"conv \d+ \d+ can",
+            "IWICImagingFactory_CreatePalette IWICPalette_InitializeCustom "
+            "IWICImagingFactory_CreateBitmapFromMemory IWICImagingFactory_CreateFormatConverter "
             "IWICFormatConverter_CanConvert IWICFormatConverter_Initialize IWICFormatConverter_CopyPixels",
-        )
+        ),
+        ("convert idx1", r"conv \d+ \d+ can", "IWICBitmap_SetPalette"),
+    ],
+    "wicscale": [
+        ("wscale", r"wscale(?= 00000000)", "IWICImagingFactory_CreateBitmapScaler IWICBitmapScaler_Initialize"),
+        ("winfo", r"winfo(?= 00000000)", "IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution"),
+    ],
+    "wictransform": [
+        ("wflip", r"wflip(?= 00000000)", "IWICImagingFactory_CreateBitmapFlipRotator IWICBitmapFlipRotator_Initialize"),
+        ("wclip", r"wclip(?= 00000000)", "IWICImagingFactory_CreateBitmapClipper IWICBitmapClipper_Initialize"),
+        ("wconv", r"wconv(?= 00000000)", "IWICImagingFactory_CreateFormatConverter IWICFormatConverter_Initialize"),
+    ],
+    "wiccolor": [
+        (
+            "wcolor",
+            r"wcolor(?= 00000000 00000000 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICImagingFactory_CreateColorTransformer IWICColorTransform_Initialize",
+        ),
+        (
+            "wctx",
+            r"wctx(?= 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICColorContext_GetType IWICColorContext_GetExifColorSpace",
+        ),
+    ],
+    "wicdecode": [
+        (
+            "wdecode",
+            r"wdecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
+        ("wframe", r"wframe(?= 00000000)", "IWICBitmapDecoder_GetFrame"),
+    ],
+    "wicencode": [
+        (
+            "wencode",
+            r"wencode(?= 00000000 [a-z0-9]+ ok)",
+            "IWICImagingFactory_CreateEncoder IWICBitmapEncoder_Initialize IWICBitmapEncoder_CreateNewFrame "
+            "IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetPixelFormat "
+            "IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapEncoder_Commit",
+        ),
+        (
+            "wredecode",
+            r"wredecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
+    ],
+    "wicapi": [
+        ("wapifactory", r"wapifactory", "IWICImagingFactory_CreateDecoderFromFilename IWICImagingFactory_CreateDecoderFromStream IWICImagingFactory_CreateDecoderFromFileHandle IWICImagingFactory_CreateComponentInfo IWICImagingFactory_CreateDecoder IWICImagingFactory_CreateEncoder IWICImagingFactory_CreatePalette IWICImagingFactory_CreateFormatConverter IWICImagingFactory_CreateBitmapScaler IWICImagingFactory_CreateBitmapClipper IWICImagingFactory_CreateBitmapFlipRotator IWICImagingFactory_CreateStream IWICImagingFactory_CreateColorContext IWICImagingFactory_CreateColorTransformer IWICImagingFactory_CreateBitmap IWICImagingFactory_CreateBitmapFromSource IWICImagingFactory_CreateBitmapFromSourceRect IWICImagingFactory_CreateBitmapFromMemory IWICImagingFactory_CreateBitmapFromHBITMAP IWICImagingFactory_CreateBitmapFromHICON IWICImagingFactory_CreateComponentEnumerator IWICImagingFactory_CreateFastMetadataEncoderFromDecoder IWICImagingFactory_CreateFastMetadataEncoderFromFrameDecode IWICImagingFactory_CreateQueryWriter IWICImagingFactory_CreateQueryWriterFromReader"),
+        ("wapiexports", r"wapiexports", "WICConvertBitmapSource WICCreateBitmapFromSection WICCreateBitmapFromSectionEx WICMapGuidToShortName WICMapShortNameToGuid WICMapSchemaToName"),
+        ("wapibitmap", r"wapibitmap", "IWICBitmap_SetPalette IWICBitmap_SetResolution IWICBitmap_Lock IWICBitmapLock_GetSize IWICBitmapLock_GetStride IWICBitmapLock_GetDataPointer IWICBitmapLock_GetPixelFormat IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution IWICBitmapSource_CopyPalette IWICBitmapSource_CopyPixels"),
+        ("wapipalette", r"wapipalette", "IWICImagingFactory_CreatePalette IWICPalette_InitializePredefined IWICPalette_InitializeCustom IWICPalette_InitializeFromBitmap IWICPalette_InitializeFromPalette IWICPalette_GetType IWICPalette_GetColorCount IWICPalette_GetColors IWICPalette_IsBlackWhite IWICPalette_IsGrayscale IWICPalette_HasAlpha"),
+        ("wapistream", r"wapistream", "IWICImagingFactory_CreateStream IWICStream_InitializeFromIStream IWICStream_InitializeFromFilename IWICStream_InitializeFromMemory IWICStream_InitializeFromIStreamRegion"),
+        ("wapicolor", r"wapicolor", "IWICImagingFactory_CreateColorContext IWICImagingFactory_CreateColorTransformer IWICColorContext_InitializeFromFilename IWICColorContext_InitializeFromMemory IWICColorContext_InitializeFromExifColorSpace IWICColorContext_GetType IWICColorContext_GetProfileBytes IWICColorContext_GetExifColorSpace IWICColorTransform_Initialize"),
+        ("wapicomponent", r"wapicomponent", "IWICComponentInfo_GetComponentType IWICComponentInfo_GetCLSID IWICComponentInfo_GetSigningStatus IWICComponentInfo_GetAuthor IWICComponentInfo_GetVendorGUID IWICComponentInfo_GetVersion IWICComponentInfo_GetSpecVersion IWICComponentInfo_GetFriendlyName IWICBitmapCodecInfo_GetContainerFormat IWICBitmapCodecInfo_GetPixelFormats IWICBitmapCodecInfo_GetColorManagementVersion IWICBitmapCodecInfo_GetDeviceManufacturer IWICBitmapCodecInfo_GetDeviceModels IWICBitmapCodecInfo_GetMimeTypes IWICBitmapCodecInfo_GetFileExtensions IWICBitmapCodecInfo_DoesSupportAnimation IWICBitmapCodecInfo_DoesSupportChromakey IWICBitmapCodecInfo_DoesSupportLossless IWICBitmapCodecInfo_DoesSupportMultiframe IWICBitmapCodecInfo_MatchesMimeType IWICBitmapDecoderInfo_GetPatterns IWICBitmapDecoderInfo_MatchesPattern IWICBitmapDecoderInfo_CreateInstance IWICBitmapEncoderInfo_CreateInstance"),
+        ("wapiformatinfo", r"wapiformatinfo", "IWICFormatConverterInfo_GetPixelFormats IWICFormatConverterInfo_CreateInstance IWICPixelFormatInfo_GetFormatGUID IWICPixelFormatInfo_GetColorContext IWICPixelFormatInfo_GetBitsPerPixel IWICPixelFormatInfo_GetChannelCount IWICPixelFormatInfo_GetChannelMask IWICPixelFormatInfo2_SupportsTransparency IWICPixelFormatInfo2_GetNumericRepresentation"),
+        ("wapimetainfo", r"wapimetainfo", "IWICMetadataHandlerInfo_GetMetadataFormat IWICMetadataHandlerInfo_GetContainerFormats IWICMetadataHandlerInfo_GetDeviceManufacturer IWICMetadataHandlerInfo_GetDeviceModels IWICMetadataHandlerInfo_DoesRequireFullStream IWICMetadataHandlerInfo_DoesSupportPadding IWICMetadataHandlerInfo_DoesRequireFixedSize IWICMetadataReaderInfo_GetPatterns IWICMetadataReaderInfo_MatchesPattern IWICMetadataReaderInfo_CreateInstance IWICMetadataWriterInfo_GetHeader IWICMetadataWriterInfo_CreateInstance"),
+        ("wapimetadata", r"wapimetadata", "IWICComponentFactory_CreateMetadataReader IWICComponentFactory_CreateMetadataWriter IWICComponentFactory_CreateMetadataWriterFromReader IWICComponentFactory_CreateMetadataReaderFromContainer IWICComponentFactory_CreateEncoderPropertyBag IWICMetadataReader_GetMetadataFormat IWICMetadataReader_GetMetadataHandlerInfo IWICMetadataReader_GetCount IWICMetadataReader_GetValueByIndex IWICMetadataReader_GetValue IWICMetadataReader_GetEnumerator IWICMetadataWriter_SetValue IWICMetadataWriter_SetValueByIndex IWICMetadataWriter_RemoveValue IWICMetadataWriter_RemoveValueByIndex IWICEnumMetadataItem_Next IWICEnumMetadataItem_Skip IWICEnumMetadataItem_Reset IWICEnumMetadataItem_Clone WICMatchMetadataContent WICSerializeMetadataContent WICGetMetadataContentSize"),
+        ("wapimetablock", r"wapimetablock", "IWICMetadataBlockReader_GetContainerFormat IWICMetadataBlockReader_GetCount IWICMetadataBlockReader_GetReaderByIndex IWICMetadataBlockReader_GetEnumerator IWICMetadataBlockWriter_InitializeFromBlockReader IWICMetadataBlockWriter_GetWriterByIndex IWICMetadataBlockWriter_AddWriter IWICMetadataBlockWriter_SetWriterByIndex IWICMetadataBlockWriter_RemoveWriterByIndex"),
+        ("wapimetaquery", r"wapimetaquery", "IWICMetadataQueryReader_GetContainerFormat IWICMetadataQueryReader_GetLocation IWICMetadataQueryReader_GetMetadataByName IWICMetadataQueryReader_GetEnumerator IWICMetadataQueryWriter_SetMetadataByName IWICMetadataQueryWriter_RemoveMetadataByName IWICComponentFactory_CreateQueryReaderFromBlockReader IWICComponentFactory_CreateQueryWriterFromBlockWriter"),
+        ("wapidecoder", r"wapidecoder", "IWICBitmapDecoder_QueryCapability IWICBitmapDecoder_Initialize IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetDecoderInfo IWICBitmapDecoder_CopyPalette IWICBitmapDecoder_GetMetadataQueryReader IWICBitmapDecoder_GetPreview IWICBitmapDecoder_GetColorContexts IWICBitmapDecoder_GetThumbnail IWICBitmapDecoder_GetFrameCount IWICBitmapDecoder_GetFrame IWICBitmapFrameDecode_GetMetadataQueryReader IWICBitmapFrameDecode_GetColorContexts IWICBitmapFrameDecode_GetThumbnail"),
+        ("wapiencoder", r"wapiencoder", "IWICBitmapEncoder_Initialize IWICBitmapEncoder_GetContainerFormat IWICBitmapEncoder_GetEncoderInfo IWICBitmapEncoder_SetColorContexts IWICBitmapEncoder_SetPalette IWICBitmapEncoder_SetThumbnail IWICBitmapEncoder_SetPreview IWICBitmapEncoder_CreateNewFrame IWICBitmapEncoder_Commit IWICBitmapEncoder_GetMetadataQueryWriter IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetResolution IWICBitmapFrameEncode_SetPixelFormat IWICBitmapFrameEncode_SetColorContexts IWICBitmapFrameEncode_SetPalette IWICBitmapFrameEncode_SetThumbnail IWICBitmapFrameEncode_WritePixels IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapFrameEncode_GetMetadataQueryWriter"),
+        ("wapitransform", r"wapitransform", "IWICBitmapSourceTransform_CopyPixels IWICBitmapSourceTransform_GetClosestSize IWICBitmapSourceTransform_GetClosestPixelFormat IWICBitmapSourceTransform_DoesSupportTransform IWICProgressiveLevelControl_GetLevelCount IWICProgressiveLevelControl_GetCurrentLevel IWICProgressiveLevelControl_SetCurrentLevel IWICStreamProvider_GetStream IWICStreamProvider_GetPersistOptions IWICStreamProvider_GetPreferredVendorGUID IWICStreamProvider_RefreshStream"),
+        ("wapidds", r"wapidds", "IWICDdsDecoder_GetParameters IWICDdsDecoder_GetFrame IWICDdsFrameDecode_GetSizeInBlocks IWICDdsFrameDecode_GetFormatInfo IWICDdsFrameDecode_CopyBlocks IWICDdsEncoder_SetParameters IWICDdsEncoder_GetParameters IWICDdsEncoder_CreateNewFrame"),
+        ("wapijpeg", r"wapijpeg", "IWICJpegFrameDecode_DoesSupportIndexing IWICJpegFrameDecode_SetIndexing IWICJpegFrameDecode_ClearIndexing IWICJpegFrameDecode_GetAcHuffmanTable IWICJpegFrameDecode_GetDcHuffmanTable IWICJpegFrameDecode_GetQuantizationTable IWICJpegFrameDecode_GetFrameHeader IWICJpegFrameDecode_GetScanHeader IWICJpegFrameDecode_CopyScan IWICJpegFrameDecode_CopyMinimalStream IWICPlanarBitmapSourceTransform_DoesSupportTransform IWICPlanarBitmapSourceTransform_CopyPixels IWICJpegFrameEncode_GetAcHuffmanTable IWICJpegFrameEncode_GetDcHuffmanTable IWICJpegFrameEncode_GetQuantizationTable IWICJpegFrameEncode_WriteScan IWICPlanarBitmapFrameEncode_WritePixels IWICPlanarBitmapFrameEncode_WriteSource"),
+        ("wapifastpersist", r"wapifastpersist", "IWICFastMetadataEncoder_Commit IWICFastMetadataEncoder_GetMetadataQueryWriter IWICPersistStream_LoadEx IWICPersistStream_SaveEx"),
+        ("wapitoneplanar", r"wapitoneplanar", "IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert"),
+        ("wapidisplay", r"wapidisplay", "IWICBitmapSourceTransform2_GetColorContextsForPixelFormat IWICDisplayAdaptationControl_DoesSupportChangingMaxLuminance IWICDisplayAdaptationControl_SetDisplayMaxLuminance IWICDisplayAdaptationControl_GetDisplayMaxLuminance"),
     ],
     "wicpalette": [
         (
@@ -401,6 +595,8 @@ extend_rules(D3D11_PARTIAL_RULES)
 extend_rules(D3D12_RULES)
 extend_rules(D3D12_MORE_RULES)
 extend_rules(DXGI_RULES)
+extend_rules(DCOMP_RULES)
+extend_rules(XAUDIO2_RULES)
 extend_rules(D3DX9_RULES)
 
 
@@ -410,37 +606,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "d7b98d02ced1a789bf297415676cdb85546d82a428e2282f4642cd2c408b856d",
+        "bb82c427b9f0371b802f73ed275786b957635896e114fc6e143355d25bfc2ce8",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "d7b98d02ced1a789bf297415676cdb85546d82a428e2282f4642cd2c408b856d",
+        "bb82c427b9f0371b802f73ed275786b957635896e114fc6e143355d25bfc2ce8",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "a3c999145ecfce571d9f4c7e44d5e4ee436ebdde5533eec8a496cb259c72c38f",
+        "72394992c3ccab7aee63a6a690a4c08a17608aa9d20c926267d5d6b63193b684",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "05e9573ac3f8edf0e6754341c9d670ae8f4667f466b777f898e0a8f594031325",
+        "07e0aee97f46a4465f0e225e07affbcda74a7bcd9db2b73e236c163ed9db22d5",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "05e9573ac3f8edf0e6754341c9d670ae8f4667f466b777f898e0a8f594031325",
+        "07e0aee97f46a4465f0e225e07affbcda74a7bcd9db2b73e236c163ed9db22d5",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "5a2312bb0260d3720e0983ce6dda413c9390ccacb88b3bd3c3f2dfbea761aeb0",
+        "7b6f82087ebdb0a0b1e835de70c4a787829ab70b024fe4ca1275536c3048697d",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -448,7 +644,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "71b39c19e10436bdca258e1b522ead362648e095dc9c19daa8e6c04c1e325f42",
+        "7ace4281e3efb7ae816d92b7f12c235b6ee6575049f7189dbb6621046f5cb9fd",
         (),
     ),
 }

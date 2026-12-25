@@ -153,6 +153,22 @@ fn amd_rest_rounds_then_truncates_for_every_float() {
     }), None);
 }
 
+/// Tiny inputs keep the sign, including subnormal inputs and the fast-path boundary.
+#[test]
+fn tiny_amd_bulk_halves_keep_the_sign() {
+    for mag in [0, 1, 0x007f_ffff, 0x0080_0000, 0x327f_ffff, 0x3280_0000, 0x3280_0001, 0x3300_0000] {
+        for s in [0, 0x8000_0000] {
+            let x = s | mag;
+            assert_eq!(f16_x64(x), sign(x), "{x:#010x}");
+        }
+    }
+    // The documented double-rounded case above the first midpoint must still round up.
+    for s in [0, 0x8000_0000] {
+        let x = s | 0x3300_0401;
+        assert_eq!(f16_x64(x), sign(x) | 1, "{x:#010x}");
+    }
+}
+
 /// D3DX9.F32: every half as its value, exponent 31 a number like the others (no infinities or
 /// NaNs), the sign kept (0x8000 is -0)
 #[test]

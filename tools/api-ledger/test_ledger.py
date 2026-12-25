@@ -21,7 +21,6 @@ UNBOUND = {
     ("d9xform", r"xform hr"),
     ("device11b", r"device11b failed"),
     ("draw", r"draw hr"),
-    ("open", r"open = (?:[0-9a-fA-F]+ ){10}"),
     ("open", r"open = (?:[0-9a-fA-F]+ ){5}"),
     ("open 2 0 kmt", r"open hr"),
     ("rs set", r"rs -?\d+ set hr"),
@@ -166,6 +165,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(c.resolve("IChild_Draw"), {("G", "IBase", "Draw")})
         self.assertEqual(len(c.entries), 1)
         self.assertEqual(c.entries["G", "IBase", "Draw"][3], 2)
+        c = Catalog([
+            "a\tfunction\tN.One\tApis\tGetDeviceID\tone.dll\tGetDeviceID",
+            "a\tfunction\tN.Two\tApis\tGetDeviceID\ttwo.dll\tGetDeviceID",
+        ])
+        self.assertEqual(len(c.resolve("GetDeviceID")), 2)
+        self.assertEqual(c.resolve("N.One.GetDeviceID"), {("N.One", "Apis", "GetDeviceID")})
 
     def test_no_comments_or_message_text(self):
         self.assertEqual(

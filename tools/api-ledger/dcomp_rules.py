@@ -1,0 +1,74 @@
+"""DirectComposition bindings backed by the canonical dcomp Windows cases."""
+
+
+def _dcalls(names):
+    return [(f"dcall {name}", rf"dcall {name} \d+ call hr", name) for name in names.split()]
+
+
+_METHODS = " ".join([
+        "IDCompositionAnimation_Reset IDCompositionAnimation_SetAbsoluteBeginTime IDCompositionAnimation_AddCubic IDCompositionAnimation_AddSinusoidal IDCompositionAnimation_AddRepeat",
+        "IDCompositionAnimation_End IDCompositionDevice_Commit IDCompositionDevice_WaitForCommitCompletion IDCompositionDevice_GetFrameStatistics IDCompositionDevice_CreateTargetForHwnd",
+        "IDCompositionDevice_CreateVisual IDCompositionDevice_CreateSurface IDCompositionDevice_CreateVirtualSurface IDCompositionDevice_CreateSurfaceFromHandle IDCompositionDevice_CreateSurfaceFromHwnd",
+        "IDCompositionDevice_CreateTranslateTransform IDCompositionDevice_CreateScaleTransform IDCompositionDevice_CreateRotateTransform IDCompositionDevice_CreateSkewTransform IDCompositionDevice_CreateMatrixTransform",
+        "IDCompositionDevice_CreateTransformGroup IDCompositionDevice_CreateTranslateTransform3D IDCompositionDevice_CreateScaleTransform3D IDCompositionDevice_CreateRotateTransform3D IDCompositionDevice_CreateMatrixTransform3D",
+        "IDCompositionDevice_CreateTransform3DGroup IDCompositionDevice_CreateEffectGroup IDCompositionDevice_CreateRectangleClip IDCompositionDevice_CreateAnimation IDCompositionDevice_CheckDeviceState",
+        "IDCompositionTarget_SetRoot IDCompositionVisual_SetOffsetX IDCompositionVisual_SetOffsetY IDCompositionVisual_SetTransform IDCompositionVisual_SetTransformParent",
+        "IDCompositionVisual_SetEffect IDCompositionVisual_SetBitmapInterpolationMode IDCompositionVisual_SetBorderMode IDCompositionVisual_SetClip IDCompositionVisual_SetContent",
+        "IDCompositionVisual_AddVisual IDCompositionVisual_RemoveVisual IDCompositionVisual_RemoveAllVisuals IDCompositionVisual_SetCompositeMode IDCompositionTranslateTransform_SetOffsetX",
+        "IDCompositionTranslateTransform_SetOffsetY IDCompositionScaleTransform_SetScaleX IDCompositionScaleTransform_SetScaleY IDCompositionScaleTransform_SetCenterX IDCompositionScaleTransform_SetCenterY",
+        "IDCompositionRotateTransform_SetAngle IDCompositionRotateTransform_SetCenterX IDCompositionRotateTransform_SetCenterY IDCompositionSkewTransform_SetAngleX IDCompositionSkewTransform_SetAngleY",
+        "IDCompositionSkewTransform_SetCenterX IDCompositionSkewTransform_SetCenterY IDCompositionMatrixTransform_SetMatrix IDCompositionMatrixTransform_SetMatrixElement IDCompositionEffectGroup_SetOpacity",
+        "IDCompositionEffectGroup_SetTransform3D IDCompositionTranslateTransform3D_SetOffsetX IDCompositionTranslateTransform3D_SetOffsetY IDCompositionTranslateTransform3D_SetOffsetZ IDCompositionScaleTransform3D_SetScaleX",
+        "IDCompositionScaleTransform3D_SetScaleY IDCompositionScaleTransform3D_SetScaleZ IDCompositionScaleTransform3D_SetCenterX IDCompositionScaleTransform3D_SetCenterY IDCompositionScaleTransform3D_SetCenterZ",
+        "IDCompositionRotateTransform3D_SetAngle IDCompositionRotateTransform3D_SetAxisX IDCompositionRotateTransform3D_SetAxisY IDCompositionRotateTransform3D_SetAxisZ IDCompositionRotateTransform3D_SetCenterX",
+        "IDCompositionRotateTransform3D_SetCenterY IDCompositionRotateTransform3D_SetCenterZ IDCompositionMatrixTransform3D_SetMatrix IDCompositionMatrixTransform3D_SetMatrixElement IDCompositionRectangleClip_SetLeft",
+        "IDCompositionRectangleClip_SetTop IDCompositionRectangleClip_SetRight IDCompositionRectangleClip_SetBottom IDCompositionRectangleClip_SetTopLeftRadiusX IDCompositionRectangleClip_SetTopLeftRadiusY",
+        "IDCompositionRectangleClip_SetTopRightRadiusX IDCompositionRectangleClip_SetTopRightRadiusY IDCompositionRectangleClip_SetBottomLeftRadiusX IDCompositionRectangleClip_SetBottomLeftRadiusY IDCompositionRectangleClip_SetBottomRightRadiusX",
+        "IDCompositionRectangleClip_SetBottomRightRadiusY IDCompositionSurface_BeginDraw IDCompositionSurface_EndDraw IDCompositionSurface_SuspendDraw IDCompositionSurface_ResumeDraw",
+        "IDCompositionSurface_Scroll IDCompositionVirtualSurface_Resize IDCompositionVirtualSurface_Trim IDCompositionDevice2_Commit IDCompositionDevice2_WaitForCommitCompletion",
+        "IDCompositionDevice2_GetFrameStatistics IDCompositionDevice2_CreateVisual IDCompositionDevice2_CreateSurfaceFactory IDCompositionDevice2_CreateSurface IDCompositionDevice2_CreateVirtualSurface",
+        "IDCompositionDevice2_CreateTranslateTransform IDCompositionDevice2_CreateScaleTransform IDCompositionDevice2_CreateRotateTransform IDCompositionDevice2_CreateSkewTransform IDCompositionDevice2_CreateMatrixTransform",
+        "IDCompositionDevice2_CreateTransformGroup IDCompositionDevice2_CreateTranslateTransform3D IDCompositionDevice2_CreateScaleTransform3D IDCompositionDevice2_CreateRotateTransform3D IDCompositionDevice2_CreateMatrixTransform3D",
+        "IDCompositionDevice2_CreateTransform3DGroup IDCompositionDevice2_CreateEffectGroup IDCompositionDevice2_CreateRectangleClip IDCompositionDevice2_CreateAnimation IDCompositionDesktopDevice_CreateTargetForHwnd",
+        "IDCompositionDesktopDevice_CreateSurfaceFromHandle IDCompositionDesktopDevice_CreateSurfaceFromHwnd IDCompositionDeviceDebug_EnableDebugCounters IDCompositionDeviceDebug_DisableDebugCounters IDCompositionSurfaceFactory_CreateSurface",
+        "IDCompositionSurfaceFactory_CreateVirtualSurface IDCompositionVisual2_SetOpacityMode IDCompositionVisual2_SetBackFaceVisibility IDCompositionVisualDebug_EnableHeatMap IDCompositionVisualDebug_DisableHeatMap",
+        "IDCompositionVisualDebug_EnableRedrawRegions IDCompositionVisualDebug_DisableRedrawRegions IDCompositionVisual3_SetDepthMode IDCompositionVisual3_SetOffsetZ IDCompositionVisual3_SetOpacity",
+        "IDCompositionVisual3_SetTransform IDCompositionVisual3_SetVisible IDCompositionDevice3_CreateGaussianBlurEffect IDCompositionDevice3_CreateBrightnessEffect IDCompositionDevice3_CreateColorMatrixEffect",
+        "IDCompositionDevice3_CreateShadowEffect IDCompositionDevice3_CreateHueRotationEffect IDCompositionDevice3_CreateSaturationEffect IDCompositionDevice3_CreateTurbulenceEffect IDCompositionDevice3_CreateLinearTransferEffect",
+        "IDCompositionDevice3_CreateTableTransferEffect IDCompositionDevice3_CreateCompositeEffect IDCompositionDevice3_CreateBlendEffect IDCompositionDevice3_CreateArithmeticCompositeEffect IDCompositionDevice3_CreateAffineTransform2DEffect",
+        "IDCompositionFilterEffect_SetInput IDCompositionGaussianBlurEffect_SetStandardDeviation IDCompositionGaussianBlurEffect_SetBorderMode IDCompositionBrightnessEffect_SetWhitePoint IDCompositionBrightnessEffect_SetBlackPoint",
+        "IDCompositionBrightnessEffect_SetWhitePointX IDCompositionBrightnessEffect_SetWhitePointY IDCompositionBrightnessEffect_SetBlackPointX IDCompositionBrightnessEffect_SetBlackPointY IDCompositionColorMatrixEffect_SetMatrix",
+        "IDCompositionColorMatrixEffect_SetMatrixElement IDCompositionColorMatrixEffect_SetAlphaMode IDCompositionColorMatrixEffect_SetClampOutput IDCompositionShadowEffect_SetStandardDeviation IDCompositionShadowEffect_SetColor",
+        "IDCompositionShadowEffect_SetRed IDCompositionShadowEffect_SetGreen IDCompositionShadowEffect_SetBlue IDCompositionShadowEffect_SetAlpha IDCompositionHueRotationEffect_SetAngle",
+        "IDCompositionSaturationEffect_SetSaturation IDCompositionTurbulenceEffect_SetOffset IDCompositionTurbulenceEffect_SetBaseFrequency IDCompositionTurbulenceEffect_SetSize IDCompositionTurbulenceEffect_SetNumOctaves",
+        "IDCompositionTurbulenceEffect_SetSeed IDCompositionTurbulenceEffect_SetNoise IDCompositionTurbulenceEffect_SetStitchable IDCompositionLinearTransferEffect_SetRedYIntercept IDCompositionLinearTransferEffect_SetRedSlope",
+        "IDCompositionLinearTransferEffect_SetRedDisable IDCompositionLinearTransferEffect_SetGreenYIntercept IDCompositionLinearTransferEffect_SetGreenSlope IDCompositionLinearTransferEffect_SetGreenDisable IDCompositionLinearTransferEffect_SetBlueYIntercept",
+        "IDCompositionLinearTransferEffect_SetBlueSlope IDCompositionLinearTransferEffect_SetBlueDisable IDCompositionLinearTransferEffect_SetAlphaYIntercept IDCompositionLinearTransferEffect_SetAlphaSlope IDCompositionLinearTransferEffect_SetAlphaDisable",
+        "IDCompositionLinearTransferEffect_SetClampOutput IDCompositionTableTransferEffect_SetRedTable IDCompositionTableTransferEffect_SetGreenTable IDCompositionTableTransferEffect_SetBlueTable IDCompositionTableTransferEffect_SetAlphaTable",
+        "IDCompositionTableTransferEffect_SetRedDisable IDCompositionTableTransferEffect_SetGreenDisable IDCompositionTableTransferEffect_SetBlueDisable IDCompositionTableTransferEffect_SetAlphaDisable IDCompositionTableTransferEffect_SetClampOutput",
+        "IDCompositionTableTransferEffect_SetRedTableValue IDCompositionTableTransferEffect_SetGreenTableValue IDCompositionTableTransferEffect_SetBlueTableValue IDCompositionTableTransferEffect_SetAlphaTableValue IDCompositionCompositeEffect_SetMode",
+        "IDCompositionBlendEffect_SetMode IDCompositionArithmeticCompositeEffect_SetCoefficients IDCompositionArithmeticCompositeEffect_SetClampOutput IDCompositionArithmeticCompositeEffect_SetCoefficient1 IDCompositionArithmeticCompositeEffect_SetCoefficient2",
+        "IDCompositionArithmeticCompositeEffect_SetCoefficient3 IDCompositionArithmeticCompositeEffect_SetCoefficient4 IDCompositionAffineTransform2DEffect_SetInterpolationMode IDCompositionAffineTransform2DEffect_SetBorderMode IDCompositionAffineTransform2DEffect_SetTransformMatrix",
+        "IDCompositionAffineTransform2DEffect_SetTransformMatrixElement IDCompositionAffineTransform2DEffect_SetSharpness IDCompositionDelegatedInkTrail_AddTrailPoints IDCompositionDelegatedInkTrail_AddTrailPointsWithPrediction IDCompositionDelegatedInkTrail_RemoveTrailPoints",
+        "IDCompositionDelegatedInkTrail_StartNewTrail IDCompositionInkTrailDevice_CreateDelegatedInkTrail IDCompositionInkTrailDevice_CreateDelegatedInkTrailForSwapChain IDCompositionTexture_SetSourceRect IDCompositionTexture_SetColorSpace",
+        "IDCompositionTexture_SetAlphaMode IDCompositionTexture_GetAvailableFence IDCompositionDevice4_CheckCompositionTextureSupport IDCompositionDevice4_CreateCompositionTexture IDCompositionDynamicTexture_SetTexture",
+        "IDCompositionDevice5_CreateDynamicTexture",
+])
+
+
+RULES = {
+    "dcomp": [
+        ("dcdev 1 null", r"dcdev 1 null hr", "DCompositionCreateDevice"),
+        ("dcdev 2 null", r"dcdev 2 null hr", "DCompositionCreateDevice2"),
+        ("dcdev 3 null", r"dcdev 3 null hr", "DCompositionCreateDevice3"),
+        ("dcfn DCompositionAttachMouseDragToHwnd", r"dcfn DCompositionAttachMouseDragToHwnd hr", "DCompositionAttachMouseDragToHwnd"),
+        ("dcfn DCompositionAttachMouseWheelToHwnd", r"dcfn DCompositionAttachMouseWheelToHwnd hr", "DCompositionAttachMouseWheelToHwnd"),
+        ("dcfn DCompositionBoostCompositorClock", r"dcfn DCompositionBoostCompositorClock hr", "DCompositionBoostCompositorClock"),
+        ("dcfn DCompositionCreateSurfaceHandle", r"dcfn DCompositionCreateSurfaceHandle hr", "DCompositionCreateSurfaceHandle"),
+        ("dcfn DCompositionGetFrameId", r"dcfn DCompositionGetFrameId hr", "DCompositionGetFrameId"),
+        ("dcfn DCompositionGetStatistics", r"dcfn DCompositionGetStatistics hr", "DCompositionGetStatistics"),
+        ("dcfn DCompositionGetTargetStatistics", r"dcfn DCompositionGetTargetStatistics hr", "DCompositionGetTargetStatistics"),
+        ("dcfn DCompositionWaitForCompositorClock", r"dcfn DCompositionWaitForCompositorClock ret", "DCompositionWaitForCompositorClock"),
+        *_dcalls(_METHODS),
+    ],
+}

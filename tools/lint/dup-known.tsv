@@ -19,3 +19,7 @@ exact	src/model/d2dwiden.rs#tangents	tests/laws_d2d.rs#otangents	independent ora
 exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	tests/laws_d2d_curvefill.rs#WpfAxis64::double	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
 exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	tests/laws_d2d_curvefill.rs#WpfAxis::double	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
 exact	src/model/d2d.rs#Hfd::lazy_halve	tests/laws_d2d.rs#H::lazy	tests/laws_d2d_curvefill.rs#WpfAxis::lazy_halve	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
+exact	tests/native/com_vtable.rs#vtable_method	tests/native/d3d9_fixture.rs#vtable_method	standalone native fixtures keep the same COM vtable layout helper self-contained per API family
+exact	tests/native/d3d10_util.rs#ComPtr::query_interface	tests/native/dxgi_util.rs#ComPtr::query_interface	standalone native fixtures keep the same COM pointer helper self-contained per API family
+exact	tests/native/d3d10_util.rs#vtable	tests/native/dxgi_util.rs#vtable	standalone native fixtures keep the same COM vtable recording helper self-contained per API family
+exact	tests/native/d3d9_fixture.rs#Runtime::export	tests/native/ddraw.rs#Runtime::symbol	standalone native fixtures keep the same runtime export helper self-contained per API family

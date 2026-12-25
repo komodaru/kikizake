@@ -862,6 +862,9 @@ pub fn f16_x64_tail(x: u32) -> u16 {
 /// with the quiet bit set (MEASURED: d3dx9 f16-*; the clean-room notes: clamped by minps and
 /// maxps, times 2^-112, rounded at bit 13)
 pub fn f16_x64(x: u32) -> u16 {
+    // Below 2^-26 even the intermediate f32 rounding stays below the half's first midpoint
+    // (2^-25). Preserve the input sign without doing a floating-point conversion.
+    if x & 0x7fff_ffff < 0x3280_0000 { return low16(x >> 16 & 0x8000); }
     let (lo, hi) = (-131008f32, 131008f32);
     // (minps and maxps: a NaN goes through)
     let v = f32::from_bits(x);

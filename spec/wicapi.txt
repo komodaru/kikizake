@@ -1,0 +1,22 @@
+# WIC API-surface smoke operations (runner/wicapi.c). Each line packs the HRESULTs of a fixed
+# invocation sequence; the sequence order is the interface declaration order named by the clause.
+WICAPI.FACTORY measured | runner/wicapi.c wapifactory | every IWICImagingFactory creation method in declaration order on canonical valid objects or fixed invalid handles/paths; exact measured HRESULT sequence, identical on x86 and x64
+WICAPI.EXPORTS measured | runner/wicapi.c wapiexports | the WIC exported helper functions on fixed valid or invalid inputs; exact measured HRESULT sequence
+WICAPI.BITMAP measured | runner/wicapi.c wapibitmap | bitmap palette/resolution/lock/source reads and copies in a valid sequence; all succeed
+WICAPI.PALETTE measured | runner/wicapi.c wapipalette | palette creation and every palette method in a valid sequence; all succeed
+WICAPI.STREAM measured | runner/wicapi.c wapistream | the four IWICStream initialization methods on fresh streams; the fixed nonexistent filename fails with ERROR_FILE_NOT_FOUND and the other three succeed
+WICAPI.COLOR measured | runner/wicapi.c wapicolor | color-context initialization state transitions, queries and transform initialization; reinitialization and profile bytes on an Exif context fail in the measured states
+WICAPI.COMPONENT measured | runner/wicapi.c wapicomponent | component, codec, decoder and encoder information methods for the explicitly selected BMP codec components; normalized to HRESULTs, with MatchesPattern on an empty stream returning E_NOTIMPL
+WICAPI.FORMATINFO measured | runner/wicapi.c wapiformatinfo | format-converter and pixel-format information methods; all succeed
+WICAPI.METAINFO measured | runner/wicapi.c wapimetainfo | metadata handler, reader-info and writer-info methods for the built-in unknown-metadata component; fixed empty/foreign streams produce the measured metadata errors
+WICAPI.METADATA measured | runner/wicapi.c wapimetadata | metadata reader/writer/value enumeration, component-factory creation and metadata serialization exports in a fixed sequence; empty content and absent entries produce the measured failures
+WICAPI.METABLOCK measured | runner/wicapi.c wapimetablock | metadata block reader/writer methods on an initialized uncommitted PNG frame; all canonical calls succeed
+WICAPI.METAQUERY measured | runner/wicapi.c wapimetaquery | metadata query reader/writer methods and block-derived query objects; the absent fixed name first produces WINCODEC_ERR_PROPERTYNOTFOUND
+WICAPI.DECODER measured | runner/wicapi.c wapidecoder | decoder and frame-decode methods on a canonical in-memory PNG; already-initialized QueryCapability and absent optional objects produce the measured errors
+WICAPI.ENCODER measured | runner/wicapi.c wapiencoder | encoder and frame-encode methods in the valid frame initialization/write sequence; unsupported optional PNG objects and repeated writes produce the measured state errors
+WICAPI.TRANSFORM measured | runner/wicapi.c wapitransform | bitmap-source-transform, progressive-level and stream-provider methods on the PNG frame; all canonical calls succeed
+WICAPI.DDS measured | runner/wicapi.c wapidds | DDS decoder/frame and encoder methods; CopyBlocks with the deliberately short stride fails and the rest succeed
+WICAPI.JPEG measured | runner/wicapi.c wapijpeg | JPEG frame decode/encode and planar methods; SetIndexing interval 1 is invalid and encode-side methods before frame initialization produce NOTINITIALIZED, while decode queries succeed
+WICAPI.FASTPERSIST measured | runner/wicapi.c wapifastpersist | fast metadata encoder methods and metadata persist-stream load/save; committing the unchanged fast encoder produces the measured metadata state error
+WICAPI.TONEPLANAR measured | runner/wicapi.c wapitoneplanar | tone mapper creation/initialization and planar format conversion; the fixed 2x2 BGRA input is outside the supported conversion shape but every method is invoked
+WICAPI.DISPLAY measured | runner/wicapi.c wapidisplay | WMPhoto source-transform2 color-context query and display-adaptation luminance methods; all canonical calls succeed

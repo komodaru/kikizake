@@ -1,0 +1,951 @@
+kikizake xaudio2
+case engine-create
+xa 00000000 1
+xaqi 00000000 1 00000000 1
+xaquantum 1 100
+xaprocessor ffffffff 1 0
+xa 00000000 1
+xa 88960001 0
+xa 88960001 0
+xa 88960001 0
+xa 00000000 1
+xa 00000000 1
+xa 00000000 1
+xa 00000000 1
+xaprocessor 00000003 1 0
+xa 00000000 1
+xaprocessor 80000000 1 1
+xa 00000000 1
+xa 00000000 1
+case engine-ops
+xa 00000000 1
+xaperf 0 0 0 0
+xacommit 00000000
+xacommit 00000000
+xacommit 00000000
+xacommit 00000000
+xacommit 88960001
+xadebug ok
+xadebug ok
+xareg 00000000
+xareg 00000000
+xamaster 80070490 0
+xastart 00000000
+xasleep ok
+xacb 0 0 0 0 0 0 0 0 0 0
+xaunreg ok
+xaunreg ok
+xastop ok
+xastart 00000000
+case master-validation
+xa 00000000 1
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+xamaster 88960001 0
+xadestroy ok
+case master-categories
+xa 00000000 1
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+xamaster 80070490 0
+xadestroy ok
+case master-masks
+xa 00000000 1
+xamaster 80070490 0
+nomaster
+novoice
+xadestroy ok
+xamaster 80070490 0
+nomaster
+novoice
+xadestroy ok
+xamaster 80070490 0
+nomaster
+xadestroy ok
+xamaster 80070490 0
+nomaster
+xadestroy ok
+xamaster 80070490 0
+nomaster
+case submix-validation
+xa 00000000 1
+xamaster 80070490 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+xasub 0 88960001 0
+novoice
+case source-create
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+xasrc 0 88960001 0
+novoice
+xasrc 0 88960001 0
+novoice
+xasrc 0 88960001 0
+novoice
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+case source-flags-ratio
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+xasrc 0 88960001 0
+case topology
+xa 00000000 1
+xamaster 80070490 0
+xasub 1 88960001 0
+xasub 2 88960001 0
+xasub 3 88960001 0
+xasub 4 88960001 0
+xasub 5 88960001 0
+xasrc 6 88960001 0
+xasrc 7 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+case topology-rates
+xa 00000000 1
+xamaster 80070490 0
+xasub 1 88960001 0
+xasub 2 88960001 0
+xasrc 6 88960001 0
+novoice
+novoice
+novoice
+xasub 3 88960001 0
+xasub 4 88960001 0
+case volumes
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+case output-matrix
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+case filter-validation
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+xasrc 1 88960001 0
+novoice
+novoice
+case filter-async
+xa 00000000 1
+xamaster 80070490 0
+xasub 1 88960001 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+xasrc 2 88960001 0
+novoice
+novoice
+case effect-chain
+xa 00000000 1
+xamaster 80070490 0
+xafxmake 0 00000000 1
+xafxmake 1 00000000 1
+xasrc 0 88960001 0
+novoice
+bad line 349
+novoice
+novoice
+novoice
+novoice
+bad line 353
+novoice
+bad line 354
+novoice
+bad line 355
+novoice
+bad line 356
+novoice
+bad line 357
+novoice
+bad line 358
+novoice
+bad line 359
+novoice
+bad line 360
+novoice
+bad line 361
+novoice
+bad line 362
+novoice
+case effect-state-async
+xa 00000000 1
+xamaster 80070490 0
+xafxmake 0 00000000 1
+xasrc 0 88960001 0
+novoice
+bad line 370
+novoice
+xasleep ok
+novoice
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+xacommit 00000000
+xasleep ok
+novoice
+novoice
+novoice
+novoice
+xasrc 1 88960001 0
+novoice
+bad line 391
+novoice
+xasleep ok
+novoice
+case effect-params
+xa 00000000 1
+xamaster 80070490 0
+xafxmake 0 00000000 1
+xasrc 0 88960001 0
+novoice
+bad line 401
+novoice
+novoice
+novoice
+bad line 404
+novoice
+bad line 405
+novoice
+novoice
+bad line 407
+novoice
+xasleep ok
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+case source-start-state
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+case submit-validation
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+bad line 447
+novoice
+bad line 448
+novoice
+bad line 449
+novoice
+bad line 450
+novoice
+bad line 451
+novoice
+bad line 452
+novoice
+novoice
+bad line 454
+novoice
+bad line 455
+novoice
+bad line 456
+novoice
+bad line 457
+novoice
+bad line 458
+novoice
+novoice
+bad line 460
+novoice
+novoice
+bad line 462
+novoice
+bad line 463
+novoice
+bad line 464
+novoice
+bad line 465
+novoice
+bad line 466
+novoice
+case submit-loop
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 473
+novoice
+novoice
+bad line 475
+novoice
+novoice
+bad line 477
+novoice
+novoice
+bad line 479
+novoice
+novoice
+bad line 481
+novoice
+novoice
+bad line 483
+novoice
+novoice
+bad line 485
+novoice
+novoice
+bad line 487
+novoice
+novoice
+bad line 489
+novoice
+novoice
+bad line 491
+novoice
+novoice
+bad line 493
+novoice
+novoice
+bad line 495
+novoice
+novoice
+bad line 497
+novoice
+novoice
+bad line 499
+novoice
+novoice
+bad line 501
+novoice
+case submit-queue-cap
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 508
+novoice
+bad line 509
+novoice
+bad line 510
+novoice
+bad line 511
+novoice
+bad line 512
+novoice
+bad line 513
+novoice
+bad line 514
+novoice
+bad line 515
+novoice
+bad line 516
+novoice
+bad line 517
+novoice
+bad line 518
+novoice
+bad line 519
+novoice
+bad line 520
+novoice
+bad line 521
+novoice
+bad line 522
+novoice
+bad line 523
+novoice
+bad line 524
+novoice
+bad line 525
+novoice
+bad line 526
+novoice
+bad line 527
+novoice
+bad line 528
+novoice
+bad line 529
+novoice
+bad line 530
+novoice
+bad line 531
+novoice
+bad line 532
+novoice
+bad line 533
+novoice
+bad line 534
+novoice
+bad line 535
+novoice
+bad line 536
+novoice
+bad line 537
+novoice
+bad line 538
+novoice
+bad line 539
+novoice
+bad line 540
+novoice
+bad line 541
+novoice
+bad line 542
+novoice
+bad line 543
+novoice
+bad line 544
+novoice
+bad line 545
+novoice
+bad line 546
+novoice
+bad line 547
+novoice
+bad line 548
+novoice
+bad line 549
+novoice
+bad line 550
+novoice
+bad line 551
+novoice
+bad line 552
+novoice
+bad line 553
+novoice
+bad line 554
+novoice
+bad line 555
+novoice
+bad line 556
+novoice
+bad line 557
+novoice
+bad line 558
+novoice
+bad line 559
+novoice
+bad line 560
+novoice
+bad line 561
+novoice
+bad line 562
+novoice
+bad line 563
+novoice
+bad line 564
+novoice
+bad line 565
+novoice
+bad line 566
+novoice
+bad line 567
+novoice
+bad line 568
+novoice
+bad line 569
+novoice
+bad line 570
+novoice
+bad line 571
+novoice
+novoice
+bad line 573
+novoice
+novoice
+bad line 575
+case frequency
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+novoice
+xasleep ok
+novoice
+xasrc 1 88960001 0
+novoice
+novoice
+novoice
+case frequency-opset
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+xasleep ok
+novoice
+xastop ok
+novoice
+xastart 00000000
+xasleep ok
+novoice
+xacommit 00000000
+xasleep ok
+novoice
+novoice
+case source-sample-rate
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+novoice
+bad line 650
+novoice
+novoice
+case voice-callback-basic
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 658
+novoice
+xasleep ok
+xacb 0 0 0 0 0 0 0 0 0 0
+novoice
+case voice-callback-noeos
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 668
+novoice
+xasleep ok
+xacb 0 0 0 0 0 0 0 0 0 0
+novoice
+case voice-callback-loop
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 678
+novoice
+xasleep ok
+xacb 0 0 0 0 0 0 0 0 0 0
+novoice
+case flush-stopped
+xa 00000000 1
+xamaster 80070490 0
+xasrc 0 88960001 0
+novoice
+bad line 688
+novoice
+bad line 689
+novoice
+novoice
+novoice
+novoice
+xasleep ok
+novoice
+xacb 0 0 0 0 0 0 0 0 0 0
+case performance
+xa 00000000 1
+xaperf 0 0 0 0
+xamaster 80070490 0
+xaperf 0 0 0 0
+xasub 1 88960001 0
+xaperf 0 0 0 0
+xasrc 2 88960001 0
+xaperf 0 0 0 0
+novoice
+xaperf 0 0 0 0
+novoice
+xaperf 0 0 0 0
+xasrc 3 88960001 0
+xaperf 0 0 0 0
+novoice
+xaperf 0 0 0 0
+xadestroy ok
+xaperf 0 0 0 0
+xadestroy ok
+xaperf 0 0 0 0
+case xapo-create
+xafxmake 0 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000003f 1 1 1 1 VolumeMeter
+xafxmake 1 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000001e 1 1 1 1 Reverb
+xafxmake 2 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000003f 1 1 1 1 EQ
+xafxmake 3 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000003f 1 1 1 1 Mastering Limiter
+xafxmake 4 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000003f 1 1 1 1 Reverb
+xafxmake 5 00000000 1
+xafxqi 00000000 1 00000000 1 80004002 0
+xafxreg 00000000 1 0 0000003f 1 1 1 1 Echo
+xafxmake 6 8007000e 0
+xafxmake 6 8007000e 0
+xafxmake 6 8007000e 0
+case xapo-format
+xafxmake 0 00000000 1
+xafxfmt 00000000 null
+xafxfmt 00000000 null
+xafxfmt 00000000 null
+xafxfmt 88970001 fffe 2 44100 176400 4 32 22
+xafxfmt 88970001 fffe 1 44100 352800 8 32 22
+xafxfmt 00000000 null
+xafxfmt 88970001 fffe 2 44100 176400 4 32 22
+xafxfmt 88970001 fffe 1 44100 352800 8 32 22
+xafxmake 1 00000000 1
+xafxfmt 80004001 null
+xafxfmt 88970001 fffe 1 44100 352800 8 32 22
+xafxmake 2 00000000 1
+xafxfmt 80070057 null
+xafxfmt 88970001 fffe 1 48000 384000 8 32 22
+xafxfmt 80070057 null
+case xapo-lock-calc
+xafxmake 0 00000000 1
+xafxcalc 0
+xafxcalc 0
+xafxcalc 100
+xafxcalc 100
+xafxlock 00000000
+xafxcalc 100
+xafxcalc 100
+xafxunlock ok
+xafxlock 88970001
+xafxlock 88970001
+xafxlock 00000000
+xafxunlock ok
+xafxmake 1 00000000 1
+xafxlock 00000000
+xafxunlock ok
+xafxmake 2 00000000 1
+xafxlock 00000000
+xafxcalc 100
+xafxcalc 100
+xafxunlock ok
+case xapo-init-reset
+xafxmake 0 00000000 1
+xafxinit 00000000
+xafxinit 00000000
+xafxinit 00000000
+xafxreset ok
+xafxmake 1 00000000 1
+xafxinit 00000000
+xafxreset ok
+case xapo-meter-process
+xafxmake 0 00000000 1
+xafxlock 00000000
+xafxproc 1 bf000000 be800000 00000000 3e800000 3f000000 bf000000 be800000 00000000
+xafxmeterlevels 3f000000 3f000000 3e400000 3e1cc471
+xafxproc 0 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+xafxmeterlevels 00000000 00000000 00000000 00000000
+xafxproc 1 bf000000 be800000 00000000 3e800000 3f000000 bf000000 be800000 00000000
+xafxmeterlevels 00000000 00000000 00000000 00000000
+xafxreset ok
+xafxmeterlevels 00000000 00000000 00000000 00000000
+xafxunlock ok
+case xapo-direct-params
+xafxmake 0 00000000 1
+xafxparamget 0000c8420000803f0000803f000048440000803f0000803f0000fa440000803f0000803f00401c460000803f0000803f
+xafxparamset ok
+xafxparamget 0000c8420000803f0000803f000048440000803f0000803f0000fa440000803f0000803f00401c460000803f0000803f
+xafxparamset ok
+xafxparamget 0000c8420000803f0000803f000048440000803f0000803f0000fa440000803f0000803f00401c460000803f0000803f
+xafxmake 1 00000000 1
+xafxparamget 06000000e803000006000000e8030000
+xafxmake 2 00000000 1
+xafxparamget 00000000000000000000000000000000
+xafxmake 3 00000000 1
+xafxparamget 0000000000000000000000000000000000000000
+case createfx-init
+xafxmake 0 00000000 1
+xafxmake 1 00000000 1
+xafxmake 2 00000000 1
+xafxmake 3 00000000 1
+xafxmake 4 00000000 1
+xafxmake 5 00000000 1
+xafxmake 6 00000000 1
+xafxmake 7 00000000 1
+xafxmake 0 00000000 1
+xafxmake 1 00000000 1
+xafxmake 2 00000000 1
+case hrtf
+xafxmake 0 00000000 1
+xafxqi 00000000 1 80004002 0 00000000 1
+xafxreg 00000000 1 0 0000001f 1 1 1 1 HrtfApo
+xahrtfset 80070032
+xafxmake 1 00000000 1
+xafxqi 00000000 1 80004002 0 00000000 1
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 80070057
+xahrtfset 00000000
+xahrtfset 80070057
+xahrtfset 80070057
+xahrtfset 80070057
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 80070057
+xahrtfset 80070057
+xahrtfset 00000000
+xahrtfset 00000000
+xahrtfset 00000000
+case hrtf-init-variants
+xafxmake 0 00000000 1
+xafxmake 1 00000000 1
+xafxmake 2 80070057 0
+xafxmake 3 00000000 1
+xafxmake 4 00000000 1
+xafxmake 5 80070057 0
+xafxmake 6 00000000 1
+done
