@@ -1,12 +1,16 @@
+/* GdipGetImageDecoders と GdipGetImageEncoders の答え。ポインタは答えの先頭からの位置で出す (DLL の名前は値のまま)。
+ * 正解は Windows の出力 (guest/gdipcodec.golden)。 */
 #include "gdiplus.h"
-#include "gdipshow.h"
+
+typedef unsigned char PIXEL_BYTE;
+typedef unsigned short U16;
 
 typedef struct {
     DWORD clsid[4];
     DWORD format[4];
     const U16 *name, *dll, *description, *extensions, *mime;
     DWORD flags, version, sigcount, sigsize;
-    const BYTE *pattern, *mask;
+    const PIXEL_BYTE *pattern, *mask;
 } CODEC;
 
 IMPORT DWORD WINAPI GdipGetImageDecodersSize(DWORD *count, DWORD *size);
@@ -14,7 +18,7 @@ IMPORT DWORD WINAPI GdipGetImageDecoders(DWORD count, DWORD size, CODEC *codecs)
 IMPORT DWORD WINAPI GdipGetImageEncodersSize(DWORD *count, DWORD *size);
 IMPORT DWORD WINAPI GdipGetImageEncoders(DWORD count, DWORD size, CODEC *codecs);
 
-static BYTE room[16384];
+static PIXEL_BYTE room[16384];
 
 static void text(const U16 *s) {
     say(" \"");
@@ -27,7 +31,7 @@ static void text(const U16 *s) {
     say("\"");
 }
 
-static void bytes(const BYTE *p, DWORD n) {
+static void bytes(const PIXEL_BYTE *p, DWORD n) {
     DWORD i;
     say(" ");
     for (i = 0; i < n; i++) {
@@ -72,19 +76,19 @@ static void dump(const char *name, DWORD count, DWORD size) {
         bytes(codec[i].mask, codec[i].sigcount * codec[i].sigsize);
         /* 文字列の位置は答えの先頭から。 */
         say(" at ");
-        say_dec((DWORD)((const BYTE *)codec[i].name - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].name - room));
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].description - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].description - room));
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].extensions - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].extensions - room));
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].mime - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].mime - room));
         say(" ");
         say_dec((DWORD)codec[i].dll);
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].pattern - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].pattern - room));
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].mask - room));
+        say_dec((DWORD)((const PIXEL_BYTE *)codec[i].mask - room));
         end_line();
     }
     say(name);
@@ -95,20 +99,38 @@ static void dump(const char *name, DWORD count, DWORD size) {
     end_line();
 }
 
+/* 最後の覆いの後から答えの終わりまでの、書かれなかったバイトと 0 でないバイトの数。 */
+static void rest(DWORD count, DWORD size) {
+    const CODEC *codec = (const CODEC *)room;
+    DWORD i = (DWORD)(codec[count - 1].mask - room) + codec[count - 1].sigcount * codec[count - 1].sigsize;
+    DWORD kept = 0, set = 0;
+    say("rest ");
+    say_dec(i);
+    for (; i < size; i++) {
+        kept += room[i] == 0xcc;
+        set += room[i] != 0;
+    }
+    say(" ");
+    say_dec(kept);
+    say(" ");
+    say_dec(set);
+    say(" after ");
+    say_dec(room[size]);
+    end_line();
+}
+
 static void status(const char *name, DWORD s) {
     say(name);
     say(" ");
     say_dec(s);
     end_line();
     gp_flush();
-    return;
-    end_line();
 }
 
 void entry(void) {
-    DWORD count, size, i;
+    DWORD count, size, i, token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD token = show_start();
+    token = gp_start();
     status("size", GdipGetImageDecodersSize(&count, &size));
     for (i = 0; i < sizeof room; i++) {
         room[i] = 0xcc;
@@ -120,13 +142,15 @@ void entry(void) {
     status("zero", GdipGetImageDecoders(0, 0, (CODEC *)room));
     status("get", GdipGetImageDecoders(count, size, (CODEC *)room));
     dump("dec", count, size);
-    say_dec(room[size] == 0xcc);
-    end_line();
+    rest(count, size);
+    for (i = 0; i < sizeof room; i++) {
+        room[i] = 0xcc;
+    }
     status("esize", GdipGetImageEncodersSize(&count, &size));
     status("eget", GdipGetImageEncoders(count, size, (CODEC *)room));
     dump("enc", count, size);
+    rest(count, size);
     GdiplusShutdown(token);
-    status("null1", GdipGetImageDecodersSize(NULL, &size));
-    status("null2", GdipGetImageDecodersSize(&count, NULL));
+    gp_flush();
     ExitProcess(42);
 }
