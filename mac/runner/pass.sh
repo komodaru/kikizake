@@ -15,6 +15,9 @@ for x in exe/*; do
     # starts when the first is there
     { wait_for=0; while read -r _ text; do sleep $wait_for; printf %s "$text"; wait_for=4; done < <(grep '^feed ' "mac/cases/$n.txt"); } |
       { sleep 1; exec "$x" > "$1/$n/stdout.txt"; } & pid=$!
+  elif grep -q '^piped$' "mac/cases/$n.txt"; then
+    # standard output and standard error are one pipe, which `cat` reads
+    ( set -o pipefail; "$x" 2>&1 | cat > "$1/$n/stdout.txt" ) & pid=$!
   else
     "$x" > "$1/$n/stdout.txt" & pid=$!
   fi

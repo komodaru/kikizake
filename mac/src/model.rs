@@ -962,6 +962,18 @@ impl System {
         }
     }
 
+    /// Standard output and standard error are the two descriptors of one pipe's write end, whose
+    /// reader is another process.
+    pub fn piped(&mut self) {
+        let now = self.now();
+        let pipe = self.pipes.len();
+        self.pipes.push(Pipe { bytes: Vec::new(), later: VecDeque::new(), made: now, read: now, written: now });
+        self.describe(1, Target::PipeWrite(pipe), flag::WRITE_ONLY);
+        if let Some(&d) = self.descriptors.get(&1) {
+            self.share(d, 2, false);
+        }
+    }
+
     /// ioctl(2) TIOCGETA: no descriptor of the cases is a terminal.
     pub fn isatty(&self, fd: i64) -> Answer<()> {
         self.descriptor(fd)?;

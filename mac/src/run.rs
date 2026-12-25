@@ -210,6 +210,7 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
             }
             ["end"] => out.push_str("end\n"),
             ["feed", part] => system.feed(part.as_bytes()),
+            ["piped"] => system.piped(),
             // (a case looks at what it read before the moment ends, README.md)
             ["tick"] if system.is_unsettled() => return Err(BadLine(at)),
             ["tick"] => {

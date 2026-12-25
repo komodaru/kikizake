@@ -63,6 +63,9 @@ the mode, the link count and the size. A run ends with `done`.
 `feed <text>` is what runner/pass.sh sends to the executor's standard input, a pipe: each some
 seconds after the one before, then it is closed. `take fd at size` is read into the region.
 
+`piped` makes standard output and standard error one pipe that another process reads; a case with
+it writes nothing to them.
+
 `tick` goes on to the next second. `times` and `ftimes` print the time of access, of modification,
 of change and of creation as the number of ticks before it; `old` is before the case, and `=` a time
 that no clock gave, in seconds and nanoseconds. A read shows in the time of access only at the next
