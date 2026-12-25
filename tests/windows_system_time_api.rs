@@ -1,8 +1,15 @@
 #![cfg(windows)]
 
+use std::ptr;
+
 use windows_sys::Win32::Foundation::{
-    ERROR_ACCESS_DENIED, ERROR_PRIVILEGE_NOT_HELD, ERROR_SUCCESS, FILETIME, GetLastError, SYSTEMTIME,
+    CloseHandle, ERROR_ACCESS_DENIED, ERROR_PRIVILEGE_NOT_HELD, ERROR_SUCCESS, FILETIME, GetLastError, SYSTEMTIME,
 };
+use windows_sys::Win32::Security::{
+    AdjustTokenPrivileges, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW, SE_TIME_ZONE_NAME,
+    TOKEN_ADJUST_PRIVILEGES, TOKEN_PRIVILEGES, TOKEN_QUERY,
+};
+use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows_sys::Win32::System::Time::*;
 
 fn system_time(year: u16, month: u16, day: u16, hour: u16, minute: u16, second: u16, milliseconds: u16) -> SYSTEMTIME {
@@ -26,6 +33,30 @@ fn assert_same_wallclock(actual: &SYSTEMTIME, expected: &SYSTEMTIME) {
     assert_eq!(actual.wMinute, expected.wMinute);
     assert_eq!(actual.wSecond, expected.wSecond);
     assert_eq!(actual.wMilliseconds, expected.wMilliseconds);
+}
+
+fn disable_time_zone_privilege() {
+    unsafe {
+        let mut token = ptr::null_mut();
+        assert_ne!(
+            OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token),
+            0
+        );
+        assert!(!token.is_null());
+        let mut luid = Default::default();
+        assert_ne!(LookupPrivilegeValueW(ptr::null(), SE_TIME_ZONE_NAME, &mut luid), 0);
+        let mut privileges = TOKEN_PRIVILEGES::default();
+        privileges.PrivilegeCount = 1;
+        privileges.Privileges[0] = LUID_AND_ATTRIBUTES {
+            Luid: luid,
+            Attributes: 0,
+        };
+        assert_ne!(
+            AdjustTokenPrivileges(token, 0, &privileges, 0, ptr::null_mut(), ptr::null_mut()),
+            0
+        );
+        assert_ne!(CloseHandle(token), 0);
+    }
 }
 
 fn same_bytes<T>(left: &T, right: &T) -> bool {
@@ -54,6 +85,7 @@ fn filetime_systemtime_roundtrip_preserves_milliseconds() {
 #[test]
 fn timezone_information_enumeration_effective_years_and_setters_execute() {
     unsafe {
+        disable_time_zone_privilege();
         let mut timezone = TIME_ZONE_INFORMATION::default();
         assert_ne!(GetTimeZoneInformation(&mut timezone), TIME_ZONE_ID_INVALID);
         let mut dynamic = DYNAMIC_TIME_ZONE_INFORMATION::default();
