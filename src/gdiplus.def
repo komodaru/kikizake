@@ -276,3 +276,13 @@ GdipVectorTransformMatrixPoints@12
 GdipVectorTransformMatrixPointsI@12
 GdiplusShutdown@4
 GdiplusStartup@12
+GdipSaveGraphics@8
+GdipRestoreGraphics@8
+GdipBeginContainer2@8
+GdipBeginContainer@20
+GdipEndContainer@8
+GdipGetWorldTransform@8
+GdipTranslateWorldTransform@16
+GdipScaleWorldTransform@16
+GdipRotateWorldTransform@12
+GdipResetWorldTransform@4
