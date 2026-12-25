@@ -126,15 +126,6 @@ void entry(void) {
     status("eget", GdipGetImageEncoders(count, size, (CODEC *)room));
     dump("enc", count, size);
     GdiplusShutdown(token);
-    count = 7;
-    size = 7;
-    status("after", GdipGetImageDecodersSize(&count, &size));
-    say_dec(count);
-    say(" ");
-    say_dec(size);
-    end_line();
-    gp_flush();
-    gp_flush();
     status("null1", GdipGetImageDecodersSize(NULL, &size));
     status("null2", GdipGetImageDecodersSize(&count, NULL));
     ExitProcess(42);
