@@ -626,7 +626,7 @@ struct Run {
 }
 
 /// What stdout holds back when it is a pipe.
-const BUFFER: usize = 4096;
+const BUFFER: usize = 16384;
 
 const EBADF: u32 = 9;
 const ENOENT: u32 = 2;
@@ -643,10 +643,14 @@ impl Run {
         }
     }
 
-    /// Bytes for stdout: it writes each full buffer, and holds what is left.
+    /// Bytes for stdout: it writes a full buffer when more comes, and holds what is left. The
+    /// buffer is made with fstat of the descriptor, which leaves EBADF when it is closed.
     fn print(&mut self, bytes: &[u8]) {
+        if !self.pipe.contains(&1) {
+            self.errno = EBADF;
+        }
         self.held.extend_from_slice(bytes);
-        while self.held.len() >= BUFFER {
+        while self.held.len() > BUFFER {
             let full: Vec<u8> = self.held.drain(..BUFFER).collect();
             self.write(1, &full);
         }
@@ -695,7 +699,7 @@ impl Run {
                 self.write(9, TEXT);
             }
             Step::Close(fd) => self.pipe.retain(|open| *open != fd),
-            // (exit writes what stdout holds; _exit, a signal and abort do not)
+            // (exit and abort write what stdout holds; _exit and a fault do not)
             Step::Exit(status) => {
                 self.flush();
                 return Some(format!("exit {status}"));
@@ -721,7 +725,7 @@ impl Run {
             }
             Step::Fputs => {
                 self.print(b"put\n");
-                self.add(0);
+                self.add(4);
             }
             Step::Fwrite => {
                 self.print(b"write\n");
@@ -747,7 +751,11 @@ impl Run {
             }
             Step::Length => self.status = self.status.wrapping_add(u32::try_from(MISSING.len()).unwrap_or(u32::MAX).wrapping_sub(1)),
             // (SIGABRT)
-            Step::Abort | Step::StackFail => return Some("signal 6".to_owned()),
+            Step::Abort => {
+                self.flush();
+                return Some("signal 6".to_owned());
+            }
+            Step::StackFail => return Some("signal 6".to_owned()),
         }
         None
     }

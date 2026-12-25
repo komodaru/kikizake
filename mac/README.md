@@ -30,9 +30,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
-| dynamic | 24 | files that need dyld: `main` calling libSystem (below) |
+| dynamic | 41 | files that need dyld: `main` calling libSystem (below) |
 
-The specification gives macOS' answer to every line of the 19,539 cases.
+The specification gives macOS' answer to every line of the 19,556 cases.
 
 ## The reference
 
@@ -159,3 +159,6 @@ the only library. `mac/src/dynamic.rs` builds each file from a list of steps and
 same steps what it does, so a wrong file and a wrong rule both show against the recorded answers:
 how `main` is entered (RSP, its four arguments), what its return value becomes, `errno`, the guard
 of the stack and `abort`, what `memcmp`, `strcmp`, `strncmp` and `strlen` return, and that `__DATA_CONST` cannot be written once dyld has written it.
+Standard output is a pipe, so stdio holds 16,384 bytes and writes them when more comes: `exit`, a
+return from `main` and `abort` write what is left, `_exit` and a fault do not, and `stderr` holds
+nothing back.
