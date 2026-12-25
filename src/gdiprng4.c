@@ -124,19 +124,18 @@ static void probe(GPOBJ family, int size, int la, int ha, int kx, int ky, int hk
     GdipDeleteFont(font);
 }
 
-static void each(const char *name, GPOBJ family, const U16 *text, int n, const REAL *layout, DWORD flags, int align) {
+static void pairs(const char *name, const U16 *text, int n, const REAL *layout, DWORD flags) {
     GPOBJ font = NULL, format, region;
-    int i, j;
-    GdipCreateFont(family, part(256, 4), 0, PIXELS, &font);
+    int i, len;
+    GdipCreateFont(gothic, part(256, 4), 0, PIXELS, &font);
     for (i = 0; i < n; i++) {
-        for (j = 0; j < 2; j++) {
+        for (len = 1; i + len <= n; len++) {
             REAL bounds[4] = {0, 0, 0, 0};
             int range[2];
             DWORD status;
             range[0] = i;
-            range[1] = 1;
-            format = new_format(FALSE, flags | (j ? NO_CLIP : 0));
-            GdipSetStringFormatAlign(format, align);
+            range[1] = len;
+            format = new_format(FALSE, flags);
             GdipSetStringFormatMeasurableCharacterRanges(format, 1, range);
             GdipCreateRegion(&region);
             status = GdipMeasureCharacterRanges(graphics, text, -1, font, layout, format, 1, &region);
@@ -145,7 +144,7 @@ static void each(const char *name, GPOBJ family, const U16 *text, int n, const R
             say(" ");
             say_dec((DWORD)i);
             say(" ");
-            say_dec((DWORD)j);
+            say_dec((DWORD)len);
             say(" ");
             say_status(status);
             rect_say(bounds);
@@ -157,7 +156,7 @@ static void each(const char *name, GPOBJ family, const U16 *text, int n, const R
 }
 
 void entry(void) {
-    static REAL wide[4], narrow[4], exact[4];
+    static REAL wide[4], narrow[4];
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD token = show_start();
     gothic = named(u"MS Gothic");
@@ -166,17 +165,11 @@ void entry(void) {
     canvas(ARGB, WHITE);
     wide[0] = part(10, 0); wide[1] = part(20, 0); wide[2] = part(160, 0); wide[3] = part(60, 0);
     narrow[0] = part(10, 0); narrow[1] = part(5, 0); narrow[2] = part(40, 0); narrow[3] = part(90, 0);
-    exact[0] = part(10, 0); exact[1] = part(5, 0); exact[2] = part(30, 0); exact[3] = part(90, 0);
-    each("trail", gothic, u"ab   ", 5, wide, 0, 0);
-    each("trailsp", gothic, u"ab   c", 6, wide, 0, 0);
-    each("trailfar", gothic, u"ab   ", 5, wide, 0, 2);
-    each("trailmeasure", gothic, u"ab   ", 5, wide, 0x800, 0);
-    each("crlf", gothic, u"ab \r\ncd\n", 8, wide, 0, 0);
-    each("wrap", gothic, u"abc def ghij", 12, narrow, 0, 0);
-    each("wraplong", gothic, u"abcdefghij", 10, exact, 0, 0);
-    each("tab", gothic, u"a\tb", 3, wide, 0, 0);
-    each("prop", prop, u"Wave fit.", 9, wide, 0, 0);
-    each("kana", gothic, u"\u3042a \u4e9c\u3002", 5, wide, 0, 1);
+    pairs("trail", u"ab    ", 6, wide, 0);
+    pairs("wrapsp", u"ab   cd", 7, narrow, 0);
+    pairs("lead", u"  ab  ", 6, wide, 0);
+    pairs("all", u"     ", 5, wide, 0);
+    pairs("trailnc", u"ab    ", 6, wide, NO_CLIP);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
