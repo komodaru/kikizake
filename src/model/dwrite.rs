@@ -377,7 +377,9 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
         br.push((bu[u].0, bu[u + len(c) - 1].1, bu[u].2, bu[u].3));
         u += len(c);
     }
-    let adv: Vec<f32> = fonts.iter().map(|&(a, fm)| a as f32 * (em as f32 / fm.upm as f32)).collect();
+    // MEASURED (golden dwrite, layout-breaks): a tab, a line feed and a carriage return draw no
+    // glyph: they are 0 wide, a tab then reaching the next stop
+    let adv: Vec<f32> = fonts.iter().zip(cps).map(|(&(a, fm), &c)| if matches!(c, 9 | 10 | 13) { 0.0 } else { a as f32 * (em as f32 / fm.upm as f32) }).collect();
     hit(clause::DW_LAYOUT_LINE);
     // MEASURED: the line gap above the ascent; a line of several fonts takes the greatest
     // baseline and the greatest descent of its characters' fonts
@@ -392,63 +394,96 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     };
     let maxw = mw4 as f32 / 4.0;
     let ws = |i: usize| br[i].2 != 0;
-    // lines: [start, end) by the break opportunities (MEASURED: greedy, the width without trailing
-    // whitespace within the layout's)
+    // tab stops every 4 em
+    let tab = 4.0 * em as f32;
+    let after = |across: f32, i: usize| if cps[i] == 9 { ((across / tab).floor() + 1.0) * tab } else { across + adv[i] };
+    // a line feed, and a carriage return no line feed follows, end a line
+    let newline = |i: usize| cps[i] == 10 || (cps[i] == 13 && cps.get(i + 1) != Some(&10));
+    let wraps = |i: usize| br[i].1 == linebreak::CAN || br[i].1 == linebreak::MUST && i + 1 < cps.len();
+    // lines: [start, end), MEASURED: greedy by the break opportunities, whitespace not counted
+    // against the width
     let mut lines = Vec::new();
     let mut s = 0;
     while s < cps.len() {
-        let mut e = cps.len();
-        if wrap {
-            // the width of [s, e) without its trailing whitespace
-            let width = |e: usize| {
-                let mut k = e;
-                while k > s && ws(k - 1) {
-                    k -= 1;
-                }
-                adv[s..k].iter().fold(0.0f32, |a, b| a + b)
-            };
-            // the last break opportunity that fits; else (MEASURED: WRAP breaks a word that
-            // does not fit) the most clusters that fit, at least one
-            let mut fit = None;
-            for e2 in s + 1..=cps.len() {
-                if (e2 == cps.len() || br[e2 - 1].1 == linebreak::CAN) && width(e2) <= maxw {
-                    fit = Some(e2);
-                }
+        let mut across = 0.0f32;
+        let (mut chance, mut full, mut end) = (None, None, cps.len());
+        for i in s..cps.len() {
+            let next = after(across, i);
+            if wrap && i > s && !ws(i) && next > maxw {
+                full = Some(i);
+                break;
             }
-            e = match fit {
-                Some(f) => f,
-                None => {
-                    hit(clause::DW_LAYOUT_EMERGENCY);
-                    let mut f = s + 1;
-                    while f < cps.len() && width(f + 1) <= maxw {
-                        f += 1;
-                    }
-                    // (whitespace after it stays on the line)
-                    while f < cps.len() && ws(f) {
-                        f += 1;
-                    }
-                    f
+            across = next;
+            if newline(i) {
+                end = i + 1;
+                break;
+            }
+            if wraps(i) {
+                chance = Some(i + 1);
+            }
+        }
+        if let Some(full) = full {
+            // MEASURED: WRAP breaks a word that does not fit at the most clusters that fit,
+            // whitespace after them staying on the line
+            end = chance.unwrap_or_else(|| {
+                hit(clause::DW_LAYOUT_EMERGENCY);
+                let mut e = full;
+                while e < cps.len() && ws(e) && !newline(e - 1) {
+                    e += 1;
                 }
-            };
+                e
+            });
+        }
+        if wrap {
             hit(clause::DW_LAYOUT_WRAP);
         }
-        lines.push((s, e));
-        s = e;
+        lines.push((s, end));
+        s = end;
     }
+    // MEASURED: an empty line follows a text that ends in a newline
+    if !cps.is_empty() && newline(cps.len() - 1) {
+        hit(clause::DW_LAYOUT_NEWLINE);
+        lines.push((cps.len(), cps.len()));
+    }
+    // each line's (width without trailing whitespace, with it, trailing count, newline count),
+    // a tab counting as part of the text, and the clusters' advances
     let mut widths = Vec::new();
+    let mut shown = adv.clone();
     for &(s, e) in &lines {
-        let mut k = e;
-        while k > s && ws(k - 1) {
-            k -= 1;
+        let (mut across, mut w, mut trail, mut nl) = (0.0f32, 0.0f32, 0usize, 0usize);
+        for i in s..e {
+            let next = after(across, i);
+            if cps[i] == 9 {
+                hit(clause::DW_LAYOUT_TAB);
+                shown[i] = next - across;
+            }
+            across = next;
+            if ws(i) && cps[i] != 9 {
+                trail += len(cps[i]);
+            } else {
+                trail = 0;
+                w = across;
+            }
+            nl = if matches!(cps[i], 10 | 13) { nl + len(cps[i]) } else { 0 };
         }
-        let w: f32 = adv[s..k].iter().fold(0.0, |a, b| a + b);
-        let wt: f32 = adv[s..e].iter().fold(0.0, |a, b| a + b);
-        widths.push((w, wt, e - k));
+        if nl > 0 {
+            hit(clause::DW_LAYOUT_NEWLINE);
+        }
+        widths.push((w, across, trail, nl));
     }
     let width = widths.iter().map(|w| w.0).fold(0.0f32, f32::max);
     let wtrail = widths.iter().map(|w| w.1).fold(0.0f32, f32::max);
     let b = |v: f32| format!("{:08x}", v.to_bits());
     // (MEASURED: the last line's height is its baseline plus the descent)
+    // an empty line takes the font's own metrics
+    let line_metrics = |s: usize, e: usize| {
+        if s == e {
+            let base = (m.asc as i32 + m.gap as i32) as f32 * em as f32 / m.upm as f32;
+            (base, base + m.desc as f32 * em as f32 / m.upm as f32)
+        } else {
+            line_metrics(s, e)
+        }
+    };
     let height: f32 = lines.iter().map(|&(s, e)| line_metrics(s, e).1).fold(0.0, |a, b| a + b);
     // the resolved bidi levels (MEASURED: a left-to-right paragraph); a cluster at an odd one
     // is right to left
@@ -470,10 +505,10 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     let units = |s: usize, e: usize| cps[s..e].iter().map(|&c| len(c)).sum::<usize>();
     for (&(s, e), w) in lines.iter().zip(&widths) {
         let (base, lh) = line_metrics(s, e);
-        out.push(format!("line {} trail {} nl 0 height {} base {} trimmed 0", units(s, e), w.2, b(lh), b(base)));
+        out.push(format!("line {} trail {} nl {} height {} base {} trimmed 0", units(s, e), w.2, w.3, b(lh), b(base)));
     }
     hit(clause::DW_LAYOUT_CLUSTERS);
-    let cl: Vec<String> = (0..cps.len()).map(|i| format!(" {}/{}/{}{}0{}{}", b(adv[i]), len(cps[i]), (br[i].1 == linebreak::CAN) as u8, br[i].2, br[i].3, lv[i] % 2)).collect();
+    let cl: Vec<String> = (0..cps.len()).map(|i| format!(" {}/{}/{}{}{}{}{}", b(shown[i]), len(cps[i]), wraps(i) as u8, br[i].2, newline(i) as u8, br[i].3, lv[i] % 2)).collect();
     out.push(format!("clusters hr 00000000 n {}{}", cps.len(), cl.concat()));
     Ok(out)
 }
