@@ -760,18 +760,23 @@ impl ComPtr {
     }
 
     pub fn query_interface(&self, iid: &Guid) -> (HResult, ComPtr) {
-        type QueryInterface =
-            unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
-        let mut result = ComPtr::null();
-        if self.0.is_null() {
-            return (0x8000_4002_u32 as HResult, result); // E_NOINTERFACE
-        }
-        // SAFETY: this is a live COM interface; QueryInterface is slot 0.
-        let query: QueryInterface = unsafe { vtable(self.0, 0) };
-        // SAFETY: result storage is writable and receives at most one owned reference.
-        let hr = unsafe { query(self.0, iid, result.as_mut_ptr()) };
-        (hr, result)
+        query_interface_borrowed(self.0, iid)
     }
+}
+
+/// Query a borrowed COM interface without transferring ownership of it.
+pub fn query_interface_borrowed(object: *mut c_void, iid: &Guid) -> (HResult, ComPtr) {
+    type QueryInterface =
+        unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
+    let mut result = ComPtr::null();
+    if object.is_null() {
+        return (0x8000_4002_u32 as HResult, result); // E_NOINTERFACE
+    }
+    // SAFETY: the caller supplies a live borrowed COM interface; QueryInterface is slot 0.
+    let query: QueryInterface = unsafe { vtable(object, 0) };
+    // SAFETY: result storage is writable and receives at most one owned reference.
+    let hr = unsafe { query(object, iid, result.as_mut_ptr()) };
+    (hr, result)
 }
 
 impl Drop for ComPtr {
