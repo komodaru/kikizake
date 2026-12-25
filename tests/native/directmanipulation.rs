@@ -30,6 +30,11 @@ use winapi::um::winuser::{
 
 use super::d3d11_util::{Com, Module, resolve, vtable, wide};
 
+#[cfg(target_pointer_width = "32")]
+type WindowLongPtrValue = i32;
+#[cfg(target_pointer_width = "64")]
+type WindowLongPtrValue = isize;
+
 pub const fn guid(data1: u32, data2: u16, data3: u16, data4: [u8; 8]) -> GUID {
     GUID {
         Data1: data1,
@@ -1387,7 +1392,7 @@ impl TestWindow {
 
     pub fn set_input_state(&self, state: *mut WindowInputState) {
         unsafe {
-            SetWindowLongPtrW(self.0, GWLP_USERDATA, state as isize);
+            SetWindowLongPtrW(self.0, GWLP_USERDATA, state as WindowLongPtrValue);
         }
     }
 
