@@ -1352,6 +1352,221 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
+    "tests/windows_d3d12_advanced_objects_api.rs": {
+        "d3d12_lifetime_tracker_and_meta_command_entrypoints": """
+            ID3D12LifetimeOwner_LifetimeStateUpdated ID3D12LifetimeTracker_DestroyOwnedObject
+            ID3D12MetaCommand_GetRequiredParameterResourceSize
+        """,
+        "d3d12_protected_sharing_manual_write_and_virtualization_entrypoints": """
+            ID3D12ManualWriteTrackingResource_TrackWrite ID3D12ProtectedResourceSession1_GetDesc1
+            ID3D12ProtectedResourceSession_GetDesc ID3D12ProtectedSession_GetSessionStatus
+            ID3D12ProtectedSession_GetStatusFence ID3D12SharingContract_BeginCapturableWork
+            ID3D12SharingContract_EndCapturableWork ID3D12SharingContract_Present
+            ID3D12SharingContract_SharedFenceSignal ID3D12VirtualizationGuestDevice_CreateFenceFd
+            ID3D12VirtualizationGuestDevice_ShareWithHost
+        """,
+        "d3d12_state_object_and_work_graph_properties_entrypoints": """
+            ID3D12StateObjectProperties1_GetProgramIdentifier
+            ID3D12StateObjectProperties2_GetGlobalRootSignatureForProgram
+            ID3D12StateObjectProperties2_GetGlobalRootSignatureForShader
+            ID3D12StateObjectProperties_GetPipelineStackSize ID3D12StateObjectProperties_GetShaderIdentifier
+            ID3D12StateObjectProperties_GetShaderStackSize ID3D12StateObjectProperties_SetPipelineStackSize
+            ID3D12WorkGraphProperties_GetEntrypointID ID3D12WorkGraphProperties_GetEntrypointIndex
+            ID3D12WorkGraphProperties_GetEntrypointRecordAlignmentInBytes
+            ID3D12WorkGraphProperties_GetEntrypointRecordSizeInBytes ID3D12WorkGraphProperties_GetNodeID
+            ID3D12WorkGraphProperties_GetNodeIndex
+            ID3D12WorkGraphProperties_GetNodeLocalRootArgumentsTableIndex
+            ID3D12WorkGraphProperties_GetNumEntrypoints ID3D12WorkGraphProperties_GetNumNodes
+            ID3D12WorkGraphProperties_GetNumWorkGraphs ID3D12WorkGraphProperties_GetProgramName
+            ID3D12WorkGraphProperties_GetWorkGraphIndex
+            ID3D12WorkGraphProperties_GetWorkGraphMemoryRequirements
+        """,
+        "d3d12_swap_chain_assistant_and_dsr_device_factory_entrypoints": """
+            ID3D12DSRDeviceFactory_CreateDSRDevice ID3D12SwapChainAssistant_GetCurrentResourceAndCommandQueue
+            ID3D12SwapChainAssistant_GetLUID ID3D12SwapChainAssistant_GetSwapChainObject
+            ID3D12SwapChainAssistant_InsertImplicitSync
+        """,
+    },
+    "tests/windows_d3d12_command_list_versions_api.rs": {
+        "d3d12_graphics_command_list1_and_list2_entrypoints": """
+            ID3D12GraphicsCommandList1_AtomicCopyBufferUINT ID3D12GraphicsCommandList1_AtomicCopyBufferUINT64
+            ID3D12GraphicsCommandList1_OMSetDepthBounds ID3D12GraphicsCommandList1_ResolveSubresourceRegion
+            ID3D12GraphicsCommandList1_SetSamplePositions ID3D12GraphicsCommandList1_SetViewInstanceMask
+            ID3D12GraphicsCommandList2_WriteBufferImmediate
+        """,
+        "d3d12_graphics_command_list3_and_list4_entrypoints": """
+            ID3D12GraphicsCommandList3_SetProtectedResourceSession ID3D12GraphicsCommandList4_BeginRenderPass
+            ID3D12GraphicsCommandList4_BuildRaytracingAccelerationStructure
+            ID3D12GraphicsCommandList4_CopyRaytracingAccelerationStructure
+            ID3D12GraphicsCommandList4_DispatchRays
+            ID3D12GraphicsCommandList4_EmitRaytracingAccelerationStructurePostbuildInfo
+            ID3D12GraphicsCommandList4_EndRenderPass ID3D12GraphicsCommandList4_ExecuteMetaCommand
+            ID3D12GraphicsCommandList4_InitializeMetaCommand ID3D12GraphicsCommandList4_SetPipelineState1
+        """,
+        "d3d12_graphics_command_list5_through_list10_entrypoints": """
+            ID3D12GraphicsCommandList10_DispatchGraph ID3D12GraphicsCommandList10_SetProgram
+            ID3D12GraphicsCommandList5_RSSetShadingRate ID3D12GraphicsCommandList5_RSSetShadingRateImage
+            ID3D12GraphicsCommandList6_DispatchMesh ID3D12GraphicsCommandList7_Barrier
+            ID3D12GraphicsCommandList8_OMSetFrontAndBackStencilRef
+            ID3D12GraphicsCommandList9_IASetIndexBufferStripCutValue ID3D12GraphicsCommandList9_RSSetDepthBias
+        """,
+    },
+    "tests/windows_d3d12_configuration_api.rs": {
+        "d3d12_device_factory_and_device_configuration_entrypoints": """
+            ID3D12DeviceConfiguration1_CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary
+            ID3D12DeviceConfiguration_CreateVersionedRootSignatureDeserializer
+            ID3D12DeviceConfiguration_GetDesc ID3D12DeviceConfiguration_GetEnabledExperimentalFeatures
+            ID3D12DeviceConfiguration_SerializeVersionedRootSignature ID3D12DeviceFactory_ApplyToGlobalState
+            ID3D12DeviceFactory_CreateDevice ID3D12DeviceFactory_EnableExperimentalFeatures
+            ID3D12DeviceFactory_GetConfigurationInterface ID3D12DeviceFactory_GetFlags
+            ID3D12DeviceFactory_InitializeFromGlobalState ID3D12DeviceFactory_SetFlags
+        """,
+        "d3d12_device_tools_statistics_and_pageable_tools_entrypoints": """
+            ID3D12DeviceStatistics_GetStateObjectStatistics
+            ID3D12DeviceTools1_GetApplicationSpecificDriverBlobStatus
+            ID3D12DeviceTools1_GetApplicationSpecificDriverState ID3D12DeviceTools_SetNextAllocationAddress
+            ID3D12PageableTools_GetAllocation
+        """,
+        "d3d12_dred_settings_and_data_entrypoints": """
+            ID3D12DeviceRemovedExtendedData1_GetAutoBreadcrumbsOutput1
+            ID3D12DeviceRemovedExtendedData1_GetPageFaultAllocationOutput1
+            ID3D12DeviceRemovedExtendedData2_GetDeviceState
+            ID3D12DeviceRemovedExtendedData2_GetPageFaultAllocationOutput2
+            ID3D12DeviceRemovedExtendedDataSettings1_SetBreadcrumbContextEnablement
+            ID3D12DeviceRemovedExtendedDataSettings2_UseMarkersOnlyAutoBreadcrumbs
+            ID3D12DeviceRemovedExtendedDataSettings_SetAutoBreadcrumbsEnablement
+            ID3D12DeviceRemovedExtendedDataSettings_SetPageFaultEnablement
+            ID3D12DeviceRemovedExtendedDataSettings_SetWatsonDumpEnablement
+            ID3D12DeviceRemovedExtendedData_GetAutoBreadcrumbsOutput
+            ID3D12DeviceRemovedExtendedData_GetPageFaultAllocationOutput
+        """,
+        "d3d12_tools_and_sdk_configuration_entrypoints": """
+            ID3D12SDKConfiguration1_CreateDeviceFactory ID3D12SDKConfiguration1_FreeUnusedSDKs
+            ID3D12SDKConfiguration_SetSDKVersion ID3D12Tools1_ClearReservedGPUVARangesList
+            ID3D12Tools1_ReserveGPUVARangesAtCreate ID3D12Tools2_SetApplicationSpecificDriverState
+            ID3D12Tools_EnableShaderInstrumentation ID3D12Tools_ShaderInstrumentationEnabled
+        """,
+    },
+    "tests/windows_d3d12_debug_api.rs": {
+        "d3d12_debug_device_queue_list_and_gbv_interfaces": """
+            ID3D12DebugCommandList1_AssertResourceState ID3D12DebugCommandList1_GetDebugParameter
+            ID3D12DebugCommandList1_SetDebugParameter ID3D12DebugCommandList2_GetDebugParameter
+            ID3D12DebugCommandList2_SetDebugParameter ID3D12DebugCommandList3_AssertResourceAccess
+            ID3D12DebugCommandList3_AssertTextureLayout ID3D12DebugCommandList_AssertResourceState
+            ID3D12DebugCommandList_GetFeatureMask ID3D12DebugCommandList_SetFeatureMask
+            ID3D12DebugCommandQueue1_AssertResourceAccess ID3D12DebugCommandQueue1_AssertTextureLayout
+            ID3D12DebugCommandQueue_AssertResourceState ID3D12DebugDevice1_GetDebugParameter
+            ID3D12DebugDevice1_ReportLiveDeviceObjects ID3D12DebugDevice1_SetDebugParameter
+            ID3D12DebugDevice2_GetDebugParameter ID3D12DebugDevice2_SetDebugParameter
+            ID3D12DebugDevice_GetFeatureMask ID3D12DebugDevice_ReportLiveDeviceObjects
+            ID3D12DebugDevice_SetFeatureMask ID3D12GBVDiagnostics_GBVReserved0
+            ID3D12GBVDiagnostics_GBVReserved1 ID3D12GBVDiagnostics_GetGBVEntireSubresourceStatesData
+            ID3D12GBVDiagnostics_GetGBVResourceInfo ID3D12GBVDiagnostics_GetGBVResourceUniformState
+            ID3D12GBVDiagnostics_GetGBVSubresourceState
+        """,
+        "d3d12_debug_layer_versioned_interfaces": """
+            ID3D12Debug1_EnableDebugLayer ID3D12Debug1_SetEnableGPUBasedValidation
+            ID3D12Debug1_SetEnableSynchronizedCommandQueueValidation ID3D12Debug2_SetGPUBasedValidationFlags
+            ID3D12Debug3_SetEnableGPUBasedValidation ID3D12Debug3_SetEnableSynchronizedCommandQueueValidation
+            ID3D12Debug3_SetGPUBasedValidationFlags ID3D12Debug4_DisableDebugLayer
+            ID3D12Debug5_SetEnableAutoName ID3D12Debug6_SetForceLegacyBarrierValidation
+        """,
+        "d3d12_experimental_feature_and_global_interface_exports": """
+            D3D12EnableExperimentalFeatures D3D12GetInterface
+        """,
+        "d3d12_info_queue_and_info_queue1_entrypoints": """
+            ID3D12InfoQueue1_RegisterMessageCallback ID3D12InfoQueue1_UnregisterMessageCallback
+            ID3D12InfoQueue_AddApplicationMessage ID3D12InfoQueue_AddMessage
+            ID3D12InfoQueue_AddRetrievalFilterEntries ID3D12InfoQueue_AddStorageFilterEntries
+            ID3D12InfoQueue_ClearRetrievalFilter ID3D12InfoQueue_ClearStorageFilter
+            ID3D12InfoQueue_ClearStoredMessages ID3D12InfoQueue_GetBreakOnCategory ID3D12InfoQueue_GetBreakOnID
+            ID3D12InfoQueue_GetBreakOnSeverity ID3D12InfoQueue_GetMessage ID3D12InfoQueue_GetMessageCountLimit
+            ID3D12InfoQueue_GetMuteDebugOutput ID3D12InfoQueue_GetNumMessagesAllowedByStorageFilter
+            ID3D12InfoQueue_GetNumMessagesDeniedByStorageFilter
+            ID3D12InfoQueue_GetNumMessagesDiscardedByMessageCountLimit ID3D12InfoQueue_GetNumStoredMessages
+            ID3D12InfoQueue_GetNumStoredMessagesAllowedByRetrievalFilter ID3D12InfoQueue_GetRetrievalFilter
+            ID3D12InfoQueue_GetRetrievalFilterStackSize ID3D12InfoQueue_GetStorageFilter
+            ID3D12InfoQueue_GetStorageFilterStackSize ID3D12InfoQueue_PopRetrievalFilter
+            ID3D12InfoQueue_PopStorageFilter ID3D12InfoQueue_PushCopyOfRetrievalFilter
+            ID3D12InfoQueue_PushCopyOfStorageFilter ID3D12InfoQueue_PushEmptyRetrievalFilter
+            ID3D12InfoQueue_PushEmptyStorageFilter ID3D12InfoQueue_PushRetrievalFilter
+            ID3D12InfoQueue_PushStorageFilter ID3D12InfoQueue_SetBreakOnCategory ID3D12InfoQueue_SetBreakOnID
+            ID3D12InfoQueue_SetBreakOnSeverity ID3D12InfoQueue_SetMessageCountLimit
+            ID3D12InfoQueue_SetMuteDebugOutput
+        """,
+    },
+    "tests/windows_d3d12_device_versions_api.rs": {
+        "d3d12_device5_remove_device_entrypoint_uses_a_disposable_device": """
+            ID3D12Device5_RemoveDevice
+        """,
+        "d3d12_object_resource_heap_and_fence_extension_entrypoints": """
+            ID3D12Fence1_GetCreationFlags ID3D12Fence_Signal ID3D12Heap1_GetProtectedResourceSession
+            ID3D12Object_SetPrivateDataInterface ID3D12Resource1_GetProtectedResourceSession
+            ID3D12Resource2_GetDesc1 ID3D12Resource_ReadFromSubresource ID3D12Resource_WriteToSubresource
+        """,
+        "d3d12_versioned_device_creation_residency_and_allocation_entrypoints": """
+            ID3D12Device10_CreateCommittedResource3 ID3D12Device10_CreatePlacedResource2
+            ID3D12Device10_CreateReservedResource2 ID3D12Device11_CreateSampler2
+            ID3D12Device12_GetResourceAllocationInfo3 ID3D12Device13_OpenExistingHeapFromAddress1
+            ID3D12Device14_CreateRootSignatureFromSubobjectInLibrary ID3D12Device1_CreatePipelineLibrary
+            ID3D12Device1_SetEventOnMultipleFenceCompletion ID3D12Device1_SetResidencyPriority
+            ID3D12Device2_CreatePipelineState ID3D12Device3_EnqueueMakeResident
+            ID3D12Device3_OpenExistingHeapFromAddress ID3D12Device3_OpenExistingHeapFromFileMapping
+            ID3D12Device4_CreateCommittedResource1 ID3D12Device4_CreateHeap1
+            ID3D12Device4_CreateProtectedResourceSession ID3D12Device4_CreateReservedResource1
+            ID3D12Device4_GetResourceAllocationInfo1 ID3D12Device5_CheckDriverMatchingIdentifier
+            ID3D12Device5_CreateLifetimeTracker ID3D12Device5_CreateMetaCommand ID3D12Device5_CreateStateObject
+            ID3D12Device5_EnumerateMetaCommandParameters ID3D12Device5_EnumerateMetaCommands
+            ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo
+            ID3D12Device6_SetBackgroundProcessingMode ID3D12Device7_AddToStateObject
+            ID3D12Device7_CreateProtectedResourceSession1 ID3D12Device8_CreateCommittedResource2
+            ID3D12Device8_CreatePlacedResource1 ID3D12Device8_CreateSamplerFeedbackUnorderedAccessView
+            ID3D12Device8_GetCopyableFootprints1 ID3D12Device8_GetResourceAllocationInfo2
+            ID3D12Device9_CreateCommandQueue1 ID3D12Device9_CreateShaderCacheSession
+            ID3D12Device9_ShaderCacheControl
+        """,
+    },
+    "tests/windows_d3d12_pipeline_api.rs": {
+        "d3d12_pipeline_library_entrypoints": """
+            ID3D12PipelineLibrary1_LoadPipeline ID3D12PipelineLibrary_GetSerializedSize
+            ID3D12PipelineLibrary_LoadComputePipeline ID3D12PipelineLibrary_LoadGraphicsPipeline
+            ID3D12PipelineLibrary_Serialize ID3D12PipelineLibrary_StorePipeline
+        """,
+        "d3d12_pipeline_state_entrypoints": """
+            ID3D12PipelineState1_GetRootSignature ID3D12PipelineState_GetCachedBlob
+        """,
+        "d3d12_shader_cache_session_entrypoints": """
+            ID3D12ShaderCacheSession_FindValue ID3D12ShaderCacheSession_GetDesc
+            ID3D12ShaderCacheSession_SetDeleteOnDestroy ID3D12ShaderCacheSession_StoreValue
+        """,
+    },
+    "tests/windows_d3d12_reflection_api.rs": {
+        "d3d12_library_function_and_parameter_reflection_entrypoints": """
+            ID3D12FunctionParameterReflection_GetDesc ID3D12FunctionReflection_GetConstantBufferByIndex
+            ID3D12FunctionReflection_GetConstantBufferByName ID3D12FunctionReflection_GetDesc
+            ID3D12FunctionReflection_GetFunctionParameter ID3D12FunctionReflection_GetResourceBindingDesc
+            ID3D12FunctionReflection_GetResourceBindingDescByName ID3D12FunctionReflection_GetVariableByName
+            ID3D12LibraryReflection_GetFunctionByIndex
+        """,
+        "d3d12_shader_reflection_entrypoints": """
+            ID3D12ShaderReflectionConstantBuffer_GetVariableByName ID3D12ShaderReflectionType_GetBaseClass
+            ID3D12ShaderReflectionType_GetDesc ID3D12ShaderReflectionType_GetInterfaceByIndex
+            ID3D12ShaderReflectionType_GetMemberTypeByIndex ID3D12ShaderReflectionType_GetMemberTypeByName
+            ID3D12ShaderReflectionType_GetMemberTypeName ID3D12ShaderReflectionType_GetNumInterfaces
+            ID3D12ShaderReflectionType_GetSubType ID3D12ShaderReflectionType_ImplementsInterface
+            ID3D12ShaderReflectionType_IsEqual ID3D12ShaderReflectionType_IsOfType
+            ID3D12ShaderReflectionVariable_GetBuffer ID3D12ShaderReflectionVariable_GetInterfaceSlot
+            ID3D12ShaderReflectionVariable_GetType ID3D12ShaderReflection_GetBitwiseInstructionCount
+            ID3D12ShaderReflection_GetConstantBufferByName ID3D12ShaderReflection_GetConversionInstructionCount
+            ID3D12ShaderReflection_GetGSInputPrimitive ID3D12ShaderReflection_GetInputParameterDesc
+            ID3D12ShaderReflection_GetMinFeatureLevel ID3D12ShaderReflection_GetMovInstructionCount
+            ID3D12ShaderReflection_GetMovcInstructionCount ID3D12ShaderReflection_GetNumInterfaceSlots
+            ID3D12ShaderReflection_GetOutputParameterDesc ID3D12ShaderReflection_GetPatchConstantParameterDesc
+            ID3D12ShaderReflection_GetRequiresFlags ID3D12ShaderReflection_GetResourceBindingDesc
+            ID3D12ShaderReflection_GetResourceBindingDescByName ID3D12ShaderReflection_GetThreadGroupSize
+            ID3D12ShaderReflection_GetVariableByName ID3D12ShaderReflection_IsSampleFrequencyShader
+        """,
+    },
     "tests/windows_d3d12_stable_power_api.rs": {
         "d3d12_warp_debug_device_disables_stable_power_state": """
             D3D12GetDebugInterface ID3D12Debug_EnableDebugLayer
