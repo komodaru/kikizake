@@ -266,3 +266,7 @@ GdipMeasureString@36
 GdipGetRegionScans@16
 GdipGetRegionScansCount@12
 GdipMeasureCharacterRanges@32
+GdipGetImageDecodersSize@8
+GdipGetImageDecoders@12
+GdipGetImageEncodersSize@8
+GdipGetImageEncoders@12
