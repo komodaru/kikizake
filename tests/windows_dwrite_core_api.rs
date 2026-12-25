@@ -603,6 +603,8 @@ fn dwrite_factory_creation_surface() {
 
         // The custom font pipeline genuinely ran: enumeration and fragment reads.
         assert!(COUNTS.enumerator_create.load(Ordering::Relaxed) >= 1, "the operating system asked the collection loader for an enumerator");
+        assert!(COUNTS.move_next.load(Ordering::Relaxed) >= 1, "the operating system walked the enumerator");
+        assert!(COUNTS.current_file.load(Ordering::Relaxed) >= 1, "the operating system took the enumerated font file");
         assert!(COUNTS.stream_from_key.load(Ordering::Relaxed) >= 1, "the operating system asked the loader for a stream");
         assert!(COUNTS.read_fragment.load(Ordering::Relaxed) >= 1, "the operating system read font fragments through the probe stream");
     }
@@ -789,6 +791,10 @@ struct RenderCounts {
     inline_overhangs: std::sync::atomic::AtomicU32,
     inline_break_before: std::sync::atomic::AtomicU32,
     inline_break_after: std::sync::atomic::AtomicU32,
+    glyph_run1: std::sync::atomic::AtomicU32,
+    underline1: std::sync::atomic::AtomicU32,
+    strikethrough1: std::sync::atomic::AtomicU32,
+    inline_drawn1: std::sync::atomic::AtomicU32,
 }
 
 static RENDER_COUNTS: RenderCounts = RenderCounts {
@@ -803,6 +809,10 @@ static RENDER_COUNTS: RenderCounts = RenderCounts {
     inline_overhangs: std::sync::atomic::AtomicU32::new(0),
     inline_break_before: std::sync::atomic::AtomicU32::new(0),
     inline_break_after: std::sync::atomic::AtomicU32::new(0),
+    glyph_run1: std::sync::atomic::AtomicU32::new(0),
+    underline1: std::sync::atomic::AtomicU32::new(0),
+    strikethrough1: std::sync::atomic::AtomicU32::new(0),
+    inline_drawn1: std::sync::atomic::AtomicU32::new(0),
 };
 
 // IDWriteInlineObject: IUnknown + Draw + GetMetrics + GetOverhangMetrics
@@ -924,6 +934,8 @@ const IID_TEXT_RENDERER: native::dxgi_util::Guid =
     guid(0xef8a8135, 0x5cc6, 0x45fe, [0x88, 0x25, 0xc5, 0xa0, 0x72, 0x4e, 0xb8, 0x19]);
 const IID_PIXEL_SNAPPING: native::dxgi_util::Guid =
     guid(0xeaf3a2da, 0xecf4, 0x4d24, [0xb6, 0x44, 0xb3, 0x4f, 0x68, 0x42, 0x02, 0x4b]);
+const IID_TEXT_RENDERER1: native::dxgi_util::Guid =
+    guid(0xd3e0e934, 0x22a0, 0x427e, [0xaa, 0xe4, 0x7d, 0x95, 0x74, 0xb5, 0x9d, 0xb1]);
 
 #[repr(C)]
 struct TextRendererVtbl {
@@ -937,6 +949,11 @@ struct TextRendererVtbl {
     draw_underline: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, *const u8, *mut Cvoid) -> Hr,
     draw_strikethrough: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, *const u8, *mut Cvoid) -> Hr,
     draw_inline_object: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, *mut Cvoid, i32, i32, *mut Cvoid) -> Hr,
+    // IDWriteTextRenderer1 extended slots — the orientation-aware variants.
+    draw_glyph_run1: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, u32, u32, *const u8, *const u8, *mut Cvoid) -> Hr,
+    draw_underline1: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, u32, *const u8, *mut Cvoid) -> Hr,
+    draw_strikethrough1: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, u32, *const u8, *mut Cvoid) -> Hr,
+    draw_inline_object1: unsafe extern "system" fn(*mut Cvoid, *const u8, f32, f32, u32, *mut Cvoid, i32, i32, *mut Cvoid) -> Hr,
 }
 
 #[repr(C)]
@@ -950,7 +967,7 @@ unsafe extern "system" fn renderer_qi(this: *mut Cvoid, iid: *const GUID, out: *
         return winapi::shared::winerror::E_POINTER;
     }
     let iid = iid.cast::<native::dxgi_util::Guid>();
-    if *iid == iid_unknown() || *iid == IID_TEXT_RENDERER || *iid == IID_PIXEL_SNAPPING {
+    if *iid == iid_unknown() || *iid == IID_TEXT_RENDERER || *iid == IID_PIXEL_SNAPPING || *iid == IID_TEXT_RENDERER1 {
         object_add_ref(this);
         *out = this;
         return S_OK;
@@ -1042,6 +1059,62 @@ unsafe extern "system" fn renderer_draw_inline_object(
     S_OK
 }
 
+unsafe extern "system" fn renderer_draw_glyph_run1(
+    _this: *mut Cvoid,
+    _context: *const u8,
+    _x: f32,
+    _y: f32,
+    _angle: u32,
+    _mode: u32,
+    _run: *const u8,
+    _descr: *const u8,
+    _effect: *mut Cvoid,
+) -> Hr {
+    RENDER_COUNTS.glyph_run1.fetch_add(1, Ordering::Relaxed);
+    S_OK
+}
+
+unsafe extern "system" fn renderer_draw_underline1(
+    _this: *mut Cvoid,
+    _context: *const u8,
+    _x: f32,
+    _y: f32,
+    _angle: u32,
+    _underline: *const u8,
+    _effect: *mut Cvoid,
+) -> Hr {
+    RENDER_COUNTS.underline1.fetch_add(1, Ordering::Relaxed);
+    S_OK
+}
+
+unsafe extern "system" fn renderer_draw_strikethrough1(
+    _this: *mut Cvoid,
+    _context: *const u8,
+    _x: f32,
+    _y: f32,
+    _angle: u32,
+    _strike: *const u8,
+    _effect: *mut Cvoid,
+) -> Hr {
+    RENDER_COUNTS.strikethrough1.fetch_add(1, Ordering::Relaxed);
+    S_OK
+}
+
+unsafe extern "system" fn renderer_draw_inline_object1(
+    _this: *mut Cvoid,
+    _context: *const u8,
+    _x: f32,
+    _y: f32,
+    _angle: u32,
+    _object: *mut Cvoid,
+    _sideways: i32,
+    _rtl: i32,
+    _effect: *mut Cvoid,
+) -> Hr {
+    RENDER_COUNTS.inline_drawn1.fetch_add(1, Ordering::Relaxed);
+    S_OK
+}
+
 static RENDERER_VTBL: TextRendererVtbl = TextRendererVtbl {
     query_interface: renderer_qi,
     add_ref: shared_add_ref,
@@ -1053,6 +1126,10 @@ static RENDERER_VTBL: TextRendererVtbl = TextRendererVtbl {
     draw_underline: renderer_draw_underline,
     draw_strikethrough: renderer_draw_strikethrough,
     draw_inline_object: renderer_draw_inline_object,
+    draw_glyph_run1: renderer_draw_glyph_run1,
+    draw_underline1: renderer_draw_underline1,
+    draw_strikethrough1: renderer_draw_strikethrough1,
+    draw_inline_object1: renderer_draw_inline_object1,
 };
 
 fn probe_renderer() -> *mut ProbeRenderer {
@@ -1249,7 +1326,11 @@ fn dwrite_text_layout_metrics_hit_testing_and_draw() {
             (*f).Draw(ptr::null_mut(), renderer.cast(), 0.0, 0.0),
             S_OK
         );
-        assert!(RENDER_COUNTS.glyph_run.load(Ordering::Relaxed) >= 1, "the operating system delivered glyph runs to the probe renderer");
+        let glyph_base = RENDER_COUNTS.glyph_run.load(Ordering::Relaxed);
+        let glyph_v1 = RENDER_COUNTS.glyph_run1.load(Ordering::Relaxed);
+        assert!(glyph_base + glyph_v1 >= 1, "the operating system delivered glyph runs to the probe renderer");
+        // A v1-capable renderer receives the orientation-aware dispatches instead of the base ones.
+        assert!(glyph_v1 >= 1, "the operating system prefers the TextRenderer1 extended glyph dispatch");
         assert!(RENDER_COUNTS.pixels_per_dip.load(Ordering::Relaxed) >= 1, "the renderer snapping surface was consulted");
 
         // Underline draw: decorate a range and draw again.
@@ -1261,8 +1342,12 @@ fn dwrite_text_layout_metrics_hit_testing_and_draw() {
             (*f).Draw(ptr::null_mut(), renderer2.cast(), 0.0, 0.0),
             S_OK
         );
-        assert!(RENDER_COUNTS.underline.load(Ordering::Relaxed) >= 1, "the underline decoration reaches the renderer");
-        assert!(RENDER_COUNTS.strikethrough.load(Ordering::Relaxed) >= 1, "the strikethrough decoration reaches the renderer");
+        let underline_total = RENDER_COUNTS.underline.load(Ordering::Relaxed) + RENDER_COUNTS.underline1.load(Ordering::Relaxed);
+        let strike_total = RENDER_COUNTS.strikethrough.load(Ordering::Relaxed) + RENDER_COUNTS.strikethrough1.load(Ordering::Relaxed);
+        assert!(underline_total >= 1, "the underline decoration reaches the renderer");
+        assert!(strike_total >= 1, "the strikethrough decoration reaches the renderer");
+        assert!(RENDER_COUNTS.underline1.load(Ordering::Relaxed) >= 1, "the v1 underline dispatch fires");
+        assert!(RENDER_COUNTS.strikethrough1.load(Ordering::Relaxed) >= 1, "the v1 strikethrough dispatch fires");
 
         // Inline object flow: embedding forces layout queries of the probe object.
         let inline = probe_inline_object();
@@ -1274,5 +1359,8 @@ fn dwrite_text_layout_metrics_hit_testing_and_draw() {
             S_OK
         );
         assert!(RENDER_COUNTS.inline_metrics.load(Ordering::Relaxed) >= 1, "the layout engine measured the probe inline object");
+        let inline_total = RENDER_COUNTS.inline_drawn.load(Ordering::Relaxed) + RENDER_COUNTS.inline_drawn1.load(Ordering::Relaxed);
+        assert!(inline_total >= 1, "the inline object is drawn through the renderer");
+        assert!(RENDER_COUNTS.inline_drawn1.load(Ordering::Relaxed) >= 1, "the v1 inline-object dispatch fires");
     }
 }
