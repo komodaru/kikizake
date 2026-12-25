@@ -10,7 +10,14 @@ for x in exe/*; do
   st=0
   SECONDS=0
   # (a call that never returns inside the kernel cannot be killed: it is left behind)
-  "$x" > "$1/$n/stdout.txt" & pid=$!
+  if grep -q '^feed ' "mac/cases/$n.txt"; then
+    # each `feed` is sent to standard input some seconds after the one before; the executor
+    # starts when the first is there
+    { wait_for=0; while read -r _ text; do sleep $wait_for; printf %s "$text"; wait_for=4; done < <(grep '^feed ' "mac/cases/$n.txt"); } |
+      { sleep 1; exec "$x" > "$1/$n/stdout.txt"; } & pid=$!
+  else
+    "$x" > "$1/$n/stdout.txt" & pid=$!
+  fi
   while kill -0 $pid 2> /dev/null && [ $SECONDS -lt 120 ]; do sleep 1; done
   if kill -0 $pid 2> /dev/null; then
     kill -9 $pid; st=stuck; stuck="$stuck $n"

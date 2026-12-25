@@ -27,8 +27,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | memory | 2,444 | mapping, its faults and protections, files and their mappings, copies that end in a page that is not there |
 | loads | 490 | execve of right and wrong executable files, and what a program finds in memory |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
+| stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 
-The specification gives macOS' answer to every line of the 19,509 cases.
+The specification gives macOS' answer to every line of the 19,510 cases.
 
 ## The reference
 
@@ -56,6 +57,9 @@ A line is a call and its arguments; `''` is the empty name, a number is decimal,
 to 2 alone open; `end` ends it. The executor prints the call's name and `errno <n>`, or its
 result: read, pread and readlink print the count and the bytes in hexadecimal, the stat calls
 the mode, the link count and the size. A run ends with `done`.
+
+`feed <text>` is what runner/pass.sh sends to the executor's standard input, a pipe: each some
+seconds after the one before, then it is closed. `take fd at size` is read into the region.
 
 `tick` goes on to the next second. `times` and `ftimes` print the time of access, of modification,
 of change and of creation as the number of ticks before it; `old` is before the case, and `=` a time
