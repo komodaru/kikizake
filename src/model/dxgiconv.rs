@@ -26,7 +26,19 @@ pub fn to_unorm(v: f32, n: u32) -> u32 {
     }
     // (MEASURED: the product in single precision, then to nearest even; clear-11-*)
     let max = ((1u64 << n) - 1) as f32;
-    rne((v.clamp(0.0, 1.0) * max) as f64) as u32
+    // Wider fields can exceed i32 and retain the previous u64 rounding
+    // and truncation behavior. All supported DXGI formats fit below it.
+    if n > 30 {
+        return rne(f64::from(v.clamp(0.0, 1.0) * max)) as u32;
+    }
+    if v <= 0.0 {
+        return 0;
+    }
+    // The product is rounded to f32 first. Its nearest integer is
+    // exactly representable in f32 (above 2^23 the product is already
+    // integral), so the previous widened floor/ties-even is unnecessary.
+    let rounded = if v >= 1.0 { max } else { (v * max).round_ties_even() };
+    (rounded as i32).cast_unsigned()
 }
 
 pub fn to_snorm(v: f32, n: u32) -> u32 {

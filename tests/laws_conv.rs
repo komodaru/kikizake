@@ -672,3 +672,46 @@ fn unorm_endpoints_match_clamping_for_all_bit_widths() {
         }
     }
 }
+
+/// The DXGI conversion previously rounded the exact widened f32 product.
+/// Preserve that rule, including its truncation through u64 for wide fields.
+#[test]
+fn dxgi_unorm_matches_previous_widened_rounding() {
+    use kikizake::model::dxgiconv::to_unorm;
+    for n in 0..64u32 {
+        let mask = (1u64 << n) - 1;
+        let scale = mask as f32;
+        let check = |v: f32| {
+            let want = if v.is_nan() {
+                0
+            } else {
+                let p = f64::from(v.clamp(0.0, 1.0) * scale);
+                let floor = p.floor();
+                let d = p - floor;
+                let code = floor as u64;
+                (if d > 0.5 || d == 0.5 && code % 2 == 1 { code + 1 } else { code }) as u32
+            };
+            assert_eq!(to_unorm(v, n), want, "{n} {:08x}", v.to_bits());
+        };
+        for sign in [0, 0x8000_0000] {
+            for exponent in 0..=255u32 {
+                for mantissa in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                    check(f32::from_bits(sign | exponent << 23 | mantissa));
+                }
+            }
+        }
+        for v in [0.0, -0.0, 0.5, -0.5, 1.0, -1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            for x in [v.next_down(), v, v.next_up()] {
+                check(x);
+            }
+        }
+        if n != 0 {
+            for code in [0, 1, 2, 3, mask / 2, mask.saturating_sub(1), mask] {
+                let v = ((code as f64 + 0.5) / f64::from(scale)) as f32;
+                for x in [v.next_down(), v, v.next_up()] {
+                    check(x);
+                }
+            }
+        }
+    }
+}
