@@ -112,6 +112,7 @@ pub fn call(system: &mut System, words: &[&str]) -> Option<Answer<String>> {
         ["rename", a, b] => s.rename(text(a), text(b)).map(done),
         ["mkdir", p, m] => s.mkdir(text(p), mode(m)?).map(done),
         ["rmdir", p] => s.rmdir(text(p)).map(done),
+        ["take", fd, at, c] => s.take(n(fd)?, n(at)?, count(c)?).map(|n| n.to_string()),
         ["pread", fd, c, o] => s.pread(n(fd)?, count(c)?, n(o)?).map(|b| counted(&b)),
         ["pwrite", fd, b, o] => s.pwrite(n(fd)?, text(b).as_bytes(), n(o)?).map(|n| n.to_string()),
         ["lseek", fd, o, w] => s.lseek(n(fd)?, n(o)?, n(w)?).map(|n| n.to_string()),
@@ -206,6 +207,7 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
                 out.push_str(&format!("case {name}\n"));
             }
             ["end"] => out.push_str("end\n"),
+            ["feed", part] => system.feed(part.as_bytes()),
             // (a case looks at what it read before the moment ends, README.md)
             ["tick"] if system.is_unsettled() => return Err(BadLine(at)),
             ["tick"] => {

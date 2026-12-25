@@ -9,11 +9,29 @@ use kikizake::rng::XorShift32;
 /// A suite: its name and what makes its cases.
 pub const SUITES: &[(&str, fn() -> String)] =
     &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs),
-      ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory)];
+      ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory),
+      ("stdin", stdin)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
     SUITES.iter().find(|s| s.0 == name).map(|s| (s.1)())
+}
+
+/// The standard input of a command: a pipe whose writer sends what the `feed` lines say, each
+/// some seconds after the one before, and closes it (runner/pass.sh). The only case of the suite,
+/// since the pipe cannot be filled again.
+fn stdin() -> String {
+    let mut out = Out::new("stdin");
+    out.case("stdin", [
+        "feed abcdef", "feed ghij",
+        "fstat 0", "read 0 0", "read 0 2", "fstat 0", "lseek 0 0 1", "pread 0 1 0", "write 0 x", "fcntl 0 1 0", "fcntl 0 3 0", "fsync 0",
+        // (reads into a page that is not there, and into one that ends in the middle)
+        "take 0 0 2", "mmap 0 4096 3 0x1012 -1 0", "take 0 4095 2", "take 0 0 2", "pages",
+        // (what is there is given, though more was asked; the next read waits for the second part)
+        "dup 0", "read 3 16", "read 3 16", "read 0 16", "read 0 16", "fstat 0",
+        "close 0", "read 0 1", "read 3 1",
+    ]);
+    out.0
 }
 
 /// Every kind of name a call can be given: what it is called, the lines that make it, the name.

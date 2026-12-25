@@ -362,6 +362,16 @@ impl System {
         self.copied_out(at, &got)?;
         Ok(got.len())
     }
+    /// read(2) into the region: what does not arrive whole is not taken out of a pipe
+    pub fn take(&mut self, fd: i64, at: i64, count: usize) -> Answer<usize> {
+        let pipes = self.pipes.clone();
+        let got = self.read(fd, count)?;
+        if let Err(error) = self.copied_out(at, &got) {
+            self.pipes = pipes;
+            return Err(error);
+        }
+        Ok(got.len())
+    }
     /// pwrite(2) from the region
     pub fn pwrite_from(&mut self, fd: i64, at: i64, count: usize, offset: i64) -> Answer<usize> {
         self.pwrite(fd, &[], offset)?;

@@ -92,7 +92,7 @@ static const struct op ops[] = {
   {"utimes", "sv", "", 138},     {"futimes", "iv", "", 139},    {"touch", "s", "", 138},
   {"fsync", "i", "", 95},        {"list", "iop", "l", 344},     {"mmap", "miiiii", "m", 197},
   {"munmap", "mi", "", 73},      {"mprotect", "mii", "", 74},   {"msync", "mii", "", 65},
-  {"fill", "imii", "", 153},     {"spill", "imii", "", 154},
+  {"fill", "imii", "", 153},     {"spill", "imii", "", 154},   {"take", "imi", "", 3},
 };
 
 #define WORDS 8
@@ -390,6 +390,7 @@ void run(void) {
       boundary();
       puts_("tick\n");
     } else if (same(words[0], "pages") && count == 1) pages();
+    else if (same(words[0], "feed") && count == 2) continue; // (what runner/pass.sh sends to standard input)
     else call(count, line);
   }
   reset();
