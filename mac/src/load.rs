@@ -192,7 +192,9 @@ pub fn load(file: &[u8], slide: u64) -> Result<Image, Refusal> {
         space.segment(c.body).ok_or(Killed)?;
     }
     // (an address 0 that a program could map is refused)
-    if !space.started || !space.header || space.image.lowest < PAGE {
+    // A segment's raw address interval may contain the entry even when page
+    // rounding left no mapped range. A successful image must have the entry mapped.
+    if !space.started || !space.header || space.image.lowest < PAGE || space.image.range(space.image.entry).is_none() {
         return Err(Killed);
     }
     // the arguments are written below the stack pointer
