@@ -2739,6 +2739,61 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_directmanipulation_api.rs": {
+        "directmanipulation_manager_viewport_content_and_input_execute": """
+            IDirectManipulationManager_Activate IDirectManipulationManager_Deactivate
+            IDirectManipulationManager_RegisterHitTestTarget IDirectManipulationManager_ProcessInput
+            IDirectManipulationManager_GetUpdateManager IDirectManipulationManager_CreateViewport
+            IDirectManipulationViewport_Enable IDirectManipulationViewport_Disable
+            IDirectManipulationViewport_SetContact IDirectManipulationViewport_ReleaseContact
+            IDirectManipulationViewport_ReleaseAllContacts IDirectManipulationViewport_GetStatus
+            IDirectManipulationViewport_GetTag IDirectManipulationViewport_SetTag
+            IDirectManipulationViewport_GetViewportRect IDirectManipulationViewport_SetViewportRect
+            IDirectManipulationViewport_ZoomToRect IDirectManipulationViewport_SetViewportTransform
+            IDirectManipulationViewport_SyncDisplayTransform IDirectManipulationViewport_GetPrimaryContent
+            IDirectManipulationViewport_SetViewportOptions IDirectManipulationViewport_AddConfiguration
+            IDirectManipulationViewport_RemoveConfiguration IDirectManipulationViewport_ActivateConfiguration
+            IDirectManipulationViewport_SetManualGesture IDirectManipulationViewport_SetChaining
+            IDirectManipulationViewport_AddEventHandler IDirectManipulationViewport_RemoveEventHandler
+            IDirectManipulationViewport_SetInputMode IDirectManipulationViewport_SetUpdateMode
+            IDirectManipulationViewport_Stop IDirectManipulationViewport_Abandon
+            IDirectManipulationContent_GetContentRect IDirectManipulationContent_SetContentRect
+            IDirectManipulationContent_GetViewport IDirectManipulationContent_GetTag
+            IDirectManipulationContent_SetTag IDirectManipulationContent_GetOutputTransform
+            IDirectManipulationContent_GetContentTransform IDirectManipulationContent_SyncContentTransform
+            IDirectManipulationPrimaryContent_SetSnapInterval IDirectManipulationPrimaryContent_SetSnapPoints
+            IDirectManipulationPrimaryContent_SetSnapType IDirectManipulationPrimaryContent_SetSnapCoordinate
+            IDirectManipulationPrimaryContent_SetZoomBoundaries IDirectManipulationPrimaryContent_SetHorizontalAlignment
+            IDirectManipulationPrimaryContent_SetVerticalAlignment IDirectManipulationPrimaryContent_GetInertiaEndTransform
+            IDirectManipulationPrimaryContent_GetCenterPoint
+            IDirectManipulationViewportEventHandler_OnViewportStatusChanged
+            IDirectManipulationViewportEventHandler_OnViewportUpdated
+            IDirectManipulationViewportEventHandler_OnContentUpdated
+            IDirectManipulationInteractionEventHandler_OnInteraction
+            IDirectManipulationFrameInfoProvider_GetNextFrameInfo
+            IDirectManipulationCompositor_AddContent IDirectManipulationCompositor_RemoveContent
+            IDirectManipulationCompositor_SetUpdateManager IDirectManipulationCompositor_Flush
+            IDirectManipulationUpdateManager_Update
+        """,
+        "directmanipulation_behaviors_deferrals_and_update_callbacks_execute": """
+            IDirectManipulationManager_CreateContent
+            IDirectManipulationManager2_CreateBehavior IDirectManipulationManager3_GetService
+            IDirectManipulationViewport_AddContent IDirectManipulationViewport_RemoveContent
+            IDirectManipulationViewport2_AddBehavior IDirectManipulationViewport2_RemoveBehavior
+            IDirectManipulationViewport2_RemoveAllBehaviors
+            IDirectManipulationUpdateManager_RegisterWaitHandleCallback
+            IDirectManipulationUpdateManager_UnregisterWaitHandleCallback
+            IDirectManipulationUpdateHandler_Update
+            IDirectManipulationDeferContactService_DeferContact
+            IDirectManipulationDeferContactService_CancelContact
+            IDirectManipulationDeferContactService_CancelDeferral
+            IDirectManipulationDragDropBehavior_SetConfiguration IDirectManipulationDragDropBehavior_GetStatus
+            IDirectManipulationDragDropEventHandler_OnDragDropStatusChange
+            IDirectManipulationAutoScrollBehavior_SetConfiguration
+            IDirectManipulationCompositor2_AddContentWithCrossProcessChaining
+        """,
+    },
+
     "tests/windows_compositionswapchain_api.rs": {
         "presentation_factory_manager_surface_and_buffer_methods_execute": """
             CreatePresentationFactory
