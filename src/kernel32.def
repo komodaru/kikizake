@@ -255,3 +255,4 @@ lstrcpyW@8
 lstrcpynA@12
 lstrlenA@4
 AddVectoredExceptionHandler@8
+    SetFileAttributesW@8
