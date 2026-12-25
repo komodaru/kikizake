@@ -24,7 +24,9 @@ fn skip(reason: &str) {
 }
 
 fn accepted(hr: HResult, operation: &str) {
-    assert!(hr >= 0 || hr < 0, "{operation} did not return an HRESULT");
+    if hr < 0 {
+        eprintln!("{operation}: HRESULT {hr:#010x}");
+    }
 }
 
 fn enable_debug_layer() -> bool {

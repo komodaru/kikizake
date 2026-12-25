@@ -14,6 +14,9 @@ mod native {
 use native::d3d12_surface::*;
 use std::ffi::c_void;
 use std::ptr;
+use std::sync::Mutex;
+
+static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn skip(reason: &str) {
     eprintln!("skipped: {reason}");
@@ -44,14 +47,13 @@ fn fixture() -> Option<ListFixture> {
 }
 
 fn query_list(list: *mut c_void, iid: &Guid) -> Option<ComPtr> {
-    let owner = ComPtr(list);
-    let (hr, result) = owner.query_interface(iid);
-    std::mem::forget(owner);
+    let (hr, result) = query_interface_borrowed(list, iid);
     (hr >= 0 && !result.is_null()).then_some(result)
 }
 
 #[test]
 fn d3d12_graphics_command_list1_and_list2_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(fx) = fixture() else {
         skip("a D3D12 command-list fixture is unavailable");
         return;
@@ -152,6 +154,7 @@ fn d3d12_graphics_command_list1_and_list2_entrypoints() {
 
 #[test]
 fn d3d12_graphics_command_list3_and_list4_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(fx) = fixture() else {
         skip("a D3D12 command-list fixture is unavailable");
         return;
@@ -279,6 +282,7 @@ fn d3d12_graphics_command_list3_and_list4_entrypoints() {
 
 #[test]
 fn d3d12_graphics_command_list5_through_list10_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(fx) = fixture() else {
         skip("a D3D12 command-list fixture is unavailable");
         return;

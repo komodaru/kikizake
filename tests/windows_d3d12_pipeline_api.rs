@@ -11,13 +11,18 @@ use native::d3d12_surface::*;
 use std::ffi::c_void;
 use std::mem::size_of;
 use std::ptr;
+use std::sync::Mutex;
+
+static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn skip(reason: &str) {
     eprintln!("skipped: {reason}");
 }
 
 fn accepted(hr: HResult, operation: &str) {
-    assert!(hr >= 0 || hr < 0, "{operation} did not return an HRESULT");
+    if hr < 0 {
+        eprintln!("{operation}: HRESULT {hr:#010x}");
+    }
 }
 
 #[repr(C)]
@@ -205,6 +210,7 @@ fn create_compute_pipeline(device: *mut c_void) -> Option<(ComPtr, ComPtr, ComPt
 
 #[test]
 fn d3d12_pipeline_state_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;
@@ -240,6 +246,7 @@ fn d3d12_pipeline_state_entrypoints() {
 
 #[test]
 fn d3d12_pipeline_library_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;
@@ -373,6 +380,7 @@ fn d3d12_pipeline_library_entrypoints() {
 
 #[test]
 fn d3d12_shader_cache_session_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     assert_eq!(size_of::<ShaderCacheSessionDesc>(), 48);
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
@@ -401,9 +409,9 @@ fn d3d12_shader_cache_session_entrypoints() {
             ),
             mode: 0,
             flags: 0,
-            maximum_in_memory_cache_size_bytes: 4096,
-            maximum_in_memory_cache_entries: 4,
-            maximum_value_file_size_bytes: 1024,
+            maximum_in_memory_cache_size_bytes: 0,
+            maximum_in_memory_cache_entries: 0,
+            maximum_value_file_size_bytes: 0,
             version: 1,
         };
         let mut session = ComPtr::null();
