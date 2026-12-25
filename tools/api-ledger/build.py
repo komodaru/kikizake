@@ -32,8 +32,8 @@ REVIEWED = {
     "d3d7": "6c1809b97adc9916badb81db0d0c1aad5c1ee34b84a12a5733d16da2b34f22fb",
     "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
     "dcomp": "bc0efda1e28a630db369d3f9bec6152f1108889ab8659462bbefc19e9679a485",
-    "dsound": "ca3c23bcd9fcc284208b5c664f279cf6b8c97b15681696f9f82dcd337bacc75f",
-    "xaudio2": "ea080964d3b4021041a54a64946d4a15de311f20e351b51e03347b563b2d0a86",
+    "dsound": "8ea745ac6cae50525bc8ed852e0c9805fcbba1598ae92705b26d70ae078a2bb8",
+    "xaudio2": "991dd973c80f4c2aee93120ffc1fcfe5c4f1cc1f88518faed0433273622bb000",
     "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
     "ddraw": "bb99a6313e649acc0f52c705f2775e254e25a36da2cda83e04ce159ee157f50c",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
@@ -43,7 +43,7 @@ REVIEWED = {
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
     "wic": "9d147018fa59c10d22ba0b28150abb31f302f70eb64dc2663ffd2b87484aaf63",
     "wicimage": "6293c6b0d55126786928398657d390763253748dadc9582e7953fab1cb079a4c",
-    "wicapi": "2aedf5c675f1ad16a239d6f0b7c7375bc283f64e440a2a88cf48371c2efe3831",
+    "wicapi": "f05fda7927a9300ac7f001f1d444ba6aa5de9d2d321616007460244f60ef4366",
 }
 
 # Suites whose operations live in another module (the executor links every module).
@@ -1200,6 +1200,344 @@ NATIVE_API_TESTS = {
             ID3DBlob_Release IUnknown_Release
         """,
     },
+    "tests/windows_d3d11_device_extended_api.rs": {
+        "d3d11_device_counter_query_shader_and_private_data_surface": """
+            D3DCompile D3D11CreateDevice ID3D11Device_CheckCounterInfo
+            ID3D11Device_CheckCounter ID3D11Device_CreateCounter
+            ID3D11Asynchronous_GetDataSize ID3D11Counter_GetDesc
+            ID3D11Device_CreateQuery ID3D11Query_GetDesc ID3D11Device_CreatePredicate
+            ID3D11Device_CreateGeometryShader ID3D11Device_CreateHullShader
+            ID3D11Device_CreateDomainShader ID3D11Device_SetPrivateData
+            ID3D11Device_GetPrivateData ID3D11Device_SetPrivateDataInterface
+            ID3D11Device_CreateBuffer ID3D11DeviceChild_SetPrivateData
+            ID3D11DeviceChild_GetPrivateData ID3D11DeviceChild_SetPrivateDataInterface
+            ID3D11Resource_SetEvictionPriority ID3D11Resource_GetEvictionPriority
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+        "d3d11_class_linkage_instances_and_command_list_metadata": """
+            D3D11CreateDevice ID3D11Device_CreateClassLinkage
+            ID3D11ClassLinkage_CreateClassInstance ID3D11ClassLinkage_GetClassInstance
+            ID3D11ClassInstance_GetClassLinkage ID3D11ClassInstance_GetDesc
+            ID3D11ClassInstance_GetInstanceName ID3D11ClassInstance_GetTypeName
+            ID3D11Device_CreateDeferredContext ID3D11DeviceContext_ClearState
+            ID3D11DeviceContext_FinishCommandList ID3D11DeviceContext_ExecuteCommandList
+            ID3D11CommandList_GetContextFlags IUnknown_Release
+        """,
+        "d3d11_query1_and_resource_child_private_data": """
+            D3D11CreateDevice ID3D11Device_CreateQuery ID3D11Query1_GetDesc1
+            ID3D11Device_CreateTexture2D ID3D11DeviceChild_SetPrivateData
+            ID3D11DeviceChild_GetPrivateData IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_context1_api.rs": {
+        "d3d11_device1_blend_state_context_state_and_annotation": """
+            D3D11CreateDevice ID3D11Device1_GetImmediateContext1
+            ID3D11Device1_CreateDeferredContext1 ID3D11Device1_CreateBlendState1
+            ID3D11BlendState1_GetDesc1 ID3D11Device1_CreateDeviceContextState
+            ID3D11DeviceContext1_SwapDeviceContextState
+            ID3D11Device1_OpenSharedResourceByName ID3DUserDefinedAnnotation_GetStatus
+            ID3DUserDefinedAnnotation_BeginEvent ID3DUserDefinedAnnotation_EndEvent
+            ID3DUserDefinedAnnotation_SetMarker IUnknown_Release
+        """,
+        "d3d11_context1_copy_update_clear_discard_and_constant_buffers": """
+            D3D11CreateDevice ID3D11Device1_GetImmediateContext1 ID3D11Device_CreateBuffer
+            ID3D11DeviceContext1_VSSetConstantBuffers1 ID3D11DeviceContext1_VSGetConstantBuffers1
+            ID3D11DeviceContext1_HSSetConstantBuffers1 ID3D11DeviceContext1_HSGetConstantBuffers1
+            ID3D11DeviceContext1_DSSetConstantBuffers1 ID3D11DeviceContext1_DSGetConstantBuffers1
+            ID3D11DeviceContext1_GSSetConstantBuffers1 ID3D11DeviceContext1_GSGetConstantBuffers1
+            ID3D11DeviceContext1_PSSetConstantBuffers1 ID3D11DeviceContext1_PSGetConstantBuffers1
+            ID3D11DeviceContext1_CSSetConstantBuffers1 ID3D11DeviceContext1_CSGetConstantBuffers1
+            ID3D11Device_CreateTexture2D ID3D11DeviceContext1_UpdateSubresource1
+            ID3D11DeviceContext1_CopySubresourceRegion1 ID3D11Device_CreateRenderTargetView
+            ID3D11DeviceContext1_ClearView ID3D11DeviceContext1_DiscardView
+            ID3D11DeviceContext1_DiscardView1 ID3D11DeviceContext1_DiscardResource
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_debug_api.rs": {
+        "d3d11_info_queue_message_filter_and_break_surface": """
+            D3D11CreateDevice ID3D11InfoQueue_SetMessageCountLimit
+            ID3D11InfoQueue_GetMessageCountLimit ID3D11InfoQueue_AddApplicationMessage
+            ID3D11InfoQueue_AddMessage ID3D11InfoQueue_GetNumStoredMessages
+            ID3D11InfoQueue_GetNumMessagesAllowedByStorageFilter
+            ID3D11InfoQueue_GetNumMessagesDeniedByStorageFilter
+            ID3D11InfoQueue_GetNumStoredMessagesAllowedByRetrievalFilter
+            ID3D11InfoQueue_GetNumMessagesDiscardedByMessageCountLimit
+            ID3D11InfoQueue_GetMessage ID3D11InfoQueue_AddStorageFilterEntries
+            ID3D11InfoQueue_GetStorageFilter ID3D11InfoQueue_PushEmptyStorageFilter
+            ID3D11InfoQueue_PushCopyOfStorageFilter ID3D11InfoQueue_PushStorageFilter
+            ID3D11InfoQueue_GetStorageFilterStackSize ID3D11InfoQueue_PopStorageFilter
+            ID3D11InfoQueue_ClearStorageFilter ID3D11InfoQueue_AddRetrievalFilterEntries
+            ID3D11InfoQueue_GetRetrievalFilter ID3D11InfoQueue_PushEmptyRetrievalFilter
+            ID3D11InfoQueue_PushCopyOfRetrievalFilter ID3D11InfoQueue_PushRetrievalFilter
+            ID3D11InfoQueue_GetRetrievalFilterStackSize ID3D11InfoQueue_PopRetrievalFilter
+            ID3D11InfoQueue_ClearRetrievalFilter ID3D11InfoQueue_SetBreakOnCategory
+            ID3D11InfoQueue_GetBreakOnCategory ID3D11InfoQueue_SetBreakOnSeverity
+            ID3D11InfoQueue_GetBreakOnSeverity ID3D11InfoQueue_SetBreakOnID
+            ID3D11InfoQueue_GetBreakOnID ID3D11InfoQueue_SetMuteDebugOutput
+            ID3D11InfoQueue_GetMuteDebugOutput ID3D11InfoQueue_ClearStoredMessages
+            IUnknown_Release
+        """,
+        "d3d11_debug_tracking_switch_and_multithread_interfaces": """
+            D3DCompile D3D11CreateDevice ID3D11Debug_GetFeatureMask
+            ID3D11Debug_SetFeatureMask ID3D11Debug_GetPresentPerRenderOpDelay
+            ID3D11Debug_SetPresentPerRenderOpDelay ID3D11Debug_GetSwapChain
+            ID3D11Debug_SetSwapChain ID3D11Debug_ValidateContext
+            ID3D11Debug_ValidateContextForDispatch ID3D11Debug_ReportLiveDeviceObjects
+            ID3D11SwitchToRef_GetUseRef ID3D11SwitchToRef_SetUseRef
+            ID3D11RefTrackingOptions_SetTrackingOptions
+            ID3D11RefDefaultTrackingOptions_SetTrackingOptions
+            ID3D11TracingDevice_SetShaderTrackingOptionsByType
+            ID3D11TracingDevice_SetShaderTrackingOptions
+            ID3D11Multithread_Enter ID3D11Multithread_Leave
+            ID3D11Multithread_SetMultithreadProtected ID3D11Multithread_GetMultithreadProtected
+            ID3D11Device_CreatePixelShader IUnknown_Release
+        """,
+        "d3d11_multithread_interface_on_standard_device": """
+            D3D11CreateDevice ID3D11Multithread_Enter ID3D11Multithread_Leave
+            ID3D11Multithread_SetMultithreadProtected ID3D11Multithread_GetMultithreadProtected
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_shader_reflection_api.rs": {
+        "d3d11_shader_reflection_variable_type_and_binding_surface": """
+            D3DCompile ID3D11ShaderReflection_GetMovInstructionCount
+            ID3D11ShaderReflection_GetMovcInstructionCount
+            ID3D11ShaderReflection_GetConversionInstructionCount
+            ID3D11ShaderReflection_GetBitwiseInstructionCount
+            ID3D11ShaderReflection_GetGSInputPrimitive ID3D11ShaderReflection_IsSampleFrequencyShader
+            ID3D11ShaderReflection_GetNumInterfaceSlots ID3D11ShaderReflection_GetMinFeatureLevel
+            ID3D11ShaderReflection_GetThreadGroupSize ID3D11ShaderReflection_GetRequiresFlags
+            ID3D11ShaderReflection_GetInputParameterDesc ID3D11ShaderReflection_GetOutputParameterDesc
+            ID3D11ShaderReflection_GetPatchConstantParameterDesc
+            ID3D11ShaderReflection_GetConstantBufferByName ID3D11ShaderReflection_GetVariableByName
+            ID3D11ShaderReflection_GetResourceBindingDescByName
+            ID3D11ShaderReflectionConstantBuffer_GetVariableByName
+            ID3D11ShaderReflectionVariable_GetBuffer ID3D11ShaderReflectionVariable_GetInterfaceSlot
+            ID3D11ShaderReflectionVariable_GetType ID3D11ShaderReflectionType_GetDesc
+            ID3D11ShaderReflectionType_GetMemberTypeByIndex
+            ID3D11ShaderReflectionType_GetMemberTypeByName ID3D11ShaderReflectionType_GetMemberTypeName
+            ID3D11ShaderReflectionType_IsEqual ID3D11ShaderReflectionType_IsOfType
+            ID3D11ShaderReflectionType_ImplementsInterface ID3D11ShaderReflectionType_GetBaseClass
+            ID3D11ShaderReflectionType_GetNumInterfaces ID3D11ShaderReflectionType_GetInterfaceByIndex
+            ID3D11ShaderReflectionType_GetSubType ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            IUnknown_Release
+        """,
+        "d3d11_library_function_and_parameter_reflection": """
+            D3DCompile ID3D11LibraryReflection_GetDesc ID3D11LibraryReflection_GetFunctionByIndex
+            ID3D11FunctionReflection_GetDesc ID3D11FunctionReflection_GetConstantBufferByIndex
+            ID3D11FunctionReflection_GetConstantBufferByName
+            ID3D11FunctionReflection_GetResourceBindingDesc
+            ID3D11FunctionReflection_GetResourceBindingDescByName
+            ID3D11FunctionReflection_GetVariableByName ID3D11FunctionReflection_GetFunctionParameter
+            ID3D11FunctionParameterReflection_GetDesc ID3DBlob_GetBufferPointer
+            ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+        "d3d11_linker_module_instance_and_function_linking_graph": """
+            D3DCompile D3DLoadModule D3DCreateLinker D3DCreateFunctionLinkingGraph
+            ID3D11ModuleInstance_BindConstantBuffer ID3D11ModuleInstance_BindConstantBufferByName
+            ID3D11ModuleInstance_BindResource ID3D11ModuleInstance_BindResourceByName
+            ID3D11ModuleInstance_BindSampler ID3D11ModuleInstance_BindSamplerByName
+            ID3D11ModuleInstance_BindUnorderedAccessView
+            ID3D11ModuleInstance_BindUnorderedAccessViewByName
+            ID3D11ModuleInstance_BindResourceAsUnorderedAccessView
+            ID3D11ModuleInstance_BindResourceAsUnorderedAccessViewByName
+            ID3D11Linker_AddClipPlaneFromCBuffer ID3D11Linker_Link
+            ID3D11FunctionLinkingGraph_CallFunction ID3D11FunctionLinkingGraph_PassValueWithSwizzle
+            ID3D11FunctionLinkingGraph_GetLastError ID3D11FunctionLinkingGraph_GenerateHlsl
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_video_device_api.rs": {
+        "d3d11_video_device_decoder_crypto_and_private_data_surface": """
+            D3D11CreateDevice ID3D11VideoDevice_GetVideoDecoderProfileCount
+            ID3D11VideoDevice_GetVideoDecoderProfile ID3D11VideoDevice_CheckVideoDecoderFormat
+            ID3D11VideoDevice_GetVideoDecoderConfigCount ID3D11VideoDevice_GetVideoDecoderConfig
+            ID3D11VideoDevice_CreateVideoDecoder ID3D11VideoDecoder_GetCreationParameters
+            ID3D11VideoDecoder_GetDriverHandle ID3D11VideoDevice_CreateVideoDecoderOutputView
+            ID3D11VideoDecoderOutputView_GetDesc ID3D11VideoDevice_GetContentProtectionCaps
+            ID3D11VideoDevice_CheckCryptoKeyExchange ID3D11VideoDevice_CreateCryptoSession
+            ID3D11CryptoSession_GetCryptoType ID3D11CryptoSession_GetDecoderProfile
+            ID3D11CryptoSession_GetCertificateSize ID3D11CryptoSession_GetCertificate
+            ID3D11CryptoSession_GetCryptoSessionHandle ID3D11VideoDevice_CreateAuthenticatedChannel
+            ID3D11AuthenticatedChannel_GetCertificateSize ID3D11AuthenticatedChannel_GetCertificate
+            ID3D11AuthenticatedChannel_GetChannelHandle ID3D11VideoDevice_SetPrivateData
+            ID3D11VideoDevice_SetPrivateDataInterface IUnknown_Release
+        """,
+        "d3d11_video_processor_enumerator_processor_and_views": """
+            D3D11CreateDevice ID3D11VideoDevice_CreateVideoProcessorEnumerator
+            ID3D11VideoDevice_CreateVideoProcessor ID3D11VideoProcessorEnumerator_GetVideoProcessorContentDesc
+            ID3D11VideoProcessorEnumerator_CheckVideoProcessorFormat
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorCaps
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorRateConversionCaps
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorCustomRate
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorFilterRange
+            ID3D11VideoProcessor_GetContentDesc ID3D11VideoProcessor_GetRateConversionCaps
+            ID3D11VideoDevice_CreateVideoProcessorInputView ID3D11VideoProcessorInputView_GetDesc
+            ID3D11VideoDevice_CreateVideoProcessorOutputView ID3D11VideoProcessorOutputView_GetDesc
+            ID3D11VideoProcessorEnumerator1_CheckVideoProcessorFormatConversion
+            IUnknown_Release
+        """,
+        "d3d11_video_device1_capability_queries": """
+            D3D11CreateDevice ID3D11VideoDevice1_GetCryptoSessionPrivateDataSize
+            ID3D11VideoDevice1_GetVideoDecoderCaps ID3D11VideoDevice1_CheckVideoDecoderDownsampling
+            ID3D11VideoDevice1_RecommendVideoDecoderDownsampleParameters
+            ID3D11VideoDevice_GetVideoDecoderProfile IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_video_context_api.rs": {
+        "d3d11_video_processor_output_stream_state_and_blt": """
+            D3D11CreateDevice ID3D11VideoContext_VideoProcessorSetOutputTargetRect
+            ID3D11VideoContext_VideoProcessorSetOutputBackgroundColor
+            ID3D11VideoContext_VideoProcessorSetOutputColorSpace
+            ID3D11VideoContext_VideoProcessorSetOutputAlphaFillMode
+            ID3D11VideoContext_VideoProcessorSetOutputConstriction
+            ID3D11VideoContext_VideoProcessorSetOutputStereoMode
+            ID3D11VideoContext_VideoProcessorSetOutputExtension
+            ID3D11VideoContext_VideoProcessorGetOutputTargetRect
+            ID3D11VideoContext_VideoProcessorGetOutputBackgroundColor
+            ID3D11VideoContext_VideoProcessorGetOutputColorSpace
+            ID3D11VideoContext_VideoProcessorGetOutputAlphaFillMode
+            ID3D11VideoContext_VideoProcessorGetOutputConstriction
+            ID3D11VideoContext_VideoProcessorGetOutputStereoMode
+            ID3D11VideoContext_VideoProcessorGetOutputExtension
+            ID3D11VideoContext_VideoProcessorSetStreamFrameFormat
+            ID3D11VideoContext_VideoProcessorSetStreamColorSpace
+            ID3D11VideoContext_VideoProcessorSetStreamOutputRate
+            ID3D11VideoContext_VideoProcessorSetStreamSourceRect
+            ID3D11VideoContext_VideoProcessorSetStreamDestRect
+            ID3D11VideoContext_VideoProcessorSetStreamAlpha
+            ID3D11VideoContext_VideoProcessorSetStreamPalette
+            ID3D11VideoContext_VideoProcessorSetStreamPixelAspectRatio
+            ID3D11VideoContext_VideoProcessorSetStreamLumaKey
+            ID3D11VideoContext_VideoProcessorSetStreamStereoFormat
+            ID3D11VideoContext_VideoProcessorSetStreamAutoProcessingMode
+            ID3D11VideoContext_VideoProcessorSetStreamFilter
+            ID3D11VideoContext_VideoProcessorSetStreamExtension
+            ID3D11VideoContext_VideoProcessorGetStreamFrameFormat
+            ID3D11VideoContext_VideoProcessorGetStreamColorSpace
+            ID3D11VideoContext_VideoProcessorGetStreamOutputRate
+            ID3D11VideoContext_VideoProcessorGetStreamSourceRect
+            ID3D11VideoContext_VideoProcessorGetStreamDestRect
+            ID3D11VideoContext_VideoProcessorGetStreamAlpha
+            ID3D11VideoContext_VideoProcessorGetStreamPalette
+            ID3D11VideoContext_VideoProcessorGetStreamPixelAspectRatio
+            ID3D11VideoContext_VideoProcessorGetStreamLumaKey
+            ID3D11VideoContext_VideoProcessorGetStreamStereoFormat
+            ID3D11VideoContext_VideoProcessorGetStreamAutoProcessingMode
+            ID3D11VideoContext_VideoProcessorGetStreamFilter
+            ID3D11VideoContext_VideoProcessorGetStreamExtension
+            ID3D11VideoContext_VideoProcessorSetStreamRotation
+            ID3D11VideoContext_VideoProcessorGetStreamRotation
+            ID3D11VideoContext_VideoProcessorBlt IUnknown_Release
+        """,
+        "d3d11_video_decoder_crypto_and_authenticated_channel_context": """
+            D3D11CreateDevice ID3D11VideoContext_GetDecoderBuffer
+            ID3D11VideoContext_ReleaseDecoderBuffer ID3D11VideoContext_DecoderBeginFrame
+            ID3D11VideoContext_SubmitDecoderBuffers ID3D11VideoContext_DecoderExtension
+            ID3D11VideoContext_DecoderEndFrame ID3D11VideoDevice_CreateCryptoSession
+            ID3D11VideoContext_NegotiateCryptoSessionKeyExchange
+            ID3D11VideoContext_EncryptionBlt ID3D11VideoContext_DecryptionBlt
+            ID3D11VideoContext_StartSessionKeyRefresh ID3D11VideoContext_FinishSessionKeyRefresh
+            ID3D11VideoContext_GetEncryptionBltKey ID3D11VideoDevice_CreateAuthenticatedChannel
+            ID3D11VideoContext_NegotiateAuthenticatedChannelKeyExchange
+            ID3D11VideoContext_QueryAuthenticatedChannel
+            ID3D11VideoContext_ConfigureAuthenticatedChannel IUnknown_Release
+        """,
+        "d3d11_video_context1_processor_decoder_and_crypto_extensions": """
+            D3D11CreateDevice ID3D11VideoContext1_SubmitDecoderBuffers1
+            ID3D11VideoContext1_DecoderEnableDownsampling ID3D11VideoContext1_DecoderUpdateDownsampling
+            ID3D11VideoContext1_GetDataForNewHardwareKey ID3D11VideoContext1_CheckCryptoSessionStatus
+            ID3D11VideoContext1_VideoProcessorSetOutputColorSpace1
+            ID3D11VideoContext1_VideoProcessorSetOutputShaderUsage
+            ID3D11VideoContext1_VideoProcessorGetOutputColorSpace1
+            ID3D11VideoContext1_VideoProcessorGetOutputShaderUsage
+            ID3D11VideoContext1_VideoProcessorSetStreamColorSpace1
+            ID3D11VideoContext1_VideoProcessorSetStreamMirror
+            ID3D11VideoContext1_VideoProcessorGetStreamColorSpace1
+            ID3D11VideoContext1_VideoProcessorGetStreamMirror
+            ID3D11VideoContext1_VideoProcessorGetBehaviorHints IUnknown_Release
+        """,
+        "d3d11_video_context2_context3_and_video_device2_extensions": """
+            D3D11CreateDevice ID3D11VideoContext2_VideoProcessorSetOutputHDRMetaData
+            ID3D11VideoContext2_VideoProcessorGetOutputHDRMetaData
+            ID3D11VideoContext2_VideoProcessorSetStreamHDRMetaData
+            ID3D11VideoContext2_VideoProcessorGetStreamHDRMetaData
+            ID3D11VideoContext3_DecoderBeginFrame1 ID3D11VideoContext3_SubmitDecoderBuffers2
+            ID3D11VideoDevice2_CheckFeatureSupport ID3D11VideoDevice2_NegotiateCryptoSessionKeyExchangeMT
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_modern_api.rs": {
+        "d3d11_device2_tiled_resource_and_annotation_integer_surface": """
+            D3D11CreateDevice ID3D11Device2_GetImmediateContext2 ID3D11Device2_CreateDeferredContext2
+            ID3D11Device2_CheckMultisampleQualityLevels1 ID3D11DeviceContext2_IsAnnotationEnabled
+            ID3D11DeviceContext2_SetMarkerInt ID3D11DeviceContext2_BeginEventInt
+            ID3D11DeviceContext2_EndEvent ID3D11Device2_GetResourceTiling
+            ID3D11DeviceContext2_UpdateTileMappings ID3D11DeviceContext2_CopyTileMappings
+            ID3D11DeviceContext2_TiledResourceBarrier ID3D11DeviceContext2_UpdateTiles
+            ID3D11DeviceContext2_CopyTiles ID3D11DeviceContext2_ResizeTilePool
+            IUnknown_Release
+        """,
+        "d3d11_device3_objects_subresources_and_context3": """
+            D3D11CreateDevice ID3D11Device3_CreateTexture2D1 ID3D11Texture2D1_GetDesc1
+            ID3D11Device3_CreateShaderResourceView1 ID3D11ShaderResourceView1_GetDesc1
+            ID3D11Device3_CreateUnorderedAccessView1 ID3D11UnorderedAccessView1_GetDesc1
+            ID3D11Device3_CreateRenderTargetView1 ID3D11RenderTargetView1_GetDesc1
+            ID3D11Device3_WriteToSubresource ID3D11Device3_ReadFromSubresource
+            ID3D11Device3_CreateTexture3D1 ID3D11Texture3D1_GetDesc1
+            ID3D11Device3_CreateRasterizerState2 ID3D11RasterizerState2_GetDesc2
+            ID3D11Device3_CreateQuery1 ID3D11Device3_GetImmediateContext3
+            ID3D11Device3_CreateDeferredContext3 ID3D11DeviceContext3_Flush1
+            ID3D11DeviceContext3_SetHardwareProtectionState
+            ID3D11DeviceContext3_GetHardwareProtectionState IUnknown_Release
+        """,
+        "d3d11_device4_device5_fence_and_context4": """
+            D3D11CreateDevice ID3D11Device4_RegisterDeviceRemovedEvent
+            ID3D11Device4_UnregisterDeviceRemoved ID3D11Device5_CreateFence
+            ID3D11Device5_OpenSharedFence ID3D11Fence_CreateSharedHandle
+            ID3D11Fence_GetCompletedValue ID3D11Fence_SetEventOnCompletion
+            ID3D11DeviceContext4_Signal ID3D11DeviceContext4_Wait IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_gpgpu_api.rs": {
+        "d3dx11_scan_and_segmented_scan_execute_on_warp": """
+            D3D11CreateDevice D3DX11CreateScan ID3DX11Scan_SetScanDirection
+            ID3DX11Scan_Scan ID3DX11Scan_Multiscan D3DX11CreateSegmentedScan
+            ID3DX11SegmentedScan_SetScanDirection ID3DX11SegmentedScan_SegScan
+            ID3D11Device_CreateBuffer ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+        "d3dx11_fft_creation_variants_scales_attach_and_transforms": """
+            D3D11CreateDevice D3DX11CreateFFT D3DX11CreateFFT1DReal
+            D3DX11CreateFFT1DComplex D3DX11CreateFFT2DReal D3DX11CreateFFT2DComplex
+            D3DX11CreateFFT3DReal D3DX11CreateFFT3DComplex ID3DX11FFT_SetForwardScale
+            ID3DX11FFT_GetForwardScale ID3DX11FFT_SetInverseScale ID3DX11FFT_GetInverseScale
+            ID3DX11FFT_AttachBuffersAndPrecompute ID3DX11FFT_ForwardTransform
+            ID3DX11FFT_InverseTransform ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_trace_api.rs": {
+        "d3d11_create_device_and_swapchain_creates_warp_objects": """
+            D3D11CreateDeviceAndSwapChain IUnknown_Release
+        """,
+        "d3d11_disassemble11trace_rejects_null_inputs_without_crashing": """
+            D3DDisassemble11Trace
+        """,
+        "d3d11_shader_trace_factory_trace_methods_and_disassembly_when_supported": """
+            D3DCompile D3D11CreateDevice ID3D11ShaderTraceFactory_CreateShaderTrace
+            ID3D11Device_CreateComputeShader ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView ID3D11DeviceContext_CSSetShader
+            ID3D11DeviceContext_CSSetUnorderedAccessViews ID3D11DeviceContext_Dispatch
+            ID3D11DeviceContext_Flush ID3D11ShaderTrace_TraceReady
+            ID3D11ShaderTrace_ResetTrace ID3D11ShaderTrace_GetTraceStats
+            ID3D11ShaderTrace_PSSelectStamp ID3D11ShaderTrace_GetInitialRegisterContents
+            ID3D11ShaderTrace_GetStep ID3D11ShaderTrace_GetWrittenRegister
+            ID3D11ShaderTrace_GetReadRegister D3DDisassemble11Trace
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+    },
     "tests/windows_d3d12_resource_api.rs": {
         "d3d12_resource_description_map_device_heap_and_fence_value": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter
@@ -1350,6 +1688,221 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_DiscardResource
             ID3D12GraphicsCommandList_CopyTiles
             ID3D12GraphicsCommandList_Close IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_advanced_objects_api.rs": {
+        "d3d12_lifetime_tracker_and_meta_command_entrypoints": """
+            ID3D12LifetimeOwner_LifetimeStateUpdated ID3D12LifetimeTracker_DestroyOwnedObject
+            ID3D12MetaCommand_GetRequiredParameterResourceSize
+        """,
+        "d3d12_protected_sharing_manual_write_and_virtualization_entrypoints": """
+            ID3D12ManualWriteTrackingResource_TrackWrite ID3D12ProtectedResourceSession1_GetDesc1
+            ID3D12ProtectedResourceSession_GetDesc ID3D12ProtectedSession_GetSessionStatus
+            ID3D12ProtectedSession_GetStatusFence ID3D12SharingContract_BeginCapturableWork
+            ID3D12SharingContract_EndCapturableWork ID3D12SharingContract_Present
+            ID3D12SharingContract_SharedFenceSignal ID3D12VirtualizationGuestDevice_CreateFenceFd
+            ID3D12VirtualizationGuestDevice_ShareWithHost
+        """,
+        "d3d12_state_object_and_work_graph_properties_entrypoints": """
+            ID3D12StateObjectProperties1_GetProgramIdentifier
+            ID3D12StateObjectProperties2_GetGlobalRootSignatureForProgram
+            ID3D12StateObjectProperties2_GetGlobalRootSignatureForShader
+            ID3D12StateObjectProperties_GetPipelineStackSize ID3D12StateObjectProperties_GetShaderIdentifier
+            ID3D12StateObjectProperties_GetShaderStackSize ID3D12StateObjectProperties_SetPipelineStackSize
+            ID3D12WorkGraphProperties_GetEntrypointID ID3D12WorkGraphProperties_GetEntrypointIndex
+            ID3D12WorkGraphProperties_GetEntrypointRecordAlignmentInBytes
+            ID3D12WorkGraphProperties_GetEntrypointRecordSizeInBytes ID3D12WorkGraphProperties_GetNodeID
+            ID3D12WorkGraphProperties_GetNodeIndex
+            ID3D12WorkGraphProperties_GetNodeLocalRootArgumentsTableIndex
+            ID3D12WorkGraphProperties_GetNumEntrypoints ID3D12WorkGraphProperties_GetNumNodes
+            ID3D12WorkGraphProperties_GetNumWorkGraphs ID3D12WorkGraphProperties_GetProgramName
+            ID3D12WorkGraphProperties_GetWorkGraphIndex
+            ID3D12WorkGraphProperties_GetWorkGraphMemoryRequirements
+        """,
+        "d3d12_swap_chain_assistant_and_dsr_device_factory_entrypoints": """
+            ID3D12DSRDeviceFactory_CreateDSRDevice ID3D12SwapChainAssistant_GetCurrentResourceAndCommandQueue
+            ID3D12SwapChainAssistant_GetLUID ID3D12SwapChainAssistant_GetSwapChainObject
+            ID3D12SwapChainAssistant_InsertImplicitSync
+        """,
+    },
+    "tests/windows_d3d12_command_list_versions_api.rs": {
+        "d3d12_graphics_command_list1_and_list2_entrypoints": """
+            ID3D12GraphicsCommandList1_AtomicCopyBufferUINT ID3D12GraphicsCommandList1_AtomicCopyBufferUINT64
+            ID3D12GraphicsCommandList1_OMSetDepthBounds ID3D12GraphicsCommandList1_ResolveSubresourceRegion
+            ID3D12GraphicsCommandList1_SetSamplePositions ID3D12GraphicsCommandList1_SetViewInstanceMask
+            ID3D12GraphicsCommandList2_WriteBufferImmediate
+        """,
+        "d3d12_graphics_command_list3_and_list4_entrypoints": """
+            ID3D12GraphicsCommandList3_SetProtectedResourceSession ID3D12GraphicsCommandList4_BeginRenderPass
+            ID3D12GraphicsCommandList4_BuildRaytracingAccelerationStructure
+            ID3D12GraphicsCommandList4_CopyRaytracingAccelerationStructure
+            ID3D12GraphicsCommandList4_DispatchRays
+            ID3D12GraphicsCommandList4_EmitRaytracingAccelerationStructurePostbuildInfo
+            ID3D12GraphicsCommandList4_EndRenderPass ID3D12GraphicsCommandList4_ExecuteMetaCommand
+            ID3D12GraphicsCommandList4_InitializeMetaCommand ID3D12GraphicsCommandList4_SetPipelineState1
+        """,
+        "d3d12_graphics_command_list5_through_list10_entrypoints": """
+            ID3D12GraphicsCommandList10_DispatchGraph ID3D12GraphicsCommandList10_SetProgram
+            ID3D12GraphicsCommandList5_RSSetShadingRate ID3D12GraphicsCommandList5_RSSetShadingRateImage
+            ID3D12GraphicsCommandList6_DispatchMesh ID3D12GraphicsCommandList7_Barrier
+            ID3D12GraphicsCommandList8_OMSetFrontAndBackStencilRef
+            ID3D12GraphicsCommandList9_IASetIndexBufferStripCutValue ID3D12GraphicsCommandList9_RSSetDepthBias
+        """,
+    },
+    "tests/windows_d3d12_configuration_api.rs": {
+        "d3d12_device_factory_and_device_configuration_entrypoints": """
+            ID3D12DeviceConfiguration1_CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary
+            ID3D12DeviceConfiguration_CreateVersionedRootSignatureDeserializer
+            ID3D12DeviceConfiguration_GetDesc ID3D12DeviceConfiguration_GetEnabledExperimentalFeatures
+            ID3D12DeviceConfiguration_SerializeVersionedRootSignature ID3D12DeviceFactory_ApplyToGlobalState
+            ID3D12DeviceFactory_CreateDevice ID3D12DeviceFactory_EnableExperimentalFeatures
+            ID3D12DeviceFactory_GetConfigurationInterface ID3D12DeviceFactory_GetFlags
+            ID3D12DeviceFactory_InitializeFromGlobalState ID3D12DeviceFactory_SetFlags
+        """,
+        "d3d12_device_tools_statistics_and_pageable_tools_entrypoints": """
+            ID3D12DeviceStatistics_GetStateObjectStatistics
+            ID3D12DeviceTools1_GetApplicationSpecificDriverBlobStatus
+            ID3D12DeviceTools1_GetApplicationSpecificDriverState ID3D12DeviceTools_SetNextAllocationAddress
+            ID3D12PageableTools_GetAllocation
+        """,
+        "d3d12_dred_settings_and_data_entrypoints": """
+            ID3D12DeviceRemovedExtendedData1_GetAutoBreadcrumbsOutput1
+            ID3D12DeviceRemovedExtendedData1_GetPageFaultAllocationOutput1
+            ID3D12DeviceRemovedExtendedData2_GetDeviceState
+            ID3D12DeviceRemovedExtendedData2_GetPageFaultAllocationOutput2
+            ID3D12DeviceRemovedExtendedDataSettings1_SetBreadcrumbContextEnablement
+            ID3D12DeviceRemovedExtendedDataSettings2_UseMarkersOnlyAutoBreadcrumbs
+            ID3D12DeviceRemovedExtendedDataSettings_SetAutoBreadcrumbsEnablement
+            ID3D12DeviceRemovedExtendedDataSettings_SetPageFaultEnablement
+            ID3D12DeviceRemovedExtendedDataSettings_SetWatsonDumpEnablement
+            ID3D12DeviceRemovedExtendedData_GetAutoBreadcrumbsOutput
+            ID3D12DeviceRemovedExtendedData_GetPageFaultAllocationOutput
+        """,
+        "d3d12_tools_and_sdk_configuration_entrypoints": """
+            ID3D12SDKConfiguration1_CreateDeviceFactory ID3D12SDKConfiguration1_FreeUnusedSDKs
+            ID3D12SDKConfiguration_SetSDKVersion ID3D12Tools1_ClearReservedGPUVARangesList
+            ID3D12Tools1_ReserveGPUVARangesAtCreate ID3D12Tools2_SetApplicationSpecificDriverState
+            ID3D12Tools_EnableShaderInstrumentation ID3D12Tools_ShaderInstrumentationEnabled
+        """,
+    },
+    "tests/windows_d3d12_debug_api.rs": {
+        "d3d12_debug_device_queue_list_and_gbv_interfaces": """
+            ID3D12DebugCommandList1_AssertResourceState ID3D12DebugCommandList1_GetDebugParameter
+            ID3D12DebugCommandList1_SetDebugParameter ID3D12DebugCommandList2_GetDebugParameter
+            ID3D12DebugCommandList2_SetDebugParameter ID3D12DebugCommandList3_AssertResourceAccess
+            ID3D12DebugCommandList3_AssertTextureLayout ID3D12DebugCommandList_AssertResourceState
+            ID3D12DebugCommandList_GetFeatureMask ID3D12DebugCommandList_SetFeatureMask
+            ID3D12DebugCommandQueue1_AssertResourceAccess ID3D12DebugCommandQueue1_AssertTextureLayout
+            ID3D12DebugCommandQueue_AssertResourceState ID3D12DebugDevice1_GetDebugParameter
+            ID3D12DebugDevice1_ReportLiveDeviceObjects ID3D12DebugDevice1_SetDebugParameter
+            ID3D12DebugDevice2_GetDebugParameter ID3D12DebugDevice2_SetDebugParameter
+            ID3D12DebugDevice_GetFeatureMask ID3D12DebugDevice_ReportLiveDeviceObjects
+            ID3D12DebugDevice_SetFeatureMask ID3D12GBVDiagnostics_GBVReserved0
+            ID3D12GBVDiagnostics_GBVReserved1 ID3D12GBVDiagnostics_GetGBVEntireSubresourceStatesData
+            ID3D12GBVDiagnostics_GetGBVResourceInfo ID3D12GBVDiagnostics_GetGBVResourceUniformState
+            ID3D12GBVDiagnostics_GetGBVSubresourceState
+        """,
+        "d3d12_debug_layer_versioned_interfaces": """
+            ID3D12Debug1_EnableDebugLayer ID3D12Debug1_SetEnableGPUBasedValidation
+            ID3D12Debug1_SetEnableSynchronizedCommandQueueValidation ID3D12Debug2_SetGPUBasedValidationFlags
+            ID3D12Debug3_SetEnableGPUBasedValidation ID3D12Debug3_SetEnableSynchronizedCommandQueueValidation
+            ID3D12Debug3_SetGPUBasedValidationFlags ID3D12Debug4_DisableDebugLayer
+            ID3D12Debug5_SetEnableAutoName ID3D12Debug6_SetForceLegacyBarrierValidation
+        """,
+        "d3d12_experimental_feature_and_global_interface_exports": """
+            D3D12EnableExperimentalFeatures D3D12GetInterface
+        """,
+        "d3d12_info_queue_and_info_queue1_entrypoints": """
+            ID3D12InfoQueue1_RegisterMessageCallback ID3D12InfoQueue1_UnregisterMessageCallback
+            ID3D12InfoQueue_AddApplicationMessage ID3D12InfoQueue_AddMessage
+            ID3D12InfoQueue_AddRetrievalFilterEntries ID3D12InfoQueue_AddStorageFilterEntries
+            ID3D12InfoQueue_ClearRetrievalFilter ID3D12InfoQueue_ClearStorageFilter
+            ID3D12InfoQueue_ClearStoredMessages ID3D12InfoQueue_GetBreakOnCategory ID3D12InfoQueue_GetBreakOnID
+            ID3D12InfoQueue_GetBreakOnSeverity ID3D12InfoQueue_GetMessage ID3D12InfoQueue_GetMessageCountLimit
+            ID3D12InfoQueue_GetMuteDebugOutput ID3D12InfoQueue_GetNumMessagesAllowedByStorageFilter
+            ID3D12InfoQueue_GetNumMessagesDeniedByStorageFilter
+            ID3D12InfoQueue_GetNumMessagesDiscardedByMessageCountLimit ID3D12InfoQueue_GetNumStoredMessages
+            ID3D12InfoQueue_GetNumStoredMessagesAllowedByRetrievalFilter ID3D12InfoQueue_GetRetrievalFilter
+            ID3D12InfoQueue_GetRetrievalFilterStackSize ID3D12InfoQueue_GetStorageFilter
+            ID3D12InfoQueue_GetStorageFilterStackSize ID3D12InfoQueue_PopRetrievalFilter
+            ID3D12InfoQueue_PopStorageFilter ID3D12InfoQueue_PushCopyOfRetrievalFilter
+            ID3D12InfoQueue_PushCopyOfStorageFilter ID3D12InfoQueue_PushEmptyRetrievalFilter
+            ID3D12InfoQueue_PushEmptyStorageFilter ID3D12InfoQueue_PushRetrievalFilter
+            ID3D12InfoQueue_PushStorageFilter ID3D12InfoQueue_SetBreakOnCategory ID3D12InfoQueue_SetBreakOnID
+            ID3D12InfoQueue_SetBreakOnSeverity ID3D12InfoQueue_SetMessageCountLimit
+            ID3D12InfoQueue_SetMuteDebugOutput
+        """,
+    },
+    "tests/windows_d3d12_device_versions_api.rs": {
+        "d3d12_device5_remove_device_entrypoint_uses_a_disposable_device": """
+            ID3D12Device5_RemoveDevice
+        """,
+        "d3d12_object_resource_heap_and_fence_extension_entrypoints": """
+            ID3D12Fence1_GetCreationFlags ID3D12Fence_Signal ID3D12Heap1_GetProtectedResourceSession
+            ID3D12Object_SetPrivateDataInterface ID3D12Resource1_GetProtectedResourceSession
+            ID3D12Resource2_GetDesc1 ID3D12Resource_ReadFromSubresource ID3D12Resource_WriteToSubresource
+        """,
+        "d3d12_versioned_device_creation_residency_and_allocation_entrypoints": """
+            ID3D12Device10_CreateCommittedResource3 ID3D12Device10_CreatePlacedResource2
+            ID3D12Device10_CreateReservedResource2 ID3D12Device11_CreateSampler2
+            ID3D12Device12_GetResourceAllocationInfo3 ID3D12Device13_OpenExistingHeapFromAddress1
+            ID3D12Device14_CreateRootSignatureFromSubobjectInLibrary ID3D12Device1_CreatePipelineLibrary
+            ID3D12Device1_SetEventOnMultipleFenceCompletion ID3D12Device1_SetResidencyPriority
+            ID3D12Device2_CreatePipelineState ID3D12Device3_EnqueueMakeResident
+            ID3D12Device3_OpenExistingHeapFromAddress ID3D12Device3_OpenExistingHeapFromFileMapping
+            ID3D12Device4_CreateCommittedResource1 ID3D12Device4_CreateHeap1
+            ID3D12Device4_CreateProtectedResourceSession ID3D12Device4_CreateReservedResource1
+            ID3D12Device4_GetResourceAllocationInfo1 ID3D12Device5_CheckDriverMatchingIdentifier
+            ID3D12Device5_CreateLifetimeTracker ID3D12Device5_CreateMetaCommand ID3D12Device5_CreateStateObject
+            ID3D12Device5_EnumerateMetaCommandParameters ID3D12Device5_EnumerateMetaCommands
+            ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo
+            ID3D12Device6_SetBackgroundProcessingMode ID3D12Device7_AddToStateObject
+            ID3D12Device7_CreateProtectedResourceSession1 ID3D12Device8_CreateCommittedResource2
+            ID3D12Device8_CreatePlacedResource1 ID3D12Device8_CreateSamplerFeedbackUnorderedAccessView
+            ID3D12Device8_GetCopyableFootprints1 ID3D12Device8_GetResourceAllocationInfo2
+            ID3D12Device9_CreateCommandQueue1 ID3D12Device9_CreateShaderCacheSession
+            ID3D12Device9_ShaderCacheControl
+        """,
+    },
+    "tests/windows_d3d12_pipeline_api.rs": {
+        "d3d12_pipeline_library_entrypoints": """
+            ID3D12PipelineLibrary1_LoadPipeline ID3D12PipelineLibrary_GetSerializedSize
+            ID3D12PipelineLibrary_LoadComputePipeline ID3D12PipelineLibrary_LoadGraphicsPipeline
+            ID3D12PipelineLibrary_Serialize ID3D12PipelineLibrary_StorePipeline
+        """,
+        "d3d12_pipeline_state_entrypoints": """
+            ID3D12PipelineState1_GetRootSignature ID3D12PipelineState_GetCachedBlob
+        """,
+        "d3d12_shader_cache_session_entrypoints": """
+            ID3D12ShaderCacheSession_FindValue ID3D12ShaderCacheSession_GetDesc
+            ID3D12ShaderCacheSession_SetDeleteOnDestroy ID3D12ShaderCacheSession_StoreValue
+        """,
+    },
+    "tests/windows_d3d12_reflection_api.rs": {
+        "d3d12_library_function_and_parameter_reflection_entrypoints": """
+            ID3D12FunctionParameterReflection_GetDesc ID3D12FunctionReflection_GetConstantBufferByIndex
+            ID3D12FunctionReflection_GetConstantBufferByName ID3D12FunctionReflection_GetDesc
+            ID3D12FunctionReflection_GetFunctionParameter ID3D12FunctionReflection_GetResourceBindingDesc
+            ID3D12FunctionReflection_GetResourceBindingDescByName ID3D12FunctionReflection_GetVariableByName
+            ID3D12LibraryReflection_GetFunctionByIndex
+        """,
+        "d3d12_shader_reflection_entrypoints": """
+            ID3D12ShaderReflectionConstantBuffer_GetVariableByName ID3D12ShaderReflectionType_GetBaseClass
+            ID3D12ShaderReflectionType_GetDesc ID3D12ShaderReflectionType_GetInterfaceByIndex
+            ID3D12ShaderReflectionType_GetMemberTypeByIndex ID3D12ShaderReflectionType_GetMemberTypeByName
+            ID3D12ShaderReflectionType_GetMemberTypeName ID3D12ShaderReflectionType_GetNumInterfaces
+            ID3D12ShaderReflectionType_GetSubType ID3D12ShaderReflectionType_ImplementsInterface
+            ID3D12ShaderReflectionType_IsEqual ID3D12ShaderReflectionType_IsOfType
+            ID3D12ShaderReflectionVariable_GetBuffer ID3D12ShaderReflectionVariable_GetInterfaceSlot
+            ID3D12ShaderReflectionVariable_GetType ID3D12ShaderReflection_GetBitwiseInstructionCount
+            ID3D12ShaderReflection_GetConstantBufferByName ID3D12ShaderReflection_GetConversionInstructionCount
+            ID3D12ShaderReflection_GetGSInputPrimitive ID3D12ShaderReflection_GetInputParameterDesc
+            ID3D12ShaderReflection_GetMinFeatureLevel ID3D12ShaderReflection_GetMovInstructionCount
+            ID3D12ShaderReflection_GetMovcInstructionCount ID3D12ShaderReflection_GetNumInterfaceSlots
+            ID3D12ShaderReflection_GetOutputParameterDesc ID3D12ShaderReflection_GetPatchConstantParameterDesc
+            ID3D12ShaderReflection_GetRequiresFlags ID3D12ShaderReflection_GetResourceBindingDesc
+            ID3D12ShaderReflection_GetResourceBindingDescByName ID3D12ShaderReflection_GetThreadGroupSize
+            ID3D12ShaderReflection_GetVariableByName ID3D12ShaderReflection_IsSampleFrequencyShader
         """,
     },
     "tests/windows_d3d12_stable_power_api.rs": {
@@ -1602,6 +2155,259 @@ NATIVE_API_TESTS = {
             IDirect3DSwapChain9Ex_GetPresentStats IDirect3DSwapChain9Ex_GetDisplayModeEx
         """,
     },
+    "tests/windows_dwrite_analyzer_api.rs": {
+        "dwrite_text_analyzer_glyph_shaping": """
+            IDWriteTextAnalyzer_GetGlyphPlacements IDWriteTextAnalyzer_GetGlyphs
+        """,
+        "dwrite_text_analyzer_script_bidi_breakpoints_and_substitution": """
+            IDWriteTextAnalysisSink_SetBidiLevel IDWriteTextAnalysisSink_SetLineBreakpoints
+            IDWriteTextAnalysisSink_SetNumberSubstitution IDWriteTextAnalysisSink_SetScriptAnalysis
+            IDWriteTextAnalysisSource_GetLocaleName IDWriteTextAnalysisSource_GetNumberSubstitution
+            IDWriteTextAnalysisSource_GetParagraphReadingDirection
+            IDWriteTextAnalysisSource_GetTextAtPosition IDWriteTextAnalysisSource_GetTextBeforePosition
+            IDWriteTextAnalyzer_AnalyzeBidi IDWriteTextAnalyzer_AnalyzeLineBreakpoints
+            IDWriteTextAnalyzer_AnalyzeNumberSubstitution IDWriteTextAnalyzer_AnalyzeScript
+        """,
+    
+    },
+    "tests/windows_dwrite_core_api.rs": {
+        "dwrite_factory_creation_surface": """
+            DWriteCreateFactory IDWriteFactory_CreateCustomFontCollection
+            IDWriteFactory_CreateCustomFontFileReference IDWriteFactory_CreateCustomRenderingParams
+            IDWriteFactory_CreateEllipsisTrimmingSign IDWriteFactory_CreateFontFace
+            IDWriteFactory_CreateFontFileReference IDWriteFactory_CreateGdiCompatibleTextLayout
+            IDWriteFactory_CreateGlyphRunAnalysis IDWriteFactory_CreateMonitorRenderingParams
+            IDWriteFactory_CreateNumberSubstitution IDWriteFactory_CreateRenderingParams
+            IDWriteFactory_CreateTextAnalyzer IDWriteFactory_CreateTextFormat
+            IDWriteFactory_CreateTextLayout IDWriteFactory_CreateTypography IDWriteFactory_GetGdiInterop
+            IDWriteFactory_GetSystemFontCollection IDWriteFactory_RegisterFontCollectionLoader
+            IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontCollectionLoader
+            IDWriteFactory_UnregisterFontFileLoader IDWriteFontFileLoader_CreateStreamFromKey
+            IDWriteFontFileStream_GetFileSize IDWriteFontFileStream_GetLastWriteTime
+            IDWriteFontFileStream_ReadFileFragment IDWriteFontFileStream_ReleaseFileFragment
+            IDWriteFontFile_Analyze IDWriteFontFile_GetLoader IDWriteFontFile_GetReferenceKey
+        """,
+        "dwrite_text_format_properties": """
+            IDWriteTextFormat_GetFlowDirection IDWriteTextFormat_GetFontCollection
+            IDWriteTextFormat_GetFontFamilyName IDWriteTextFormat_GetFontFamilyNameLength
+            IDWriteTextFormat_GetFontSize IDWriteTextFormat_GetFontStretch IDWriteTextFormat_GetFontStyle
+            IDWriteTextFormat_GetFontWeight IDWriteTextFormat_GetIncrementalTabStop
+            IDWriteTextFormat_GetLineSpacing IDWriteTextFormat_GetLocaleName
+            IDWriteTextFormat_GetLocaleNameLength IDWriteTextFormat_GetParagraphAlignment
+            IDWriteTextFormat_GetReadingDirection IDWriteTextFormat_GetTextAlignment
+            IDWriteTextFormat_GetTrimming IDWriteTextFormat_GetWordWrapping
+            IDWriteTextFormat_SetFlowDirection IDWriteTextFormat_SetIncrementalTabStop
+            IDWriteTextFormat_SetLineSpacing IDWriteTextFormat_SetParagraphAlignment
+            IDWriteTextFormat_SetReadingDirection IDWriteTextFormat_SetTextAlignment
+            IDWriteTextFormat_SetTrimming IDWriteTextFormat_SetWordWrapping
+        """,
+        "dwrite_text_layout_metrics_hit_testing_and_draw": """
+            IDWriteInlineObject_Draw IDWriteInlineObject_GetBreakConditions IDWriteInlineObject_GetMetrics
+            IDWriteInlineObject_GetOverhangMetrics IDWritePixelSnapping_GetCurrentTransform
+            IDWritePixelSnapping_GetPixelsPerDip IDWritePixelSnapping_IsPixelSnappingDisabled
+            IDWriteTextLayout_DetermineMinWidth IDWriteTextLayout_Draw IDWriteTextLayout_GetClusterMetrics
+            IDWriteTextLayout_GetLineMetrics IDWriteTextLayout_GetMetrics
+            IDWriteTextLayout_GetOverhangMetrics IDWriteTextLayout_HitTestPoint
+            IDWriteTextLayout_HitTestTextPosition IDWriteTextLayout_HitTestTextRange
+            IDWriteTextLayout_SetFontFamilyName IDWriteTextRenderer_DrawGlyphRun
+            IDWriteTextRenderer_DrawInlineObject IDWriteTextRenderer_DrawStrikethrough
+            IDWriteTextRenderer_DrawUnderline IDWriteTextRenderer_GetCurrentTransform
+            IDWriteTextRenderer_GetPixelsPerDip
+        """,
+        "dwrite_text_layout_surface": """
+            IDWriteTextLayout_GetDrawingEffect IDWriteTextLayout_GetFontCollection
+            IDWriteTextLayout_GetFontFamilyName IDWriteTextLayout_GetFontFamilyNameLength
+            IDWriteTextLayout_GetFontSize IDWriteTextLayout_GetFontStretch IDWriteTextLayout_GetFontStyle
+            IDWriteTextLayout_GetFontWeight IDWriteTextLayout_GetInlineObject
+            IDWriteTextLayout_GetLocaleName IDWriteTextLayout_GetLocaleNameLength
+            IDWriteTextLayout_GetMaxHeight IDWriteTextLayout_GetMaxWidth IDWriteTextLayout_GetStrikethrough
+            IDWriteTextLayout_GetTypography IDWriteTextLayout_GetUnderline
+            IDWriteTextLayout_SetDrawingEffect IDWriteTextLayout_SetFontCollection
+            IDWriteTextLayout_SetFontSize IDWriteTextLayout_SetFontStretch IDWriteTextLayout_SetFontStyle
+            IDWriteTextLayout_SetFontWeight IDWriteTextLayout_SetInlineObject
+            IDWriteTextLayout_SetLocaleName IDWriteTextLayout_SetMaxHeight IDWriteTextLayout_SetMaxWidth
+            IDWriteTextLayout_SetStrikethrough IDWriteTextLayout_SetTypography
+            IDWriteTextLayout_SetUnderline
+        """,
+        "dwrite_typography_renderingparams_and_localized_strings": """
+            IDWriteLocalizedStrings_FindLocaleName IDWriteLocalizedStrings_GetCount
+            IDWriteLocalizedStrings_GetLocaleName IDWriteLocalizedStrings_GetLocaleNameLength
+            IDWriteLocalizedStrings_GetString IDWriteLocalizedStrings_GetStringLength
+            IDWriteRenderingParams_GetClearTypeLevel IDWriteRenderingParams_GetEnhancedContrast
+            IDWriteRenderingParams_GetGamma IDWriteRenderingParams_GetPixelGeometry
+            IDWriteRenderingParams_GetRenderingMode IDWriteTypography_AddFontFeature
+            IDWriteTypography_GetFontFeature IDWriteTypography_GetFontFeatureCount
+        """,
+    
+    },
+    "tests/windows_dwrite_font_api.rs": {
+        "dwrite_font_collection_family_and_font_surface": """
+            IDWriteFontCollection_FindFamilyName IDWriteFontCollection_GetFontFamily
+            IDWriteFontCollection_GetFontFamilyCount IDWriteFontCollection_GetFontFromFontFace
+            IDWriteFontFamily_GetFamilyNames IDWriteFontFamily_GetFirstMatchingFont
+            IDWriteFontFamily_GetMatchingFonts IDWriteFontList_GetFont IDWriteFontList_GetFontCollection
+            IDWriteFontList_GetFontCount IDWriteFont_CreateFontFace IDWriteFont_GetFaceNames
+            IDWriteFont_GetInformationalStrings IDWriteFont_GetMetrics IDWriteFont_GetSimulations
+            IDWriteFont_GetStretch IDWriteFont_GetStyle IDWriteFont_GetWeight IDWriteFont_HasCharacter
+            IDWriteFont_IsSymbolFont
+        """,
+        "dwrite_font_face_metrics_tables_and_outlines": """
+            IDWriteFontFace_GetDesignGlyphMetrics IDWriteFontFace_GetFiles
+            IDWriteFontFace_GetGdiCompatibleGlyphMetrics IDWriteFontFace_GetGdiCompatibleMetrics
+            IDWriteFontFace_GetGlyphCount IDWriteFontFace_GetGlyphIndices IDWriteFontFace_GetGlyphRunOutline
+            IDWriteFontFace_GetIndex IDWriteFontFace_GetMetrics IDWriteFontFace_GetRecommendedRenderingMode
+            IDWriteFontFace_GetSimulations IDWriteFontFace_GetType IDWriteFontFace_IsSymbolFont
+            IDWriteFontFace_ReleaseFontTable IDWriteFontFace_TryGetFontTable
+        """,
+        "dwrite_font_face_versioned_surfaces": """
+            IDWriteFont1_GetMetrics IDWriteFont1_GetPanose IDWriteFont1_GetUnicodeRanges
+            IDWriteFont1_IsMonospacedFont IDWriteFont2_IsColorFont IDWriteFont3_CreateFontFace
+            IDWriteFont3_Equals IDWriteFont3_GetFontFaceReference IDWriteFont3_GetLocality
+            IDWriteFont3_HasCharacter IDWriteFontFace1_GetCaretMetrics
+            IDWriteFontFace1_GetDesignGlyphAdvances IDWriteFontFace1_GetGdiCompatibleGlyphAdvances
+            IDWriteFontFace1_GetGdiCompatibleMetrics IDWriteFontFace1_GetKerningPairAdjustments
+            IDWriteFontFace1_GetMetrics IDWriteFontFace1_GetRecommendedRenderingMode
+            IDWriteFontFace1_GetUnicodeRanges IDWriteFontFace1_GetVerticalGlyphVariants
+            IDWriteFontFace1_HasKerningPairs IDWriteFontFace1_HasVerticalGlyphVariants
+            IDWriteFontFace1_IsMonospacedFont IDWriteFontFace2_GetRecommendedRenderingMode
+            IDWriteFontFace2_IsColorFont IDWriteFontFace3_AreCharactersLocal IDWriteFontFace3_AreGlyphsLocal
+            IDWriteFontFace3_GetColorPaletteCount IDWriteFontFace3_GetFaceNames
+            IDWriteFontFace3_GetFamilyNames IDWriteFontFace3_GetFontFaceReference
+            IDWriteFontFace3_GetInformationalStrings IDWriteFontFace3_GetPaletteEntries
+            IDWriteFontFace3_GetPaletteEntryCount IDWriteFontFace3_GetPanose
+            IDWriteFontFace3_GetRecommendedRenderingMode IDWriteFontFace3_GetStretch
+            IDWriteFontFace3_GetStyle IDWriteFontFace3_GetWeight IDWriteFontFace3_HasCharacter
+            IDWriteFontFace3_IsCharacterLocal IDWriteFontFace3_IsColorFont IDWriteFontFace3_IsGlyphLocal
+            IDWriteFontFace5_Equals IDWriteFontFace5_GetFontResource IDWriteFontFace5_HasVariations
+            IDWriteFontFaceReference_Equals IDWriteFontFaceReference_GetFileSize
+            IDWriteFontFaceReference_GetFileTime IDWriteFontFaceReference_GetLocalFileSize
+            IDWriteFontFaceReference_GetLocality IDWriteFontFamily1_GetFont
+            IDWriteFontFamily1_GetFontLocality IDWriteFontList1_GetFont IDWriteFontList1_GetFontLocality
+            IDWriteFontResource_HasVariations
+        """,
+        "dwrite_glyph_run_analysis_surface": """
+            IDWriteGlyphRunAnalysis_CreateAlphaTexture IDWriteGlyphRunAnalysis_GetAlphaBlendParams
+            IDWriteGlyphRunAnalysis_GetAlphaTextureBounds
+        """,
+    
+    },
+    "tests/windows_dwrite_modern_api.rs": {
+        "dwrite_color_glyph_pipeline": """
+            IDWriteColorGlyphRunEnumerator_GetCurrentRun IDWriteColorGlyphRunEnumerator_MoveNext
+            IDWriteFontFace4_GetGlyphImageData IDWriteFontFace4_GetGlyphImageFormats
+            IDWriteFontFace4_ReleaseGlyphImageData
+        """,
+        "dwrite_factory4_through_8_manual_dispatch": """
+            IDWriteFactory3_GetFontDownloadQueue IDWriteFactory4_ComputeGlyphOrigins
+            IDWriteFactory4_TranslateColorGlyphRun IDWriteFactory5_AnalyzeContainerType
+            IDWriteFactory8_TranslateColorGlyphRun
+        """,
+        "dwrite_factory5_loaders_and_unpack": """
+            IDWriteFactory5_CreateFontSetBuilder IDWriteFactory5_CreateHttpFontFileLoader
+            IDWriteFactory5_CreateInMemoryFontFileLoader IDWriteFactory5_UnpackFontFile
+            IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontFileLoader
+            IDWriteFontFileLoader_CreateStreamFromKey IDWriteFontFileStream_ReadFileFragment
+            IDWriteFontFileStream_ReleaseFileFragment
+            IDWriteInMemoryFontFileLoader_CreateInMemoryFontFileReference
+            IDWriteInMemoryFontFileLoader_GetFileCount
+        """,
+        "dwrite_factory6_7_axis_surface": """
+            IDWriteFactory6_CreateFontCollectionFromFontSet IDWriteFactory6_CreateFontFaceReference
+            IDWriteFactory6_CreateFontResource IDWriteFactory6_CreateFontSetBuilder
+            IDWriteFactory6_CreateTextFormat IDWriteFactory6_GetSystemFontCollection
+            IDWriteFactory6_GetSystemFontSet IDWriteFactory7_GetSystemFontCollection
+            IDWriteFactory7_GetSystemFontSet
+        """,
+        "dwrite_factory_version_chain_and_fontset": """
+            IDWriteFactory1_CreateCustomRenderingParams IDWriteFactory1_GetEudcFontCollection
+            IDWriteFactory2_CreateCustomRenderingParams IDWriteFactory2_CreateFontFallbackBuilder
+            IDWriteFactory2_CreateGlyphRunAnalysis IDWriteFactory2_GetSystemFontFallback
+            IDWriteFactory2_TranslateColorGlyphRun IDWriteFactory3_CreateCustomRenderingParams
+            IDWriteFactory3_CreateFontCollectionFromFontSet IDWriteFactory3_CreateFontFaceReference
+            IDWriteFactory3_CreateFontSetBuilder IDWriteFactory3_CreateGlyphRunAnalysis
+            IDWriteFactory3_GetFontDownloadQueue IDWriteFactory3_GetSystemFontCollection
+            IDWriteFactory3_GetSystemFontSet IDWriteFontSet_FindFontFaceReference
+            IDWriteFontSet_GetFontCount IDWriteFontSet_GetFontFaceReference IDWriteFontSet_GetMatchingFonts
+            IDWriteFontSet_GetPropertyOccurrenceCount IDWriteFontSet_GetPropertyValues
+            IDWriteRenderingParams1_GetGrayscaleEnhancedContrast IDWriteRenderingParams2_GetGridFitMode
+            IDWriteRenderingParams3_GetRenderingMode1 IDWriteStringList_GetCount
+            IDWriteStringList_GetLocaleName IDWriteStringList_GetLocaleNameLength
+            IDWriteStringList_GetString IDWriteStringList_GetStringLength
+        """,
+        "dwrite_font_fallback_builder_and_mapping": """
+            IDWriteFontFallbackBuilder_AddMapping IDWriteFontFallbackBuilder_AddMappings
+            IDWriteFontFallbackBuilder_CreateFontFallback IDWriteFontFallback_MapCharacters
+        """,
+        "dwrite_font_resource_and_versioned_collection": """
+            IDWriteFontCollection1_GetFontFamily IDWriteFontCollection1_GetFontSet
+            IDWriteFontFaceReference1_CreateFontFace IDWriteFontFaceReference1_GetFontAxisValueCount
+            IDWriteFontFaceReference1_GetFontAxisValues IDWriteFontFamily1_GetFontFaceReference
+            IDWriteFontFamily1_GetMatchingFonts IDWriteFontList1_GetFontFaceReference
+            IDWriteFontResource_CreateFontFace IDWriteFontResource_CreateFontFaceReference
+            IDWriteFontResource_GetAxisNames IDWriteFontResource_GetAxisValueNameCount
+            IDWriteFontResource_GetAxisValueNames IDWriteFontResource_GetDefaultFontAxisValues
+            IDWriteFontResource_GetFontAxisAttributes IDWriteFontResource_GetFontAxisCount
+            IDWriteFontResource_GetFontAxisRanges IDWriteFontResource_GetFontFaceIndex
+            IDWriteFontResource_GetFontFile IDWriteFontResource_HasVariations
+        """,
+        "dwrite_fontset_builder_reference_and_resource": """
+            IDWriteFontFaceReference_CreateFontFace IDWriteFontFaceReference_CreateFontFaceWithSimulations
+            IDWriteFontFaceReference_GetFontFaceIndex IDWriteFontFaceReference_GetFontFile
+            IDWriteFontFaceReference_GetLocality IDWriteFontFaceReference_GetSimulations
+            IDWriteFontSetBuilder_AddFontFaceReference IDWriteFontSetBuilder_AddFontSet
+            IDWriteFontSetBuilder_CreateFontSet
+        """,
+    
+    },
+    "tests/windows_dwrite_render_api.rs": {
+        "dwrite_bitmap_render_target_draws_real_ink": """
+            IDWriteBitmapRenderTarget1_GetTextAntialiasMode IDWriteBitmapRenderTarget1_SetTextAntialiasMode
+            IDWriteBitmapRenderTarget_DrawGlyphRun IDWriteBitmapRenderTarget_GetCurrentTransform
+            IDWriteBitmapRenderTarget_GetMemoryDC IDWriteBitmapRenderTarget_GetPixelsPerDip
+            IDWriteBitmapRenderTarget_GetSize IDWriteBitmapRenderTarget_Resize
+            IDWriteBitmapRenderTarget_SetCurrentTransform IDWriteBitmapRenderTarget_SetPixelsPerDip
+            IDWriteGdiInterop1_GetFontSignature IDWriteGdiInterop1_GetMatchingFontsByLOGFONT
+            IDWriteGdiInterop_CreateBitmapRenderTarget
+        """,
+        "dwrite_gdi_interop_conversions": """
+            IDWriteGdiInterop_ConvertFontFaceToLOGFONT IDWriteGdiInterop_ConvertFontToLOGFONT
+            IDWriteGdiInterop_CreateFontFaceFromHdc IDWriteGdiInterop_CreateFontFromLOGFONT
+        """,
+    
+    },
+    "tests/windows_dwrite_versioned_api.rs": {
+        "dwrite_text_analyzer_spacing_and_justification": """
+            IDWriteTextAnalyzer1_ApplyCharacterSpacing IDWriteTextAnalyzer1_GetJustificationOpportunities
+            IDWriteTextAnalyzer1_JustifyGlyphAdvances IDWriteTextAnalyzer2_CheckTypographicFeature
+            IDWriteTextAnalyzer2_GetGlyphOrientationTransform IDWriteTextAnalyzer2_GetTypographicFeatures
+        """,
+        "dwrite_text_analyzer_versioned_surfaces": """
+            IDWriteTextAnalysisSink1_SetGlyphOrientation
+            IDWriteTextAnalysisSource1_GetVerticalGlyphOrientation
+            IDWriteTextAnalyzer1_AnalyzeVerticalGlyphOrientation IDWriteTextAnalyzer1_GetBaseline
+            IDWriteTextAnalyzer1_GetGlyphOrientationTransform IDWriteTextAnalyzer1_GetScriptProperties
+            IDWriteTextAnalyzer1_GetTextComplexity
+        """,
+        "dwrite_text_format_versioned_surfaces": """
+            IDWriteTextFormat1_GetFontFallback IDWriteTextFormat1_GetLastLineWrapping
+            IDWriteTextFormat1_GetOpticalAlignment IDWriteTextFormat1_GetVerticalGlyphOrientation
+            IDWriteTextFormat1_SetFontFallback IDWriteTextFormat1_SetLastLineWrapping
+            IDWriteTextFormat1_SetOpticalAlignment IDWriteTextFormat1_SetVerticalGlyphOrientation
+            IDWriteTextFormat2_GetLineSpacing IDWriteTextFormat2_SetLineSpacing
+        """,
+        "dwrite_text_layout_versioned_surfaces": """
+            IDWriteTextLayout1_GetCharacterSpacing IDWriteTextLayout1_GetPairKerning
+            IDWriteTextLayout1_SetCharacterSpacing IDWriteTextLayout1_SetPairKerning
+            IDWriteTextLayout2_GetFontFallback IDWriteTextLayout2_GetLastLineWrapping
+            IDWriteTextLayout2_GetMetrics IDWriteTextLayout2_GetOpticalAlignment
+            IDWriteTextLayout2_GetVerticalGlyphOrientation IDWriteTextLayout2_SetFontFallback
+            IDWriteTextLayout2_SetLastLineWrapping IDWriteTextLayout2_SetOpticalAlignment
+            IDWriteTextLayout2_SetVerticalGlyphOrientation IDWriteTextLayout3_GetLineMetrics
+            IDWriteTextLayout3_GetLineSpacing IDWriteTextLayout3_InvalidateLayout
+            IDWriteTextLayout3_SetLineSpacing
+        """,
+    
+    },
     "tests/windows_dxgi_adapter_api.rs": {
         "dxgi_factory1_enumerates_adapters_with_valid_desc1": """
             CreateDXGIFactory1 IDXGIFactory_EnumAdapters
@@ -1849,7 +2655,24 @@ NATIVE_API_TESTS = {
             IWICBitmapSourceTransform2_GetColorContextsForPixelFormat IWICBitmapFrameChainReader_GetChainedFrameCount IWICBitmapFrameChainReader_GetChainedFrame IWICDisplayAdaptationControl_DoesSupportChangingMaxLuminance IWICDisplayAdaptationControl_SetDisplayMaxLuminance IWICDisplayAdaptationControl_GetDisplayMaxLuminance IWICDisplayAdaptationControl2_SetSdrWhiteLevel IWICDisplayAdaptationControl2_GetSdrWhiteLevel IWICDisplayAdaptationControl2_SetToneMappingMode IWICDisplayAdaptationControl2_GetToneMappingMode IWICDisplayAdaptationControl2_DoesSupportToneMappingMode IWICD3DTextureSource_GetTexture IWICD3DTextureSource_GetTransformedTexture IWICD3DTextureSource_DoesSupportD3DDeviceType IWICD3DTextureSource_GetD3DTextureOptions IWICBitmapFrameChainWriter_AppendFrameToChain IWICBitmapFrameChainWriter_DoesSupportChainType
         """,
         "wic_tone_mapper_and_planar_format_converter_methods_execute": """
-            IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
+            IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
+        """,
+    },
+    "tests/windows_wic_raw_progress_api.rs": {
+        "wic_progress_notification_bridge_executes_when_supported": """
+            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
+        """,
+        "wic_develop_raw_method_surface_executes_when_supported": """
+            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
+        """,
+    },
+    "tests/windows_wic_image_encoder_api.rs": {
+        "wic_image_encoder_write_frame_encodes_d2d_bitmap_to_png": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+        """,
+        "wic_image_encoder_frame_thumbnails_decode_and_container_thumbnail_is_explicit": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+            IWICImageEncoder_WriteFrameThumbnail IWICImageEncoder_WriteThumbnail
         """,
     },
 
@@ -2105,6 +2928,8 @@ def snapshot(repo, ref, root):
     with subprocess.Popen([*git, "archive", sha, *paths], stdout=subprocess.PIPE) as proc:
         with tarfile.open(fileobj=proc.stdout, mode="r|") as files:
             files.extractall(root, filter="data")
+        while proc.stdout.read(1024 * 1024):
+            pass
         if proc.wait():
             raise RuntimeError("git archive failed")
     return sha
