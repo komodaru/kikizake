@@ -12,7 +12,7 @@ from d3d12_more_rules import RULES as D3D12_MORE_RULES
 from d3d9_more_rules import RULES as D3D9_MORE_RULES
 from d3dx9_rules import RULES as D3DX9_RULES
 from dxgi_rules import RULES as DXGI_RULES
-from probe_rules import RULES as PROBE_RULES
+from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -662,6 +662,39 @@ def probe_bound(root, probe, rule, arch):
     return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
 
 
+def probe_marker_calls(root, probe):
+    """MEASURE(symbol, call) invocations in which the measured call names the same symbol."""
+    calls = {}
+    for ln, line in enumerate(probe_text(root, probe).splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.search(r"\bMEASURE\(\s*([A-Za-z_]\w*)\s*,\s*(.*)\)\s*;", line)
+        if not match:
+            continue
+        symbol, expression = match.groups()
+        if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(symbol)}\s*\(", expression):
+            raise ValueError(f"probe/{probe} measurement line {ln} does not call {symbol}")
+        calls.setdefault(symbol, []).append(ln)
+    return calls
+
+
+def probe_marker_bound(root, probe, arch):
+    """API-marker output lines in a completed recording, with their source call lines."""
+    calls = probe_marker_calls(root, probe)
+    found = []
+    for ln, line in probe_output(root, probe, arch):
+        if not line.startswith("api "):
+            continue
+        match = re.fullmatch(r"api ([A-Za-z_]\w*) ([0-9a-f]{8})", line)
+        if not match:
+            raise ValueError(f"malformed API marker in probe/{probe}-{arch}: {line}")
+        symbol = match[1]
+        if symbol not in calls:
+            raise ValueError(f"probe/{probe} reports {symbol} without calling it")
+        found.append((symbol, calls[symbol][0], ln, line))
+    return found
+
+
 def probe_unbound(root, rules=PROBE_RULES):
     live = {rule: False for own in rules.values() for rule in own}
     for probe, own in rules.items():
@@ -799,4 +832,22 @@ def collect(root, catalog):
                         result,
                         probe=True,
                     )
+    for probe in MARKER_PROBES:
+        for arch in probe_arches(root, probe):
+            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+                if len(catalog.resolve(api)) != 1:
+                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                store(
+                    api,
+                    "golden",
+                    arch,
+                    f"probe/{probe}",
+                    probe,
+                    f"probes/src/{probe}.c#L{source_line}",
+                    record,
+                    record,
+                    result,
+                    probe=True,
+                )
     return evidence, checks, stats

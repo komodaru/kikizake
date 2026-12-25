@@ -88,6 +88,12 @@ retained in the CSV as unresolved entries and are not counted as catalog API nam
   the probe exits 0. Every bound symbol must occur as a call in the probe source, and
   its output label is a whole-line match. A probe has no case structure, so it is one
   behavioral case in the depth count even when it measures several operations.
+  Marker probes listed there print lines of the form `api <symbol> <hresult>` beside
+  the measured call. Each marker must resolve to one catalog API, and its `MEASURE`
+  line must both name and call the same symbol; malformed or uncalled markers fail
+  validation. Architecture
+  differences are still recordings: a marker absent from one architecture simply has
+  no evidence there.
 
 ## Regenerate and extend
 

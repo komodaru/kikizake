@@ -55,6 +55,17 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(bound), 1)
         self.assertEqual(bound[0][0], "IDXGIFactory1_EnumAdapters")
 
+    def test_marker_probe_output_is_bound(self):
+        root = Path(__file__).parents[2]
+        bound32 = windows.probe_marker_bound(root, "ddapisweep", "32")
+        bound64 = windows.probe_marker_bound(root, "ddapisweep", "64")
+        self.assertEqual(len(bound32), 310)
+        self.assertEqual(len(bound64), 306)
+        self.assertEqual(len({row[0] for row in bound32}), 310)
+        self.assertIn("DirectDrawEnumerateA", {row[0] for row in bound32})
+        self.assertIn("IDirectDrawSurface7_SetPriority", {row[0] for row in bound32})
+        self.assertNotIn("IDirectDrawSurface7_SetPriority", {row[0] for row in bound64})
+
     def test_docs_alone_have_no_weight(self):
         self.assertEqual(build.state({"doc": "p", "proof": "q"}, []), 0)
         self.assertEqual(build.state({"call": "p"}, []), 2)

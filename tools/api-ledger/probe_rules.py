@@ -1,5 +1,10 @@
 """Bindings backed by the pinned golden/probes Windows recordings."""
 
+# Whole-interface sweeps whose output lines have the form "api <symbol> <hresult>".
+# They need no per-line rules: the symbol in the line is the API the neighbouring
+# measurement macro invokes, and windows.py validates both sides against the source.
+MARKER_PROBES = ("ddapisweep",)
+
 H = r"(?:0x)?[0-9a-f]+"
 
 RULES = {
