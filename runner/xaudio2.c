@@ -44,6 +44,51 @@ typedef struct IXAPOHrtfParametersVtbl {
 } IXAPOHrtfParametersVtbl;
 struct IXAPOHrtfParameters { const IXAPOHrtfParametersVtbl *lpVtbl; };
 
+typedef struct KzXapoLock {
+    const WAVEFORMATEX *pFormat;
+    UINT32 MaxFrameCount;
+} KzXapoLock;
+typedef struct KzXapo KzXapo;
+typedef struct KzXapoVtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(KzXapo *,REFIID,void **);
+    ULONG (STDMETHODCALLTYPE *AddRef)(KzXapo *);
+    ULONG (STDMETHODCALLTYPE *Release)(KzXapo *);
+    HRESULT (STDMETHODCALLTYPE *GetRegistrationProperties)(KzXapo *,XAPO_REGISTRATION_PROPERTIES **);
+    HRESULT (STDMETHODCALLTYPE *IsInputFormatSupported)(KzXapo *,const WAVEFORMATEX *,const WAVEFORMATEX *,WAVEFORMATEX **);
+    HRESULT (STDMETHODCALLTYPE *IsOutputFormatSupported)(KzXapo *,const WAVEFORMATEX *,const WAVEFORMATEX *,WAVEFORMATEX **);
+    HRESULT (STDMETHODCALLTYPE *Initialize)(KzXapo *,const void *,UINT32);
+    void (STDMETHODCALLTYPE *Reset)(KzXapo *);
+    HRESULT (STDMETHODCALLTYPE *LockForProcess)(KzXapo *,UINT32,const KzXapoLock *,UINT32,const KzXapoLock *);
+    void (STDMETHODCALLTYPE *UnlockForProcess)(KzXapo *);
+    void (STDMETHODCALLTYPE *Process)(KzXapo *,UINT32,const XAPO_PROCESS_BUFFER_PARAMETERS *,UINT32,XAPO_PROCESS_BUFFER_PARAMETERS *,BOOL);
+    UINT32 (STDMETHODCALLTYPE *CalcInputFrames)(KzXapo *,UINT32);
+    UINT32 (STDMETHODCALLTYPE *CalcOutputFrames)(KzXapo *,UINT32);
+} KzXapoVtbl;
+struct KzXapo { const KzXapoVtbl *lpVtbl; };
+typedef struct KzXapoParameters KzXapoParameters;
+typedef struct KzXapoParametersVtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(KzXapoParameters *,REFIID,void **);
+    ULONG (STDMETHODCALLTYPE *AddRef)(KzXapoParameters *);
+    ULONG (STDMETHODCALLTYPE *Release)(KzXapoParameters *);
+    void (STDMETHODCALLTYPE *SetParameters)(KzXapoParameters *,const void *,UINT32);
+    void (STDMETHODCALLTYPE *GetParameters)(KzXapoParameters *,void *,UINT32);
+} KzXapoParametersVtbl;
+struct KzXapoParameters { const KzXapoParametersVtbl *lpVtbl; };
+#define KzXapo_Release(T) ((KzXapo *)(T))->lpVtbl->Release((KzXapo *)(T))
+#define KzXapo_GetRegistrationProperties(T,a) ((KzXapo *)(T))->lpVtbl->GetRegistrationProperties((KzXapo *)(T),(a))
+#define KzXapo_IsInputFormatSupported(T,a,b,c) ((KzXapo *)(T))->lpVtbl->IsInputFormatSupported((KzXapo *)(T),(a),(b),(c))
+#define KzXapo_IsOutputFormatSupported(T,a,b,c) ((KzXapo *)(T))->lpVtbl->IsOutputFormatSupported((KzXapo *)(T),(a),(b),(c))
+#define KzXapo_Initialize(T,a,b) ((KzXapo *)(T))->lpVtbl->Initialize((KzXapo *)(T),(a),(b))
+#define KzXapo_Reset(T) ((KzXapo *)(T))->lpVtbl->Reset((KzXapo *)(T))
+#define KzXapo_LockForProcess(T,a,b,c,d) ((KzXapo *)(T))->lpVtbl->LockForProcess((KzXapo *)(T),(a),(b),(c),(d))
+#define KzXapo_UnlockForProcess(T) ((KzXapo *)(T))->lpVtbl->UnlockForProcess((KzXapo *)(T))
+#define KzXapo_Process(T,a,b,c,d,e) ((KzXapo *)(T))->lpVtbl->Process((KzXapo *)(T),(a),(b),(c),(d),(e))
+#define KzXapo_CalcInputFrames(T,a) ((KzXapo *)(T))->lpVtbl->CalcInputFrames((KzXapo *)(T),(a))
+#define KzXapo_CalcOutputFrames(T,a) ((KzXapo *)(T))->lpVtbl->CalcOutputFrames((KzXapo *)(T),(a))
+#define KzXapoParameters_Release(T) ((KzXapoParameters *)(T))->lpVtbl->Release((KzXapoParameters *)(T))
+#define KzXapoParameters_SetParameters(T,a,b) ((KzXapoParameters *)(T))->lpVtbl->SetParameters((KzXapoParameters *)(T),(a),(b))
+#define KzXapoParameters_GetParameters(T,a,b) ((KzXapoParameters *)(T))->lpVtbl->GetParameters((KzXapoParameters *)(T),(a),(b))
+
 typedef struct KzXaExtension KzXaExtension;
 typedef struct KzXaExtensionVtbl {
     HRESULT (STDMETHODCALLTYPE *QueryInterface)(KzXaExtension *,REFIID,void **);
@@ -586,7 +631,7 @@ static void op_xafxenable(void) {
 static void op_xafxstate(void) {
     IXAudio2Voice *v=voice_at(1); if (!v) return;
     UINT32 idx=(UINT32)num(2); if (bad) return;
-    WINBOOL on=99;
+    BOOL on=99;
     IXAudio2Voice_GetEffectState(v,idx,&on);
     out("xafxstate %ld\n",(long)on);
 }
@@ -778,81 +823,81 @@ static void op_xafxreg(void) {
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
     XAPO_REGISTRATION_PROPERTIES *p=NULL;
-    HRESULT hr=IXAPO_GetRegistrationProperties(x,&p);
+    HRESULT hr=KzXapo_GetRegistrationProperties(x,&p);
     if (p) {
         char name[128];
         wideascii(p->FriendlyName,name,sizeof name);
         out("xafxreg %08lx %lu %lu %08lx %lu %lu %lu %lu %s\n",hr,p->MajorVersion,p->MinorVersion,p->Flags,p->MinInputBufferCount,p->MaxInputBufferCount,p->MinOutputBufferCount,p->MaxOutputBufferCount,name);
         CoTaskMemFree(p);
     } else out("xafxreg %08lx null\n",hr);
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxfmt(void) {
     int s=fxslot(1); if (s<0 || ntok<5) { bad=1; return; }
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
     WAVEFORMATEXTENSIBLE in,outf,*sup=NULL;
-    if (!wavefmt(tok[3],&in)||!wavefmt(tok[4],&outf)) { bad=1; IXAPO_Release(x); return; }
+    if (!wavefmt(tok[3],&in)||!wavefmt(tok[4],&outf)) { bad=1; KzXapo_Release(x); return; }
     HRESULT hr;
-    if (is(2,"in")) hr=IXAPO_IsInputFormatSupported(x,(WAVEFORMATEX *)&outf,(WAVEFORMATEX *)&in,(WAVEFORMATEX **)&sup);
-    else if (is(2,"out")) hr=IXAPO_IsOutputFormatSupported(x,(WAVEFORMATEX *)&in,(WAVEFORMATEX *)&outf,(WAVEFORMATEX **)&sup);
-    else { bad=1; IXAPO_Release(x); return; }
+    if (is(2,"in")) hr=KzXapo_IsInputFormatSupported(x,(WAVEFORMATEX *)&outf,(WAVEFORMATEX *)&in,(WAVEFORMATEX **)&sup);
+    else if (is(2,"out")) hr=KzXapo_IsOutputFormatSupported(x,(WAVEFORMATEX *)&in,(WAVEFORMATEX *)&outf,(WAVEFORMATEX **)&sup);
+    else { bad=1; KzXapo_Release(x); return; }
     out("xafxfmt %08lx ",hr);
     if (sup) { printfmt((WAVEFORMATEX *)sup); CoTaskMemFree(sup); }
     else out("null");
     out("\n");
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxinit(void) {
     int s=fxslot(1); if (s<0 || ntok<3) { bad=1; return; }
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
     BYTE b[256]; int n=hexbytes(tok[2],b,sizeof b);
-    if (n<0) { bad=1; IXAPO_Release(x); return; }
-    HRESULT hr=IXAPO_Initialize(x,n?b:NULL,n);
+    if (n<0) { bad=1; KzXapo_Release(x); return; }
+    HRESULT hr=KzXapo_Initialize(x,n?b:NULL,n);
     out("xafxinit %08lx\n",hr);
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxreset(void) {
     int s=fxslot(1); if (s<0) return;
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
-    IXAPO_Reset(x);
+    KzXapo_Reset(x);
     out("xafxreset ok\n");
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxlock(void) {
     int s=fxslot(1); if (s<0 || ntok<5) { bad=1; return; }
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
     WAVEFORMATEXTENSIBLE in,outf;
-    if (!wavefmt(tok[2],&in)||!wavefmt(tok[3],&outf)) { bad=1; IXAPO_Release(x); return; }
-    XAPO_LOCKFORPROCESS_BUFFER_PARAMETERS ip={(WAVEFORMATEX *)&in,(UINT32)num(4)};
-    XAPO_LOCKFORPROCESS_BUFFER_PARAMETERS op={(WAVEFORMATEX *)&outf,(UINT32)num(4)};
-    if (bad) { IXAPO_Release(x); return; }
-    HRESULT hr=IXAPO_LockForProcess(x,1,&ip,1,&op);
+    if (!wavefmt(tok[2],&in)||!wavefmt(tok[3],&outf)) { bad=1; KzXapo_Release(x); return; }
+    KzXapoLock ip={(WAVEFORMATEX *)&in,(UINT32)num(4)};
+    KzXapoLock op={(WAVEFORMATEX *)&outf,(UINT32)num(4)};
+    if (bad) { KzXapo_Release(x); return; }
+    HRESULT hr=KzXapo_LockForProcess(x,1,&ip,1,&op);
     out("xafxlock %08lx\n",hr);
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxunlock(void) {
     int s=fxslot(1); if (s<0) return;
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
-    IXAPO_UnlockForProcess(x);
+    KzXapo_UnlockForProcess(x);
     out("xafxunlock ok\n");
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxcalc(void) {
     int s=fxslot(1); if (s<0 || ntok<4) { bad=1; return; }
     IXAPO *x=fx_xapo(s);
     if (!x) { out("noxapo\n"); return; }
     UINT32 n=(UINT32)num(3),r=0;
-    if (bad) { IXAPO_Release(x); return; }
-    if (is(2,"in")) r=IXAPO_CalcInputFrames(x,n);
-    else if (is(2,"out")) r=IXAPO_CalcOutputFrames(x,n);
+    if (bad) { KzXapo_Release(x); return; }
+    if (is(2,"in")) r=KzXapo_CalcInputFrames(x,n);
+    else if (is(2,"out")) r=KzXapo_CalcOutputFrames(x,n);
     else bad=1;
     if (!bad) out("xafxcalc %lu\n",(unsigned long)r);
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 static void op_xafxproc(void) {
     int s=fxslot(1); if (s<0 || ntok<5) { bad=1; return; }
@@ -860,18 +905,18 @@ static void op_xafxproc(void) {
     if (!x) { out("noxapo\n"); return; }
     UINT32 frames=(UINT32)num(2);
     int enabled=(int)num(4);
-    if (bad || frames>16) { bad=1; IXAPO_Release(x); return; }
+    if (bad || frames>16) { bad=1; KzXapo_Release(x); return; }
     float inb[64],outb[64];
     memset(inb,0,sizeof inb); memset(outb,0xcc,sizeof outb);
     if (is(3,"pattern")) for (int i=0;i<64;i++) inb[i]=(i%5-2)*0.25f;
-    else if (!is(3,"silent")) { bad=1; IXAPO_Release(x); return; }
+    else if (!is(3,"silent")) { bad=1; KzXapo_Release(x); return; }
     XAPO_PROCESS_BUFFER_PARAMETERS ip={inb,is(3,"silent")?XAPO_BUFFER_SILENT:XAPO_BUFFER_VALID,frames};
     XAPO_PROCESS_BUFFER_PARAMETERS op={inb,XAPO_BUFFER_SILENT,frames};
-    IXAPO_Process(x,1,&ip,1,&op,enabled);
+    KzXapo_Process(x,1,&ip,1,&op,enabled);
     out("xafxproc %lu",(unsigned long)op.BufferFlags);
     for (int i=0;i<8;i++) { out(" "); printfloat(inb[i]); }
     out("\n");
-    IXAPO_Release(x);
+    KzXapo_Release(x);
 }
 typedef struct XaMeterLevels { float *peak,*rms; UINT32 channels; } XaMeterLevels;
 static void op_xafxmeterlevels(void) {
@@ -884,12 +929,12 @@ static void op_xafxmeterlevels(void) {
     float peak[16],rms[16];
     for (int i=0;i<16;i++) peak[i]=rms[i]=-999.0f;
     XaMeterLevels ml={peak,rms,n};
-    IXAPOParameters_GetParameters(p,&ml,sizeof ml);
+    KzXapoParameters_GetParameters(p,&ml,sizeof ml);
     out("xafxmeterlevels");
     for (UINT32 i=0;i<n;i++) { out(" "); printfloat(peak[i]); }
     for (UINT32 i=0;i<n;i++) { out(" "); printfloat(rms[i]); }
     out("\n");
-    IXAPOParameters_Release(p);
+    KzXapoParameters_Release(p);
 }
 static void op_xafxparamset(void) {
     int s=fxslot(1); if (s<0 || ntok<3) { bad=1; return; }
@@ -898,10 +943,10 @@ static void op_xafxparamset(void) {
     HRESULT q=IUnknown_QueryInterface(fx[s],&KZ_IID_IXAPOParameters,(void **)&p);
     if (FAILED(q)) { out("xafxparamset noparams\n"); return; }
     BYTE b[256]; int n=hexbytes(tok[2],b,sizeof b);
-    if (n<0) { bad=1; IXAPOParameters_Release(p); return; }
-    IXAPOParameters_SetParameters(p,b,n);
+    if (n<0) { bad=1; KzXapoParameters_Release(p); return; }
+    KzXapoParameters_SetParameters(p,b,n);
     out("xafxparamset ok\n");
-    IXAPOParameters_Release(p);
+    KzXapoParameters_Release(p);
 }
 static void op_xafxparamget(void) {
     int s=fxslot(1); if (s<0) return;
@@ -911,9 +956,9 @@ static void op_xafxparamget(void) {
     HRESULT q=IUnknown_QueryInterface(fx[s],&KZ_IID_IXAPOParameters,(void **)&p);
     if (FAILED(q)) { out("xafxparamget noparams\n"); return; }
     BYTE b[256]; memset(b,0xcc,sizeof b);
-    IXAPOParameters_GetParameters(p,b,sz);
+    KzXapoParameters_GetParameters(p,b,sz);
     out("xafxparamget "); printhex(b,(int)sz); out("\n");
-    IXAPOParameters_Release(p);
+    KzXapoParameters_Release(p);
 }
 static void op_xahrtfset(void) {
     int s=fxslot(1); if (s<0 || ntok<3) { bad=1; return; }
