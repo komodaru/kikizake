@@ -14,6 +14,7 @@ from d3dx9_rules import RULES as D3DX9_RULES
 from dcomp_rules import RULES as DCOMP_RULES
 from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
+from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -795,6 +796,110 @@ def unbound(root, rules):
     return {rule for rule, used in live.items() if not used}
 
 
+PROBE_COMMON = ("probe.h", "fpu53.c", "ja.manifest", "ja.rc", "build.sh")
+
+
+def probe_sources(root, probe):
+    base = re.sub(r"-(32|64)$", "", probe)
+    directory = root / "probes"
+    own = [directory / "src" / (base + ".c")]
+    own += [p for x in ("_data.h", ".rc") if (p := directory / "src" / (base + x)).exists()]
+    return own + [directory / x for x in PROBE_COMMON]
+
+
+def probe_src_hash(root, probe):
+    h = hashlib.sha256()
+    for path in probe_sources(root, probe):
+        h.update(path.name.encode() + b"\0" + path.read_bytes())
+    return h.hexdigest()
+
+
+def probe_text(root, probe):
+    return (root / "probes" / "src" / (probe + ".c")).read_text(encoding="utf8")
+
+
+def probe_arches(root, probe):
+    if re.search(r"^ \* arch: 32\b", probe_text(root, probe), re.M):
+        return ("32",)
+    return ("32", "64")
+
+
+def probe_calls(root, probe):
+    import catalog as catalog_module
+
+    calls = {}
+    for symbol, _, line in catalog_module.tokens(probe_text(root, probe)):
+        calls.setdefault(symbol, []).append(line)
+    return calls
+
+
+def probe_output(root, probe, arch):
+    path = root / "golden" / "probes" / f"{probe}-{arch}"
+    if not path.is_dir():
+        raise ValueError(f"missing Windows probe recording {probe}-{arch}")
+    if (path / "src").read_text().strip() != probe_src_hash(root, probe):
+        raise ValueError(f"missing or stale Windows probe recording {probe}-{arch}")
+    if (path / "exit").read_text().strip() != "0":
+        raise ValueError(f"incomplete Windows probe recording {probe}-{arch}")
+    text = (path / "stdout.txt").read_text(encoding="latin-1")
+    return list(enumerate(text.splitlines(), 1))
+
+
+def probe_bound(root, probe, rule, arch):
+    label, symbols = rule
+    calls = probe_calls(root, probe)
+    for symbol in symbols.split():
+        if symbol not in calls:
+            raise ValueError(f"probe/{probe} does not call {symbol}")
+    output = probe_output(root, probe, arch)
+    result = next(((i, v) for i, v in output if re.fullmatch(label, v)), None)
+    if not result:
+        return []
+    return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
+
+
+def probe_marker_calls(root, probe):
+    """MEASURE(symbol, call) invocations in which the measured call names the same symbol."""
+    calls = {}
+    for ln, line in enumerate(probe_text(root, probe).splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.search(r"\bMEASURE\(\s*([A-Za-z_]\w*)\s*,\s*(.*)\)\s*;", line)
+        if not match:
+            continue
+        symbol, expression = match.groups()
+        if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(symbol)}\s*\(", expression):
+            raise ValueError(f"probe/{probe} measurement line {ln} does not call {symbol}")
+        calls.setdefault(symbol, []).append(ln)
+    return calls
+
+
+def probe_marker_bound(root, probe, arch):
+    """API-marker output lines in a completed recording, with their source call lines."""
+    calls = probe_marker_calls(root, probe)
+    found = []
+    for ln, line in probe_output(root, probe, arch):
+        if not line.startswith("api "):
+            continue
+        match = re.fullmatch(r"api ([A-Za-z_]\w*) ([0-9a-f]{8})", line)
+        if not match:
+            raise ValueError(f"malformed API marker in probe/{probe}-{arch}: {line}")
+        symbol = match[1]
+        if symbol not in calls:
+            raise ValueError(f"probe/{probe} reports {symbol} without calling it")
+        found.append((symbol, calls[symbol][0], ln, line))
+    return found
+
+
+def probe_unbound(root, rules=PROBE_RULES):
+    live = {rule: False for own in rules.values() for rule in own}
+    for probe, own in rules.items():
+        for arch in probe_arches(root, probe):
+            for rule in own:
+                live[rule] = live[rule] or bool(probe_bound(root, probe, rule, arch))
+    return {rule for rule, used in live.items() if not used}
+
+
 def collect(root, catalog):
     recorded = [
         s
@@ -806,7 +911,7 @@ def collect(root, catalog):
     stats = Counter()
     checks = []
 
-    def add(symbol, mode, sample, result, source_line=""):
+    def store(symbol, mode, arch, suite, case, input_loc, sample, gold_loc, result, probe=False):
         keys = catalog.resolve(symbol)
         if len(keys) != 1:
             catalog.extra.setdefault(symbol, ("unmapped", sample))
@@ -815,22 +920,26 @@ def collect(root, catalog):
             key = next(iter(keys))
             # COM methods are dispatched through vtables, so their names do not occur
             # in runner source for the static import/lookup scanner to discover.
-            if mode == "golden" and key[1] == "" and key not in catalog.source:
+            if mode == "golden" and key[1] == "" and key not in catalog.source and not probe:
                 raise ValueError(f"unbound source {symbol}")
         identity = key, arch, mode
         if identity not in evidence:
-            evidence[identity] = [
-                0,
-                suite,
-                case,
-                source_line or f"{casepath}#L{inputs[case][0]}",
-                sample,
-                f"{goldpath}/stdout.txt#L{gold[case][0]}",
-                result[:180],
-                set(),
-            ]
+            evidence[identity] = [0, suite, case, input_loc, sample, gold_loc, result[:180], set()]
         evidence[identity][0] += 1
         evidence[identity][7].add((suite, case))
+
+    def add(symbol, mode, sample, result, source_line=""):
+        store(
+            symbol,
+            mode,
+            arch,
+            suite,
+            case,
+            source_line or f"{casepath}#L{inputs[case][0]}",
+            sample,
+            f"{goldpath}/stdout.txt#L{gold[case][0]}",
+            result,
+        )
 
     crash_suites = {suite for suite, _ in EXPECTED_CRASHES}
     for suite in sorted(set(recorded) | set(RULES) | crash_suites):
@@ -902,4 +1011,39 @@ def collect(root, catalog):
                         add(api, quality, f"{path}#L{ln}", result)
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+    for probe, own in PROBE_RULES.items():
+        for arch in probe_arches(root, probe):
+            for rule in own:
+                for api, source_line, ln, result in probe_bound(root, probe, rule, arch):
+                    record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                    store(
+                        api,
+                        "golden",
+                        arch,
+                        f"probe/{probe}",
+                        probe,
+                        f"probes/src/{probe}.c#L{source_line}",
+                        record,
+                        record,
+                        result,
+                        probe=True,
+                    )
+    for probe in MARKER_PROBES:
+        for arch in probe_arches(root, probe):
+            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+                if len(catalog.resolve(api)) != 1:
+                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                store(
+                    api,
+                    "golden",
+                    arch,
+                    f"probe/{probe}",
+                    probe,
+                    f"probes/src/{probe}.c#L{source_line}",
+                    record,
+                    record,
+                    result,
+                    probe=True,
+                )
     return evidence, checks, stats

@@ -3009,13 +3009,22 @@ def snapshot(repo, ref, root):
         if line and not line.startswith("#")
     }
     paths = ["runner", "calls", "shirusu.rev", "spec/calls-suites.txt"]
-    for source in sorted(NATIVE_API_TESTS):
-        if subprocess.run(
-            [*git, "cat-file", "-e", f"{sha}:{source}"],
+
+    def tracked(path):
+        return subprocess.run(
+            [*git, "cat-file", "-e", f"{sha}:{path}"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-        ).returncode == 0:
+        ).returncode == 0
+
+    for source in sorted(NATIVE_API_TESTS):
+        if tracked(source):
             paths.append(source)
+    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES)):
+        candidates = [f"probes/src/{probe}{suffix}" for suffix in (".c", "_data.h", ".rc")]
+        candidates += [f"probes/{name}" for name in windows.PROBE_COMMON]
+        candidates += [f"golden/probes/{probe}-{arch}" for arch in ("32", "64")]
+        paths.extend(path for path in candidates if tracked(path))
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"
         data = read("show", sha + ":" + path)
