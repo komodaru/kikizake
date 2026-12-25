@@ -270,3 +270,7 @@ GdipGetImageDecodersSize@8
 GdipGetImageDecoders@12
 GdipGetImageEncodersSize@8
 GdipGetImageEncoders@12
+GdipLoadImageFromStream@8
+GdipGetImageRawFormat@8
+GdipGetImageHorizontalResolution@8
+GdipGetImageVerticalResolution@8
