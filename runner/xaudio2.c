@@ -81,7 +81,7 @@ static IXAudio2MasteringVoice *master;
 static void *voices[XA_SLOTS];
 static int voicekind[XA_SLOTS]; /* 1 source, 2 submix */
 static IUnknown *fx[XA_FX_SLOTS];
-static BYTE audio_mem[8192] __attribute__((aligned(16)));
+_Alignas(16) static BYTE audio_mem[8192];
 
 static void xa_load(void) {
     if (!xamod) {
@@ -587,7 +587,7 @@ static void op_xafxenable(void) {
 static void op_xafxstate(void) {
     IXAudio2Voice *v=voice_at(1); if (!v) return;
     UINT32 idx=(UINT32)num(2); if (bad) return;
-    WINBOOL on=99;
+    BOOL on=99;
     IXAudio2Voice_GetEffectState(v,idx,&on);
     out("xafxstate %ld\n",(long)on);
 }

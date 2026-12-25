@@ -11,7 +11,7 @@ RUNNER = HERE.parent
 CASES = RUNNER.parent / "cases"
 BINDINGS = (
     "d3d8.h", "d3d8caps.h", "d3d8types.h", "dcommon.h", "d2dbasetypes.h",
-    "d2d1.h", "dwrite.h", "dwrite_1.h", "dwrite_2.h", "dwrite_3.h",
+    "d2d1.h", "dwrite.h", "dwrite_1.h", "dwrite_2.h", "dwrite_3.h", "xapo.h",
 )
 
 
@@ -57,8 +57,10 @@ def main():
         for source in sorted(RUNNER.glob("*.c")):
             if source.name == "main.c":
                 continue
+            # The SDK's XAPO C declaration also omits IUnknown's base slots; use the
+            # pinned generated MinGW C vtable, as for D2D and DWrite.
             extra = ([f"/I{overlay}", f"/FI{HERE / 'bindings.h'}"]
-                     if source.stem in {"d2d", "dwrite", "d3d8draw"} else [])
+                     if source.stem in {"d2d", "dwrite", "d3d8draw", "xaudio2"} else [])
             if source.stem == "d3dsync":
                 # Instantiate the Direct3D 11 interface IDs missing from uuid.lib.
                 extra.append("/DINITGUID")
