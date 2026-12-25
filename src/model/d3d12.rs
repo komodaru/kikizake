@@ -398,6 +398,12 @@ pub fn to_srgb(c: f32, n: u32) -> u64 {
     if c.is_nan() {
         return 0;
     }
+    // For positive c at or below 2^(-n-5), the curve is linear. The
+    // product with (2^n - 1) is below 12.92 / 32 < 0.404,
+    // safely below the first rounding boundary even in f32.
+    if (4..=16).contains(&n) && c <= f32::from_bits(122u32.saturating_sub(n) << 23) {
+        return 0;
+    }
     // Clamped endpoints have known curve values, regardless of how far
     // the input lies outside [0, 1]. Keep the original f32 arithmetic at 1.
     if c <= 0.0 {
