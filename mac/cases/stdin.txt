@@ -23,7 +23,9 @@ read 3 16
 read 0 16
 read 0 16
 fstat 0
+isatty 0
 close 0
+isatty 0
 read 0 1
 read 3 1
 end

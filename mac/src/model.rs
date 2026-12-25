@@ -54,9 +54,9 @@ impl Errno {
             Errno::IsDir => 21,
             Errno::Inval => 22,
             Errno::MFile => 24,
-            Errno::NotTty => 25,
             Errno::SPipe => 29,
             Errno::Again => 35,
+            Errno::NotTty => 25,
             Errno::NotSup => 45,
             Errno::Loop => 62,
             Errno::NotEmpty => 66,
@@ -960,6 +960,12 @@ impl System {
             self.describe(0, Target::PipeRead(self.pipes.len()), 0);
             self.pipes.push(Pipe { bytes: part.to_vec(), later: VecDeque::new(), made: now, read: now, written: now });
         }
+    }
+
+    /// ioctl(2) TIOCGETA: no descriptor of the cases is a terminal.
+    pub fn isatty(&self, fd: i64) -> Answer<()> {
+        self.descriptor(fd)?;
+        Err(Errno::NotTty)
     }
 
     /// umask(2): the mask before

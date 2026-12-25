@@ -93,6 +93,7 @@ static const struct op ops[] = {
   {"fsync", "i", "", 95},        {"list", "iop", "l", 344},     {"mmap", "miiiii", "m", 197},
   {"munmap", "mi", "", 73},      {"mprotect", "mii", "", 74},   {"msync", "mii", "", 65},
   {"fill", "imii", "", 153},     {"spill", "imii", "", 154},   {"take", "imi", "", 3},
+  {"isatty", "igz", "", 54},
 };
 
 #define WORDS 8
@@ -280,6 +281,8 @@ static void call(int count, u32 line) {
   for (const char *k = op->arguments; *k; k++) {
     if (*k == 'z') { a[to++] = (i64)buffer; continue; }
     if (*k == 'p') { a[to++] = (i64)&position; continue; }
+    // (ioctl's TIOCGETA, the request isatty(3) makes: _IOR('t', 19, struct termios))
+    if (*k == 'g') { a[to++] = 0x40487413; continue; }
     if (*k == 'v') {
       for (int i = 0; i < 4; i++)
         if (from >= count || !number(words[from++], &times[i])) return bad(line);

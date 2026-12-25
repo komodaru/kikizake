@@ -28,8 +28,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | loads | 490 | execve of right and wrong executable files, and what a program finds in memory |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
+| terminal | 4 | isatty on descriptors that are no terminal |
 
-The specification gives macOS' answer to every line of the 19,510 cases.
+The specification gives macOS' answer to every line of the 19,514 cases.
 
 ## The reference
 
