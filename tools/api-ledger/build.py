@@ -66,6 +66,11 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_mailslots_api.rs": {
+        "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
+            CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
