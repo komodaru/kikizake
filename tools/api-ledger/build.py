@@ -2739,6 +2739,36 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_compositionswapchain_api.rs": {
+        "presentation_factory_manager_surface_and_buffer_methods_execute": """
+            CreatePresentationFactory
+            IPresentationFactory_IsPresentationSupported IPresentationFactory_IsPresentationSupportedWithIndependentFlip
+            IPresentationFactory_CreatePresentationManager
+            IPresentationManager_AddBufferFromResource IPresentationManager_CreatePresentationSurface
+            IPresentationManager_GetNextPresentId IPresentationManager_SetTargetTime
+            IPresentationManager_SetPreferredPresentDuration IPresentationManager_ForceVSyncInterrupt
+            IPresentationManager_GetPresentRetiringFence IPresentationManager_CancelPresentsFrom
+            IPresentationManager_GetLostEvent IPresentationManager_GetPresentStatisticsAvailableEvent
+            IPresentationManager_EnablePresentStatisticsKind
+            IPresentationBuffer_GetAvailableEvent IPresentationBuffer_IsAvailable
+            IPresentationContent_SetTag
+            IPresentationSurface_SetBuffer IPresentationSurface_SetColorSpace IPresentationSurface_SetAlphaMode
+            IPresentationSurface_SetSourceRect IPresentationSurface_SetTransform IPresentationSurface_RestrictToOutput
+            IPresentationSurface_SetDisableReadback IPresentationSurface_SetLetterboxingMargins
+            IPresentationSurface2_SetIsHdrContent
+        """,
+        "presentation_present_status_and_composition_frame_statistics_execute": """
+            IPresentationManager_Present IPresentationManager_GetNextPresentStatistics
+            IPresentStatistics_GetPresentId IPresentStatistics_GetKind
+            IPresentStatusPresentStatistics_GetCompositionFrameId IPresentStatusPresentStatistics_GetPresentStatus
+            ICompositionFramePresentStatistics_GetContentTag ICompositionFramePresentStatistics_GetCompositionFrameId
+            ICompositionFramePresentStatistics_GetDisplayInstanceArray
+            IIndependentFlipFramePresentStatistics_GetOutputAdapterLUID IIndependentFlipFramePresentStatistics_GetOutputVidPnSourceId
+            IIndependentFlipFramePresentStatistics_GetContentTag IIndependentFlipFramePresentStatistics_GetDisplayedTime
+            IIndependentFlipFramePresentStatistics_GetPresentDuration
+        """,
+    },
+
     "tests/windows_printticket_api.rs": {
         "printticket_provider_schema_capabilities_and_resources_execute": """
             PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
