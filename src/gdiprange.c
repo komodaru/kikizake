@@ -89,8 +89,8 @@ void entry(void) {
     frac[0] = part(165, 4); frac[1] = part(323, 4); frac[2] = part(1601, 4); frac[3] = box(50);
     tall[0] = box(10); tall[1] = box(20); tall[2] = box(160); tall[3] = box(10);
 
-    run("edge", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, edge, 4, 4);
     run("one", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, one, 1, 1);
+    run("edge", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, edge, 4, 4);
     run("mid", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, mid, 1, 1);
     run("all", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, all, 1, 1);
     run("empty", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, empty, 1, 1);
