@@ -27,15 +27,12 @@ void entry(void) {
     plain = new_format(FALSE, 0);
     view(200, HEIGHT);
     canvas(ARGB, WHITE);
-    for (m = 9; m <= 24; m++) {
+    for (m = 2; m <= 24; m++) {
         GdipSetPageScale(graphics, part(m, 3));
-        for (size = 12 * 16 + 5; size <= 20 * 16; size += 57) {
-            for (k = 0; k < 16; k++) {
-                draw(m, size, k, 0, 1);
-                draw(m, size, 0, k, 1);
-                draw(m, size, k, 0, 3);
-                draw(m, size, k, k, 4);
-            }
+        for (size = 14 * 16; size <= 44 * 16; size += 24) {
+            draw(m, size, 0, 0, 1);
+            draw(m, size, 0, 0, 3);
+            draw(m, size, 0, 0, 4);
         }
     }
     GdiplusShutdown(token);
