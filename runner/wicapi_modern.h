@@ -8,6 +8,23 @@
     ULONG (STDMETHODCALLTYPE *AddRef)(T *This); \
     ULONG (STDMETHODCALLTYPE *Release)(T *This)
 
+/* Present in the Windows SDK and current mingw-w64, missing from the CI version. */
+#ifndef IWICStreamProvider_GetStream
+typedef struct IWICStreamProvider IWICStreamProvider;
+typedef struct IWICStreamProviderVtbl {
+    KZ_IUNKNOWN_METHODS(IWICStreamProvider);
+    HRESULT (STDMETHODCALLTYPE *GetStream)(IWICStreamProvider *,IStream **);
+    HRESULT (STDMETHODCALLTYPE *GetPersistOptions)(IWICStreamProvider *,DWORD *);
+    HRESULT (STDMETHODCALLTYPE *GetPreferredVendorGUID)(IWICStreamProvider *,GUID *);
+    HRESULT (STDMETHODCALLTYPE *RefreshStream)(IWICStreamProvider *);
+} IWICStreamProviderVtbl;
+struct IWICStreamProvider { const IWICStreamProviderVtbl *lpVtbl; };
+#define IWICStreamProvider_GetStream(p,s) (p)->lpVtbl->GetStream(p,s)
+#define IWICStreamProvider_GetPersistOptions(p,o) (p)->lpVtbl->GetPersistOptions(p,o)
+#define IWICStreamProvider_GetPreferredVendorGUID(p,g) (p)->lpVtbl->GetPreferredVendorGUID(p,g)
+#define IWICStreamProvider_RefreshStream(p) (p)->lpVtbl->RefreshStream(p)
+#endif
+
 typedef int KZWICPlanarOptions;
 enum { KZWICPlanarOptionsDefault = 0, KZWICPlanarOptionsPreserveSubsampling = 1 };
 typedef int KZWICJpegIndexingOptions;

@@ -8,7 +8,7 @@
 
 use std::{
     ffi::c_void,
-    mem::{size_of, transmute_copy},
+    mem::size_of,
     ptr,
 };
 
@@ -74,14 +74,8 @@ impl Runtime {
     }
 
     pub unsafe fn symbol<T: Copy>(&self, name: &'static [u8]) -> Option<T> {
-        // SAFETY: self owns a live module and name is NUL-terminated.
-        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
-        if address.is_null() {
-            None
-        } else {
-            // SAFETY: the caller selects the documented export signature.
-            Some(unsafe { transmute_copy::<*mut c_void, T>(&address) })
-        }
+        // SAFETY: the caller supplies the documented type, and the module is live.
+        unsafe { super::com_vtable::optional_export(GetProcAddress(self.0, name.as_ptr())) }
     }
 }
 

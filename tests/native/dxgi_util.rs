@@ -8,6 +8,10 @@
 
 use std::{ffi::c_void, mem::transmute_copy, ptr};
 
+#[path = "com_vtable.rs"]
+mod shared_com;
+pub use shared_com::checked_vtable as vtable;
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Guid {
@@ -432,12 +436,8 @@ impl ComPtr {
     }
 
     pub fn query_interface(&self, iid: &Guid) -> (i32, Self) {
-        type QueryInterface =
-            unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> i32;
-        let query_interface: QueryInterface = unsafe { vtable(self.0, 0) };
-        let mut result = Self::null();
-        let hr = unsafe { query_interface(self.0, iid, result.as_mut_ptr()) };
-        (hr, result)
+        let (hr, result) = unsafe { shared_com::query_interface(self.0, iid) };
+        (hr, Self(result))
     }
 }
 
@@ -452,15 +452,6 @@ impl Drop for ComPtr {
     }
 }
 
-/// Read a function pointer from a live COM interface's vtable.
-///
-/// # Safety
-/// The caller must use the exact method slot and the documented function-pointer type.
-pub unsafe fn vtable<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    assert!(!object.is_null());
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    resolve(unsafe { *table.add(slot) } as *mut c_void)
-}
 
 pub struct Event(pub *mut c_void);
 

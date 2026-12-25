@@ -6,6 +6,26 @@
 #include <xapofx.h>
 #include <xaudio2fx.h>
 
+/* Older mingw-w64 lacks the XAudio2 2.9 extension declaration. The IID is queried
+ * from the real Windows engine; these declarations only specify its vtable ABI. */
+#ifndef IXAudio2Extension_GetProcessingQuantum
+typedef struct IXAudio2Extension IXAudio2Extension;
+typedef struct IXAudio2ExtensionVtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(IXAudio2Extension *,REFIID,void **);
+    ULONG (STDMETHODCALLTYPE *AddRef)(IXAudio2Extension *);
+    ULONG (STDMETHODCALLTYPE *Release)(IXAudio2Extension *);
+    void (STDMETHODCALLTYPE *GetProcessingQuantum)(IXAudio2Extension *,UINT32 *,UINT32 *);
+    void (STDMETHODCALLTYPE *GetProcessor)(IXAudio2Extension *,XAUDIO2_PROCESSOR *);
+} IXAudio2ExtensionVtbl;
+struct IXAudio2Extension { const IXAudio2ExtensionVtbl *lpVtbl; };
+#define IXAudio2Extension_GetProcessingQuantum(p,n,d) (p)->lpVtbl->GetProcessingQuantum(p,n,d)
+#define IXAudio2Extension_GetProcessor(p,v) (p)->lpVtbl->GetProcessor(p,v)
+#endif
+/* The Windows SDK declares HRESULT; some mingw-w64 releases declare void. */
+#undef IXAudio2MasteringVoice_GetChannelMask
+#define IXAudio2MasteringVoice_GetChannelMask(p,m) \
+    ((HRESULT (STDMETHODCALLTYPE *)(IXAudio2MasteringVoice *,DWORD *))(p)->lpVtbl->GetChannelMask)(p,m)
+
 /* XAudio2 2.8 (xaudio2_8.dll, loaded when a case first asks for it), its XAPOs and
  * hrtfapo.dll. Every HRESULT is printed. Asynchronous callbacks are summarized as stable
  * booleans/counts after a deliberately oversized silence, never as processing-pass counts. */

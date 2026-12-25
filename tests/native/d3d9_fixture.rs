@@ -7,7 +7,9 @@
 #![allow(dead_code)]
 
 use std::ffi::c_void;
-use std::mem::transmute_copy;
+#[path = "com_vtable.rs"]
+mod shared_com;
+pub use shared_com::vtable_method;
 use std::ptr;
 
 pub type HResult = i32;
@@ -99,14 +101,8 @@ impl Runtime {
     }
 
     pub unsafe fn export<T: Copy>(&self, name: &'static [u8]) -> Option<T> {
-        // SAFETY: the caller promises that T is the export's documented signature.
-        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
-        if address.is_null() {
-            None
-        } else {
-            // SAFETY: T is selected by the caller for this exact export.
-            Some(unsafe { transmute_copy::<*mut c_void, T>(&address) })
-        }
+        // SAFETY: the caller supplies the documented type, and the module is live.
+        unsafe { shared_com::optional_export(GetProcAddress(self.0, name.as_ptr())) }
     }
 }
 
@@ -163,15 +159,6 @@ impl Drop for ComPtr {
     }
 }
 
-/// Read one method from a COM vtable as its documented function type.
-pub unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: the caller supplies a live COM interface and a documented slot.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: the slot is in range and T is that entry's documented signature.
-    let address = unsafe { *table.add(slot) };
-    // SAFETY: the vtable entry has the selected ABI and signature.
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
-}
 
 /// A hidden popup window. It exists so Present/Reset tests never paint on the
 /// user's desktop while still providing a valid window handle.

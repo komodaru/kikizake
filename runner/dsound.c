@@ -1,5 +1,14 @@
 #include "core.h"
 #include <dsound.h>
+#ifndef DSBCAPS_CTRLALL
+/* The older DirectSound aggregate (0x1f0) is absent from the Windows SDK. */
+#define DSBCAPS_CTRLALL (DSBCAPS_CTRL3D | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPOSITIONNOTIFY)
+#endif
+/* The SDK C declaration omits the COM receiver for this method. Its documented ABI
+ * (also in mingw-w64) does take the receiver before count and status array. */
+#undef IDirectSoundCaptureBuffer8_GetFXStatus
+#define IDirectSoundCaptureBuffer8_GetFXStatus(p,n,r) \
+    ((HRESULT (STDMETHODCALLTYPE *)(IDirectSoundCaptureBuffer8 *,DWORD,LPDWORD))(p)->lpVtbl->GetFXStatus)(p,n,r)
 #ifndef WAVE_FORMAT_IEEE_FLOAT
 #define WAVE_FORMAT_IEEE_FLOAT 3
 #endif
