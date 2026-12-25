@@ -2752,6 +2752,55 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_wic_raw_progress_api.rs": {
+        "wic_progress_notification_bridge_executes_when_supported": """
+            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
+        """,
+        "wic_develop_raw_method_surface_executes_when_supported": """
+            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
+        """,
+    },
+
+    "tests/windows_wic_image_encoder_api.rs": {
+        "wic_image_encoder_write_frame_encodes_d2d_bitmap_to_png": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+        """,
+        "wic_image_encoder_frame_thumbnails_decode_and_container_thumbnail_is_explicit": """
+            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
+            IWICImageEncoder_WriteFrameThumbnail IWICImageEncoder_WriteThumbnail
+        """,
+    },
+
+    "tests/windows_printticket_api.rs": {
+        "printticket_provider_schema_capabilities_and_resources_execute": """
+            PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
+            PTGetPrintCapabilities PTGetPrintDeviceCapabilities PTGetPrintDeviceResources
+        """,
+        "printticket_merge_validate_and_devmode_roundtrip_execute": """
+            PTMergeAndValidatePrintTicket PTConvertPrintTicketToDevMode
+            PTConvertDevModeToPrintTicket PTReleaseMemory
+        """,
+    },
+
+    "tests/windows_dxcore_api.rs": {
+        "dxcore_factory_lists_sorting_workloads_and_notifications_execute": """
+            DXCoreCreateAdapterFactory IDXCoreAdapterFactory_CreateAdapterList
+            IDXCoreAdapterFactory_IsNotificationTypeSupported
+            IDXCoreAdapterFactory_RegisterEventNotification IDXCoreAdapterFactory_UnregisterEventNotification
+            IDXCoreAdapterFactory1_CreateAdapterListByWorkload
+            IDXCoreAdapterList_GetAdapterCount IDXCoreAdapterList_IsStale IDXCoreAdapterList_GetFactory
+            IDXCoreAdapterList_IsAdapterPreferenceSupported IDXCoreAdapterList_Sort
+        """,
+        "dxcore_adapter_properties_states_luid_and_input_properties_execute": """
+            IDXCoreAdapterFactory_GetAdapterByLuid IDXCoreAdapterList_GetAdapter
+            IDXCoreAdapter_IsValid IDXCoreAdapter_IsAttributeSupported IDXCoreAdapter_IsPropertySupported
+            IDXCoreAdapter_GetPropertySize IDXCoreAdapter_GetProperty IDXCoreAdapter_GetFactory
+            IDXCoreAdapter_IsQueryStateSupported IDXCoreAdapter_QueryState
+            IDXCoreAdapter_IsSetStateSupported IDXCoreAdapter_SetState
+            IDXCoreAdapter1_GetPropertyWithInput
+        """,
+    },
+
     "tests/windows_d3d9on12.rs": {
         "direct3d_create9_on12_returns_a_d3d9_interface": """
             Direct3DCreate9On12 IUnknown_Release
