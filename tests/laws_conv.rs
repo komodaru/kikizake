@@ -64,6 +64,42 @@ fn bounded_integer_reference_preserves_clamping() {
     }
 }
 
+/// Convert the non-finite cases to the same bounded integer domain as
+/// finite values: NaN is zero; the signed 2^32 sentinel lies outside
+/// every tested channel range.
+fn normalized_trunc_for_clamp(v: u32) -> i64 {
+    trunc_for_clamp(v).unwrap_or_else(|| {
+        if v & 0x7f_ffff != 0 { 0 } else if v >> 31 == 1 { -(1i64 << 32) } else { 1i64 << 32 }
+    })
+}
+
+/// The non-finite sentinels produce exactly the previous per-channel
+/// oracle after clamping, including signed and unsigned endpoint codes.
+#[test]
+fn normalized_integer_reference_matches_previous_oracle() {
+    for sign in [0, 0x8000_0000] {
+        for exponent in 0..=255u32 {
+            for fraction in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                let v = sign | exponent << 23 | fraction;
+                let f = f32::from_bits(v);
+                let t = trunc_for_clamp(v);
+                let normalized = normalized_trunc_for_clamp(v);
+                for n in [8u32, 16, 32] {
+                    for signed in [false, true] {
+                        let (lo, hi) = if signed { (-(1i64 << (n - 1)), (1i64 << (n - 1)) - 1) } else { (0, (1i64 << n) - 1) };
+                        let old = match t {
+                            _ if f.is_nan() => 0,
+                            None => if f > 0.0 { hi } else { lo },
+                            Some(t) => t.clamp(lo, hi),
+                        };
+                        assert_eq!(normalized.clamp(lo, hi), old, "{v:08x} {n} {signed}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// the exact sRGB curve of a linear value in 0..1
 fn curve(q: f64) -> f64 {
     if q <= 0.003_130_8 { q * 12.92 } else { 1.055 * q.powf(1.0 / 2.4) - 0.055 }
@@ -256,15 +292,11 @@ fn stencil_reads_as_green() {
 fn int_clears_truncate_and_clamp() {
     assert_eq!(all_u32(|v| {
         let f = f32::from_bits(v);
-        let t = trunc_for_clamp(v);
+        let t = normalized_trunc_for_clamp(v);
         [8u32, 16, 32].iter().all(|&n| {
             [false, true].iter().all(|&signed| {
                 let (lo, hi) = if signed { (-(1i64 << (n - 1)), (1i64 << (n - 1)) - 1) } else { (0, (1i64 << n) - 1) };
-                let want = match t {
-                    _ if f.is_nan() => 0,
-                    None => if f > 0.0 { hi } else { lo },
-                    Some(t) => t.clamp(lo, hi),
-                };
+                let want = t.clamp(lo, hi);
                 int_clear(f, n, signed) == (want as u64) & ((1u64 << n) - 1)
             })
         })
