@@ -60,6 +60,9 @@ static void load(const char *name, const unsigned char *data, DWORD size) {
         v = UNSET; s = GdipGetImageFlags(image, &v); value("flags", s, v);
         s = GdipGetImagePaletteSize(image, &bytes); value("psize", s, (DWORD)bytes);
         if (bytes > 0 && bytes <= (int)sizeof palette) {
+            for (i = 0; i < 300; i++) {
+                palette[i] = UNSET;
+            }
             s = GdipGetImagePalette(image, palette, bytes);
             say(" pal=");
             say_dec(s);
