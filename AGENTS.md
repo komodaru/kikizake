@@ -955,15 +955,16 @@ d2xf 恒等 + world 恒等のプローブで二分測定:
 - geom 変換でクリップ/拡大された後の座標 (変換済みジオメトリの realize 内)
 - 乗算の中間積 (x·16w) のオーバーフロー — shear probe の行列は 16W で乗算が先
 
-## DirectWrite native API テスト完結 (2026-12-25 — commit eabdccfa)
+## DirectWrite native API テスト完結 (2026-12-25)
 
-- tests/windows_dwrite_{core,font,analyzer,render,versioned,modern}_api.rs の 6 スイート 32 テスト —
-  全て skip なしで実機実行。ledger 登録で **DirectWrite カタログ 452/458 = 98.7%** (開始時 56/458)
-- 残り 6 件はエビデンス付きで閉鎖: IDWriteLocalFontFileLoader のキーメソッド 3 件は
-  プローブローダ (local-loader IID に答える) で **OS が決して逆駆動しないことを実証** —
-  reference 作成でも analysis でも CreateStreamFromKey のみ呼ばれる。IDWriteBitmapRenderTarget3
-  の 3 件はこの Windows ビルドにインターフェース自体が無い (QI = E_NOINTERFACE) —
-  条件付き実装は tests に残してあるが検証不能なので未登録
+- tests/windows_dwrite_{core,font,analyzer,render,versioned,modern}_api.rs の 6 スイート 32 テスト +
+  tests/windows_dwritecore_render_api.rs。ledger 登録で **DirectWrite カタログ 458/458 = 100%**
+- IDWriteLocalFontFileLoader のキーメソッド 3 件は OS 本体の local loader で genuine 実行できる:
+  CreateFontFileReference の reference key を GetLoader→QI して直接呼ぶと、loader は canonical 化した
+  path と write time を返す (tests/windows_dwrite_core_api.rs)。カスタム loader を OS が逆駆動しないのとは別経路
+- IDWriteBitmapRenderTarget3 の 3 件は inbox dwrite.dll では E_NOINTERFACE だが、Windows App SDK の
+  DWriteCore.dll を C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.* から動的に load すると
+  genuine に届く (tests/windows_dwritecore_render_api.rs・x64 で実実行。x86 runtime が無い環境では skip)
 - 深い隅の genuine 到達: COLRv1 paint reader (Segoe UI Emoji が feature level COLR_V1 を返し
   layer tree を sibling walk)・download queue (空キューの完了で OS が listener の
   DownloadCompleted を genuine に発火)・remote loader/stream (localhost 到達不能 URL で
