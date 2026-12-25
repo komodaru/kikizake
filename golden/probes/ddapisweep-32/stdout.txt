@@ -24,7 +24,7 @@ api IDirectDraw_GetVerticalBlankStatus 00000000
 api IDirectDraw_Initialize 88760005
 api IDirectDraw_RestoreDisplayMode 00000000
 api IDirectDraw_SetDisplayMode 80004001
-api IDirectDraw_WaitForVerticalBlank 80070057
+api IDirectDraw_WaitForVerticalBlank 00000000
 api IDirectDraw2_SetCooperativeLevel 00000000
 api IDirectDraw2_Compact 887600e1
 api IDirectDraw2_CreateClipper 00000000
@@ -44,8 +44,8 @@ api IDirectDraw2_GetVerticalBlankStatus 00000000
 api IDirectDraw2_Initialize 88760005
 api IDirectDraw2_RestoreDisplayMode 00000000
 api IDirectDraw2_SetDisplayMode 80004001
-api IDirectDraw2_WaitForVerticalBlank 80070057
-api IDirectDraw2_GetAvailableVidMem 80070057
+api IDirectDraw2_WaitForVerticalBlank 00000000
+api IDirectDraw2_GetAvailableVidMem 00000000
 api IDirectDraw4_SetCooperativeLevel 00000000
 api IDirectDraw4_Compact 887600e1
 api IDirectDraw4_CreateClipper 00000000
@@ -65,9 +65,9 @@ api IDirectDraw4_GetVerticalBlankStatus 00000000
 api IDirectDraw4_Initialize 88760005
 api IDirectDraw4_RestoreDisplayMode 00000000
 api IDirectDraw4_SetDisplayMode 80004001
-api IDirectDraw4_WaitForVerticalBlank 80070057
-api IDirectDraw4_GetAvailableVidMem 80070057
-api IDirectDraw4_GetSurfaceFromDC 887600ff
+api IDirectDraw4_WaitForVerticalBlank 00000000
+api IDirectDraw4_GetAvailableVidMem 00000000
+api IDirectDraw4_GetSurfaceFromDC 00000000
 api IDirectDraw4_RestoreAllSurfaces 00000000
 api IDirectDraw4_TestCooperativeLevel 00000000
 api IDirectDraw4_GetDeviceIdentifier 00000000
@@ -90,9 +90,9 @@ api IDirectDraw7_GetVerticalBlankStatus 00000000
 api IDirectDraw7_Initialize 88760005
 api IDirectDraw7_RestoreDisplayMode 00000000
 api IDirectDraw7_SetDisplayMode 80004001
-api IDirectDraw7_WaitForVerticalBlank 80070057
-api IDirectDraw7_GetAvailableVidMem 80070057
-api IDirectDraw7_GetSurfaceFromDC 887600ff
+api IDirectDraw7_WaitForVerticalBlank 00000000
+api IDirectDraw7_GetAvailableVidMem 00000000
+api IDirectDraw7_GetSurfaceFromDC 00000000
 api IDirectDraw7_RestoreAllSurfaces 00000000
 api IDirectDraw7_TestCooperativeLevel 00000000
 api IDirectDraw7_GetDeviceIdentifier 00000000

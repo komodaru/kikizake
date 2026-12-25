@@ -169,7 +169,7 @@ static void object_IDirectDraw(IDirectDraw *dd) {
     MEASURE(IDirectDraw_Initialize, IDirectDraw_Initialize(dd, NULL));
     MEASURE(IDirectDraw_RestoreDisplayMode, IDirectDraw_RestoreDisplayMode(dd));
     MEASURE(IDirectDraw_SetDisplayMode, IDirectDraw_SetDisplayMode(dd, 0, 0, 0));
-    MEASURE(IDirectDraw_WaitForVerticalBlank, IDirectDraw_WaitForVerticalBlank(dd, 0, NULL));
+    MEASURE(IDirectDraw_WaitForVerticalBlank, IDirectDraw_WaitForVerticalBlank(dd, DDWAITVB_BLOCKBEGIN, NULL));
 
     if (gdi) IDirectDrawSurface_Release(gdi);
     if (duplicate) IDirectDrawSurface_Release(duplicate);
@@ -213,11 +213,11 @@ static void object_IDirectDraw2(IDirectDraw2 *dd) {
     MEASURE(IDirectDraw2_Initialize, IDirectDraw2_Initialize(dd, NULL));
     MEASURE(IDirectDraw2_RestoreDisplayMode, IDirectDraw2_RestoreDisplayMode(dd));
     MEASURE(IDirectDraw2_SetDisplayMode, IDirectDraw2_SetDisplayMode(dd, 0, 0, 0, 0, 0));
-    MEASURE(IDirectDraw2_WaitForVerticalBlank, IDirectDraw2_WaitForVerticalBlank(dd, 0, NULL));
+    MEASURE(IDirectDraw2_WaitForVerticalBlank, IDirectDraw2_WaitForVerticalBlank(dd, DDWAITVB_BLOCKBEGIN, NULL));
     DDSCAPS memory_caps;
     memset(&memory_caps, 0, sizeof memory_caps);
     DWORD total = 0, free_mem = 0;
-    MEASURE(IDirectDraw2_GetAvailableVidMem, IDirectDraw2_GetAvailableVidMem(dd, NULL, &total, &free_mem));
+    MEASURE(IDirectDraw2_GetAvailableVidMem, IDirectDraw2_GetAvailableVidMem(dd, &memory_caps, &total, &free_mem));
 
     if (gdi) IDirectDrawSurface_Release(gdi);
     if (duplicate) IDirectDrawSurface_Release(duplicate);
@@ -261,13 +261,19 @@ static void object_IDirectDraw4(IDirectDraw4 *dd) {
     MEASURE(IDirectDraw4_Initialize, IDirectDraw4_Initialize(dd, NULL));
     MEASURE(IDirectDraw4_RestoreDisplayMode, IDirectDraw4_RestoreDisplayMode(dd));
     MEASURE(IDirectDraw4_SetDisplayMode, IDirectDraw4_SetDisplayMode(dd, 0, 0, 0, 0, 0));
-    MEASURE(IDirectDraw4_WaitForVerticalBlank, IDirectDraw4_WaitForVerticalBlank(dd, 0, NULL));
+    MEASURE(IDirectDraw4_WaitForVerticalBlank, IDirectDraw4_WaitForVerticalBlank(dd, DDWAITVB_BLOCKBEGIN, NULL));
     DDSCAPS2 memory_caps;
     memset(&memory_caps, 0, sizeof memory_caps);
     DWORD total = 0, free_mem = 0;
-    MEASURE(IDirectDraw4_GetAvailableVidMem, IDirectDraw4_GetAvailableVidMem(dd, NULL, &total, &free_mem));
+    MEASURE(IDirectDraw4_GetAvailableVidMem, IDirectDraw4_GetAvailableVidMem(dd, &memory_caps, &total, &free_mem));
     IDirectDrawSurface4 *surface_dc = NULL;
-    MEASURE(IDirectDraw4_GetSurfaceFromDC, IDirectDraw4_GetSurfaceFromDC(dd, NULL, &surface_dc));
+    HDC surface_hdc = NULL;
+    if (surface && IDirectDrawSurface4_GetDC(surface, &surface_hdc) == DD_OK) {
+        MEASURE(IDirectDraw4_GetSurfaceFromDC, IDirectDraw4_GetSurfaceFromDC(dd, surface_hdc, &surface_dc));
+        IDirectDrawSurface4_ReleaseDC(surface, surface_hdc);
+    } else {
+        MEASURE(IDirectDraw4_GetSurfaceFromDC, IDirectDraw4_GetSurfaceFromDC(dd, NULL, &surface_dc));
+    }
     MEASURE(IDirectDraw4_RestoreAllSurfaces, IDirectDraw4_RestoreAllSurfaces(dd));
     MEASURE(IDirectDraw4_TestCooperativeLevel, IDirectDraw4_TestCooperativeLevel(dd));
     DDDEVICEIDENTIFIER identifier;
@@ -317,13 +323,19 @@ static void object_IDirectDraw7(IDirectDraw7 *dd) {
     MEASURE(IDirectDraw7_Initialize, IDirectDraw7_Initialize(dd, NULL));
     MEASURE(IDirectDraw7_RestoreDisplayMode, IDirectDraw7_RestoreDisplayMode(dd));
     MEASURE(IDirectDraw7_SetDisplayMode, IDirectDraw7_SetDisplayMode(dd, 0, 0, 0, 0, 0));
-    MEASURE(IDirectDraw7_WaitForVerticalBlank, IDirectDraw7_WaitForVerticalBlank(dd, 0, NULL));
+    MEASURE(IDirectDraw7_WaitForVerticalBlank, IDirectDraw7_WaitForVerticalBlank(dd, DDWAITVB_BLOCKBEGIN, NULL));
     DDSCAPS2 memory_caps;
     memset(&memory_caps, 0, sizeof memory_caps);
     DWORD total = 0, free_mem = 0;
-    MEASURE(IDirectDraw7_GetAvailableVidMem, IDirectDraw7_GetAvailableVidMem(dd, NULL, &total, &free_mem));
+    MEASURE(IDirectDraw7_GetAvailableVidMem, IDirectDraw7_GetAvailableVidMem(dd, &memory_caps, &total, &free_mem));
     IDirectDrawSurface7 *surface_dc = NULL;
-    MEASURE(IDirectDraw7_GetSurfaceFromDC, IDirectDraw7_GetSurfaceFromDC(dd, NULL, &surface_dc));
+    HDC surface_hdc = NULL;
+    if (surface && IDirectDrawSurface7_GetDC(surface, &surface_hdc) == DD_OK) {
+        MEASURE(IDirectDraw7_GetSurfaceFromDC, IDirectDraw7_GetSurfaceFromDC(dd, surface_hdc, &surface_dc));
+        IDirectDrawSurface7_ReleaseDC(surface, surface_hdc);
+    } else {
+        MEASURE(IDirectDraw7_GetSurfaceFromDC, IDirectDraw7_GetSurfaceFromDC(dd, NULL, &surface_dc));
+    }
     MEASURE(IDirectDraw7_RestoreAllSurfaces, IDirectDraw7_RestoreAllSurfaces(dd));
     MEASURE(IDirectDraw7_TestCooperativeLevel, IDirectDraw7_TestCooperativeLevel(dd));
     DDDEVICEIDENTIFIER2 identifier;
