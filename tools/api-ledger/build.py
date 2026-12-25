@@ -2769,6 +2769,27 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_dwm_api.rs": {
+        "dwm_composition_window_attributes_and_timing_execute": """
+            DwmIsCompositionEnabled DwmGetColorizationColor DwmGetCompositionTimingInfo
+            DwmGetTransportAttributes DwmFlush DwmDefWindowProc DwmSetWindowAttribute
+            DwmGetWindowAttribute DwmEnableBlurBehindWindow DwmExtendFrameIntoClientArea
+            DwmEnableComposition DwmEnableMMCSS DwmGetUnmetTabRequirements
+            DwmTransitionOwnedWindow
+        """,
+        "dwm_thumbnails_and_iconic_bitmaps_execute": """
+            DwmRegisterThumbnail DwmQueryThumbnailSourceSize DwmUpdateThumbnailProperties
+            DwmUnregisterThumbnail DwmSetIconicThumbnail DwmSetIconicLivePreviewBitmap
+            DwmInvalidateIconicBitmaps
+        """,
+        "dwm_legacy_streams_present_parameters_and_contacts_execute": """
+            DwmAttachMilContent DwmDetachMilContent DwmGetGraphicsStreamClient
+            DwmGetGraphicsStreamTransformHint DwmSetDxFrameDuration
+            DwmModifyPreviousDxFrameDuration DwmSetPresentParameters
+            DwmRenderGesture DwmTetherContact DwmShowContact
+        """,
+    },
+
     "tests/windows_d3d9on12.rs": {
         "direct3d_create9_on12_returns_a_d3d9_interface": """
             Direct3DCreate9On12 IUnknown_Release
