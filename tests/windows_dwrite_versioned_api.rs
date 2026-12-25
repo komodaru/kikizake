@@ -613,6 +613,27 @@ fn dwrite_text_analyzer_spacing_and_justification() {
         let justified_width: f32 = justified_advances.iter().sum();
         assert!(justified_width > natural_width, "justification expands the line toward the target width");
 
+        // GetJustifiedGlyphs — the final glyph-level justification pass, which may
+        // rewrite cluster assignments or substitute compressed forms. The output
+        // buffers take the justified positions as input.
+        let max_out = actual_glyphs + 8;
+        let mut modified_clusters = vec![0u16; len as usize];
+        let mut modified_indices = vec![0u16; max_out as usize];
+        let mut modified_advances = vec![0.0f32; max_out as usize];
+        let mut modified_offsets = vec![std::mem::zeroed::<DWRITE_GLYPH_OFFSET>(); max_out as usize];
+        let mut modified_count = 0u32;
+        let hr = (*a1.0).GetJustifiedGlyphs(
+            face, 16.0, script, len, actual_glyphs, max_out,
+            cluster_map.as_ptr(), glyph_indices.as_ptr(), advances.as_ptr(),
+            justified_advances.as_ptr(), justified_offsets.as_ptr(), glyph_props.as_ptr(),
+            &mut modified_count,
+            modified_clusters.as_mut_ptr(), modified_indices.as_mut_ptr(),
+            modified_advances.as_mut_ptr(), modified_offsets.as_mut_ptr(),
+        );
+        assert_eq!(hr, S_OK, "justified glyphs hr={hr:#x}");
+        assert!(modified_count >= 1, "the justification pass emits glyphs");
+        assert!(modified_count <= max_out, "within the output capacity");
+
         // Analyzer2: typographic feature enumeration and checking.
         let Some(a2) = analyzer_com.query::<IDWriteTextAnalyzer2>() else {
             skip("IDWriteTextAnalyzer2 unavailable");
