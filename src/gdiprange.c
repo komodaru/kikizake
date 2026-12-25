@@ -36,6 +36,8 @@ static void run(const char *name, GPOBJ family, int size, const U16 *text, int l
     for (i = 0; i < 6; i++) {
         GdipCreateRegion(&regions[i]);
     }
+    /* Windows は中の表を作るときだけ最後のエラーを 0 にするので、ここで決めた値にする。 */
+    SetLastError(MARK);
     status = GdipMeasureCharacterRanges(graphics, text, length, font, layout, format, count, regions);
     say(" m=");
     say_status(status);
