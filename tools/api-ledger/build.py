@@ -66,6 +66,13 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_kernel_api.rs": {
+        "rtl_slist_operations_preserve_lifo_order_and_depth": """
+            RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
+            RtlInterlockedPushEntrySList RtlInterlockedPopEntrySList
+            RtlInterlockedFlushSList RtlInterlockedPushListSListEx
+        """,
+    },
     "tests/windows_compression_api.rs": {
         "compression_buffer_round_trips_all_algorithms": """
             CreateCompressor CreateDecompressor Compress ResetCompressor ResetDecompressor
