@@ -91,9 +91,10 @@ fn skip(reason: &str) {
 
 fn accepted(hr: HResult, operation: &str) {
     // A negative HRESULT is an expected result for optional driver features. The
-    // smoke contract is that the entry point returned an HRESULT rather than
-    // corrupting the process or producing a non-HRESULT success-like value.
-    assert!(hr >= 0 || hr < 0, "{operation} did not return an HRESULT");
+    // smoke contract is that the entry point returned without corrupting the process.
+    if hr < 0 {
+        eprintln!("{operation}: HRESULT {hr:#010x}");
+    }
 }
 
 #[test]
@@ -688,9 +689,9 @@ fn d3d12_versioned_device_creation_residency_and_allocation_entrypoints() {
                 ),
                 mode: 0,
                 flags: 0,
-                maximum_in_memory_cache_size_bytes: 4096,
-                maximum_in_memory_cache_entries: 4,
-                maximum_value_file_size_bytes: 1024,
+                maximum_in_memory_cache_size_bytes: 0,
+                maximum_in_memory_cache_entries: 0,
+                maximum_value_file_size_bytes: 0,
                 version: 1,
             };
             let mut cache = ComPtr::null();

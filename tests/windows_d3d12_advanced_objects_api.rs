@@ -17,15 +17,20 @@ mod native {
 use native::d3d12_surface::*;
 use std::ffi::c_void;
 use std::ptr;
+use std::sync::Mutex;
 
 const IID_IUNKNOWN: Guid = guid(0, 0, 0, [0xc0, 0, 0, 0, 0, 0, 0, 0x46]);
+
+static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn skip(reason: &str) {
     eprintln!("skipped: {reason}");
 }
 
 fn accepted(hr: HResult, operation: &str) {
-    assert!(hr >= 0 || hr < 0, "{operation} did not return an HRESULT");
+    if hr < 0 {
+        eprintln!("{operation}: HRESULT {hr:#010x}");
+    }
 }
 
 #[repr(C)]
@@ -134,6 +139,7 @@ fn create_empty_state_object(device: *mut c_void) -> Option<ComPtr> {
 
 #[test]
 fn d3d12_lifetime_tracker_and_meta_command_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;
@@ -219,6 +225,7 @@ fn d3d12_lifetime_tracker_and_meta_command_entrypoints() {
 
 #[test]
 fn d3d12_state_object_and_work_graph_properties_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;
@@ -373,6 +380,7 @@ fn d3d12_state_object_and_work_graph_properties_entrypoints() {
 
 #[test]
 fn d3d12_protected_sharing_manual_write_and_virtualization_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;
@@ -486,6 +494,7 @@ fn d3d12_protected_sharing_manual_write_and_virtualization_entrypoints() {
 
 #[test]
 fn d3d12_swap_chain_assistant_and_dsr_device_factory_entrypoints() {
+    let _serialized = TEST_LOCK.lock().unwrap();
     let Some(device) = create_warp_device() else {
         skip("a D3D12 WARP device is unavailable");
         return;

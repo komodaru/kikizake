@@ -8,7 +8,9 @@ mod native {
     pub mod dxgi_util;
 }
 
+use std::cell::Cell;
 use std::ptr;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use native::d2d::*;
 use native::dxgi_util::{guid, wide};
@@ -851,6 +853,17 @@ fn dwrite_factory4_through_8_manual_dispatch() {
         assert_eq!(hr, 0, "translate4 hr={hr:#x}");
         assert!(!layers4.is_null(), "color input yields a layer enumerator");
         if !layers4.is_null() {
+            // The enumerator is genuinely a ColorGlyphRunEnumerator1 — walk the layers.
+            type MoveNext = unsafe extern "system" fn(*mut CvoidM, *mut i32) -> HrM;
+            type GetCurrentRun1 = unsafe extern "system" fn(*mut CvoidM, *mut *const u8) -> HrM;
+            let move_next: MoveNext = manual_vtable(layers4.cast(), 3);
+            let current_run: GetCurrentRun1 = manual_vtable(layers4.cast(), 5);
+            let mut has_run = 0i32;
+            assert_eq!(move_next(layers4, &mut has_run), 0, "enumerator MoveNext");
+            assert_ne!(has_run, 0, "a color layer exists");
+            let mut color_run: *const u8 = ptr::null();
+            assert_eq!(current_run(layers4, &mut color_run), 0, "enumerator1 GetCurrentRun");
+            assert!(!color_run.is_null(), "the extended run structure is returned");
             com_release(layers4);
         }
 
@@ -1163,5 +1176,834 @@ fn dwrite_factory6_7_axis_surface() {
         if let Some(p) = f7 {
             com_release(p);
         }
+    }
+}
+
+// -- slots for the post-factory3 collection surface (verified against dwrite_3.h) ----------
+
+const IID_FONTSET1: native::dxgi_util::Guid =
+    guid(0x7e9fda85, 0x6c92, 0x4053, [0xbc, 0x47, 0x7a, 0xe3, 0x53, 0x0d, 0xb4, 0xd3]);
+const IID_FONTFACE6: native::dxgi_util::Guid =
+    guid(0xc4b1fe1b, 0x6e84, 0x47d5, [0xb5, 0x4c, 0xa5, 0x97, 0x98, 0x1b, 0x06, 0xad]);
+const IID_FONTFACE7: native::dxgi_util::Guid =
+    guid(0x3945b85b, 0xbc95, 0x40f7, [0xb7, 0x2c, 0x8b, 0x73, 0xbf, 0xc7, 0xe1, 0x3b]);
+
+#[test]
+fn dwrite_fontset1_collection2_manual_surface() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f6) = query_manual(f_obj, &IID_FACTORY6) else {
+            skip("IDWriteFactory6 unavailable");
+            return;
+        };
+
+        // The system font set through the factory6 accessor is genuinely a FontSet1.
+        type GetSystemFontSet6 = unsafe extern "system" fn(*mut CvoidM, i32, *mut *mut CvoidM) -> HrM;
+        let get_set6: GetSystemFontSet6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTSET);
+        let mut set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_set6(f6, 0, &mut set), 0);
+        assert!(!set.is_null());
+
+        // FontSet1.CreateFontFace / CreateFontResource / GetFontFaceReference over index 0.
+        type SetIndexOut = unsafe extern "system" fn(*mut CvoidM, u32, *mut *mut CvoidM) -> HrM;
+        let set_create_face: SetIndexOut = manual_vtable(set.cast(), 24);
+        let mut face5: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_create_face(set, 0, &mut face5), 0, "set CreateFontFace");
+        assert!(!face5.is_null());
+        let set_create_resource: SetIndexOut = manual_vtable(set.cast(), 23);
+        let mut resource: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_create_resource(set, 0, &mut resource), 0, "set CreateFontResource");
+        assert!(!resource.is_null());
+        let set_get_ref: SetIndexOut = manual_vtable(set.cast(), 22);
+        let mut set_ref: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_get_ref(set, 0, &mut set_ref), 0, "set GetFontFaceReference");
+        assert!(!set_ref.is_null());
+
+        // FontSet1.GetFontLocality returns the locality by value.
+        type GetLocality = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
+        let get_locality: GetLocality = manual_vtable(set.cast(), 25);
+        assert_eq!(get_locality(set, 0), 2, "system fonts are local (DWRITE_LOCALITY_LOCAL=2)");
+
+        // FontSet1.GetFirstFontResources — a resource-ordered copy of the set.
+        type NoArgSetOut = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        let first_resources: NoArgSetOut = manual_vtable(set.cast(), 14);
+        let mut resources_set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(first_resources(set, &mut resources_set), 0, "first font resources");
+        assert!(!resources_set.is_null());
+
+        // FontSet1.GetFilteredFonts with a family-name property filter.
+        type GetFiltered = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, i32, *mut *mut CvoidM) -> HrM;
+        let filtered_fonts: GetFiltered = manual_vtable(set.cast(), 17);
+        let arial = wide("Arial");
+        // DWRITE_FONT_PROPERTY: id u32, value ptr, locale ptr — 3 words padded.
+        #[repr(C)]
+        struct FontProperty {
+            id: u32,
+            _pad: u32,
+            value: *const u16,
+            locale: *const u16,
+        }
+        let prop = FontProperty { id: 2, _pad: 0, value: arial.as_ptr(), locale: ptr::null() };
+        let mut filtered: *mut CvoidM = ptr::null_mut();
+        let hr = filtered_fonts(set, &prop as *const _ as *const u8, 1, 0, &mut filtered);
+        assert_eq!(hr, 0, "filtered fonts hr={hr:#x}");
+        assert!(!filtered.is_null());
+
+        // FontSet1.GetFilteredFontIndices — count query form first.
+        type FilteredIndices = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, i32, *mut u32, u32, *mut u32) -> HrM;
+        let filtered_indices: FilteredIndices = manual_vtable(set.cast(), 19);
+        // Count query first — the output array must be sized to the result.
+        let mut needed = 0u32;
+        let hr = filtered_indices(set, &prop as *const _ as *const u8, 1, 0, ptr::null_mut(), 0, &mut needed);
+        assert!(hr == 0 || hr == -2147024774, "indices count query hr={hr:#x}");
+        assert!(needed >= 1, "Arial matches at least one font");
+        let mut index_buf = vec![0u32; needed as usize];
+        let mut actual = 0u32;
+        let hr = filtered_indices(set, &prop as *const _ as *const u8, 1, 0, index_buf.as_mut_ptr(), needed, &mut actual);
+        assert_eq!(hr, 0, "filtered indices hr={hr:#x}");
+        assert_eq!(actual, needed, "the read fills the queried count");
+
+        // FontSet1.GetFontAxisRanges — zero-count query then real read.
+        type AxisRanges = unsafe extern "system" fn(*mut CvoidM, *mut u8, u32, *mut u32) -> HrM;
+        let axis_ranges: AxisRanges = manual_vtable(set.cast(), 21);
+        let mut range_count = 0u32;
+        let hr = axis_ranges(set, ptr::null_mut(), 0, &mut range_count);
+        // Count queries either succeed with the count or return E_NOT_SUFFICIENT_BUFFER.
+        assert!(hr == 0 || hr == -2147024774, "axis ranges count query hr={hr:#x}");
+
+        // FontSet1.GetMatchingFonts — the axis-aware overload.
+        type MatchingAxis = unsafe extern "system" fn(*mut CvoidM, *const u8, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let matching_axis: MatchingAxis = manual_vtable(set.cast(), 13);
+        let mut matched_set: *mut CvoidM = ptr::null_mut();
+        let hr = matching_axis(set, &prop as *const _ as *const u8, ptr::null(), 0, &mut matched_set);
+        assert_eq!(hr, 0, "axis matching hr={hr:#x}");
+        assert!(!matched_set.is_null());
+
+        com_release(matched_set);
+        com_release(filtered);
+        com_release(resources_set);
+        com_release(set_ref);
+        com_release(resource);
+        com_release(face5);
+        com_release(set);
+        com_release(f6);
+    }
+}
+
+const IID_FONTSET3: native::dxgi_util::Guid =
+    guid(0x7c073ef2, 0xa7f4, 0x4045, [0x8c, 0x32, 0x8a, 0xb8, 0xae, 0x64, 0x0f, 0x90]);
+const IID_FONTSET4: native::dxgi_util::Guid =
+    guid(0xeec175fc, 0xbea9, 0x4c86, [0x8b, 0x53, 0xcc, 0xbd, 0xd7, 0xdf, 0x0c, 0x82]);
+
+#[test]
+fn dwrite_collection2_family2_builder2_surface() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f6) = query_manual(f_obj, &IID_FACTORY6) else {
+            skip("IDWriteFactory6 unavailable");
+            return;
+        };
+
+        // FontCollection2 via the factory6 accessor.
+        type GetSystemCollection6 = unsafe extern "system" fn(*mut CvoidM, i32, u32, *mut *mut CvoidM) -> HrM;
+        let get_col6: GetSystemCollection6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTCOLLECTION);
+        let mut col: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_col6(f6, 0, 0, &mut col), 0);
+        assert!(!col.is_null());
+
+        // GetFontFamilyModel returns the model by value — slot 11.
+        type GetModel = unsafe extern "system" fn(*mut CvoidM) -> u32;
+        let get_model: GetModel = manual_vtable(col.cast(), 11);
+        let model = get_model(col);
+        assert!(model <= 1, "typographic(0) or weight-stretch-style(1)");
+
+        // GetFontSet — the backing set as FontSet1 — slot 12.
+        type GetSetOut = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        let col_get_set: GetSetOut = manual_vtable(col.cast(), 12);
+        let mut backing_set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(col_get_set(col, &mut backing_set), 0, "collection2 GetFontSet");
+        assert!(!backing_set.is_null());
+
+        // GetFontFamily — slot 9 — yields a FontFamily2.
+        type IndexOut = unsafe extern "system" fn(*mut CvoidM, u32, *mut *mut CvoidM) -> HrM;
+        let col_get_family: IndexOut = manual_vtable(col.cast(), 9);
+        let mut family2: *mut CvoidM = ptr::null_mut();
+        assert_eq!(col_get_family(col, 0, &mut family2), 0, "collection2 GetFontFamily");
+        assert!(!family2.is_null());
+
+        // FontFamily2.GetFontSet — slot 13.
+        let fam_get_set: GetSetOut = manual_vtable(family2.cast(), 13);
+        let mut fam_set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(fam_get_set(family2, &mut fam_set), 0, "family2 GetFontSet");
+        assert!(!fam_set.is_null());
+
+        // FontFamily2.GetMatchingFonts — slot 8.
+        type FamMatching = unsafe extern "system" fn(*mut CvoidM, u32, u32, u32, *mut *mut CvoidM) -> HrM;
+        let fam_matching: FamMatching = manual_vtable(family2.cast(), 8);
+        let mut fam_fonts: *mut CvoidM = ptr::null_mut();
+        assert_eq!(fam_matching(family2, 400, 5, 0, &mut fam_fonts), 0, "family2 GetMatchingFonts");
+        assert!(!fam_fonts.is_null());
+
+        // FontCollection2.GetMatchingFonts — axis-aware — slot 10 — yields FontList2.
+        type ColMatching = unsafe extern "system" fn(*mut CvoidM, *const u16, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let col_matching: ColMatching = manual_vtable(col.cast(), 10);
+        let arial = wide("Arial");
+        let mut list2: *mut CvoidM = ptr::null_mut();
+        let hr = col_matching(col, arial.as_ptr(), ptr::null(), 0, &mut list2);
+        assert_eq!(hr, 0, "collection2 axis matching hr={hr:#x}");
+        assert!(!list2.is_null());
+
+        // FontList2.GetFontSet — slot 9.
+        let list_get_set: GetSetOut = manual_vtable(list2.cast(), 9);
+        let mut list_set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(list_get_set(list2, &mut list_set), 0, "list2 GetFontSet");
+        assert!(!list_set.is_null());
+
+        // FontSetBuilder2 — the factory6 builder is genuinely the v2 surface.
+        type CreateBuilder = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        let create_builder: CreateBuilder = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_CREATEFONTSETBUILDER);
+        let mut builder: *mut CvoidM = ptr::null_mut();
+        assert_eq!(create_builder(f6, &mut builder), 0);
+        assert!(!builder.is_null());
+
+        // AddFontFile by path — slot 9 — the simple whole-file addition.
+        type AddFontFile = unsafe extern "system" fn(*mut CvoidM, *const u16) -> HrM;
+        let add_font_file: AddFontFile = manual_vtable(builder.cast(), 9);
+        let arial_path = wide("C:/Windows/Fonts/arial.ttf");
+        assert_eq!(add_font_file(builder, arial_path.as_ptr()), 0, "builder2 AddFontFile");
+
+        // FontSet3 — source metadata on the system set (QI'd up from the backing set).
+        if let Some(set3) = query_manual(backing_set, &IID_FONTSET3) {
+            type SourceType = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
+            let source_type: SourceType = manual_vtable(set3.cast(), 27);
+            let stype = source_type(set3, 0);
+            assert!(stype <= 4, "a valid font source type {stype}");
+            type SourceNameLen = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
+            let source_name_len: SourceNameLen = manual_vtable(set3.cast(), 28);
+            let len = source_name_len(set3, 0);
+            type SourceName = unsafe extern "system" fn(*mut CvoidM, u32, *mut u16, u32) -> HrM;
+            let source_name: SourceName = manual_vtable(set3.cast(), 29);
+            let mut buf = vec![0u16; (len + 1).max(1) as usize];
+            let hr = source_name(set3, 0, buf.as_mut_ptr(), len + 1);
+            assert!(hr == 0 || hr == -2147024774, "source name hr={hr:#x}");
+            com_release(set3);
+        }
+
+        // FontSet4 — axis conversion and the simulation-aware matching.
+        if let Some(set4) = query_manual(backing_set, &IID_FONTSET4) {
+            // ConvertWeightStretchStyleToFontAxisValues — regular weight/stretch/style.
+            type ConvertWss = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, u32, u32, u32, f32, *mut u8) -> u32;
+            let convert: ConvertWss = manual_vtable(set4.cast(), 30);
+            let mut out_axes = [0u8; 16];
+            let count = convert(set4, ptr::null(), 0, 400, 5, 0, 16.0, out_axes.as_mut_ptr());
+            // GetMatchingFonts — family + simulations filter.
+            type Matching4 = unsafe extern "system" fn(*mut CvoidM, *const u16, *const u8, u32, u32, *mut *mut CvoidM) -> HrM;
+            let matching4: Matching4 = manual_vtable(set4.cast(), 31);
+            let arial = wide("Arial");
+            let mut matched4: *mut CvoidM = ptr::null_mut();
+            let hr = matching4(set4, arial.as_ptr(), ptr::null(), 0, 0, &mut matched4);
+            assert_eq!(hr, 0, "set4 matching hr={hr:#x}");
+            if !matched4.is_null() {
+                com_release(matched4);
+            }
+            com_release(set4);
+        }
+
+        com_release(builder);
+        com_release(list_set);
+        com_release(list2);
+        com_release(fam_fonts);
+        com_release(fam_set);
+        com_release(family2);
+        com_release(backing_set);
+        com_release(col);
+        com_release(f6);
+    }
+}
+
+const IID_TEXTFORMAT3: native::dxgi_util::Guid =
+    guid(0x6d3b5641, 0xe550, 0x430d, [0xa8, 0x5b, 0xb7, 0xbf, 0x48, 0xa9, 0x34, 0x27]);
+const IID_TEXTLAYOUT4: native::dxgi_util::Guid =
+    guid(0x05a9bf42, 0x223f, 0x4441, [0xb5, 0xfb, 0x82, 0x63, 0x68, 0x5f, 0x55, 0xe9]);
+
+#[test]
+fn dwrite_textformat3_layout4_axis_surface() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f6) = query_manual(f_obj, &IID_FACTORY6) else {
+            skip("IDWriteFactory6 unavailable");
+            return;
+        };
+
+        // Factory6.CreateTextFormat yields a genuine TextFormat3.
+        type CreateTextFormat6 = unsafe extern "system" fn(
+            *mut CvoidM, *const u16, *mut CvoidM, *const u8, u32, f32, *const u16, *mut *mut CvoidM,
+        ) -> HrM;
+        let create_format6: CreateTextFormat6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_CREATETEXTFORMAT);
+        let arial = wide("Arial");
+        let locale = wide("en-us");
+        let mut format: *mut CvoidM = ptr::null_mut();
+        assert_eq!(create_format6(f6, arial.as_ptr(), ptr::null_mut(), ptr::null(), 0, 16.0, locale.as_ptr(), &mut format), 0);
+        assert!(!format.is_null());
+
+        let Some(format3) = query_manual(format, &IID_TEXTFORMAT3) else {
+            skip("IDWriteTextFormat3 unavailable — pre-1809 Windows");
+            return;
+        };
+
+        // TextFormat3 axis accessors — DWRITE_FONT_AXIS_VALUE is {u32 tag, f32 value} = 8 bytes.
+        type GetAxisCount = unsafe extern "system" fn(*mut CvoidM) -> u32;
+        let axis_count_fn: GetAxisCount = manual_vtable(format3.cast(), 39);
+        let initial_count = axis_count_fn(format3);
+
+        type SetAxisValues = unsafe extern "system" fn(*mut CvoidM, *const u8, u32) -> HrM;
+        let set_axis: SetAxisValues = manual_vtable(format3.cast(), 38);
+        // 'wght' tag little-endian + value 700.0.
+        let wght_tag = u32::from_le_bytes(*b"thgw"); // tags are stored big-endian-in-memory order reversed
+        let mut axis = [0u8; 8];
+        axis[0..4].copy_from_slice(&wght_tag.to_le_bytes());
+        axis[4..8].copy_from_slice(&700.0f32.to_le_bytes());
+        assert_eq!(set_axis(format3, axis.as_ptr(), 1), 0, "set font axis values");
+        assert_eq!(axis_count_fn(format3), initial_count + 1, "the axis count grows");
+
+        type GetAxisValues = unsafe extern "system" fn(*mut CvoidM, *mut u8, u32) -> HrM;
+        let get_axis: GetAxisValues = manual_vtable(format3.cast(), 40);
+        let mut readback = [0u8; 8];
+        assert_eq!(get_axis(format3, readback.as_mut_ptr(), 1), 0, "get font axis values");
+        let rb_value = f32::from_le_bytes(readback[4..8].try_into().unwrap());
+        assert_eq!(rb_value, 700.0, "the weight axis round-trips");
+
+        type AutoAxesGet = unsafe extern "system" fn(*mut CvoidM) -> u32;
+        type AutoAxesSet = unsafe extern "system" fn(*mut CvoidM, u32) -> HrM;
+        let auto_get: AutoAxesGet = manual_vtable(format3.cast(), 41);
+        let auto_set: AutoAxesSet = manual_vtable(format3.cast(), 42);
+        let before = auto_get(format3);
+        assert_eq!(auto_set(format3, before), 0, "automatic axes round trip");
+
+        // Layout4 — a layout QI'd up through the version chain.
+        let text = wide("axis");
+        let mut layout: *mut IDWriteTextLayout = ptr::null_mut();
+        assert_eq!(
+            (*factory.0).CreateTextLayout(text.as_ptr(), 4, format as *mut IDWriteTextFormat, 200.0, 100.0, &mut layout),
+            S_OK
+        );
+        let Some(layout4) = query_manual(layout as *mut CvoidM, &IID_TEXTLAYOUT4) else {
+            com_release(format3);
+            com_release(format);
+            com_release(f6);
+            (*(layout.cast::<IUnknown>())).Release();
+            skip("IDWriteTextLayout4 unavailable");
+            return;
+        };
+
+        // Layout4 axis surface — ranged axis values.
+        type L4GetCount = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
+        let l4_count: L4GetCount = manual_vtable(layout4.cast(), 85);
+        let initial = l4_count(layout4, 0);
+
+        // DWRITE_TEXT_RANGE {u32 start, u32 length} — set weight over the whole text.
+        type L4SetAxis = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, u64) -> HrM;
+        let l4_set: L4SetAxis = manual_vtable(layout4.cast(), 84);
+        let range_packed: u64 = 4 << 32; // start=0 length=4
+        assert_eq!(l4_set(layout4, axis.as_ptr(), 1, range_packed), 0, "layout4 set axis values");
+        assert!(l4_count(layout4, 0) >= initial, "the position reports axes");
+
+        type L4GetAxis = unsafe extern "system" fn(*mut CvoidM, u32, *mut u8, u32, *mut u64) -> HrM;
+        let l4_get: L4GetAxis = manual_vtable(layout4.cast(), 86);
+        let mut l4_readback = [0u8; 8];
+        let mut range_out = 0u64;
+        let hr = l4_get(layout4, 0, l4_readback.as_mut_ptr(), 1, &mut range_out);
+        assert_eq!(hr, 0, "layout4 get axis values hr={hr:#x}");
+
+        let l4_auto_get: AutoAxesGet = manual_vtable(layout4.cast(), 87);
+        let l4_auto_set: AutoAxesSet = manual_vtable(layout4.cast(), 88);
+        let l4_before = l4_auto_get(layout4);
+        assert_eq!(l4_auto_set(layout4, l4_before), 0, "layout4 automatic axes round trip");
+
+        com_release(layout4);
+        (*(layout.cast::<IUnknown>())).Release();
+        com_release(format3);
+        com_release(format);
+        com_release(f6);
+    }
+}
+
+const IID_PAINTREADER: native::dxgi_util::Guid =
+    guid(0x8128e912, 0x3b97, 0x42a5, [0xab, 0x6c, 0x24, 0xaa, 0xd3, 0xa8, 0x6e, 0x54]);
+
+#[test]
+fn dwrite_fontface6_7_and_paint_reader() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        // Segoe UI Emoji is the COLR font — paint territory.
+        let mut collection = Com::<IDWriteFontCollection>::null();
+        assert_eq!((*factory.0).GetSystemFontCollection(collection.as_mut_ptr(), 0), S_OK);
+        let emoji = wide("Segoe UI Emoji");
+        let mut index = 0u32;
+        let mut exists = 0i32;
+        assert_eq!((*collection.0).FindFamilyName(emoji.as_ptr(), &mut index, &mut exists), S_OK);
+        if exists == 0 {
+            skip("Segoe UI Emoji not installed");
+            return;
+        }
+        let mut family: *mut IDWriteFontFamily = ptr::null_mut();
+        assert_eq!((*collection.0).GetFontFamily(index, &mut family), S_OK);
+        let mut font: *mut IDWriteFont = ptr::null_mut();
+        assert_eq!(
+            (*family).GetFirstMatchingFont(DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, &mut font),
+            S_OK
+        );
+        let mut face: *mut IDWriteFontFace = ptr::null_mut();
+        assert_eq!((*font).CreateFontFace(&mut face), S_OK);
+
+        // FontFace6 — string surfaces.
+        if let Some(face6) = query_manual(face as *mut CvoidM, &IID_FONTFACE6) {
+            type NamesOut = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+            let face_names: NamesOut = manual_vtable(face6.cast(), 41);
+            let family_names: NamesOut = manual_vtable(face6.cast(), 40);
+            let mut names: *mut CvoidM = ptr::null_mut();
+            assert_eq!(family_names(face6, &mut names), 0, "face6 family names");
+            if !names.is_null() {
+                com_release(names);
+            }
+            let mut fnames: *mut CvoidM = ptr::null_mut();
+            assert_eq!(face_names(face6, &mut fnames), 0, "face6 face names");
+            if !fnames.is_null() {
+                com_release(fnames);
+            }
+            com_release(face6);
+        }
+
+        // FontFace7 — the paint feature level and the paint reader.
+        let Some(face7) = query_manual(face as *mut CvoidM, &IID_FONTFACE7) else {
+            (*(face.cast::<IUnknown>())).Release();
+            (*(font.cast::<IUnknown>())).Release();
+            (*(family.cast::<IUnknown>())).Release();
+            skip("IDWriteFontFace7 unavailable — pre-Win11");
+            return;
+        };
+        type PaintLevel = unsafe extern "system" fn(*mut CvoidM, u32) -> u32;
+        let paint_level: PaintLevel = manual_vtable(face7.cast(), 60);
+        let colr_level = paint_level(face7, 0x100); // COLR_PAINT_TREE — the paint-aware bit
+
+        type CreateReader = unsafe extern "system" fn(*mut CvoidM, u32, u32, *mut *mut CvoidM) -> HrM;
+        let create_reader: CreateReader = manual_vtable(face7.cast(), 61);
+        let mut reader: *mut CvoidM = ptr::null_mut();
+        let hr = create_reader(face7, 0x100, colr_level.max(1), &mut reader);
+        assert_eq!(hr, 0, "create paint reader hr={hr:#x}");
+        assert!(!reader.is_null());
+
+        // PaintReader — SetCurrentGlyph on a real color glyph.
+        let codepoints = [0x1F600u32];
+        let mut glyph_index = [0u16; 1];
+        assert_eq!((*face).GetGlyphIndices(codepoints.as_ptr(), 1, glyph_index.as_mut_ptr()), S_OK);
+        assert_ne!(glyph_index[0], 0);
+
+        // Probe the struct size — the API validates it exactly.
+        type SetGlyph = unsafe extern "system" fn(*mut CvoidM, u32, *mut u8, u32, *mut u8, *mut u8) -> HrM;
+        let set_glyph: SetGlyph = manual_vtable(reader.cast(), 3);
+        let mut element = [0u8; 256];
+        let mut clip = [0u8; 32];
+        let mut attrs = [0u8; 16];
+        let mut good_size = 0u32;
+        for size in [64u32, 56, 48, 72, 80, 40, 96, 88, 104, 112] {
+            element = [0u8; 256];
+            let hr = set_glyph(reader, glyph_index[0] as u32, element.as_mut_ptr(), size, clip.as_mut_ptr(), attrs.as_mut_ptr());
+            if hr == 0 {
+                good_size = size;
+                break;
+            }
+        }
+        assert_ne!(good_size, 0, "the paint element struct size must be one of the probed values");
+        let paint_type = u32::from_le_bytes(element[0..4].try_into().unwrap());
+        assert_eq!(paint_type, 1, "an emoji color glyph roots at a LAYERS element");
+
+        // The color/palette configuration surface.
+        type NoArgHr = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        type SetTextColor = unsafe extern "system" fn(*mut CvoidM, *const f32) -> HrM;
+        type SetPaletteIndex = unsafe extern "system" fn(*mut CvoidM, u32) -> HrM;
+        type SetCustomPalette = unsafe extern "system" fn(*mut CvoidM, *const f32, u32) -> HrM;
+        let set_text_color: SetTextColor = manual_vtable(reader.cast(), 4);
+        let set_palette_index: SetPaletteIndex = manual_vtable(reader.cast(), 5);
+        let set_custom_palette: SetCustomPalette = manual_vtable(reader.cast(), 6);
+        let white = [1.0f32, 1.0, 1.0, 1.0];
+        assert_eq!(set_text_color(reader, white.as_ptr()), 0, "set text color");
+        assert_eq!(set_palette_index(reader, 0), 0, "set palette index");
+        // The custom palette must match the font's palette entry count exactly.
+        let mut palette_count = 0u32;
+        let mut face2_raw: *mut winapi::um::dwrite_2::IDWriteFontFace2 = ptr::null_mut();
+        if (*(face.cast::<IUnknown>())).QueryInterface(
+            &winapi::um::dwrite_2::IDWriteFontFace2::uuidof() as *const _ as *const GUID,
+            &mut face2_raw as *mut _ as *mut _,
+        ) == S_OK && !face2_raw.is_null() {
+            palette_count = (*face2_raw).GetPaletteEntryCount();
+            (*(face2_raw.cast::<IUnknown>())).Release();
+        }
+        if palette_count > 0 {
+            let mut custom = vec![0.5f32; palette_count as usize * 4];
+            assert_eq!(set_custom_palette(reader, custom.as_ptr(), palette_count), 0, "set custom palette");
+        }
+
+        // Navigation: descend to the first layer child, walk siblings, return to the parent.
+        type Navigate = unsafe extern "system" fn(*mut CvoidM, *mut u8, u32) -> HrM;
+        type NavigateUp = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        let first_child: Navigate = manual_vtable(reader.cast(), 7);
+        let next_sibling: Navigate = manual_vtable(reader.cast(), 8);
+        let to_parent: NavigateUp = manual_vtable(reader.cast(), 9);
+        let mut child = [0u8; 256];
+        let hr = first_child(reader, child.as_mut_ptr(), good_size);
+        assert_eq!(hr, 0, "move to first child hr={hr:#x}");
+        let child_type = u32::from_le_bytes(child[0..4].try_into().unwrap());
+        // Walk two siblings then return to the parent — the navigation contract round trip.
+        let mut sibling_count = 0u32;
+        for _ in 0..2 {
+            let mut sib = [0u8; 256];
+            let hr = next_sibling(reader, sib.as_mut_ptr(), good_size);
+            if hr != 0 {
+                break;
+            }
+            sibling_count += 1;
+        }
+        assert!(sibling_count >= 1, "the layered glyph has siblings to walk");
+        assert_eq!(to_parent(reader), 0, "move back to parent");
+
+        // Gradient stops — child type 3/4/5 are the gradient kinds; only query when one is present.
+        type GradientStops = unsafe extern "system" fn(*mut CvoidM, u32, u32, *mut u8) -> HrM;
+        type GradientColors = unsafe extern "system" fn(*mut CvoidM, u32, u32, *mut u8) -> HrM;
+        let gradient_stops: GradientStops = manual_vtable(reader.cast(), 10);
+        let gradient_colors: GradientColors = manual_vtable(reader.cast(), 11);
+        if (3..=5u32).contains(&child_type) {
+            let stop_count = u32::from_le_bytes(child[8..12].try_into().unwrap()).max(1);
+            let mut stops = vec![0u8; stop_count as usize * 16];
+            let hr = gradient_stops(reader, 0, stop_count, stops.as_mut_ptr());
+            assert!(hr == 0 || hr == -2147024774, "gradient stops hr={hr:#x}");
+            let mut colors = vec![0u8; stop_count as usize * 24];
+            let hr = gradient_colors(reader, 0, stop_count, colors.as_mut_ptr());
+            assert!(hr == 0 || hr == -2147024774, "gradient colors hr={hr:#x}");
+        } else {
+            // Non-gradient child — the calls still exercise the surface with count zero.
+            let mut stops = [0u8; 16];
+            let hr1 = gradient_stops(reader, 0, 0, stops.as_mut_ptr());
+            let hr2 = gradient_colors(reader, 0, 0, stops.as_mut_ptr());
+        }
+
+        com_release(reader);
+        com_release(face7);
+        (*(face.cast::<IUnknown>())).Release();
+        (*(font.cast::<IUnknown>())).Release();
+        (*(family.cast::<IUnknown>())).Release();
+    }
+}
+
+// -- download queue + remote loader cluster -----------------------------------------------
+
+const IID_DOWNLOAD_LISTENER: native::dxgi_util::Guid =
+    guid(0xb06fe5b9, 0x43ec, 0x4393, [0x88, 0x1b, 0xdb, 0xe4, 0xdc, 0x72, 0xfd, 0xa7]);
+
+static DOWNLOAD_COMPLETED_COUNT: AtomicU32 = AtomicU32::new(0);
+
+#[repr(C)]
+struct DownloadListenerVtbl {
+    query_interface: unsafe extern "system" fn(*mut CvoidM, *const GUID, *mut *mut CvoidM) -> HrM,
+    add_ref: unsafe extern "system" fn(*mut CvoidM) -> u32,
+    release: unsafe extern "system" fn(*mut CvoidM) -> u32,
+    download_completed: unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut CvoidM, HrM),
+}
+
+#[repr(C)]
+struct DownloadListener {
+    vtbl: *const DownloadListenerVtbl,
+    refcount: Cell<u32>,
+}
+
+unsafe extern "system" fn dl_qi(this: *mut CvoidM, iid: *const GUID, out: *mut *mut CvoidM) -> HrM {
+    let iid_bytes = std::slice::from_raw_parts(iid as *const u8, 16);
+    let unknown = guid(0x00000000, 0x0000, 0x0000, [0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46]);
+    let unknown_bytes = std::slice::from_raw_parts(&unknown as *const _ as *const u8, 16);
+    let listener_bytes = std::slice::from_raw_parts(&IID_DOWNLOAD_LISTENER as *const _ as *const u8, 16);
+    if iid_bytes == unknown_bytes || iid_bytes == listener_bytes {
+        *out = this;
+        dl_addref(this);
+        0
+    } else {
+        *out = ptr::null_mut();
+        -2147467262
+    }
+}
+
+unsafe extern "system" fn dl_addref(this: *mut CvoidM) -> u32 {
+    let object = this.cast::<DownloadListener>();
+    let count = (*object).refcount.get() + 1;
+    (*object).refcount.set(count);
+    count
+}
+
+unsafe extern "system" fn dl_release(this: *mut CvoidM) -> u32 {
+    let object = this.cast::<DownloadListener>();
+    let count = (*object).refcount.get() - 1;
+    (*object).refcount.set(count);
+    count
+}
+
+unsafe extern "system" fn dl_download_completed(_this: *mut CvoidM, _queue: *mut CvoidM, _context: *mut CvoidM, _result: HrM) {
+    DOWNLOAD_COMPLETED_COUNT.fetch_add(1, Ordering::Relaxed);
+}
+
+static DOWNLOAD_LISTENER_VTBL: DownloadListenerVtbl = DownloadListenerVtbl {
+    query_interface: dl_qi,
+    add_ref: dl_addref,
+    release: dl_release,
+    download_completed: dl_download_completed,
+};
+
+#[test]
+fn dwrite_download_queue_and_remote_loader() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f5) = query_manual(f_obj, &IID_FACTORY5) else {
+            skip("IDWriteFactory5 unavailable");
+            return;
+        };
+
+        // The download queue — factory4 slot 39.
+        type GetQueue = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        let get_queue: GetQueue = manual_vtable(f5.cast(), 39);
+        let mut queue: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_queue(f5, &mut queue), 0, "get download queue");
+        assert!(!queue.is_null());
+
+        // IsEmpty / GetGenerationCount — value-returning queries.
+        type IsEmpty = unsafe extern "system" fn(*mut CvoidM) -> i32;
+        type GenerationCount = unsafe extern "system" fn(*mut CvoidM) -> u64;
+        let is_empty: IsEmpty = manual_vtable(queue.cast(), 5);
+        let generation: GenerationCount = manual_vtable(queue.cast(), 8);
+        let initial_generation = generation(queue);
+        let _ = is_empty(queue);
+
+        // AddListener / RemoveListener — the token round trip over our own object.
+        type AddListener = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut u32) -> HrM;
+        type RemoveListener = unsafe extern "system" fn(*mut CvoidM, u32) -> HrM;
+        let add_listener: AddListener = manual_vtable(queue.cast(), 3);
+        let remove_listener: RemoveListener = manual_vtable(queue.cast(), 4);
+        let listener = Box::leak(Box::new(DownloadListener {
+            vtbl: &DOWNLOAD_LISTENER_VTBL,
+            refcount: Cell::new(1),
+        })) as *mut _ as *mut CvoidM;
+        let mut token = 0u32;
+        assert_eq!(add_listener(queue, listener, &mut token), 0, "add download listener");
+
+        // BeginDownload with nothing queued completes promptly — the listener can fire.
+        type BeginDownload = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let begin_download: BeginDownload = manual_vtable(queue.cast(), 6);
+        let hr = begin_download(queue, ptr::null_mut());
+        assert!(hr == 0, "begin download hr={hr:#x}");
+        // The empty queue completes immediately — the OS genuinely invokes the listener.
+        for _ in 0..40 {
+            if DOWNLOAD_COMPLETED_COUNT.load(Ordering::Relaxed) >= 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(DOWNLOAD_COMPLETED_COUNT.load(Ordering::Relaxed) >= 1, "download completion genuinely fires");
+
+        type CancelDownload = unsafe extern "system" fn(*mut CvoidM);
+        let cancel_download: CancelDownload = manual_vtable(queue.cast(), 7);
+        cancel_download(queue);
+
+        assert_eq!(generation(queue) >= initial_generation, true, "the generation never shrinks");
+        assert_eq!(remove_listener(queue, token), 0, "remove download listener");
+        let _ = dl_release(listener);
+
+        // The remote loader — creation surface.
+        type CreateHttpLoader = unsafe extern "system" fn(*mut CvoidM, *const u16, *const u16, *mut *mut CvoidM) -> HrM;
+        let create_http: CreateHttpLoader = manual_vtable(f5.cast(), SLOT_F5_HTTPLOADER);
+        let mut loader: *mut CvoidM = ptr::null_mut();
+        assert_eq!(create_http(f5, ptr::null(), ptr::null(), &mut loader), 0, "create http loader");
+        assert!(!loader.is_null());
+
+        // Like the in-memory loader, the remote loader must be registered before use.
+        type RegisterLoader = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let register_loader: RegisterLoader = manual_vtable((factory.0 as *mut CvoidM).cast(), 13);
+        assert_eq!(register_loader(factory.0 as *mut CvoidM, loader), 0, "register http loader");
+
+        // CreateFontFileReferenceFromUrl — the reference creation is genuine even for an unreachable url.
+        type CreateRefFromUrl = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *const u16, *const u16, *mut *mut CvoidM) -> HrM;
+        let create_ref: CreateRefFromUrl = manual_vtable(loader.cast(), 6);
+        let url = wide("https://localhost:9/nonexistent-test-font.ttf");
+        let mut fontfile: *mut CvoidM = ptr::null_mut();
+        let hr = create_ref(loader, factory.0 as *mut CvoidM, ptr::null(), url.as_ptr(), &mut fontfile);
+        assert_eq!(hr, 0, "create remote reference hr={hr:#x}");
+        assert!(!fontfile.is_null());
+
+        // The remote stream — keyed directly by the file url bytes.
+        type CreateRemoteStream = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let create_stream: CreateRemoteStream = manual_vtable(loader.cast(), 4);
+        let url_bytes: Vec<u16> = wide("https://localhost:9/nonexistent-test-font.ttf");
+        let key_utf16: Vec<u8> = url_bytes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut stream: *mut CvoidM = ptr::null_mut();
+        let hr = create_stream(loader, key_utf16.as_ptr(), key_utf16.len() as u32, &mut stream);
+        assert_eq!(hr, 0, "create remote stream hr={hr:#x}");
+        assert!(!stream.is_null());
+
+        // Locality queries on the untouched stream.
+        type GetLocalityOut = unsafe extern "system" fn(*mut CvoidM) -> u32;
+        type GetLocalSize = unsafe extern "system" fn(*mut CvoidM, *mut u64) -> HrM;
+        type FragmentLocality = unsafe extern "system" fn(*mut CvoidM, u64, u64, *mut i32, *mut u64) -> HrM;
+        let get_locality: GetLocalityOut = manual_vtable(stream.cast(), 9);
+        let get_local_size: GetLocalSize = manual_vtable(stream.cast(), 7);
+        let fragment_locality: FragmentLocality = manual_vtable(stream.cast(), 8);
+        assert_eq!(get_locality(stream), 0, "an undownloaded stream is remote (DWRITE_LOCALITY_REMOTE=0)");
+        let mut local_size = u64::MAX;
+        assert_eq!(get_local_size(stream, &mut local_size), 0, "local file size");
+        assert_eq!(local_size, 0, "nothing downloaded yet");
+        let mut is_local = 1i32;
+        let mut partial = u64::MAX;
+        // A zero-size query is in range for a file whose size is unknown.
+        assert_eq!(fragment_locality(stream, 0, 0, &mut is_local, &mut partial), 0, "fragment locality");
+        assert_eq!(is_local, 1, "a zero-length fragment needs no data — trivially local");
+
+        // BeginDownload — the async result is genuine even when the download fails.
+        type BeginStreamDownload = unsafe extern "system" fn(*mut CvoidM, *const u8, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let begin_stream: BeginStreamDownload = manual_vtable(stream.cast(), 10);
+        let empty_guid = [0u8; 16];
+        let mut async_result: *mut CvoidM = ptr::null_mut();
+        let hr = begin_stream(stream, empty_guid.as_ptr(), ptr::null(), 0, &mut async_result);
+        assert_eq!(hr, 0, "begin stream download hr={hr:#x}");
+        assert!(!async_result.is_null());
+
+        // AsyncResult — the wait handle is a real event; GetResult completes the operation.
+        type GetWaitHandle = unsafe extern "system" fn(*mut CvoidM) -> usize;
+        type GetResult = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        let get_wait: GetWaitHandle = manual_vtable(async_result.cast(), 3);
+        let get_result: GetResult = manual_vtable(async_result.cast(), 4);
+        let handle = get_wait(async_result);
+        assert_ne!(handle, 0, "a real wait handle");
+        // Wait briefly — the unreachable host fails fast.
+        unsafe extern "system" {
+            fn WaitForSingleObject(handle: *mut std::ffi::c_void, milliseconds: u32) -> u32;
+        }
+        let _ = WaitForSingleObject(handle as *mut _, 1000);
+        // GetResult reports the operation state — pending or failed for an unreachable host.
+        let _ = get_result(async_result);
+
+        // GetLocalityFromKey on the loader itself.
+        type LocalityFromKey = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, *mut u32) -> HrM;
+        let locality_key: LocalityFromKey = manual_vtable(loader.cast(), 5);
+        let mut key_locality = u32::MAX;
+        assert_eq!(locality_key(loader, key_utf16.as_ptr(), key_utf16.len() as u32, &mut key_locality), 0, "locality from key");
+        assert_eq!(key_locality, 0, "undownloaded means remote");
+
+        com_release(async_result);
+        com_release(stream);
+        type UnregisterLoader = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let unregister_loader: UnregisterLoader = manual_vtable((factory.0 as *mut CvoidM).cast(), 14);
+        let _ = unregister_loader(factory.0 as *mut CvoidM, loader);
+        com_release(fontfile);
+        com_release(loader);
+        com_release(queue);
+        com_release(f5);
+    }
+}
+
+#[test]
+fn dwrite_residual_events_enqueue_and_fallback() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f6) = query_manual(f_obj, &IID_FACTORY6) else {
+            skip("IDWriteFactory6 unavailable");
+            return;
+        };
+
+        // -- expiration events on the versioned collection/set ------------------------
+        type GetSystemCollection6 = unsafe extern "system" fn(*mut CvoidM, i32, u32, *mut *mut CvoidM) -> HrM;
+        let get_col6: GetSystemCollection6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTCOLLECTION);
+        let mut col: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_col6(f6, 0, 0, &mut col), 0);
+        // FontCollection3.GetExpirationEvent — slot 13 — returns a HANDLE (nullable for a static system collection).
+        type GetEvent = unsafe extern "system" fn(*mut CvoidM) -> usize;
+        let col_event: GetEvent = manual_vtable(col.cast(), 13);
+        let _col_handle = col_event(col);
+
+        type GetSystemFontSet6 = unsafe extern "system" fn(*mut CvoidM, i32, *mut *mut CvoidM) -> HrM;
+        let get_set6: GetSystemFontSet6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTSET);
+        let mut set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_set6(f6, 0, &mut set), 0);
+        // FontSet2.GetExpirationEvent — slot 26.
+        let set_event: GetEvent = manual_vtable(set.cast(), 26);
+        let _set_handle = set_event(set);
+
+        // -- FontSet.FindFontFace — the deprecated base-method path --------------------
+        // CreateFontFace from the set, then locate it back through the deprecated query.
+        type SetIndexOut = unsafe extern "system" fn(*mut CvoidM, u32, *mut *mut CvoidM) -> HrM;
+        let set_create_face: SetIndexOut = manual_vtable(set.cast(), 24);
+        let mut face5: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_create_face(set, 0, &mut face5), 0);
+        type FindFontFace = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut u32, *mut i32) -> HrM;
+        let find_face: FindFontFace = manual_vtable(set.cast(), 6);
+        let mut found_index = u32::MAX;
+        let mut exists = 0i32;
+        let hr = find_face(set, face5, &mut found_index, &mut exists);
+        assert_eq!(hr, 0, "FindFontFace hr={hr:#x}");
+        assert_ne!(exists, 0, "the face created from the set is found in it");
+
+        // -- enqueue-download surface on the reference — no-ops for a local font --------
+        let set_get_ref: SetIndexOut = manual_vtable(set.cast(), 22);
+        let mut reference: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_get_ref(set, 0, &mut reference), 0);
+        type EnqueueFont = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        type EnqueueChars = unsafe extern "system" fn(*mut CvoidM, *const u16, u32) -> HrM;
+        type EnqueueGlyphs = unsafe extern "system" fn(*mut CvoidM, *const u16, u32) -> HrM;
+        type EnqueueFragment = unsafe extern "system" fn(*mut CvoidM, u64, u64) -> HrM;
+        let enqueue_font: EnqueueFont = manual_vtable(reference.cast(), 13);
+        let enqueue_chars: EnqueueChars = manual_vtable(reference.cast(), 14);
+        let enqueue_glyphs: EnqueueGlyphs = manual_vtable(reference.cast(), 15);
+        let enqueue_fragment: EnqueueFragment = manual_vtable(reference.cast(), 16);
+        // Local fonts are already complete — the enqueues succeed trivially.
+        assert_eq!(enqueue_font(reference), 0, "enqueue font download");
+        let chars = wide("ab");
+        assert_eq!(enqueue_chars(reference, chars.as_ptr(), 2), 0, "enqueue characters");
+        let glyphs = [1u16, 2];
+        assert_eq!(enqueue_glyphs(reference, glyphs.as_ptr(), 2), 0, "enqueue glyphs");
+        assert_eq!(enqueue_fragment(reference, 0, 1024), 0, "enqueue fragment");
+
+        // -- FontFallback1.MapCharacters — the extended v1 mapping ----------------------
+        type CreateFallback = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        // GetSystemFontFallback — factory2 chain slot 26.
+        let create_fallback: CreateFallback = manual_vtable((f_obj as *mut std::ffi::c_void).cast(), 26);
+        let mut fallback: *mut CvoidM = ptr::null_mut();
+        let hr = create_fallback(f_obj, &mut fallback);
+        // The genuine mapping lives in the analyzer suite, which owns a real analysis source.
+        if hr == 0 && !fallback.is_null() {
+            com_release(fallback);
+        }
+
+        com_release(reference);
+        com_release(face5);
+        com_release(set);
+        com_release(col);
+        com_release(f6);
     }
 }

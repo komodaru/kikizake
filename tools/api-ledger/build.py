@@ -2156,6 +2156,9 @@ NATIVE_API_TESTS = {
         """,
     },
     "tests/windows_dwrite_analyzer_api.rs": {
+        "dwrite_font_fallback1_map_characters_genuine": """
+            IDWriteFontFallback1_MapCharacters
+        """,
         "dwrite_text_analyzer_glyph_shaping": """
             IDWriteTextAnalyzer_GetGlyphPlacements IDWriteTextAnalyzer_GetGlyphs
         """,
@@ -2182,10 +2185,12 @@ NATIVE_API_TESTS = {
             IDWriteFactory_CreateTextLayout IDWriteFactory_CreateTypography IDWriteFactory_GetGdiInterop
             IDWriteFactory_GetSystemFontCollection IDWriteFactory_RegisterFontCollectionLoader
             IDWriteFactory_RegisterFontFileLoader IDWriteFactory_UnregisterFontCollectionLoader
-            IDWriteFactory_UnregisterFontFileLoader IDWriteFontFileLoader_CreateStreamFromKey
-            IDWriteFontFileStream_GetFileSize IDWriteFontFileStream_GetLastWriteTime
-            IDWriteFontFileStream_ReadFileFragment IDWriteFontFileStream_ReleaseFileFragment
-            IDWriteFontFile_Analyze IDWriteFontFile_GetLoader IDWriteFontFile_GetReferenceKey
+            IDWriteFactory_UnregisterFontFileLoader IDWriteFontCollectionLoader_CreateEnumeratorFromKey
+            IDWriteFontFileEnumerator_GetCurrentFontFile IDWriteFontFileEnumerator_MoveNext
+            IDWriteFontFileLoader_CreateStreamFromKey IDWriteFontFileStream_GetFileSize
+            IDWriteFontFileStream_GetLastWriteTime IDWriteFontFileStream_ReadFileFragment
+            IDWriteFontFileStream_ReleaseFileFragment IDWriteFontFile_Analyze IDWriteFontFile_GetLoader
+            IDWriteFontFile_GetReferenceKey
         """,
         "dwrite_text_format_properties": """
             IDWriteTextFormat_GetFlowDirection IDWriteTextFormat_GetFontCollection
@@ -2209,7 +2214,9 @@ NATIVE_API_TESTS = {
             IDWriteTextLayout_GetLineMetrics IDWriteTextLayout_GetMetrics
             IDWriteTextLayout_GetOverhangMetrics IDWriteTextLayout_HitTestPoint
             IDWriteTextLayout_HitTestTextPosition IDWriteTextLayout_HitTestTextRange
-            IDWriteTextLayout_SetFontFamilyName IDWriteTextRenderer_DrawGlyphRun
+            IDWriteTextLayout_SetFontFamilyName IDWriteTextRenderer1_DrawGlyphRun
+            IDWriteTextRenderer1_DrawInlineObject IDWriteTextRenderer1_DrawStrikethrough
+            IDWriteTextRenderer1_DrawUnderline IDWriteTextRenderer_DrawGlyphRun
             IDWriteTextRenderer_DrawInlineObject IDWriteTextRenderer_DrawStrikethrough
             IDWriteTextRenderer_DrawUnderline IDWriteTextRenderer_GetCurrentTransform
             IDWriteTextRenderer_GetPixelsPerDip
@@ -2278,12 +2285,13 @@ NATIVE_API_TESTS = {
             IDWriteFontFace3_GetRecommendedRenderingMode IDWriteFontFace3_GetStretch
             IDWriteFontFace3_GetStyle IDWriteFontFace3_GetWeight IDWriteFontFace3_HasCharacter
             IDWriteFontFace3_IsCharacterLocal IDWriteFontFace3_IsColorFont IDWriteFontFace3_IsGlyphLocal
-            IDWriteFontFace5_Equals IDWriteFontFace5_GetFontResource IDWriteFontFace5_HasVariations
-            IDWriteFontFaceReference_Equals IDWriteFontFaceReference_GetFileSize
-            IDWriteFontFaceReference_GetFileTime IDWriteFontFaceReference_GetLocalFileSize
-            IDWriteFontFaceReference_GetLocality IDWriteFontFamily1_GetFont
-            IDWriteFontFamily1_GetFontLocality IDWriteFontList1_GetFont IDWriteFontList1_GetFontLocality
-            IDWriteFontResource_HasVariations
+            IDWriteFontFace5_Equals IDWriteFontFace5_GetFontAxisValueCount
+            IDWriteFontFace5_GetFontAxisValues IDWriteFontFace5_GetFontResource
+            IDWriteFontFace5_HasVariations IDWriteFontFaceReference_Equals
+            IDWriteFontFaceReference_GetFileSize IDWriteFontFaceReference_GetFileTime
+            IDWriteFontFaceReference_GetLocalFileSize IDWriteFontFaceReference_GetLocality
+            IDWriteFontFamily1_GetFont IDWriteFontFamily1_GetFontLocality IDWriteFontList1_GetFont
+            IDWriteFontList1_GetFontLocality IDWriteFontResource_HasVariations
         """,
         "dwrite_glyph_run_analysis_surface": """
             IDWriteGlyphRunAnalysis_CreateAlphaTexture IDWriteGlyphRunAnalysis_GetAlphaBlendParams
@@ -2292,15 +2300,35 @@ NATIVE_API_TESTS = {
     
     },
     "tests/windows_dwrite_modern_api.rs": {
+        "dwrite_collection2_family2_builder2_surface": """
+            IDWriteFontCollection2_GetFontFamily IDWriteFontCollection2_GetFontFamilyModel
+            IDWriteFontCollection2_GetFontSet IDWriteFontCollection2_GetMatchingFonts
+            IDWriteFontFamily2_GetFontSet IDWriteFontFamily2_GetMatchingFonts IDWriteFontList2_GetFontSet
+            IDWriteFontSet3_GetFontSourceName IDWriteFontSet3_GetFontSourceNameLength
+            IDWriteFontSet3_GetFontSourceType IDWriteFontSet4_ConvertWeightStretchStyleToFontAxisValues
+            IDWriteFontSet4_GetMatchingFonts IDWriteFontSetBuilder2_AddFontFile
+        """,
         "dwrite_color_glyph_pipeline": """
             IDWriteColorGlyphRunEnumerator_GetCurrentRun IDWriteColorGlyphRunEnumerator_MoveNext
             IDWriteFontFace4_GetGlyphImageData IDWriteFontFace4_GetGlyphImageFormats
             IDWriteFontFace4_ReleaseGlyphImageData
         """,
+        "dwrite_download_queue_and_remote_loader": """
+            IDWriteAsyncResult_GetResult IDWriteAsyncResult_GetWaitHandle
+            IDWriteFontDownloadListener_DownloadCompleted IDWriteFontDownloadQueue_AddListener
+            IDWriteFontDownloadQueue_BeginDownload IDWriteFontDownloadQueue_CancelDownload
+            IDWriteFontDownloadQueue_GetGenerationCount IDWriteFontDownloadQueue_IsEmpty
+            IDWriteFontDownloadQueue_RemoveListener
+            IDWriteRemoteFontFileLoader_CreateFontFileReferenceFromUrl
+            IDWriteRemoteFontFileLoader_CreateRemoteStreamFromKey
+            IDWriteRemoteFontFileLoader_GetLocalityFromKey IDWriteRemoteFontFileStream_BeginDownload
+            IDWriteRemoteFontFileStream_GetFileFragmentLocality IDWriteRemoteFontFileStream_GetLocalFileSize
+            IDWriteRemoteFontFileStream_GetLocality
+        """,
         "dwrite_factory4_through_8_manual_dispatch": """
-            IDWriteFactory3_GetFontDownloadQueue IDWriteFactory4_ComputeGlyphOrigins
-            IDWriteFactory4_TranslateColorGlyphRun IDWriteFactory5_AnalyzeContainerType
-            IDWriteFactory8_TranslateColorGlyphRun
+            IDWriteColorGlyphRunEnumerator1_GetCurrentRun IDWriteFactory3_GetFontDownloadQueue
+            IDWriteFactory4_ComputeGlyphOrigins IDWriteFactory4_TranslateColorGlyphRun
+            IDWriteFactory5_AnalyzeContainerType IDWriteFactory8_TranslateColorGlyphRun
         """,
         "dwrite_factory5_loaders_and_unpack": """
             IDWriteFactory5_CreateFontSetBuilder IDWriteFactory5_CreateHttpFontFileLoader
@@ -2350,12 +2378,42 @@ NATIVE_API_TESTS = {
             IDWriteFontResource_GetFontAxisRanges IDWriteFontResource_GetFontFaceIndex
             IDWriteFontResource_GetFontFile IDWriteFontResource_HasVariations
         """,
+        "dwrite_fontface6_7_and_paint_reader": """
+            IDWriteFontFace6_GetFaceNames IDWriteFontFace6_GetFamilyNames IDWriteFontFace7_CreatePaintReader
+            IDWriteFontFace7_GetPaintFeatureLevel IDWritePaintReader_GetGradientStopColors
+            IDWritePaintReader_GetGradientStops IDWritePaintReader_MoveToFirstChild
+            IDWritePaintReader_MoveToNextSibling IDWritePaintReader_MoveToParent
+            IDWritePaintReader_SetColorPaletteIndex IDWritePaintReader_SetCurrentGlyph
+            IDWritePaintReader_SetCustomColorPalette IDWritePaintReader_SetTextColor
+        """,
+        "dwrite_fontset1_collection2_manual_surface": """
+            IDWriteFontSet1_CreateFontFace IDWriteFontSet1_CreateFontResource
+            IDWriteFontSet1_GetFilteredFontIndices IDWriteFontSet1_GetFilteredFonts
+            IDWriteFontSet1_GetFirstFontResources IDWriteFontSet1_GetFontAxisRanges
+            IDWriteFontSet1_GetFontFaceReference IDWriteFontSet1_GetFontLocality
+            IDWriteFontSet1_GetMatchingFonts
+        """,
         "dwrite_fontset_builder_reference_and_resource": """
             IDWriteFontFaceReference_CreateFontFace IDWriteFontFaceReference_CreateFontFaceWithSimulations
             IDWriteFontFaceReference_GetFontFaceIndex IDWriteFontFaceReference_GetFontFile
             IDWriteFontFaceReference_GetLocality IDWriteFontFaceReference_GetSimulations
             IDWriteFontSetBuilder_AddFontFaceReference IDWriteFontSetBuilder_AddFontSet
             IDWriteFontSetBuilder_CreateFontSet
+        """,
+        "dwrite_residual_events_enqueue_and_fallback": """
+            IDWriteFontCollection3_GetExpirationEvent
+            IDWriteFontFaceReference_EnqueueCharacterDownloadRequest
+            IDWriteFontFaceReference_EnqueueFileFragmentDownloadRequest
+            IDWriteFontFaceReference_EnqueueFontDownloadRequest
+            IDWriteFontFaceReference_EnqueueGlyphDownloadRequest IDWriteFontSet2_GetExpirationEvent
+            IDWriteFontSet_FindFontFace
+        """,
+        "dwrite_textformat3_layout4_axis_surface": """
+            IDWriteTextFormat3_GetAutomaticFontAxes IDWriteTextFormat3_GetFontAxisValueCount
+            IDWriteTextFormat3_GetFontAxisValues IDWriteTextFormat3_SetAutomaticFontAxes
+            IDWriteTextFormat3_SetFontAxisValues IDWriteTextLayout4_GetAutomaticFontAxes
+            IDWriteTextLayout4_GetFontAxisValueCount IDWriteTextLayout4_GetFontAxisValues
+            IDWriteTextLayout4_SetAutomaticFontAxes IDWriteTextLayout4_SetFontAxisValues
         """,
     
     },
@@ -2366,8 +2424,8 @@ NATIVE_API_TESTS = {
             IDWriteBitmapRenderTarget_GetMemoryDC IDWriteBitmapRenderTarget_GetPixelsPerDip
             IDWriteBitmapRenderTarget_GetSize IDWriteBitmapRenderTarget_Resize
             IDWriteBitmapRenderTarget_SetCurrentTransform IDWriteBitmapRenderTarget_SetPixelsPerDip
-            IDWriteGdiInterop1_GetFontSignature IDWriteGdiInterop1_GetMatchingFontsByLOGFONT
-            IDWriteGdiInterop_CreateBitmapRenderTarget
+            IDWriteGdiInterop1_CreateFontFromLOGFONT IDWriteGdiInterop1_GetFontSignature
+            IDWriteGdiInterop1_GetMatchingFontsByLOGFONT IDWriteGdiInterop_CreateBitmapRenderTarget
         """,
         "dwrite_gdi_interop_conversions": """
             IDWriteGdiInterop_ConvertFontFaceToLOGFONT IDWriteGdiInterop_ConvertFontToLOGFONT
@@ -2658,6 +2716,7 @@ NATIVE_API_TESTS = {
             IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
         """,
     },
+
     "tests/windows_wic_raw_progress_api.rs": {
         "wic_progress_notification_bridge_executes_when_supported": """
             IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
@@ -2666,6 +2725,7 @@ NATIVE_API_TESTS = {
             IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
         """,
     },
+
     "tests/windows_wic_image_encoder_api.rs": {
         "wic_image_encoder_write_frame_encodes_d2d_bitmap_to_png": """
             IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
@@ -2676,12 +2736,33 @@ NATIVE_API_TESTS = {
         """,
     },
 
-    "tests/windows_wic_raw_progress_api.rs": {
-        "wic_progress_notification_bridge_executes_when_supported": """
-            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
+    "tests/windows_printticket_api.rs": {
+        "printticket_provider_schema_capabilities_and_resources_execute": """
+            PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
+            PTGetPrintCapabilities PTGetPrintDeviceCapabilities PTGetPrintDeviceResources
         """,
-        "wic_develop_raw_method_surface_executes_when_supported": """
-            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
+        "printticket_merge_validate_and_devmode_roundtrip_execute": """
+            PTMergeAndValidatePrintTicket PTConvertPrintTicketToDevMode
+            PTConvertDevModeToPrintTicket PTReleaseMemory
+        """,
+    },
+
+    "tests/windows_dxcore_api.rs": {
+        "dxcore_factory_lists_sorting_workloads_and_notifications_execute": """
+            DXCoreCreateAdapterFactory IDXCoreAdapterFactory_CreateAdapterList
+            IDXCoreAdapterFactory_IsNotificationTypeSupported
+            IDXCoreAdapterFactory_RegisterEventNotification IDXCoreAdapterFactory_UnregisterEventNotification
+            IDXCoreAdapterFactory1_CreateAdapterListByWorkload
+            IDXCoreAdapterList_GetAdapterCount IDXCoreAdapterList_IsStale IDXCoreAdapterList_GetFactory
+            IDXCoreAdapterList_IsAdapterPreferenceSupported IDXCoreAdapterList_Sort
+        """,
+        "dxcore_adapter_properties_states_luid_and_input_properties_execute": """
+            IDXCoreAdapterFactory_GetAdapterByLuid IDXCoreAdapterList_GetAdapter
+            IDXCoreAdapter_IsValid IDXCoreAdapter_IsAttributeSupported IDXCoreAdapter_IsPropertySupported
+            IDXCoreAdapter_GetPropertySize IDXCoreAdapter_GetProperty IDXCoreAdapter_GetFactory
+            IDXCoreAdapter_IsQueryStateSupported IDXCoreAdapter_QueryState
+            IDXCoreAdapter_IsSetStateSupported IDXCoreAdapter_SetState
+            IDXCoreAdapter1_GetPropertyWithInput
         """,
     },
 
