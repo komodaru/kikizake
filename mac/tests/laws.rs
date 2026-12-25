@@ -248,6 +248,18 @@ fn file() -> impl Strategy<Value = Vec<u8>> {
     })
 }
 
+/// A non-zero segment can round to an empty page range. Such a raw address
+/// interval must not by itself establish that the entry is mapped.
+#[test]
+fn a_rounded_away_segment_cannot_supply_an_entry() {
+    let mut file = FILES.iter().find(|(name, _)| name == "segments-text-size-huge").unwrap().1.clone();
+    // Reproduce the failing generated file: set the __TEXT vmaddr to zero.
+    let vmaddr = file.get_mut(128..136).unwrap();
+    assert_eq!(vmaddr, &0x1_0000_0000u64.to_le_bytes());
+    vmaddr.copy_from_slice(&0u64.to_le_bytes());
+    assert_eq!(load(&file, 0), Err(kikizake_mac::load::Refusal::Killed));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(20000))]
 
