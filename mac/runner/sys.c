@@ -415,6 +415,7 @@ void run(void) {
     } else if (same(words[0], "pages") && count == 1) pages();
     else if (same(words[0], "who") && count == 1) who();
     else if (same(words[0], "feed") && count == 2) continue; // (what runner/pass.sh sends to standard input)
+    else if (same(words[0], "piped") && count == 1) continue; // (runner/pass.sh made the pipe)
     else call(count, line);
   }
   reset();
