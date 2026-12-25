@@ -74,7 +74,13 @@ static void dump(const char *name, DWORD count, DWORD size) {
         say(" at ");
         say_dec((DWORD)((const BYTE *)codec[i].name - room));
         say(" ");
-        say_dec((DWORD)((const BYTE *)codec[i].dll - room));
+        say_dec((DWORD)((const BYTE *)codec[i].description - room));
+        say(" ");
+        say_dec((DWORD)((const BYTE *)codec[i].extensions - room));
+        say(" ");
+        say_dec((DWORD)((const BYTE *)codec[i].mime - room));
+        say(" ");
+        say_dec((DWORD)codec[i].dll);
         say(" ");
         say_dec((DWORD)((const BYTE *)codec[i].pattern - room));
         say(" ");
@@ -103,6 +109,9 @@ void entry(void) {
     DWORD count, size, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD token = show_start();
+    status("null1", GdipGetImageDecodersSize(NULL, &size));
+    status("null2", GdipGetImageDecodersSize(&count, NULL));
+    status("enull", GdipGetImageEncodersSize(NULL, NULL));
     status("size", GdipGetImageDecodersSize(&count, &size));
     for (i = 0; i < sizeof room; i++) {
         room[i] = 0xcc;
@@ -120,6 +129,14 @@ void entry(void) {
     status("eget", GdipGetImageEncoders(count, size, (CODEC *)room));
     dump("enc", count, size);
     GdiplusShutdown(token);
+    count = 7;
+    size = 7;
+    status("after", GdipGetImageDecodersSize(&count, &size));
+    say_dec(count);
+    say(" ");
+    say_dec(size);
+    end_line();
+    gp_flush();
     gp_flush();
     ExitProcess(42);
 }
