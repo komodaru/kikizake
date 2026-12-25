@@ -462,16 +462,19 @@ fn draw_shape(sl: &mut Slot, p: &[Pt], filled: bool) -> Res<()> {
 /// v (7 - 4 sqrt 2) / q rounded down (v >= 0, q > 0): the inset of a Bézier's control point,
 /// 1 - 4/3 (sqrt 2 - 1) = (7 - 4 sqrt 2) / 3 of a radius, exactly (MEASURED, GDI.PATH.ELLIPSE:
 /// the irrational's floor at every size, path ellipsebig-* ellipsebigpx-*, where a decimal
-/// 0.5522847498 floors apart from 82800 pixels on). With s = sqrt(32 v^2), irrational for v > 0,
-/// and N = 7 v - isqrt(32 v^2): 7 v - s lies in (N - 1, N), which holds no multiple of q, so its
-/// floor over q is (N - 1)'s.
+/// 0.5522847498 floors apart from 82800 pixels on).
+/// K = floor(2^68 (7 - sqrt(32))) is a fixed-point lower bound.
+/// For C = 7 - sqrt(32), m = floor(C v), d = 7 v - m and v > 0, the integer d^2 - 32 v^2
+/// is at least 1. Therefore C v - m > 1/(14 v), which exceeds v/2^68 for every positive i32.
+/// The lower bound K v / 2^68 cannot cross an integer, so it gives exactly m; dividing m by
+/// the positive integer q then gives floor(C v / q). The product fits u128 and m fits u64.
 pub fn inset_floor(v: i32, q: i32) -> i32 {
     if v <= 0 || q <= 0 {
         return 0;
     }
-    let v = i128::from(v);
-    let n = v.saturating_mul(7).saturating_sub(v.saturating_mul(v).saturating_mul(32).isqrt());
-    i32::try_from(n.saturating_sub(1).div_euclid(i128::from(q))).unwrap_or(i32::MAX)
+    const FACTOR: u128 = 0x157d86660310cdbdd3;
+    let floor = u64::try_from(u128::from(v.unsigned_abs()).saturating_mul(FACTOR) >> 68).unwrap_or(u64::MAX);
+    i32::try_from(floor.div_euclid(u64::from(q.unsigned_abs()))).unwrap_or(i32::MAX)
 }
 
 /// rounded up: the floor plus one (the value irrational) but at 0

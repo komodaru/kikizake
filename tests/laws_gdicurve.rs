@@ -148,6 +148,24 @@ fn inset_is_the_irrationals_floor_for_every_28_4_side() {
     }
 }
 
+#[test]
+fn inset_is_exact_at_large_and_arbitrary_divisors() {
+    for v in [1i32, 2, 3, 82800 * 16, (1 << 27) - 1, 1 << 27,
+              (1 << 30) - 1, 1 << 30, i32::MAX - 1, i32::MAX] {
+        for q in [1i32, 2, 3, 6, 17, 65537, i32::MAX] {
+            let want = i32::try_from(inset_floor(i64::from(v), i64::from(q))).unwrap_or(i32::MAX);
+            assert_eq!(model_inset_floor(v, q), want, "v {v} q {q}");
+            assert_eq!(model_inset_ceil(v, q), want.saturating_add(1), "v {v} q {q}");
+        }
+    }
+    for v in [i32::MIN, -1, 0, 1, i32::MAX] {
+        for q in [i32::MIN, -1, 0] {
+            assert_eq!(model_inset_floor(v, q), 0);
+            assert_eq!(model_inset_ceil(v, q), i32::from(v > 0));
+        }
+    }
+}
+
 /// GDI.PATH.ELLIPSE: Ellipse's figure past 65536 pixels and past the 28.4 range (32-bit
 /// arithmetic: the box's ends and width wrap): every side k from 1 to 64 and within 64 of
 /// 65536, 82800 (where 0.5522847498's inset floors apart from the irrational), 2^27 and 2^28
