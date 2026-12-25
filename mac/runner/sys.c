@@ -177,6 +177,26 @@ static void entries(i64 fd, u64 size, i64 position) {
   }
 }
 
+// Who the process is, as relations that hold on any machine: the real and effective user and
+// group are the same, the process and its parent have numbers and differ, and a file it makes is
+// its effective user's.
+static void who(void) {
+  i64 uid = sys(24, (i64[6]){0}).rax, euid = sys(25, (i64[6]){0}).rax;
+  i64 gid = sys(47, (i64[6]){0}).rax, egid = sys(43, (i64[6]){0}).rax;
+  i64 pid = sys(20, (i64[6]){0}).rax, parent = sys(39, (i64[6]){0}).rax;
+  i64 fd = sys(5, (i64[6]){(i64) "who", 0x202, 0644}).rax;
+  sys(339, (i64[6]){fd, (i64)buffer});
+  // (st_uid of a struct stat with 64-bit inode numbers is at 16)
+  i64 owner = *(u32 *)(buffer + 16);
+  sys(6, (i64[6]){fd});
+  sys(10, (i64[6]){(i64) "who"});
+  i64 held[] = {uid == euid, gid == egid, pid > 1, parent > 0, pid != parent,
+                pid == sys(20, (i64[6]){0}).rax, owner == euid};
+  puts_("who");
+  for (u32 i = 0; i < sizeof held / sizeof *held; i++) { put(' '); dec(held[i]); }
+  put('\n');
+}
+
 // The region of the memory calls: nothing else has the 64 pages before this address and after it.
 #define REGION 0x500000000000
 #define AROUND (64 * 4096)
@@ -393,6 +413,7 @@ void run(void) {
       boundary();
       puts_("tick\n");
     } else if (same(words[0], "pages") && count == 1) pages();
+    else if (same(words[0], "who") && count == 1) who();
     else if (same(words[0], "feed") && count == 2) continue; // (what runner/pass.sh sends to standard input)
     else call(count, line);
   }

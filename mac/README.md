@@ -29,8 +29,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
+| process | 1 | the user, group and process numbers, as their relations |
 
-The specification gives macOS' answer to every line of the 19,514 cases.
+The specification gives macOS' answer to every line of the 19,515 cases.
 
 ## The reference
 

@@ -968,6 +968,13 @@ impl System {
         Err(Errno::NotTty)
     }
 
+    /// Whether the process's real user and group are its effective ones, it and its parent have
+    /// numbers that differ and stay, and a file it makes is its effective user's: all of them do,
+    /// for a program a user starts.
+    pub fn who(&self) -> [bool; 7] {
+        [true; 7]
+    }
+
     /// umask(2): the mask before
     pub fn umask(&mut self, mask: u16) -> u16 {
         std::mem::replace(&mut self.mask, mask & 0o7777)
