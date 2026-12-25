@@ -44,6 +44,33 @@ crate::model::words! {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EngineOp { Xa, Xaqi, Xaquantum, Xaprocessor, Xareg, Xaunreg, Xastart, Xastop, Xacommit, Xaperf, Xadebug }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SimpleVoiceOp { Xamask, Xavdetails, Xavoutvoices, Xadestroy }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ControlOp { Xavol, Xavolget, Xachvol, Xachvolget, Xafilter, Xafilterget, Xaoutfilter, Xaoutfilterget }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MatrixOp { Xaoutmatrix, Xaoutmatrixget }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EffectOp { Xachain, Xafxenable, Xafxdisable, Xafxstate }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EffectParamOp { Xavfxparamset, Xavfxparamget }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SourceOp { Xasstart, Xasstop, Xassubmit, Xassubmitnull, Xasstate, Xasflush, Xasdisc, Xasexitloop, Xasfreq, Xasfreqget, Xassamplerate }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum XapoInfoOp { Xafxqi, Xafxreg }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum XapoControlOp { Xafxinit, Xafxreset, Xafxlock, Xafxunlock, Xafxcalc, Xafxproc, Xafxmeterlevels, Xafxparamset, Xafxparamget }
+
 fn num_at(op: &Op, i: usize) -> Res<i64> { op.tok.get(i).and_then(|t| num(t)).ok_or(Fail::Bad) }
 fn u_at(op: &Op, i: usize) -> Res<u32> { Ok(num_at(op, i)? as u32) }
 fn fbits(f: f32) -> String { format!("{:08x}", f.to_bits()) }
@@ -301,7 +328,7 @@ impl Xaudio2 {
 
     fn voice_dest(&self, tok: &str) -> Option<Dest> {
         if tok == "m" { return Some(Dest::Master) }
-        let body = tok.strip_prefix('v').unwrap_or(tok);
+        let body = tok.trim_prefix('v');
         let n = body.parse::<usize>().ok()?;
         (n < 8).then_some(Dest::Slot(n))
     }
@@ -370,9 +397,9 @@ impl Xaudio2 {
 }
 
 impl Xaudio2 {
-    fn engine_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn engine_op(&mut self, cmd: EngineOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            XaOp::Xa => {
+            EngineOp::Xa => {
                 hit(clause::XAUDIO2_ENGINE);
                 let flags = u_at(op, 1)?;
                 let proc = u_at(op, 2)?;
@@ -388,40 +415,40 @@ impl Xaudio2 {
                 self.running = true;
                 out.push(format!("xa {S_OK:08x} 1"));
             }
-            XaOp::Xaqi => {
+            EngineOp::Xaqi => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 out.push("xaqi 00000000 1 00000000 1".into());
             }
-            XaOp::Xaquantum => {
+            EngineOp::Xaquantum => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 out.push("xaquantum 1 100".into());
             }
-            XaOp::Xaprocessor => {
+            EngineOp::Xaprocessor => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 let p = self.processor;
                 out.push(format!("xaprocessor {p:08x} {} {}", (p != 0) as u32, (p & p.wrapping_sub(1) == 0) as u32));
             }
-            XaOp::Xareg => {
+            EngineOp::Xareg => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 self.registered = true;
                 out.push(hr_line("xareg", S_OK));
             }
-            XaOp::Xaunreg => {
+            EngineOp::Xaunreg => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 self.registered = false;
                 out.push("xaunreg ok".into());
             }
-            XaOp::Xastart => {
+            EngineOp::Xastart => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 self.running = true;
                 out.push(hr_line("xastart", S_OK));
             }
-            XaOp::Xastop => {
+            EngineOp::Xastop => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 self.running = false;
                 out.push("xastop ok".into());
             }
-            XaOp::Xacommit => {
+            EngineOp::Xacommit => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 let set = u_at(op, 1)?;
                 if set == INVALID_OPSET {
@@ -431,17 +458,16 @@ impl Xaudio2 {
                     out.push(hr_line("xacommit", S_OK));
                 }
             }
-            XaOp::Xaperf => {
+            EngineOp::Xaperf => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 hit(clause::XAUDIO2_ENGINE);
                 out.push(format!("xaperf {} {} {} {}", self.active_sources, self.total_sources, self.active_submix, self.active_sources));
             }
-            XaOp::Xadebug => {
+            EngineOp::Xadebug => {
                 if !self.engine { out.push("noxa".into()); return Ok(()) }
                 let _ = (u_at(op, 1)?, u_at(op, 2)?);
                 out.push("xadebug ok".into());
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -550,22 +576,22 @@ impl Xaudio2 {
         }
     }
 
-    fn simple_voice_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn simple_voice_op(&mut self, cmd: SimpleVoiceOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            XaOp::Xamask => {
+            SimpleVoiceOp::Xamask => {
                 hit(clause::XAUDIO2_VOICE_CREATE);
                 if self.master.is_none() { out.push("novoice".into()); return Ok(()) }
                 let ch = self.master.as_ref().map(|v| v.fmt.ch).unwrap_or(0);
                 let mask = match ch { 1 => 0x4, 2 => 0x3, 4 => 0x33, 6 => 0x60f, 8 => 0x63f, _ => 0 };
                 out.push(format!("xamask {S_OK:08x} {mask:08x}"));
             }
-            XaOp::Xavdetails => {
+            SimpleVoiceOp::Xavdetails => {
                 hit(clause::XAUDIO2_VOICE_CREATE);
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let v = self.get_voice(d).unwrap();
                 out.push(format!("xavdetails {:08x} {:08x} {} {}", v.flags, v.flags, v.fmt.ch, v.fmt.rate));
             }
-            XaOp::Xavoutvoices => {
+            SimpleVoiceOp::Xavoutvoices => {
                 hit(clause::XAUDIO2_VOICE_GRAPH);
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let spec = self.parse_sends(op.tok.get(2).ok_or(Fail::Bad)?)?;
@@ -585,7 +611,7 @@ impl Xaudio2 {
                     out.push(hr_line("xavoutvoices", S_OK));
                 }
             }
-            XaOp::Xadestroy => {
+            SimpleVoiceOp::Xadestroy => {
                 let d = self.dest_arg(op, 1)?;
                 match d {
                     Dest::Master => self.master = None,
@@ -602,15 +628,14 @@ impl Xaudio2 {
                 }
                 out.push("xadestroy ok".into());
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn control_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn control_op(&mut self, cmd: ControlOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_VOICE_CONTROL);
         match cmd {
-            XaOp::Xavol => {
+            ControlOp::Xavol => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let bits = u_at(op, 2)?;
                 let opset = u_at(op, 3)?;
@@ -623,11 +648,11 @@ impl Xaudio2 {
                     out.push(hr_line("xavol", XA_E_INVALID_CALL));
                 }
             }
-            XaOp::Xavolget => {
+            ControlOp::Xavolget => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 out.push(format!("xavolget {:08x}", self.get_voice(d).unwrap().volume));
             }
-            XaOp::Xachvol => {
+            ControlOp::Xachvol => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let n = num_at(op, 2)? as usize;
                 let opset = u_at(op, 3)?;
@@ -641,7 +666,7 @@ impl Xaudio2 {
                     out.push(hr_line("xachvol", S_OK));
                 }
             }
-            XaOp::Xachvolget => {
+            ControlOp::Xachvolget => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let n = num_at(op, 2)? as usize;
                 let v = self.get_voice(d).unwrap();
@@ -652,8 +677,8 @@ impl Xaudio2 {
                 };
                 out.push(format!("xachvolget {}", vals.join(" ")));
             }
-            XaOp::Xafilter | XaOp::Xaoutfilter => {
-                let own = cmd == XaOp::Xafilter;
+            ControlOp::Xafilter | ControlOp::Xaoutfilter => {
+                let own = cmd == ControlOp::Xafilter;
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let mut ai = 2;
                 let dest = if own { d } else {
@@ -689,8 +714,8 @@ impl Xaudio2 {
                     out.push(hr_line(if own { "xafilter" } else { "xaoutfilter" }, XA_E_INVALID_CALL));
                 }
             }
-            XaOp::Xafilterget | XaOp::Xaoutfilterget => {
-                let own = cmd == XaOp::Xafilterget;
+            ControlOp::Xafilterget | ControlOp::Xaoutfilterget => {
+                let own = cmd == ControlOp::Xafilterget;
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let v = self.get_voice(d).unwrap();
                 let line = if own {
@@ -707,7 +732,6 @@ impl Xaudio2 {
                 };
                 out.push(line);
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -730,19 +754,19 @@ impl Xaudio2 {
         Ok(Some(entries))
     }
 
-    fn matrix_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn matrix_op(&mut self, cmd: MatrixOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_VOICE_GRAPH);
         let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
         let dest = self.dest_arg(op, 2)?;
         let sc = num_at(op, 3)? as usize;
         let dc = num_at(op, 4)? as usize;
         let Some(dest_voice) = self.get_voice(dest) else {
-            if cmd == XaOp::Xaoutmatrix { out.push(hr_line("xaoutmatrix", XA_E_INVALID_CALL)); }
+            if cmd == MatrixOp::Xaoutmatrix { out.push(hr_line("xaoutmatrix", XA_E_INVALID_CALL)); }
             else { out.push(format!("xaoutmatrixget {}", sentinel(sc * dc).join(" "))); }
             return Ok(());
         };
         let dest_channels = dest_voice.fmt.ch as usize;
-        if cmd == XaOp::Xaoutmatrix {
+        if cmd == MatrixOp::Xaoutmatrix {
             let opset = u_at(op, 5)?;
             let count = sc.saturating_mul(dc);
             if op.tok.len() < 6 + count { return Err(Fail::Bad) }
@@ -777,10 +801,10 @@ impl Xaudio2 {
         Ok(())
     }
 
-    fn effect_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn effect_op(&mut self, cmd: EffectOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_VOICE_CONTROL);
         match cmd {
-            XaOp::Xachain => {
+            EffectOp::Xachain => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let spec = self.parse_chain_spec(op.tok.get(2).ok_or(Fail::Bad)?)?;
                 let Some(entries) = spec else {
@@ -804,12 +828,12 @@ impl Xaudio2 {
                     out.push(hr_line("xachain", XA_E_INVALID_CALL));
                 }
             }
-            XaOp::Xafxenable | XaOp::Xafxdisable => {
+            EffectOp::Xafxenable | EffectOp::Xafxdisable => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let idx = num_at(op, 2)? as usize;
                 let opset = u_at(op, 3)?;
-                let name = if cmd == XaOp::Xafxenable { "xafxenable" } else { "xafxdisable" };
-                let enable = u32::from(cmd == XaOp::Xafxenable);
+                let name = if cmd == EffectOp::Xafxenable { "xafxenable" } else { "xafxdisable" };
+                let enable = u32::from(cmd == EffectOp::Xafxenable);
                 let v = self.get_voice_mut(d).unwrap();
                 if opset == INVALID_OPSET || idx >= v.chain.len() {
                     out.push(hr_line(name, XA_E_INVALID_CALL));
@@ -818,24 +842,23 @@ impl Xaudio2 {
                     out.push(hr_line(name, S_OK));
                 }
             }
-            XaOp::Xafxstate => {
+            EffectOp::Xafxstate => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let idx = num_at(op, 2)? as usize;
                 let v = self.get_voice(d).unwrap();
                 let state = v.chain.get(idx).map(|e| if e.runtime_started { e.active } else { 1 }).unwrap_or(99);
                 out.push(format!("xafxstate {state}"));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn effect_param_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn effect_param_op(&mut self, cmd: EffectParamOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_VOICE_CONTROL);
         let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
         let idx = num_at(op, 2)? as usize;
         match cmd {
-            XaOp::Xavfxparamset => {
+            EffectParamOp::Xavfxparamset => {
                 let hex = op.tok.get(3).ok_or(Fail::Bad)?;
                 if hex != "-" && hex.len() % 2 != 0 { return Err(Fail::Bad) }
                 let bytes = hex_bytes(hex);
@@ -848,7 +871,7 @@ impl Xaudio2 {
                     out.push(hr_line("xavfxparamset", S_OK));
                 }
             }
-            XaOp::Xavfxparamget => {
+            EffectParamOp::Xavfxparamget => {
                 let sz = num_at(op, 3)? as usize;
                 if sz > 256 { return Err(Fail::Bad) }
                 let v = self.get_voice(d).unwrap();
@@ -861,7 +884,7 @@ impl Xaudio2 {
                     return Ok(());
                 };
                 let fxkind = self.fx[entry.fx].as_ref().map(|f| f.kind);
-                let base = self.fx[entry.fx].as_ref().map(|f| f.params.clone()).unwrap_or_default();
+                let base = self.fx[entry.fx].as_ref().map_or_default(|f| f.params.clone());
                 let source = if base.is_empty() { vec![0u8; 1] } else { base };
                 let mut bytes = Vec::with_capacity(sz);
                 while bytes.len() < sz {
@@ -871,19 +894,18 @@ impl Xaudio2 {
                 let _ = fxkind;
                 out.push(format!("xavfxparamget {S_OK:08x} {}", bytes_hex(&bytes)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn source_op(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn source_op(&mut self, cmd: SourceOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_SOURCE);
         match cmd {
-            XaOp::Xasstart | XaOp::Xasstop => {
+            SourceOp::Xasstart | SourceOp::Xasstop => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let flags = u_at(op, 2)?;
                 let opset = u_at(op, 3)?;
-                let start = cmd == XaOp::Xasstart;
+                let start = cmd == SourceOp::Xasstart;
                 let name = if start { "xasstart" } else { "xasstop" };
                 let valid_flags = if start { flags == 0 } else { matches!(flags, 0 | 0x20) };
                 if !valid_flags || opset == INVALID_OPSET || self.get_voice(d).unwrap().kind != VoiceKind::Source {
@@ -900,12 +922,12 @@ impl Xaudio2 {
                 if !start && was_started { self.active_sources = self.active_sources.saturating_sub(1); }
                 out.push(hr_line(name, S_OK));
             }
-            XaOp::Xassubmitnull => {
+            SourceOp::Xassubmitnull => {
                 let Some(_d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let _which = op.tok.get(2).ok_or(Fail::Bad)?;
                 out.push(hr_line("xassubmitnull", XA_E_INVALID_CALL));
             }
-            XaOp::Xassubmit => {
+            SourceOp::Xassubmit => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let flags = u_at(op, 2)?;
                 let bytes = u_at(op, 3)?;
@@ -942,7 +964,7 @@ impl Xaudio2 {
                     out.push(hr_line("xassubmit", XA_E_INVALID_CALL));
                 }
             }
-            XaOp::Xasstate => {
+            SourceOp::Xasstate => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let flags = u_at(op, 2)?;
                 if flags & !0x100 != 0 || self.get_voice(d).unwrap().kind != VoiceKind::Source {
@@ -954,7 +976,7 @@ impl Xaudio2 {
                 let samples = if flags & 0x100 != 0 { 3_435_973_836u64 } else { 0 };
                 out.push(format!("xasstate {ctx} {} {samples}", v.queue.len()));
             }
-            XaOp::Xasflush => {
+            SourceOp::Xasflush => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 if self.get_voice(d).unwrap().kind != VoiceKind::Source {
                     out.push(hr_line("xasflush", XA_E_INVALID_CALL));
@@ -963,16 +985,16 @@ impl Xaudio2 {
                     out.push(hr_line("xasflush", S_OK));
                 }
             }
-            XaOp::Xasdisc => {
+            SourceOp::Xasdisc => {
                 let Some(_d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 out.push(hr_line("xasdisc", S_OK));
             }
-            XaOp::Xasexitloop => {
+            SourceOp::Xasexitloop => {
                 let Some(_d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let opset = u_at(op, 2)?;
                 out.push(hr_line("xasexitloop", if opset == INVALID_OPSET { XA_E_INVALID_CALL } else { S_OK }));
             }
-            XaOp::Xasfreq => {
+            SourceOp::Xasfreq => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let ratio = u_at(op, 2)?;
                 let opset = u_at(op, 3)?;
@@ -984,11 +1006,11 @@ impl Xaudio2 {
                     out.push(hr_line("xasfreq", S_OK));
                 }
             }
-            XaOp::Xasfreqget => {
+            SourceOp::Xasfreqget => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 out.push(format!("xasfreqget {:08x}", self.get_voice(d).unwrap().freq));
             }
-            XaOp::Xassamplerate => {
+            SourceOp::Xassamplerate => {
                 let Some(d) = self.voice_or_print(op, out, 1)? else { return Ok(()) };
                 let rate = u_at(op, 2)?;
                 let v = self.get_voice_mut(d).unwrap();
@@ -1000,7 +1022,6 @@ impl Xaudio2 {
                     out.push(hr_line("xassamplerate", S_OK));
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1057,12 +1078,12 @@ impl Xaudio2 {
         Ok(())
     }
 
-    fn xapo_info(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn xapo_info(&mut self, cmd: XapoInfoOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_XAPO);
         let slot = self.fx_slot(op, 1)?;
         let Some(f) = self.fx[slot].as_ref() else { out.push("nofx".into()); return Ok(()) };
         match cmd {
-            XaOp::Xafxqi => {
+            XapoInfoOp::Xafxqi => {
                 if f.kind == FxKind::Hrtf {
                     hit(clause::XAUDIO2_HRTF);
                     out.push("xafxqi 00000000 1 80004002 0 00000000 1".into());
@@ -1070,7 +1091,7 @@ impl Xaudio2 {
                     out.push("xafxqi 00000000 1 00000000 1 80004002 0".into());
                 }
             }
-            XaOp::Xafxreg => {
+            XapoInfoOp::Xafxreg => {
                 let (flags, name) = match f.kind {
                     FxKind::Meter => (0x3f, "VolumeMeter"),
                     FxKind::AudioReverb => (0x1e, "Reverb"),
@@ -1083,7 +1104,6 @@ impl Xaudio2 {
                 if f.kind == FxKind::Hrtf { hit(clause::XAUDIO2_HRTF); }
                 out.push(format!("xafxreg {S_OK:08x} 1 0 {flags:08x} 1 1 1 1 {name}"));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1152,24 +1172,24 @@ impl Xaudio2 {
         Ok(())
     }
 
-    fn xapo_control(&mut self, cmd: XaOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn xapo_control(&mut self, cmd: XapoControlOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         hit(clause::XAUDIO2_XAPO);
         let slot = self.fx_slot(op, 1)?;
         let Some(kind) = self.fx[slot].as_ref().map(|f| f.kind) else { out.push("nofx".into()); return Ok(()) };
         match cmd {
-            XaOp::Xafxinit => {
+            XapoControlOp::Xafxinit => {
                 let hex = op.tok.get(2).ok_or(Fail::Bad)?;
                 if hex != "-" && hex.len() % 2 != 0 { return Err(Fail::Bad) }
                 out.push(hr_line("xafxinit", S_OK));
             }
-            XaOp::Xafxreset => {
+            XapoControlOp::Xafxreset => {
                 if let Some(f) = self.fx[slot].as_mut() {
                     f.peaks.fill(0.0);
                     f.rms.fill(0.0);
                 }
                 out.push("xafxreset ok".into());
             }
-            XaOp::Xafxlock => {
+            XapoControlOp::Xafxlock => {
                 let input = wavefmt(op.tok.get(2).ok_or(Fail::Bad)?).ok_or(Fail::Bad)?;
                 let output = wavefmt(op.tok.get(3).ok_or(Fail::Bad)?).ok_or(Fail::Bad)?;
                 let maxframes = u_at(op, 4)?;
@@ -1194,16 +1214,16 @@ impl Xaudio2 {
                     out.push(hr_line("xafxlock", XA_E_FORMAT_UNSUPPORTED));
                 }
             }
-            XaOp::Xafxunlock => {
+            XapoControlOp::Xafxunlock => {
                 if let Some(f) = self.fx[slot].as_mut() { f.locked = false; }
                 out.push("xafxunlock ok".into());
             }
-            XaOp::Xafxcalc => {
+            XapoControlOp::Xafxcalc => {
                 let _dir = op.tok.get(2).ok_or(Fail::Bad)?;
                 let n = u_at(op, 3)?;
                 out.push(format!("xafxcalc {n}"));
             }
-            XaOp::Xafxproc => {
+            XapoControlOp::Xafxproc => {
                 let frames = num_at(op, 2)? as usize;
                 let mode = op.tok.get(3).ok_or(Fail::Bad)?.as_str();
                 let enabled = num_at(op, 4)? != 0;
@@ -1236,7 +1256,7 @@ impl Xaudio2 {
                     }
                 }
             }
-            XaOp::Xafxmeterlevels => {
+            XapoControlOp::Xafxmeterlevels => {
                 let n = num_at(op, 2)? as usize;
                 if n > 16 { return Err(Fail::Bad) }
                 let f = self.fx[slot].as_ref().unwrap();
@@ -1245,13 +1265,13 @@ impl Xaudio2 {
                 for i in 0..n { words.push(fbits(f.rms.get(i).copied().unwrap_or(0.0))); }
                 out.push(format!("xafxmeterlevels {}", words.join(" ")));
             }
-            XaOp::Xafxparamset => {
+            XapoControlOp::Xafxparamset => {
                 let hex = op.tok.get(2).ok_or(Fail::Bad)?;
                 if hex.len() % 2 != 0 { return Err(Fail::Bad) }
                 if kind == FxKind::Hrtf { out.push("xafxparamset noparams".into()); }
                 else { out.push("xafxparamset ok".into()); }
             }
-            XaOp::Xafxparamget => {
+            XapoControlOp::Xafxparamget => {
                 let sz = num_at(op, 2)? as usize;
                 if sz > 256 { return Err(Fail::Bad) }
                 if kind == FxKind::Hrtf || kind == FxKind::Meter || kind == FxKind::AudioReverb {
@@ -1265,7 +1285,6 @@ impl Xaudio2 {
                 }
                 out.push(format!("xafxparamget {}", bytes_hex(&bytes)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1429,24 +1448,64 @@ impl Api for Xaudio2 {
     fn op(&mut self, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let Some(cmd) = op.tok.first().and_then(|w| XaOp::parse(w)) else { return Ok(false) };
         match cmd {
-            XaOp::Xa | XaOp::Xaqi | XaOp::Xaquantum | XaOp::Xaprocessor | XaOp::Xareg | XaOp::Xaunreg
-            | XaOp::Xastart | XaOp::Xastop | XaOp::Xacommit | XaOp::Xaperf | XaOp::Xadebug => self.engine_op(cmd, op, out)?,
+            XaOp::Xa => self.engine_op(EngineOp::Xa, op, out)?,
+            XaOp::Xaqi => self.engine_op(EngineOp::Xaqi, op, out)?,
+            XaOp::Xaquantum => self.engine_op(EngineOp::Xaquantum, op, out)?,
+            XaOp::Xaprocessor => self.engine_op(EngineOp::Xaprocessor, op, out)?,
+            XaOp::Xareg => self.engine_op(EngineOp::Xareg, op, out)?,
+            XaOp::Xaunreg => self.engine_op(EngineOp::Xaunreg, op, out)?,
+            XaOp::Xastart => self.engine_op(EngineOp::Xastart, op, out)?,
+            XaOp::Xastop => self.engine_op(EngineOp::Xastop, op, out)?,
+            XaOp::Xacommit => self.engine_op(EngineOp::Xacommit, op, out)?,
+            XaOp::Xaperf => self.engine_op(EngineOp::Xaperf, op, out)?,
+            XaOp::Xadebug => self.engine_op(EngineOp::Xadebug, op, out)?,
             XaOp::Xamaster => self.create_master(op, out)?,
             XaOp::Xasub => self.create_submix(op, out)?,
             XaOp::Xasrc => self.create_source(op, out)?,
-            XaOp::Xamask | XaOp::Xavdetails | XaOp::Xavoutvoices | XaOp::Xadestroy => self.simple_voice_op(cmd, op, out)?,
-            XaOp::Xavol | XaOp::Xavolget | XaOp::Xachvol | XaOp::Xachvolget
-            | XaOp::Xafilter | XaOp::Xafilterget | XaOp::Xaoutfilter | XaOp::Xaoutfilterget => self.control_op(cmd, op, out)?,
-            XaOp::Xaoutmatrix | XaOp::Xaoutmatrixget => self.matrix_op(cmd, op, out)?,
-            XaOp::Xachain | XaOp::Xafxenable | XaOp::Xafxdisable | XaOp::Xafxstate => self.effect_op(cmd, op, out)?,
-            XaOp::Xavfxparamset | XaOp::Xavfxparamget => self.effect_param_op(cmd, op, out)?,
-            XaOp::Xasstart | XaOp::Xasstop | XaOp::Xassubmit | XaOp::Xassubmitnull | XaOp::Xasstate
-            | XaOp::Xasflush | XaOp::Xasdisc | XaOp::Xasexitloop | XaOp::Xasfreq | XaOp::Xasfreqget | XaOp::Xassamplerate => self.source_op(cmd, op, out)?,
+            XaOp::Xamask => self.simple_voice_op(SimpleVoiceOp::Xamask, op, out)?,
+            XaOp::Xavdetails => self.simple_voice_op(SimpleVoiceOp::Xavdetails, op, out)?,
+            XaOp::Xavoutvoices => self.simple_voice_op(SimpleVoiceOp::Xavoutvoices, op, out)?,
+            XaOp::Xadestroy => self.simple_voice_op(SimpleVoiceOp::Xadestroy, op, out)?,
+            XaOp::Xavol => self.control_op(ControlOp::Xavol, op, out)?,
+            XaOp::Xavolget => self.control_op(ControlOp::Xavolget, op, out)?,
+            XaOp::Xachvol => self.control_op(ControlOp::Xachvol, op, out)?,
+            XaOp::Xachvolget => self.control_op(ControlOp::Xachvolget, op, out)?,
+            XaOp::Xafilter => self.control_op(ControlOp::Xafilter, op, out)?,
+            XaOp::Xafilterget => self.control_op(ControlOp::Xafilterget, op, out)?,
+            XaOp::Xaoutfilter => self.control_op(ControlOp::Xaoutfilter, op, out)?,
+            XaOp::Xaoutfilterget => self.control_op(ControlOp::Xaoutfilterget, op, out)?,
+            XaOp::Xaoutmatrix => self.matrix_op(MatrixOp::Xaoutmatrix, op, out)?,
+            XaOp::Xaoutmatrixget => self.matrix_op(MatrixOp::Xaoutmatrixget, op, out)?,
+            XaOp::Xachain => self.effect_op(EffectOp::Xachain, op, out)?,
+            XaOp::Xafxenable => self.effect_op(EffectOp::Xafxenable, op, out)?,
+            XaOp::Xafxdisable => self.effect_op(EffectOp::Xafxdisable, op, out)?,
+            XaOp::Xafxstate => self.effect_op(EffectOp::Xafxstate, op, out)?,
+            XaOp::Xavfxparamset => self.effect_param_op(EffectParamOp::Xavfxparamset, op, out)?,
+            XaOp::Xavfxparamget => self.effect_param_op(EffectParamOp::Xavfxparamget, op, out)?,
+            XaOp::Xasstart => self.source_op(SourceOp::Xasstart, op, out)?,
+            XaOp::Xasstop => self.source_op(SourceOp::Xasstop, op, out)?,
+            XaOp::Xassubmit => self.source_op(SourceOp::Xassubmit, op, out)?,
+            XaOp::Xassubmitnull => self.source_op(SourceOp::Xassubmitnull, op, out)?,
+            XaOp::Xasstate => self.source_op(SourceOp::Xasstate, op, out)?,
+            XaOp::Xasflush => self.source_op(SourceOp::Xasflush, op, out)?,
+            XaOp::Xasdisc => self.source_op(SourceOp::Xasdisc, op, out)?,
+            XaOp::Xasexitloop => self.source_op(SourceOp::Xasexitloop, op, out)?,
+            XaOp::Xasfreq => self.source_op(SourceOp::Xasfreq, op, out)?,
+            XaOp::Xasfreqget => self.source_op(SourceOp::Xasfreqget, op, out)?,
+            XaOp::Xassamplerate => self.source_op(SourceOp::Xassamplerate, op, out)?,
             XaOp::Xafxmake => self.xapo_make(op, out)?,
-            XaOp::Xafxqi | XaOp::Xafxreg => self.xapo_info(cmd, op, out)?,
+            XaOp::Xafxqi => self.xapo_info(XapoInfoOp::Xafxqi, op, out)?,
+            XaOp::Xafxreg => self.xapo_info(XapoInfoOp::Xafxreg, op, out)?,
             XaOp::Xafxfmt => self.xapo_format(op, out)?,
-            XaOp::Xafxinit | XaOp::Xafxreset | XaOp::Xafxlock | XaOp::Xafxunlock | XaOp::Xafxcalc
-            | XaOp::Xafxproc | XaOp::Xafxmeterlevels | XaOp::Xafxparamset | XaOp::Xafxparamget => self.xapo_control(cmd, op, out)?,
+            XaOp::Xafxinit => self.xapo_control(XapoControlOp::Xafxinit, op, out)?,
+            XaOp::Xafxreset => self.xapo_control(XapoControlOp::Xafxreset, op, out)?,
+            XaOp::Xafxlock => self.xapo_control(XapoControlOp::Xafxlock, op, out)?,
+            XaOp::Xafxunlock => self.xapo_control(XapoControlOp::Xafxunlock, op, out)?,
+            XaOp::Xafxcalc => self.xapo_control(XapoControlOp::Xafxcalc, op, out)?,
+            XaOp::Xafxproc => self.xapo_control(XapoControlOp::Xafxproc, op, out)?,
+            XaOp::Xafxmeterlevels => self.xapo_control(XapoControlOp::Xafxmeterlevels, op, out)?,
+            XaOp::Xafxparamset => self.xapo_control(XapoControlOp::Xafxparamset, op, out)?,
+            XaOp::Xafxparamget => self.xapo_control(XapoControlOp::Xafxparamget, op, out)?,
             XaOp::Xahrtfset => self.hrtf_op(op, out)?,
             XaOp::Xasleep => self.sleep_op(op, out)?,
             XaOp::Xacb => self.callbacks_op(out),
