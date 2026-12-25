@@ -66,6 +66,16 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_io_api.rs": {
+        "completion_port_posts_and_receives_single_and_multiple_packets": """
+            CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus
+            GetQueuedCompletionStatusEx
+        """,
+        "overlapped_file_completion_cancel_and_control_surfaces_execute": """
+            DeviceIoControl BindIoCompletionCallback GetOverlappedResult GetOverlappedResultEx
+            CancelIo CancelIoEx CancelSynchronousIo
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
