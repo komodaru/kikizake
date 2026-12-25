@@ -102,11 +102,8 @@ static void status(const char *name, DWORD s) {
 void entry(void) {
     DWORD count, size, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    status("before", GdipGetImageDecodersSize(&count, &size));
     DWORD token = show_start();
     status("size", GdipGetImageDecodersSize(&count, &size));
-    status("null1", GdipGetImageDecodersSize(NULL, &size));
-    status("null2", GdipGetImageDecodersSize(&count, NULL));
     for (i = 0; i < sizeof room; i++) {
         room[i] = 0xcc;
     }
@@ -123,7 +120,6 @@ void entry(void) {
     status("eget", GdipGetImageEncoders(count, size, (CODEC *)room));
     dump("enc", count, size);
     GdiplusShutdown(token);
-    status("after", GdipGetImageDecodersSize(&count, &size));
     gp_flush();
     ExitProcess(42);
 }
