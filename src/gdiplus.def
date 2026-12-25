@@ -274,3 +274,8 @@ GdipLoadImageFromStream@8
 GdipGetImageRawFormat@8
 GdipGetImageHorizontalResolution@8
 GdipGetImageVerticalResolution@8
+GdipLoadImageFromStreamICM@8
+GdipCreateBitmapFromStream@8
+GdipCreateBitmapFromStreamICM@8
+GdipLoadImageFromFile@8
+GdipCreateBitmapFromFile@8
