@@ -6,7 +6,15 @@
 #include "../probe.h"
 #include <ddraw.h>
 
-#define MEASURE(symbol, call) do { HRESULT hr_ = (call); printf("api " #symbol " %08lx\n", (unsigned long)hr_); } while (0)
+/* GetScanLine legitimately answers DDERR_VERTICALBLANKINPROGRESS when the beam is in
+ * the blanking interval. That answer is timing noise here, not a property of the call,
+ * so retry it (and any other call reporting that transient state) briefly. */
+#define MEASURE(symbol, call) do { \
+    HRESULT hr_; \
+    int spin_ = 1000; \
+    do { hr_ = (call); } while (hr_ == DDERR_VERTICALBLANKINPROGRESS && --spin_ > 0); \
+    printf("api " #symbol " %08lx\n", (unsigned long)hr_); \
+} while (0)
 
 /* The video-port interfaces are absent from the mingw headers. Their ABI is the same
  * COM vtable ABI as the typed interfaces above; the slot numbers are the pinned Windows

@@ -19,7 +19,7 @@ api IDirectDraw_GetDisplayMode 00000000
 api IDirectDraw_GetFourCCCodes 00000000
 api IDirectDraw_GetGDISurface 887600ff
 api IDirectDraw_GetMonitorFrequency 00000000
-api IDirectDraw_GetScanLine 88760219
+api IDirectDraw_GetScanLine 00000000
 api IDirectDraw_GetVerticalBlankStatus 00000000
 api IDirectDraw_Initialize 88760005
 api IDirectDraw_RestoreDisplayMode 00000000
@@ -60,7 +60,7 @@ api IDirectDraw4_GetDisplayMode 00000000
 api IDirectDraw4_GetFourCCCodes 00000000
 api IDirectDraw4_GetGDISurface 887600ff
 api IDirectDraw4_GetMonitorFrequency 00000000
-api IDirectDraw4_GetScanLine 88760219
+api IDirectDraw4_GetScanLine 00000000
 api IDirectDraw4_GetVerticalBlankStatus 00000000
 api IDirectDraw4_Initialize 88760005
 api IDirectDraw4_RestoreDisplayMode 00000000
@@ -85,7 +85,7 @@ api IDirectDraw7_GetDisplayMode 00000000
 api IDirectDraw7_GetFourCCCodes 00000000
 api IDirectDraw7_GetGDISurface 887600ff
 api IDirectDraw7_GetMonitorFrequency 00000000
-api IDirectDraw7_GetScanLine 88760219
+api IDirectDraw7_GetScanLine 00000000
 api IDirectDraw7_GetVerticalBlankStatus 00000000
 api IDirectDraw7_Initialize 88760005
 api IDirectDraw7_RestoreDisplayMode 00000000
