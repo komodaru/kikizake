@@ -19,11 +19,14 @@ static void draw(int m, const U16 *text, int size, int ky, int hint) {
     GdipDeleteFont(font);
 }
 
-/* 大きさと倍率の組。gasp の境と、形の大きさがちょうど .5 になる組を含む。 */
+/*
+ * 大きさと倍率の組。gasp の境を含む。
+ * Windows は画素の大きさが同じ字の滑らかさの決め方を覚えていて使い回すので、二つの倍率と下の基線の組は、画素の大きさを重ねない。
+ */
 static void shapes(void) {
-    static const int scales[] = {2, 4, 5, 8, 11, 12};
+    static const int scales[] = {2, 12};
     int i, size;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 2; i++) {
         GdipSetPageScale(graphics, part(scales[i], 3));
         for (size = 14 * 16; size <= 44 * 16; size += 48) {
             if (size * scales[i] <= 64 * 128) {
@@ -32,8 +35,16 @@ static void shapes(void) {
                 draw(scales[i], u"\u4e00I", size, 0, 4);
             }
         }
-        draw(scales[i], u"\u4e00I", 20 * 16, 0, 3);
-        draw(scales[i], u"\u4e00I", 41 * 16, 0, 1);
+    }
+}
+
+/* 形の大きさがちょうど .5 になる組。 */
+static void halves(void) {
+    static const int cases[][2] = {{4, 41}, {5, 44}, {11, 20}, {11, 44}, {12, 41}};
+    int i;
+    for (i = 0; i < 5; i++) {
+        GdipSetPageScale(graphics, part(cases[i][0], 3));
+        draw(cases[i][0], u"\u4e00I", cases[i][1] * 16, 0, 1);
     }
 }
 
@@ -62,6 +73,7 @@ void entry(void) {
     view(200, HEIGHT);
     canvas(ARGB, WHITE);
     shapes();
+    halves();
     baselines();
     GdiplusShutdown(token);
     gp_flush();
