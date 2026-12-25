@@ -66,6 +66,16 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_compression_api.rs": {
+        "compression_buffer_round_trips_all_algorithms": """
+            CreateCompressor CreateDecompressor Compress ResetCompressor ResetDecompressor
+            Decompress CloseDecompressor CloseCompressor
+        """,
+        "compression_information_classes_follow_algorithm_and_mode": """
+            CreateCompressor QueryCompressorInformation SetCompressorInformation CloseCompressor
+            CreateDecompressor QueryDecompressorInformation SetDecompressorInformation CloseDecompressor
+        """,
+    },
     "tests/windows_ddraw_core_api.rs": {
         "ddraw_exports_enumerate_and_create": """
             DirectDrawCreate DirectDrawCreateClipper DirectDrawCreateEx DirectDrawEnumerateA
