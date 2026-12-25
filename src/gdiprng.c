@@ -27,6 +27,23 @@ static void run(const char *name, GPOBJ family, int size, const U16 *text, int l
     static REAL scans[64][4];
     DWORD status, count;
     int i, k, got;
+    static int auto_ranges[8];
+    if (ranges == NULL) {
+        int n = 0;
+        while (text[n] != 0) {
+            n++;
+        }
+        auto_ranges[0] = 0;
+        auto_ranges[1] = n;
+        auto_ranges[2] = 0;
+        auto_ranges[3] = 2;
+        auto_ranges[4] = 2;
+        auto_ranges[5] = n - 3;
+        auto_ranges[6] = n - 1;
+        auto_ranges[7] = 1;
+        ranges = auto_ranges;
+        nranges = 4;
+    }
     format = new_format(typo, flags);
     GdipSetStringFormatAlign(format, align);
     GdipSetStringFormatLineAlign(format, lalign);
@@ -71,7 +88,7 @@ void entry(void) {
     static REAL wide[4], narrow[4], zero[4], zw[4], frac[4], tall[4];
     static const int one[] = {0, 3}, mid[] = {4, 3}, all[] = {0, 7}, empty[] = {2, 0}, space[] = {3, 1}, past[] = {5, 10}, neg[] = {-1, 3}, backs[] = {4, -2};
     static const int many[] = {0, 1, 1, 1, 2, 3, 0, 7};
-    static const int lines[] = {0, 20, 0, 2, 3, 6, 8, 4};
+    static const int past2[] = {6, 1, 7, 0, 7, 1, 0, 8};
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD token = show_start();
     gothic = named(u"MS Gothic");
@@ -86,6 +103,7 @@ void entry(void) {
     frac[0] = part(165, 4); frac[1] = part(323, 4); frac[2] = part(1601, 4); frac[3] = box(50);
     tall[0] = box(10); tall[1] = box(20); tall[2] = box(160); tall[3] = box(10);
 
+    run("edge", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, past2, 4, 4);
     run("one", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, one, 1, 1);
     run("mid", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, mid, 1, 1);
     run("all", gothic, 256, u"abc def", -1, wide, 0, 0, 0, FALSE, all, 1, 1);
@@ -104,24 +122,24 @@ void entry(void) {
     run("zeronoclip", gothic, 256, u"abc def", -1, zero, NO_CLIP, 0, 0, FALSE, all, 1, 1);
     run("zerow", gothic, 256, u"abc def", -1, zw, 0, 0, 0, FALSE, all, 1, 1);
     run("tall", gothic, 256, u"abc def", -1, tall, 0, 0, 0, FALSE, all, 1, 1);
-    run("frac", gothic, 256, u"abc def", -1, frac, 0, 0, 0, FALSE, lines, 4, 4);
-    run("fracodd", gothic, 213, u"abc def", -1, frac, 0, 0, 0, FALSE, lines, 4, 4);
-    run("center", gothic, 213, u"abc def", -1, wide, 0, 1, 1, FALSE, lines, 4, 4);
-    run("far", gothic, 213, u"abc def", -1, wide, 0, 2, 2, FALSE, lines, 4, 4);
-    run("typo", gothic, 213, u"abc def", -1, wide, 0, 0, 0, TRUE, lines, 4, 4);
+    run("frac", gothic, 256, u"abc def", -1, frac, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("fracodd", gothic, 213, u"abc def", -1, frac, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("center", gothic, 213, u"abc def", -1, wide, 0, 1, 1, FALSE, NULL, 4, 4);
+    run("far", gothic, 213, u"abc def", -1, wide, 0, 2, 2, FALSE, NULL, 4, 4);
+    run("typo", gothic, 213, u"abc def", -1, wide, 0, 0, 0, TRUE, NULL, 4, 4);
     run("prop", prop, 320, u"Wave fit", -1, wide, 0, 0, 0, FALSE, many, 4, 4);
     run("proptypo", prop, 320, u"Wave fit", -1, wide, 0, 0, 0, TRUE, many, 4, 4);
-    run("propfrac", prop, 289, u"Wave fit", -1, frac, 0, 1, 0, FALSE, lines, 4, 4);
-    run("wrap", gothic, 256, u"abc def ghij", -1, narrow, 0, 0, 0, FALSE, lines, 4, 4);
-    run("wrapc", gothic, 256, u"abc def ghij", -1, narrow, 0, 1, 1, FALSE, lines, 4, 4);
-    run("wrapprop", prop, 289, u"abc def ghij", -1, narrow, 0, 2, 0, FALSE, lines, 4, 4);
-    run("newline", gothic, 256, u"ab\ncdef", -1, wide, 0, 0, 0, FALSE, lines, 4, 4);
-    run("newlinec", gothic, 213, u"ab\r\ncdefg\n\nh", -1, wide, 0, 1, 0, FALSE, lines, 4, 4);
-    run("trail", gothic, 256, u"ab   ", -1, wide, 0, 0, 0, FALSE, lines, 4, 4);
-    run("trailfar", gothic, 256, u"ab   ", -1, wide, 0, 2, 0, FALSE, lines, 4, 4);
-    run("kanji", gothic, 256, u"\u65e5\u672c ab\u8a9e", -1, wide, 0, 0, 0, FALSE, lines, 4, 4);
-    run("clipped", gothic, 256, u"abc def ghij klm", -1, narrow, 0x2000, 0, 0, FALSE, lines, 4, 4);
-    run("nowrap", gothic, 256, u"abc def ghij klm", -1, narrow, NO_WRAP, 0, 0, FALSE, lines, 4, 4);
+    run("propfrac", prop, 289, u"Wave fit", -1, frac, 0, 1, 0, FALSE, NULL, 4, 4);
+    run("wrap", gothic, 256, u"abc def ghij", -1, narrow, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("wrapc", gothic, 256, u"abc def ghij", -1, narrow, 0, 1, 1, FALSE, NULL, 4, 4);
+    run("wrapprop", prop, 289, u"abc def ghij", -1, narrow, 0, 2, 0, FALSE, NULL, 4, 4);
+    run("newline", gothic, 256, u"ab\ncdef", -1, wide, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("newlinec", gothic, 213, u"ab\r\ncdefg\n\nh", -1, wide, 0, 1, 0, FALSE, NULL, 4, 4);
+    run("trail", gothic, 256, u"ab   ", -1, wide, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("trailfar", gothic, 256, u"ab   ", -1, wide, 0, 2, 0, FALSE, NULL, 4, 4);
+    run("kanji", gothic, 256, u"\u65e5\u672c ab\u8a9e", -1, wide, 0, 0, 0, FALSE, NULL, 4, 4);
+    run("clipped", gothic, 256, u"abc def ghij klm", -1, narrow, 0x2000, 0, 0, FALSE, NULL, 4, 4);
+    run("nowrap", gothic, 256, u"abc def ghij klm", -1, narrow, NO_WRAP, 0, 0, FALSE, NULL, 4, 4);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
