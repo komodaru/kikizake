@@ -399,7 +399,7 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     let after = |across: f32, i: usize| if cps[i] == 9 { ((across / tab).floor() + 1.0) * tab } else { across + adv[i] };
     // a line feed, and a carriage return no line feed follows, end a line
     let newline = |i: usize| cps[i] == 10 || (cps[i] == 13 && cps.get(i + 1) != Some(&10));
-    let wraps = |i: usize| br[i].1 == linebreak::CAN || br[i].1 == linebreak::MUST && i + 1 < cps.len();
+    let wraps = |i: usize| br[i].1 == linebreak::CAN || br[i].1 == linebreak::MUST;
     // lines: [start, end), MEASURED: greedy by the break opportunities, whitespace not counted
     // against the width
     let mut lines = Vec::new();
