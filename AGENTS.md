@@ -1030,6 +1030,11 @@ d2xf 恒等 + world 恒等のプローブで二分測定:
   再記録して bot commit する。実装 commit 直後の api-ledger/spec が stale hash で落ちるのは
   この多段 workflow の途中状態。ローカルでは shirusu の MSVC ビルドが無いので calls は
   再記録できない
+- windows-2025 には audio endpoint が無い。dsound は `nodev`、xaudio2 は mastering voice
+  作成失敗に退化するので、hosted Windows の測定だけで audio suite の既存証跡を消してはいけない。
+  runner 変更が behavior-preserving なら audio-capable machine で新旧 executor 出力が両アーチ
+  byte-identical であることを確認し、既存 stdout を新しい src digest と共に保持する。実挙動が
+  変わる変更は audio endpoint のある Windows で再記録する
 - offline 検証は git plumbing で「実装 commit」と「workflow 後を模した commit」を別に作り、
   後者では全 golden/src を再計算し calls header の src だけを差し替えて ledger を生成すると
   CI 後状態を検証できる
