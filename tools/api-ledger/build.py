@@ -2292,6 +2292,14 @@ NATIVE_API_TESTS = {
     
     },
     "tests/windows_dwrite_modern_api.rs": {
+        "dwrite_collection2_family2_builder2_surface": """
+            IDWriteFontCollection2_GetFontFamily IDWriteFontCollection2_GetFontFamilyModel
+            IDWriteFontCollection2_GetFontSet IDWriteFontCollection2_GetMatchingFonts
+            IDWriteFontFamily2_GetFontSet IDWriteFontFamily2_GetMatchingFonts IDWriteFontList2_GetFontSet
+            IDWriteFontSet3_GetFontSourceName IDWriteFontSet3_GetFontSourceNameLength
+            IDWriteFontSet3_GetFontSourceType IDWriteFontSet4_ConvertWeightStretchStyleToFontAxisValues
+            IDWriteFontSet4_GetMatchingFonts IDWriteFontSetBuilder2_AddFontFile
+        """,
         "dwrite_color_glyph_pipeline": """
             IDWriteColorGlyphRunEnumerator_GetCurrentRun IDWriteColorGlyphRunEnumerator_MoveNext
             IDWriteFontFace4_GetGlyphImageData IDWriteFontFace4_GetGlyphImageFormats
@@ -2350,12 +2358,34 @@ NATIVE_API_TESTS = {
             IDWriteFontResource_GetFontAxisRanges IDWriteFontResource_GetFontFaceIndex
             IDWriteFontResource_GetFontFile IDWriteFontResource_HasVariations
         """,
+        "dwrite_fontface6_7_and_paint_reader": """
+            IDWriteFontFace6_GetFaceNames IDWriteFontFace6_GetFamilyNames IDWriteFontFace7_CreatePaintReader
+            IDWriteFontFace7_GetPaintFeatureLevel IDWritePaintReader_GetGradientStopColors
+            IDWritePaintReader_GetGradientStops IDWritePaintReader_MoveToFirstChild
+            IDWritePaintReader_MoveToNextSibling IDWritePaintReader_MoveToParent
+            IDWritePaintReader_SetColorPaletteIndex IDWritePaintReader_SetCurrentGlyph
+            IDWritePaintReader_SetCustomColorPalette IDWritePaintReader_SetTextColor
+        """,
+        "dwrite_fontset1_collection2_manual_surface": """
+            IDWriteFontSet1_CreateFontFace IDWriteFontSet1_CreateFontResource
+            IDWriteFontSet1_GetFilteredFontIndices IDWriteFontSet1_GetFilteredFonts
+            IDWriteFontSet1_GetFirstFontResources IDWriteFontSet1_GetFontAxisRanges
+            IDWriteFontSet1_GetFontFaceReference IDWriteFontSet1_GetFontLocality
+            IDWriteFontSet1_GetMatchingFonts
+        """,
         "dwrite_fontset_builder_reference_and_resource": """
             IDWriteFontFaceReference_CreateFontFace IDWriteFontFaceReference_CreateFontFaceWithSimulations
             IDWriteFontFaceReference_GetFontFaceIndex IDWriteFontFaceReference_GetFontFile
             IDWriteFontFaceReference_GetLocality IDWriteFontFaceReference_GetSimulations
             IDWriteFontSetBuilder_AddFontFaceReference IDWriteFontSetBuilder_AddFontSet
             IDWriteFontSetBuilder_CreateFontSet
+        """,
+        "dwrite_textformat3_layout4_axis_surface": """
+            IDWriteTextFormat3_GetAutomaticFontAxes IDWriteTextFormat3_GetFontAxisValueCount
+            IDWriteTextFormat3_GetFontAxisValues IDWriteTextFormat3_SetAutomaticFontAxes
+            IDWriteTextFormat3_SetFontAxisValues IDWriteTextLayout4_GetAutomaticFontAxes
+            IDWriteTextLayout4_GetFontAxisValueCount IDWriteTextLayout4_GetFontAxisValues
+            IDWriteTextLayout4_SetAutomaticFontAxes IDWriteTextLayout4_SetFontAxisValues
         """,
     
     },
@@ -2655,34 +2685,7 @@ NATIVE_API_TESTS = {
             IWICBitmapSourceTransform2_GetColorContextsForPixelFormat IWICBitmapFrameChainReader_GetChainedFrameCount IWICBitmapFrameChainReader_GetChainedFrame IWICDisplayAdaptationControl_DoesSupportChangingMaxLuminance IWICDisplayAdaptationControl_SetDisplayMaxLuminance IWICDisplayAdaptationControl_GetDisplayMaxLuminance IWICDisplayAdaptationControl2_SetSdrWhiteLevel IWICDisplayAdaptationControl2_GetSdrWhiteLevel IWICDisplayAdaptationControl2_SetToneMappingMode IWICDisplayAdaptationControl2_GetToneMappingMode IWICDisplayAdaptationControl2_DoesSupportToneMappingMode IWICD3DTextureSource_GetTexture IWICD3DTextureSource_GetTransformedTexture IWICD3DTextureSource_DoesSupportD3DDeviceType IWICD3DTextureSource_GetD3DTextureOptions IWICBitmapFrameChainWriter_AppendFrameToChain IWICBitmapFrameChainWriter_DoesSupportChainType
         """,
         "wic_tone_mapper_and_planar_format_converter_methods_execute": """
-            IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
-        """,
-    },
-    "tests/windows_wic_raw_progress_api.rs": {
-        "wic_progress_notification_bridge_executes_when_supported": """
-            IWICBitmapCodecProgressNotification_RegisterProgressNotification IWICProgressCallback_Notify
-        """,
-        "wic_develop_raw_method_surface_executes_when_supported": """
-            IWICDevelopRaw_QueryRawCapabilitiesInfo IWICDevelopRaw_LoadParameterSet IWICDevelopRaw_GetCurrentParameterSet IWICDevelopRaw_SetExposureCompensation IWICDevelopRaw_GetExposureCompensation IWICDevelopRaw_SetWhitePointRGB IWICDevelopRaw_GetWhitePointRGB IWICDevelopRaw_SetNamedWhitePoint IWICDevelopRaw_GetNamedWhitePoint IWICDevelopRaw_SetWhitePointKelvin IWICDevelopRaw_GetWhitePointKelvin IWICDevelopRaw_GetKelvinRangeInfo IWICDevelopRaw_SetContrast IWICDevelopRaw_GetContrast IWICDevelopRaw_SetGamma IWICDevelopRaw_GetGamma IWICDevelopRaw_SetSharpness IWICDevelopRaw_GetSharpness IWICDevelopRaw_SetSaturation IWICDevelopRaw_GetSaturation IWICDevelopRaw_SetTint IWICDevelopRaw_GetTint IWICDevelopRaw_SetNoiseReduction IWICDevelopRaw_GetNoiseReduction IWICDevelopRaw_SetDestinationColorContext IWICDevelopRaw_SetToneCurve IWICDevelopRaw_GetToneCurve IWICDevelopRaw_SetRotation IWICDevelopRaw_GetRotation IWICDevelopRaw_SetRenderMode IWICDevelopRaw_GetRenderMode IWICDevelopRaw_SetNotificationCallback IWICDevelopRawNotificationCallback_Notify
-        """,
-    },
-    "tests/windows_wic_image_encoder_api.rs": {
-        "wic_image_encoder_write_frame_encodes_d2d_bitmap_to_png": """
-            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
-        """,
-        "wic_image_encoder_frame_thumbnails_decode_and_container_thumbnail_is_explicit": """
-            IWICImagingFactory2_CreateImageEncoder IWICImageEncoder_WriteFrame
-            IWICImageEncoder_WriteFrameThumbnail IWICImageEncoder_WriteThumbnail
-        """,
-    },
-    "tests/windows_printticket_api.rs": {
-        "printticket_provider_schema_capabilities_and_resources_execute": """
-            PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
-            PTGetPrintCapabilities PTGetPrintDeviceCapabilities PTGetPrintDeviceResources
-        """,
-        "printticket_merge_validate_and_devmode_roundtrip_execute": """
-            PTMergeAndValidatePrintTicket PTConvertPrintTicketToDevMode
-            PTConvertDevModeToPrintTicket PTReleaseMemory
+            IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert
         """,
     },
 
