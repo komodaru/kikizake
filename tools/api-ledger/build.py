@@ -277,6 +277,7 @@ NATIVE_API_TESTS = {
             ID2D1Layer_GetSize ID2D1DrawingStateBlock_GetDescription
             ID2D1DrawingStateBlock_GetTextRenderingParams ID2D1DrawingStateBlock_SetDescription
             ID2D1DrawingStateBlock_SetTextRenderingParams
+            ID2D1GradientStopCollection_GetExtendMode
         """,
     },
     "tests/windows_d2d_misc_api.rs": {
@@ -296,6 +297,9 @@ NATIVE_API_TESTS = {
             ID2D1Factory1_CreateDevice ID2D1Factory2_CreateDevice ID2D1Factory3_CreateDevice
             ID2D1Factory4_CreateDevice ID2D1Factory5_CreateDevice ID2D1Factory6_CreateDevice
             ID2D1Factory7_CreateDevice ID2D1Factory8_CreateDevice
+            ID2D1DeviceContext7_GetPaintFeatureLevel
+            ID2D1DeviceContext7_DrawPaintGlyphRun
+            ID2D1DeviceContext7_DrawGlyphRunWithColorSupport
         """,
         "d2d_device_version_chain_creates_contexts": """
             ID2D1Device_CreateDeviceContext ID2D1Device1_CreateDeviceContext ID2D1Device2_CreateDeviceContext
@@ -305,6 +309,9 @@ NATIVE_API_TESTS = {
         "d2d_gdi_metafile_bounds_stream_sink_and_dpi": """
             ID2D1GdiMetafile_GetBounds ID2D1GdiMetafile_Stream ID2D1GdiMetafileSink_ProcessRecord
             ID2D1DeviceContext_GetDpi
+            ID2D1GdiMetafile1_GetDpi
+            ID2D1GdiMetafile1_GetSourceBounds
+            ID2D1GdiMetafileSink1_ProcessRecord
         """,
         "d2d_path_geometry1_compute_point_and_segment_at_length": """
             ID2D1Factory1_CreatePathGeometry ID2D1PathGeometry1_ComputePointAndSegmentAtLength
@@ -315,6 +322,8 @@ NATIVE_API_TESTS = {
             ID2D1Factory1_CreateDrawingStateBlock ID2D1DrawingStateBlock_GetDescription
             ID2D1DrawingStateBlock_GetTextRenderingParams ID2D1DrawingStateBlock_SetDescription
             ID2D1DrawingStateBlock_SetTextRenderingParams
+            ID2D1DrawingStateBlock1_GetDescription
+            ID2D1DrawingStateBlock1_SetDescription
         """,
     },
     "tests/windows_d2d_device_api.rs": {
@@ -381,6 +390,8 @@ NATIVE_API_TESTS = {
             ID2D1ImageSourceFromWic_TrimCache ID2D1ImageSource_OfferResources
             ID2D1ImageSource_TryReclaimResources ID2D1TransformedImageSource_GetProperties
             ID2D1DeviceContext2_GetGradientMeshWorldBounds ID2D1Factory2_CreateGdiMetafile
+            ID2D1ImageSourceFromWic_GetSource
+            ID2D1TransformedImageSource_GetSource
         """,
         "d2d_device_context1_geometry_realizations": """
             ID2D1DeviceContext1_BeginDraw ID2D1DeviceContext1_EndDraw
@@ -394,6 +405,7 @@ NATIVE_API_TESTS = {
             ID2D1DeviceContext3_DrawSpriteBatch ID2D1DeviceContext3_SetAntialiasMode
             ID2D1SpriteBatch_AddSprites ID2D1SpriteBatch_GetSpriteCount ID2D1SpriteBatch_GetSprites
             ID2D1SpriteBatch_Clear
+            ID2D1SpriteBatch_SetSprites
         """,
         "d2d_device_context4_svg_glyph_styles_and_color_glyphs": """
             ID2D1DeviceContext4_BeginDraw ID2D1DeviceContext4_EndDraw ID2D1DeviceContext4_CreateSvgGlyphStyle
@@ -428,6 +440,7 @@ NATIVE_API_TESTS = {
             ID2D1SvgPathData_RemoveCommandsAtEnd ID2D1SvgPathData_RemoveSegmentDataAtEnd
             ID2D1SvgPathData_UpdateCommands ID2D1SvgPathData_UpdateSegmentData ID2D1SvgAttribute_Clone
             ID2D1SvgAttribute_GetElement ID2D1SvgElement_GetTagName ID2D1SvgElement_GetTagNameLength
+            ID2D1SvgDocument_Serialize
         """,
         "d2d_svg_element_tree_navigation_and_mutation": """
             ID2D1SvgDocument_Deserialize ID2D1SvgDocument_GetRoot ID2D1SvgElement_AppendChild
@@ -443,6 +456,8 @@ NATIVE_API_TESTS = {
             ID2D1SvgElement_RemoveAttribute ID2D1SvgElement_SetAttributeValue ID2D1SvgElement_GetAttributeValue
             ID2D1SvgElement_GetAttributeValueLength ID2D1SvgElement_SetTextValue ID2D1SvgElement_GetTextValue
             ID2D1SvgElement_GetTextValueLength
+            ID2D1SvgElement_GetSpecifiedAttributeName
+            ID2D1SvgElement_GetSpecifiedAttributeNameLength
         """,
         "d2d_svg_draw_document_and_path_geometry_sink": """
             ID2D1DeviceContext5_BeginDraw ID2D1DeviceContext5_EndDraw ID2D1DeviceContext5_CreateSvgDocument
@@ -478,6 +493,7 @@ NATIVE_API_TESTS = {
             ID2D1CommandSink_PushLayer ID2D1CommandSink_PopAxisAlignedClip ID2D1CommandSink_PopLayer
             ID2D1CommandSink2_DrawInk ID2D1CommandSink2_DrawGradientMesh ID2D1CommandSink2_DrawGdiMetafile
             ID2D1CommandSink3_DrawSpriteBatch ID2D1CommandSink5_BlendImage
+            ID2D1CommandSink_DrawGdiMetafile
         """,
         "d2d_command_sink_version_fallbacks_for_primitive_blend": """
             ID2D1DeviceContext_CreateCommandList ID2D1DeviceContext_SetTarget ID2D1DeviceContext_BeginDraw
@@ -507,6 +523,10 @@ NATIVE_API_TESTS = {
             ID2D1BorderTransform_GetExtendModeX ID2D1BorderTransform_GetExtendModeY
             ID2D1BorderTransform_SetExtendModeX ID2D1BorderTransform_SetExtendModeY
             ID2D1OffsetTransform_SetOffset ID2D1OffsetTransform_GetOffset
+            ID2D1ConcreteTransform_SetOutputBuffer
+            ID2D1ConcreteTransform_SetCached
+            ID2D1BoundsAdjustmentTransform_SetOutputBounds
+            ID2D1BoundsAdjustmentTransform_GetOutputBounds
         """,
         "d2d_effect_impl_rendering_drives_authoring_callbacks": """
             ID2D1Factory1_RegisterEffectFromString ID2D1Factory1_UnregisterEffect
@@ -542,6 +562,14 @@ NATIVE_API_TESTS = {
             ID2D1BorderTransform_GetExtendModeX ID2D1BorderTransform_GetExtendModeY
             ID2D1BorderTransform_SetExtendModeX ID2D1BorderTransform_SetExtendModeY
             ID2D1OffsetTransform_SetOffset ID2D1OffsetTransform_GetOffset IWICImagingFactory_CreateColorContext
+            ID2D1RenderInfo_SetInputDescription
+            ID2D1RenderInfo_SetInstructionCountHint
+            ID2D1DrawInfo_SetVertexShaderConstantBuffer
+            ID2D1DrawInfo_SetPixelShader
+            ID2D1ComputeInfo_SetComputeShader
+            ID2D1SourceTransform_SetRenderInfo
+            ID2D1SourceTransform_Draw
+            ID2D1AnalysisTransform_ProcessAnalysisResults
         """,
     },
     "tests/windows_fxc_api.rs": {
