@@ -3518,6 +3518,160 @@ NATIVE_API_TESTS = {
     },
 
 
+
+    "tests/windows_xps_printing_api.rs": {
+        "xps_printing_document_lifecycle_and_capabilities_execute": """
+            AbortDoc DeviceCapabilitiesA DeviceCapabilitiesW EndDoc EndPage Escape ExtEscape
+            SetAbortProc StartDocA StartDocW StartPage
+        """,
+        "xps_print_window_draws_a_desktop_window_into_a_memory_bitmap": """
+            PrintWindow
+        """,
+    },
+
+    "tests/windows_xps_com_contracts_api.rs": {
+        "xps_com_contract_vtables_dispatch_all_methods": """
+            IXpsDocumentPackageTarget_GetXpsOMPackageWriter IXpsDocumentPackageTarget_GetXpsOMFactory IXpsDocumentPackageTarget_GetXpsType IXpsDocumentPackageTarget3D_GetXpsOMPackageWriter3D
+            IXpsDocumentPackageTarget3D_GetXpsOMFactory IXpsOMBrush_GetOpacity IXpsOMBrush_SetOpacity IXpsOMCanvas_GetVisuals
+            IXpsOMCanvas_GetUseAliasedEdgeMode IXpsOMCanvas_SetUseAliasedEdgeMode IXpsOMCanvas_GetAccessibilityShortDescription IXpsOMCanvas_SetAccessibilityShortDescription
+            IXpsOMCanvas_GetAccessibilityLongDescription IXpsOMCanvas_SetAccessibilityLongDescription IXpsOMCanvas_GetDictionary IXpsOMCanvas_GetDictionaryLocal
+            IXpsOMCanvas_SetDictionaryLocal IXpsOMCanvas_GetDictionaryResource IXpsOMCanvas_SetDictionaryResource IXpsOMCanvas_Clone
+            IXpsOMColorProfileResource_GetStream IXpsOMColorProfileResource_SetContent IXpsOMColorProfileResourceCollection_GetCount IXpsOMColorProfileResourceCollection_GetAt
+            IXpsOMColorProfileResourceCollection_InsertAt IXpsOMColorProfileResourceCollection_RemoveAt IXpsOMColorProfileResourceCollection_SetAt IXpsOMColorProfileResourceCollection_Append
+            IXpsOMColorProfileResourceCollection_GetByPartName IXpsOMCoreProperties_GetOwner IXpsOMCoreProperties_GetCategory IXpsOMCoreProperties_SetCategory
+            IXpsOMCoreProperties_GetContentStatus IXpsOMCoreProperties_SetContentStatus IXpsOMCoreProperties_GetContentType IXpsOMCoreProperties_SetContentType
+            IXpsOMCoreProperties_GetCreated IXpsOMCoreProperties_SetCreated IXpsOMCoreProperties_GetCreator IXpsOMCoreProperties_SetCreator
+            IXpsOMCoreProperties_GetDescription IXpsOMCoreProperties_SetDescription IXpsOMCoreProperties_GetIdentifier IXpsOMCoreProperties_SetIdentifier
+            IXpsOMCoreProperties_GetKeywords IXpsOMCoreProperties_SetKeywords IXpsOMCoreProperties_GetLanguage IXpsOMCoreProperties_SetLanguage
+            IXpsOMCoreProperties_GetLastModifiedBy IXpsOMCoreProperties_SetLastModifiedBy IXpsOMCoreProperties_GetLastPrinted IXpsOMCoreProperties_SetLastPrinted
+            IXpsOMCoreProperties_GetModified IXpsOMCoreProperties_SetModified IXpsOMCoreProperties_GetRevision IXpsOMCoreProperties_SetRevision
+            IXpsOMCoreProperties_GetSubject IXpsOMCoreProperties_SetSubject IXpsOMCoreProperties_GetTitle IXpsOMCoreProperties_SetTitle
+            IXpsOMCoreProperties_GetVersion IXpsOMCoreProperties_SetVersion IXpsOMCoreProperties_Clone IXpsOMDashCollection_GetCount
+            IXpsOMDashCollection_GetAt IXpsOMDashCollection_InsertAt IXpsOMDashCollection_RemoveAt IXpsOMDashCollection_SetAt
+            IXpsOMDashCollection_Append IXpsOMDictionary_GetOwner IXpsOMDictionary_GetCount IXpsOMDictionary_GetAt
+            IXpsOMDictionary_GetByKey IXpsOMDictionary_GetIndex IXpsOMDictionary_Append IXpsOMDictionary_InsertAt
+            IXpsOMDictionary_RemoveAt IXpsOMDictionary_SetAt IXpsOMDictionary_Clone IXpsOMDocument_GetOwner
+            IXpsOMDocument_GetPageReferences IXpsOMDocument_GetPrintTicketResource IXpsOMDocument_SetPrintTicketResource IXpsOMDocument_GetDocumentStructureResource
+            IXpsOMDocument_SetDocumentStructureResource IXpsOMDocument_GetSignatureBlockResources IXpsOMDocument_Clone IXpsOMDocumentCollection_GetCount
+            IXpsOMDocumentCollection_GetAt IXpsOMDocumentCollection_InsertAt IXpsOMDocumentCollection_RemoveAt IXpsOMDocumentCollection_SetAt
+            IXpsOMDocumentCollection_Append IXpsOMDocumentSequence_GetOwner IXpsOMDocumentSequence_GetDocuments IXpsOMDocumentSequence_GetPrintTicketResource
+            IXpsOMDocumentSequence_SetPrintTicketResource IXpsOMDocumentStructureResource_GetOwner IXpsOMDocumentStructureResource_GetStream IXpsOMDocumentStructureResource_SetContent
+            IXpsOMFontResource_GetStream IXpsOMFontResource_SetContent IXpsOMFontResource_GetEmbeddingOption IXpsOMFontResourceCollection_GetCount
+            IXpsOMFontResourceCollection_GetAt IXpsOMFontResourceCollection_SetAt IXpsOMFontResourceCollection_InsertAt IXpsOMFontResourceCollection_Append
+            IXpsOMFontResourceCollection_RemoveAt IXpsOMFontResourceCollection_GetByPartName IXpsOMGeometry_GetFigures IXpsOMGeometry_GetFillRule
+            IXpsOMGeometry_SetFillRule IXpsOMGeometry_GetTransform IXpsOMGeometry_GetTransformLocal IXpsOMGeometry_SetTransformLocal
+            IXpsOMGeometry_GetTransformLookup IXpsOMGeometry_SetTransformLookup IXpsOMGeometry_Clone IXpsOMGeometryFigure_GetOwner
+            IXpsOMGeometryFigure_GetSegmentData IXpsOMGeometryFigure_GetSegmentTypes IXpsOMGeometryFigure_GetSegmentStrokes IXpsOMGeometryFigure_SetSegments
+            IXpsOMGeometryFigure_GetStartPoint IXpsOMGeometryFigure_SetStartPoint IXpsOMGeometryFigure_GetIsClosed IXpsOMGeometryFigure_SetIsClosed
+            IXpsOMGeometryFigure_GetIsFilled IXpsOMGeometryFigure_SetIsFilled IXpsOMGeometryFigure_GetSegmentCount IXpsOMGeometryFigure_GetSegmentDataCount
+            IXpsOMGeometryFigure_GetSegmentStrokePattern IXpsOMGeometryFigure_Clone IXpsOMGeometryFigureCollection_GetCount IXpsOMGeometryFigureCollection_GetAt
+            IXpsOMGeometryFigureCollection_InsertAt IXpsOMGeometryFigureCollection_RemoveAt IXpsOMGeometryFigureCollection_SetAt IXpsOMGeometryFigureCollection_Append
+            IXpsOMGlyphs_GetUnicodeString IXpsOMGlyphs_GetGlyphIndexCount IXpsOMGlyphs_GetGlyphIndices IXpsOMGlyphs_GetGlyphMappingCount
+            IXpsOMGlyphs_GetGlyphMappings IXpsOMGlyphs_GetProhibitedCaretStopCount IXpsOMGlyphs_GetProhibitedCaretStops IXpsOMGlyphs_GetBidiLevel
+            IXpsOMGlyphs_GetIsSideways IXpsOMGlyphs_GetDeviceFontName IXpsOMGlyphs_GetStyleSimulations IXpsOMGlyphs_SetStyleSimulations
+            IXpsOMGlyphs_GetOrigin IXpsOMGlyphs_SetOrigin IXpsOMGlyphs_GetFontRenderingEmSize IXpsOMGlyphs_SetFontRenderingEmSize
+            IXpsOMGlyphs_GetFontResource IXpsOMGlyphs_SetFontResource IXpsOMGlyphs_GetFontFaceIndex IXpsOMGlyphs_SetFontFaceIndex
+            IXpsOMGlyphs_GetFillBrush IXpsOMGlyphs_GetFillBrushLocal IXpsOMGlyphs_SetFillBrushLocal IXpsOMGlyphs_GetFillBrushLookup
+            IXpsOMGlyphs_SetFillBrushLookup IXpsOMGlyphs_GetGlyphsEditor IXpsOMGlyphs_Clone IXpsOMGlyphsEditor_ApplyEdits
+            IXpsOMGlyphsEditor_GetUnicodeString IXpsOMGlyphsEditor_SetUnicodeString IXpsOMGlyphsEditor_GetGlyphIndexCount IXpsOMGlyphsEditor_GetGlyphIndices
+            IXpsOMGlyphsEditor_SetGlyphIndices IXpsOMGlyphsEditor_GetGlyphMappingCount IXpsOMGlyphsEditor_GetGlyphMappings IXpsOMGlyphsEditor_SetGlyphMappings
+            IXpsOMGlyphsEditor_GetProhibitedCaretStopCount IXpsOMGlyphsEditor_GetProhibitedCaretStops IXpsOMGlyphsEditor_SetProhibitedCaretStops IXpsOMGlyphsEditor_GetBidiLevel
+            IXpsOMGlyphsEditor_SetBidiLevel IXpsOMGlyphsEditor_GetIsSideways IXpsOMGlyphsEditor_SetIsSideways IXpsOMGlyphsEditor_GetDeviceFontName
+            IXpsOMGlyphsEditor_SetDeviceFontName IXpsOMGradientBrush_GetGradientStops IXpsOMGradientBrush_GetTransform IXpsOMGradientBrush_GetTransformLocal
+            IXpsOMGradientBrush_SetTransformLocal IXpsOMGradientBrush_GetTransformLookup IXpsOMGradientBrush_SetTransformLookup IXpsOMGradientBrush_GetSpreadMethod
+            IXpsOMGradientBrush_SetSpreadMethod IXpsOMGradientBrush_GetColorInterpolationMode IXpsOMGradientBrush_SetColorInterpolationMode IXpsOMGradientStop_GetOwner
+            IXpsOMGradientStop_GetOffset IXpsOMGradientStop_SetOffset IXpsOMGradientStop_GetColor IXpsOMGradientStop_SetColor
+            IXpsOMGradientStop_Clone IXpsOMGradientStopCollection_GetCount IXpsOMGradientStopCollection_GetAt IXpsOMGradientStopCollection_InsertAt
+            IXpsOMGradientStopCollection_RemoveAt IXpsOMGradientStopCollection_SetAt IXpsOMGradientStopCollection_Append IXpsOMImageBrush_GetImageResource
+            IXpsOMImageBrush_SetImageResource IXpsOMImageBrush_GetColorProfileResource IXpsOMImageBrush_SetColorProfileResource IXpsOMImageBrush_Clone
+            IXpsOMImageResource_GetStream IXpsOMImageResource_SetContent IXpsOMImageResource_GetImageType IXpsOMImageResourceCollection_GetCount
+            IXpsOMImageResourceCollection_GetAt IXpsOMImageResourceCollection_InsertAt IXpsOMImageResourceCollection_RemoveAt IXpsOMImageResourceCollection_SetAt
+            IXpsOMImageResourceCollection_Append IXpsOMImageResourceCollection_GetByPartName IXpsOMLinearGradientBrush_GetStartPoint IXpsOMLinearGradientBrush_SetStartPoint
+            IXpsOMLinearGradientBrush_GetEndPoint IXpsOMLinearGradientBrush_SetEndPoint IXpsOMLinearGradientBrush_Clone IXpsOMMatrixTransform_GetMatrix
+            IXpsOMMatrixTransform_SetMatrix IXpsOMMatrixTransform_Clone IXpsOMNameCollection_GetCount IXpsOMNameCollection_GetAt
+            IXpsOMObjectFactory_CreatePackage IXpsOMObjectFactory_CreatePackageFromFile IXpsOMObjectFactory_CreatePackageFromStream IXpsOMObjectFactory_CreateStoryFragmentsResource
+            IXpsOMObjectFactory_CreateDocumentStructureResource IXpsOMObjectFactory_CreateSignatureBlockResource IXpsOMObjectFactory_CreateRemoteDictionaryResource IXpsOMObjectFactory_CreateRemoteDictionaryResourceFromStream
+            IXpsOMObjectFactory_CreatePartResources IXpsOMObjectFactory_CreateDocumentSequence IXpsOMObjectFactory_CreateDocument IXpsOMObjectFactory_CreatePageReference
+            IXpsOMObjectFactory_CreatePage IXpsOMObjectFactory_CreatePageFromStream IXpsOMObjectFactory_CreateCanvas IXpsOMObjectFactory_CreateGlyphs
+            IXpsOMObjectFactory_CreatePath IXpsOMObjectFactory_CreateGeometry IXpsOMObjectFactory_CreateGeometryFigure IXpsOMObjectFactory_CreateMatrixTransform
+            IXpsOMObjectFactory_CreateSolidColorBrush IXpsOMObjectFactory_CreateColorProfileResource IXpsOMObjectFactory_CreateImageBrush IXpsOMObjectFactory_CreateVisualBrush
+            IXpsOMObjectFactory_CreateImageResource IXpsOMObjectFactory_CreatePrintTicketResource IXpsOMObjectFactory_CreateFontResource IXpsOMObjectFactory_CreateGradientStop
+            IXpsOMObjectFactory_CreateLinearGradientBrush IXpsOMObjectFactory_CreateRadialGradientBrush IXpsOMObjectFactory_CreateCoreProperties IXpsOMObjectFactory_CreateDictionary
+            IXpsOMObjectFactory_CreatePartUriCollection IXpsOMObjectFactory_CreatePackageWriterOnFile IXpsOMObjectFactory_CreatePackageWriterOnStream IXpsOMObjectFactory_CreatePartUri
+            IXpsOMObjectFactory_CreateReadOnlyStreamOnFile IXpsOMObjectFactory1_GetDocumentTypeFromFile IXpsOMObjectFactory1_GetDocumentTypeFromStream IXpsOMObjectFactory1_ConvertHDPhotoToJpegXR
+            IXpsOMObjectFactory1_ConvertJpegXRToHDPhoto IXpsOMObjectFactory1_CreatePackageWriterOnFile1 IXpsOMObjectFactory1_CreatePackageWriterOnStream1 IXpsOMObjectFactory1_CreatePackage1
+            IXpsOMObjectFactory1_CreatePackageFromStream1 IXpsOMObjectFactory1_CreatePackageFromFile1 IXpsOMObjectFactory1_CreatePage1 IXpsOMObjectFactory1_CreatePageFromStream1
+            IXpsOMObjectFactory1_CreateRemoteDictionaryResourceFromStream1 IXpsOMPackage_GetDocumentSequence IXpsOMPackage_SetDocumentSequence IXpsOMPackage_GetCoreProperties
+            IXpsOMPackage_SetCoreProperties IXpsOMPackage_GetDiscardControlPartName IXpsOMPackage_SetDiscardControlPartName IXpsOMPackage_GetThumbnailResource
+            IXpsOMPackage_SetThumbnailResource IXpsOMPackage_WriteToFile IXpsOMPackage_WriteToStream IXpsOMPackage1_GetDocumentType
+            IXpsOMPackage1_WriteToFile1 IXpsOMPackage1_WriteToStream1 IXpsOMPackageTarget_CreateXpsOMPackageWriter IXpsOMPackageWriter_StartNewDocument
+            IXpsOMPackageWriter_AddPage IXpsOMPackageWriter_AddResource IXpsOMPackageWriter_Close IXpsOMPackageWriter_IsClosed
+            IXpsOMPackageWriter3D_AddModelTexture IXpsOMPackageWriter3D_SetModelPrintTicket IXpsOMPage_GetOwner IXpsOMPage_GetVisuals
+            IXpsOMPage_GetPageDimensions IXpsOMPage_SetPageDimensions IXpsOMPage_GetContentBox IXpsOMPage_SetContentBox
+            IXpsOMPage_GetBleedBox IXpsOMPage_SetBleedBox IXpsOMPage_GetLanguage IXpsOMPage_SetLanguage
+            IXpsOMPage_GetName IXpsOMPage_SetName IXpsOMPage_GetIsHyperlinkTarget IXpsOMPage_SetIsHyperlinkTarget
+            IXpsOMPage_GetDictionary IXpsOMPage_GetDictionaryLocal IXpsOMPage_SetDictionaryLocal IXpsOMPage_GetDictionaryResource
+            IXpsOMPage_SetDictionaryResource IXpsOMPage_Write IXpsOMPage_GenerateUnusedLookupKey IXpsOMPage_Clone
+            IXpsOMPage1_GetDocumentType IXpsOMPage1_Write1 IXpsOMPageReference_GetOwner IXpsOMPageReference_GetPage
+            IXpsOMPageReference_SetPage IXpsOMPageReference_DiscardPage IXpsOMPageReference_IsPageLoaded IXpsOMPageReference_GetAdvisoryPageDimensions
+            IXpsOMPageReference_SetAdvisoryPageDimensions IXpsOMPageReference_GetStoryFragmentsResource IXpsOMPageReference_SetStoryFragmentsResource IXpsOMPageReference_GetPrintTicketResource
+            IXpsOMPageReference_SetPrintTicketResource IXpsOMPageReference_GetThumbnailResource IXpsOMPageReference_SetThumbnailResource IXpsOMPageReference_CollectLinkTargets
+            IXpsOMPageReference_CollectPartResources IXpsOMPageReference_HasRestrictedFonts IXpsOMPageReference_Clone IXpsOMPageReferenceCollection_GetCount
+            IXpsOMPageReferenceCollection_GetAt IXpsOMPageReferenceCollection_InsertAt IXpsOMPageReferenceCollection_RemoveAt IXpsOMPageReferenceCollection_SetAt
+            IXpsOMPageReferenceCollection_Append IXpsOMPart_GetPartName IXpsOMPart_SetPartName IXpsOMPartResources_GetFontResources
+            IXpsOMPartResources_GetImageResources IXpsOMPartResources_GetColorProfileResources IXpsOMPartResources_GetRemoteDictionaryResources IXpsOMPartUriCollection_GetCount
+            IXpsOMPartUriCollection_GetAt IXpsOMPartUriCollection_InsertAt IXpsOMPartUriCollection_RemoveAt IXpsOMPartUriCollection_SetAt
+            IXpsOMPartUriCollection_Append IXpsOMPath_GetGeometry IXpsOMPath_GetGeometryLocal IXpsOMPath_SetGeometryLocal
+            IXpsOMPath_GetGeometryLookup IXpsOMPath_SetGeometryLookup IXpsOMPath_GetAccessibilityShortDescription IXpsOMPath_SetAccessibilityShortDescription
+            IXpsOMPath_GetAccessibilityLongDescription IXpsOMPath_SetAccessibilityLongDescription IXpsOMPath_GetSnapsToPixels IXpsOMPath_SetSnapsToPixels
+            IXpsOMPath_GetStrokeBrush IXpsOMPath_GetStrokeBrushLocal IXpsOMPath_SetStrokeBrushLocal IXpsOMPath_GetStrokeBrushLookup
+            IXpsOMPath_SetStrokeBrushLookup IXpsOMPath_GetStrokeDashes IXpsOMPath_GetStrokeDashCap IXpsOMPath_SetStrokeDashCap
+            IXpsOMPath_GetStrokeDashOffset IXpsOMPath_SetStrokeDashOffset IXpsOMPath_GetStrokeStartLineCap IXpsOMPath_SetStrokeStartLineCap
+            IXpsOMPath_GetStrokeEndLineCap IXpsOMPath_SetStrokeEndLineCap IXpsOMPath_GetStrokeLineJoin IXpsOMPath_SetStrokeLineJoin
+            IXpsOMPath_GetStrokeMiterLimit IXpsOMPath_SetStrokeMiterLimit IXpsOMPath_GetStrokeThickness IXpsOMPath_SetStrokeThickness
+            IXpsOMPath_GetFillBrush IXpsOMPath_GetFillBrushLocal IXpsOMPath_SetFillBrushLocal IXpsOMPath_GetFillBrushLookup
+            IXpsOMPath_SetFillBrushLookup IXpsOMPath_Clone IXpsOMPrintTicketResource_GetStream IXpsOMPrintTicketResource_SetContent
+            IXpsOMRadialGradientBrush_GetCenter IXpsOMRadialGradientBrush_SetCenter IXpsOMRadialGradientBrush_GetRadiiSizes IXpsOMRadialGradientBrush_SetRadiiSizes
+            IXpsOMRadialGradientBrush_GetGradientOrigin IXpsOMRadialGradientBrush_SetGradientOrigin IXpsOMRadialGradientBrush_Clone IXpsOMRemoteDictionaryResource_GetDictionary
+            IXpsOMRemoteDictionaryResource_SetDictionary IXpsOMRemoteDictionaryResource1_GetDocumentType IXpsOMRemoteDictionaryResource1_Write1 IXpsOMRemoteDictionaryResourceCollection_GetCount
+            IXpsOMRemoteDictionaryResourceCollection_GetAt IXpsOMRemoteDictionaryResourceCollection_InsertAt IXpsOMRemoteDictionaryResourceCollection_RemoveAt IXpsOMRemoteDictionaryResourceCollection_SetAt
+            IXpsOMRemoteDictionaryResourceCollection_Append IXpsOMRemoteDictionaryResourceCollection_GetByPartName IXpsOMShareable_GetOwner IXpsOMShareable_GetType
+            IXpsOMSignatureBlockResource_GetOwner IXpsOMSignatureBlockResource_GetStream IXpsOMSignatureBlockResource_SetContent IXpsOMSignatureBlockResourceCollection_GetCount
+            IXpsOMSignatureBlockResourceCollection_GetAt IXpsOMSignatureBlockResourceCollection_InsertAt IXpsOMSignatureBlockResourceCollection_RemoveAt IXpsOMSignatureBlockResourceCollection_SetAt
+            IXpsOMSignatureBlockResourceCollection_Append IXpsOMSignatureBlockResourceCollection_GetByPartName IXpsOMSolidColorBrush_GetColor IXpsOMSolidColorBrush_SetColor
+            IXpsOMSolidColorBrush_Clone IXpsOMStoryFragmentsResource_GetOwner IXpsOMStoryFragmentsResource_GetStream IXpsOMStoryFragmentsResource_SetContent
+            IXpsOMThumbnailGenerator_GenerateThumbnail IXpsOMTileBrush_GetTransform IXpsOMTileBrush_GetTransformLocal IXpsOMTileBrush_SetTransformLocal
+            IXpsOMTileBrush_GetTransformLookup IXpsOMTileBrush_SetTransformLookup IXpsOMTileBrush_GetViewbox IXpsOMTileBrush_SetViewbox
+            IXpsOMTileBrush_GetViewport IXpsOMTileBrush_SetViewport IXpsOMTileBrush_GetTileMode IXpsOMTileBrush_SetTileMode
+            IXpsOMVisual_GetTransform IXpsOMVisual_GetTransformLocal IXpsOMVisual_SetTransformLocal IXpsOMVisual_GetTransformLookup
+            IXpsOMVisual_SetTransformLookup IXpsOMVisual_GetClipGeometry IXpsOMVisual_GetClipGeometryLocal IXpsOMVisual_SetClipGeometryLocal
+            IXpsOMVisual_GetClipGeometryLookup IXpsOMVisual_SetClipGeometryLookup IXpsOMVisual_GetOpacity IXpsOMVisual_SetOpacity
+            IXpsOMVisual_GetOpacityMaskBrush IXpsOMVisual_GetOpacityMaskBrushLocal IXpsOMVisual_SetOpacityMaskBrushLocal IXpsOMVisual_GetOpacityMaskBrushLookup
+            IXpsOMVisual_SetOpacityMaskBrushLookup IXpsOMVisual_GetName IXpsOMVisual_SetName IXpsOMVisual_GetIsHyperlinkTarget
+            IXpsOMVisual_SetIsHyperlinkTarget IXpsOMVisual_GetHyperlinkNavigateUri IXpsOMVisual_SetHyperlinkNavigateUri IXpsOMVisual_GetLanguage
+            IXpsOMVisual_SetLanguage IXpsOMVisualBrush_GetVisual IXpsOMVisualBrush_GetVisualLocal IXpsOMVisualBrush_SetVisualLocal
+            IXpsOMVisualBrush_GetVisualLookup IXpsOMVisualBrush_SetVisualLookup IXpsOMVisualBrush_Clone IXpsOMVisualCollection_GetCount
+            IXpsOMVisualCollection_GetAt IXpsOMVisualCollection_InsertAt IXpsOMVisualCollection_RemoveAt IXpsOMVisualCollection_SetAt
+            IXpsOMVisualCollection_Append IXpsSignature_GetSignatureId IXpsSignature_GetSignatureValue IXpsSignature_GetCertificateEnumerator
+            IXpsSignature_GetSigningTime IXpsSignature_GetSigningTimeFormat IXpsSignature_GetSignaturePartName IXpsSignature_Verify
+            IXpsSignature_GetPolicy IXpsSignature_GetCustomObjectEnumerator IXpsSignature_GetCustomReferenceEnumerator IXpsSignature_GetSignatureXml
+            IXpsSignature_SetSignatureXml IXpsSignatureBlock_GetRequests IXpsSignatureBlock_GetPartName IXpsSignatureBlock_GetDocumentIndex
+            IXpsSignatureBlock_GetDocumentName IXpsSignatureBlock_CreateRequest IXpsSignatureBlockCollection_GetCount IXpsSignatureBlockCollection_GetAt
+            IXpsSignatureBlockCollection_RemoveAt IXpsSignatureCollection_GetCount IXpsSignatureCollection_GetAt IXpsSignatureCollection_RemoveAt
+            IXpsSignatureManager_LoadPackageFile IXpsSignatureManager_LoadPackageStream IXpsSignatureManager_Sign IXpsSignatureManager_GetSignatureOriginPartName
+            IXpsSignatureManager_SetSignatureOriginPartName IXpsSignatureManager_GetSignatures IXpsSignatureManager_AddSignatureBlock IXpsSignatureManager_GetSignatureBlocks
+            IXpsSignatureManager_CreateSigningOptions IXpsSignatureManager_SavePackageToFile IXpsSignatureManager_SavePackageToStream IXpsSignatureRequest_GetIntent
+            IXpsSignatureRequest_SetIntent IXpsSignatureRequest_GetRequestedSigner IXpsSignatureRequest_SetRequestedSigner IXpsSignatureRequest_GetRequestSignByDate
+            IXpsSignatureRequest_SetRequestSignByDate IXpsSignatureRequest_GetSigningLocale IXpsSignatureRequest_SetSigningLocale IXpsSignatureRequest_GetSpotLocation
+            IXpsSignatureRequest_SetSpotLocation IXpsSignatureRequest_GetRequestId IXpsSignatureRequest_GetSignature IXpsSignatureRequestCollection_GetCount
+            IXpsSignatureRequestCollection_GetAt IXpsSignatureRequestCollection_RemoveAt IXpsSigningOptions_GetSignatureId IXpsSigningOptions_SetSignatureId
+            IXpsSigningOptions_GetSignatureMethod IXpsSigningOptions_SetSignatureMethod IXpsSigningOptions_GetDigestMethod IXpsSigningOptions_SetDigestMethod
+            IXpsSigningOptions_GetSignaturePartName IXpsSigningOptions_SetSignaturePartName IXpsSigningOptions_GetPolicy IXpsSigningOptions_SetPolicy
+            IXpsSigningOptions_GetSigningTimeFormat IXpsSigningOptions_SetSigningTimeFormat IXpsSigningOptions_GetCustomObjects IXpsSigningOptions_GetCustomReferences
+            IXpsSigningOptions_GetCertificateSet IXpsSigningOptions_GetFlags IXpsSigningOptions_SetFlags
+        """,
+    },
+
     "tests/windows_printticket_api.rs": {
         "printticket_provider_schema_capabilities_and_resources_execute": """
             PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
