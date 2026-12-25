@@ -240,7 +240,8 @@ fn dwrite_bitmap_render_target_draws_real_ink() {
             assert_eq!(get_data(target2, data.as_mut_ptr()), 0, "bitmap data");
             let w = u32::from_le_bytes(data[0..4].try_into().unwrap());
             let h = u32::from_le_bytes(data[4..8].try_into().unwrap());
-            let pixels = usize::from_le_bytes(data[8..16].try_into().unwrap());
+            let pointer_bytes = std::mem::size_of::<usize>();
+            let pixels = usize::from_le_bytes(data[8..8 + pointer_bytes].try_into().unwrap());
             assert_eq!((w, h), (96, 48), "the resized dimensions");
             assert_ne!(pixels, 0, "a real pixel buffer");
             // The ink drawn earlier is visible through the direct memory view.

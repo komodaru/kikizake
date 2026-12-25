@@ -2222,7 +2222,8 @@ NATIVE_API_TESTS = {
             IDWriteFontFileLoader_CreateStreamFromKey IDWriteFontFileStream_GetFileSize
             IDWriteFontFileStream_GetLastWriteTime IDWriteFontFileStream_ReadFileFragment
             IDWriteFontFileStream_ReleaseFileFragment IDWriteFontFile_Analyze IDWriteFontFile_GetLoader
-            IDWriteFontFile_GetReferenceKey
+            IDWriteFontFile_GetReferenceKey IDWriteLocalFontFileLoader_GetFilePathFromKey
+            IDWriteLocalFontFileLoader_GetFilePathLengthFromKey IDWriteLocalFontFileLoader_GetLastWriteTimeFromKey
         """,
         "dwrite_text_format_properties": """
             IDWriteTextFormat_GetFlowDirection IDWriteTextFormat_GetFontCollection
@@ -2449,6 +2450,12 @@ NATIVE_API_TESTS = {
             IDWriteTextLayout4_SetAutomaticFontAxes IDWriteTextLayout4_SetFontAxisValues
         """,
     
+    },
+    "tests/windows_dwritecore_render_api.rs": {
+        "dwritecore_bitmap_render_target3_color_methods_execute": """
+            IDWriteBitmapRenderTarget3_DrawGlyphRunWithColorSupport IDWriteBitmapRenderTarget3_DrawPaintGlyphRun
+            IDWriteBitmapRenderTarget3_GetPaintFeatureLevel
+        """,
     },
     "tests/windows_dwrite_render_api.rs": {
         "dwrite_bitmap_render_target_draws_real_ink": """
