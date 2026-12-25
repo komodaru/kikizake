@@ -3274,6 +3274,184 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_printing_invalid_api.rs": {
+        "printing_spooler_invalid_handles_and_null_arguments_are_rejected": """
+            AddFormA AddFormW AddJobA AddMonitorA
+            AddMonitorW AddPortA AddPortW AddPrintDeviceObject
+            AddPrintProcessorA AddPrintProcessorW AddPrintProvidorA AddPrintProvidorW
+            AddPrinterA AddPrinterConnection2A AddPrinterConnection2W AddPrinterConnectionA
+            AddPrinterConnectionW AddPrinterDriverA AddPrinterDriverExA AddPrinterDriverExW
+            AddPrinterDriverW AddPrinterW AppendPrinterNotifyInfoData CallRouterFindFirstPrinterChangeNotification
+            CloseSpoolFileHandle CommitSpoolData CommonPropertySheetUIA CommonPropertySheetUIW
+            CorePrinterDriverInstalledA CorePrinterDriverInstalledW CreatePrintAsyncNotifyChannel DeleteFormA
+            DeleteFormW DeleteMonitorA DeleteMonitorW DeletePortA
+            DeletePortW DeletePrintProcessorA DeletePrintProcessorW DeletePrintProvidorA
+            DeletePrintProvidorW DeletePrinter DeletePrinterConnectionA DeletePrinterConnectionW
+            DeletePrinterDataA DeletePrinterDataExA DeletePrinterDataExW DeletePrinterDataW
+            DeletePrinterDriverA DeletePrinterDriverExA DeletePrinterDriverExW DeletePrinterDriverPackageA
+            DeletePrinterDriverPackageW DeletePrinterDriverW DeletePrinterKeyA DeletePrinterKeyW
+            ExtDeviceMode FindClosePrinterChangeNotification FindFirstPrinterChangeNotification FindNextPrinterChangeNotification
+            FreePrinterNotifyInfo GdiDeleteSpoolFileHandle GdiEndDocEMF GdiEndPageEMF
+            GdiGetDC GdiGetDevmodeForPage GdiGetPageCount GdiGetPageHandle
+            GdiGetSpoolFileHandle GdiPlayPageEMF GdiResetDCEMF GdiStartDocEMF
+            GdiStartPageEMF GenerateCopyFilePaths GetCPSUIUserData GetCorePrinterDriversA
+            GetCorePrinterDriversW GetPrinterDataA GetPrinterDataExA GetPrinterDataExW
+            GetPrinterDataW GetPrinterDriverPackagePathA GetPrinterDriverPackagePathW GetSpoolFileHandle
+            ImpersonatePrinterClient InstallPrinterDriverFromPackageA InstallPrinterDriverFromPackageW PartialReplyPrinterChangeNotification
+            PlayGdiScriptOnPrinterIC PrinterProperties ProvidorFindClosePrinterChangeNotification ProvidorFindFirstPrinterChangeNotification
+            ReadPrinter RegisterForPrintAsyncNotifications RemovePrintDeviceObject ReplyPrinterChangeNotification
+            ReplyPrinterChangeNotificationEx ReportJobProcessingProgress ResetPrinterA ResetPrinterW
+            RevertToPrinterSelf RouterAllocBidiResponseContainer RouterAllocPrinterNotifyInfo RouterFreePrinterNotifyInfo
+            SetCPSUIUserData SetFormA
+            SetFormW SetJobA SetPortA SetPortW
+            SetPrinterA SetPrinterDataA SetPrinterDataExA SetPrinterDataExW
+            SetPrinterDataW SetPrinterW SplIsSessionZero SpoolerCopyFileEvent
+            SpoolerFindClosePrinterChangeNotification SpoolerFindFirstPrinterChangeNotification SpoolerFindNextPrinterChangeNotification SpoolerFreePrinterNotifyInfo
+            SpoolerRefreshPrinterChangeNotification UnRegisterForPrintAsyncNotifications UpdatePrintDeviceObject UploadPrinterDriverPackageA
+            UploadPrinterDriverPackageW WaitForPrinterChange XcvDataW
+        """,
+    },
+
+    "tests/windows_printing_spooler_query_api.rs": {
+        "printing_spooler_open_close_and_printer_info_queries": """
+            OpenPrinterA OpenPrinterW OpenPrinter2A OpenPrinter2W
+            ClosePrinter GetPrinterA GetPrinterW
+        """,
+        "printing_spooler_enumerates_spooler_configuration_read_only": """
+            EnumPrintersA EnumPrintersW EnumMonitorsA EnumMonitorsW
+            EnumPortsA EnumPortsW EnumPrintProcessorsA EnumPrintProcessorsW
+            EnumPrintProcessorDatatypesA EnumPrintProcessorDatatypesW EnumPrinterDriversA EnumPrinterDriversW
+            GetPrinterDriverDirectoryA GetPrinterDriverDirectoryW GetPrintProcessorDirectoryA GetPrintProcessorDirectoryW
+        """,
+        "printing_spooler_printer_specific_queries_are_read_only": """
+            EnumFormsA EnumFormsW GetFormA GetFormW
+            GetPrinterDriverA GetPrinterDriverW GetPrinterDriver2A GetPrinterDriver2W
+            EnumPrinterDataA EnumPrinterDataW EnumPrinterDataExA EnumPrinterDataExW
+            EnumPrinterKeyA EnumPrinterKeyW
+        """,
+        "printing_spooler_devmode_and_miscellaneous_queries": """
+            DocumentPropertiesA DocumentPropertiesW AdvancedDocumentPropertiesA AdvancedDocumentPropertiesW
+            IsValidDevmodeA IsValidDevmodeW DevQueryPrint DevQueryPrintEx
+            GetJobAttributes GetJobAttributesEx GetPrintExecutionData GetDefaultPrinterA
+            GetDefaultPrinterW SetDefaultPrinterA SetDefaultPrinterW CreatePrinterIC
+            DeletePrinterIC
+        """,
+    },
+
+    "tests/windows_printing_job_api.rs": {
+        "printing_raw_job_lifecycle_writes_only_to_nul_port": """
+            StartDocPrinterW StartPagePrinter WritePrinter FlushPrinter
+            EndPagePrinter EndDocPrinter GetJobW EnumJobsW
+            SetJobW
+        """,
+        "printing_raw_job_ansi_variant_and_abort": """
+            StartDocPrinterA AbortPrinter GetJobA EnumJobsA
+        """,
+        "printing_job_named_properties_are_exercised_on_transient_job": """
+            GetJobNamedPropertyValue SetJobNamedProperty DeleteJobNamedProperty EnumJobNamedProperties
+            FreePrintNamedPropertyArray FreePrintPropertyValue
+        """,
+        "printing_add_job_and_schedule_job_write_only_to_nul_port": """
+            AddJobW ScheduleJob
+        """,
+    },
+
+    "tests/windows_printing_misc_api.rs": {
+        "printing_ui_entry_points_reject_null_arguments_without_displaying_ui": """
+            ConfigurePortA ConfigurePortW GetPrintOutputInfo PrinterMessageBoxA
+            PrinterMessageBoxW SplPromptUIInUsersSession
+        """,
+        "printing_router_only_entry_points_reject_user_mode_null_inputs": """
+            RouterFreeBidiResponseContainer RouterCreatePrintAsyncNotificationChannel RouterGetPrintClassObject RouterUnregisterForPrintAsyncNotifications
+        """,
+        "printing_connect_to_printer_dialog_runs_on_hidden_desktop": """
+            ConnectToPrinterDlg
+        """,
+        "printing_router_bidi_memory_functions_run_in_child_processes": """
+            RouterAllocBidiMem RouterFreeBidiMem
+        """,
+    },
+
+    "tests/windows_printing_com_contracts_api.rs": {
+        "printing_com_contract_vtables_dispatch_all_methods": """
+            IAsyncGetSendNotificationCookie_FinishAsyncCallWithData IAsyncGetSrvReferralCookie_CancelAsyncCall IAsyncGetSrvReferralCookie_FinishAsyncCall IAsyncGetSrvReferralCookie_FinishAsyncCallWithData
+            IBidiAsyncNotifyChannel_AsyncCloseChannel IBidiAsyncNotifyChannel_AsyncGetNotificationSendResponse IBidiAsyncNotifyChannel_CreateNotificationChannel IBidiAsyncNotifyChannel_GetChannelNotificationType
+            IBidiAsyncNotifyChannel_GetPrintName IBidiRequest_GetEnumCount IBidiRequest_GetOutputData IBidiRequest_GetResult
+            IBidiRequest_SetInputData IBidiRequest_SetSchema IBidiRequestContainer_AddRequest IBidiRequestContainer_GetEnumObject
+            IBidiRequestContainer_GetRequestCount IBidiSpl_BindDevice IBidiSpl_MultiSendRecv IBidiSpl_SendRecv
+            IBidiSpl_UnbindDevice IBidiSpl2_BindDevice IBidiSpl2_SendRecvXMLStream IBidiSpl2_SendRecvXMLString
+            IBidiSpl2_UnbindDevice IFixedDocument_GetPrintTicket IFixedDocument_GetUri IFixedDocument_SetPrintTicket
+            IFixedDocumentSequence_GetPrintTicket IFixedDocumentSequence_GetUri IFixedDocumentSequence_SetPrintTicket IFixedPage_DeleteResource
+            IFixedPage_GetPagePart IFixedPage_GetPrintTicket IFixedPage_GetWriteStream IFixedPage_GetXpsPartIterator
+            IFixedPage_SetPagePart IFixedPage_SetPrintTicket IImgCreateErrorInfo_AttachToErrorInfo IImgErrorInfo_DetachErrorInfo
+            IImgErrorInfo_GetDeveloperDescription IImgErrorInfo_GetExceptionId IImgErrorInfo_GetUserErrorId IImgErrorInfo_GetUserFallback
+            IImgErrorInfo_GetUserParameter IImgErrorInfo_GetUserParameterCount IInterFilterCommunicator_RequestReader IInterFilterCommunicator_RequestWriter
+            IPartBase_GetPartCompression IPartBase_GetStream IPartBase_GetUri IPartBase_SetPartCompression
+            IPartDiscardControl_GetDiscardProperties IPartFont_GetFontProperties IPartFont_SetFontContent IPartFont_SetFontOptions
+            IPartFont2_GetFontRestriction IPartImage_GetImageProperties IPartImage_SetImageContent IPartThumbnail_GetThumbnailProperties
+            IPartThumbnail_SetThumbnailContent IPrintAsyncCookie_CancelAsyncCall IPrintAsyncCookie_FinishAsyncCall IPrintAsyncNewChannelCookie_FinishAsyncCallWithData
+            IPrintAsyncNotify_CreatePrintAsyncNotifyChannel IPrintAsyncNotify_CreatePrintAsyncNotifyRegistration IPrintAsyncNotifyCallback_ChannelClosed IPrintAsyncNotifyCallback_OnEventNotify
+            IPrintAsyncNotifyChannel_CloseChannel IPrintAsyncNotifyChannel_SendNotification IPrintAsyncNotifyDataObject_AcquireData IPrintAsyncNotifyDataObject_ReleaseData
+            IPrintAsyncNotifyRegistration_RegisterForNotifications IPrintAsyncNotifyRegistration_UnregisterForNotifications IPrintAsyncNotifyServerReferral_AsyncGetServerReferral IPrintAsyncNotifyServerReferral_GetServerReferral
+            IPrintAsyncNotifyServerReferral_SetServerReferral IPrintBidiAsyncNotifyRegistration_AsyncGetNewChannel IPrintClassObjectFactory_GetPrintClassObject IPrintCoreHelper_CreateInstanceOfMSXMLObject
+            IPrintCoreHelper_EnumConstrainedOptions IPrintCoreHelper_EnumFeatures IPrintCoreHelper_EnumOptions IPrintCoreHelper_GetFontSubstitution
+            IPrintCoreHelper_GetOption IPrintCoreHelper_SetFontSubstitution IPrintCoreHelper_SetOptions IPrintCoreHelper_WhyConstrained
+            IPrintCoreHelperPS_GetFeatureAttribute IPrintCoreHelperPS_GetGlobalAttribute IPrintCoreHelperPS_GetOptionAttribute IPrintCoreHelperUni_CreateDefaultGDLSnapshot
+            IPrintCoreHelperUni_CreateGDLSnapshot IPrintCoreHelperUni2_GetNamedCommand IPrintCoreUI2_EnumConstrainedOptions IPrintCoreUI2_EnumFeatures
+            IPrintCoreUI2_EnumOptions IPrintCoreUI2_GetFeatureAttribute IPrintCoreUI2_GetGlobalAttribute IPrintCoreUI2_GetOptionAttribute
+            IPrintCoreUI2_GetOptions IPrintCoreUI2_QuerySimulationSupport IPrintCoreUI2_SetOptions IPrintCoreUI2_WhyConstrained
+            IPrintJob_RequestCancel IPrintJob_get_Id IPrintJob_get_Name IPrintJob_get_PrintedPages
+            IPrintJob_get_Status IPrintJob_get_SubmissionTime IPrintJob_get_TotalPages IPrintJobCollection_GetAt
+            IPrintJobCollection_get_Count IPrintJobCollection_get__NewEnum IPrintOemCommon_DevMode IPrintOemCommon_GetInfo
+            IPrintOemDriverUI_DrvGetDriverSetting IPrintOemDriverUI_DrvUpdateUISetting IPrintOemDriverUI_DrvUpgradeRegistrySetting IPrintOemUI_CommonUIProp
+            IPrintOemUI_DevQueryPrintEx IPrintOemUI_DeviceCapabilitiesA IPrintOemUI_DevicePropertySheets IPrintOemUI_DocumentPropertySheets
+            IPrintOemUI_DriverEvent IPrintOemUI_FontInstallerDlgProc IPrintOemUI_PrinterEvent IPrintOemUI_PublishDriverInterface
+            IPrintOemUI_QueryColorProfile IPrintOemUI_UpdateExternalFonts IPrintOemUI_UpgradePrinter IPrintOemUI2_DocumentEvent
+            IPrintOemUI2_HideStandardUI IPrintOemUI2_QueryJobAttributes IPrintOemUIMXDC_AdjustDPI IPrintOemUIMXDC_AdjustImageCompression
+            IPrintOemUIMXDC_AdjustImageableArea IPrintPipelineFilter_InitializeFilter IPrintPipelineFilter_ShutdownOperation IPrintPipelineFilter_StartOperation
+            IPrintPipelineManagerControl_FilterFinished IPrintPipelineManagerControl_RequestShutdown IPrintPipelineProgressReport_ReportProgress IPrintPipelinePropertyBag_AddProperty
+            IPrintPipelinePropertyBag_DeleteProperty IPrintPipelinePropertyBag_GetProperty IPrintPreviewDxgiPackageTarget_DrawPage IPrintPreviewDxgiPackageTarget_InvalidatePreview
+            IPrintPreviewDxgiPackageTarget_SetJobPageCount IPrintReadStream_ReadBytes IPrintReadStream_Seek IPrintReadStreamFactory_GetStream
+            IPrintSchemaAsyncOperation_Cancel IPrintSchemaAsyncOperation_Start IPrintSchemaAsyncOperationEvent_Completed IPrintSchemaCapabilities_GetFeature
+            IPrintSchemaCapabilities_GetFeatureByKeyName IPrintSchemaCapabilities_GetOptions IPrintSchemaCapabilities_GetSelectedOptionInPrintTicket IPrintSchemaCapabilities_get_JobCopiesAllDocumentsMaxValue
+            IPrintSchemaCapabilities_get_JobCopiesAllDocumentsMinValue IPrintSchemaCapabilities_get_PageImageableSize IPrintSchemaCapabilities2_GetParameterDefinition IPrintSchemaDisplayableElement_get_DisplayName
+            IPrintSchemaElement_get_Name IPrintSchemaElement_get_NamespaceUri IPrintSchemaElement_get_XmlNode IPrintSchemaFeature_GetOption
+            IPrintSchemaFeature_get_DisplayUI IPrintSchemaFeature_get_SelectedOption IPrintSchemaFeature_get_SelectionType IPrintSchemaFeature_put_SelectedOption
+            IPrintSchemaNUpOption_get_PagesPerSheet IPrintSchemaOption_GetPropertyValue IPrintSchemaOption_get_Constrained IPrintSchemaOption_get_Selected
+            IPrintSchemaOptionCollection_GetAt IPrintSchemaOptionCollection_get_Count IPrintSchemaOptionCollection_get__NewEnum IPrintSchemaPageImageableSize_get_ExtentHeightInMicrons
+            IPrintSchemaPageImageableSize_get_ExtentWidthInMicrons IPrintSchemaPageImageableSize_get_ImageableSizeHeightInMicrons IPrintSchemaPageImageableSize_get_ImageableSizeWidthInMicrons IPrintSchemaPageImageableSize_get_OriginHeightInMicrons
+            IPrintSchemaPageImageableSize_get_OriginWidthInMicrons IPrintSchemaPageMediaSizeOption_get_HeightInMicrons IPrintSchemaPageMediaSizeOption_get_WidthInMicrons IPrintSchemaParameterDefinition_get_DataType
+            IPrintSchemaParameterDefinition_get_RangeMax IPrintSchemaParameterDefinition_get_RangeMin IPrintSchemaParameterDefinition_get_UnitType IPrintSchemaParameterDefinition_get_UserInputRequired
+            IPrintSchemaParameterInitializer_get_Value IPrintSchemaParameterInitializer_put_Value IPrintSchemaTicket_CommitAsync IPrintSchemaTicket_GetCapabilities
+            IPrintSchemaTicket_GetFeature IPrintSchemaTicket_GetFeatureByKeyName IPrintSchemaTicket_NotifyXmlChanged IPrintSchemaTicket_ValidateAsync
+            IPrintSchemaTicket_get_JobCopiesAllDocuments IPrintSchemaTicket_put_JobCopiesAllDocuments IPrintSchemaTicket2_GetParameterInitializer IPrintTicketProvider_BindPrinter
+            IPrintTicketProvider_ConvertDevModeToPrintTicket IPrintTicketProvider_ConvertPrintTicketToDevMode IPrintTicketProvider_GetPrintCapabilities IPrintTicketProvider_GetSupportedVersions
+            IPrintTicketProvider_QueryDeviceNamespace IPrintTicketProvider_ValidatePrintTicket IPrintTicketProvider2_GetPrintDeviceCapabilities IPrintTicketProvider2_GetPrintDeviceResources
+            IPrintUnidiAsyncNotifyRegistration_AsyncGetNotification IPrintWriteStream_Close IPrintWriteStream_WriteBytes IPrintWriteStreamFlush_FlushData
+            IPrinterBidiSetRequestCallback_Completed IPrinterExtensionAsyncOperation_Cancel IPrinterExtensionContext_get_DriverProperties IPrinterExtensionContext_get_PrintSchemaTicket
+            IPrinterExtensionContext_get_PrinterQueue IPrinterExtensionContext_get_UserProperties IPrinterExtensionContextCollection_GetAt IPrinterExtensionContextCollection_get_Count
+            IPrinterExtensionContextCollection_get__NewEnum IPrinterExtensionEvent_OnDriverEvent IPrinterExtensionEvent_OnPrinterQueuesEnumerated IPrinterExtensionEventArgs_get_BidiNotification
+            IPrinterExtensionEventArgs_get_DetailedReasonId IPrinterExtensionEventArgs_get_ReasonId IPrinterExtensionEventArgs_get_Request IPrinterExtensionEventArgs_get_SourceApplication
+            IPrinterExtensionEventArgs_get_WindowModal IPrinterExtensionEventArgs_get_WindowParent IPrinterExtensionManager_DisableEvents IPrinterExtensionManager_EnableEvents
+            IPrinterExtensionRequest_Cancel IPrinterExtensionRequest_Complete IPrinterPropertyBag_GetBool IPrinterPropertyBag_GetBytes
+            IPrinterPropertyBag_GetInt32 IPrinterPropertyBag_GetReadStream IPrinterPropertyBag_GetString IPrinterPropertyBag_GetWriteStream
+            IPrinterPropertyBag_SetBool IPrinterPropertyBag_SetBytes IPrinterPropertyBag_SetInt32 IPrinterPropertyBag_SetString
+            IPrinterQueue_GetProperties IPrinterQueue_SendBidiQuery IPrinterQueue_get_Handle IPrinterQueue_get_Name
+            IPrinterQueue2_GetPrinterQueueView IPrinterQueue2_SendBidiSetRequestAsync IPrinterQueueEvent_OnBidiResponseReceived IPrinterQueueView_SetViewRange
+            IPrinterQueueViewEvent_OnChanged IPrinterScriptContext_get_DriverProperties IPrinterScriptContext_get_QueueProperties IPrinterScriptContext_get_UserProperties
+            IPrinterScriptablePropertyBag_GetBool IPrinterScriptablePropertyBag_GetBytes IPrinterScriptablePropertyBag_GetInt32 IPrinterScriptablePropertyBag_GetReadStream
+            IPrinterScriptablePropertyBag_GetString IPrinterScriptablePropertyBag_GetWriteStream IPrinterScriptablePropertyBag_SetBool IPrinterScriptablePropertyBag_SetBytes
+            IPrinterScriptablePropertyBag_SetInt32 IPrinterScriptablePropertyBag_SetString IPrinterScriptablePropertyBag2_GetReadStreamAsXML IPrinterScriptableSequentialStream_Read
+            IPrinterScriptableSequentialStream_Write IPrinterScriptableStream_Commit IPrinterScriptableStream_Seek IPrinterScriptableStream_SetSize
+            IXpsDocument_GetThumbnail IXpsDocument_SetThumbnail IXpsDocumentConsumer_CloseSender IXpsDocumentConsumer_GetNewEmptyPart
+            IXpsDocumentConsumer_SendFixedDocument IXpsDocumentConsumer_SendFixedDocumentSequence IXpsDocumentConsumer_SendFixedPage IXpsDocumentConsumer_SendXpsDocument
+            IXpsDocumentConsumer_SendXpsUnknown IXpsDocumentProvider_GetXpsPart IXpsPartIterator_Current IXpsPartIterator_IsDone
+            IXpsPartIterator_Next IXpsPartIterator_Reset IXpsRasterizationFactory_CreateRasterizer IXpsRasterizationFactory1_CreateRasterizer
+            IXpsRasterizationFactory2_CreateRasterizer IXpsRasterizer_RasterizeRect IXpsRasterizer_SetMinimalLineWidth IXpsRasterizerNotificationCallback_Continue
+        """,
+    },
+
+
     "tests/windows_printticket_api.rs": {
         "printticket_provider_schema_capabilities_and_resources_execute": """
             PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
