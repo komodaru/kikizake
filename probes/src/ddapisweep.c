@@ -748,16 +748,18 @@ static HRESULT CALLBACK video_port_enum_cb(void *caps, void *context) {
 }
 
 static void sweep_texture_priority(IDirectDraw7 *dd) {
-    /* Texture surfaces are a legacy x86 path here. The x64 implementation returns a
+    /* Managed textures are a legacy x86 path here. The x64 implementation returns a
      * partially initialized object with E_NOINTERFACE and dereferences a missing texture
      * object in these slots, so only a successful creation is exercised (and not on x64). */
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof desc);
     desc.dwSize = sizeof desc;
-    desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+    desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_MIPMAPCOUNT;
     desc.dwWidth = 4;
     desc.dwHeight = 4;
-    desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY;
+    desc.dwMipMapCount = 3;
+    desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX;
+    desc.ddsCaps.dwCaps2 = DDSCAPS2_TEXTUREMANAGE;
     IDirectDrawSurface7 *surface = NULL;
     HRESULT created = IDirectDraw7_CreateSurface(dd, &desc, &surface, NULL);
 #if !defined(_WIN64)
