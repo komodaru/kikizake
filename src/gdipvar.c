@@ -1,5 +1,5 @@
 #include "gdiplus.h"
-#include "wicfiles.h"
+#include "variants.h"
 
 typedef unsigned char PIXEL_BYTE;
 
