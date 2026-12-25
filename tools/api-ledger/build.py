@@ -1200,6 +1200,344 @@ NATIVE_API_TESTS = {
             ID3DBlob_Release IUnknown_Release
         """,
     },
+    "tests/windows_d3d11_device_extended_api.rs": {
+        "d3d11_device_counter_query_shader_and_private_data_surface": """
+            D3DCompile D3D11CreateDevice ID3D11Device_CheckCounterInfo
+            ID3D11Device_CheckCounter ID3D11Device_CreateCounter
+            ID3D11Asynchronous_GetDataSize ID3D11Counter_GetDesc
+            ID3D11Device_CreateQuery ID3D11Query_GetDesc ID3D11Device_CreatePredicate
+            ID3D11Device_CreateGeometryShader ID3D11Device_CreateHullShader
+            ID3D11Device_CreateDomainShader ID3D11Device_SetPrivateData
+            ID3D11Device_GetPrivateData ID3D11Device_SetPrivateDataInterface
+            ID3D11Device_CreateBuffer ID3D11DeviceChild_SetPrivateData
+            ID3D11DeviceChild_GetPrivateData ID3D11DeviceChild_SetPrivateDataInterface
+            ID3D11Resource_SetEvictionPriority ID3D11Resource_GetEvictionPriority
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+        "d3d11_class_linkage_instances_and_command_list_metadata": """
+            D3D11CreateDevice ID3D11Device_CreateClassLinkage
+            ID3D11ClassLinkage_CreateClassInstance ID3D11ClassLinkage_GetClassInstance
+            ID3D11ClassInstance_GetClassLinkage ID3D11ClassInstance_GetDesc
+            ID3D11ClassInstance_GetInstanceName ID3D11ClassInstance_GetTypeName
+            ID3D11Device_CreateDeferredContext ID3D11DeviceContext_ClearState
+            ID3D11DeviceContext_FinishCommandList ID3D11DeviceContext_ExecuteCommandList
+            ID3D11CommandList_GetContextFlags IUnknown_Release
+        """,
+        "d3d11_query1_and_resource_child_private_data": """
+            D3D11CreateDevice ID3D11Device_CreateQuery ID3D11Query1_GetDesc1
+            ID3D11Device_CreateTexture2D ID3D11DeviceChild_SetPrivateData
+            ID3D11DeviceChild_GetPrivateData IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_context1_api.rs": {
+        "d3d11_device1_blend_state_context_state_and_annotation": """
+            D3D11CreateDevice ID3D11Device1_GetImmediateContext1
+            ID3D11Device1_CreateDeferredContext1 ID3D11Device1_CreateBlendState1
+            ID3D11BlendState1_GetDesc1 ID3D11Device1_CreateDeviceContextState
+            ID3D11DeviceContext1_SwapDeviceContextState
+            ID3D11Device1_OpenSharedResourceByName ID3DUserDefinedAnnotation_GetStatus
+            ID3DUserDefinedAnnotation_BeginEvent ID3DUserDefinedAnnotation_EndEvent
+            ID3DUserDefinedAnnotation_SetMarker IUnknown_Release
+        """,
+        "d3d11_context1_copy_update_clear_discard_and_constant_buffers": """
+            D3D11CreateDevice ID3D11Device1_GetImmediateContext1 ID3D11Device_CreateBuffer
+            ID3D11DeviceContext1_VSSetConstantBuffers1 ID3D11DeviceContext1_VSGetConstantBuffers1
+            ID3D11DeviceContext1_HSSetConstantBuffers1 ID3D11DeviceContext1_HSGetConstantBuffers1
+            ID3D11DeviceContext1_DSSetConstantBuffers1 ID3D11DeviceContext1_DSGetConstantBuffers1
+            ID3D11DeviceContext1_GSSetConstantBuffers1 ID3D11DeviceContext1_GSGetConstantBuffers1
+            ID3D11DeviceContext1_PSSetConstantBuffers1 ID3D11DeviceContext1_PSGetConstantBuffers1
+            ID3D11DeviceContext1_CSSetConstantBuffers1 ID3D11DeviceContext1_CSGetConstantBuffers1
+            ID3D11Device_CreateTexture2D ID3D11DeviceContext1_UpdateSubresource1
+            ID3D11DeviceContext1_CopySubresourceRegion1 ID3D11Device_CreateRenderTargetView
+            ID3D11DeviceContext1_ClearView ID3D11DeviceContext1_DiscardView
+            ID3D11DeviceContext1_DiscardView1 ID3D11DeviceContext1_DiscardResource
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_debug_api.rs": {
+        "d3d11_info_queue_message_filter_and_break_surface": """
+            D3D11CreateDevice ID3D11InfoQueue_SetMessageCountLimit
+            ID3D11InfoQueue_GetMessageCountLimit ID3D11InfoQueue_AddApplicationMessage
+            ID3D11InfoQueue_AddMessage ID3D11InfoQueue_GetNumStoredMessages
+            ID3D11InfoQueue_GetNumMessagesAllowedByStorageFilter
+            ID3D11InfoQueue_GetNumMessagesDeniedByStorageFilter
+            ID3D11InfoQueue_GetNumStoredMessagesAllowedByRetrievalFilter
+            ID3D11InfoQueue_GetNumMessagesDiscardedByMessageCountLimit
+            ID3D11InfoQueue_GetMessage ID3D11InfoQueue_AddStorageFilterEntries
+            ID3D11InfoQueue_GetStorageFilter ID3D11InfoQueue_PushEmptyStorageFilter
+            ID3D11InfoQueue_PushCopyOfStorageFilter ID3D11InfoQueue_PushStorageFilter
+            ID3D11InfoQueue_GetStorageFilterStackSize ID3D11InfoQueue_PopStorageFilter
+            ID3D11InfoQueue_ClearStorageFilter ID3D11InfoQueue_AddRetrievalFilterEntries
+            ID3D11InfoQueue_GetRetrievalFilter ID3D11InfoQueue_PushEmptyRetrievalFilter
+            ID3D11InfoQueue_PushCopyOfRetrievalFilter ID3D11InfoQueue_PushRetrievalFilter
+            ID3D11InfoQueue_GetRetrievalFilterStackSize ID3D11InfoQueue_PopRetrievalFilter
+            ID3D11InfoQueue_ClearRetrievalFilter ID3D11InfoQueue_SetBreakOnCategory
+            ID3D11InfoQueue_GetBreakOnCategory ID3D11InfoQueue_SetBreakOnSeverity
+            ID3D11InfoQueue_GetBreakOnSeverity ID3D11InfoQueue_SetBreakOnID
+            ID3D11InfoQueue_GetBreakOnID ID3D11InfoQueue_SetMuteDebugOutput
+            ID3D11InfoQueue_GetMuteDebugOutput ID3D11InfoQueue_ClearStoredMessages
+            IUnknown_Release
+        """,
+        "d3d11_debug_tracking_switch_and_multithread_interfaces": """
+            D3DCompile D3D11CreateDevice ID3D11Debug_GetFeatureMask
+            ID3D11Debug_SetFeatureMask ID3D11Debug_GetPresentPerRenderOpDelay
+            ID3D11Debug_SetPresentPerRenderOpDelay ID3D11Debug_GetSwapChain
+            ID3D11Debug_SetSwapChain ID3D11Debug_ValidateContext
+            ID3D11Debug_ValidateContextForDispatch ID3D11Debug_ReportLiveDeviceObjects
+            ID3D11SwitchToRef_GetUseRef ID3D11SwitchToRef_SetUseRef
+            ID3D11RefTrackingOptions_SetTrackingOptions
+            ID3D11RefDefaultTrackingOptions_SetTrackingOptions
+            ID3D11TracingDevice_SetShaderTrackingOptionsByType
+            ID3D11TracingDevice_SetShaderTrackingOptions
+            ID3D11Multithread_Enter ID3D11Multithread_Leave
+            ID3D11Multithread_SetMultithreadProtected ID3D11Multithread_GetMultithreadProtected
+            ID3D11Device_CreatePixelShader IUnknown_Release
+        """,
+        "d3d11_multithread_interface_on_standard_device": """
+            D3D11CreateDevice ID3D11Multithread_Enter ID3D11Multithread_Leave
+            ID3D11Multithread_SetMultithreadProtected ID3D11Multithread_GetMultithreadProtected
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_shader_reflection_api.rs": {
+        "d3d11_shader_reflection_variable_type_and_binding_surface": """
+            D3DCompile ID3D11ShaderReflection_GetMovInstructionCount
+            ID3D11ShaderReflection_GetMovcInstructionCount
+            ID3D11ShaderReflection_GetConversionInstructionCount
+            ID3D11ShaderReflection_GetBitwiseInstructionCount
+            ID3D11ShaderReflection_GetGSInputPrimitive ID3D11ShaderReflection_IsSampleFrequencyShader
+            ID3D11ShaderReflection_GetNumInterfaceSlots ID3D11ShaderReflection_GetMinFeatureLevel
+            ID3D11ShaderReflection_GetThreadGroupSize ID3D11ShaderReflection_GetRequiresFlags
+            ID3D11ShaderReflection_GetInputParameterDesc ID3D11ShaderReflection_GetOutputParameterDesc
+            ID3D11ShaderReflection_GetPatchConstantParameterDesc
+            ID3D11ShaderReflection_GetConstantBufferByName ID3D11ShaderReflection_GetVariableByName
+            ID3D11ShaderReflection_GetResourceBindingDescByName
+            ID3D11ShaderReflectionConstantBuffer_GetVariableByName
+            ID3D11ShaderReflectionVariable_GetBuffer ID3D11ShaderReflectionVariable_GetInterfaceSlot
+            ID3D11ShaderReflectionVariable_GetType ID3D11ShaderReflectionType_GetDesc
+            ID3D11ShaderReflectionType_GetMemberTypeByIndex
+            ID3D11ShaderReflectionType_GetMemberTypeByName ID3D11ShaderReflectionType_GetMemberTypeName
+            ID3D11ShaderReflectionType_IsEqual ID3D11ShaderReflectionType_IsOfType
+            ID3D11ShaderReflectionType_ImplementsInterface ID3D11ShaderReflectionType_GetBaseClass
+            ID3D11ShaderReflectionType_GetNumInterfaces ID3D11ShaderReflectionType_GetInterfaceByIndex
+            ID3D11ShaderReflectionType_GetSubType ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            IUnknown_Release
+        """,
+        "d3d11_library_function_and_parameter_reflection": """
+            D3DCompile ID3D11LibraryReflection_GetDesc ID3D11LibraryReflection_GetFunctionByIndex
+            ID3D11FunctionReflection_GetDesc ID3D11FunctionReflection_GetConstantBufferByIndex
+            ID3D11FunctionReflection_GetConstantBufferByName
+            ID3D11FunctionReflection_GetResourceBindingDesc
+            ID3D11FunctionReflection_GetResourceBindingDescByName
+            ID3D11FunctionReflection_GetVariableByName ID3D11FunctionReflection_GetFunctionParameter
+            ID3D11FunctionParameterReflection_GetDesc ID3DBlob_GetBufferPointer
+            ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+        "d3d11_linker_module_instance_and_function_linking_graph": """
+            D3DCompile D3DLoadModule D3DCreateLinker D3DCreateFunctionLinkingGraph
+            ID3D11ModuleInstance_BindConstantBuffer ID3D11ModuleInstance_BindConstantBufferByName
+            ID3D11ModuleInstance_BindResource ID3D11ModuleInstance_BindResourceByName
+            ID3D11ModuleInstance_BindSampler ID3D11ModuleInstance_BindSamplerByName
+            ID3D11ModuleInstance_BindUnorderedAccessView
+            ID3D11ModuleInstance_BindUnorderedAccessViewByName
+            ID3D11ModuleInstance_BindResourceAsUnorderedAccessView
+            ID3D11ModuleInstance_BindResourceAsUnorderedAccessViewByName
+            ID3D11Linker_AddClipPlaneFromCBuffer ID3D11Linker_Link
+            ID3D11FunctionLinkingGraph_CallFunction ID3D11FunctionLinkingGraph_PassValueWithSwizzle
+            ID3D11FunctionLinkingGraph_GetLastError ID3D11FunctionLinkingGraph_GenerateHlsl
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_video_device_api.rs": {
+        "d3d11_video_device_decoder_crypto_and_private_data_surface": """
+            D3D11CreateDevice ID3D11VideoDevice_GetVideoDecoderProfileCount
+            ID3D11VideoDevice_GetVideoDecoderProfile ID3D11VideoDevice_CheckVideoDecoderFormat
+            ID3D11VideoDevice_GetVideoDecoderConfigCount ID3D11VideoDevice_GetVideoDecoderConfig
+            ID3D11VideoDevice_CreateVideoDecoder ID3D11VideoDecoder_GetCreationParameters
+            ID3D11VideoDecoder_GetDriverHandle ID3D11VideoDevice_CreateVideoDecoderOutputView
+            ID3D11VideoDecoderOutputView_GetDesc ID3D11VideoDevice_GetContentProtectionCaps
+            ID3D11VideoDevice_CheckCryptoKeyExchange ID3D11VideoDevice_CreateCryptoSession
+            ID3D11CryptoSession_GetCryptoType ID3D11CryptoSession_GetDecoderProfile
+            ID3D11CryptoSession_GetCertificateSize ID3D11CryptoSession_GetCertificate
+            ID3D11CryptoSession_GetCryptoSessionHandle ID3D11VideoDevice_CreateAuthenticatedChannel
+            ID3D11AuthenticatedChannel_GetCertificateSize ID3D11AuthenticatedChannel_GetCertificate
+            ID3D11AuthenticatedChannel_GetChannelHandle ID3D11VideoDevice_SetPrivateData
+            ID3D11VideoDevice_SetPrivateDataInterface IUnknown_Release
+        """,
+        "d3d11_video_processor_enumerator_processor_and_views": """
+            D3D11CreateDevice ID3D11VideoDevice_CreateVideoProcessorEnumerator
+            ID3D11VideoDevice_CreateVideoProcessor ID3D11VideoProcessorEnumerator_GetVideoProcessorContentDesc
+            ID3D11VideoProcessorEnumerator_CheckVideoProcessorFormat
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorCaps
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorRateConversionCaps
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorCustomRate
+            ID3D11VideoProcessorEnumerator_GetVideoProcessorFilterRange
+            ID3D11VideoProcessor_GetContentDesc ID3D11VideoProcessor_GetRateConversionCaps
+            ID3D11VideoDevice_CreateVideoProcessorInputView ID3D11VideoProcessorInputView_GetDesc
+            ID3D11VideoDevice_CreateVideoProcessorOutputView ID3D11VideoProcessorOutputView_GetDesc
+            ID3D11VideoProcessorEnumerator1_CheckVideoProcessorFormatConversion
+            IUnknown_Release
+        """,
+        "d3d11_video_device1_capability_queries": """
+            D3D11CreateDevice ID3D11VideoDevice1_GetCryptoSessionPrivateDataSize
+            ID3D11VideoDevice1_GetVideoDecoderCaps ID3D11VideoDevice1_CheckVideoDecoderDownsampling
+            ID3D11VideoDevice1_RecommendVideoDecoderDownsampleParameters
+            ID3D11VideoDevice_GetVideoDecoderProfile IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_video_context_api.rs": {
+        "d3d11_video_processor_output_stream_state_and_blt": """
+            D3D11CreateDevice ID3D11VideoContext_VideoProcessorSetOutputTargetRect
+            ID3D11VideoContext_VideoProcessorSetOutputBackgroundColor
+            ID3D11VideoContext_VideoProcessorSetOutputColorSpace
+            ID3D11VideoContext_VideoProcessorSetOutputAlphaFillMode
+            ID3D11VideoContext_VideoProcessorSetOutputConstriction
+            ID3D11VideoContext_VideoProcessorSetOutputStereoMode
+            ID3D11VideoContext_VideoProcessorSetOutputExtension
+            ID3D11VideoContext_VideoProcessorGetOutputTargetRect
+            ID3D11VideoContext_VideoProcessorGetOutputBackgroundColor
+            ID3D11VideoContext_VideoProcessorGetOutputColorSpace
+            ID3D11VideoContext_VideoProcessorGetOutputAlphaFillMode
+            ID3D11VideoContext_VideoProcessorGetOutputConstriction
+            ID3D11VideoContext_VideoProcessorGetOutputStereoMode
+            ID3D11VideoContext_VideoProcessorGetOutputExtension
+            ID3D11VideoContext_VideoProcessorSetStreamFrameFormat
+            ID3D11VideoContext_VideoProcessorSetStreamColorSpace
+            ID3D11VideoContext_VideoProcessorSetStreamOutputRate
+            ID3D11VideoContext_VideoProcessorSetStreamSourceRect
+            ID3D11VideoContext_VideoProcessorSetStreamDestRect
+            ID3D11VideoContext_VideoProcessorSetStreamAlpha
+            ID3D11VideoContext_VideoProcessorSetStreamPalette
+            ID3D11VideoContext_VideoProcessorSetStreamPixelAspectRatio
+            ID3D11VideoContext_VideoProcessorSetStreamLumaKey
+            ID3D11VideoContext_VideoProcessorSetStreamStereoFormat
+            ID3D11VideoContext_VideoProcessorSetStreamAutoProcessingMode
+            ID3D11VideoContext_VideoProcessorSetStreamFilter
+            ID3D11VideoContext_VideoProcessorSetStreamExtension
+            ID3D11VideoContext_VideoProcessorGetStreamFrameFormat
+            ID3D11VideoContext_VideoProcessorGetStreamColorSpace
+            ID3D11VideoContext_VideoProcessorGetStreamOutputRate
+            ID3D11VideoContext_VideoProcessorGetStreamSourceRect
+            ID3D11VideoContext_VideoProcessorGetStreamDestRect
+            ID3D11VideoContext_VideoProcessorGetStreamAlpha
+            ID3D11VideoContext_VideoProcessorGetStreamPalette
+            ID3D11VideoContext_VideoProcessorGetStreamPixelAspectRatio
+            ID3D11VideoContext_VideoProcessorGetStreamLumaKey
+            ID3D11VideoContext_VideoProcessorGetStreamStereoFormat
+            ID3D11VideoContext_VideoProcessorGetStreamAutoProcessingMode
+            ID3D11VideoContext_VideoProcessorGetStreamFilter
+            ID3D11VideoContext_VideoProcessorGetStreamExtension
+            ID3D11VideoContext_VideoProcessorSetStreamRotation
+            ID3D11VideoContext_VideoProcessorGetStreamRotation
+            ID3D11VideoContext_VideoProcessorBlt IUnknown_Release
+        """,
+        "d3d11_video_decoder_crypto_and_authenticated_channel_context": """
+            D3D11CreateDevice ID3D11VideoContext_GetDecoderBuffer
+            ID3D11VideoContext_ReleaseDecoderBuffer ID3D11VideoContext_DecoderBeginFrame
+            ID3D11VideoContext_SubmitDecoderBuffers ID3D11VideoContext_DecoderExtension
+            ID3D11VideoContext_DecoderEndFrame ID3D11VideoDevice_CreateCryptoSession
+            ID3D11VideoContext_NegotiateCryptoSessionKeyExchange
+            ID3D11VideoContext_EncryptionBlt ID3D11VideoContext_DecryptionBlt
+            ID3D11VideoContext_StartSessionKeyRefresh ID3D11VideoContext_FinishSessionKeyRefresh
+            ID3D11VideoContext_GetEncryptionBltKey ID3D11VideoDevice_CreateAuthenticatedChannel
+            ID3D11VideoContext_NegotiateAuthenticatedChannelKeyExchange
+            ID3D11VideoContext_QueryAuthenticatedChannel
+            ID3D11VideoContext_ConfigureAuthenticatedChannel IUnknown_Release
+        """,
+        "d3d11_video_context1_processor_decoder_and_crypto_extensions": """
+            D3D11CreateDevice ID3D11VideoContext1_SubmitDecoderBuffers1
+            ID3D11VideoContext1_DecoderEnableDownsampling ID3D11VideoContext1_DecoderUpdateDownsampling
+            ID3D11VideoContext1_GetDataForNewHardwareKey ID3D11VideoContext1_CheckCryptoSessionStatus
+            ID3D11VideoContext1_VideoProcessorSetOutputColorSpace1
+            ID3D11VideoContext1_VideoProcessorSetOutputShaderUsage
+            ID3D11VideoContext1_VideoProcessorGetOutputColorSpace1
+            ID3D11VideoContext1_VideoProcessorGetOutputShaderUsage
+            ID3D11VideoContext1_VideoProcessorSetStreamColorSpace1
+            ID3D11VideoContext1_VideoProcessorSetStreamMirror
+            ID3D11VideoContext1_VideoProcessorGetStreamColorSpace1
+            ID3D11VideoContext1_VideoProcessorGetStreamMirror
+            ID3D11VideoContext1_VideoProcessorGetBehaviorHints IUnknown_Release
+        """,
+        "d3d11_video_context2_context3_and_video_device2_extensions": """
+            D3D11CreateDevice ID3D11VideoContext2_VideoProcessorSetOutputHDRMetaData
+            ID3D11VideoContext2_VideoProcessorGetOutputHDRMetaData
+            ID3D11VideoContext2_VideoProcessorSetStreamHDRMetaData
+            ID3D11VideoContext2_VideoProcessorGetStreamHDRMetaData
+            ID3D11VideoContext3_DecoderBeginFrame1 ID3D11VideoContext3_SubmitDecoderBuffers2
+            ID3D11VideoDevice2_CheckFeatureSupport ID3D11VideoDevice2_NegotiateCryptoSessionKeyExchangeMT
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_modern_api.rs": {
+        "d3d11_device2_tiled_resource_and_annotation_integer_surface": """
+            D3D11CreateDevice ID3D11Device2_GetImmediateContext2 ID3D11Device2_CreateDeferredContext2
+            ID3D11Device2_CheckMultisampleQualityLevels1 ID3D11DeviceContext2_IsAnnotationEnabled
+            ID3D11DeviceContext2_SetMarkerInt ID3D11DeviceContext2_BeginEventInt
+            ID3D11DeviceContext2_EndEvent ID3D11Device2_GetResourceTiling
+            ID3D11DeviceContext2_UpdateTileMappings ID3D11DeviceContext2_CopyTileMappings
+            ID3D11DeviceContext2_TiledResourceBarrier ID3D11DeviceContext2_UpdateTiles
+            ID3D11DeviceContext2_CopyTiles ID3D11DeviceContext2_ResizeTilePool
+            IUnknown_Release
+        """,
+        "d3d11_device3_objects_subresources_and_context3": """
+            D3D11CreateDevice ID3D11Device3_CreateTexture2D1 ID3D11Texture2D1_GetDesc1
+            ID3D11Device3_CreateShaderResourceView1 ID3D11ShaderResourceView1_GetDesc1
+            ID3D11Device3_CreateUnorderedAccessView1 ID3D11UnorderedAccessView1_GetDesc1
+            ID3D11Device3_CreateRenderTargetView1 ID3D11RenderTargetView1_GetDesc1
+            ID3D11Device3_WriteToSubresource ID3D11Device3_ReadFromSubresource
+            ID3D11Device3_CreateTexture3D1 ID3D11Texture3D1_GetDesc1
+            ID3D11Device3_CreateRasterizerState2 ID3D11RasterizerState2_GetDesc2
+            ID3D11Device3_CreateQuery1 ID3D11Device3_GetImmediateContext3
+            ID3D11Device3_CreateDeferredContext3 ID3D11DeviceContext3_Flush1
+            ID3D11DeviceContext3_SetHardwareProtectionState
+            ID3D11DeviceContext3_GetHardwareProtectionState IUnknown_Release
+        """,
+        "d3d11_device4_device5_fence_and_context4": """
+            D3D11CreateDevice ID3D11Device4_RegisterDeviceRemovedEvent
+            ID3D11Device4_UnregisterDeviceRemoved ID3D11Device5_CreateFence
+            ID3D11Device5_OpenSharedFence ID3D11Fence_CreateSharedHandle
+            ID3D11Fence_GetCompletedValue ID3D11Fence_SetEventOnCompletion
+            ID3D11DeviceContext4_Signal ID3D11DeviceContext4_Wait IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_gpgpu_api.rs": {
+        "d3dx11_scan_and_segmented_scan_execute_on_warp": """
+            D3D11CreateDevice D3DX11CreateScan ID3DX11Scan_SetScanDirection
+            ID3DX11Scan_Scan ID3DX11Scan_Multiscan D3DX11CreateSegmentedScan
+            ID3DX11SegmentedScan_SetScanDirection ID3DX11SegmentedScan_SegScan
+            ID3D11Device_CreateBuffer ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+        "d3dx11_fft_creation_variants_scales_attach_and_transforms": """
+            D3D11CreateDevice D3DX11CreateFFT D3DX11CreateFFT1DReal
+            D3DX11CreateFFT1DComplex D3DX11CreateFFT2DReal D3DX11CreateFFT2DComplex
+            D3DX11CreateFFT3DReal D3DX11CreateFFT3DComplex ID3DX11FFT_SetForwardScale
+            ID3DX11FFT_GetForwardScale ID3DX11FFT_SetInverseScale ID3DX11FFT_GetInverseScale
+            ID3DX11FFT_AttachBuffersAndPrecompute ID3DX11FFT_ForwardTransform
+            ID3DX11FFT_InverseTransform ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_trace_api.rs": {
+        "d3d11_create_device_and_swapchain_creates_warp_objects": """
+            D3D11CreateDeviceAndSwapChain IUnknown_Release
+        """,
+        "d3d11_disassemble11trace_rejects_null_inputs_without_crashing": """
+            D3DDisassemble11Trace
+        """,
+        "d3d11_shader_trace_factory_trace_methods_and_disassembly_when_supported": """
+            D3DCompile D3D11CreateDevice ID3D11ShaderTraceFactory_CreateShaderTrace
+            ID3D11Device_CreateComputeShader ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView ID3D11DeviceContext_CSSetShader
+            ID3D11DeviceContext_CSSetUnorderedAccessViews ID3D11DeviceContext_Dispatch
+            ID3D11DeviceContext_Flush ID3D11ShaderTrace_TraceReady
+            ID3D11ShaderTrace_ResetTrace ID3D11ShaderTrace_GetTraceStats
+            ID3D11ShaderTrace_PSSelectStamp ID3D11ShaderTrace_GetInitialRegisterContents
+            ID3D11ShaderTrace_GetStep ID3D11ShaderTrace_GetWrittenRegister
+            ID3D11ShaderTrace_GetReadRegister D3DDisassemble11Trace
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize IUnknown_Release
+        """,
+    },
     "tests/windows_d3d12_resource_api.rs": {
         "d3d12_resource_description_map_device_heap_and_fence_value": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter
