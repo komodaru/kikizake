@@ -414,10 +414,10 @@ fn mem_collection_loader(data: &'static [u8]) -> *mut MemCollectionLoader {
 
 // Load a real TrueType face from the system font folder so the operating system
 // parses genuine font data through the probe objects.
-fn system_font_bytes() -> Option<&'static [u8]> {
+fn system_font() -> Option<(&'static str, &'static [u8])> {
     for name in [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"] {
         if let Ok(bytes) = std::fs::read(name) {
-            return Some(Box::leak(bytes.into_boxed_slice()));
+            return Some((name, Box::leak(bytes.into_boxed_slice())));
         }
     }
     None
@@ -447,7 +447,7 @@ fn dwrite_factory_creation_surface() {
         skip("dwrite factory creation failed");
         return;
     };
-    let Some(font_bytes) = system_font_bytes() else {
+    let Some((font_path, font_bytes)) = system_font() else {
         skip("no system TrueType font readable");
         return;
     };
@@ -491,14 +491,47 @@ fn dwrite_factory_creation_surface() {
         assert_ne!(supported, 0, "the probe font is a supported type");
 
         // Font file reference from a real path.
-        let path = wide(r"C:\Windows\Fonts\segoeui.ttf");
+        let mut actual_font_path = font_path;
+        let path = wide(actual_font_path);
         let mut path_file = Com::<IDWriteFontFile>::null();
         let hr = (*f).CreateFontFileReference(path.as_ptr(), ptr::null(), path_file.as_mut_ptr());
         if hr != S_OK {
-            let alt = wide(r"C:\Windows\Fonts\arial.ttf");
+            actual_font_path = r"C:\Windows\Fonts\arial.ttf";
+            let alt = wide(actual_font_path);
             assert_eq!((*f).CreateFontFileReference(alt.as_ptr(), ptr::null(), path_file.as_mut_ptr()), S_OK);
         }
         assert!(!path_file.is_null());
+
+        let mut os_key: *const winapi::ctypes::c_void = ptr::null();
+        let mut os_key_len = 0u32;
+        assert_eq!((*path_file.0).GetReferenceKey(&mut os_key, &mut os_key_len), S_OK);
+        let mut os_loader: *mut IDWriteFontFileLoader = ptr::null_mut();
+        assert_eq!((*path_file.0).GetLoader(&mut os_loader), S_OK);
+        let mut os_local_loader: *mut IDWriteLocalFontFileLoader = ptr::null_mut();
+        assert_eq!(
+            (*(os_loader.cast::<IUnknown>())).QueryInterface(
+                &IDWriteLocalFontFileLoader::uuidof() as *const _ as *const GUID,
+                &raw mut os_local_loader as *mut _,
+            ),
+            S_OK
+        );
+        let mut os_path_len = 0u32;
+        assert_eq!((*os_local_loader).GetFilePathLengthFromKey(os_key.cast(), os_key_len, &mut os_path_len), S_OK);
+        assert_eq!(os_path_len as usize, actual_font_path.encode_utf16().count());
+        let mut os_path = vec![0u16; os_path_len as usize + 1];
+        assert_eq!(
+            (*os_local_loader).GetFilePathFromKey(os_key.cast(), os_key_len, os_path.as_mut_ptr(), os_path.len() as u32),
+            S_OK
+        );
+        assert_eq!(
+            String::from_utf16_lossy(&os_path[..os_path_len as usize]).to_lowercase(),
+            actual_font_path.to_lowercase()
+        );
+        let mut os_write_time: winapi::shared::minwindef::FILETIME = std::mem::zeroed();
+        assert_eq!((*os_local_loader).GetLastWriteTimeFromKey(os_key.cast(), os_key_len, &mut os_write_time), S_OK);
+        assert_ne!(os_write_time.dwLowDateTime | os_write_time.dwHighDateTime, 0);
+        (*(os_local_loader.cast::<IUnknown>())).Release();
+        (*(os_loader.cast::<IUnknown>())).Release();
 
         // CreateFontFace from the custom file — drives the loader pipeline.
         let files = [custom_file.0];
