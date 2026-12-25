@@ -2860,6 +2860,229 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_gdiplus_brush_pen_api.rs": {
+        "gdiplus_brush_surface_executes": """
+            GdipCloneBrush GdipCreateHatchBrush GdipCreateImageAttributes GdipCreateLineBrush
+            GdipCreateLineBrushFromRect GdipCreateLineBrushFromRectI GdipCreateLineBrushFromRectWithAngle
+            GdipCreateLineBrushFromRectWithAngleI GdipCreateLineBrushI GdipCreateSolidFill GdipCreateTexture
+            GdipCreateTexture2 GdipCreateTexture2I GdipCreateTextureIA GdipCreateTextureIAI GdipDeleteBrush
+            GdipDisposeImage GdipDisposeImageAttributes GdipGetBrushType GdipGetHatchBackgroundColor
+            GdipGetHatchForegroundColor GdipGetHatchStyle GdipGetLineBlend GdipGetLineBlendCount GdipGetLineColors
+            GdipGetLineGammaCorrection GdipGetLinePresetBlend GdipGetLinePresetBlendCount GdipGetLineRect
+            GdipGetLineRectI GdipGetLineTransform GdipGetLineWrapMode GdipGetSolidFillColor GdipGetTextureImage
+            GdipGetTextureTransform GdipGetTextureWrapMode GdipMultiplyLineTransform GdipMultiplyTextureTransform
+            GdipResetLineTransform GdipResetTextureTransform GdipRotateLineTransform GdipRotateTextureTransform
+            GdipScaleLineTransform GdipScaleTextureTransform GdipSetLineBlend GdipSetLineColors
+            GdipSetLineGammaCorrection GdipSetLineLinearBlend GdipSetLinePresetBlend GdipSetLineSigmaBlend
+            GdipSetLineTransform GdipSetLineWrapMode GdipSetSolidFillColor GdipSetTextureTransform
+            GdipSetTextureWrapMode GdipTranslateLineTransform GdipTranslateTextureTransform
+        """,
+        "gdiplus_path_gradient_surface_executes": """
+            GdipAddPathRectangle GdipCreatePathGradient GdipCreatePathGradientFromPath GdipCreatePathGradientI
+            GdipDeleteBrush GdipDeletePath GdipGetPathGradientBlend GdipGetPathGradientBlendCount
+            GdipGetPathGradientCenterColor GdipGetPathGradientCenterPoint GdipGetPathGradientCenterPointI
+            GdipGetPathGradientFocusScales GdipGetPathGradientGammaCorrection GdipGetPathGradientPath
+            GdipGetPathGradientPointCount GdipGetPathGradientPresetBlend GdipGetPathGradientPresetBlendCount
+            GdipGetPathGradientRect GdipGetPathGradientRectI GdipGetPathGradientSurroundColorCount
+            GdipGetPathGradientSurroundColorsWithCount GdipGetPathGradientTransform GdipGetPathGradientWrapMode
+            GdipMultiplyPathGradientTransform GdipResetPathGradientTransform GdipRotatePathGradientTransform
+            GdipScalePathGradientTransform GdipSetPathGradientBlend GdipSetPathGradientCenterColor
+            GdipSetPathGradientCenterPoint GdipSetPathGradientCenterPointI GdipSetPathGradientFocusScales
+            GdipSetPathGradientGammaCorrection GdipSetPathGradientLinearBlend GdipSetPathGradientPath
+            GdipSetPathGradientPresetBlend GdipSetPathGradientSigmaBlend GdipSetPathGradientSurroundColorsWithCount
+            GdipSetPathGradientTransform GdipSetPathGradientWrapMode GdipTranslatePathGradientTransform
+        """,
+        "gdiplus_pen_and_custom_cap_surface_executes": """
+            GdipAddPathLine2 GdipAddPathPolygon GdipCloneCustomLineCap GdipClonePen GdipCreateAdjustableArrowCap
+            GdipCreateCustomLineCap GdipCreatePen2 GdipDeleteBrush GdipDeleteCustomLineCap GdipDeletePath
+            GdipDeletePen GdipGetAdjustableArrowCapFillState GdipGetAdjustableArrowCapHeight
+            GdipGetAdjustableArrowCapMiddleInset GdipGetAdjustableArrowCapWidth GdipGetCustomLineCapBaseCap
+            GdipGetCustomLineCapBaseInset GdipGetCustomLineCapStrokeCaps GdipGetCustomLineCapStrokeJoin
+            GdipGetCustomLineCapType GdipGetCustomLineCapWidthScale GdipGetPenBrushFill GdipGetPenColor
+            GdipGetPenCompoundArray GdipGetPenCompoundCount GdipGetPenCustomEndCap GdipGetPenCustomStartCap
+            GdipGetPenDashArray GdipGetPenDashCap197819 GdipGetPenDashCount GdipGetPenDashOffset GdipGetPenDashStyle
+            GdipGetPenEndCap GdipGetPenFillType GdipGetPenLineJoin GdipGetPenMiterLimit GdipGetPenMode
+            GdipGetPenStartCap GdipGetPenTransform GdipGetPenUnit GdipGetPenWidth GdipMultiplyPenTransform
+            GdipResetPenTransform GdipRotatePenTransform GdipScalePenTransform GdipSetAdjustableArrowCapFillState
+            GdipSetAdjustableArrowCapHeight GdipSetAdjustableArrowCapMiddleInset GdipSetAdjustableArrowCapWidth
+            GdipSetCustomLineCapBaseCap GdipSetCustomLineCapBaseInset GdipSetCustomLineCapStrokeCaps
+            GdipSetCustomLineCapStrokeJoin GdipSetCustomLineCapWidthScale GdipSetPenBrushFill GdipSetPenColor
+            GdipSetPenCompoundArray GdipSetPenCustomEndCap GdipSetPenCustomStartCap GdipSetPenDashArray
+            GdipSetPenDashCap197819 GdipSetPenDashOffset GdipSetPenDashStyle GdipSetPenEndCap GdipSetPenLineCap197819
+            GdipSetPenLineJoin GdipSetPenMiterLimit GdipSetPenMode GdipSetPenStartCap GdipSetPenTransform
+            GdipSetPenUnit GdipSetPenWidth GdipTranslatePenTransform
+        """,
+    },
+    "tests/windows_gdiplus_geometry_api.rs": {
+        "gdiplus_matrix_surface_executes": """
+            GdipCloneMatrix GdipCreateMatrix GdipCreateMatrix2 GdipCreateMatrix3 GdipCreateMatrix3I GdipDeleteMatrix
+            GdipGetMatrixElements GdipInvertMatrix GdipIsMatrixEqual GdipIsMatrixIdentity GdipIsMatrixInvertible
+            GdipMultiplyMatrix GdipRotateMatrix GdipScaleMatrix GdipSetMatrixElements GdipShearMatrix
+            GdipTransformMatrixPoints GdipTransformMatrixPointsI GdipTranslateMatrix GdipVectorTransformMatrixPoints
+            GdipVectorTransformMatrixPointsI
+        """,
+        "gdiplus_path_construction_and_measurement_surface_executes": """
+            GdipAddPathArc GdipAddPathArcI GdipAddPathBezierI GdipAddPathBeziers GdipAddPathBeziersI
+            GdipAddPathClosedCurve GdipAddPathClosedCurve2 GdipAddPathClosedCurve2I GdipAddPathClosedCurveI
+            GdipAddPathCurve GdipAddPathCurve2 GdipAddPathCurve2I GdipAddPathCurve3 GdipAddPathCurve3I
+            GdipAddPathCurveI GdipAddPathEllipseI GdipAddPathLine2I GdipAddPathLineI GdipAddPathPath GdipAddPathPie
+            GdipAddPathPieI GdipAddPathPolygonI GdipAddPathRectangle GdipAddPathRectangleI GdipAddPathRectangles
+            GdipAddPathRectanglesI GdipAddPathString GdipAddPathStringI GdipClearPathMarkers GdipClonePath
+            GdipClosePathFigures GdipCreatePath GdipCreatePath2 GdipCreatePath2I GdipDeletePath GdipFlattenPath
+            GdipGetPathData GdipGetPathFillMode GdipGetPathLastPoint GdipGetPathPoints GdipGetPathPointsI
+            GdipGetPathTypes GdipGetPathWorldBounds GdipGetPathWorldBoundsI GdipGetPointCount
+            GdipIsOutlineVisiblePathPoint GdipIsOutlineVisiblePathPointI GdipIsVisiblePathPoint
+            GdipIsVisiblePathPointI GdipResetPath GdipReversePath GdipSetPathFillMode GdipSetPathMarker
+            GdipTransformPath GdipWarpPath GdipWidenPath GdipWindingModeOutline
+        """,
+        "gdiplus_path_iterator_and_region_surface_executes": """
+            GdipAddPathBezier GdipAddPathEllipse GdipAddPathLine GdipAddPathPolygon GdipAddPathRectangle
+            GdipCloneRegion GdipClosePathFigure GdipCombineRegionPath GdipCombineRegionRect GdipCombineRegionRectI
+            GdipCombineRegionRegion GdipCreatePath GdipCreatePathIter GdipCreateRegion GdipCreateRegionHrgn
+            GdipCreateRegionPath GdipCreateRegionRect GdipCreateRegionRectI GdipCreateRegionRgnData GdipDeletePath
+            GdipDeletePathIter GdipDeleteRegion GdipGetRegionBounds GdipGetRegionBoundsI GdipGetRegionData
+            GdipGetRegionDataSize GdipGetRegionHRgn GdipGetRegionScans GdipGetRegionScansCount GdipGetRegionScansI
+            GdipIsEmptyRegion GdipIsEqualRegion GdipIsInfiniteRegion GdipIsVisibleRegionPoint
+            GdipIsVisibleRegionPointI GdipIsVisibleRegionRect GdipIsVisibleRegionRectI GdipPathIterCopyData
+            GdipPathIterEnumerate GdipPathIterGetCount GdipPathIterGetSubpathCount GdipPathIterHasCurve
+            GdipPathIterIsValid GdipPathIterNextMarker GdipPathIterNextMarkerPath GdipPathIterNextPathType
+            GdipPathIterNextSubpath GdipPathIterNextSubpathPath GdipPathIterRewind GdipSetEmpty GdipSetInfinite
+            GdipSetPathMarker GdipStartPathFigure GdipTransformRegion GdipTranslateRegion GdipTranslateRegionI
+        """,
+    },
+    "tests/windows_gdiplus_graphics_api.rs": {
+        "gdiplus_graphics_creation_and_state_surface_executes": """
+            GdipBeginContainer GdipBeginContainer2 GdipBeginContainerI GdipComment GdipCreateFromHDC
+            GdipCreateFromHDC2 GdipCreateFromHWND GdipCreateFromHWNDICM GdipCreateHalftonePalette GdipCreatePen1
+            GdipDeleteGraphics GdipEndContainer GdipFlush GdipGetCompositingMode GdipGetCompositingQuality GdipGetDC
+            GdipGetDpiX GdipGetDpiY GdipGetImageGraphicsContext GdipGetInterpolationMode GdipGetNearestColor
+            GdipGetPageScale GdipGetPageUnit GdipGetPixelOffsetMode GdipGetRenderingOrigin GdipGetSmoothingMode
+            GdipGetTextContrast GdipGetTextRenderingHint GdipGetWorldTransform GdipMultiplyWorldTransform
+            GdipReleaseDC GdipResetPageTransform GdipResetWorldTransform GdipRestoreGraphics GdipRotateWorldTransform
+            GdipSaveGraphics GdipScaleWorldTransform GdipSetCompositingMode GdipSetCompositingQuality
+            GdipSetInterpolationMode GdipSetPageScale GdipSetPageUnit GdipSetPixelOffsetMode GdipSetRenderingOrigin
+            GdipSetSmoothingMode GdipSetTextContrast GdipSetTextRenderingHint GdipSetWorldTransform GdipTestControl
+            GdipTranslateWorldTransform
+        """,
+        "gdiplus_clipping_surface_executes": """
+            GdipAddPathRectangle GdipCreateRegion GdipCreateRegionRect GdipDeleteGraphics GdipDeleteRegion
+            GdipDisposeImage GdipGetClip GdipGetClipBounds GdipGetClipBoundsI GdipGetVisibleClipBounds
+            GdipGetVisibleClipBoundsI GdipIsClipEmpty GdipIsVisibleClipEmpty GdipIsVisiblePoint GdipIsVisiblePointI
+            GdipIsVisibleRect GdipIsVisibleRectI GdipResetClip GdipSetClipGraphics GdipSetClipHrgn GdipSetClipPath
+            GdipSetClipRect GdipSetClipRectI GdipSetClipRegion GdipTranslateClip GdipTranslateClipI
+        """,
+        "gdiplus_shape_and_image_drawing_surface_executes": """
+            GdipAddPathEllipse GdipCreateEffect GdipCreateRegionRect GdipDeleteEffect GdipDeleteRegion GdipDrawArc
+            GdipDrawArcI GdipDrawBezier GdipDrawBezierI GdipDrawBeziers GdipDrawBeziersI GdipDrawClosedCurve
+            GdipDrawClosedCurve2 GdipDrawClosedCurve2I GdipDrawClosedCurveI GdipDrawCurve GdipDrawCurve2
+            GdipDrawCurve2I GdipDrawCurve3 GdipDrawCurve3I GdipDrawCurveI GdipDrawDriverString GdipDrawEllipse
+            GdipDrawEllipseI GdipDrawImage GdipDrawImageFX GdipDrawImageI GdipDrawImagePointRect
+            GdipDrawImagePointRectI GdipDrawImagePoints GdipDrawImagePointsI GdipDrawImagePointsRect
+            GdipDrawImagePointsRectI GdipDrawImageRect GdipDrawImageRectI GdipDrawImageRectRect
+            GdipDrawImageRectRectI GdipDrawLine GdipDrawLineI GdipDrawLines GdipDrawLinesI GdipDrawPath GdipDrawPie
+            GdipDrawPieI GdipDrawPolygon GdipDrawPolygonI GdipDrawRectangle GdipDrawRectangleI GdipDrawRectangles
+            GdipDrawRectanglesI GdipDrawString GdipFillClosedCurve GdipFillClosedCurve2 GdipFillClosedCurve2I
+            GdipFillClosedCurveI GdipFillEllipse GdipFillEllipseI GdipFillPath GdipFillPie GdipFillPieI
+            GdipFillPolygon GdipFillPolygon2 GdipFillPolygon2I GdipFillPolygonI GdipFillRectangle GdipFillRectangleI
+            GdipFillRectangles GdipFillRectanglesI GdipFillRegion GdipGraphicsClear
+        """,
+    },
+    "tests/windows_gdiplus_image_api.rs": {
+        "gdiplus_image_creation_query_and_property_surface_executes": """
+            GdipBitmapGetPixel GdipBitmapLockBits GdipBitmapSetPixel GdipBitmapSetResolution GdipBitmapUnlockBits
+            GdipCloneBitmapArea GdipCloneBitmapAreaI GdipCloneImage GdipCreateBitmapFromGraphics
+            GdipFindFirstImageItem GdipFindNextImageItem GdipGetAllPropertyItems GdipGetImageBounds
+            GdipGetImageDimension GdipGetImageFlags GdipGetImageHeight GdipGetImageHorizontalResolution
+            GdipGetImageItemData GdipGetImagePixelFormat GdipGetImageRawFormat GdipGetImageThumbnail GdipGetImageType
+            GdipGetImageVerticalResolution GdipGetImageWidth GdipGetPropertyCount GdipGetPropertyIdList
+            GdipGetPropertyItem GdipGetPropertyItemSize GdipGetPropertySize GdipImageForceValidation
+            GdipImageGetFrameCount GdipImageGetFrameDimensionsCount GdipImageGetFrameDimensionsList
+            GdipImageRotateFlip GdipImageSelectActiveFrame GdipRemovePropertyItem GdipSetPropertyItem
+        """,
+        "gdiplus_bitmap_interop_palette_histogram_and_effect_surface_executes": """
+            GdipBitmapApplyEffect GdipBitmapConvertFormat GdipBitmapCreateApplyEffect GdipBitmapGetHistogram
+            GdipBitmapGetHistogramSize GdipCloneImage GdipCreateBitmapFromDirectDrawSurface
+            GdipCreateBitmapFromGdiDib GdipCreateBitmapFromHBITMAP GdipCreateBitmapFromHICON
+            GdipCreateBitmapFromResource GdipCreateBitmapFromScan0 GdipCreateCachedBitmap GdipCreateEffect
+            GdipCreateHBITMAPFromBitmap GdipCreateHICONFromBitmap GdipDeleteCachedBitmap GdipDeleteEffect
+            GdipDrawCachedBitmap GdipGetEffectParameterSize GdipGetEffectParameters GdipGetImagePalette
+            GdipGetImagePaletteSize GdipInitializePalette GdipSetEffectParameters GdipSetImagePalette
+        """,
+        "gdiplus_image_attributes_surface_executes": """
+            GdipCloneImageAttributes GdipCreateImageAttributes GdipDisposeImageAttributes
+            GdipGetImageAttributesAdjustedPalette GdipResetImageAttributes GdipSetImageAttributesCachedBackground
+            GdipSetImageAttributesColorKeys GdipSetImageAttributesColorMatrix GdipSetImageAttributesGamma
+            GdipSetImageAttributesNoOp GdipSetImageAttributesOutputChannel
+            GdipSetImageAttributesOutputChannelColorProfile GdipSetImageAttributesRemapTable
+            GdipSetImageAttributesThreshold GdipSetImageAttributesToIdentity GdipSetImageAttributesWrapMode
+        """,
+        "gdiplus_image_file_stream_codec_and_abort_surface_executes": """
+            GdipCreateBitmapFromFile GdipCreateBitmapFromFileICM GdipCreateBitmapFromStream
+            GdipCreateBitmapFromStreamICM GdipCreateStreamOnFile GdipDrawImage GdipGetEncoderParameterList
+            GdipGetEncoderParameterListSize GdipGetImageDecoders GdipGetImageDecodersSize GdipGetImageEncoders
+            GdipGetImageEncodersSize GdipGraphicsSetAbort GdipImageForceValidation GdipImageSetAbort
+            GdipLoadImageFromFile GdipLoadImageFromFileICM GdipLoadImageFromStream GdipLoadImageFromStreamICM
+            GdipSaveAdd GdipSaveAddImage GdipSaveImageToFile GdipSaveImageToStream GdiplusAbort_Abort
+        """,
+        "gdiplus_coordinate_transform_surface_executes": """
+            GdipTransformPoints GdipTransformPointsI
+        """,
+    },
+    "tests/windows_gdiplus_metafile_api.rs": {
+        "gdiplus_metafile_recording_surface_executes": """
+            GdipCreateMetafileFromFile GdipCreateMetafileFromStream GdipDisposeImage
+            GdipGetMetafileDownLevelRasterizationLimit GdipGetMetafileHeaderFromFile
+            GdipGetMetafileHeaderFromMetafile GdipGetMetafileHeaderFromStream GdipRecordMetafile
+            GdipRecordMetafileFileName GdipRecordMetafileFileNameI GdipRecordMetafileI GdipRecordMetafileStream
+            GdipRecordMetafileStreamI GdipSetMetafileDownLevelRasterizationLimit
+        """,
+        "gdiplus_metafile_handles_conversion_and_wmf_surface_executes": """
+            GdipConvertToEmfPlus GdipConvertToEmfPlusToFile GdipConvertToEmfPlusToStream GdipCreateMetafileFromEmf
+            GdipCreateMetafileFromWmf GdipCreateMetafileFromWmfFile GdipDisposeImage GdipEmfToWmfBits
+            GdipGetHemfFromMetafile GdipGetMetafileHeaderFromEmf GdipGetMetafileHeaderFromWmf GdipRecordMetafile
+        """,
+        "gdiplus_metafile_enumeration_surface_executes": """
+            GdipDisposeImage GdipEnumerateMetafileDestPoint GdipEnumerateMetafileDestPointI
+            GdipEnumerateMetafileDestPoints GdipEnumerateMetafileDestPointsI GdipEnumerateMetafileDestRect
+            GdipEnumerateMetafileDestRectI GdipEnumerateMetafileSrcRectDestPoint
+            GdipEnumerateMetafileSrcRectDestPointI GdipEnumerateMetafileSrcRectDestPoints
+            GdipEnumerateMetafileSrcRectDestPointsI GdipEnumerateMetafileSrcRectDestRect
+            GdipEnumerateMetafileSrcRectDestRectI GdipPlayMetafileRecord GdipRecordMetafile
+        """,
+    },
+    "tests/windows_gdiplus_runtime_api.rs": {
+        "gdiplus_runtime_memory_and_notification_surface_executes": """
+            GdipAlloc GdipFree GdiplusNotificationHook GdiplusNotificationUnhook GdiplusShutdown GdiplusStartup
+        """,
+    },
+    "tests/windows_gdiplus_stream_api.rs": {
+        "gdiplus_custom_stream_and_image_bytes_contract_executes": """
+            GdipCreateBitmapFromStream GdipDisposeImage GdipLoadImageFromStream IImageBytes_CountBytes
+            IImageBytes_LockBytes IImageBytes_UnlockBytes
+        """,
+    },
+    "tests/windows_gdiplus_text_api.rs": {
+        "gdiplus_font_family_and_collection_surface_executes": """
+            GdipCloneFont GdipCloneFontFamily GdipCreateFont GdipCreateFontFamilyFromName GdipCreateFontFromDC
+            GdipCreateFontFromLogfontA GdipCreateFontFromLogfontW GdipCreateStringFormat GdipDeleteFont
+            GdipDeleteFontFamily GdipDeletePrivateFontCollection GdipGetCellAscent GdipGetCellDescent GdipGetEmHeight
+            GdipGetFamily GdipGetFamilyName GdipGetFontCollectionFamilyCount GdipGetFontCollectionFamilyList
+            GdipGetFontHeight GdipGetFontHeightGivenDPI GdipGetFontSize GdipGetFontStyle GdipGetFontUnit
+            GdipGetGenericFontFamilyMonospace GdipGetGenericFontFamilySansSerif GdipGetGenericFontFamilySerif
+            GdipGetLineSpacing GdipGetLogFontA GdipGetLogFontW GdipIsStyleAvailable GdipNewInstalledFontCollection
+            GdipNewPrivateFontCollection GdipPrivateAddFontFile GdipPrivateAddMemoryFont
+        """,
+        "gdiplus_string_format_and_measurement_surface_executes": """
+            GdipCloneStringFormat GdipCreateRegion GdipDeleteRegion GdipDeleteStringFormat GdipGetStringFormatAlign
+            GdipGetStringFormatDigitSubstitution GdipGetStringFormatFlags GdipGetStringFormatHotkeyPrefix
+            GdipGetStringFormatLineAlign GdipGetStringFormatMeasurableCharacterRangeCount
+            GdipGetStringFormatTabStopCount GdipGetStringFormatTabStops GdipGetStringFormatTrimming
+            GdipMeasureCharacterRanges GdipMeasureDriverString GdipMeasureString GdipSetStringFormatAlign
+            GdipSetStringFormatDigitSubstitution GdipSetStringFormatFlags GdipSetStringFormatHotkeyPrefix
+            GdipSetStringFormatLineAlign GdipSetStringFormatMeasurableCharacterRanges GdipSetStringFormatTabStops
+            GdipSetStringFormatTrimming GdipStringFormatGetGenericDefault GdipStringFormatGetGenericTypographic
+        """,
+    },
     "tests/windows_opengl_arrays_api.rs": {
         "opengl_client_arrays_interleaved_arrays_and_element_drawing_execute": """
             glArrayElement glColorPointer glDisableClientState glDrawArrays glDrawElements glEdgeFlagPointer
