@@ -131,6 +131,9 @@ void entry(void) {
     DWORD count, size, i, token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
+    status("null1", GdipGetImageDecodersSize(NULL, &size));
+    status("null2", GdipGetImageDecodersSize(&count, NULL));
+    status("null3", GdipGetImageEncodersSize(NULL, NULL));
     status("size", GdipGetImageDecodersSize(&count, &size));
     for (i = 0; i < sizeof room; i++) {
         room[i] = 0xcc;
