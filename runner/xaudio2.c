@@ -44,6 +44,16 @@ typedef struct IXAPOHrtfParametersVtbl {
 } IXAPOHrtfParametersVtbl;
 struct IXAPOHrtfParameters { const IXAPOHrtfParametersVtbl *lpVtbl; };
 
+typedef struct KzXaExtension KzXaExtension;
+typedef struct KzXaExtensionVtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(KzXaExtension *,REFIID,void **);
+    ULONG (STDMETHODCALLTYPE *AddRef)(KzXaExtension *);
+    ULONG (STDMETHODCALLTYPE *Release)(KzXaExtension *);
+    void (STDMETHODCALLTYPE *GetProcessingQuantum)(KzXaExtension *,UINT32 *,UINT32 *);
+    void (STDMETHODCALLTYPE *GetProcessor)(KzXaExtension *,XAUDIO2_PROCESSOR *);
+} KzXaExtensionVtbl;
+struct KzXaExtension { const KzXaExtensionVtbl *lpVtbl; };
+
 typedef HRESULT (WINAPI *XACreateVer)(IXAudio2 **,UINT32,XAUDIO2_PROCESSOR,DWORD);
 typedef HRESULT (WINAPI *XACreateKind)(IUnknown **);
 typedef HRESULT (CDECL *XACreateFx)(REFCLSID,IUnknown **,void *,UINT32);
@@ -61,7 +71,11 @@ static IXAudio2MasteringVoice *master;
 static void *voices[XA_SLOTS];
 static int voicekind[XA_SLOTS]; /* 1 source, 2 submix */
 static IUnknown *fx[XA_FX_SLOTS];
+#ifdef _MSC_VER
+__declspec(align(16)) static BYTE audio_mem[8192];
+#else
 static BYTE audio_mem[8192] __attribute__((aligned(16)));
+#endif
 
 static void xa_load(void) {
     if (!xamod) {
@@ -332,7 +346,7 @@ static void op_xaquantum(void) {
     HRESULT hr=IXAudio2_QueryInterface(xa,&KZ_IID_IXAudio2Extension,&ext);
     if (FAILED(hr)) { out("xaquantum noext\n"); return; }
     UINT32 n=0,d=0;
-    IXAudio2Extension_GetProcessingQuantum((IXAudio2Extension *)ext,&n,&d);
+    ((KzXaExtension *)ext)->lpVtbl->GetProcessingQuantum((KzXaExtension *)ext,&n,&d);
     out("xaquantum %lu %lu\n",(unsigned long)n,(unsigned long)d);
     IUnknown_Release((IUnknown *)ext);
 }
@@ -342,7 +356,7 @@ static void op_xaprocessor(void) {
     HRESULT hr=IXAudio2_QueryInterface(xa,&KZ_IID_IXAudio2Extension,&ext);
     if (FAILED(hr)) { out("xaprocessor noext\n"); return; }
     XAUDIO2_PROCESSOR p=0;
-    IXAudio2Extension_GetProcessor((IXAudio2Extension *)ext,&p);
+    ((KzXaExtension *)ext)->lpVtbl->GetProcessor((KzXaExtension *)ext,&p);
     ULONG v=(ULONG)p;
     out("xaprocessor %08lx %d %d\n",v,v!=0,(v&(v-1))==0);
     IUnknown_Release((IUnknown *)ext);
@@ -381,10 +395,15 @@ static void op_xamaster(void) {
     HRESULT hr=IXAudio2_CreateMasteringVoice(xa,&master,ch,rate,flags,NULL,pc,(AUDIO_STREAM_CATEGORY)cat);
     out("xamaster %08lx %d\n",hr,master!=0);
 }
+typedef HRESULT (STDMETHODCALLTYPE *XaChannelMaskFn)(void *,DWORD *);
+static HRESULT master_channel_mask(IXAudio2MasteringVoice *voice,DWORD *mask) {
+    void **vt=*(void ***)voice;
+    return ((XaChannelMaskFn)vt[19])(voice,mask);
+}
 static void op_xamask(void) {
     if (!master) { out("nomaster\n"); return; }
     DWORD mask=0xcccccccc;
-    HRESULT hr=IXAudio2MasteringVoice_GetChannelMask(master,&mask);
+    HRESULT hr=master_channel_mask(master,&mask);
     out("xamask %08lx %08lx\n",hr,mask);
 }
 static void op_xasub(void) {

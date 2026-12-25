@@ -53,6 +53,16 @@ typedef struct KZIWICProgressiveLevelControlVtbl {
 } KZIWICProgressiveLevelControlVtbl;
 struct KZIWICProgressiveLevelControl { const KZIWICProgressiveLevelControlVtbl *lpVtbl; };
 
+typedef struct KZIWICStreamProvider KZIWICStreamProvider;
+typedef struct KZIWICStreamProviderVtbl {
+    KZ_IUNKNOWN_METHODS(KZIWICStreamProvider);
+    HRESULT (STDMETHODCALLTYPE *GetStream)(KZIWICStreamProvider *This, IStream **stream);
+    HRESULT (STDMETHODCALLTYPE *GetPersistOptions)(KZIWICStreamProvider *This, DWORD *options);
+    HRESULT (STDMETHODCALLTYPE *GetPreferredVendorGUID)(KZIWICStreamProvider *This, GUID *guid);
+    HRESULT (STDMETHODCALLTYPE *RefreshStream)(KZIWICStreamProvider *This);
+} KZIWICStreamProviderVtbl;
+struct KZIWICStreamProvider { const KZIWICStreamProviderVtbl *lpVtbl; };
+
 typedef struct KZIWICPlanarBitmapSourceTransform KZIWICPlanarBitmapSourceTransform;
 typedef struct KZIWICPlanarBitmapSourceTransformVtbl {
     KZ_IUNKNOWN_METHODS(KZIWICPlanarBitmapSourceTransform);
@@ -157,6 +167,10 @@ KZGUIDDEF(KZIID_IWICDisplayAdaptationControl, 0xde9d91d2, 0x70b4, 0x4f41, 0x83, 
 #define KZIWICProgressiveLevelControl_GetLevelCount(T,a) (T)->lpVtbl->GetLevelCount(T,a)
 #define KZIWICProgressiveLevelControl_GetCurrentLevel(T,a) (T)->lpVtbl->GetCurrentLevel(T,a)
 #define KZIWICProgressiveLevelControl_SetCurrentLevel(T,a) (T)->lpVtbl->SetCurrentLevel(T,a)
+#define KZIWICStreamProvider_GetStream(T,a) (T)->lpVtbl->GetStream(T,a)
+#define KZIWICStreamProvider_GetPersistOptions(T,a) (T)->lpVtbl->GetPersistOptions(T,a)
+#define KZIWICStreamProvider_GetPreferredVendorGUID(T,a) (T)->lpVtbl->GetPreferredVendorGUID(T,a)
+#define KZIWICStreamProvider_RefreshStream(T) (T)->lpVtbl->RefreshStream(T)
 #define KZIWICPlanarBitmapSourceTransform_DoesSupportTransform(T,a,b,c,d,e,f,g,h) (T)->lpVtbl->DoesSupportTransform(T,a,b,c,d,e,f,g,h)
 #define KZIWICPlanarBitmapSourceTransform_CopyPixels(T,a,b,c,d,e,f,g) (T)->lpVtbl->CopyPixels(T,a,b,c,d,e,f,g)
 #define KZIWICPlanarBitmapFrameEncode_WritePixels(T,a,b,c) (T)->lpVtbl->WritePixels(T,a,b,c)

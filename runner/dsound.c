@@ -1,5 +1,8 @@
 #include "core.h"
 #include <dsound.h>
+#ifndef DSBCAPS_CTRLALL
+#define DSBCAPS_CTRLALL 0x000001F0
+#endif
 #ifndef WAVE_FORMAT_IEEE_FLOAT
 #define WAVE_FORMAT_IEEE_FLOAT 3
 #endif
@@ -63,6 +66,27 @@ typedef struct {
     DWORD lockn1, lockn2;
     int locked;
 } DsCapBuf;
+
+typedef struct KzCapBuf8Vtbl {
+    HRESULT (WINAPI *QueryInterface)(void *, REFIID, void **);
+    ULONG (WINAPI *AddRef)(void *);
+    ULONG (WINAPI *Release)(void *);
+    HRESULT (WINAPI *GetCaps)(void *, void *);
+    HRESULT (WINAPI *GetCurrentPosition)(void *, DWORD *, DWORD *);
+    HRESULT (WINAPI *GetFormat)(void *, WAVEFORMATEX *, DWORD, DWORD *);
+    HRESULT (WINAPI *GetStatus)(void *, DWORD *);
+    HRESULT (WINAPI *Initialize)(void *, IDirectSoundCapture *, LPCDSCBUFFERDESC);
+    HRESULT (WINAPI *Lock)(void *, DWORD, DWORD, void **, DWORD *, void **, DWORD *, DWORD);
+    HRESULT (WINAPI *Start)(void *, DWORD);
+    HRESULT (WINAPI *Stop)(void *);
+    HRESULT (WINAPI *Unlock)(void *, void *, DWORD, void *, DWORD);
+    HRESULT (WINAPI *GetObjectInPath)(void *, REFGUID, DWORD, REFGUID, void **);
+    HRESULT (WINAPI *GetFXStatus)(void *, DWORD, DWORD *);
+} KzCapBuf8Vtbl;
+typedef struct KzCapBuf8Object { KzCapBuf8Vtbl *lpVtbl; } KzCapBuf8Object;
+static HRESULT capbuf8_fxstatus(IDirectSoundCaptureBuffer8 *p,DWORD n,DWORD *r) {
+    return ((KzCapBuf8Object *)p)->lpVtbl->GetFXStatus((KzCapBuf8Object *)p,n,r);
+}
 
 static HMODULE dsmod;
 static IDirectSound *dsdev;
@@ -966,7 +990,7 @@ static void op_capbfxstatus(void) {
     if (!b->b8) { out("nocapbuf8\n"); return; }
     DWORD r[4];
     for (int k=0;k<4;k++) r[k]=0xcccccccc;
-    HRESULT hr=IDirectSoundCaptureBuffer8_GetFXStatus(b->b8,(DWORD)n,r);
+    HRESULT hr=capbuf8_fxstatus(b->b8,(DWORD)n,r);
     out("capbfxstatus %08lx",hr);
     for (int k=0;k<n;k++) out(" %08lx",r[k]);
     out("\n");
@@ -1006,13 +1030,13 @@ typedef struct KzNsVtbl {
     HRESULT (WINAPI *Reset)(void *);
 } KzNsVtbl;
 typedef struct KzNsObject { KzNsVtbl *lpVtbl; } KzNsObject;
-#define IDirectSoundCaptureFXAec_GetAllParameters(p,a) ((KzAecObject *)(p))->lpVtbl->GetAllParameters((KzAecObject *)(p),(a))
-#define IDirectSoundCaptureFXAec_SetAllParameters(p,a) ((KzAecObject *)(p))->lpVtbl->SetAllParameters((KzAecObject *)(p),(a))
-#define IDirectSoundCaptureFXAec_GetStatus(p,a) ((KzAecObject *)(p))->lpVtbl->GetStatus((KzAecObject *)(p),(a))
-#define IDirectSoundCaptureFXAec_Reset(p) ((KzAecObject *)(p))->lpVtbl->Reset((KzAecObject *)(p))
-#define IDirectSoundCaptureFXNoiseSuppress_GetAllParameters(p,a) ((KzNsObject *)(p))->lpVtbl->GetAllParameters((KzNsObject *)(p),(a))
-#define IDirectSoundCaptureFXNoiseSuppress_SetAllParameters(p,a) ((KzNsObject *)(p))->lpVtbl->SetAllParameters((KzNsObject *)(p),(a))
-#define IDirectSoundCaptureFXNoiseSuppress_Reset(p) ((KzNsObject *)(p))->lpVtbl->Reset((KzNsObject *)(p))
+#define KzCaptureFXAec_GetAllParameters(p,a) ((KzAecObject *)(p))->lpVtbl->GetAllParameters((KzAecObject *)(p),(a))
+#define KzCaptureFXAec_SetAllParameters(p,a) ((KzAecObject *)(p))->lpVtbl->SetAllParameters((KzAecObject *)(p),(a))
+#define KzCaptureFXAec_GetStatus(p,a) ((KzAecObject *)(p))->lpVtbl->GetStatus((KzAecObject *)(p),(a))
+#define KzCaptureFXAec_Reset(p) ((KzAecObject *)(p))->lpVtbl->Reset((KzAecObject *)(p))
+#define KzCaptureFXNoiseSuppress_GetAllParameters(p,a) ((KzNsObject *)(p))->lpVtbl->GetAllParameters((KzNsObject *)(p),(a))
+#define KzCaptureFXNoiseSuppress_SetAllParameters(p,a) ((KzNsObject *)(p))->lpVtbl->SetAllParameters((KzNsObject *)(p),(a))
+#define KzCaptureFXNoiseSuppress_Reset(p) ((KzNsObject *)(p))->lpVtbl->Reset((KzNsObject *)(p))
 static void capfx_release(int aec,void *obj) {
     if (aec) ((KzAecObject *)obj)->lpVtbl->Release((KzAecObject *)obj);
     else ((KzNsObject *)obj)->lpVtbl->Release((KzNsObject *)obj);
@@ -1035,8 +1059,8 @@ static void op_capbfxget(void) {
     unsigned char params[16];
     memset(params,0xcc,sizeof params);
     int size=aec?12:4;
-    if (aec) hr=IDirectSoundCaptureFXAec_GetAllParameters(obj,params);
-    else hr=IDirectSoundCaptureFXNoiseSuppress_GetAllParameters(obj,params);
+    if (aec) hr=KzCaptureFXAec_GetAllParameters(obj,params);
+    else hr=KzCaptureFXNoiseSuppress_GetAllParameters(obj,params);
     out("capbfxget %08lx",hr);
     print_words(params,size);
     out("\n");
@@ -1054,8 +1078,8 @@ static void op_capbfxset(void) {
     void *obj=NULL;
     HRESULT hr=capfx_object(b,aec,0,&obj);
     if (FAILED(hr)) { out("capbfxset obj %08lx\n",hr); return; }
-    if (aec) hr=IDirectSoundCaptureFXAec_SetAllParameters(obj,params);
-    else hr=IDirectSoundCaptureFXNoiseSuppress_SetAllParameters(obj,params);
+    if (aec) hr=KzCaptureFXAec_SetAllParameters(obj,params);
+    else hr=KzCaptureFXNoiseSuppress_SetAllParameters(obj,params);
     out("capbfxset %08lx\n",hr);
     capfx_release(aec,obj);
 }
@@ -1067,8 +1091,8 @@ static void op_capbfxreset(void) {
     void *obj=NULL;
     HRESULT hr=capfx_object(b,aec,0,&obj);
     if (FAILED(hr)) { out("capbfxreset obj %08lx\n",hr); return; }
-    if (aec) hr=IDirectSoundCaptureFXAec_Reset(obj);
-    else hr=IDirectSoundCaptureFXNoiseSuppress_Reset(obj);
+    if (aec) hr=KzCaptureFXAec_Reset(obj);
+    else hr=KzCaptureFXNoiseSuppress_Reset(obj);
     out("capbfxreset %08lx\n",hr);
     capfx_release(aec,obj);
 }
@@ -1079,7 +1103,7 @@ static void op_capbfxaecstatus(void) {
     HRESULT hr=capfx_object(b,1,0,&obj);
     if (FAILED(hr)) { out("capbfxaecstatus obj %08lx\n",hr); return; }
     DWORD v=0xcccccccc;
-    hr=IDirectSoundCaptureFXAec_GetStatus(obj,&v);
+    hr=KzCaptureFXAec_GetStatus(obj,&v);
     out("capbfxaecstatus %08lx %08lx\n",hr,v);
     capfx_release(1,obj);
 }

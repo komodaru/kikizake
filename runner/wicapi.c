@@ -847,7 +847,7 @@ static void op_transform(void) {
     if (decoder) IWICBitmapDecoder_GetFrame(decoder, 0, &frame);
     KZIWICBitmapSourceTransform *st = frame ? q((IUnknown *)frame, &KZIID_IWICBitmapSourceTransform) : NULL;
     KZIWICProgressiveLevelControl *pl = frame ? q((IUnknown *)frame, &KZIID_IWICProgressiveLevelControl) : NULL;
-    IWICStreamProvider *sp = frame ? q((IUnknown *)frame, &KZIID_IWICStreamProvider) : NULL;
+    KZIWICStreamProvider *sp = frame ? q((IUnknown *)frame, &KZIID_IWICStreamProvider) : NULL;
     if (!st || !pl || !sp) { out("wapitransform missing\n"); goto done; }
     UINT w = 1, h = 1;
     GUID format = GUID_WICPixelFormat32bppBGRA;
@@ -866,11 +866,11 @@ static void op_transform(void) {
     IStream *provider_stream = NULL;
     DWORD options = 0;
     GUID vendor;
-    hr1(IWICStreamProvider_GetStream(sp, &provider_stream));
+    hr1(KZIWICStreamProvider_GetStream(sp, &provider_stream));
     rel((IUnknown *)provider_stream);
-    hr1(IWICStreamProvider_GetPersistOptions(sp, &options));
-    hr1(IWICStreamProvider_GetPreferredVendorGUID(sp, &vendor));
-    hr1(IWICStreamProvider_RefreshStream(sp));
+    hr1(KZIWICStreamProvider_GetPersistOptions(sp, &options));
+    hr1(KZIWICStreamProvider_GetPreferredVendorGUID(sp, &vendor));
+    hr1(KZIWICStreamProvider_RefreshStream(sp));
     hrline("wapitransform");
 done:
     rel((IUnknown *)sp);
