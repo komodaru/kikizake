@@ -7,8 +7,11 @@ mod native {
     pub mod d2d;
     pub mod dxgi_util;
 }
+mod pairs;
 
 use std::ptr;
+
+use pairs::zip_eq;
 
 use native::d2d::*;
 use native::dxgi_util::wide;
@@ -584,7 +587,7 @@ fn dwrite_text_analyzer_spacing_and_justification() {
             ),
             S_OK
         );
-        assert!(spaced_advances.iter().zip(&advances).any(|(s, base)| s > base), "spacing widens at least one advance");
+        assert!(zip_eq(spaced_advances.iter(), &advances).any(|(s, base)| s > base), "spacing widens at least one advance");
 
         // Justification opportunities then justified advances.
         let mut opportunities = vec![std::mem::zeroed::<winapi::um::dwrite_1::DWRITE_JUSTIFICATION_OPPORTUNITY>(); actual_glyphs as usize];

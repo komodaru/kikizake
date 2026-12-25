@@ -160,9 +160,9 @@ fn dwrite_font_collection_family_and_font_surface() {
     }
 }
 
-// -- simplified geometry sink for glyph outlines ---------------------------------
-// GetGlyphRunOutline decomposes the glyph through this interface. Minimal shape:
-// count the segments so the test proves real outline data arrived.
+// Geometry sink for glyph outlines.
+// GetGlyphRunOutline decomposes the glyph through this interface. Counting the
+// segments proves real outline data arrived.
 
 struct SinkCounts {
     lines: std::sync::atomic::AtomicU32,
