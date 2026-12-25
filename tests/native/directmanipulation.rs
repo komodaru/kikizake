@@ -1387,7 +1387,7 @@ impl TestWindow {
 
     pub fn set_input_state(&self, state: *mut WindowInputState) {
         unsafe {
-            SetWindowLongPtrW(self.0, GWLP_USERDATA, state as isize);
+            SetWindowLongPtrW(self.0, GWLP_USERDATA, state as _);
         }
     }
 
