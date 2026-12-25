@@ -31,10 +31,13 @@ enum Function {
     Geteuid,
     Getpid,
     Getppid,
+    Abort,
+    StackFail,
+    Guard,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 13] = [
+const FUNCTIONS: [(Function, &str); 16] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -48,11 +51,14 @@ const FUNCTIONS: [(Function, &str); 13] = [
     (Function::Geteuid, "_geteuid"),
     (Function::Getpid, "_getpid"),
     (Function::Getppid, "_getppid"),
+    (Function::Abort, "_abort"),
+    (Function::StackFail, "___stack_chk_fail"),
+    (Function::Guard, "___stack_chk_guard"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 13;
-const MISSING_SLOT: u32 = 14;
-const SLOT_COUNT: usize = 15;
+const TEXT_SLOT: u32 = 16;
+const MISSING_SLOT: u32 = 17;
+const SLOT_COUNT: usize = 18;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -95,12 +101,18 @@ enum Step {
     ExitNow(u8),
     /// store a byte in the slot of `_write`
     StoreSlot,
+    /// add 1 when the guard of the stack is not 0
+    Guard,
+    /// abort()
+    Abort,
+    /// __stack_chk_fail()
+    StackFail,
     /// add a number
     Add(u32),
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 14] = [
+const CASES: [(&str, &[Step]); 17] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -115,6 +127,9 @@ const CASES: [(&str, &[Step]); 14] = [
     ("duplicates", &[Step::Duplicate, Step::DuplicateTo]),
     ("closed", &[Step::Close(1), Step::Write(1), Step::Errno]),
     ("sealed", &[Step::Write(1), Step::StoreSlot, Step::Write(1)]),
+    ("guard", &[Step::Guard]),
+    ("abort", &[Step::Write(1), Step::Abort, Step::Write(1)]),
+    ("stack_fail", &[Step::Write(1), Step::StackFail, Step::Write(1)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -163,9 +178,14 @@ impl Code {
         self.call(Function::Write);
     }
 
-    /// add 64 unless rax is -1
-    fn expect_failure(&mut self) {
+    /// add 64 unless the ssize_t or off_t that came back is -1
+    fn expect_long_failure(&mut self) {
         self.put(&[0x48, 0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp rax, -1; je +3; add ebx, 64
+    }
+
+    /// add 64 unless the int that came back is -1 (the upper half of rax is not said)
+    fn expect_int_failure(&mut self) {
+        self.put(&[0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp eax, -1; je +3; add ebx, 64
     }
 
     fn step(&mut self, step: Step) {
@@ -196,19 +216,19 @@ impl Code {
                 self.edi(99);
                 self.put(&[0x31, 0xF6, 0x31, 0xD2]); // xor esi, esi; xor edx, edx
                 self.call(Function::Write);
-                self.expect_failure();
+                self.expect_long_failure();
             }
             Step::Seek => {
                 self.edi(1);
                 self.put(&[0x31, 0xF6, 0xBA, 1, 0, 0, 0]); // xor esi, esi; mov edx, SEEK_CUR
                 self.call(Function::Lseek);
-                self.expect_failure();
+                self.expect_long_failure();
             }
             Step::OpenMissing => {
                 self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
                 self.put(&[0x31, 0xF6]);
                 self.call(Function::Open);
-                self.expect_failure();
+                self.expect_int_failure();
             }
             Step::SameUser => self.compare(Function::Getuid, Function::Geteuid, 0x94),
             Step::OwnProcess => self.compare(Function::Getpid, Function::Getppid, 0x95),
@@ -238,6 +258,14 @@ impl Code {
                 self.call(Function::ExitNow);
             }
             Step::StoreSlot => self.slot(&[0xC6, 0x05], 0, &[0]), // mov byte [slot 0], 0
+            Step::Guard => {
+                let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::Guard).map_or(MISSING_SLOT, |(at, _)| at);
+                self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the guard's slot]
+                // xor ecx, ecx; cmp qword [rax], 0; setne cl; add ebx, ecx
+                self.put(&[0x31, 0xC9, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x95, 0xC1, 0x01, 0xCB]);
+            }
+            Step::Abort => self.call(Function::Abort),
+            Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
                 self.put(&[0x81, 0xC3]); // add ebx, value
                 self.put(&value.to_le_bytes());
@@ -474,6 +502,9 @@ impl Run {
             // (`__DATA_CONST` is read only once dyld has written it: SIGBUS)
             Step::StoreSlot => return Some("signal 10".to_owned()),
             Step::Add(value) => self.status = self.status.wrapping_add(value),
+            Step::Guard => self.status = self.status.wrapping_add(1),
+            // (SIGABRT)
+            Step::Abort | Step::StackFail => return Some("signal 6".to_owned()),
         }
         None
     }
