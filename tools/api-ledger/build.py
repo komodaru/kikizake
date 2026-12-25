@@ -66,6 +66,18 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_toolhelp_api.rs": {
+        "toolhelp_process_thread_and_module_snapshots_enumerate_current_process": """
+            CreateToolhelp32Snapshot Process32First Process32Next Process32FirstW Process32NextW
+            Thread32First Thread32Next Module32First Module32Next Module32FirstW Module32NextW
+        """,
+        "toolhelp_heap_snapshot_enumerates_heap_lists_and_entries": """
+            Heap32ListFirst Heap32ListNext Heap32First Heap32Next
+        """,
+        "toolhelp_read_process_memory_reads_current_process_bytes": """
+            Toolhelp32ReadProcessMemory
+        """,
+    },
     "tests/windows_system_time_api.rs": {
         "filetime_systemtime_roundtrip_preserves_milliseconds": """
             SystemTimeToFileTime FileTimeToSystemTime
