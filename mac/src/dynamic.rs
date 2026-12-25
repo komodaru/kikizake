@@ -34,10 +34,14 @@ enum Function {
     Abort,
     StackFail,
     Guard,
+    Memcmp,
+    Strcmp,
+    Strncmp,
+    Strlen,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 16] = [
+const FUNCTIONS: [(Function, &str); 20] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -54,11 +58,15 @@ const FUNCTIONS: [(Function, &str); 16] = [
     (Function::Abort, "_abort"),
     (Function::StackFail, "___stack_chk_fail"),
     (Function::Guard, "___stack_chk_guard"),
+    (Function::Memcmp, "_memcmp"),
+    (Function::Strcmp, "_strcmp"),
+    (Function::Strncmp, "_strncmp"),
+    (Function::Strlen, "_strlen"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 16;
-const MISSING_SLOT: u32 = 17;
-const SLOT_COUNT: usize = 18;
+const TEXT_SLOT: u32 = 20;
+const MISSING_SLOT: u32 = 21;
+const SLOT_COUNT: usize = 22;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -107,12 +115,17 @@ enum Step {
     Abort,
     /// __stack_chk_fail()
     StackFail,
+    /// add what `function` gives of the text and the text from its third byte on, 3 bytes
+    /// at most: in this order, or the other way round
+    Compare(Function, bool),
+    /// add strlen of the name that no file has
+    Length,
     /// add a number
     Add(u32),
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 17] = [
+const CASES: [(&str, &[Step]); 24] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -130,6 +143,13 @@ const CASES: [(&str, &[Step]); 17] = [
     ("guard", &[Step::Guard]),
     ("abort", &[Step::Write(1), Step::Abort, Step::Write(1)]),
     ("stack_fail", &[Step::Write(1), Step::StackFail, Step::Write(1)]),
+    ("memcmp_more", &[Step::Compare(Function::Memcmp, true)]),
+    ("memcmp_less", &[Step::Compare(Function::Memcmp, false)]),
+    ("strcmp_more", &[Step::Compare(Function::Strcmp, true)]),
+    ("strcmp_less", &[Step::Compare(Function::Strcmp, false)]),
+    ("strncmp_more", &[Step::Compare(Function::Strncmp, true)]),
+    ("strncmp_less", &[Step::Compare(Function::Strncmp, false)]),
+    ("strlen", &[Step::Length]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -263,6 +283,21 @@ impl Code {
                 self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the guard's slot]
                 // xor ecx, ecx; cmp qword [rax], 0; setne cl; add ebx, ecx
                 self.put(&[0x31, 0xC9, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x95, 0xC1, 0x01, 0xCB]);
+            }
+            Step::Compare(function, forward) => {
+                // mov rdi or rsi, [the text's slot]; lea the other, [it + 2]; mov edx, 3
+                let (load, other): (&[u8], &[u8]) =
+                    if forward { (&[0x48, 0x8B, 0x3D], &[0x48, 0x8D, 0x77, 0x02]) } else { (&[0x48, 0x8B, 0x35], &[0x48, 0x8D, 0x7E, 0x02]) };
+                self.slot(load, TEXT_SLOT, &[]);
+                self.put(other);
+                self.put(&[0xBA, 3, 0, 0, 0]);
+                self.call(function);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
+            }
+            Step::Length => {
+                self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
+                self.call(Function::Strlen);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
             }
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
@@ -503,6 +538,12 @@ impl Run {
             Step::StoreSlot => return Some("signal 10".to_owned()),
             Step::Add(value) => self.status = self.status.wrapping_add(value),
             Step::Guard => self.status = self.status.wrapping_add(1),
+            // (the first bytes that differ, as unsigned numbers, subtracted: 'h' and '\n')
+            Step::Compare(_, forward) => {
+                let difference = u32::from(b'h').wrapping_sub(u32::from(b'\n'));
+                self.status = self.status.wrapping_add(if forward { difference } else { difference.wrapping_neg() });
+            }
+            Step::Length => self.status = self.status.wrapping_add(u32::try_from(MISSING.len()).unwrap_or(u32::MAX).wrapping_sub(1)),
             // (SIGABRT)
             Step::Abort | Step::StackFail => return Some("signal 6".to_owned()),
         }
