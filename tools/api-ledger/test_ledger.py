@@ -41,6 +41,20 @@ class Rules(unittest.TestCase):
         whole = ("rootread12", "read old hr 00000000 made", "D3D12CreateRootSignatureDeserializer", True)
         self.assertEqual(windows.unbound(root, {"d3d12root": [part, whole]}), {part})
 
+    def test_every_probe_rule_binds_a_recorded_answer(self):
+        root = Path(__file__).parents[2]
+        self.assertEqual(windows.probe_unbound(root), set())
+        self.assertEqual(windows.probe_arches(root, "ddraw"), ("32", "64"))
+        self.assertEqual(windows.probe_arches(root, "ddmode"), ("32",))
+        bound = windows.probe_bound(
+            root,
+            "dxgienum",
+            windows.PROBE_RULES["dxgienum"][0],
+            "64",
+        )
+        self.assertEqual(len(bound), 1)
+        self.assertEqual(bound[0][0], "IDXGIFactory1_EnumAdapters")
+
     def test_docs_alone_have_no_weight(self):
         self.assertEqual(build.state({"doc": "p", "proof": "q"}, []), 0)
         self.assertEqual(build.state({"call": "p"}, []), 2)
