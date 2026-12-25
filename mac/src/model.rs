@@ -3,7 +3,7 @@
 //! A process of an ordinary user, on an APFS volume whose names keep their case and are compared
 //! without it (the default of a Mac). The rules are written from xnu's sources (bsd/vfs,
 //! bsd/kern/kern_descrip.c) and the manual pages, and decided by the recorded answers of macOS.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use caseless::Caseless;
 use unicode_normalization::UnicodeNormalization;
@@ -238,6 +238,8 @@ struct Node {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Pipe {
     bytes: Vec<u8>,
+    /// What its writer sends after what is there: a read of the empty pipe waits for the next.
+    later: VecDeque<Vec<u8>>,
     made: Time,
     read: Time,
     written: Time,
@@ -706,6 +708,9 @@ impl System {
             let pipe = self.pipes.get_mut(p).ok_or(Errno::BadF)?;
             // (also when nothing is there)
             pipe.read = now;
+            if pipe.bytes.is_empty() && count > 0 && let Some(part) = pipe.later.pop_front() {
+                pipe.bytes = part;
+            }
             if pipe.bytes.is_empty() && writers && count > 0 {
                 return Err(Errno::Again);
             }
@@ -936,10 +941,25 @@ impl System {
         let write = self.lowest(read.saturating_add(1))?;
         let p = self.pipes.len();
         let now = self.now();
-        self.pipes.push(Pipe { bytes: Vec::new(), made: now, read: now, written: now });
+        self.pipes.push(Pipe { bytes: Vec::new(), later: VecDeque::new(), made: now, read: now, written: now });
         self.describe(read, Target::PipeRead(p), 0);
         self.describe(write, Target::PipeWrite(p), flag::WRITE_ONLY);
         Ok((read, write))
+    }
+
+    /// The writer of standard input sends `part`: the first call makes the pipe at descriptor 0,
+    /// with no descriptor of its other end (its writer is another process, which closes it).
+    pub fn feed(&mut self, part: &[u8]) {
+        let fed = self.descriptors.get(&0).map(|d| self.descriptions.get(d.description.0).map(|d| d.target));
+        if let Some(Some(Target::PipeRead(p))) = fed {
+            if let Some(pipe) = self.pipes.get_mut(p) {
+                pipe.later.push_back(part.to_vec());
+            }
+        } else {
+            let now = self.now();
+            self.describe(0, Target::PipeRead(self.pipes.len()), 0);
+            self.pipes.push(Pipe { bytes: part.to_vec(), later: VecDeque::new(), made: now, read: now, written: now });
+        }
     }
 
     /// umask(2): the mask before

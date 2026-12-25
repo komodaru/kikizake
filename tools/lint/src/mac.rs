@@ -35,8 +35,9 @@ pub fn recording(suite: &str, cases: &str, exit: &str, answers: &str) -> Vec<Str
     if exit.trim() != "0" {
         bad.push(format!("mac/golden/{suite}/exit: mac-answers: the executor stopped with {}", exit.trim()));
     }
-    // (the lines that describe a file of the suite loads answer nothing)
-    let told = cases.lines().filter(|l| !l.is_empty() && !["#", "file ", "at "].iter().any(|s| l.starts_with(s))).count().saturating_add(1);
+    // (the lines that describe a file of the suite loads, or what is sent to standard input, answer
+    // nothing)
+    let told = cases.lines().filter(|l| !l.is_empty() && !["#", "file ", "at ", "feed "].iter().any(|s| l.starts_with(s))).count().saturating_add(1);
     let lines = answers.lines().count();
     if lines != told || answers.lines().last() != Some("done") {
         bad.push(format!("mac/golden/{suite}/stdout.txt: mac-answers: {lines} lines where mac/cases/{suite}.txt asks for {told} with `done` last: record it again (mac/README.md)"));
@@ -113,6 +114,7 @@ mod tests {
         let cases = "# made by\ncase a\nclose 3\nend\n";
         let whole = "case a\nclose errno 9\nend\ndone\n";
         assert!(recording("x", cases, "0\n", whole).is_empty());
+        assert!(recording("stdin", "case a\nfeed abc\nclose 3\nend\n", "0\n", "case a\nclose errno 9\nend\ndone\n").is_empty());
         assert!(recording("loads", "case a\nfile 9\nat 0 cffa\nrun\nend\n", "0\n", "case a\nrun exit 0\nend\ndone\n").is_empty());
         for (exit, answers) in [
             ("125\n", whole),
