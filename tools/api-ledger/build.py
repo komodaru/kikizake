@@ -32,8 +32,8 @@ REVIEWED = {
     "d3d7": "6c1809b97adc9916badb81db0d0c1aad5c1ee34b84a12a5733d16da2b34f22fb",
     "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
     "dcomp": "bc0efda1e28a630db369d3f9bec6152f1108889ab8659462bbefc19e9679a485",
-    "dsound": "ca3c23bcd9fcc284208b5c664f279cf6b8c97b15681696f9f82dcd337bacc75f",
-    "xaudio2": "ea080964d3b4021041a54a64946d4a15de311f20e351b51e03347b563b2d0a86",
+    "dsound": "8ea745ac6cae50525bc8ed852e0c9805fcbba1598ae92705b26d70ae078a2bb8",
+    "xaudio2": "991dd973c80f4c2aee93120ffc1fcfe5c4f1cc1f88518faed0433273622bb000",
     "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
     "ddraw": "bb99a6313e649acc0f52c705f2775e254e25a36da2cda83e04ce159ee157f50c",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
@@ -43,7 +43,7 @@ REVIEWED = {
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
     "wic": "9d147018fa59c10d22ba0b28150abb31f302f70eb64dc2663ffd2b87484aaf63",
     "wicimage": "6293c6b0d55126786928398657d390763253748dadc9582e7953fab1cb079a4c",
-    "wicapi": "2aedf5c675f1ad16a239d6f0b7c7375bc283f64e440a2a88cf48371c2efe3831",
+    "wicapi": "f05fda7927a9300ac7f001f1d444ba6aa5de9d2d321616007460244f60ef4366",
 }
 
 # Suites whose operations live in another module (the executor links every module).
