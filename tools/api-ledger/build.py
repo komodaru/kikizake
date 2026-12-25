@@ -3545,7 +3545,18 @@ NATIVE_API_TESTS = {
         """,
     },
 
-
+    "tests/windows_xps_print_job_api.rs": {
+        "xps_print_job_entry_points_reject_an_empty_printer_name": """
+            StartXpsPrintJob StartXpsPrintJob1
+        """,
+        "xps_printing_contract_vtables_dispatch_all_methods": """
+            IPrintDocumentPackageStatusEvent_PackageStatusUpdated IPrintDocumentPackageTarget_Cancel
+            IPrintDocumentPackageTarget_GetPackageTarget IPrintDocumentPackageTarget_GetPackageTargetTypes
+            IPrintDocumentPackageTarget2_GetIsTargetIppPrinter IPrintDocumentPackageTarget2_GetTargetIppPrintDevice
+            IPrintDocumentPackageTargetFactory_CreateDocumentPackageTargetForPrintJob
+            IXpsPrintJob_Cancel IXpsPrintJob_GetJobStatus IXpsPrintJobStream_Close
+        """,
+    },
 
     "tests/windows_xps_printing_api.rs": {
         "xps_printing_document_lifecycle_and_capabilities_execute": """
