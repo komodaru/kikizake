@@ -16,9 +16,10 @@ use std::ptr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use native::wic::{
-    create_bitmap, decoder, encoded_decoder, encoder, finish_frame, first_frame, query, release,
-    Com,
+    Com, create_bitmap, decoder, encoded_decoder, encoder, finish_frame, first_frame, query,
+    release,
 };
+use winapi::Interface;
 use winapi::shared::guiddef::GUID;
 use winapi::shared::minwindef::{DWORD, LPVOID, ULONG};
 use winapi::shared::winerror::{E_NOINTERFACE, E_POINTER, HRESULT, S_OK};
@@ -33,7 +34,6 @@ use winapi::um::wincodec::{
     WICRawChangeNotification_RenderMode, WICRawRenderModeNormal, WICRawToneCurve,
     WICRawToneCurvePoint, WICWhitePointAsShot,
 };
-use winapi::Interface;
 
 fn accept(_hr: HRESULT) {}
 
@@ -45,7 +45,8 @@ fn guid_eq(a: &GUID, b: &GUID) -> bool {
 
 #[repr(C)]
 struct ProgressCallbackVtable {
-    query_interface: unsafe extern "system" fn(*mut c_void, *const GUID, *mut *mut c_void) -> HRESULT,
+    query_interface:
+        unsafe extern "system" fn(*mut c_void, *const GUID, *mut *mut c_void) -> HRESULT,
     add_ref: unsafe extern "system" fn(*mut c_void) -> ULONG,
     release: unsafe extern "system" fn(*mut c_void) -> ULONG,
     notify: unsafe extern "system" fn(*mut c_void, ULONG, WICProgressOperation, f64) -> HRESULT,
@@ -130,7 +131,9 @@ unsafe extern "system" fn forward_progress(
     unsafe { (*callback).Notify(frame, operation, progress) }
 }
 
-fn register_progress(progress: *mut IWICBitmapCodecProgressNotification) -> Option<Box<ProgressCallback>> {
+fn register_progress(
+    progress: *mut IWICBitmapCodecProgressNotification,
+) -> Option<Box<ProgressCallback>> {
     unsafe {
         let mut callback = Box::new(ProgressCallback::new());
         let data = callback.as_mut() as *mut ProgressCallback as LPVOID;
@@ -166,10 +169,15 @@ fn wic_progress_notification_bridge_executes_when_supported() {
             &IWICBitmapCodecProgressNotification::uuidof(),
         );
         if decoder_progress.is_null() {
-            eprintln!("skipping decoder progress notifications: the PNG decoder does not implement the interface");
+            eprintln!(
+                "skipping decoder progress notifications: the PNG decoder does not implement the interface"
+            );
         } else {
             let callback = register_progress(decoder_progress);
-            assert!(callback.is_some(), "IWICBitmapCodecProgressNotification rejected the progress callback");
+            assert!(
+                callback.is_some(),
+                "IWICBitmapCodecProgressNotification rejected the progress callback"
+            );
             let frame = first_frame(png_decoder);
             assert!(!frame.is_null());
             let mut pixels = [0u8; 16];
@@ -188,10 +196,15 @@ fn wic_progress_notification_bridge_executes_when_supported() {
             &IWICBitmapCodecProgressNotification::uuidof(),
         );
         if encoder_progress.is_null() {
-            eprintln!("skipping encoder progress notifications: the PNG encoder does not implement the interface");
+            eprintln!(
+                "skipping encoder progress notifications: the PNG encoder does not implement the interface"
+            );
         } else {
             let callback = register_progress(encoder_progress);
-            assert!(callback.is_some(), "IWICBitmapCodecProgressNotification rejected the progress callback");
+            assert!(
+                callback.is_some(),
+                "IWICBitmapCodecProgressNotification rejected the progress callback"
+            );
             accept(finish_frame(out_frame));
             unregister_progress(encoder_progress);
             release(encoder_progress.cast());
@@ -206,7 +219,8 @@ fn wic_progress_notification_bridge_executes_when_supported() {
 
 #[repr(C)]
 struct RawCallbackVtable {
-    query_interface: unsafe extern "system" fn(*mut c_void, *const GUID, *mut *mut c_void) -> HRESULT,
+    query_interface:
+        unsafe extern "system" fn(*mut c_void, *const GUID, *mut *mut c_void) -> HRESULT,
     add_ref: unsafe extern "system" fn(*mut c_void) -> ULONG,
     release: unsafe extern "system" fn(*mut c_void) -> ULONG,
     notify: unsafe extern "system" fn(*mut c_void, u32) -> HRESULT,
@@ -242,7 +256,9 @@ unsafe extern "system" fn raw_query_interface(
         return E_NOINTERFACE;
     }
     let iid = unsafe { &*iid };
-    if !guid_eq(iid, &IUnknown::uuidof()) && !guid_eq(iid, &IWICDevelopRawNotificationCallback::uuidof()) {
+    if !guid_eq(iid, &IUnknown::uuidof())
+        && !guid_eq(iid, &IWICDevelopRawNotificationCallback::uuidof())
+    {
         return E_NOINTERFACE;
     }
     unsafe { *object = this };
@@ -281,7 +297,10 @@ const MINIMAL_DNG_HEX: &str = concat!(
 );
 
 fn minimal_dng() -> Vec<u8> {
-    let hex: String = MINIMAL_DNG_HEX.chars().filter(|c| !c.is_whitespace()).collect();
+    let hex: String = MINIMAL_DNG_HEX
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
     hex.as_bytes()
         .chunks(2)
         .map(|digits| u8::from_str_radix(std::str::from_utf8(digits).unwrap(), 16).unwrap())
@@ -351,7 +370,10 @@ fn wic_develop_raw_method_surface_executes_when_supported() {
 
         let curve = WICRawToneCurve {
             cPoints: 1,
-            aPoints: [WICRawToneCurvePoint { Input: 0.0, Output: 0.0 }],
+            aPoints: [WICRawToneCurvePoint {
+                Input: 0.0,
+                Output: 0.0,
+            }],
         };
         let curve_size = size_of::<WICRawToneCurve>() as u32;
         accept((*raw).SetToneCurve(curve_size, &curve));
@@ -365,9 +387,13 @@ fn wic_develop_raw_method_surface_executes_when_supported() {
         accept((*raw).GetRenderMode(&mut render_mode));
 
         let mut callback = Box::new(RawCallback::new());
-        let callback_interface = callback.as_mut() as *mut RawCallback as *mut IWICDevelopRawNotificationCallback;
+        let callback_interface =
+            callback.as_mut() as *mut RawCallback as *mut IWICDevelopRawNotificationCallback;
         accept((*raw).SetNotificationCallback(callback_interface));
-        assert_eq!((*callback_interface).Notify(WICRawChangeNotification_RenderMode), S_OK);
+        assert_eq!(
+            (*callback_interface).Notify(WICRawChangeNotification_RenderMode),
+            S_OK
+        );
         accept((*raw).SetNotificationCallback(ptr::null()));
 
         release(raw.cast());
