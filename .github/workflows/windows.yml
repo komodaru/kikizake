@@ -1,288 +1,150 @@
-# Windows' answers (golden/): the executors are built with mingw-w64, the ones whose sources
-# changed since their answer (runner/golden.py stale) run on a Windows runner, and their output
-# is committed to main as golden/<suite>-<arch>/. Nothing here is cancelled by a newer push: one
-# run goes on and the newest commit waits (a newer push replacing a running one would starve it).
+# TEMPORARY diagnostic branch; not for main, no product or gate changes.
 name: windows
-
 on:
-  pull_request:
-    paths:
-      - 'runner/**'
-      - 'cases/d3d7shade.txt'
-      - 'golden/d3d7shade-32/**'
-      - 'cases/d3d7wide.txt'
-      - 'cases/d3d7rampclip.txt'
-      - 'golden/d3d7rampclip-32/**'
-      - 'golden/d3d7wide-32/**'
-      - 'src/generators/d3d7.rs'
-      - 'src/model/d3d7.rs'
-      - 'src/model/warp.rs'
-      - 'cases/d2d*.txt'
-      - 'golden/d2d*/**'
-      - 'src/model/d2d*.rs'
-      - 'src/generators/d2d.rs'
-      - 'tests/laws_d2d.rs'
-      - 'cases/ntcase.txt'
-      - 'cases/ntstr.txt'
-      - 'golden/ntcase-*/**'
-      - 'golden/ntstr-*/**'
-      - 'cases/glstipple.txt'
-      - 'golden/glstipple-*/**'
-      - 'src/model/opengl*.rs'
-      - 'src/generators/opengl.rs'
-      - 'src/model/nt*.rs'
-      - 'src/generators/nt*.rs'
-      - 'src/case.rs'
-      - '.gitattributes'
-      - 'tests/laws_nt.rs'
-      - 'tests/windows.rs'
-      - 'tests/wgl-outline-stall.ps1'
-      - 'tests/d2d-radial-phase.ps1'
-      - 'tests/d2d_bitmap_nearest_phase.py'
-      - 'tests/d2d-linear-clamp-phase.ps1'
-      - 'tests/d2d_linear_span_phase.py'
-      - 'tests/d3d7-line-guard-phase.ps1'
-      - 'tests/d3d7_triangle_viewport.py'
-      - 'tests/d3d7_line_viewport.py'
-      - 'tests/d3d7_hal_clip_profiles.py'
-      - 'tests/d2d_winding_intersection.py'
-      - 'tests/d2d_tessellation_ears.py'
-      - 'tests/fixtures/d3d7_line_guard_phase.txt'
-      - 'tests/fixtures/d2d_radial_phase.txt'
-      - 'tests/fixtures/d2d_radial_centered_transform.txt'
-      - 'tests/fixtures/d2d_linear_clamp_phase.txt'
-      - 'tests/fixtures/d2d_radial_wrap.txt'
-      - 'tests/fixtures/d2d_radial_mirror_focus.txt'
-      - 'tests/d2d_mesh_extreme.py'
-      - 'tests/d2d_bitmap_source_bounds.py'
-      - 'tests/fixtures/d2d_mesh_*.txt'
-      - '.github/workflows/windows.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'cases/**'
-      - 'golden/**'
-      - 'runner/**'
-      - '.github/workflows/windows.yml'
   workflow_dispatch:
     inputs:
       all:
-        description: 'run every suite, not only the stale ones'
+        description: 'diagnostic only (four owned audio test executors)'
         type: boolean
         default: false
-
 permissions:
   contents: read
-
+  actions: read
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-audio-endpoint-diagnostic
   cancel-in-progress: false
-
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    outputs:
-      stale: ${{ steps.stale.outputs.list }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Lint case inputs before building the Windows executors
-        run: cargo run --locked -q -p kikizake-lint -- --cases
-      # (mingw-w64's packages from the release ci-bundles: tools/ci/apt.sh)
-      - name: mingw-w64
-        run: tools/ci/apt.sh gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 binutils-mingw-w64-i686 binutils-mingw-w64-x86-64 mingw-w64-common mingw-w64-i686-dev mingw-w64-x86-64-dev
-      - name: Build the executors
-        run: runner/build.sh exe
-      - id: stale
-        name: Which ones Windows has not answered
-        run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            suites=(ntcase ntstr glstipple)
-            shopt -s nullglob
-            for input in cases/d2d*.txt; do
-              suite=${input##*/}
-              suites+=("${suite%.txt}")
-            done
-            l=$(for suite in "${suites[@]}"; do printf 'kikizake_%s-32 kikizake_%s-64 ' "$suite" "$suite"; done; printf 'kikizake_d3d7shade-32 kikizake_d3d7wide-32 kikizake_d3d7rampclip-32 ')
-          elif [ "${{ inputs.all }}" = true ]; then l=$(ls exe | sed -n 's/\.exe$//p' | tr '\n' ' ')
-          else
-            l=$(python3 runner/golden.py stale exe | tr '\n' ' ')
-            # A hand-edited golden still has the current source hash, so `stale` alone would never
-            # ask Windows whether it is right. Measure every suite whose recorded answer changed in
-            # this push; the import below either confirms it byte for byte or replaces it with
-            # Windows' answer.
-            if [ "${{ github.event_name }}" = push ] && [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then
-              changed=$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" -- golden)
-              for x in exe/*.exe; do
-                n=$(basename "$x" .exe)
-                suite=${n#kikizake_}
-                if printf '%s\n' "$changed" | grep -q "^golden/$suite/"; then l="$l $n"; fi
-              done
-            fi
-            l=$(for n in $l; do printf '%s\n' "$n"; done | sort -u | tr '\n' ' ')
-          fi
-          echo "stale: $l"
-          echo "list=$l" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: exe
-          path: exe
-          retention-days: 7
-
   windows:
-    needs: build
-    if: needs.build.outputs.stale != ''
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v7.0.1
-        if: github.event_name == 'pull_request'
-        with:
-          persist-credentials: false
+      - id: endpoint
+        name: Check real audio endpoint availability
+        shell: pwsh
+        run: |
+          $ready = $true
+          foreach ($name in @('AudioEndpointBuilder','Audiosrv')) {
+            $service = Get-Service -Name $name -ErrorAction SilentlyContinue
+            if ($null -eq $service) {
+              Write-Host "$name present=0 running=0"
+              $ready = $false
+              continue
+            }
+            if ($service.Status -ne 'Running') {
+              try { Start-Service -Name $name -ErrorAction Stop } catch { $ready = $false }
+            }
+            $running = ((Get-Service -Name $name).Status -eq 'Running')
+            Write-Host "$name present=1 running=$([int]$running)"
+            if (!$running) { $ready = $false }
+          }
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+          interface IMMDeviceEnumerator {
+              [PreserveSig] int EnumAudioEndpoints(int flow, uint mask, out IntPtr collection);
+              [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IntPtr device);
+          }
+          public static class AudioEndpointStatus {
+              public static int Check(int flow) {
+                  object e = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")));
+                  IntPtr device = IntPtr.Zero;
+                  try { return ((IMMDeviceEnumerator)e).GetDefaultAudioEndpoint(flow, 0, out device); }
+                  catch (COMException ex) { return ex.ErrorCode; }
+                  finally { if (device != IntPtr.Zero) Marshal.Release(device); Marshal.ReleaseComObject(e); }
+              }
+          }
+          '@
+          $render = [AudioEndpointStatus]::Check(0)
+          $capture = [AudioEndpointStatus]::Check(1)
+          Write-Host ("render HRESULT=0x{0:X8}, capture HRESULT=0x{1:X8}" -f $render,$capture)
+          if ($render -lt 0 -or $capture -lt 0) { $ready = $false }
+          "ready=$($ready.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if (!$ready) { Write-Host 'No active endpoints; no executors will run.' }
       - uses: actions/download-artifact@v8.0.2
+        if: steps.endpoint.outputs.ready == 'true'
         with:
           name: exe
-          path: exe
-      # (D3DX 9 is not part of Windows: the DirectX end-user runtime of June 2010 brings d3dx9_43.dll)
-      - uses: actions/cache@v6.1.0
-        if: github.event_name != 'pull_request'
-        with:
-          path: ~/dxredist.exe
-          key: directx-jun2010-redist
-      - name: DirectX end-user runtime (D3DX)
-        if: github.event_name != 'pull_request'
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          if (-not (Test-Path ~/dxredist.exe)) { Invoke-WebRequest -Uri https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe -OutFile ~/dxredist.exe }
-          $x = Start-Process -FilePath (Resolve-Path ~/dxredist.exe) -ArgumentList '/Q', '/T:C:\dxredist' -PassThru
-          if (-not $x.WaitForExit(180000)) { Stop-Process -Id $x.Id -Force; throw "the redistributable did not unpack" }
-          $d = Start-Process -FilePath C:\dxredist\DXSETUP.exe -ArgumentList '/silent' -PassThru
-          if (-not $d.WaitForExit(300000)) { Stop-Process -Id $d.Id -Force; throw "DXSETUP did not finish" }
-          "DXSETUP exit $($d.ExitCode)"
-      - name: Run on Windows
-        shell: bash
-        run: |
-          for n in ${{ needs.build.outputs.stale }}; do
-            mkdir -p "ref/$n"
-            s=$SECONDS
-            # (bash -e: an executor that crashes must not end the loop; its exit status is the answer)
-            st=0
-            timeout 600 "./exe/$n.exe" > "ref/$n/stdout.txt" 2> "ref/$n/stderr.txt" || st=$?
-            if [[ $st == 124 || $st == 125 ]]; then echo "$n: measurement failed ($st)"; exit 1; fi
-            echo $st > "ref/$n/exit"
-            echo "$n: exit $(cat "ref/$n/exit"), $(wc -l < "ref/$n/stdout.txt") lines, $((SECONDS - s)) s"
-          done
-      - name: Verify Direct2D nearest-neighbor bitmap sample boundaries
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: python tests/d2d_bitmap_nearest_phase.py exe
-      - name: Verify nonreturning WGL outline calls
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: tests/wgl-outline-stall.ps1 -ExecutorsPath exe
-      - name: Verify Direct2D radial gradient sample boundaries
-        if: github.event_name == 'pull_request'
+          path: ${{ runner.temp }}/kz-audio-diag-exe
+          run-id: 51731788569
+          github-token: ${{ github.token }}
+      - name: Run only exact repo-owned audio executors
+        if: steps.endpoint.outputs.ready == 'true'
         shell: pwsh
         run: |
-          tests/d2d-radial-phase.ps1 -ExecutorsPath exe
-          tests/d2d-radial-phase.ps1 -ExecutorsPath exe -WrapSeam
-          tests/d2d-radial-phase.ps1 -ExecutorsPath exe -MirrorFocus
-          tests/d2d-radial-phase.ps1 -ExecutorsPath exe -CenteredTransform
-      - name: Verify Direct2D linear clamp gradient sample boundaries
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: tests/d2d-linear-clamp-phase.ps1 -ExecutorsPath exe
-      - name: Verify Direct2D linear sampling under clipping and translation
-        if: github.event_name == 'pull_request'
-        run: python tests/d2d_linear_span_phase.py exe
-      - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: tests/d3d7-line-guard-phase.ps1 -ExecutorsPath exe
-      - name: Verify Direct3D 7 triangle coverage in inset viewports
-        if: github.event_name == 'pull_request'
-        run: python tests/d3d7_triangle_viewport.py exe
-      - name: Verify Direct3D 7 guard-band rounding in inset viewports
-        if: github.event_name == 'pull_request'
-        run: python tests/d3d7_line_viewport.py exe
-      - name: Verify Direct3D 7 HAL clipping at wide extents
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: |
-          Get-CimInstance Win32_VideoController | Format-Table Name, DriverVersion
-          Get-Item "$env:WINDIR/SysWOW64/d3d10warp.dll" -ErrorAction SilentlyContinue | ForEach-Object { $_.VersionInfo.FileVersion }
-          python tests/d3d7_hal_clip_profiles.py exe
-      - name: Verify Direct2D winding intersections
-        if: github.event_name == 'pull_request'
-        run: python tests/d2d_winding_intersection.py exe
-      - name: Verify Direct2D tessellation ear rounding
-        if: github.event_name == 'pull_request'
-        run: python tests/d2d_tessellation_ears.py exe
-      - name: Verify Direct2D FillMesh at extreme coordinates
-        if: github.event_name == 'pull_request'
-        run: python tests/d2d_mesh_extreme.py exe
-      - name: Verify Direct2D DrawBitmap source bounds
-        if: github.event_name == 'pull_request'
-        run: python tests/d2d_bitmap_source_bounds.py exe
-      - name: Compare fresh measurements with the recorded outputs
-        if: github.event_name == 'pull_request'
-        shell: bash
-        env:
-          EXECUTORS: ${{ needs.build.outputs.stale }}
-        run: |
-          for executor in $EXECUTORS; do
-            name=${executor#kikizake_}
-            test "$(cat "ref/$executor/exit")" = 0
-            diff --strip-trailing-cr -u "golden/$name/stdout.txt" "ref/$executor/stdout.txt"
-          done
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:RUNNER_TEMP 'kz-audio-diag-exe'
+          $ref = Join-Path $env:RUNNER_TEMP 'kz-audio-diag-ref'
+          $manifest = @{
+            source_commit = 'eaff89cd85c0d4c66baa6addf655bfa63383bc14'
+            build_run = 51731788569
+            build_artifact = 17828016065
+            binaries = @{}
+          }
+          $expected = @{
+            'kikizake_dsound-32' = 'f7b39795154af679c91a0e1a51559a5c2956f555a277bb0d9c23e5896d5746ad'
+            'kikizake_dsound-64' = 'f2fb2c910c5525f2bbd8a115d3cb1111df065a261f23e9ad7916c22356dd9ec2'
+            'kikizake_xaudio2-32' = 'f6aa5f734f45fce04846be47384a9e5a90c9c1631f3c93e1c25d84d4db5de14d'
+            'kikizake_xaudio2-64' = '3b70042a117ec678e00846d9fe04db80e72939336467ee9edae39e193db65d69'
+          }
+          New-Item -ItemType Directory -Path $ref | Out-Null
+          foreach ($n in $expected.Keys | Sort-Object) {
+            $path = Join-Path $exe "$n.exe"
+            $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+            if ($sha -ne $expected[$n]) { throw "Binary digest mismatch: $n" }
+            $outdir = Join-Path $ref $n
+            New-Item -ItemType Directory -Path $outdir | Out-Null
+            $stdout = Join-Path $outdir 'stdout.txt'
+            $stderr = Join-Path $env:RUNNER_TEMP 'kz-audio-diag-stderr.tmp'
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            try {
+              $process = Start-Process -FilePath $path -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+              if (!$process.WaitForExit(120000)) { $process.Kill($true); throw "Timed out: $n" }
+              $process.WaitForExit()
+              $sw.Stop()
+              if ($process.ExitCode -ne 0) { throw "Nonzero exit: $n" }
+              $lines = Get-Content -LiteralPath $stdout
+              if ($lines.Count -eq 0 -or $lines[-1] -ne 'done') { throw "Incomplete capture: $n" }
+              if (@($lines | Where-Object { $_ -like 'case *' }).Count -ne 38) { throw "Unexpected case count: $n" }
+              if ($n -like '*dsound*') {
+                # All capblock calls precede capture Start in this exact suite.
+                # Do not export nonzero capture-buffer prefixes.
+                foreach ($line in $lines | Where-Object { $_ -like 'capblock *' }) {
+                  $tokens = $line.Trim() -split ' +'
+                  if ($tokens.Count -gt 4) {
+                    foreach ($token in $tokens[4..($tokens.Count-1)]) {
+                      if ($token -ne '-' -and $token -notmatch '^0+$') { throw "Nonzero capture prefix: $n" }
+                    }
+                  }
+                }
+                if ('ds 00000000' -notin $lines -or 'cap 00000000' -notin $lines) { throw "No positive DirectSound creation: $n" }
+              } else {
+                if ('xamaster 00000000 1' -notin $lines) { throw "No positive XAudio mastering voice: $n" }
+              }
+              [IO.File]::WriteAllText((Join-Path $outdir 'exit'), "0`n")
+              $manifest.binaries[$n] = @{
+                exe_sha256 = $sha
+                stdout_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $stdout).Hash.ToLowerInvariant()
+                exit = 0
+                duration_ms = $sw.ElapsedMilliseconds
+                cases = @($lines | Where-Object { $_ -like 'case *' }).Count
+              }
+              Write-Host "$n exit=0 cases=$($manifest.binaries[$n].cases) ms=$($sw.ElapsedMilliseconds)"
+            } finally {
+              Remove-Item -LiteralPath $stderr -Force -ErrorAction SilentlyContinue
+            }
+          }
+          $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $ref 'manifest.json') -Encoding utf8
       - uses: actions/upload-artifact@v7.0.2
-        if: ${{ !cancelled() }}
+        if: success() && steps.endpoint.outputs.ready == 'true'
         with:
-          name: windows
-          path: ref
-          retention-days: 30
-
-  # The answers are imported at this run's commit, then each one is copied onto the newest main
-  # only if its sources there are still the same (one that changed since waits for a later run).
-  golden:
-    needs: windows
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: windows
-          path: ref
-      - name: Commit the answers
+          name: audio-diagnostic
+          path: ${{ runner.temp }}/kz-audio-diag-ref
+          retention-days: 7
+      - name: Remove ephemeral diagnostic files
+        if: always()
+        shell: pwsh
         run: |
-          python3 runner/golden.py import ref > "$RUNNER_TEMP/imported"
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          M=$RUNNER_TEMP/main
-          for i in 1 2 3 4 5 6; do
-            git fetch -q origin main
-            git worktree remove --force "$M" 2>/dev/null || true
-            git worktree add -q --detach "$M" FETCH_HEAD
-            took=
-            while read -r n; do
-              if [ "$(cat "golden/$n/src")" = "$(python3 "$M/runner/golden.py" src "$n")" ]; then
-                rm -rf "$M/golden/$n" && cp -r "golden/$n" "$M/golden/$n"
-                took="$took $n"
-              else
-                echo "$n: its sources changed on main since ${GITHUB_SHA::7}, left for a later run"
-              fi
-            done < "$RUNNER_TEMP/imported"
-            git -C "$M" add golden
-            if git -C "$M" diff --cached --quiet; then echo "no change"; exit 0; fi
-            git -C "$M" commit -qm "golden: Windows' answers for${took} (${GITHUB_SHA::7})"
-            git -C "$M" push -q origin HEAD:main && exit 0
-            sleep $((i * 5))
-          done
-          exit 1
+          foreach ($name in @('kz-audio-diag-exe','kz-audio-diag-ref','kz-audio-diag-stderr.tmp')) {
+            Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP $name) -Recurse -Force -ErrorAction SilentlyContinue
+          }
