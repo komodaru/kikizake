@@ -8,13 +8,10 @@ typedef unsigned char PIXEL_BYTE;
 
 IMPORT DWORD WINAPI GdipLoadImageFromStream(void *stream, GPOBJ *image);
 IMPORT DWORD WINAPI GdipGetImageType(GPOBJ image, DWORD *type);
-IMPORT DWORD WINAPI GdipGetImageRawFormat(GPOBJ image, DWORD *guid);
 IMPORT DWORD WINAPI GdipGetImagePixelFormat(GPOBJ image, DWORD *format);
 IMPORT DWORD WINAPI GdipGetImageWidth(GPOBJ image, DWORD *value);
 IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *value);
 IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *value);
-IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *value);
-IMPORT DWORD WINAPI GdipGetImageVerticalResolution(GPOBJ image, DWORD *value);
 IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *value);
 IMPORT DWORD WINAPI GdipGetImagePalette(GPOBJ image, DWORD *palette, int size);
 IMPORT DWORD WINAPI GdipBitmapGetPixel(GPOBJ image, int x, int y, DWORD *color);
@@ -56,15 +53,11 @@ static void load(const char *name, const unsigned char *data, DWORD size) {
     say(" load=");
     say_status(s);
     if (s == 0) {
-        DWORD guid[4] = {0, 0, 0, 0};
         v = UNSET; s = GdipGetImageType(image, &v); value("type", s, v);
-        s = GdipGetImageRawFormat(image, guid); value("raw", s, guid[0]);
         v = UNSET; s = GdipGetImagePixelFormat(image, &v); value("fmt", s, v);
         s = GdipGetImageWidth(image, &w); value("w", s, w);
         s = GdipGetImageHeight(image, &h); value("h", s, h);
         v = UNSET; s = GdipGetImageFlags(image, &v); value("flags", s, v);
-        v = UNSET; s = GdipGetImageHorizontalResolution(image, &v); value("xres", s, v);
-        v = UNSET; s = GdipGetImageVerticalResolution(image, &v); value("yres", s, v);
         s = GdipGetImagePaletteSize(image, &bytes); value("psize", s, (DWORD)bytes);
         if (bytes > 0 && bytes <= (int)sizeof palette) {
             s = GdipGetImagePalette(image, palette, bytes);
