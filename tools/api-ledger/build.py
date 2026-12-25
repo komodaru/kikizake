@@ -2311,6 +2311,8 @@ def snapshot(repo, ref, root):
     with subprocess.Popen([*git, "archive", sha, *paths], stdout=subprocess.PIPE) as proc:
         with tarfile.open(fileobj=proc.stdout, mode="r|") as files:
             files.extractall(root, filter="data")
+        while proc.stdout.read(1024 * 1024):
+            pass
         if proc.wait():
             raise RuntimeError("git archive failed")
     return sha
