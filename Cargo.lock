@@ -242,6 +242,7 @@ dependencies = [
  "proptest",
  "trybuild",
  "winapi",
+ "windows-sys",
 ]
 
 [[package]]
