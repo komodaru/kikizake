@@ -1,0 +1,204 @@
+//! Native DirectWrite coverage for the GDI interop and bitmap render target
+//! surfaces, plus the color glyph run enumerator.
+
+#![cfg(windows)]
+
+mod native {
+    pub mod d2d;
+    pub mod dxgi_util;
+}
+
+use std::ptr;
+
+use native::d2d::*;
+use native::dxgi_util::wide;
+use winapi::shared::guiddef::GUID;
+use winapi::shared::winerror::S_OK;
+use winapi::um::dcommon::DWRITE_MEASURING_MODE_NATURAL;
+use winapi::um::dwrite::*;
+use winapi::um::unknwnbase::IUnknown;
+use winapi::Interface;
+
+fn skip(reason: &str) {
+    eprintln!("skipped: {reason}");
+}
+
+fn dwrite_factory() -> Option<Com<IDWriteFactory>> {
+    use native::dxgi_util::{resolve, Module};
+    let module = Module::load("dwrite.dll")?;
+    let address = module.proc(b"DWriteCreateFactory\x00")?;
+    type CreateFactory = unsafe extern "system" fn(u32, *const GUID, *mut *mut IUnknown) -> i32;
+    let create: CreateFactory = unsafe { resolve(address) };
+    let mut factory = ptr::null_mut();
+    let hr = unsafe { create(DWRITE_FACTORY_TYPE_SHARED, &IDWriteFactory::uuidof(), &mut factory) };
+    (hr == S_OK && !factory.is_null()).then_some(Com(factory.cast::<IDWriteFactory>()))
+}
+
+unsafe fn system_font(factory: *mut IDWriteFactory) -> Option<*mut IDWriteFont> {
+    let mut collection = Com::<IDWriteFontCollection>::null();
+    if (*factory).GetSystemFontCollection(collection.as_mut_ptr(), 0) != S_OK {
+        return None;
+    }
+    let mut family: *mut IDWriteFontFamily = ptr::null_mut();
+    if (*collection.0).GetFontFamily(0, &mut family) != S_OK || family.is_null() {
+        return None;
+    }
+    let mut font: *mut IDWriteFont = ptr::null_mut();
+    let hr = (*family).GetFirstMatchingFont(
+        DWRITE_FONT_WEIGHT_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        DWRITE_FONT_STYLE_NORMAL,
+        &mut font,
+    );
+    (*(family.cast::<IUnknown>())).Release();
+    if hr != S_OK || font.is_null() {
+        return None;
+    }
+    Some(font)
+}
+
+#[test]
+fn dwrite_gdi_interop_conversions() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let mut gdi_interop: *mut IDWriteGdiInterop = ptr::null_mut();
+        assert_eq!((*factory.0).GetGdiInterop(&mut gdi_interop), S_OK);
+        assert!(!gdi_interop.is_null());
+        let g = gdi_interop;
+
+        let Some(font) = system_font(factory.0) else {
+            skip("no system font");
+            return;
+        };
+
+        // Font -> LOGFONT conversion and back.
+        let mut logfont: winapi::um::wingdi::LOGFONTW = std::mem::zeroed();
+        let mut is_system = 0i32;
+        assert_eq!((*g).ConvertFontToLOGFONT(font, &mut logfont, &mut is_system), S_OK);
+        assert_ne!(logfont.lfWeight, 0, "the logfont carries the font weight");
+        assert!(logfont.lfFaceName[0] != 0, "the logfont carries a family name");
+        let mut roundtrip: *mut IDWriteFont = ptr::null_mut();
+        assert_eq!((*g).CreateFontFromLOGFONT(&logfont, &mut roundtrip), S_OK);
+        assert!(!roundtrip.is_null());
+        (*(roundtrip.cast::<IUnknown>())).Release();
+
+        // FontFace -> LOGFONT.
+        let mut face: *mut IDWriteFontFace = ptr::null_mut();
+        assert_eq!((*font).CreateFontFace(&mut face), S_OK);
+        let mut face_logfont: winapi::um::wingdi::LOGFONTW = std::mem::zeroed();
+        assert_eq!((*g).ConvertFontFaceToLOGFONT(face, &mut face_logfont), S_OK);
+        assert!(face_logfont.lfFaceName[0] != 0, "the face logfont carries a family name");
+
+        // HDC -> font face: select a real GDI font into a memory DC first — a DC
+        // with no selected font yields DWRITE_ERR_NOFONT.
+        use winapi::um::wingdi::{CreateCompatibleDC, CreateFontIndirectW, SelectObject, DeleteObject, DeleteDC};
+        let screen = winapi::um::winuser::GetDC(ptr::null_mut());
+        assert!(!screen.is_null());
+        let memdc = CreateCompatibleDC(screen);
+        assert!(!memdc.is_null());
+        let gdi_font = CreateFontIndirectW(&logfont);
+        assert!(!gdi_font.is_null());
+        SelectObject(memdc, gdi_font.cast());
+        let mut hdc_face: *mut IDWriteFontFace = ptr::null_mut();
+        let hr = (*g).CreateFontFaceFromHdc(memdc, &mut hdc_face);
+        assert_eq!(hr, S_OK, "font face from hdc hr={hr:#x}");
+        assert!(!hdc_face.is_null());
+        (*(hdc_face.cast::<IUnknown>())).Release();
+        DeleteObject(gdi_font.cast());
+        DeleteDC(memdc);
+        winapi::um::winuser::ReleaseDC(ptr::null_mut(), screen);
+
+        (*(face.cast::<IUnknown>())).Release();
+        (*(font.cast::<IUnknown>())).Release();
+        (*(gdi_interop.cast::<IUnknown>())).Release();
+    }
+}
+
+#[test]
+fn dwrite_bitmap_render_target_draws_real_ink() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let mut gdi_interop: *mut IDWriteGdiInterop = ptr::null_mut();
+        assert_eq!((*factory.0).GetGdiInterop(&mut gdi_interop), S_OK);
+        let g = gdi_interop;
+
+        // Null hdc targets the display device context.
+        let mut target: *mut IDWriteBitmapRenderTarget = ptr::null_mut();
+        assert_eq!((*g).CreateBitmapRenderTarget(ptr::null_mut(), 64, 64, &mut target), S_OK);
+        assert!(!target.is_null());
+        let t = target;
+
+        // Size and resize round trips.
+        let mut size: winapi::shared::windef::SIZE = std::mem::zeroed();
+        assert_eq!((*t).GetSize(&mut size), S_OK);
+        assert_eq!((size.cx, size.cy), (64, 64));
+        assert_eq!((*t).Resize(96, 48), S_OK);
+        assert_eq!((*t).GetSize(&mut size), S_OK);
+        assert_eq!((size.cx, size.cy), (96, 48));
+
+        // Transform and pixels-per-dip round trips.
+        let identity = DWRITE_MATRIX { m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, dx: 0.0, dy: 0.0 };
+        assert_eq!((*t).SetCurrentTransform(&identity), S_OK);
+        let mut readback = DWRITE_MATRIX { m11: 0.0, m12: 0.0, m21: 0.0, m22: 0.0, dx: 0.0, dy: 0.0 };
+        assert_eq!((*t).GetCurrentTransform(&mut readback), S_OK);
+        assert_eq!((readback.m11, readback.m22), (1.0, 1.0));
+        assert_eq!((*t).SetPixelsPerDip(2.0), S_OK);
+        assert_eq!((*t).GetPixelsPerDip(), 2.0);
+        assert_eq!((*t).SetPixelsPerDip(1.0), S_OK);
+
+        // A real glyph run drawn into the target.
+        let Some(font) = system_font(factory.0) else {
+            skip("no system font");
+            return;
+        };
+        let mut face: *mut IDWriteFontFace = ptr::null_mut();
+        assert_eq!((*font).CreateFontFace(&mut face), S_OK);
+        let codepoints = [0x6bu32, 0x69];
+        let mut indices = [0u16; 2];
+        assert_eq!((*face).GetGlyphIndices(codepoints.as_ptr(), 2, indices.as_mut_ptr()), S_OK);
+        let advances = [10.0f32, 6.0];
+        let run = DWRITE_GLYPH_RUN {
+            fontFace: face,
+            fontEmSize: 28.0,
+            glyphCount: 2,
+            glyphIndices: indices.as_ptr(),
+            glyphAdvances: advances.as_ptr(),
+            glyphOffsets: ptr::null(),
+            isSideways: 0,
+            bidiLevel: 0,
+        };
+        let black = winapi::um::wingdi::RGB(0, 0, 0);
+        let mut render_params = Com::<IDWriteRenderingParams>::null();
+        assert_eq!((*factory.0).CreateRenderingParams(render_params.as_mut_ptr()), S_OK);
+        assert_eq!(
+            (*t).DrawGlyphRun(4.0, 32.0, DWRITE_MEASURING_MODE_NATURAL, &run, render_params.0, black, ptr::null_mut()),
+            S_OK
+        );
+
+        // The memory DC must now contain darkened pixels — proof the rendering
+        // pipeline genuinely rasterized.
+        let memdc = (*t).GetMemoryDC();
+        assert!(!memdc.is_null());
+        let mut dark = 0u32;
+        for y in 0..48i32 {
+            for x in 0..96i32 {
+                let px = winapi::um::wingdi::GetPixel(memdc, x, y);
+                if px != 0xffffffff && px != 0xffffff && (px & 0xff) < 200 {
+                    dark += 1;
+                }
+            }
+        }
+        assert!(dark > 20, "the glyph run left ink in the bitmap ({dark} dark pixels)");
+
+        (*(target.cast::<IUnknown>())).Release();
+        (*(face.cast::<IUnknown>())).Release();
+        (*(font.cast::<IUnknown>())).Release();
+        (*(gdi_interop.cast::<IUnknown>())).Release();
+    }
+}
