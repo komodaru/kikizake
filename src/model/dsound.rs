@@ -63,6 +63,39 @@ crate::model::words! {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DeviceOp { Ds, Ds8, Coop, Caps, Compact, Speaker, SpeakerSet, Init, Verify, Enum, EnumW, Cenum, CenumW, DeviceId, FullDuplex }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BufferSimpleOp { BCaps, BFmt, BSetFmt, BInit, BRestore }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BufferStateOp { BGet, BSet, BPlay, BStop }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BufferLockOp { BLock, BWrite, BUnlock }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DuplicateNotifyOp { BDup, BNotify }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FxOp { BFx, BAcquire, BFxObj, BFxGet, BFxSet, BFxPreset, BFxGetPreset, BFxQuality, BFxGetQuality }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ThreeDOp { L3, B3, L3Get, L3Set, L3All, L3Commit }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Buffer3dOp { B3Get, B3Set, B3All }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CaptureOp { Cap, Cap8, CapCaps, CapInit, CapBuf }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CapbufOp { CapBCaps, CapBFmt, CapBGet, CapBStart, CapBStop, CapBInit }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CaplockFxOp { CapBLock, CapBUnlock, CapBFXStatus, CapBFXObj, CapBFXGet, CapBFXSet, CapBFXReset, CapBFXAecStatus }
+
 /// one of the executor's named WAVEFORMATEX presets
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WaveKind {
@@ -297,7 +330,12 @@ pub fn fx_set_parameters(kind: FxKind, old: &[u32], new: &[u32]) -> (u32, Vec<u3
             (FxKind::Waves, 2) => in_frange(w, 0.001, 3000.0),
             (FxKind::Waves, 3) => in_frange(w, 0.001, 0.999),
             (FxKind::I3dl2, _) => true,
-            _ => unreachable!(),
+            (FxKind::Gargle, 2..) => unreachable!("parameter index outside the fixed block"),
+            (FxKind::Chorus | FxKind::Flanger, 7..) => unreachable!("parameter index outside the fixed block"),
+            (FxKind::Echo | FxKind::Distortion, 5..) => unreachable!("parameter index outside the fixed block"),
+            (FxKind::Compressor, 6..) => unreachable!("parameter index outside the fixed block"),
+            (FxKind::ParamEq, 3..) => unreachable!("parameter index outside the fixed block"),
+            (FxKind::Waves, 4..) => unreachable!("parameter index outside the fixed block"),
         };
         if !ok {
             return (E_INVALIDARG, outv);
@@ -566,16 +604,16 @@ pub fn notify_valid(size: u32, align: u32, positions: &[u32]) -> bool {
     true
 }
 impl Dsound {
-    fn device_op(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn device_op(&mut self, cmd: DeviceOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::Ds | DsOp::Ds8 => {
+            DeviceOp::Ds | DeviceOp::Ds8 => {
                 want_len(op, 1)?;
                 self.reset_play_device();
-                self.dev8 = Some(cmd == DsOp::Ds8);
+                self.dev8 = Some(cmd == DeviceOp::Ds8);
                 hit(clause::DSOUND_DEVICE);
                 out.push("ds 00000000".into());
             }
-            DsOp::Coop => {
+            DeviceOp::Coop => {
                 want_len(op, 2)?;
                 let level = num_at(op, 1)?;
                 if self.dev8.is_none() { out.push("nodev".into()); return Ok(()); }
@@ -584,19 +622,19 @@ impl Dsound {
                 if ok { self.coop = level; }
                 out.push(format!("coop {}", hr(if ok { 0 } else { E_INVALIDARG })));
             }
-            DsOp::Caps | DsOp::Compact | DsOp::Speaker | DsOp::Init => {
+            DeviceOp::Caps | DeviceOp::Compact | DeviceOp::Speaker | DeviceOp::Init => {
                 want_len(op, 1)?;
                 if self.dev8.is_none() { out.push("nodev".into()); return Ok(()); }
                 hit(clause::DSOUND_DEVICE);
                 let (word, code) = match cmd {
-                    DsOp::Caps => ("caps", 0),
-                    DsOp::Compact => ("compact", 0),
-                    DsOp::Speaker => ("speaker", 0),
+                    DeviceOp::Caps => ("caps", 0),
+                    DeviceOp::Compact => ("compact", 0),
+                    DeviceOp::Speaker => ("speaker", 0),
                     _ => ("dsinit", DSERR_ALREADYINITIALIZED),
                 };
                 out.push(format!("{word} {}", hr(code)));
             }
-            DsOp::SpeakerSet => {
+            DeviceOp::SpeakerSet => {
                 want_len(op, 2)?;
                 let v = u32_at(op, 1)?;
                 if self.dev8.is_none() { out.push("nodev".into()); return Ok(()); }
@@ -604,20 +642,20 @@ impl Dsound {
                 let ok = v <= 9 || v == 0x14_0004;
                 out.push(format!("speakerset {}", hr(if ok { 0 } else { E_INVALIDARG })));
             }
-            DsOp::Verify => {
+            DeviceOp::Verify => {
                 want_len(op, 1)?;
                 if self.dev8.is_none() { out.push("nodev".into()); return Ok(()); }
                 if self.dev8 != Some(true) { out.push("nods8".into()); return Ok(()); }
                 hit(clause::DSOUND_DEVICE);
                 out.push("verify 00000000 00000001".into());
             }
-            DsOp::Enum | DsOp::EnumW | DsOp::Cenum | DsOp::CenumW => {
+            DeviceOp::Enum | DeviceOp::EnumW | DeviceOp::Cenum | DeviceOp::CenumW => {
                 want_len(op, 1)?;
                 hit(clause::DSOUND_ENUM);
-                let word = if matches!(cmd, DsOp::Enum | DsOp::EnumW) { "enum" } else { "cenum" };
+                let word = if matches!(cmd, DeviceOp::Enum | DeviceOp::EnumW) { "enum" } else { "cenum" };
                 out.push(format!("{word} 00000000 1 1"));
             }
-            DsOp::DeviceId => {
+            DeviceOp::DeviceId => {
                 want_len(op, 2)?;
                 hit(clause::DSOUND_ENUM);
                 let (code, changed) = match op.tok[1].as_str() {
@@ -628,13 +666,12 @@ impl Dsound {
                 };
                 out.push(format!("deviceid {} {changed}", hr(code)));
             }
-            DsOp::FullDuplex => {
+            DeviceOp::FullDuplex => {
                 want_len(op, 1)?;
                 hit(clause::DSOUND_FULLDUPLEX);
                 out.push("fd 00000000 1 1 1".into());
                 out.push(format!("fdinit {} 0 0", hr(DSERR_ALREADYINITIALIZED)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -663,21 +700,21 @@ impl Dsound {
         Ok(())
     }
 
-    fn buffer_simple(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn buffer_simple(&mut self, cmd: BufferSimpleOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::BCaps => {
+            BufferSimpleOp::BCaps => {
                 want_len(op, 2)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_BUFFER_STATE);
                 out.push(format!("bcaps 00000000 {:08x} {}", b.flags | LOCSW, b.bytes));
             }
-            DsOp::BFmt => {
+            BufferSimpleOp::BFmt => {
                 want_len(op, 2)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_BUFFER_STATE);
                 out.push(format!("bfmt 00000000 18 {}", b.fmt_line));
             }
-            DsOp::BSetFmt => {
+            BufferSimpleOp::BSetFmt => {
                 want_len(op, 3)?;
                 let format = WaveKind::parse(&op.tok[2]).ok_or(Fail::Bad)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
@@ -690,20 +727,19 @@ impl Dsound {
                 }
                 out.push(format!("bsetfmt {}", hr(code)));
             }
-            DsOp::BInit | DsOp::BRestore => {
+            BufferSimpleOp::BInit | BufferSimpleOp::BRestore => {
                 want_len(op, 2)?;
                 let Some(_b) = self.buf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_BUFFER_STATE);
-                let (word, code) = if cmd == DsOp::BInit { ("binit", DSERR_ALREADYINITIALIZED) } else { ("brestore", 0) };
+                let (word, code) = if cmd == BufferSimpleOp::BInit { ("binit", DSERR_ALREADYINITIALIZED) } else { ("brestore", 0) };
                 out.push(format!("{word} {}", hr(code)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
-    fn buffer_state(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn buffer_state(&mut self, cmd: BufferStateOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::BGet => {
+            BufferStateOp::BGet => {
                 want_len(op, 3)?;
                 let kind = op.tok[2].as_str();
                 let coop = self.coop;
@@ -727,7 +763,7 @@ impl Dsound {
                     _ => return Err(Fail::Bad),
                 }
             }
-            DsOp::BSet => {
+            BufferStateOp::BSet => {
                 want_len(op, 4)?;
                 let kind = op.tok[2].as_str();
                 let v = num_at(op, 3)?;
@@ -764,12 +800,12 @@ impl Dsound {
                 }
                 out.push(format!("bset {kind} {}", hr(code)));
             }
-            DsOp::BPlay | DsOp::BStop => {
-                want_len(op, if cmd == DsOp::BPlay { 3 } else { 2 })?;
-                let flags = if cmd == DsOp::BPlay { u32_at(op, 2)? } else { 0 };
+            BufferStateOp::BPlay | BufferStateOp::BStop => {
+                want_len(op, if cmd == BufferStateOp::BPlay { 3 } else { 2 })?;
+                let flags = if cmd == BufferStateOp::BPlay { u32_at(op, 2)? } else { 0 };
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_BUFFER_STATE);
-                if cmd == DsOp::BStop {
+                if cmd == BufferStateOp::BStop {
                     b.playing = false;
                     b.looping = false;
                     out.push("bstop 00000000".into());
@@ -781,14 +817,13 @@ impl Dsound {
                     out.push("bplay 00000000".into());
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn buffer_lock(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn buffer_lock(&mut self, cmd: BufferLockOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::BLock => {
+            BufferLockOp::BLock => {
                 want_len(op, 5)?;
                 let (offset, bytes, flags) = (u32_at(op, 2)?, u32_at(op, 3)?, u32_at(op, 4)?);
                 let coop = self.coop;
@@ -818,7 +853,7 @@ impl Dsound {
                     }
                 }
             }
-            DsOp::BWrite => {
+            BufferLockOp::BWrite => {
                 want_len(op, 3)?;
                 let seed = u32_at(op, 2)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
@@ -839,7 +874,7 @@ impl Dsound {
                 drop(mem);
                 out.push("bwrite".into());
             }
-            DsOp::BUnlock => {
+            BufferLockOp::BUnlock => {
                 want_len(op, 2)?;
                 let coop = self.coop;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
@@ -851,14 +886,13 @@ impl Dsound {
                     out.push("bunlock 00000000".into());
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn duplicate_notify(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn duplicate_notify(&mut self, cmd: DuplicateNotifyOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::BDup => {
+            DuplicateNotifyOp::BDup => {
                 want_len(op, 3)?;
                 let d = slot_at(op, 1, 8)?;
                 let s = slot_at(op, 2, 8)?;
@@ -877,7 +911,7 @@ impl Dsound {
                 self.bufs[d] = Some(nb);
                 out.push(format!("bdup {d} 00000000"));
             }
-            DsOp::BNotify => {
+            DuplicateNotifyOp::BNotify => {
                 let nval = num_at(op, 2)?;
                 if !(0..=16).contains(&nval) || op.tok.len() != 3 + nval as usize { return Err(Fail::Bad); }
                 let mut positions = Vec::new();
@@ -890,13 +924,12 @@ impl Dsound {
                 let ok = notify_valid(b.bytes, b.align(), &positions);
                 out.push(format!("bnotify {}", hr(if ok { 0 } else { E_INVALIDARG })));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
-    fn fx_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn fx_ops(&mut self, cmd: FxOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::BFx => {
+            FxOp::BFx => {
                 if op.tok.len() < 2 || op.tok.len() > 10 { return Err(Fail::Bad); }
                 let mut kinds = Vec::new();
                 for t in &op.tok[2..] { kinds.push(FxKind::parse(t).ok_or(Fail::Bad)?); }
@@ -917,7 +950,7 @@ impl Dsound {
                 let rs = kinds.iter().map(|_| format!(" {DSFXR_LOCSOFTWARE}")).collect::<String>();
                 out.push(format!("bfx 00000000{rs}"));
             }
-            DsOp::BAcquire => {
+            FxOp::BAcquire => {
                 want_len(op, 4)?;
                 let (flags, n) = (u32_at(op, 2)?, num_at(op, 3)?);
                 if !(0..=8).contains(&n) { return Err(Fail::Bad); }
@@ -937,7 +970,7 @@ impl Dsound {
                 let rs = results.iter().map(|r| format!(" {r}")).collect::<String>();
                 out.push(format!("bacquire {}{rs}", hr(code)));
             }
-            DsOp::BFxObj => {
+            FxOp::BFxObj => {
                 want_len(op, 4)?;
                 let index = u32_at(op, 2)?;
                 let kind = FxKind::parse(&op.tok[3]).ok_or(Fail::Bad)?;
@@ -946,7 +979,7 @@ impl Dsound {
                 let ok = index == 0 && b.effects.iter().any(|e| e.kind == kind);
                 out.push(format!("bfxobj {}", hr(if ok { 0 } else { DSERR_OBJECTNOTFOUND })));
             }
-            DsOp::BFxGet => {
+            FxOp::BFxGet => {
                 want_len(op, 3)?;
                 let kind = FxKind::parse(&op.tok[2]).ok_or(Fail::Bad)?;
                 let Some(b) = self.buf8(op, 1, out)? else { return Ok(()) };
@@ -957,7 +990,7 @@ impl Dsound {
                     out.push(format!("bfxget obj {}", hr(DSERR_OBJECTNOTFOUND)));
                 }
             }
-            DsOp::BFxSet => {
+            FxOp::BFxSet => {
                 want_len(op, 4)?;
                 let kind = FxKind::parse(&op.tok[2]).ok_or(Fail::Bad)?;
                 let bytes = hex_bytes(op, 3, 64)?;
@@ -972,23 +1005,22 @@ impl Dsound {
                     out.push(format!("bfxset obj {}", hr(DSERR_OBJECTNOTFOUND)));
                 }
             }
-            DsOp::BFxPreset | DsOp::BFxGetPreset | DsOp::BFxQuality | DsOp::BFxGetQuality => {
+            FxOp::BFxPreset | FxOp::BFxGetPreset | FxOp::BFxQuality | FxOp::BFxGetQuality => {
                 match cmd {
-                    DsOp::BFxPreset | DsOp::BFxQuality => want_len(op, 3)?,
+                    FxOp::BFxPreset | FxOp::BFxQuality => want_len(op, 3)?,
                     _ => want_len(op, 2)?,
                 }
-                if matches!(cmd, DsOp::BFxPreset | DsOp::BFxQuality) { let _ = num_at(op, 2)?; }
+                if matches!(cmd, FxOp::BFxPreset | FxOp::BFxQuality) { let _ = num_at(op, 2)?; }
                 let Some(_b) = self.buf8(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_FX);
                 let word = match cmd {
-                    DsOp::BFxPreset => "bfxpreset",
-                    DsOp::BFxGetPreset => "bfxgetpreset",
-                    DsOp::BFxQuality => "bfxquality",
+                    FxOp::BFxPreset => "bfxpreset",
+                    FxOp::BFxGetPreset => "bfxgetpreset",
+                    FxOp::BFxQuality => "bfxquality",
                     _ => "bfxgetquality",
                 };
                 out.push(format!("{word} obj {}", hr(DSERR_OBJECTNOTFOUND)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1041,17 +1073,17 @@ fn float_args(op: &Op, start: usize, n: usize) -> Res<Vec<u32>> {
 }
 
 impl Dsound {
-    fn threed_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn threed_ops(&mut self, cmd: ThreeDOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::L3 | DsOp::B3 => {
+            ThreeDOp::L3 | ThreeDOp::B3 => {
                 want_len(op, 2)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
-                hit(if cmd == DsOp::L3 { clause::DSOUND_THREED_LISTENER } else { clause::DSOUND_THREED_BUFFER });
-                let has = if cmd == DsOp::L3 { b.listener.is_some() } else { b.b3.is_some() };
-                let word = if cmd == DsOp::L3 { "ds3l" } else { "ds3b" };
+                hit(if cmd == ThreeDOp::L3 { clause::DSOUND_THREED_LISTENER } else { clause::DSOUND_THREED_BUFFER });
+                let has = if cmd == ThreeDOp::L3 { b.listener.is_some() } else { b.b3.is_some() };
+                let word = if cmd == ThreeDOp::L3 { "ds3l" } else { "ds3b" };
                 out.push(format!("{word} {}", hr(if has { 0 } else { E_NOINTERFACE })));
             }
-            DsOp::L3Get => {
+            ThreeDOp::L3Get => {
                 want_len(op, 3)?;
                 let kind = op.tok[2].as_str();
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
@@ -1073,7 +1105,7 @@ impl Dsound {
                     _ => return Err(Fail::Bad),
                 }
             }
-            DsOp::L3Set => {
+            ThreeDOp::L3Set => {
                 let kind = op.tok.get(2).ok_or(Fail::Bad)?.as_str();
                 let n = match kind {
                     "pos" | "vel" => 3,
@@ -1100,7 +1132,7 @@ impl Dsound {
                     out.push(format!("l3set {kind} {}", hr(E_INVALIDARG)));
                 }
             }
-            DsOp::L3All => {
+            ThreeDOp::L3All => {
                 want_len(op, 18)?;
                 let mut vals: L3Words = [0; 15];
                 for (k, v) in vals.iter_mut().enumerate() { *v = u32_at(op, 2 + k)?; }
@@ -1122,7 +1154,7 @@ impl Dsound {
                     out.push(format!("l3all {}", hr(E_INVALIDARG)));
                 }
             }
-            DsOp::L3Commit => {
+            ThreeDOp::L3Commit => {
                 want_len(op, 2)?;
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_THREED_DEFERRED);
@@ -1136,13 +1168,12 @@ impl Dsound {
                 }
                 out.push("l3commit 00000000".into());
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
-    fn buffer3d_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn buffer3d_ops(&mut self, cmd: Buffer3dOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::B3Get => {
+            Buffer3dOp::B3Get => {
                 want_len(op, 3)?;
                 let kind = op.tok[2].as_str();
                 let Some(b) = self.buf(op, 1, out)? else { return Ok(()) };
@@ -1167,7 +1198,7 @@ impl Dsound {
                     _ => return Err(Fail::Bad),
                 }
             }
-            DsOp::B3Set => {
+            Buffer3dOp::B3Set => {
                 let kind = op.tok.get(2).ok_or(Fail::Bad)?.as_str();
                 let n = match kind {
                     "pos" | "vel" | "coneorient" => 3,
@@ -1194,7 +1225,7 @@ impl Dsound {
                     out.push(format!("b3set {kind} {}", hr(E_INVALIDARG)));
                 }
             }
-            DsOp::B3All => {
+            Buffer3dOp::B3All => {
                 want_len(op, 18)?;
                 let mut vals: B3Words = [0; 15];
                 for (k, v) in vals.iter_mut().enumerate() { *v = u32_at(op, 2 + k)?; }
@@ -1214,7 +1245,6 @@ impl Dsound {
                     out.push(format!("b3all {}", hr(E_INVALIDARG)));
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1241,23 +1271,23 @@ pub fn capture_create_verdict(bytes: u32, format: Option<WaveKind>, ctrlfx: bool
 }
 
 impl Dsound {
-    fn capture_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn capture_ops(&mut self, cmd: CaptureOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::Cap | DsOp::Cap8 => {
+            CaptureOp::Cap | CaptureOp::Cap8 => {
                 want_len(op, 1)?;
                 self.reset_cap_device();
-                self.cap8 = Some(cmd == DsOp::Cap8);
+                self.cap8 = Some(cmd == CaptureOp::Cap8);
                 hit(clause::DSOUND_CAPTURE);
                 out.push("cap 00000000".into());
             }
-            DsOp::CapCaps | DsOp::CapInit => {
+            CaptureOp::CapCaps | CaptureOp::CapInit => {
                 want_len(op, 1)?;
                 if self.cap8.is_none() { out.push("nodev".into()); return Ok(()); }
                 hit(clause::DSOUND_CAPTURE);
-                if cmd == DsOp::CapCaps { out.push("capcaps 00000000".into()); }
+                if cmd == CaptureOp::CapCaps { out.push("capcaps 00000000".into()); }
                 else { out.push(format!("capinit {}", hr(DSERR_ALREADYINITIALIZED))); }
             }
-            DsOp::CapBuf => {
+            CaptureOp::CapBuf => {
                 if op.tok.len() < 4 { return Err(Fail::Bad); }
                 let s = slot_at(op, 1, 4)?;
                 let bytesv = num_at(op, 2)?;
@@ -1294,26 +1324,25 @@ impl Dsound {
                     });
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn capbuf_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn capbuf_ops(&mut self, cmd: CapbufOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::CapBCaps => {
+            CapbufOp::CapBCaps => {
                 want_len(op, 2)?;
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_BUFFER);
                 out.push(format!("capbcaps 00000000 {:08x} {} 0", if b.ctrlfx { CTRLFX } else { 0 }, b.bytes));
             }
-            DsOp::CapBFmt => {
+            CapbufOp::CapBFmt => {
                 want_len(op, 2)?;
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_BUFFER);
                 out.push(format!("capbfmt 00000000 18 {}", b.fmt.line()));
             }
-            DsOp::CapBGet => {
+            CapbufOp::CapBGet => {
                 want_len(op, 3)?;
                 let kind = op.tok[2].as_str();
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
@@ -1327,12 +1356,12 @@ impl Dsound {
                     _ => return Err(Fail::Bad),
                 }
             }
-            DsOp::CapBStart | DsOp::CapBStop => {
-                want_len(op, if cmd == DsOp::CapBStart { 3 } else { 2 })?;
-                let flags = if cmd == DsOp::CapBStart { u32_at(op, 2)? } else { 0 };
+            CapbufOp::CapBStart | CapbufOp::CapBStop => {
+                want_len(op, if cmd == CapbufOp::CapBStart { 3 } else { 2 })?;
+                let flags = if cmd == CapbufOp::CapBStart { u32_at(op, 2)? } else { 0 };
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_BUFFER);
-                if cmd == DsOp::CapBStop {
+                if cmd == CapbufOp::CapBStop {
                     b.capturing = false;
                     b.looping = false;
                     out.push("capbstop 00000000".into());
@@ -1344,19 +1373,18 @@ impl Dsound {
                     out.push("capbstart 00000000".into());
                 }
             }
-            DsOp::CapBInit => {
+            CapbufOp::CapBInit => {
                 want_len(op, 2)?;
                 let Some(_b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_BUFFER);
                 out.push(format!("capbinit {}", hr(DSERR_ALREADYINITIALIZED)));
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
-    fn caplock_fx_ops(&mut self, cmd: DsOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
+    fn caplock_fx_ops(&mut self, cmd: CaplockFxOp, op: &Op, out: &mut Vec<String>) -> Res<()> {
         match cmd {
-            DsOp::CapBLock => {
+            CaplockFxOp::CapBLock => {
                 want_len(op, 5)?;
                 let (offset, bytes, flags) = (u32_at(op, 2)?, u32_at(op, 3)?, u32_at(op, 4)?);
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
@@ -1384,14 +1412,14 @@ impl Dsound {
                     }
                 }
             }
-            DsOp::CapBUnlock => {
+            CaplockFxOp::CapBUnlock => {
                 want_len(op, 2)?;
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_BUFFER);
                 b.lock = None;
                 out.push("capbunlock 00000000".into());
             }
-            DsOp::CapBFXStatus => {
+            CaplockFxOp::CapBFXStatus => {
                 want_len(op, 3)?;
                 let n = num_at(op, 2)?;
                 if !(0..=4).contains(&n) { return Err(Fail::Bad); }
@@ -1404,26 +1432,26 @@ impl Dsound {
                 let rs = (0..n).map(|_| " cccccccc").collect::<String>();
                 out.push(format!("capbfxstatus {}{rs}", hr(E_INVALIDARG)));
             }
-            DsOp::CapBFXObj | DsOp::CapBFXGet | DsOp::CapBFXReset | DsOp::CapBFXAecStatus => {
+            CaplockFxOp::CapBFXObj | CaplockFxOp::CapBFXGet | CaplockFxOp::CapBFXReset | CaplockFxOp::CapBFXAecStatus => {
                 match cmd {
-                    DsOp::CapBFXObj => want_len(op, 4)?,
-                    DsOp::CapBFXGet | DsOp::CapBFXReset => want_len(op, 3)?,
+                    CaplockFxOp::CapBFXObj => want_len(op, 4)?,
+                    CaplockFxOp::CapBFXGet | CaplockFxOp::CapBFXReset => want_len(op, 3)?,
                     _ => want_len(op, 2)?,
                 }
-                if matches!(cmd, DsOp::CapBFXObj) { let _ = u32_at(op, 2)?; }
-                if matches!(cmd, DsOp::CapBFXObj | DsOp::CapBFXGet | DsOp::CapBFXReset) {
-                    let i = if cmd == DsOp::CapBFXObj { 3 } else { 2 };
+                if matches!(cmd, CaplockFxOp::CapBFXObj) { let _ = u32_at(op, 2)?; }
+                if matches!(cmd, CaplockFxOp::CapBFXObj | CaplockFxOp::CapBFXGet | CaplockFxOp::CapBFXReset) {
+                    let i = if cmd == CaplockFxOp::CapBFXObj { 3 } else { 2 };
                     if !matches!(op.tok[i].as_str(), "aec" | "ns") { return Err(Fail::Bad); }
                 }
                 let Some(b) = self.capbuf(op, 1, out)? else { return Ok(()) };
                 hit(clause::DSOUND_CAPTURE_FX);
                 if !b.b8 {
-                    if matches!(cmd, DsOp::CapBFXObj | DsOp::CapBFXStatus) {
+                    if matches!(cmd, CaplockFxOp::CapBFXObj | CaplockFxOp::CapBFXStatus) {
                         out.push("nocapbuf8".into());
                     } else {
                         let word = match cmd {
-                            DsOp::CapBFXGet => "capbfxget",
-                            DsOp::CapBFXReset => "capbfxreset",
+                            CaplockFxOp::CapBFXGet => "capbfxget",
+                            CaplockFxOp::CapBFXReset => "capbfxreset",
                             _ => "capbfxaecstatus",
                         };
                         out.push(format!("{word} obj {}", hr(E_INVALIDARG)));
@@ -1431,18 +1459,18 @@ impl Dsound {
                     return Ok(());
                 }
                 let word = match cmd {
-                    DsOp::CapBFXObj => "capbfxobj",
-                    DsOp::CapBFXGet => "capbfxget",
-                    DsOp::CapBFXReset => "capbfxreset",
+                    CaplockFxOp::CapBFXObj => "capbfxobj",
+                    CaplockFxOp::CapBFXGet => "capbfxget",
+                    CaplockFxOp::CapBFXReset => "capbfxreset",
                     _ => "capbfxaecstatus",
                 };
-                if cmd == DsOp::CapBFXObj {
+                if cmd == CaplockFxOp::CapBFXObj {
                     out.push(format!("{word} {}", hr(DSERR_OBJECTNOTFOUND)));
                 } else {
                     out.push(format!("{word} obj {}", hr(DSERR_OBJECTNOTFOUND)));
                 }
             }
-            DsOp::CapBFXSet => {
+            CaplockFxOp::CapBFXSet => {
                 want_len(op, 4)?;
                 let aec = match op.tok[2].as_str() {
                     "aec" => true,
@@ -1459,7 +1487,6 @@ impl Dsound {
                     out.push(format!("capbfxset obj {}", hr(DSERR_OBJECTNOTFOUND)));
                 }
             }
-            _ => unreachable!(),
         }
         Ok(())
     }
@@ -1470,19 +1497,73 @@ impl Api for Dsound {
         self.ensure();
         let Some(cmd) = op.tok.first().and_then(|w| DsOp::parse(w)) else { return Ok(false) };
         match cmd {
-            DsOp::Ds | DsOp::Ds8 | DsOp::Coop | DsOp::Caps | DsOp::Compact | DsOp::Speaker | DsOp::SpeakerSet | DsOp::Init | DsOp::Verify
-            | DsOp::Enum | DsOp::EnumW | DsOp::Cenum | DsOp::CenumW | DsOp::DeviceId | DsOp::FullDuplex => self.device_op(cmd, op, out)?,
+            DsOp::Ds => self.device_op(DeviceOp::Ds, op, out)?,
+            DsOp::Ds8 => self.device_op(DeviceOp::Ds8, op, out)?,
+            DsOp::Coop => self.device_op(DeviceOp::Coop, op, out)?,
+            DsOp::Caps => self.device_op(DeviceOp::Caps, op, out)?,
+            DsOp::Compact => self.device_op(DeviceOp::Compact, op, out)?,
+            DsOp::Speaker => self.device_op(DeviceOp::Speaker, op, out)?,
+            DsOp::SpeakerSet => self.device_op(DeviceOp::SpeakerSet, op, out)?,
+            DsOp::Init => self.device_op(DeviceOp::Init, op, out)?,
+            DsOp::Verify => self.device_op(DeviceOp::Verify, op, out)?,
+            DsOp::Enum => self.device_op(DeviceOp::Enum, op, out)?,
+            DsOp::EnumW => self.device_op(DeviceOp::EnumW, op, out)?,
+            DsOp::Cenum => self.device_op(DeviceOp::Cenum, op, out)?,
+            DsOp::CenumW => self.device_op(DeviceOp::CenumW, op, out)?,
+            DsOp::DeviceId => self.device_op(DeviceOp::DeviceId, op, out)?,
+            DsOp::FullDuplex => self.device_op(DeviceOp::FullDuplex, op, out)?,
             DsOp::Buf => self.create_buffer(op, out)?,
-            DsOp::BCaps | DsOp::BFmt | DsOp::BSetFmt | DsOp::BInit | DsOp::BRestore => self.buffer_simple(cmd, op, out)?,
-            DsOp::BGet | DsOp::BSet | DsOp::BPlay | DsOp::BStop => self.buffer_state(cmd, op, out)?,
-            DsOp::BLock | DsOp::BWrite | DsOp::BUnlock => self.buffer_lock(cmd, op, out)?,
-            DsOp::BDup | DsOp::BNotify => self.duplicate_notify(cmd, op, out)?,
-            DsOp::BFx | DsOp::BAcquire | DsOp::BFxObj | DsOp::BFxGet | DsOp::BFxSet | DsOp::BFxPreset | DsOp::BFxGetPreset | DsOp::BFxQuality | DsOp::BFxGetQuality => self.fx_ops(cmd, op, out)?,
-            DsOp::L3 | DsOp::B3 | DsOp::L3Get | DsOp::L3Set | DsOp::L3All | DsOp::L3Commit => self.threed_ops(cmd, op, out)?,
-            DsOp::B3Get | DsOp::B3Set | DsOp::B3All => self.buffer3d_ops(cmd, op, out)?,
-            DsOp::Cap | DsOp::Cap8 | DsOp::CapCaps | DsOp::CapInit | DsOp::CapBuf => self.capture_ops(cmd, op, out)?,
-            DsOp::CapBCaps | DsOp::CapBFmt | DsOp::CapBGet | DsOp::CapBStart | DsOp::CapBStop | DsOp::CapBInit => self.capbuf_ops(cmd, op, out)?,
-            DsOp::CapBLock | DsOp::CapBUnlock | DsOp::CapBFXStatus | DsOp::CapBFXObj | DsOp::CapBFXGet | DsOp::CapBFXSet | DsOp::CapBFXReset | DsOp::CapBFXAecStatus => self.caplock_fx_ops(cmd, op, out)?,
+            DsOp::BCaps => self.buffer_simple(BufferSimpleOp::BCaps, op, out)?,
+            DsOp::BFmt => self.buffer_simple(BufferSimpleOp::BFmt, op, out)?,
+            DsOp::BSetFmt => self.buffer_simple(BufferSimpleOp::BSetFmt, op, out)?,
+            DsOp::BInit => self.buffer_simple(BufferSimpleOp::BInit, op, out)?,
+            DsOp::BRestore => self.buffer_simple(BufferSimpleOp::BRestore, op, out)?,
+            DsOp::BGet => self.buffer_state(BufferStateOp::BGet, op, out)?,
+            DsOp::BSet => self.buffer_state(BufferStateOp::BSet, op, out)?,
+            DsOp::BPlay => self.buffer_state(BufferStateOp::BPlay, op, out)?,
+            DsOp::BStop => self.buffer_state(BufferStateOp::BStop, op, out)?,
+            DsOp::BLock => self.buffer_lock(BufferLockOp::BLock, op, out)?,
+            DsOp::BWrite => self.buffer_lock(BufferLockOp::BWrite, op, out)?,
+            DsOp::BUnlock => self.buffer_lock(BufferLockOp::BUnlock, op, out)?,
+            DsOp::BDup => self.duplicate_notify(DuplicateNotifyOp::BDup, op, out)?,
+            DsOp::BNotify => self.duplicate_notify(DuplicateNotifyOp::BNotify, op, out)?,
+            DsOp::BFx => self.fx_ops(FxOp::BFx, op, out)?,
+            DsOp::BAcquire => self.fx_ops(FxOp::BAcquire, op, out)?,
+            DsOp::BFxObj => self.fx_ops(FxOp::BFxObj, op, out)?,
+            DsOp::BFxGet => self.fx_ops(FxOp::BFxGet, op, out)?,
+            DsOp::BFxSet => self.fx_ops(FxOp::BFxSet, op, out)?,
+            DsOp::BFxPreset => self.fx_ops(FxOp::BFxPreset, op, out)?,
+            DsOp::BFxGetPreset => self.fx_ops(FxOp::BFxGetPreset, op, out)?,
+            DsOp::BFxQuality => self.fx_ops(FxOp::BFxQuality, op, out)?,
+            DsOp::BFxGetQuality => self.fx_ops(FxOp::BFxGetQuality, op, out)?,
+            DsOp::L3 => self.threed_ops(ThreeDOp::L3, op, out)?,
+            DsOp::B3 => self.threed_ops(ThreeDOp::B3, op, out)?,
+            DsOp::L3Get => self.threed_ops(ThreeDOp::L3Get, op, out)?,
+            DsOp::L3Set => self.threed_ops(ThreeDOp::L3Set, op, out)?,
+            DsOp::L3All => self.threed_ops(ThreeDOp::L3All, op, out)?,
+            DsOp::L3Commit => self.threed_ops(ThreeDOp::L3Commit, op, out)?,
+            DsOp::B3Get => self.buffer3d_ops(Buffer3dOp::B3Get, op, out)?,
+            DsOp::B3Set => self.buffer3d_ops(Buffer3dOp::B3Set, op, out)?,
+            DsOp::B3All => self.buffer3d_ops(Buffer3dOp::B3All, op, out)?,
+            DsOp::Cap => self.capture_ops(CaptureOp::Cap, op, out)?,
+            DsOp::Cap8 => self.capture_ops(CaptureOp::Cap8, op, out)?,
+            DsOp::CapCaps => self.capture_ops(CaptureOp::CapCaps, op, out)?,
+            DsOp::CapInit => self.capture_ops(CaptureOp::CapInit, op, out)?,
+            DsOp::CapBuf => self.capture_ops(CaptureOp::CapBuf, op, out)?,
+            DsOp::CapBCaps => self.capbuf_ops(CapbufOp::CapBCaps, op, out)?,
+            DsOp::CapBFmt => self.capbuf_ops(CapbufOp::CapBFmt, op, out)?,
+            DsOp::CapBGet => self.capbuf_ops(CapbufOp::CapBGet, op, out)?,
+            DsOp::CapBStart => self.capbuf_ops(CapbufOp::CapBStart, op, out)?,
+            DsOp::CapBStop => self.capbuf_ops(CapbufOp::CapBStop, op, out)?,
+            DsOp::CapBInit => self.capbuf_ops(CapbufOp::CapBInit, op, out)?,
+            DsOp::CapBLock => self.caplock_fx_ops(CaplockFxOp::CapBLock, op, out)?,
+            DsOp::CapBUnlock => self.caplock_fx_ops(CaplockFxOp::CapBUnlock, op, out)?,
+            DsOp::CapBFXStatus => self.caplock_fx_ops(CaplockFxOp::CapBFXStatus, op, out)?,
+            DsOp::CapBFXObj => self.caplock_fx_ops(CaplockFxOp::CapBFXObj, op, out)?,
+            DsOp::CapBFXGet => self.caplock_fx_ops(CaplockFxOp::CapBFXGet, op, out)?,
+            DsOp::CapBFXSet => self.caplock_fx_ops(CaplockFxOp::CapBFXSet, op, out)?,
+            DsOp::CapBFXReset => self.caplock_fx_ops(CaplockFxOp::CapBFXReset, op, out)?,
+            DsOp::CapBFXAecStatus => self.caplock_fx_ops(CaplockFxOp::CapBFXAecStatus, op, out)?,
         }
         Ok(true)
     }
