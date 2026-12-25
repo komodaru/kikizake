@@ -141,6 +141,26 @@ fn srgb_is_the_curve_for_every_float() {
     }), None);
 }
 
+/// Verify both sides of the early-zero boundary and the original expression
+/// for widths outside the optimized interval. The exhaustive sRGB law above
+/// retains its independent f64 curve over every binary32 word.
+#[test]
+fn srgb_tiny_cutoff_preserves_original_rounding() {
+    for n in 0..64u32 {
+        let old = |c: f32| {
+            if c.is_nan() { return 0; }
+            if c <= 0.0 { return to_unorm(0.0, n); }
+            if c >= 1.0 { return to_unorm(1.055f32 - 0.055, n); }
+            let s = if c <= 0.0031308 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
+            to_unorm(s, n)
+        };
+        let edge = f32::from_bits(122u32.saturating_sub(n) << 23);
+        for c in [edge.next_down(), edge, edge.next_up(), f32::MIN_POSITIVE, 0.0, -0.0, -edge, 0.0031308, 1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            assert_eq!(to_srgb(c, n), old(c), "width {n} bits {:08x}", c.to_bits());
+        }
+    }
+}
+
 /// D3D12.CLEAR.SRGB: never decreasing over 0..1, 0 at 0, the top at 1
 #[test]
 fn srgb_never_decreases() {
