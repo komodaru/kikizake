@@ -1,4 +1,4 @@
-kikizake calls penline-32 cases 0b42c0236ea8e43a src bd3f3ea44e4cd9324354eee4052e24c2becaafca644224101028cd1ff23f5852 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 610210 other 0
+kikizake calls penline-32 cases 0b42c0236ea8e43a src 2613e3372ea2ba8d00c05064b4b4ab9ea4c036875fc3ba07349e2bfb8790d115 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 610210 other 0
 case stretch-0
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
