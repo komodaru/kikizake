@@ -8,7 +8,9 @@ mod native {
     pub mod dxgi_util;
 }
 
+use std::cell::Cell;
 use std::ptr;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use native::d2d::*;
 use native::dxgi_util::{guid, wide};
@@ -851,6 +853,17 @@ fn dwrite_factory4_through_8_manual_dispatch() {
         assert_eq!(hr, 0, "translate4 hr={hr:#x}");
         assert!(!layers4.is_null(), "color input yields a layer enumerator");
         if !layers4.is_null() {
+            // The enumerator is genuinely a ColorGlyphRunEnumerator1 — walk the layers.
+            type MoveNext = unsafe extern "system" fn(*mut CvoidM, *mut i32) -> HrM;
+            type GetCurrentRun1 = unsafe extern "system" fn(*mut CvoidM, *mut *const u8) -> HrM;
+            let move_next: MoveNext = manual_vtable(layers4.cast(), 3);
+            let current_run: GetCurrentRun1 = manual_vtable(layers4.cast(), 5);
+            let mut has_run = 0i32;
+            assert_eq!(move_next(layers4, &mut has_run), 0, "enumerator MoveNext");
+            assert_ne!(has_run, 0, "a color layer exists");
+            let mut color_run: *const u8 = ptr::null();
+            assert_eq!(current_run(layers4, &mut color_run), 0, "enumerator1 GetCurrentRun");
+            assert!(!color_run.is_null(), "the extended run structure is returned");
             com_release(layers4);
         }
 
@@ -1694,5 +1707,303 @@ fn dwrite_fontface6_7_and_paint_reader() {
         (*(face.cast::<IUnknown>())).Release();
         (*(font.cast::<IUnknown>())).Release();
         (*(family.cast::<IUnknown>())).Release();
+    }
+}
+
+// -- download queue + remote loader cluster -----------------------------------------------
+
+const IID_DOWNLOAD_LISTENER: native::dxgi_util::Guid =
+    guid(0xb06fe5b9, 0x43ec, 0x4393, [0x88, 0x1b, 0xdb, 0xe4, 0xdc, 0x72, 0xfd, 0xa7]);
+
+static DOWNLOAD_COMPLETED_COUNT: AtomicU32 = AtomicU32::new(0);
+
+#[repr(C)]
+struct DownloadListenerVtbl {
+    query_interface: unsafe extern "system" fn(*mut CvoidM, *const GUID, *mut *mut CvoidM) -> HrM,
+    add_ref: unsafe extern "system" fn(*mut CvoidM) -> u32,
+    release: unsafe extern "system" fn(*mut CvoidM) -> u32,
+    download_completed: unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut CvoidM, HrM),
+}
+
+#[repr(C)]
+struct DownloadListener {
+    vtbl: *const DownloadListenerVtbl,
+    refcount: Cell<u32>,
+}
+
+unsafe extern "system" fn dl_qi(this: *mut CvoidM, iid: *const GUID, out: *mut *mut CvoidM) -> HrM {
+    let iid_bytes = std::slice::from_raw_parts(iid as *const u8, 16);
+    let unknown = guid(0x00000000, 0x0000, 0x0000, [0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46]);
+    let unknown_bytes = std::slice::from_raw_parts(&unknown as *const _ as *const u8, 16);
+    let listener_bytes = std::slice::from_raw_parts(&IID_DOWNLOAD_LISTENER as *const _ as *const u8, 16);
+    if iid_bytes == unknown_bytes || iid_bytes == listener_bytes {
+        *out = this;
+        dl_addref(this);
+        0
+    } else {
+        *out = ptr::null_mut();
+        -2147467262
+    }
+}
+
+unsafe extern "system" fn dl_addref(this: *mut CvoidM) -> u32 {
+    let object = this.cast::<DownloadListener>();
+    let count = (*object).refcount.get() + 1;
+    (*object).refcount.set(count);
+    count
+}
+
+unsafe extern "system" fn dl_release(this: *mut CvoidM) -> u32 {
+    let object = this.cast::<DownloadListener>();
+    let count = (*object).refcount.get() - 1;
+    (*object).refcount.set(count);
+    count
+}
+
+unsafe extern "system" fn dl_download_completed(_this: *mut CvoidM, _queue: *mut CvoidM, _context: *mut CvoidM, _result: HrM) {
+    DOWNLOAD_COMPLETED_COUNT.fetch_add(1, Ordering::Relaxed);
+}
+
+static DOWNLOAD_LISTENER_VTBL: DownloadListenerVtbl = DownloadListenerVtbl {
+    query_interface: dl_qi,
+    add_ref: dl_addref,
+    release: dl_release,
+    download_completed: dl_download_completed,
+};
+
+#[test]
+fn dwrite_download_queue_and_remote_loader() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f5) = query_manual(f_obj, &IID_FACTORY5) else {
+            skip("IDWriteFactory5 unavailable");
+            return;
+        };
+
+        // The download queue — factory4 slot 39.
+        type GetQueue = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        let get_queue: GetQueue = manual_vtable(f5.cast(), 39);
+        let mut queue: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_queue(f5, &mut queue), 0, "get download queue");
+        assert!(!queue.is_null());
+
+        // IsEmpty / GetGenerationCount — value-returning queries.
+        type IsEmpty = unsafe extern "system" fn(*mut CvoidM) -> i32;
+        type GenerationCount = unsafe extern "system" fn(*mut CvoidM) -> u64;
+        let is_empty: IsEmpty = manual_vtable(queue.cast(), 5);
+        let generation: GenerationCount = manual_vtable(queue.cast(), 8);
+        let initial_generation = generation(queue);
+        let _ = is_empty(queue);
+
+        // AddListener / RemoveListener — the token round trip over our own object.
+        type AddListener = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut u32) -> HrM;
+        type RemoveListener = unsafe extern "system" fn(*mut CvoidM, u32) -> HrM;
+        let add_listener: AddListener = manual_vtable(queue.cast(), 3);
+        let remove_listener: RemoveListener = manual_vtable(queue.cast(), 4);
+        let listener = Box::leak(Box::new(DownloadListener {
+            vtbl: &DOWNLOAD_LISTENER_VTBL,
+            refcount: Cell::new(1),
+        })) as *mut _ as *mut CvoidM;
+        let mut token = 0u32;
+        assert_eq!(add_listener(queue, listener, &mut token), 0, "add download listener");
+
+        // BeginDownload with nothing queued completes promptly — the listener can fire.
+        type BeginDownload = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let begin_download: BeginDownload = manual_vtable(queue.cast(), 6);
+        let hr = begin_download(queue, ptr::null_mut());
+        assert!(hr == 0, "begin download hr={hr:#x}");
+        // The empty queue completes immediately — the OS genuinely invokes the listener.
+        for _ in 0..40 {
+            if DOWNLOAD_COMPLETED_COUNT.load(Ordering::Relaxed) >= 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(DOWNLOAD_COMPLETED_COUNT.load(Ordering::Relaxed) >= 1, "download completion genuinely fires");
+
+        type CancelDownload = unsafe extern "system" fn(*mut CvoidM);
+        let cancel_download: CancelDownload = manual_vtable(queue.cast(), 7);
+        cancel_download(queue);
+
+        assert_eq!(generation(queue) >= initial_generation, true, "the generation never shrinks");
+        assert_eq!(remove_listener(queue, token), 0, "remove download listener");
+        let _ = dl_release(listener);
+
+        // The remote loader — creation surface.
+        type CreateHttpLoader = unsafe extern "system" fn(*mut CvoidM, *const u16, *const u16, *mut *mut CvoidM) -> HrM;
+        let create_http: CreateHttpLoader = manual_vtable(f5.cast(), SLOT_F5_HTTPLOADER);
+        let mut loader: *mut CvoidM = ptr::null_mut();
+        assert_eq!(create_http(f5, ptr::null(), ptr::null(), &mut loader), 0, "create http loader");
+        assert!(!loader.is_null());
+
+        // Like the in-memory loader, the remote loader must be registered before use.
+        type RegisterLoader = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let register_loader: RegisterLoader = manual_vtable((factory.0 as *mut CvoidM).cast(), 13);
+        assert_eq!(register_loader(factory.0 as *mut CvoidM, loader), 0, "register http loader");
+
+        // CreateFontFileReferenceFromUrl — the reference creation is genuine even for an unreachable url.
+        type CreateRefFromUrl = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *const u16, *const u16, *mut *mut CvoidM) -> HrM;
+        let create_ref: CreateRefFromUrl = manual_vtable(loader.cast(), 6);
+        let url = wide("https://localhost:9/nonexistent-test-font.ttf");
+        let mut fontfile: *mut CvoidM = ptr::null_mut();
+        let hr = create_ref(loader, factory.0 as *mut CvoidM, ptr::null(), url.as_ptr(), &mut fontfile);
+        assert_eq!(hr, 0, "create remote reference hr={hr:#x}");
+        assert!(!fontfile.is_null());
+
+        // The remote stream — keyed directly by the file url bytes.
+        type CreateRemoteStream = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let create_stream: CreateRemoteStream = manual_vtable(loader.cast(), 4);
+        let url_bytes: Vec<u16> = wide("https://localhost:9/nonexistent-test-font.ttf");
+        let key_utf16: Vec<u8> = url_bytes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut stream: *mut CvoidM = ptr::null_mut();
+        let hr = create_stream(loader, key_utf16.as_ptr(), key_utf16.len() as u32, &mut stream);
+        assert_eq!(hr, 0, "create remote stream hr={hr:#x}");
+        assert!(!stream.is_null());
+
+        // Locality queries on the untouched stream.
+        type GetLocalityOut = unsafe extern "system" fn(*mut CvoidM) -> u32;
+        type GetLocalSize = unsafe extern "system" fn(*mut CvoidM, *mut u64) -> HrM;
+        type FragmentLocality = unsafe extern "system" fn(*mut CvoidM, u64, u64, *mut i32, *mut u64) -> HrM;
+        let get_locality: GetLocalityOut = manual_vtable(stream.cast(), 9);
+        let get_local_size: GetLocalSize = manual_vtable(stream.cast(), 7);
+        let fragment_locality: FragmentLocality = manual_vtable(stream.cast(), 8);
+        assert_eq!(get_locality(stream), 0, "an undownloaded stream is remote (DWRITE_LOCALITY_REMOTE=0)");
+        let mut local_size = u64::MAX;
+        assert_eq!(get_local_size(stream, &mut local_size), 0, "local file size");
+        assert_eq!(local_size, 0, "nothing downloaded yet");
+        let mut is_local = 1i32;
+        let mut partial = u64::MAX;
+        // A zero-size query is in range for a file whose size is unknown.
+        assert_eq!(fragment_locality(stream, 0, 0, &mut is_local, &mut partial), 0, "fragment locality");
+        assert_eq!(is_local, 1, "a zero-length fragment needs no data — trivially local");
+
+        // BeginDownload — the async result is genuine even when the download fails.
+        type BeginStreamDownload = unsafe extern "system" fn(*mut CvoidM, *const u8, *const u8, u32, *mut *mut CvoidM) -> HrM;
+        let begin_stream: BeginStreamDownload = manual_vtable(stream.cast(), 10);
+        let empty_guid = [0u8; 16];
+        let mut async_result: *mut CvoidM = ptr::null_mut();
+        let hr = begin_stream(stream, empty_guid.as_ptr(), ptr::null(), 0, &mut async_result);
+        assert_eq!(hr, 0, "begin stream download hr={hr:#x}");
+        assert!(!async_result.is_null());
+
+        // AsyncResult — the wait handle is a real event; GetResult completes the operation.
+        type GetWaitHandle = unsafe extern "system" fn(*mut CvoidM) -> usize;
+        type GetResult = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        let get_wait: GetWaitHandle = manual_vtable(async_result.cast(), 3);
+        let get_result: GetResult = manual_vtable(async_result.cast(), 4);
+        let handle = get_wait(async_result);
+        assert_ne!(handle, 0, "a real wait handle");
+        // Wait briefly — the unreachable host fails fast.
+        unsafe extern "system" {
+            fn WaitForSingleObject(handle: *mut std::ffi::c_void, milliseconds: u32) -> u32;
+        }
+        let _ = WaitForSingleObject(handle as *mut _, 1000);
+        // GetResult reports the operation state — pending or failed for an unreachable host.
+        let _ = get_result(async_result);
+
+        // GetLocalityFromKey on the loader itself.
+        type LocalityFromKey = unsafe extern "system" fn(*mut CvoidM, *const u8, u32, *mut u32) -> HrM;
+        let locality_key: LocalityFromKey = manual_vtable(loader.cast(), 5);
+        let mut key_locality = u32::MAX;
+        assert_eq!(locality_key(loader, key_utf16.as_ptr(), key_utf16.len() as u32, &mut key_locality), 0, "locality from key");
+        assert_eq!(key_locality, 0, "undownloaded means remote");
+
+        com_release(async_result);
+        com_release(stream);
+        type UnregisterLoader = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM) -> HrM;
+        let unregister_loader: UnregisterLoader = manual_vtable((factory.0 as *mut CvoidM).cast(), 14);
+        let _ = unregister_loader(factory.0 as *mut CvoidM, loader);
+        com_release(fontfile);
+        com_release(loader);
+        com_release(queue);
+        com_release(f5);
+    }
+}
+
+#[test]
+fn dwrite_residual_events_enqueue_and_fallback() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        let f_obj = factory.0 as *mut CvoidM;
+        let Some(f6) = query_manual(f_obj, &IID_FACTORY6) else {
+            skip("IDWriteFactory6 unavailable");
+            return;
+        };
+
+        // -- expiration events on the versioned collection/set ------------------------
+        type GetSystemCollection6 = unsafe extern "system" fn(*mut CvoidM, i32, u32, *mut *mut CvoidM) -> HrM;
+        let get_col6: GetSystemCollection6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTCOLLECTION);
+        let mut col: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_col6(f6, 0, 0, &mut col), 0);
+        // FontCollection3.GetExpirationEvent — slot 13 — returns a HANDLE (nullable for a static system collection).
+        type GetEvent = unsafe extern "system" fn(*mut CvoidM) -> usize;
+        let col_event: GetEvent = manual_vtable(col.cast(), 13);
+        let _col_handle = col_event(col);
+
+        type GetSystemFontSet6 = unsafe extern "system" fn(*mut CvoidM, i32, *mut *mut CvoidM) -> HrM;
+        let get_set6: GetSystemFontSet6 = manual_vtable((f6 as *mut std::ffi::c_void).cast(), SLOT_F6_GETSYSTEMFONTSET);
+        let mut set: *mut CvoidM = ptr::null_mut();
+        assert_eq!(get_set6(f6, 0, &mut set), 0);
+        // FontSet2.GetExpirationEvent — slot 26.
+        let set_event: GetEvent = manual_vtable(set.cast(), 26);
+        let _set_handle = set_event(set);
+
+        // -- FontSet.FindFontFace — the deprecated base-method path --------------------
+        // CreateFontFace from the set, then locate it back through the deprecated query.
+        type SetIndexOut = unsafe extern "system" fn(*mut CvoidM, u32, *mut *mut CvoidM) -> HrM;
+        let set_create_face: SetIndexOut = manual_vtable(set.cast(), 24);
+        let mut face5: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_create_face(set, 0, &mut face5), 0);
+        type FindFontFace = unsafe extern "system" fn(*mut CvoidM, *mut CvoidM, *mut u32, *mut i32) -> HrM;
+        let find_face: FindFontFace = manual_vtable(set.cast(), 6);
+        let mut found_index = u32::MAX;
+        let mut exists = 0i32;
+        let hr = find_face(set, face5, &mut found_index, &mut exists);
+        assert_eq!(hr, 0, "FindFontFace hr={hr:#x}");
+        assert_ne!(exists, 0, "the face created from the set is found in it");
+
+        // -- enqueue-download surface on the reference — no-ops for a local font --------
+        let set_get_ref: SetIndexOut = manual_vtable(set.cast(), 22);
+        let mut reference: *mut CvoidM = ptr::null_mut();
+        assert_eq!(set_get_ref(set, 0, &mut reference), 0);
+        type EnqueueFont = unsafe extern "system" fn(*mut CvoidM) -> HrM;
+        type EnqueueChars = unsafe extern "system" fn(*mut CvoidM, *const u16, u32) -> HrM;
+        type EnqueueGlyphs = unsafe extern "system" fn(*mut CvoidM, *const u16, u32) -> HrM;
+        type EnqueueFragment = unsafe extern "system" fn(*mut CvoidM, u64, u64) -> HrM;
+        let enqueue_font: EnqueueFont = manual_vtable(reference.cast(), 13);
+        let enqueue_chars: EnqueueChars = manual_vtable(reference.cast(), 14);
+        let enqueue_glyphs: EnqueueGlyphs = manual_vtable(reference.cast(), 15);
+        let enqueue_fragment: EnqueueFragment = manual_vtable(reference.cast(), 16);
+        // Local fonts are already complete — the enqueues succeed trivially.
+        assert_eq!(enqueue_font(reference), 0, "enqueue font download");
+        let chars = wide("ab");
+        assert_eq!(enqueue_chars(reference, chars.as_ptr(), 2), 0, "enqueue characters");
+        let glyphs = [1u16, 2];
+        assert_eq!(enqueue_glyphs(reference, glyphs.as_ptr(), 2), 0, "enqueue glyphs");
+        assert_eq!(enqueue_fragment(reference, 0, 1024), 0, "enqueue fragment");
+
+        // -- FontFallback1.MapCharacters — the extended v1 mapping ----------------------
+        type CreateFallback = unsafe extern "system" fn(*mut CvoidM, *mut *mut CvoidM) -> HrM;
+        // GetSystemFontFallback — factory2 chain slot 26.
+        let create_fallback: CreateFallback = manual_vtable((f_obj as *mut std::ffi::c_void).cast(), 26);
+        let mut fallback: *mut CvoidM = ptr::null_mut();
+        let hr = create_fallback(f_obj, &mut fallback);
+        // The genuine mapping lives in the analyzer suite, which owns a real analysis source.
+        if hr == 0 && !fallback.is_null() {
+            com_release(fallback);
+        }
+
+        com_release(reference);
+        com_release(face5);
+        com_release(set);
+        com_release(col);
+        com_release(f6);
     }
 }

@@ -488,3 +488,65 @@ fn dwrite_text_analyzer_glyph_shaping() {
         (*(face.cast::<IUnknown>())).Release();
     }
 }
+
+#[test]
+fn dwrite_font_fallback1_map_characters_genuine() {
+    let Some(factory) = dwrite_factory() else {
+        skip("dwrite factory creation failed");
+        return;
+    };
+    unsafe {
+        // GetSystemFontFallback — factory2 chain slot 26 — the object implements the v1 extension.
+        type GetFallback = unsafe extern "system" fn(*mut Cvoid, *mut *mut Cvoid) -> Hr;
+        let get_fallback: GetFallback =
+            std::mem::transmute(*(*(factory.0 as *mut IUnknown as *mut *const usize)).add(26));
+        let mut fallback: *mut Cvoid = ptr::null_mut();
+        let hr = get_fallback(factory.0 as *mut Cvoid, &mut fallback);
+        assert_eq!(hr, S_OK, "system fallback");
+        assert!(!fallback.is_null());
+
+        // Map over a real analysis source — U+20E3 COMBINING ENCLOSING KEYCAP has no glyph in Arial.
+        let text: Vec<u16> = "a\u{20e3}b".encode_utf16().collect();
+        let source = probe_source(&text);
+        type MapCharacters1 = unsafe extern "system" fn(
+            *mut Cvoid,
+            *mut Cvoid,
+            u32,
+            u32,
+            *mut Cvoid,
+            *const u16,
+            u32,
+            u32,
+            u32,
+            *mut u32,
+            *mut *mut Cvoid,
+            *mut f32,
+        ) -> Hr;
+        let map1: MapCharacters1 = std::mem::transmute(*(*(fallback as *mut *const usize)).add(3));
+        let arial = wide("Arial");
+        let mut mapped_length = 0u32;
+        let mut mapped_font: *mut Cvoid = ptr::null_mut();
+        let mut scale = 0.0f32;
+        let hr = map1(
+            fallback,
+            source.cast::<Cvoid>(),
+            0,
+            3,
+            ptr::null_mut(),
+            arial.as_ptr(),
+            400,
+            0,
+            5,
+            &mut mapped_length,
+            &mut mapped_font,
+            &mut scale,
+        );
+        assert_eq!(hr, S_OK, "fallback1 MapCharacters hr={hr:#x}");
+        assert!(mapped_length >= 1, "some characters map");
+        if !mapped_font.is_null() {
+            (*(mapped_font as *mut IUnknown)).Release();
+        }
+        (*(fallback as *mut IUnknown)).Release();
+        let _ = source;
+    }
+}
