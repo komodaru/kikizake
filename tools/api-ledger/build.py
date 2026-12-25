@@ -2707,6 +2707,16 @@ NATIVE_API_TESTS = {
             IWICImageEncoder_WriteFrameThumbnail IWICImageEncoder_WriteThumbnail
         """,
     },
+    "tests/windows_printticket_api.rs": {
+        "printticket_provider_schema_capabilities_and_resources_execute": """
+            PTQuerySchemaVersionSupport PTOpenProvider PTOpenProviderEx PTCloseProvider
+            PTGetPrintCapabilities PTGetPrintDeviceCapabilities PTGetPrintDeviceResources
+        """,
+        "printticket_merge_validate_and_devmode_roundtrip_execute": """
+            PTMergeAndValidatePrintTicket PTConvertPrintTicketToDevMode
+            PTConvertDevModeToPrintTicket PTReleaseMemory
+        """,
+    },
 
     "tests/windows_d3d9on12.rs": {
         "direct3d_create9_on12_returns_a_d3d9_interface": """
