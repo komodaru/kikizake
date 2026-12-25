@@ -518,8 +518,13 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
 
 /// The case file: a file is its size and the bytes that are not 0, in runs.
 pub fn loads() -> String {
-    let mut o = Out::new("loads");
-    for (name, bytes) in files() {
+    described("loads", files())
+}
+
+/// The case file of a suite whose cases are files to execute.
+pub(crate) fn described(suite: &str, files: Vec<(String, Vec<u8>)>) -> String {
+    let mut o = Out::new(suite);
+    for (name, bytes) in files {
         let mut lines = vec![format!("file {}", bytes.len())];
         let (mut at, mut rest) = (0_usize, bytes.as_slice());
         while let Some(skip) = rest.iter().position(|&b| b != 0) {

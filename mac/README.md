@@ -30,8 +30,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
+| dynamic | 17 | files that need dyld: `main` calling libSystem (below) |
 
-The specification gives macOS' answer to every line of the 19,515 cases.
+The specification gives macOS' answer to every line of the 19,532 cases.
 
 ## The reference
 
@@ -150,3 +151,11 @@ of instruction, write and exit (`step` in `src/load.rs`).
   further on makes it part of the file, ftruncate to another size clears it.
 * mprotect takes bit 0x20 (sign as code) for a part of one mapping whose pages were all touched.
 * pwrite from memory that ends in the middle writes what came before, and is EFAULT.
+
+## Dynamic linking
+
+The suite `dynamic` runs files that `/usr/lib/dyld` starts: chained fixups, `LC_MAIN`, libSystem as
+the only library. `mac/src/dynamic.rs` builds each file from a list of steps and tells from the
+same steps what it does, so a wrong file and a wrong rule both show against the recorded answers:
+how `main` is entered (RSP, its four arguments), what its return value becomes, `errno`, the guard
+of the stack and `abort`, and that `__DATA_CONST` cannot be written once dyld has written it.

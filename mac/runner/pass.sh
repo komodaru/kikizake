@@ -31,9 +31,11 @@ for x in exe/*; do
   echo $st > "$1/$n/exit"
   echo "$n: exit $st, $(wc -l < "$1/$n/stdout.txt") lines, $SECONDS s"
 done
-mkdir -p "$1/loads"
-st=0
-python3 mac/runner/loads.py mac/cases/loads.txt > "$1/loads/stdout.txt" || st=$?
-echo $st > "$1/loads/exit"
+for n in loads dynamic; do
+  mkdir -p "$1/$n"
+  st=0
+  python3 mac/runner/loads.py "mac/cases/$n.txt" > "$1/$n/stdout.txt" || st=$?
+  echo $st > "$1/$n/exit"
+done
 for n in $(ls "$1"); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "$1/$n/cases.sha256"; done
 [ -z "$stuck" ]
