@@ -5,6 +5,11 @@
 #include <objidl.h>
 #include "wicapi_modern.h"
 
+/* SDK calls the same C vtable slot DoesSupportChromakey; MinGW uses ChromaKey. */
+#ifndef IWICBitmapDecoderInfo_DoesSupportChromaKey
+#define IWICBitmapDecoderInfo_DoesSupportChromaKey IWICBitmapDecoderInfo_DoesSupportChromakey
+#endif
+
 HRESULT WINAPI WICMatchMetadataContent(REFGUID guidContainerFormat, const GUID *pguidVendor, IStream *pIStream, GUID *pguidMetadataFormat);
 HRESULT WINAPI WICSerializeMetadataContent(REFGUID guidContainerFormat, IWICMetadataWriter *pIWriter, DWORD dwPersistOptions, IStream *pIStream);
 HRESULT WINAPI WICGetMetadataContentSize(REFGUID guidContainerFormat, IWICMetadataWriter *pIWriter, ULARGE_INTEGER *pcbSize);
