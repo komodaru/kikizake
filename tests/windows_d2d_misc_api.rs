@@ -470,3 +470,110 @@ fn d2d_drawing_state_block_description_and_text_state() {
         }
     }
 }
+
+#[test]
+fn d2d_print_control_adds_pages_and_closes() {
+    let Some(dev) = device() else {
+        skip("device creation failed");
+        return;
+    };
+    let Some(wic) = wic_factory() else {
+        skip("WIC is unavailable");
+        return;
+    };
+    unsafe {
+        // PrintDocumentPackageTargetFactory is a plain COM class; winapi models the
+        // target interfaces but not the factory, so the creation call is manual.
+        let clsid = guid(0x348ef17d, 0x6c81, 0x4982, [0x92, 0xb4, 0xee, 0x18, 0x8a, 0x43, 0x86, 0x7a]);
+        let iid_factory = guid(0xd2959bf7, 0xb31b, 0x4a3d, [0x96, 0x00, 0x71, 0x2e, 0xb1, 0x33, 0x5b, 0xa4]);
+        let mut factory: *mut core::ffi::c_void = ptr::null_mut();
+        let hr = winapi::um::combaseapi::CoCreateInstance(
+            &clsid as *const _ as *const winapi::shared::guiddef::GUID,
+            ptr::null_mut(),
+            1,
+            &iid_factory as *const _ as *const winapi::shared::guiddef::GUID,
+            &mut factory as *mut _ as *mut *mut winapi::ctypes::c_void,
+        );
+        if hr != S_OK || factory.is_null() {
+            skip("the print document package target factory is unavailable");
+            return;
+        }
+        // IUnknown(3) then CreateDocumentPackageTargetForPrintJob at slot 3.
+        type CreateTargetFn = unsafe extern "system" fn(
+            *mut core::ffi::c_void,
+            *const u16,
+            *const u16,
+            *mut winapi::um::objidlbase::IStream,
+            *mut winapi::um::objidlbase::IStream,
+            *mut *mut core::ffi::c_void,
+        ) -> i32;
+        let create_target: CreateTargetFn = vtable(factory, 3);
+        let printer: Vec<u16> = "Microsoft Print to PDF\0".encode_utf16().collect();
+        let job: Vec<u16> = "kikizake-probe\0".encode_utf16().collect();
+        let ticket_xml = br##"<?xml version='1.0' encoding='utf-8'?>
+<psf:PrintTicket xmlns:psf='http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework' xmlns:psk='http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xmlns:xsd='http://www.w3.org/2001/XMLSchema' version='1'/>"##;
+        let Some(ticket) = memory_stream(ticket_xml) else {
+            skip("no memory stream");
+            return;
+        };
+        let Some(output) = memory_stream(b"") else {
+            skip("no memory stream");
+            return;
+        };
+        let mut target: *mut core::ffi::c_void = ptr::null_mut();
+        let hr = create_target(
+            factory,
+            printer.as_ptr(),
+            job.as_ptr(),
+            output.0,
+            ticket.0,
+            &mut target,
+        );
+        if hr != S_OK || target.is_null() {
+            eprintln!("print target creation failed hr={hr:#x}");
+            (*(factory as *mut winapi::um::unknwnbase::IUnknown)).Release();
+            skip("the print document package target is unavailable");
+            return;
+        }
+
+        let mut print_control = Com::<ID2D1PrintControl>::null();
+        let hr = (*(dev.device.0 as *mut ID2D1Device)).CreatePrintControl(
+            wic.0,
+            target.cast(),
+            ptr::null(),
+            print_control.as_mut_ptr(),
+        );
+        if hr != S_OK || print_control.is_null() {
+            eprintln!("CreatePrintControl failed hr={hr:#x}");
+            (*(target as *mut winapi::um::unknwnbase::IUnknown)).Release();
+            (*(factory as *mut winapi::um::unknwnbase::IUnknown)).Release();
+            skip("print control creation is unavailable");
+            return;
+        }
+
+        // One page of trivial content recorded into a command list.
+        let mut list = Com::<ID2D1CommandList>::null();
+        assert_eq!((*dev.context.0).CreateCommandList(list.as_mut_ptr()), S_OK);
+        let mut brush = Com::<ID2D1SolidColorBrush>::null();
+        let color = D2D1_COLOR_F { r: 0.2, g: 0.4, b: 0.8, a: 1.0 };
+        assert_eq!(
+            (*dev.context.0).CreateSolidColorBrush(&color, ptr::null(), brush.as_mut_ptr()),
+            S_OK
+        );
+        (*dev.context.0).SetTarget(list.0.cast());
+        (*dev.context.0).BeginDraw();
+        let page_rect = D2D1_RECT_F { left: 10.0, top: 10.0, right: 200.0, bottom: 100.0 };
+        (*dev.context.0).FillRectangle(&page_rect, brush.0.cast());
+        assert_eq!((*dev.context.0).EndDraw(ptr::null_mut(), ptr::null_mut()), S_OK);
+        assert_eq!((*list.0).Close(), S_OK);
+        (*dev.context.0).SetTarget(ptr::null_mut());
+
+        let page_size = winapi::um::dcommon::D2D_SIZE_F { width: 612.0, height: 792.0 };
+        let hr = (*print_control.0).AddPage(list.0, page_size, ptr::null(), ptr::null_mut(), ptr::null_mut());
+        assert_eq!(hr, S_OK, "AddPage hr={hr:#x}");
+        assert_eq!((*print_control.0).Close(), S_OK, "print control Close");
+
+        (*(target as *mut winapi::um::unknwnbase::IUnknown)).Release();
+        (*(factory as *mut winapi::um::unknwnbase::IUnknown)).Release();
+    }
+}

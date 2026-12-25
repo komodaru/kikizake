@@ -318,6 +318,9 @@ NATIVE_API_TESTS = {
             ID2D1PathGeometry_Open ID2D1GeometrySink_AddLines ID2D1GeometrySink_BeginFigure
             ID2D1GeometrySink_Close ID2D1GeometrySink_EndFigure
         """,
+        "d2d_print_control_adds_pages_and_closes": """
+            ID2D1Device_CreatePrintControl ID2D1PrintControl_AddPage ID2D1PrintControl_Close
+        """,
         "d2d_drawing_state_block_description_and_text_state": """
             ID2D1Factory1_CreateDrawingStateBlock ID2D1DrawingStateBlock_GetDescription
             ID2D1DrawingStateBlock_GetTextRenderingParams ID2D1DrawingStateBlock_SetDescription
