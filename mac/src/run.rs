@@ -152,6 +152,7 @@ pub fn call(system: &mut System, words: &[&str]) -> Option<Answer<String>> {
             s.pwrite_from(fd, at, count, n(offset)?).map(|n| n.to_string())
         }
         ["pages"] => Ok(pages(&s.pages(16))),
+        ["who"] => Ok(s.who().map(|held| if held { "1" } else { "0" }).join(" ")),
         _ => return None,
     })
 }

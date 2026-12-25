@@ -10,7 +10,7 @@ use kikizake::rng::XorShift32;
 pub const SUITES: &[(&str, fn() -> String)] =
     &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs),
       ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory),
-      ("stdin", stdin), ("terminal", terminal)];
+      ("stdin", stdin), ("terminal", terminal), ("process", process)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
@@ -31,6 +31,13 @@ fn stdin() -> String {
         "dup 0", "read 3 16", "read 3 16", "read 0 16", "read 0 16", "fstat 0",
         "isatty 0", "close 0", "isatty 0", "read 0 1", "read 3 1",
     ]);
+    out.0
+}
+
+/// Who a command is: the numbers getuid, getgid, getpid and getppid answer, as their relations.
+fn process() -> String {
+    let mut out = Out::new("process");
+    out.case("who", ["who", "who"]);
     out.0
 }
 
