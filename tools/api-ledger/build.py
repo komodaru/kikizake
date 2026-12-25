@@ -2860,6 +2860,112 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_opengl_arrays_api.rs": {
+        "opengl_client_arrays_interleaved_arrays_and_element_drawing_execute": """
+            glArrayElement glColorPointer glDisableClientState glDrawArrays glDrawElements glEdgeFlagPointer
+            glEnableClientState glFlush glGetPointerv glIndexPointer glInterleavedArrays glNormalPointer
+            glTexCoordPointer glVertexPointer
+        """,
+    },
+
+    "tests/windows_opengl_context_api.rs": {
+        "opengl_pixel_formats_wgl_contexts_layers_and_font_display_lists_execute": """
+            ChoosePixelFormat DescribePixelFormat GetEnhMetaFilePixelFormat GetPixelFormat SetPixelFormat
+            SwapBuffers wglCopyContext wglCreateContext wglCreateLayerContext wglDeleteContext
+            wglDescribeLayerPlane wglGetCurrentContext wglGetCurrentDC wglGetLayerPaletteEntries
+            wglGetProcAddress wglMakeCurrent wglRealizeLayerPalette wglSetLayerPaletteEntries wglShareLists
+            wglSwapLayerBuffers wglUseFontBitmapsA wglUseFontBitmapsW wglUseFontOutlinesA wglUseFontOutlinesW
+        """,
+    },
+
+    "tests/windows_opengl_glu_api.rs": {
+        "glu_strings_matrices_projection_image_scaling_and_mipmaps_execute": """
+            glLoadIdentity glMatrixMode gluBuild1DMipmaps gluBuild2DMipmaps gluErrorString
+            gluErrorUnicodeStringEXT gluGetString gluLookAt gluOrtho2D gluPerspective gluPickMatrix gluProject
+            gluScaleImage gluUnProject
+        """,
+        "glu_quadric_configuration_drawing_callback_and_delete_execute": """
+            gluCylinder gluDeleteQuadric gluDisk gluNewQuadric gluPartialDisk gluQuadricCallback
+            gluQuadricDrawStyle gluQuadricNormals gluQuadricOrientation gluQuadricTexture gluSphere
+        """,
+        "glu_tessellation_properties_callbacks_contours_and_delete_execute": """
+            gluBeginPolygon gluDeleteTess gluEndPolygon gluGetTessProperty gluNewTess gluNextContour
+            gluTessBeginContour gluTessBeginPolygon gluTessCallback gluTessEndContour gluTessEndPolygon
+            gluTessNormal gluTessProperty gluTessVertex
+        """,
+        "glu_nurbs_curves_surfaces_trims_properties_callbacks_and_delete_execute": """
+            glFlush gluBeginCurve gluBeginSurface gluBeginTrim gluDeleteNurbsRenderer gluEndCurve gluEndSurface
+            gluEndTrim gluGetNurbsProperty gluLoadSamplingMatrices gluNewNurbsRenderer gluNurbsCallback
+            gluNurbsCurve gluNurbsProperty gluNurbsSurface gluPwlCurve
+        """,
+    },
+
+    "tests/windows_opengl_immediate_api.rs": {
+        "opengl_immediate_mode_variants_edges_bitmaps_and_display_lists_execute": """
+            glBegin glBitmap glCallList glCallLists glColor3b glColor3bv glColor3d glColor3dv glColor3f
+            glColor3fv glColor3i glColor3iv glColor3s glColor3sv glColor3ub glColor3ubv glColor3ui glColor3uiv
+            glColor3us glColor3usv glColor4b glColor4bv glColor4d glColor4dv glColor4f glColor4fv glColor4i
+            glColor4iv glColor4s glColor4sv glColor4ub glColor4ubv glColor4ui glColor4uiv glColor4us
+            glColor4usv glDeleteLists glEdgeFlag glEdgeFlagv glEnd glEndList glEvalCoord1d glEvalCoord1dv
+            glEvalCoord1f glEvalCoord1fv glEvalCoord2d glEvalCoord2dv glEvalCoord2f glEvalCoord2fv glFlush
+            glGenLists glIndexd glIndexdv glIndexf glIndexfv glIndexi glIndexiv glIndexs glIndexsv glIndexub
+            glIndexubv glIsList glListBase glLoadIdentity glMatrixMode glNewList glNormal3b glNormal3bv
+            glNormal3d glNormal3dv glNormal3f glNormal3fv glNormal3i glNormal3iv glNormal3s glNormal3sv glOrtho
+            glRasterPos2d glRasterPos2dv glRasterPos2f glRasterPos2fv glRasterPos2i glRasterPos2iv
+            glRasterPos2s glRasterPos2sv glRasterPos3d glRasterPos3dv glRasterPos3f glRasterPos3fv
+            glRasterPos3i glRasterPos3iv glRasterPos3s glRasterPos3sv glRasterPos4d glRasterPos4dv
+            glRasterPos4f glRasterPos4fv glRasterPos4i glRasterPos4iv glRasterPos4s glRasterPos4sv glRectd
+            glRectdv glRectf glRectfv glRecti glRectiv glRects glRectsv glTexCoord1d glTexCoord1dv glTexCoord1f
+            glTexCoord1fv glTexCoord1i glTexCoord1iv glTexCoord1s glTexCoord1sv glTexCoord2d glTexCoord2dv
+            glTexCoord2f glTexCoord2fv glTexCoord2i glTexCoord2iv glTexCoord2s glTexCoord2sv glTexCoord3d
+            glTexCoord3dv glTexCoord3f glTexCoord3fv glTexCoord3i glTexCoord3iv glTexCoord3s glTexCoord3sv
+            glTexCoord4d glTexCoord4dv glTexCoord4f glTexCoord4fv glTexCoord4i glTexCoord4iv glTexCoord4s
+            glTexCoord4sv glVertex2d glVertex2dv glVertex2f glVertex2fv glVertex2i glVertex2iv glVertex2s
+            glVertex2sv glVertex3d glVertex3dv glVertex3f glVertex3fv glVertex3i glVertex3iv glVertex3s
+            glVertex3sv glVertex4d glVertex4dv glVertex4f glVertex4fv glVertex4i glVertex4iv glVertex4s
+            glVertex4sv
+        """,
+    },
+
+    "tests/windows_opengl_pixels_texture_api.rs": {
+        "opengl_pixel_transfer_draw_read_copy_and_texture_objects_execute": """
+            glAreTexturesResident glBindTexture glCopyPixels glCopyTexImage1D glCopyTexImage2D
+            glCopyTexSubImage1D glCopyTexSubImage2D glDeleteTextures glDrawPixels glFogf glFogfv glFogi glFogiv
+            glGenTextures glGetPixelMapfv glGetPixelMapuiv glGetPixelMapusv glGetTexEnvfv glGetTexEnviv
+            glGetTexGendv glGetTexGenfv glGetTexGeniv glGetTexImage glGetTexLevelParameterfv
+            glGetTexLevelParameteriv glGetTexParameterfv glGetTexParameteriv glIsTexture glPixelMapfv
+            glPixelMapuiv glPixelMapusv glPixelStoref glPixelStorei glPixelTransferf glPixelTransferi
+            glPixelZoom glPrioritizeTextures glRasterPos2i glReadPixels glTexEnvf glTexEnvfv glTexEnvi
+            glTexEnviv glTexGend glTexGendv glTexGenf glTexGenfv glTexGeni glTexGeniv glTexImage1D glTexImage2D
+            glTexParameterf glTexParameterfv glTexParameteri glTexParameteriv glTexSubImage1D glTexSubImage2D
+        """,
+    },
+
+    "tests/windows_opengl_state_api.rs": {
+        "opengl_fixed_pipeline_state_lighting_stipple_and_queries_execute": """
+            glAccum glAlphaFunc glBlendFunc glClear glClearAccum glClearColor glClearDepth glClearIndex
+            glClearStencil glColorMask glColorMaterial glCullFace glDepthFunc glDepthMask glDepthRange
+            glDisable glDrawBuffer glEnable glFrontFace glGetBooleanv glGetDoublev glGetError glGetFloatv
+            glGetIntegerv glGetLightfv glGetLightiv glGetMaterialfv glGetMaterialiv glGetPolygonStipple
+            glGetString glHint glIndexMask glIsEnabled glLightModelf glLightModelfv glLightModeli
+            glLightModeliv glLightf glLightfv glLighti glLightiv glLineStipple glLineWidth glLogicOp
+            glMaterialf glMaterialfv glMateriali glMaterialiv glPointSize glPolygonMode glPolygonOffset
+            glPolygonStipple glReadBuffer glShadeModel glStencilFunc glStencilMask glStencilOp
+        """,
+    },
+
+    "tests/windows_opengl_transform_api.rs": {
+        "opengl_matrices_attributes_evaluators_selection_and_feedback_execute": """
+            glBegin glClipPlane glEnable glEnd glEvalMesh1 glEvalMesh2 glEvalPoint1 glEvalPoint2
+            glFeedbackBuffer glFinish glFrustum glGetClipPlane glGetMapdv glGetMapfv glGetMapiv glInitNames
+            glLoadMatrixd glLoadMatrixf glLoadName glMap1d glMap1f glMap2d glMap2f glMapGrid1d glMapGrid1f
+            glMapGrid2d glMapGrid2f glMatrixMode glMultMatrixd glMultMatrixf glPassThrough glPopAttrib
+            glPopClientAttrib glPopMatrix glPopName glPushAttrib glPushClientAttrib glPushMatrix glPushName
+            glRenderMode glRotated glRotatef glScaled glScalef glScissor glSelectBuffer glTranslated
+            glTranslatef glVertex3f glViewport
+        """,
+    },
+
     "tests/windows_directmanipulation_api.rs": {
         "directmanipulation_manager_viewport_content_and_input_execute": """
             IDirectManipulationManager_Activate IDirectManipulationManager_Deactivate
