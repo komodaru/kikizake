@@ -46,3 +46,23 @@ fn a_case_macos_cannot_answer_is_refused() {
     assert_eq!(run::suite(&format!("{mapped}fill 3 0 5 0\nend\n")), Err(run::BadLine(6)));
     assert!(run::suite(&format!("{mapped}fill 4 0 5 0\nend\n")).is_ok());
 }
+
+/// Whether `build.sh --check` takes the source.
+fn compiles(source: &str) -> bool {
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/runner/build.sh");
+    let status = std::process::Command::new("bash").args([script, "--check", source]).status();
+    status.unwrap_or_else(|e| panic!("{script}: {e}")).success()
+}
+
+/// The executors are built on a Mac, which is waited for: what its compiler refuses is found here.
+#[test]
+#[cfg(unix)]
+fn the_executors_compile() {
+    assert!(compiles(concat!(env!("CARGO_MANIFEST_DIR"), "/runner/sys.c")));
+    // (the check sees a warning build.sh refuses)
+    let bad = std::env::temp_dir().join(format!("kikizake-mac-bad-{}.c", std::process::id()));
+    std::fs::write(&bad, "int sign(long a, unsigned long b) { return a == b; }\n").unwrap_or_else(|e| panic!("{e}"));
+    let taken = compiles(&bad.to_string_lossy());
+    std::fs::remove_file(&bad).unwrap_or_else(|e| panic!("{e}"));
+    assert!(!taken, "a comparison of different signs was taken");
+}

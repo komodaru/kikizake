@@ -191,7 +191,7 @@ static void who(void) {
   sys(6, (i64[6]){fd});
   sys(10, (i64[6]){(i64) "who"});
   i64 held[] = {uid == euid, gid == egid, pid > 1, parent > 0, pid != parent,
-                pid == sys(20, (i64[6]){0}).rax, owner == euid};
+                pid == (i64)sys(20, (i64[6]){0}).rax, owner == euid};
   puts_("who");
   for (u32 i = 0; i < sizeof held / sizeof *held; i++) { put(' '); dec(held[i]); }
   put('\n');
