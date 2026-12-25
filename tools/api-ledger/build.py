@@ -66,6 +66,21 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_time_api.rs": {
+        "filetime_systemtime_roundtrip_preserves_milliseconds": """
+            SystemTimeToFileTime FileTimeToSystemTime
+        """,
+        "timezone_information_enumeration_effective_years_and_setters_execute": """
+            GetTimeZoneInformation GetDynamicTimeZoneInformation SetTimeZoneInformation
+            SetDynamicTimeZoneInformation EnumDynamicTimeZoneInformation
+            GetDynamicTimeZoneInformationEffectiveYears GetTimeZoneInformationForYear
+        """,
+        "timezone_specific_and_local_time_conversions_roundtrip": """
+            SystemTimeToTzSpecificLocalTime TzSpecificLocalTimeToSystemTime
+            SystemTimeToTzSpecificLocalTimeEx TzSpecificLocalTimeToSystemTimeEx
+            LocalSystemTimeToLocalFileTime LocalFileTimeToLocalSystemTime
+        """,
+    },
     "tests/windows_system_io_api.rs": {
         "completion_port_posts_and_receives_single_and_multiple_packets": """
             CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus
