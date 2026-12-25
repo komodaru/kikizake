@@ -24,7 +24,7 @@ impl XorShift32 {
     /// An empty span (hi < lo) gives lo.
     pub fn range(&mut self, lo: i64, hi: i64) -> i64 {
         let Some(span) = Span::of(lo, hi) else { return lo };
-        let draw = if span.0 <= 1 << 32 {
+        let draw = if span.0 != 0 && span.0 <= 1 << 32 {
             u64::from(self.next())
         } else {
             u64::from(self.next()) << 32 | u64::from(self.next())
@@ -52,19 +52,22 @@ fn pick_at<T>(xs: &[T], i: i64) -> &T {
     &xs[usize::try_from(i).unwrap_or(0)]
 }
 
-/// the number of values of a nonempty span lo..=hi (1 ..= 2^64)
+/// The number of values of a nonempty span lo..=hi, with zero representing 2^64.
+/// A nonempty span never has zero values; the sentinel permits a native-width remainder.
 #[derive(Clone, Copy, Debug)]
-struct Span(u128);
+struct Span(u64);
 
 impl Span {
     fn of(lo: i64, hi: i64) -> Option<Span> {
-        let n = i128::from(hi).checked_sub(i128::from(lo))?.checked_add(1)?;
-        u128::try_from(n).ok().filter(|&n| n > 0).map(Span)
+        if hi < lo { return None; }
+        // The exact inclusive length lies in 1..=2^64. It wraps to zero only for the full range.
+        Some(Span(hi.cast_unsigned().wrapping_sub(lo.cast_unsigned()).wrapping_add(1)))
     }
     /// lo plus a draw reduced into the span
     fn at(self, lo: i64, draw: u64) -> i64 {
-        let off = u128::from(draw).checked_rem(self.0).unwrap_or(0);
-        i128::try_from(off).ok().and_then(|o| i128::from(lo).checked_add(o)).and_then(|v| i64::try_from(v).ok()).unwrap_or(lo)
+        let off = if self.0 == 0 { draw } else { draw.checked_rem(self.0).unwrap_or(0) };
+        // The mathematical lo + off is always in lo..=hi, so the signed result fits.
+        lo.cast_unsigned().wrapping_add(off).cast_signed()
     }
 }
 
@@ -108,3 +111,62 @@ impl Sample64 {
         self.next().checked_rem(u64::from(n)) == Some(0)
     }
 }
+
+#[cfg(test)]
+mod span_tests {
+    use super::*;
+
+    // Independent wide reference: the inclusive length and offset cannot overflow u128.
+    fn wide_span(lo: i64, hi: i64) -> Option<u128> {
+        let len = i128::from(hi) - i128::from(lo) + 1;
+        u128::try_from(len).ok().filter(|&n| n != 0)
+    }
+
+    fn wide_at(lo: i64, len: u128, draw: u64) -> i64 {
+        let off = i128::try_from(u128::from(draw) % len).unwrap();
+        i64::try_from(i128::from(lo) + off).unwrap()
+    }
+
+    #[test]
+    fn all_span_boundaries_and_draw_counts_match_wide_arithmetic() {
+        let bounds = [i64::MIN, i64::MIN + 1, i64::MIN + 0x1_0000_0000,
+            -0x1_0000_0001, -0x1_0000_0000, -1, 0, 1, 0xffff_ffff,
+            0x1_0000_0000, 0x1_0000_0001, i64::MAX - 1, i64::MAX];
+        let mut x = XorShift32::new(0);
+        let mut x_ref = x.clone();
+        let mut s = Sample64::new(7);
+        let mut s_ref = s.clone();
+        for lo in bounds {
+            for hi in bounds {
+                let len = wide_span(lo, hi);
+                for draw in [0, 1, 0xffff_ffff, 0x1_0000_0000, 0x1_0000_0001, u64::MAX - 1, u64::MAX] {
+                    assert_eq!(Span::of(lo, hi).map(|r| r.at(lo, draw)), len.map(|n| wide_at(lo, n, draw)));
+                }
+                for _ in 0..16 {
+                    let want_x = len.map_or(lo, |n| {
+                        let first = u64::from(x_ref.next());
+                        let draw = if n <= 1 << 32 { first } else { first << 32 | u64::from(x_ref.next()) };
+                        wide_at(lo, n, draw)
+                    });
+                    let want_s = len.map_or(lo, |n| wide_at(lo, n, s_ref.next()));
+                    assert_eq!(x.range(lo, hi), want_x);
+                    assert_eq!(s.range(lo, hi), want_s);
+                    assert_eq!(x.next(), x_ref.next());
+                    assert_eq!(s.next(), s_ref.next());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn random_spans_match_wide_arithmetic() {
+        let mut r = Sample64::new(0x4a23);
+        for _ in 0..100_000 {
+            let lo = r.next().cast_signed();
+            let hi = r.next().cast_signed();
+            let draw = r.next();
+            assert_eq!(Span::of(lo, hi).map(|s| s.at(lo, draw)), wide_span(lo, hi).map(|n| wide_at(lo, n, draw)));
+        }
+    }
+}
+
