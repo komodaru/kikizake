@@ -69,7 +69,7 @@ winapi = { version = "0.3.9", features = [
     "winnt",
     "wtypes",
 ] }
-windows-sys = { version = "0.61.2", features = ["Win32_Graphics_OpenGL", "Win32_Graphics_Gdi"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Graphics_OpenGL", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_System_Com", "Win32_UI_WindowsAndMessaging"] }
 
 [lints.rust]
 # (Rust 1.99: `&x as *const T` / `&mut x as *mut T` makes a reference first, with its aliasing
