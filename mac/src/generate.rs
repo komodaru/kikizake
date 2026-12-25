@@ -10,7 +10,8 @@ use kikizake::rng::XorShift32;
 pub const SUITES: &[(&str, fn() -> String)] =
     &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs),
       ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory),
-      ("stdin", stdin), ("output", output), ("terminal", terminal), ("process", process)];
+      ("stdin", stdin), ("output", output), ("terminal", terminal), ("process", process),
+      ("dynamic", crate::dynamic::cases)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
