@@ -34,10 +34,23 @@ enum Function {
     Abort,
     StackFail,
     Guard,
+    Memcmp,
+    Strcmp,
+    Strncmp,
+    Strlen,
+    Puts,
+    Putchar,
+    Printf,
+    Fputs,
+    Fwrite,
+    Fprintf,
+    Fflush,
+    Stdout,
+    Stderr,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 16] = [
+const FUNCTIONS: [(Function, &str); 29] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -54,11 +67,24 @@ const FUNCTIONS: [(Function, &str); 16] = [
     (Function::Abort, "_abort"),
     (Function::StackFail, "___stack_chk_fail"),
     (Function::Guard, "___stack_chk_guard"),
+    (Function::Memcmp, "_memcmp"),
+    (Function::Strcmp, "_strcmp"),
+    (Function::Strncmp, "_strncmp"),
+    (Function::Strlen, "_strlen"),
+    (Function::Puts, "_puts"),
+    (Function::Putchar, "_putchar"),
+    (Function::Printf, "_printf"),
+    (Function::Fputs, "_fputs"),
+    (Function::Fwrite, "_fwrite"),
+    (Function::Fprintf, "_fprintf"),
+    (Function::Fflush, "_fflush"),
+    (Function::Stdout, "___stdoutp"),
+    (Function::Stderr, "___stderrp"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 16;
-const MISSING_SLOT: u32 = 17;
-const SLOT_COUNT: usize = 18;
+const TEXT_SLOT: u32 = 29;
+const MISSING_SLOT: u32 = 30;
+const SLOT_COUNT: usize = 31;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -107,12 +133,35 @@ enum Step {
     Abort,
     /// __stack_chk_fail()
     StackFail,
+    /// add what `function` gives of the text and the text from its third byte on, 3 bytes
+    /// at most: in this order, or the other way round
+    Compare(Function, bool),
+    /// add strlen of the name that no file has
+    Length,
     /// add a number
     Add(u32),
+    /// dup2(1, 2)
+    Join,
+    /// add what puts("out") gave
+    Puts,
+    /// add what putchar(c) gave
+    Putchar(u8),
+    /// add what printf("n=%d\n", value) gave
+    Printf(u32),
+    /// printf("%*d", width, 7)
+    Wide(u32),
+    /// add what fputs("put\n", stdout) gave
+    Fputs,
+    /// add what fwrite("write\n", 2, 3, stdout) gave
+    Fwrite,
+    /// add what fprintf(stderr, "e%d\n", 5) gave
+    Complain,
+    /// add what fflush(stdout) or, when false, fflush(NULL) gave
+    Flush(bool),
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 17] = [
+const CASES: [(&str, &[Step]); 41] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -130,6 +179,30 @@ const CASES: [(&str, &[Step]); 17] = [
     ("guard", &[Step::Guard]),
     ("abort", &[Step::Write(1), Step::Abort, Step::Write(1)]),
     ("stack_fail", &[Step::Write(1), Step::StackFail, Step::Write(1)]),
+    ("memcmp_more", &[Step::Compare(Function::Memcmp, true)]),
+    ("memcmp_less", &[Step::Compare(Function::Memcmp, false)]),
+    ("strcmp_more", &[Step::Compare(Function::Strcmp, true)]),
+    ("strcmp_less", &[Step::Compare(Function::Strcmp, false)]),
+    ("strncmp_more", &[Step::Compare(Function::Strncmp, true)]),
+    ("strncmp_less", &[Step::Compare(Function::Strncmp, false)]),
+    ("strlen", &[Step::Length]),
+    ("puts", &[Step::Puts, Step::Write(1)]),
+    ("printf", &[Step::Printf(42), Step::Write(1), Step::Putchar(b'x'), Step::Write(1)]),
+    ("flush", &[Step::Puts, Step::Flush(true), Step::Write(1), Step::Puts, Step::Flush(false), Step::Write(1), Step::Puts]),
+    ("exit_flushes", &[Step::Puts, Step::Write(1), Step::Exit(3)]),
+    ("exit_now_drops", &[Step::Puts, Step::Write(1), Step::ExitNow(3)]),
+    ("abort_buffered", &[Step::Puts, Step::Write(1), Step::Abort]),
+    ("fault_buffered", &[Step::Puts, Step::Write(1), Step::StoreSlot]),
+    ("streams", &[Step::Fputs, Step::Fwrite, Step::Write(1)]),
+    ("stderr", &[Step::Join, Step::Puts, Step::Complain, Step::Write(1)]),
+    ("wide_1023", &[Step::Wide(1023), Step::Write(1)]),
+    ("wide_4096", &[Step::Wide(4096), Step::Write(1)]),
+    ("wide_5000", &[Step::Wide(5000), Step::Write(1)]),
+    ("wide_16384", &[Step::Wide(16384), Step::Write(1)]),
+    ("wide_20000", &[Step::Wide(20000), Step::Write(1)]),
+    ("pieces", &[Step::Wide(3000), Step::Write(1), Step::Wide(3000), Step::Write(1), Step::Wide(12000), Step::Write(1), Step::Wide(3000), Step::Write(1)]),
+    ("puts_closed", &[Step::Close(1), Step::Puts, Step::Errno]),
+    ("flush_closed", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::Errno]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -176,6 +249,27 @@ impl Code {
         self.edi(1);
         self.put(&[0xBA, count, 0, 0, 0]);
         self.call(Function::Write);
+    }
+
+    /// lea of a register at `text` (with its 0), which lies behind a jump over it. `register` is
+    /// the ModRM byte of `lea r64, [rip+2]` (0x3D rdi, 0x35 rsi, 0x15 rdx).
+    fn text(&mut self, register: u8, text: &[u8]) {
+        let [skip, ..] = text.len().saturating_add(1).to_le_bytes();
+        self.put(&[0x48, 0x8D, register, 2, 0, 0, 0, 0xEB, skip]);
+        self.put(text);
+        self.put(&[0]);
+    }
+
+    /// mov the register (0x3D rdi, 0x35 rsi, 0x0D rcx), [the FILE * that a slot names]
+    fn stream(&mut self, register: u8, which: Function) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == which).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
+        self.put(&[0x48, 0x8B, register & 0x38]); // mov register, [rax]
+    }
+
+    /// add ebx, eax
+    fn take(&mut self) {
+        self.put(&[0x01, 0xC3]);
     }
 
     /// add 64 unless the ssize_t or off_t that came back is -1
@@ -263,6 +357,80 @@ impl Code {
                 self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the guard's slot]
                 // xor ecx, ecx; cmp qword [rax], 0; setne cl; add ebx, ecx
                 self.put(&[0x31, 0xC9, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x95, 0xC1, 0x01, 0xCB]);
+            }
+            Step::Compare(function, forward) => {
+                // mov rdi or rsi, [the text's slot]; lea the other, [it + 2]; mov edx, 3
+                let (load, other): (&[u8], &[u8]) =
+                    if forward { (&[0x48, 0x8B, 0x3D], &[0x48, 0x8D, 0x77, 0x02]) } else { (&[0x48, 0x8B, 0x35], &[0x48, 0x8D, 0x7E, 0x02]) };
+                self.slot(load, TEXT_SLOT, &[]);
+                self.put(other);
+                self.put(&[0xBA, 3, 0, 0, 0]);
+                self.call(function);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
+            }
+            Step::Length => {
+                self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
+                self.call(Function::Strlen);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
+            }
+            Step::Join => {
+                self.edi(1);
+                self.put(&[0xBE, 2, 0, 0, 0]); // mov esi, 2
+                self.call(Function::Dup2);
+            }
+            Step::Puts => {
+                self.text(0x3D, b"out");
+                self.call(Function::Puts);
+                self.take();
+            }
+            Step::Putchar(byte) => {
+                self.edi(byte);
+                self.call(Function::Putchar);
+                self.take();
+            }
+            Step::Printf(value) => {
+                self.text(0x3D, b"n=%d\n");
+                self.put(&[0xBE]); // mov esi, value
+                self.put(&value.to_le_bytes());
+                self.put(&[0x31, 0xC0]); // xor eax, eax: no vector registers
+                self.call(Function::Printf);
+                self.take();
+            }
+            Step::Wide(width) => {
+                self.text(0x3D, b"%*d");
+                self.put(&[0xBE]); // mov esi, width
+                self.put(&width.to_le_bytes());
+                self.put(&[0xBA, 7, 0, 0, 0, 0x31, 0xC0]); // mov edx, 7; xor eax, eax
+                self.call(Function::Printf);
+            }
+            Step::Fputs => {
+                self.stream(0x35, Function::Stdout);
+                self.text(0x3D, b"put\n");
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::Fwrite => {
+                self.stream(0x0D, Function::Stdout);
+                self.text(0x3D, b"write\n");
+                self.put(&[0xBE, 2, 0, 0, 0, 0xBA, 3, 0, 0, 0]); // mov esi, 2; mov edx, 3
+                self.call(Function::Fwrite);
+                self.take();
+            }
+            Step::Complain => {
+                self.stream(0x3D, Function::Stderr);
+                self.text(0x35, b"e%d\n");
+                self.put(&[0xBA, 5, 0, 0, 0, 0x31, 0xC0]); // mov edx, 5; xor eax, eax
+                self.call(Function::Fprintf);
+                self.take();
+            }
+            Step::Flush(one) => {
+                if one {
+                    self.stream(0x3D, Function::Stdout);
+                } else {
+                    self.put(&[0x31, 0xFF]); // xor edi, edi
+                }
+                self.call(Function::Fflush);
+                self.take();
             }
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
@@ -453,7 +621,12 @@ struct Run {
     errno: u32,
     /// the descriptors that are the pipe
     pipe: Vec<u8>,
+    /// what stdout holds back
+    held: Vec<u8>,
 }
+
+/// What stdout holds back when it is a pipe.
+const BUFFER: usize = 16384;
 
 const EBADF: u32 = 9;
 const ENOENT: u32 = 2;
@@ -468,6 +641,34 @@ impl Run {
         } else {
             self.errno = EBADF;
         }
+    }
+
+    /// Bytes for stdout: it writes a full buffer when more comes, and holds what is left. The
+    /// buffer is made with fstat of the descriptor, which leaves EBADF when it is closed.
+    fn print(&mut self, bytes: &[u8]) {
+        if !self.pipe.contains(&1) {
+            self.errno = EBADF;
+        }
+        self.held.extend_from_slice(bytes);
+        while self.held.len() > BUFFER {
+            let full: Vec<u8> = self.held.drain(..BUFFER).collect();
+            self.write(1, &full);
+        }
+    }
+
+    /// Writes what stdout holds; 0, or -1 when its descriptor is closed.
+    fn flush(&mut self) -> u32 {
+        let held = std::mem::take(&mut self.held);
+        if held.is_empty() {
+            return 0;
+        }
+        let open = self.pipe.contains(&1);
+        self.write(1, &held);
+        if open { 0 } else { u32::MAX }
+    }
+
+    fn add(&mut self, value: u32) {
+        self.status = self.status.wrapping_add(value);
     }
 
     /// The step, and Some(how the process ended) if it did.
@@ -498,13 +699,63 @@ impl Run {
                 self.write(9, TEXT);
             }
             Step::Close(fd) => self.pipe.retain(|open| *open != fd),
-            Step::Exit(status) | Step::ExitNow(status) => return Some(format!("exit {status}")),
+            // (exit and abort write what stdout holds; _exit and a fault do not)
+            Step::Exit(status) => {
+                self.flush();
+                return Some(format!("exit {status}"));
+            }
+            Step::ExitNow(status) => return Some(format!("exit {status}")),
+            Step::Join => self.pipe.push(2),
+            Step::Puts => {
+                self.print(b"out\n");
+                self.add(10);
+            }
+            Step::Putchar(byte) => {
+                self.print(&[byte]);
+                self.add(u32::from(byte));
+            }
+            Step::Printf(value) => {
+                let text = format!("n={value}\n");
+                self.print(text.as_bytes());
+                self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+            }
+            Step::Wide(width) => {
+                let text = format!("{:>width$}", 7, width = usize::try_from(width).unwrap_or(usize::MAX));
+                self.print(text.as_bytes());
+            }
+            Step::Fputs => {
+                self.print(b"put\n");
+                self.add(4);
+            }
+            Step::Fwrite => {
+                self.print(b"write\n");
+                self.add(3);
+            }
+            // (stderr holds nothing back)
+            Step::Complain => {
+                self.write(2, b"e5\n");
+                self.add(3);
+            }
+            Step::Flush(_) => {
+                let value = self.flush();
+                self.add(value);
+            }
             // (`__DATA_CONST` is read only once dyld has written it: SIGBUS)
             Step::StoreSlot => return Some("signal 10".to_owned()),
             Step::Add(value) => self.status = self.status.wrapping_add(value),
             Step::Guard => self.status = self.status.wrapping_add(1),
+            // (the first bytes that differ, as unsigned numbers, subtracted: 'h' and '\n')
+            Step::Compare(_, forward) => {
+                let difference = u32::from(b'h').wrapping_sub(u32::from(b'\n'));
+                self.status = self.status.wrapping_add(if forward { difference } else { difference.wrapping_neg() });
+            }
+            Step::Length => self.status = self.status.wrapping_add(u32::try_from(MISSING.len()).unwrap_or(u32::MAX).wrapping_sub(1)),
             // (SIGABRT)
-            Step::Abort | Step::StackFail => return Some("signal 6".to_owned()),
+            Step::Abort => {
+                self.flush();
+                return Some("signal 6".to_owned());
+            }
+            Step::StackFail => return Some("signal 6".to_owned()),
         }
         None
     }
@@ -513,8 +764,11 @@ impl Run {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1] };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new() };
     let end = steps.iter().find_map(|step| run.step(*step));
+    if end.is_none() {
+        run.flush();
+    }
     let mut line = end.unwrap_or_else(|| format!("exit {}", run.status & 0xFF));
     if !run.shown.is_empty() {
         line.push(' ');
