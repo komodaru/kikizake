@@ -845,3 +845,50 @@ fn large_indexed_dest() {
         }
     }
 }
+
+#[test]
+fn large_indexed_both() {
+    let palette = |kind| if kind == 8 {
+        kikizake::model::gdi::default_palette(8)
+    } else {
+        (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+    };
+    // x86 #655. Fold the destination indices in device row order.
+    for (source, dest, dx, dy, few, flip, w, h, expected) in [
+        (8, 8, 0, 0, false, 0, 66, 48, 0x9b7edea1u32),
+        (8, 8, 11, 5, true, 0, 66, 48, 0x1a4af8f0u32),
+        (8, 9, 0, 0, false, 0, 129, 97, 0x29cda43bu32),
+        (8, 9, 11, 5, true, 0, 129, 97, 0x5b00f5abu32),
+        (9, 8, 0, 0, false, 0, 129, 97, 0x8057644fu32),
+        (9, 8, 11, 5, true, 0, 129, 97, 0xd46879a8u32),
+        (9, 9, 0, 0, false, 0, 66, 48, 0x966ccc42u32),
+        (9, 9, 11, 5, true, 0, 66, 48, 0xe67713a2u32),
+        (8, 9, 11, 5, false, 1, 130, 96, 0xe52d06c1u32),
+        (9, 8, 11, 5, true, 2, 130, 96, 0x5c78ca38u32),
+        (9, 9, 11, 5, false, 3, 130, 96, 0x57bb2b21u32),
+    ] {
+        let mut src = Surf::new(65, 48, 8, false, true, palette(source));
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = if few { u32::try_from(i % 5).unwrap() * 41 } else { state >> 24 };
+            src.set(i % 65, i / 65, v);
+        }
+        let mut dst = Slot::new(Surf::new(144, 104, 8, false, true, palette(dest)));
+        dst.mode = 4;
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        g.slots[0] = Some(dst);
+        let (x, dw) = if flip & 1 == 0 { (dx, w) } else { (dx + w - 1, -w) };
+        let (y, dh) = if flip & 2 == 0 { (dy, h) } else { (dy + h - 1, -h) };
+        assert!(g.stretch(0, x, y, dw, dh, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in dy..dy + h {
+            for x in dx..dx + w {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{source} {dest} {dx} {few} {flip} {w} {h}");
+    }
+}

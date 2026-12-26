@@ -1663,7 +1663,7 @@ impl Gdi {
                 _ => false,
             }
             && match dest.s.bpp {
-                8 => dest.s.pal.len() == 256 && matches!(src.bpp, 16 | 24 | 32),
+                8 => dest.s.pal.len() == 256 && matches!(src.bpp, 8 | 16 | 24 | 32),
                 16 => true,
                 24 | 32 => !dest.s.f565,
                 _ => false,
