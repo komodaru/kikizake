@@ -745,3 +745,103 @@ fn large_beyond_eightfold() {
         assert_eq!(hash, expected, "{w}x{h}");
     }
 }
+
+/// Windows x86, 256 gray bytes at all 256 lattice positions.
+#[test]
+fn indexed_cube() {
+    let mut src = Surf::new(4096, 16, 32, false, true, Vec::new());
+    for y in 0..16 {
+        for x in 0..4096 {
+            src.set(x, y, u32::try_from(x / 16).unwrap() * 0x010101);
+        }
+    }
+    let mut palette: Vec<u32> = (0..216).map(|i| ((i / 36 * 51) << 16) | ((i / 6 % 6 * 51) << 8) | (i % 6 * 51)).collect();
+    palette.resize(256, 0);
+    let mut dst = Slot::new(Surf::new(4096, 16, 8, false, true, palette));
+    dst.mode = 4;
+    let mut g = Gdi::new();
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    assert!(g.stretch(0, 0, 0, 4096, 16, 1, 0, 0, 4096, 16, 0xcc0020).unwrap());
+    let image = &g.slots[0].as_ref().unwrap().s;
+    let mut hash = 0u32;
+    for y in 0..16 {
+        for x in 0..4096 {
+            hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+        }
+    }
+    assert_eq!(hash, 0xb990f6d0);
+
+    // Red 101 and 103 are equidistant from cube level 102. Reverse
+    // those entries while keeping their indices 7 and 43.
+    for (gray, first, second, expected) in [
+        (102, 0x676666, 0x656666, 490),
+        (102, 0x656666, 0x676666, 512),
+        (115, 0x676666, 0x656666, 512),
+        (115, 0x656666, 0x676666, 402),
+    ] {
+        let mut palette = vec![0xffffff; 256];
+        palette[7] = first;
+        palette[43] = second;
+        let mut dst = Slot::new(Surf::new(32, 16, 8, false, true, palette));
+        dst.mode = 4;
+        let mut src = Surf::new(32, 16, 32, false, true, Vec::new());
+        for y in 0..16 {
+            for x in 0..32 {
+                src.set(x, y, gray * 0x010101);
+            }
+        }
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 32, 16, 1, 0, 0, 32, 16, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut count = 0;
+        for y in 0..16 {
+            for x in 0..32 {
+                let index = image.get(x, y);
+                assert!(matches!(index, 7 | 43));
+                count += i32::from(index == 7);
+            }
+        }
+        assert_eq!(count, expected);
+    }
+}
+
+#[test]
+fn large_indexed_dest() {
+    for (bits, green6, custom, expected) in [
+        (32, false, false, [0xf89a4d44u32, 0x2303c240]),
+        (24, false, true, [0x50dadc10, 0xbb4eb3fc]),
+        (16, false, false, [0xd8c9fb96, 0xe6ab0592]),
+        (16, true, true, [0xa52133a1, 0xd3b18a9e]),
+    ] {
+        for ((dx, dy, few), want) in zip_eq([(0, 0, false), (11, 5, true)], expected) {
+            let mut src = Surf::new(65, 48, bits, green6, true, Vec::new());
+            let mut state = 123u32;
+            for i in 0..3120 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                let v = if few { u32::try_from(i % 5).unwrap() * 0x300111 } else { state >> 8 };
+                src.set(i % 65, i / 65, v);
+            }
+            let palette = if custom {
+                (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+            } else {
+                kikizake::model::gdi::default_palette(8)
+            };
+            let mut dst = Slot::new(Surf::new(380, 320, 8, false, true, palette));
+            dst.mode = 4;
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            let mut hash = 0u32;
+            for y in dy..dy + 96 {
+                for x in dx..dx + 130 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+            assert_eq!(hash, want, "{bits} {green6} {few}");
+        }
+    }
+}
