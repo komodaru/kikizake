@@ -896,7 +896,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
                 } else {
-                    let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                    let Some(c) = super::gdiwide::widen_path_open(f, width, cap, join, sl.ext.miter) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
                 };
                 for contour in contours {
