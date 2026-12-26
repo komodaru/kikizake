@@ -893,6 +893,75 @@ fn large_indexed_both() {
     }
 }
 
+/// x86 #655. Each input is measured as a packed DIB and as expanded RGB.
+/// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
+#[test]
+fn small_mixed_checks() {
+    use kikizake::model::{Fitted, ModelContext};
+    use kikizake::model::gdi::default_palette;
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        for (kind, hash4, hash32) in [
+            (0, 0x2735f769u32, 0xe6ef2df0u32), (1, 0x32f07a57, 0x7e4b0000),
+            (2, 0xc334329a, 0x715d63d3), (3, 0x065dd581, 0xedb9edd4),
+        ] {
+            let mut pal = default_palette(4);
+            if kind == 2 {
+                // Equal 4R+8G+B on opposite diagonals.
+                pal[0] = 0x320000;
+                pal[1] = 0x0000c8;
+            } else if kind == 3 {
+                pal = (0..16).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+            }
+            let dst = if kind == 3 { pal.clone() } else { default_palette(4) };
+            let mut hashes = [0u32; 4];
+            let mut g = Gdi::new();
+            g.slots[0] = Some(Slot::new(Surf::new(16, 16, 4, false, true, dst)));
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 32, false, true, Vec::new())));
+            g.slots[0].as_mut().unwrap().mode = 4;
+            g.slots[1].as_mut().unwrap().mode = 4;
+            let mut packed = Surf::new(16, 16, 4, false, true, pal.clone());
+            let mut rgb = Surf::new(16, 16, 32, false, true, Vec::new());
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in 1..=12 {
+                        for h in 1..=12 {
+                            if (sw - w) * (sh - h) >= 0 || sw * sh > w * h || 2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2 {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for byte in packed.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0] & if matches!(kind, 1 | 2) { 0x11 } else { 0xff };
+                            }
+                            for y in 0..sh {
+                                for x in 0..sw {
+                                    rgb.set(x, y, pal[usize::try_from(packed.get(x, y)).unwrap()]);
+                                }
+                            }
+                            g.slots[2] = Some(Slot::new(packed.clone()));
+                            g.slots[3] = Some(Slot::new(rgb.clone()));
+                            for (i, hash) in hashes.iter_mut().enumerate() {
+                                let d = i % 2;
+                                assert!(g.stretch(d, 0, 0, w, h, 2 + i / 2, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[d].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        *hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hashes, [hash4, hash32, hash4, hash32], "{kind}");
+        }
+        assert_eq!(seed, 11176);
+    });
+}
+
 /// x86 #655. The two source tables use a spread of the RGB332 cube
 /// and a custom table with 4R+8G+B equal for the first two colors.
 #[test]
