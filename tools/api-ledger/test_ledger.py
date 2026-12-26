@@ -32,6 +32,33 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_draw_chain(self):
+        def names(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusdraw"])}
+
+        create = {"GdipCreateImageAttributes"}
+        self.assertEqual(names("gpattr 0 none", "attr 0 0"), create)
+        self.assertEqual(names("gpattr 0 matrix", "attr 3 0"), create)
+        self.assertEqual(names("gpattr 0 matrix", "attr 0 2"), create | {"GdipSetImageAttributesColorMatrix"})
+        for reply in ("draw noattr", "draw 0 2", "draw 1 0", "draw 0", "draw 0 0 0"):
+            self.assertEqual(names("gpdraw", reply), set())
+        self.assertEqual(names("gpdraw", "draw 0 0"), {
+            "GdipGetImageGraphicsContext", "GdipSetCompositingQuality", "GdipSetInterpolationMode",
+            "GdipSetPixelOffsetMode", "GdipDrawImageRectRectI",
+        })
+
+    def test_gdiplus_draw_unique_replies(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusdraw.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdiplusdraw-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            for op in ("attr", "draw"):
+                commands = [s for _, s in lines if s.startswith("gp" + op + " ")]
+                answers = [s for _, s in replies[case][1] if s.startswith(op + " ")]
+                self.assertLessEqual(len(commands), 1, case)
+                self.assertEqual(len(commands), len(answers), case)
+
     def test_gdiplus_brush_command_order(self):
         # The recorder labels every brush creation "brush", independent of slot.
         # Require a one-to-one match before attributing the first reply to slot 0.
