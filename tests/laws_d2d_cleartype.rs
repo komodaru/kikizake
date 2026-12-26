@@ -60,3 +60,57 @@ fn measured_rgb_triplets() {
     }
     assert_eq!(seen.len(), 2160);
 }
+
+#[test]
+fn measured_color_midpoints_and_alpha() {
+    use kikizake::rng::XorShift32;
+    let mut rng = XorShift32::new(0x1256);
+    let mut rows = include_str!("fixtures/d2d-colors-x86-cp932.txt").lines();
+    for i in 0..638_u16 {
+        let (color, opacity) = if i < 510 {
+            let n = f32::from(i % 255);
+            ([(n + 0.5) / 255.0, (254.5 - n) / 255.0, 0.3, 1.0], if i < 255 { 1.0 } else { 0.5 })
+        } else {
+            if i == 510 {
+                rng = XorShift32::new(0x1256);
+            }
+            let mut unit = || f32::from(u16::try_from(rng.next() % 257).unwrap()) / 256.0;
+            ([unit(), unit(), unit(), unit()], unit())
+        };
+        let [_, red, green, blue] = rng.next().to_be_bytes();
+        let ink = Ink::new(color, opacity).unwrap();
+        let mut line = format!("{i} {red:02x}{green:02x}{blue:02x}");
+        for mask in [[92; 3], [213, 128, 43], [227; 3], [255; 3]] {
+            let [r, g, b] = ink.over([red, green, blue], mask);
+            line.push_str(&format!(" {r:02x}{g:02x}{b:02x}"));
+        }
+        assert_eq!(rows.next(), Some(line.as_str()), "input {i}");
+    }
+    assert_eq!(rows.next(), None);
+}
+
+#[test]
+fn intermediate_levels_on_a_sloping_edge() {
+    use kikizake::model::d2d::cleartype::level_mask;
+    let mut lines = include_str!("fixtures/d2d-levels-x86-cp932.txt").lines();
+    for level in 0..=256_u16 {
+        let mut fields = lines.next().unwrap().split_ascii_whitespace();
+        assert_eq!(fields.next().unwrap().parse::<u16>().unwrap(), level);
+        for y in 20..26 {
+            let edge = 6 + (31 - y) * 5 / 6;
+            for x in edge - 1..=edge + 1 {
+                // The diagonal advances one horizontal sample per scanline.
+                let rows = std::array::from_fn(|i| {
+                    let left = (32 - y) * 5 - 1 - i as i32;
+                    [-2, 0, 2].map(|shift| ((x - 6) * 6 + shift + 6 - left).clamp(0, 6) as u8)
+                });
+                let [r, g, b] = level_mask(rows, level).unwrap();
+                assert_eq!(fields.next().unwrap(), format!("{r:02x}{g:02x}{b:02x}"), "level {level} at {x},{y}");
+            }
+        }
+        assert!(fields.next().is_none());
+    }
+    assert!(lines.next().is_none());
+    assert!(level_mask([[0; 3]; 5], 257).is_none());
+    assert!(level_mask([[7; 3]; 5], 0).is_none());
+}

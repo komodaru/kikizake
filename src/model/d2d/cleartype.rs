@@ -1,4 +1,4 @@
-//! Direct2D software target, opaque RGB, gamma 1.8, contrast 0.5, ClearType level 1.
+//! Direct2D software target, opaque RGB. Ink uses gamma 1.8 and contrast 0.5.
 //! Coverage is the RGB triplet from DirectWrite NATURAL_SYMMETRIC.
 #[derive(Clone, Copy, Debug)]
 pub struct Ink {
@@ -36,4 +36,30 @@ impl Ink {
         };
         [channel(red, r, ar), channel(green, g, ag), channel(blue, b, ab)]
     }
+}
+
+/// Five scanlines with counts for three six-sample windows per line.
+/// The ClearType level is expressed in units of 1/256.
+pub fn level_mask(rows: [[u8; 3]; 5], level: u16) -> Option<[u8; 3]> {
+    if level > 256 || rows.iter().flatten().any(|&count| count > 6) {
+        return None;
+    }
+    let l = u32::from(level);
+    let other = 256_u32.checked_sub(l)?;
+    let mut sums = [0_u32; 3];
+    for (row, weight) in rows.into_iter().zip([4, 9, 10, 9, 4]) {
+        let green = u32::from(row[1]).checked_mul(other)?;
+        for (sum, count) in sums.iter_mut().zip(row) {
+            let mixed = u32::from(count).checked_mul(l)?.checked_add(green)?;
+            let byte = mixed.checked_mul(255)?.checked_add(768)? / 1536;
+            *sum = sum.checked_add(byte.checked_mul(weight)?)?;
+        }
+    }
+    // Truncate to a count out of 216 before rounding to a byte.
+    let mut result = [0; 3];
+    for (out, sum) in result.iter_mut().zip(sums) {
+        let count = sum.checked_mul(6)? / 255;
+        *out = u8::try_from(count.checked_mul(255)?.checked_add(108)? / 216).ok()?;
+    }
+    Some(result)
 }
