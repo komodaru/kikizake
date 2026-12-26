@@ -15467,17 +15467,26 @@ fn interpolation_and_perspective_native_case_matrix_is_exact() {
 
 /// a texture of color indices that was given no color table draws each texel as white RGBA,
 /// whatever its format and indices: GL_MODULATE leaves the fragment color, GL_REPLACE and
-/// GL_DECAL give white, GL_BLEND the environment color.
+/// GL_DECAL give white, GL_BLEND the environment color. Where a fast routine applies (nearest,
+/// GL_MODULATE or GL_REPLACE) the colors are undefined.
 #[test]
 fn index_texture_without_a_table_draws_white_under_every_environment() {
-    let envs = [(0x2100, "c89664ff"), (0x1e01, "ffffffff"), (0x2101, "ffffffff"), (0x0be2, "3f7fbfff")];
+    let (nearest, linear) = (9728, 9729);
+    let envs = [
+        (0x2100, linear, "c89664ff"),
+        (0x1e01, linear, "ffffffff"),
+        (0x2101, nearest, "ffffffff"),
+        (0x0be2, nearest, "3f7fbfff"),
+        (0x2100, nearest, "??????ff"),
+        (0x1e01, nearest, "??????ff"),
+    ];
     for ifmt in 0x80e2..=0x80e7 {
-        for (env, want) in envs {
+        for (env, mag, want) in envs {
             for seed in [1, 19, 255] {
                 let out = gl_law_run(&format!(
-                    "gl glDisable 0xbd0\ngltex 3553 0 {ifmt} 4 4 0 6400 5121 {seed} 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glTexEnvi 8960 8704 {env}\ngltexv env 8960 8705 f 0.25 0.5 0.75 1\ngl glEnable 3553\ngl glColor4ub 200 150 100 180\ngl glBegin 7\ngl glTexCoord2f 0 0\ngl glVertex2f -1 -1\ngl glTexCoord2f 1 0\ngl glVertex2f 1 -1\ngl glTexCoord2f 1 1\ngl glVertex2f 1 1\ngl glTexCoord2f 0 1\ngl glVertex2f -1 1\ngl glEnd\nglread 0 0 1 1 6408 5121 4\nglerr"
+                    "gl glDisable 0xbd0\ngltex 3553 0 {ifmt} 4 4 0 6400 5121 {seed} 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 {mag}\ngl glTexEnvi 8960 8704 {env}\ngltexv env 8960 8705 f 0.25 0.5 0.75 1\ngl glEnable 3553\ngl glColor4ub 200 150 100 180\ngl glBegin 7\ngl glTexCoord2f 0 0\ngl glVertex2f -1 -1\ngl glTexCoord2f 1 0\ngl glVertex2f 1 -1\ngl glTexCoord2f 1 1\ngl glVertex2f 1 1\ngl glTexCoord2f 0 1\ngl glVertex2f -1 1\ngl glEnd\nglread 0 0 1 1 6408 5121 4\nglerr"
                 ));
-                assert_eq!(&out[1..], [format!("read {want}"), "glerr 0".into()], "format {ifmt:#x} env {env:#x} seed {seed}");
+                assert_eq!(&out[1..], [format!("read {want}"), "glerr 0".into()], "format {ifmt:#x} env {env:#x} mag {mag} seed {seed}");
             }
         }
     }

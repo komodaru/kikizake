@@ -479,7 +479,7 @@ impl Ctx {
             || mode == Env::Blend
             || rgba_decal
             || b.min != Filter::Nearest
-            || b.levels.iter().any(|l| l.undefined())
+            || b.levels.iter().any(|l| l.base != Base::Index && l.undefined())
             || b.mag != Filter::Nearest
             || b.wrap != [Wrap::Repeat; 2]
             || first.border != 0
@@ -678,6 +678,10 @@ impl Ctx {
         };
         let fog_color: [f32; 4] = std::array::from_fn(|k| self.fog.color.get(k).copied().unwrap_or(0.0) * scale.get(k).copied().unwrap_or(S));
         let fast = if factors.is_some() { None } else { self.fast_routine(&bound, mode)? };
+        // (a fast routine reads an index level's bytes as colors, past their end: what it
+        // draws is what memory held, GL.TEX.PALETTE)
+        let unfixed = fast.is_some() && base == Base::Index;
+        let fast = if unfixed { None } else { fast };
         let mut frags = Vec::with_capacity(px.len());
         for (n, ((x, y, c, zf), stq)) in px.into_iter().enumerate() {
             if let Some(fast) = fast {
@@ -704,7 +708,12 @@ impl Ctx {
                 let rcp = 1.0 / qv;
                 (stq.at[0] * rcp, stq.at[1] * rcp, rho2(&stq, tri::float(i64::from(w0)), tri::float(i64::from(h0))))
             };
-            let texel = bound.sample(s, t, rho_used.then_some(rho));
+            let texel = if unfixed {
+                hit(clause::GL_UNDEFINED);
+                [f32::NAN; 4]
+            } else {
+                bound.sample(s, t, rho_used.then_some(rho))
+            };
             let c = env(mode, base, c.map(tri::narrow), texel, cc, scale);
             let c = match factors.as_ref().and_then(|f| f.get(n)) {
                 Some(f) => {
