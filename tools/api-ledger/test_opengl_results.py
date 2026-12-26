@@ -46,7 +46,28 @@ class OpenGLCaseResults(unittest.TestCase):
                 if words[0] == "gltexq":
                     base = {"level": "LevelParameter", "param": "Parameter", "env": "Env", "gen": "Gen"}
                     self.assertEqual(name, "glGetTex" + base[words[1]] + words[-2] + "v")
-        self.assertEqual(len(seen), 42)
+        self.assertEqual(len(seen), 42 + 71)
+
+    def test_changed_current_attributes(self):
+        case = "gap-forms-0"
+        lines = self.inputs[case][1]
+        output = self.answers[case][1]
+        defaults = dict(reply.split(" = ", 1) for _, reply in self.answers["defaults-f-32"][1] if " = " in reply)
+        for key, (_, initial) in opengl_results._DEFAULTS.items():
+            self.assertEqual(defaults["get " + key].split(" -")[0], initial)
+        rows = opengl_results.bind(case, lines, output)
+        self.assertEqual(len(rows), 71)
+        commands = {line: i for i, (line, _) in enumerate(lines)}
+        for name, cmd, ln, reply in rows:
+            index = commands[cmd]
+            self.assertEqual(lines[index][1].split()[1], name)
+            query = lines[index + 1][1]
+            self.assertEqual(query.split()[:3], ["glget", "f", "0x" + reply.split()[1]])
+            ordinal = sum(text.startswith("glget ") for _, text in lines[:index + 2])
+            self.assertEqual(output[ordinal], (ln, reply))
+        names = {row[0] for row in rows}
+        self.assertTrue({"glColor3b", "glIndexubv", "glTexCoord3d", "glNormal3fv", "glRasterPos2d"} <= names)
+        self.assertFalse({"glTexCoord3i", "glTexCoord3s", "glRasterPos4sv"} & names)
 
     def test_only_public_predicates(self):
         rows = {}

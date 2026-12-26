@@ -17,16 +17,27 @@ tests/laws.rs::short_mono_brush_uses_its_palette_and_wraps_phase exhaustive GDI.
 tests/laws.rs::colors_round_trip pbt GDI.FMT.LAYOUT GDI.FMT.EXPAND GDI.FMT.NARROW GDI.FMT.EXACT
 tests/laws.rs::bitblt_without_source_is_patblt pbt GDI.ROP3.NOSRC GDI.PATBLT.ROPS
 tests/laws.rs::clipping_is_masking pbt GDI.BLT.CLIP GDI.CLIP.INTERSECT
+tests/laws_gdidraw.rs::invalid_select_mode_preserves_clip exhaustive GDI.CLIP.SELBADMODE | 6x4 32-bpp DIB, all 306 combinations of 6 initial clips, 3 non-NULL regions and 17 invalid signed modes from the i686 probe in #656
 tests/laws.rs::blits_split pbt GDI.BLT.CLIP GDI.FMT.RAW
 tests/laws.rs::involution_and_copy pbt GDI.PATBLT.ROPS GDI.FMT.RAW
 tests/laws.rs::brush_origin_is_modular pbt GDI.BRUSH.ORIGIN GDI.BRUSH.DIBPATTERN
 tests/laws.rs::state_block_groups_partition exhaustive D3D9.SB.TYPES D3D9.SB.GROUPS | the complete D3D9 state table (every render state, texture-stage state and sampler state of all_states)
 tests/laws.rs::state_blocks_restore exhaustive D3D9.SB.CAPTURE D3D9.SB.APPLY D3D9.SETGET | 30 fixed pseudo-random scenarios (seed 5) of up to 20 pre-capture and 40 post-capture render-state sets, all 256 render states read back
 tests/laws.rs::inverse_table_cells_are_written_or_unmodeled_exactly exhaustive GDI.GRAD.HOLE | all 32,768 cells of the default 8 bpp inverse table: 31,603 written cells transfer byte-exact in one image, the 1,165 hole cells each refuse the transfer as unmodeled
+tests/laws_gdidraw.rs::open_join_grid exhaustive GDI.PATH.WIDENJOIN | x86, six pens x 1960 four-point zigzags and 9894 fixed-seed noncollinear paths, every point and type in sixteenths
+tests/laws_gdidraw.rs::open_miter_grid exhaustive GDI.PATH.WIDENMITER | x86, widths 1..6 x round and flat caps x limits 2 and 10 x eight direction combinations x twelve middle slopes, plus 512 positive scales of the width-5 middle edge
+tests/laws_gdidraw.rs::rectangle_widening_join_grid exhaustive GDI.PATH.WIDENRECTJOIN | x86, widths and heights 2..12 x both directions x Rectangle and all four line starts x six pens, every point and type in sixteenths
+tests/laws_gdidraw.rs::rectangle_widening_miter_limits exhaustive GDI.PATH.WIDENRECTJOIN | x86, both directions of a 10x6 rectangle x width-5 bevel and miter x both adjacent FLOATs at each of three tip-count thresholds
+tests/laws_gdidraw.rs::rectangle_widening_box_sweep exhaustive GDI.PATH.WIDENRECT | x86, rectangle sides 2..12, both directions, Rectangle and all four polyline starts, GetPath point counts, coordinates and types
+tests/laws_gdidraw.rs::ellipse_widening_box_sweep exhaustive GDI.PATH.WIDENELLIPSE | x86, all ellipse widths and heights 2..12, both directions, eleven pens, all GetPath vertices and types for two edges per quarter and rejection of the remaining boxes
+tests/laws_gdidraw.rs::direct_ellipse_widening native GDI.PATH.WIDENELLIPSE
+tests/laws_gdidraw.rs::widened_paths_match_recorded_x86_vertices native GDI.PATH.WIDEN
 tests/laws_gdidraw.rs::dib_creation_validation_follows_the_measured_table exhaustive GDI.DIB.PARAMS | every bit count 0..=33 x the zero, negative and past-boundary dimensions x the 565 mask on the paletted, 16, 24 and 32 depths x the byte-size bound stride x |height| against 2^31 and 2^32
 tests/laws_gdidraw.rs::transparency_key_is_the_exact_preconversion_color exhaustive GDI.TRANS.KEY | every color of the one-step cube key +/- 1 a channel (27 colors incl. the key) x omission-or-copy, in one 32 bpp transfer
+tests/laws_gdidraw.rs::ddb_first_selection exhaustive GDI.DDB.SELECT | all 14 CreateBitmap inputs in ddb kind-1..8, kind-12 and edge-3..7 on the 32 bpp runner
 tests/laws_gdidraw.rs::devcaps_cover_every_documented_index_with_the_measured_values exhaustive GDI.DDB.CAPS.OTHER | every documented public GetDeviceCaps index: the measured value of Windows' runner, the desktop resolution the display's own, ASPECTXY the diagonal of ASPECTX/Y, the undocumented indexes unmodeled
 tests/laws_gdidraw.rs::maskblt_converts_between_every_pair_of_formats exhaustive GDI.MASK.FORMATS | every ordered pair of distinct bit depths (1/4/8/16/24/32) x the inverse-colormap cells measured, written entries, and never-written holes each refused
+tests/laws_gdidraw.rs::transformed_patblt_inverts_each_covered_pixel_once exhaustive GDI.MAP.PATINVERT | both patrop transforms x both inversion ROPs x all origins in 0..=2 on each axis x all sizes in 1..=3 on each axis and 7 by 6, every pixel of the 24 by 24 seeded 8 bpp DIB against inverse coordinates
 tests/laws_gdidraw.rs::stretched_pen_is_the_transformed_circle exhaustive GDI.MAP.DRAWADV | every world linear part of quarter steps in -7/2..=7/2 with an inverse (29^4 less the singular), each ring against the ellipse in 16 directions
 tests/laws_gdidraw.rs::plgblt_is_the_forward_texel_scan exhaustive GDI.PLG.FORWARD | every general parallelogram (not a rectangle, quarter turn or degenerate) with all four corners in 0..=6 on an 8x8 32 bpp destination, from a 2x2, 3x2 and 2x3 source: inside the destination with its inflated box, so the clip and the memory bound of the clause are not exercised
 tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
@@ -36,8 +47,68 @@ tests/laws_gdidraw.rs::extpen_creation_grid exhaustive GDI.PEN.EXTCREATE | every
 tests/laws_gdidraw.rs::dash_phase_counts_pixels_not_calls exhaustive GDI.PEN.STYLE | every style 1..=4 x five collinear directions x eleven cut points: the two-step line equals the whole one, the MoveTo restart begins on
 tests/laws_gdistretch.rs::halftone_weights_are_the_bresenham_shares exhaustive GDI.STRETCH.HALFTONE | every extent pair 1..=24 x 1..=24 along one axis: the reduction rows are the clause's shares written from the window coverage, each summing to exactly 8192, positive and ordered inside the source; the expansion rows the single center sample at the quantum
 tests/laws_gdistretch.rs::halftone_uniform_input_is_exact exhaustive GDI.STRETCH.HALFTONE | every square reduction 2..=12 to 1..11 x six uniform values 0/1/127/128/254/255, both axes shrunk together through the separable pipeline, every output pixel compared
+tests/laws_gdistretch.rs::large_double_branch native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_minimum_height native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_sixth_row native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_fractional_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_integer_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_mirrored_dibs native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_source_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::source_16_color_limit native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_dest_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_palette_input native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::indexed_cube native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_indexed_dest native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_enlargements native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_to_16_enlargements native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_enlargements native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_indexed_both native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::mixed_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONOMIX | x86, all 8712 mixed dimension pairs in 1..12, fixed-seed monochrome bits and destination offsets, both axis orders
+tests/laws_gdistretch.rs::rgb_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONORGB | x86, all 14652 extent tuples in 1..12 with at least one growing axis, one fixed-seed monochrome input and offset per tuple, full 32-bit pixels
+tests/laws_gdistretch.rs::rgb16_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO16 | x86, all 14652 extent tuples in 1..12 with at least one growing axis for each of RGB555 and RGB565, one fixed-seed monochrome image and offset per tuple
+tests/laws_gdistretch.rs::reversed_rgb16_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO16FLIP | x86, negative destination width, height and both for each of 14652 growing extent tuples in 1..12 per RGB555/565 target, one fixed-seed monochrome image and offset per tuple
+tests/laws_gdistretch.rs::indexed8_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO8 | x86, all 14652 extent tuples in 1..12 with at least one growing axis, one fixed-seed monochrome image and offset per tuple, default 3:3:2 output
+tests/laws_gdistretch.rs::truecolor_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.RGBMONO | x86, all 20592 extent tuples in 1..12 with at least one axis changing for 24 bpp and 32 bpp, random pixels and a central checker, random high bytes
+tests/laws_gdistretch.rs::color16_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.RGB16MONO | x86, each of the 20592 extent tuples in 1..12 with at least one axis changing for RGB555 and RGB565, seeded random and checker inputs with offsets in 0..15
+tests/laws_gdistretch.rs::palette8_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 20592 extent tuples in 1..12 with at least one axis changing, default 3:3:2 input with and without a forced central checker
+tests/laws_gdistretch.rs::vga_reduced_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 14652 extent tuples in 1..12 with at least one shrinking axis, default 4 bpp input with and without a forced central checker
+tests/laws_gdistretch.rs::vga_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 16 solid colors and 256 checker pairs across 256 phases, all 65536 2x2 inputs to 4x6 and one fixed-seed image per growing extent tuple in 1..12
+tests/laws_gdistretch.rs::small_mono_halftone native GDI.STRETCH.HALFTONE.MONO
+tests/laws_gdistretch.rs::mono_region_reduction native GDI.STRETCH.HALFTONE.MONO
+tests/laws_gdistretch.rs::nonmixed_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO | x86, all 12024 nonmixed extent tuples in 1..12, one fixed-seed monochrome image and destination offset per tuple
+tests/laws_gdistretch.rs::small_16_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_to_32_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_reduction_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_reduction_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::two_axis_reduction_rounding native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_enlarge_to_24 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_enlarge_8_to_4 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_enlarge native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_reduce_to_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_reduce_to_8 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_packed_reduce native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_16_to_rgb native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_word_rop native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_reversed_row native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_16_to_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_strong native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_index8 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_8_to_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_16_to_8 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_area native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_mixed_checks native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_to_indexed native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_beyond_eightfold native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_destinations native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_checks native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_integer_stripe native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
+tests/laws_gdidraw.rs::frame_checks_the_whole_neighbourhood exhaustive GDI.RGN.FRAME | all 8 cuts of [4,28)^2 in issue 656 x both dimensions in {0,+/-1,+/-2,+/-3,+/-6,+/-16} x every pixel of the 32 by 32 DIB
 tests/laws_gdidraw.rs::region_data_matches_row_masks exhaustive GDI.RGN.DATA | all 4096 subsets of the 4x3 unit cells at (-2,-1), union in reverse row-major order, checking count, bound and ordered rectangles
 tests/laws_gdidraw.rs::offset_and_box pbt GDI.RGN.OFFSET GDI.RGN.BOX
 tests/laws_gdidraw.rs::alpha_bounds pbt GDI.ALPHA.CONSTANT GDI.ALPHA.PERPIXEL GDI.ALPHA.OPAQUE
@@ -56,6 +127,7 @@ tests/laws_gdiscan.rs::polygon_region_is_the_x11_rule_for_every_quadrilateral ex
 tests/laws_gdicurve.rs::ellipse_points_are_the_exact_inset_for_every_size exhaustive GDI.PATH.ELLIPSE | every width/height split n x (65537-n) of the perimeter-constant family for n in 1..=65536 at small varying offsets, both winding directions, the full point stream compared
 tests/laws_gdicurve.rs::inset_is_the_irrationals_floor_for_every_28_4_side exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT | every 16-aligned 28.4 side up to 2^31 and its 16-less neighbor at q=6, and every radius 0..=2^27 at q=3, floor maximality verified by exact integer arithmetic
 tests/laws_gdicurve.rs::ellipse_points_past_65536_and_the_28_4_range exhaustive GDI.PATH.ELLIPSE | sides 1..64 and within 64 of 65536, 82800, 2^27 and 2^28 plus the measured sides, 2^30 and 2^31-2, at an origin near 0 and at corners near +-2^26, +-2^27, 2^28 and 2^30
+tests/laws_gdicurve.rs::round_rect_signed_diameters_use_magnitudes exhaustive GDI.PATH.ROUNDABS | six boxes in all four coordinate orders, both arc directions, each diameter in +/- {1,2,3,4,6,17,40}, every point and type at pixel and sixteenth resolution
 tests/laws_gdicurve.rs::round_rect_points_are_the_exact_inset_for_every_corner exhaustive GDI.PATH.ROUNDRECT | every (width, corner-width) pair with width in 1..=300 and corner in 1..=width+2, each crossed with the reversed pair for the other axis, both winding directions
 tests/laws_gdicurve.rs::ellipse_and_round_rect_read_back_rounded exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT | every ordered corner pair box with coordinates in -3..5, both arc directions; ellipse figures and round-rect figures at the six corner sizes (1,1)..(9,9), read back through GetPath rounding
 tests/laws_gdicurve.rs::rectangle_path_corner_order exhaustive GDI.PATH.RECT | every nonempty box with each endpoint coordinate in -3..=4, both arc directions
@@ -80,6 +152,9 @@ tests/laws_gdiloose.rs::polygon_bound_is_loose_only_off_the_fast_figures exhaust
 tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.RGN.LOOSE | every pair of triangles from the set
 tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE | every triangle of 28.4 corners on the grid
 tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4
+tests/laws_gdifont.rs::abc_bold_limit native GDI.TEXT.ABC
+tests/laws_gdifont.rs::abc_bold_grid native GDI.TEXT.ABC GDI.TEXT.ABCEMPTY
+tests/laws_gdifont.rs::abc_cell_rows native GDI.TEXT.ABC GDI.TEXT.ABCEMPTY
 tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT GDI.TEXT.FACE GDI.TEXT.TM GDI.TEXT.AVE GDI.TEXT.WIDTH GDI.TEXT.ABC GDI.TEXT.ABCEMPTY GDI.TEXT.EXTENT GDI.TEXT.EXTRAEXTENT | every font x height x weight x extra of the case lattice
 tests/laws.rs::d3d11_blend_validation_follows_the_target_rules exhaustive D3D11.BLEND.ALPHA D3D11.BLEND.BOOL D3D11.BLEND.DISABLED D3D11.BLEND.ENUM D3D11.BLEND.MASK D3D11.BLEND.SHARED D3D11.BLEND.SRC1 | boolean fields at 0/1/2/MAX, every write-mask byte 0..255 x both independence modes x every used target, blend and op enumerations over 0..=20 with the alpha and dual-source factor classes
 tests/laws.rs::d3d11_device_check_nodesc_and_dedup_follow_creation exhaustive D3D11.DEVICE D3D11.NODESC D3D11.CHECK D3D11.DEDUP | all four state-object kinds through the fixed scenario: nodesc rejection, check of a valid and an invalid descriptor, duplicate creation and identity
@@ -328,6 +403,8 @@ tests/laws_gdidraw.rs::viewport_origin_shifts_drawing pbt GDI.MAP.DRAWPTS GDI.BL
 tests/laws_gdidraw.rs::world_whole_maps_are_exact_both_ways pbt GDI.XFORM.WORLDPOINT GDI.XFORM.WORLDINV GDI.XFORM.WARMX86
 tests/laws_opengl.rs::snap_is_symmetric_and_monotone pbt GL.RASTER.TRIANGLE
 tests/laws_opengl.rs::snap_keeps_the_sides_inside pbt GL.RASTER.TRIANGLE
+tests/laws_gl_selection_triangle.rs::selection_triangle_native_depths_and_names native GL.SELECT.TRIANGLE
+tests/laws_gl_selection_triangle.rs::selection_triangle_depth_slab_and_facing exhaustive GL.SELECT.TRIANGLE | orthographic XY triangle (4,4),(8,4),(4,8) x each vertex z in {2,0.5,0,-0.5,-2} x both windings x front/back culling with CCW front and a four-word buffer
 tests/laws_opengl.rs::clip_cuts_to_the_volume pbt GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::whole_polygon_is_its_fan_off_the_diagonals pbt GL.RASTER.TRIANGLE
 tests/laws_opengl.rs::color_plane_is_barycentric pbt GL.RASTER.INTERPOLATE.COLOR
@@ -1121,7 +1198,9 @@ spec/tla/D3DResSamples.tla::Next tla D3DRES.COPY.SAMPLES D3DRES.COPYSUB.SAMPLES
 spec/tla/D3DResClear.tla::Next tla D3DRES.CLEAR.RTV D3DRES.CLEAR.DSV D3DRES.CLEAR.DEPTHRANGE D3DRES.CLEAR.UAV D3DRES.CLEAR.UAVRAW D3DRES.CLEAR.UAVRAWF D3DRES.CLEAR.UAVFINT
 tests/laws_dwrite_raster.rs::dropout_lights_one_pixel_beside_each_empty_span exhaustive DW.RUN.DROPOUT | every rectangle with corners on 1/8-pixel steps across -1..3 pixels and every pair of rectangles
 tests/laws_dwrite_raster.rs::the_gdi_unfitted_scale_is_a_16_16_number exhaustive DW.RUN.FIT.GDI | every design value -32768..32767 x every em 1..200 x each generated upm
-tests/laws_dwrite_raster.rs::each_mode_is_the_aliased_rasterizer_on_its_grid exhaustive DW.RUN.GRAY DW.RUN.NATURAL DW.RUN.GDI DW.RUN.CLEARTYPE DW.RUN.CLEARTYPE.6X1 DW.RUN.DROPOUT.SIZE DW.RUN.FIT.GDI | every glyph of 2 fonts x every em 1..40 x the origin lattice x every mode
+tests/laws_dwrite_outline.rs::joins_on_the_sample_grid exhaustive DW.RUN.CLEARTYPE | every ordered pair of 26.6 control coordinates from -64 through 64 on each axis
+tests/laws_dwrite_outline.rs::symmetric_outline_rounding native DW.RUN.CLEARTYPE DW.RUN.FIT
+tests/laws_dwrite_raster.rs::each_mode_is_the_aliased_rasterizer_on_its_grid exhaustive DW.RUN.GRAY DW.RUN.NATURAL DW.RUN.GDI DW.RUN.CLEARTYPE DW.RUN.CLEARTYPE.6X1 DW.RUN.DROPOUT.SIZE DW.RUN.FIT DW.RUN.FIT.GDI | every glyph of 2 fonts x every em 1..40 x the origin lattice x every mode
 tests/laws_dwrite_gdi_edge.rs::each_edge_is_a_float32_fraction exhaustive DW.GDI.EDGE | whole pixels -512..512 x box edges -3072..3072 sixths x subpixel -131072..131072 sixty-four-thousandths, ppem 1..4096
 tests/laws_dwrite_gdi_edge.rs::fractions_back_in_design_units exhaustive DW.GDI.EDGE | every fraction -2^20..2^20 at each generated upm x ppem 1..255 x advances -1024..1024
 tests/laws_dwrite_gdi_edge.rs::metrics_are_the_edges_fractions exhaustive DW.GDI.EDGE | advances/origins -1..3 pixels x every box of the -12..11 sample columns and rows, positions -4096..4096
@@ -1225,6 +1304,7 @@ src/proofs.rs::feedback_keeps_the_maximal_prefix_within_capacity kani GL.SELECT
 src/proofs.rs::selection_depths_preserve_extrema_and_first_hit kani GL.SELECT
 tests/laws_opengl.rs::selection_writes_only_the_prefix_that_fits pbt GL.SELECT
 tests/laws_opengl.rs::selection_array_and_list_native_cases native GL.SELECT.ARRAY GL.SELECT.LIST
+tests/laws_opengl.rs::selection_raster_command_grid exhaustive GL.SELECT.RASTER | RasterPos3f(4,4,0.5) before or during selection x independent absent, direct or CallList for DrawPixels, CopyPixels and Bitmap in that order with names 2, 3 and 4, on a 16x16 ortho viewport
 tests/laws_opengl.rs::selection_array_orders exhaustive GL.SELECT.ARRAY | six vertex orders of the z=0 triangle at (-0.5,-0.5), (0.5,-0.5), (-0.5,0.5) x DrawArrays, byte DrawElements, ArrayElement x selection with name 7 and unlit 2D feedback on a 16x16 viewport
 tests/laws_opengl.rs::selection_nested_list_names exhaustive GL.SELECT.LIST | one compiled visible triangle with its client array replaced by an invisible triangle x three independent choices of CallList or single-byte CallLists x pushed and replacement names in {0,9} with outer name 7
 tests/laws_opengl.rs::light_translation_scales_with_the_homogeneous_component pbt GL.LIGHT.STATE
@@ -1694,6 +1774,7 @@ tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTU
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
 tests/laws_opengl.rs::interpolation_and_perspective_native_case_matrix_is_exact native GL.RASTER.INTERPOLATE GL.RASTER.PERSPECTIVE
 tests/laws_d2d.rs::widen_and_stroke_native_case_matrix_is_exact native D2D.STROKE.POLY D2D.STROKE.RECT D2D.WIDEN D2D.WIDEN.ARC D2D.WIDEN.CURVE D2D.WIDEN.PEN D2D.WIDEN.TURN
+tests/laws_d2d.rs::asymmetric_arch_tessellation_boundaries_x86 native D2D.TESS D2D.SIMP.SCALE
 tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS D2D.SIMP.SCALE
 tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
 tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
@@ -1805,6 +1886,7 @@ tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive 
 tests/laws_d3dres_conversion_grid.rs::shared_exponent_load_grid exhaustive CONV.RGB9E5 | every exponent x (m, 511-m, 256) x cyclic rotation (32 x 512 x 3), including alpha
 tests/laws_d3dres_conversion_grid.rs::shared_exponent_carry_and_saturation exhaustive CONV.RGB9E5 | model write rule at 511.5 and its adjacent floats x every exponent x cyclic rotation (3 x 32 x 3)
 tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT | every signed nonzero pair of extents through six x every source anchor in [-1,6] x both clipping edges x all three integer modes
+tests/laws_gdistretch.rs::combine_before_palette_lookup exhaustive GDI.STRETCH.COMBINE GDI.FMT.INVERSE | x86, five fixed 24-bit colors with all 32 subset OR cells populated, mode 2 to one column, source heights +/-1 and all 256 destination bytes with ROP 0xbbdad4, plus one lit pixel at each position on black for both signs
 tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION | all low words x all four uniform coordinate sizes, with the reserved-flag, texture-set and weight refusal classes
 tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY | every byte value in each position of the 23 plain formats plus the A8R8G8B8 levels, both architectures
 tests/laws_d3d9_states.rs::stage_sampler_and_render_state_index_boundaries_are_exact exhaustive D3D8.INDEX.RANGE D3D9.INDEX.RANGE | the index boundary lattice: stages 0-8 x types 0-limit on both device versions, 12 sampler numbers x 3 types, render states across the 256 cap — accepted exactly inside the keyed ranges
@@ -1850,6 +1932,11 @@ tests/laws_d3draster_coverage.rs::point_samples exhaustive D3DRASTER.MS.POINTS |
 tests/laws_d3draster_coverage.rs::major_axis_diamond_exits exhaustive D3DRASTER.LINE D3DRASTER.LINE.END | representatives of every slope with major component 1,2,4,8 x minor in -major..major x both signs x both axis orientations
 tests/laws_d3draster_coverage.rs::stroke_rectangles_and_alpha exhaustive D3DRASTER.LINE.QUAD D3DRASTER.LINE.ALPHA | normals in -8..8 squared x sample positions -9..9 squared
 tests/laws_d3draster_coverage.rs::wireframe_order exhaustive D3DRASTER.WIREFRAME D3DRASTER.CLIPW.WIRE | vertex coordinates in -16..16 cubed x triangle fan sizes 3..9
+tests/laws_gdiblend_grid.rs::plg_bgr_byte_lanes exhaustive GDI.PLG.BGR | every value of each source byte in both 24/32 directions and its complement on a quarter-turned 2x1 strip, including the untouched column
+tests/laws_gdiblend_grid.rs::plg_turn_expand exhaustive GDI.PLG.TURN GDI.FMT.EXPAND | every 16-bit word as RGB555 and RGB565 x both signs of both unit axes x both source and destination row orders x 24/32 bpp destination on x86
+tests/laws_gdiblend_grid.rs::plg_quarter_turn_grid exhaustive GDI.PLG.TURN | both signs of both unit axes x widths 1..9 x heights 1..7 from (1,1) in an 11x9 DIB x five origins on and off a 19x21 destination x 555/565/24/32 bpp source x 24/32 bpp destination, both row orders independently
+tests/laws_gdiblend_grid.rs::plg_mask_grid native GDI.PLG.MAP
+tests/laws_gdiblend_grid.rs::plg_bgr native GDI.PLG.BGR
 tests/laws_gdiblend_grid.rs::packed_alpha_carries exhaustive GDI.ALPHA.CARRY GDI.ALPHA.PERPIXEL | every pair of byte alphas x every source intensity x complementary destination intensities
 tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.RECTV | every positive extent through 8 x both axes x both vertex orders x every starting high byte
 tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND | every byte boundary on right triangles of side 1..8
@@ -1871,6 +1958,7 @@ tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.
 tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN | both devices x all 12 vertex slots x NaN sign x five payload classes
 tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE | each axis x endpoint distances in -16..16 squared x w values 0.5..4
 tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR | all four SRC1 factors on the full-target draw, both WARP architectures
+tests/laws_d3draster_setup.rs::warp_snap_ties_on_both_axes native D3DRASTER.SNAP
 tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_without_replacing_state exhaustive D3D9.DECL.CREATE | all types 0..17 x usages 0..13 x indices 0..16 including the first invalid value of each field
 tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE | every payload length and vertex count 0..77 x every supported FVF size
 tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW | every triple of RHW in {1/4,1/2,1,2,4} x all 15 quarter-grid barycentric weights x 16 attribute patterns

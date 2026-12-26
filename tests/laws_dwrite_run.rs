@@ -59,7 +59,7 @@ fn the_other_texture_is_empty() {
 }
 
 /// DW.RUN.FIT: DWRITE_GRID_FIT_MODE_ENABLED draws as DEFAULT in every mode, DISABLED as
-/// DEFAULT in aliased, gray, ClearType and natural: every glyph of 2 fonts at every em 1..32
+/// DEFAULT in aliased, gray and natural (ClearType disabled uses the fixed scale): every glyph of 2 fonts at every em 1..32
 /// and every origin 0..4 quarter pixels across
 #[test]
 fn grid_fit_draws_as_the_default() {
@@ -72,14 +72,14 @@ fn grid_fit_draws_as_the_default() {
                         let rest = format!("{em} {q} 1 {g} 40");
                         lines.push(format!("dwrun {mode} {rest}"));
                         lines.push(format!("dwrun {mode}.fit {rest}"));
-                        if matches!(*mode, "aliased" | "gray" | "cleartype" | "natural") {
+                        if matches!(*mode, "aliased" | "gray" | "natural") {
                             lines.push(format!("dwrun {mode}.nofit {rest}"));
                         }
                     }
                 }
             }
             let out = runs(&run(seed, &lines));
-            let k = if matches!(*mode, "aliased" | "gray" | "cleartype" | "natural") { 3 } else { 2 };
+            let k = if matches!(*mode, "aliased" | "gray" | "natural") { 3 } else { 2 };
             for c in out.chunks(k) {
                 assert!(c.iter().all(|r| r == &c[0]), "{seed} {mode} {c:?}");
             }

@@ -161,6 +161,7 @@ After exporting the pinned metadata, run the following from the repository root.
 ```powershell
 python -B tools/api-ledger/supplement.py
 python -B tools/api-ledger/test_legacy.py
+python -B tools/api-ledger/test_legacy_view.py
 python -B tools/api-ledger/test_directwrite_archive.py
 python -B tools/api-ledger/test_dx_windows_archive.py
 ```
@@ -169,6 +170,25 @@ The optional command reads committed inputs from HEAD. Use `--source-dir DIR`
 to supply the four declaration files listed in `legacy.PINS` offline. The same
 SHA-256 checks apply in either mode. No Windows program is run. Inspect
 `target/supplement-x86/commit.txt` before comparing reports.
+
+**Local legacy API search**
+
+After generating the supplemental CSVs, run
+`python -B tools/api-ledger/legacy_view.py` and open
+`target/supplement-x86/legacy.html`. To view another saved report, pass the
+directory containing the three `legacy-*.csv` files and `commit.txt` as the
+argument. Keep all four files from the same run together. The viewer checks
+their structure and cross-references. It relies on the original archive audit
+for the source and recording checks.
+
+Choose a scope, search API, interface or case names, and filter declarations
+and x86 observations independently. Each link opens its sample at the recorded
+commit on GitHub. The declaration example and the observation can come from
+different cases. A recorded error is an observation. Unknown results remain
+unclassified. The local page works offline except for the GitHub links and
+does not change the WinMD dashboard or coverage totals.
+
+**CSV contents**
 
 * `explicit-cases.csv` includes complete cases with an explicit call expectation
   or reviewed opcode. `unresolved-cases.csv` retains ambiguous and unknown symbols.

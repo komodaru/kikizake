@@ -2,7 +2,7 @@
 GDI.DDB.MONO doc | CreateBitmap | a 1 plane, 1 bit per pixel bitmap is monochrome: 0 black, 1 white
 GDI.DDB.ZERO measured | golden ddb kind-10, kind-11 | a width or height of 0 makes a 1 x 1 monochrome bitmap (CreateBitmap, CreateCompatibleBitmap of any DC)
 GDI.DDB.PLANES measured | golden ddb kind-7, kind-12 | CreateBitmap's planes times bits per pixel make one plane of that many bits (3 x 8, 4 x 1: not selectable in a memory DC)
-GDI.DDB.SELECT assumed | SelectObject, CreateCompatibleDC | a memory DC (compatible with the display) takes a monochrome bitmap or one of the display's format; any other fails
+GDI.DDB.SELECT measured | golden ddb-32 kind-1..8, kind-12, edge-3..7 | first selection of a CreateBitmap DDB into a fresh memory DC on the 32 bpp runner: of these 14 inputs only monochrome and 32 bpp succeed
 GDI.DDB.SCREEN assumed | CreateCompatibleBitmap | a bitmap compatible with the display: the display's format (Windows' runner: 32 bpp)
 GDI.DDB.COMPAT doc | CreateCompatibleBitmap | a bitmap compatible with a memory DC is of the format of the bitmap selected in it ("the format of the bitmap returned by the CreateCompatibleBitmap function differs when the specified device context is a memory device context"; a new memory DC "initially has a 1-by-1 monochrome bitmap selected into it")
 GDI.DDB.COMPATDIB measured | golden ddb compat-* (7 formats) | compatible with a memory DC holding a DIB section: a DIB section of the same format (bits, BI_BITFIELDS for 16 bpp, the color table's size)

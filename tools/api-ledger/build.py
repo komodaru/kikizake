@@ -124,6 +124,104 @@ NATIVE_API_TESTS = {
             CancelIo CancelIoEx CancelSynchronousIo
         """,
     },
+    "tests/windows_library_loader_api.rs": {
+        "module_handles_filenames_proc_addresses_and_legacy_surfaces_execute": """
+            DisableThreadLibraryCalls FreeLibraryAndExitThread GetModuleFileNameA GetModuleFileNameW
+            GetModuleHandleA GetModuleHandleW GetModuleHandleExA GetModuleHandleExW GetProcAddress
+            LoadLibraryA LoadLibraryW LoadLibraryExA LoadLibraryExW LoadPackagedLibrary
+            QueryOptionalDelayLoadedAPI LoadModule
+        """,
+        "dll_directory_paths_can_be_set_added_and_removed": """
+            AddDllDirectory RemoveDllDirectory SetDefaultDllDirectories
+            GetDllDirectoryA GetDllDirectoryW SetDllDirectoryA SetDllDirectoryW
+        """,
+        "system_dll_resources_enumerate_find_load_and_lock": """
+            EnumResourceLanguagesA EnumResourceLanguagesW EnumResourceNamesA EnumResourceNamesW
+            EnumResourceTypesA EnumResourceTypesW EnumResourceLanguagesExA EnumResourceLanguagesExW
+            EnumResourceNamesExA EnumResourceNamesExW EnumResourceTypesExA EnumResourceTypesExW
+            FindResourceA FindResourceW FindResourceExA FindResourceExW
+            LoadResource LockResource SizeofResource FreeResource
+        """,
+        "updating_resources_round_trips_custom_payloads": """
+            BeginUpdateResourceA BeginUpdateResourceW UpdateResourceA UpdateResourceW
+            EndUpdateResourceA EndUpdateResourceW
+        """,
+    },
+    "tests/windows_stations_desktops_api.rs": {
+        "window_stations_enumerate_open_query_and_reassign_execute": """
+            CreateWindowStationA CreateWindowStationW OpenWindowStationA OpenWindowStationW
+            EnumWindowStationsA EnumWindowStationsW CloseWindowStation SetProcessWindowStation
+            GetProcessWindowStation GetUserObjectInformationA GetUserObjectInformationW
+            SetUserObjectInformationA SetUserObjectInformationW
+        """,
+        "desktops_create_open_enumerate_and_thread_assignment_execute": """
+            CreateDesktopA CreateDesktopW CreateDesktopExA CreateDesktopExW
+            OpenDesktopA OpenDesktopW OpenInputDesktop EnumDesktopsA EnumDesktopsW
+            EnumDesktopWindows SwitchDesktop SetThreadDesktop CloseDesktop GetThreadDesktop
+        """,
+        "broadcast_system_message_zero_recipient_surface_execute": """
+            BroadcastSystemMessageA BroadcastSystemMessageW BroadcastSystemMessageExA BroadcastSystemMessageExW
+        """,
+    },
+    "tests/windows_environment_api.rs": {
+        "environment_variables_strings_and_blocks_roundtrip": """
+            SetEnvironmentStringsW GetCommandLineA GetCommandLineW GetEnvironmentStrings
+            GetEnvironmentStringsW FreeEnvironmentStringsA FreeEnvironmentStringsW
+            GetEnvironmentVariableA GetEnvironmentVariableW SetEnvironmentVariableA SetEnvironmentVariableW
+            ExpandEnvironmentStringsA ExpandEnvironmentStringsW CreateEnvironmentBlock
+            DestroyEnvironmentBlock ExpandEnvironmentStringsForUserA ExpandEnvironmentStringsForUserW
+        """,
+        "current_directory_queries_and_noop_setters_execute": """
+            SetCurrentDirectoryA SetCurrentDirectoryW GetCurrentDirectoryA GetCurrentDirectoryW
+            NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW
+        """,
+        "enclave_creation_surfaces_validate_invalid_handles": """
+            IsEnclaveTypeSupported CreateEnclave LoadEnclaveData InitializeEnclave
+            LoadEnclaveImageA LoadEnclaveImageW CallEnclave TerminateEnclave DeleteEnclave
+        """,
+        "enclave_data_and_attestation_surfaces_validate_invalid_inputs": """
+            EnclaveGetAttestationReport EnclaveVerifyAttestationReport EnclaveSealData
+            EnclaveUnsealData EnclaveEncryptDataForTrustlet EnclaveGetEnclaveInformation
+            EnclaveUsesAttestedKeys EnclaveRestrictContainingProcessAccess
+            EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
+        """,
+    },
+    "tests/windows_system_misc_api.rs": {
+        "netbios_lana_enumeration_executes": """
+            Netbios
+        """,
+        "application_verifier_heap_enumeration_visits_current_process": """
+            VerifierEnumerateResource
+        """,
+        "mapi_free_buffer_accepts_null": """
+            MAPIFreeBuffer
+        """,
+        "rtl_image_file_machines_identifies_the_current_executable": """
+            RtlGetImageFileMachines
+        """,
+    },
+    "tests/windows_process_status_api.rs": {
+        "process_and_module_query_surfaces_execute": """
+            EnumProcesses EnumProcessModules EnumProcessModulesEx
+            GetModuleBaseNameA GetModuleBaseNameW GetModuleFileNameExA GetModuleFileNameExW
+            GetModuleInformation GetMappedFileNameA GetMappedFileNameW
+            GetProcessImageFileNameA GetProcessImageFileNameW
+            K32EnumProcesses K32EnumProcessModules K32EnumProcessModulesEx
+            K32GetModuleBaseNameA K32GetModuleBaseNameW K32GetModuleFileNameExA K32GetModuleFileNameExW
+            K32GetModuleInformation K32GetMappedFileNameA K32GetMappedFileNameW
+            K32GetProcessImageFileNameA K32GetProcessImageFileNameW
+        """,
+        "memory_system_status_and_driver_query_surfaces_execute": """
+            EmptyWorkingSet InitializeProcessForWsWatch GetWsChanges GetWsChangesEx
+            QueryWorkingSet QueryWorkingSetEx GetProcessMemoryInfo GetPerformanceInfo
+            EnumPageFilesA EnumPageFilesW EnumDeviceDrivers
+            GetDeviceDriverBaseNameA GetDeviceDriverBaseNameW GetDeviceDriverFileNameA GetDeviceDriverFileNameW
+            K32EmptyWorkingSet K32InitializeProcessForWsWatch K32GetWsChanges K32GetWsChangesEx
+            K32QueryWorkingSet K32QueryWorkingSetEx K32GetProcessMemoryInfo K32GetPerformanceInfo
+            K32EnumPageFilesA K32EnumPageFilesW K32EnumDeviceDrivers
+            K32GetDeviceDriverBaseNameA K32GetDeviceDriverBaseNameW K32GetDeviceDriverFileNameA K32GetDeviceDriverFileNameW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
@@ -142,6 +240,130 @@ NATIVE_API_TESTS = {
         """,
         "named_pipe_call_and_wait_entry_points_roundtrip": """
             CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
+        """,
+    },
+    "tests/windows_threading_sync_api.rs": {
+        "critical_sections_srw_locks_condition_variables_init_once_and_slists_execute": """
+            AcquireSRWLockExclusive AcquireSRWLockShared DeleteCriticalSection EnterCriticalSection
+            InitOnceBeginInitialize InitOnceComplete InitOnceExecuteOnce InitOnceInitialize
+            InitializeConditionVariable InitializeCriticalSection InitializeCriticalSectionAndSpinCount InitializeCriticalSectionEx
+            InitializeSListHead InitializeSRWLock InterlockedFlushSList InterlockedPopEntrySList
+            InterlockedPushEntrySList InterlockedPushListSListEx LeaveCriticalSection QueryDepthSList
+            ReleaseSRWLockExclusive ReleaseSRWLockShared SetCriticalSectionSpinCount SleepConditionVariableCS
+            SleepConditionVariableSRW TryAcquireSRWLockExclusive TryAcquireSRWLockShared TryEnterCriticalSection
+            WakeAllConditionVariable WakeConditionVariable
+        """,
+        "events_mutexes_semaphores_and_wait_functions_execute": """
+            CreateEventA CreateEventExA CreateEventExW CreateEventW
+            CreateMutexA CreateMutexExA CreateMutexExW CreateMutexW
+            CreateSemaphoreA CreateSemaphoreExA CreateSemaphoreExW CreateSemaphoreW
+            OpenEventA OpenEventW OpenMutexW OpenSemaphoreW PulseEvent
+            ReleaseMutex ReleaseSemaphore ResetEvent SetEvent SignalObjectAndWait
+            WaitForMultipleObjects WaitForMultipleObjectsEx WaitForSingleObject WaitForSingleObjectEx
+        """,
+        "waitable_timers_execute": """
+            CancelWaitableTimer CreateWaitableTimerA CreateWaitableTimerExA CreateWaitableTimerExW
+            CreateWaitableTimerW OpenWaitableTimerA OpenWaitableTimerW SetWaitableTimer SetWaitableTimerEx
+        """,
+        "timer_queues_execute_and_clean_up_callbacks": """
+            CancelTimerQueueTimer ChangeTimerQueueTimer CreateTimerQueue CreateTimerQueueTimer
+            DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer SetTimerQueueTimer
+        """,
+        "address_waits_apcs_work_items_and_registered_waits_execute": """
+            QueueUserAPC QueueUserAPC2 QueueUserWorkItem RegisterWaitForSingleObject
+            UnregisterWait UnregisterWaitEx WaitOnAddress WakeByAddressAll WakeByAddressSingle
+            Sleep SleepEx SwitchToThread
+        """,
+    },
+    "tests/windows_threading_process_api.rs": {
+        "current_process_thread_identity_priority_and_query_surfaces_execute": """
+            FlushProcessWriteBuffers GetCurrentProcess GetCurrentProcessId GetCurrentProcessToken
+            GetCurrentThread GetCurrentThreadEffectiveToken GetCurrentThreadId GetCurrentThreadToken
+            GetExitCodeProcess GetExitCodeThread GetGuiResources GetMachineTypeAttributes
+            GetPriorityClass GetProcessAffinityMask GetProcessDEPPolicy GetProcessDefaultCpuSets
+            GetProcessGroupAffinity GetProcessHandleCount GetProcessId GetProcessIdOfThread
+            GetProcessIoCounters GetProcessMitigationPolicy GetProcessPriorityBoost GetProcessShutdownParameters
+            GetProcessTimes GetProcessVersion GetProcessWorkingSetSize GetStartupInfoA
+            GetStartupInfoW GetSystemTimes GetThreadDescription GetThreadIOPendingFlag
+            GetThreadId GetThreadIdealProcessorEx GetThreadInformation GetThreadPriority
+            GetThreadPriorityBoost GetThreadSelectedCpuSets GetThreadTimes IsImmersiveProcess
+            IsProcessCritical IsProcessorFeaturePresent IsThreadAFiber IsWow64Process
+            OpenProcess OpenProcessToken OpenThread OpenThreadToken QueryFullProcessImageNameA
+            QueryFullProcessImageNameW QueryProcessAffinityUpdateMode SetPriorityClass SetProcessPriorityBoost
+            SetProcessShutdownParameters SetThreadDescription SetThreadPriority SetThreadPriorityBoost
+        """,
+        "processor_group_and_numa_query_surfaces_execute": """
+            GetActiveProcessorCount GetActiveProcessorGroupCount GetCurrentProcessorNumber GetCurrentProcessorNumberEx
+            GetMaximumProcessorCount GetMaximumProcessorGroupCount GetNumaAvailableMemoryNode GetNumaAvailableMemoryNodeEx
+            GetNumaHighestNodeNumber GetNumaNodeNumberFromHandle GetNumaNodeProcessorMask GetNumaProcessorNode
+            GetNumaProcessorNodeEx GetNumaProximityNode GetNumaProximityNodeEx
+        """,
+        "tls_and_fls_slots_roundtrip_values": """
+            FlsAlloc FlsFree FlsGetValue FlsGetValue2 FlsSetValue
+            TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
+        """,
+    },
+    "tests/windows_threading_misc_api.rs": {
+        "synchronization_barrier_releases_one_of_two_waiting_threads": """
+            InitializeSynchronizationBarrier EnterSynchronizationBarrier DeleteSynchronizationBarrier
+        """,
+        "thread_stack_limits_wow64_machine_and_stack_guarantee_are_reported": """
+            GetCurrentThreadStackLimits IsWow64Process2 SetThreadStackGuarantee
+        """,
+        "process_and_thread_information_memory_priorities_round_trip": """
+            GetProcessInformation SetProcessInformation GetThreadInformation SetThreadInformation
+        """,
+        "process_affinity_mask_and_auto_update_mode_are_set_to_their_current_values": """
+            SetProcessAffinityMask QueryProcessAffinityUpdateMode SetProcessAffinityUpdateMode
+        """,
+    },
+    "tests/windows_threading_affinity_api.rs": {
+        "affinity_masks_groups_and_ideal_processors_round_trip": """
+            GetProcessAffinityMask SetThreadAffinityMask SetThreadIdealProcessor GetThreadIdealProcessorEx
+            SetThreadIdealProcessorEx GetThreadGroupAffinity SetThreadGroupAffinity GetProcessGroupAffinity
+        """,
+        "default_and_selected_cpu_sets_clear_and_query_empty_selections": """
+            SetProcessDefaultCpuSets SetProcessDefaultCpuSetMasks SetThreadSelectedCpuSets
+            SetThreadSelectedCpuSetMasks GetProcessDefaultCpuSets GetProcessDefaultCpuSetMasks
+            GetThreadSelectedCpuSets GetThreadSelectedCpuSetMasks
+        """,
+        "thread_descriptions_round_trip_and_startup_info_is_populated": """
+            SetThreadDescription GetThreadDescription GetStartupInfoW
+        """,
+    },
+    "tests/windows_threading_lifetime_api.rs": {
+        "fibers_round_trip_through_normal_and_extended_creation": """
+            ConvertFiberToThread ConvertThreadToFiber ConvertThreadToFiberEx CreateFiber
+            CreateFiberEx DeleteFiber SwitchToFiber
+        """,
+        "created_threads_suspend_resume_and_return_an_exit_code": """
+            CreateThread ResumeThread SuspendThread
+        """,
+        "ansi_and_wide_process_creation_launch_input_idle_processes": """
+            CreateProcessA CreateProcessW TerminateProcess WaitForInputIdle
+        """,
+    },
+    "tests/windows_threading_pool_api.rs": {
+        "threadpool_work_and_simple_callbacks_execute": """
+            CallbackMayRunLong CloseThreadpoolWork CreateThreadpoolWork DisassociateCurrentThreadFromCallback
+            SubmitThreadpoolWork TrySubmitThreadpoolCallback WaitForThreadpoolWorkCallbacks
+        """,
+        "threadpool_timer_and_wait_objects_execute": """
+            CloseThreadpoolTimer CloseThreadpoolWait CreateThreadpoolTimer CreateThreadpoolWait
+            IsThreadpoolTimerSet SetThreadpoolTimer SetThreadpoolTimerEx SetThreadpoolWait
+            SetThreadpoolWaitEx WaitForThreadpoolTimerCallbacks WaitForThreadpoolWaitCallbacks
+        """,
+        "threadpool_completion_io_reads_a_file_and_cancels_a_pending_start": """
+            CancelThreadpoolIo CloseThreadpoolIo CreateThreadpoolIo StartThreadpoolIo WaitForThreadpoolIoCallbacks
+        """,
+        "callback_return_cleanup_actions_release_their_objects": """
+            FreeLibraryWhenCallbackReturns LeaveCriticalSectionWhenCallbackReturns ReleaseMutexWhenCallbackReturns
+            ReleaseSemaphoreWhenCallbackReturns SetEventWhenCallbackReturns
+        """,
+        "custom_pool_limits_stack_settings_and_cleanup_groups_execute": """
+            CloseThreadpool CloseThreadpoolCleanupGroup CloseThreadpoolCleanupGroupMembers CreateThreadpool
+            CreateThreadpoolCleanupGroup QueryThreadpoolStackInformation SetThreadpoolStackInformation
+            SetThreadpoolThreadMaximum SetThreadpoolThreadMinimum
         """,
     },
     "tests/windows_system_kernel_api.rs": {

@@ -171,6 +171,28 @@ fn plg_vbound([a, b, c, d]: [(i64, i64); 4]) -> (i64, i64, i64, i64) {
     (l, t, r, bot)
 }
 
+// Source unit cells run along the opposite destination axis. Clip the
+// interval of edges first, keeping the original anchor for the offset.
+fn turn_axis(anchor: i64, end: i64, limit: i64) -> impl Iterator<Item = (i64, i64)> {
+    (anchor.min(end).max(0)..anchor.max(end).min(limit)).map(move |p| {
+        let offset = if end > anchor { p.wrapping_sub(anchor) } else { anchor.wrapping_sub(1).wrapping_sub(p) };
+        (p, offset)
+    })
+}
+
+// A masked rectangle samples the centers even when shrinking. A negative
+// extent mirrors the colors, leaving the mask in device order.
+fn masked_axis(origin: i64, extent: i64, size: i64, limit: i64) -> impl Iterator<Item = (i64, i64)> {
+    let left = if extent < 0 { origin.saturating_add(extent).saturating_add(1) } else { origin };
+    let length = extent.saturating_abs();
+    (left.max(0)..left.saturating_add(length).min(limit)).map(move |x| {
+        let i = i128::from(x.wrapping_sub(left));
+        let num = i.wrapping_mul(2).wrapping_add(1).wrapping_mul(i128::from(size));
+        let pos = num.checked_div(i128::from(length).wrapping_mul(2)).unwrap_or_default();
+        (x, i64::try_from(pos).unwrap_or_default())
+    })
+}
+
 /// PlgBlt's forward scan conversion: every source texel is a small parallelogram, scan-converted
 /// in destination space in row-major source order. Later texels overwrite earlier ones where the
 /// integerized footprints overlap.
@@ -193,6 +215,7 @@ fn plg_forward(
     srch: i64,
     dstw: i64,
     dsth: i64,
+    bottom_up: bool,
     mut put: impl FnMut(i64, i64, i64, i64),
 ) -> Option<()> {
     let [(x0, y0), (x1, y1), (x2, y2)] = pts;
@@ -223,7 +246,8 @@ fn plg_forward(
                     continue;
                 }
                 for xx in x..x.checked_add(width)? {
-                    let mem = y.checked_mul(dstw)?.checked_add(xx)?;
+                    let row = if bottom_up { dsth.checked_sub(1)?.checked_sub(y)? } else { y };
+                    let mem = row.checked_mul(dstw)?.checked_add(xx)?;
                     if !(0..size).contains(&mem) {
                         break;
                     }
@@ -542,33 +566,93 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let [p0, p1, p2, p3, p4, p5] = <[i64; 6]>::try_from(p).ok().ok_or(Fail::Bad)?;
             let s = slot(g, op, 8)?;
             let (sx, sy, w, h) = (n(op, 9)?, n(op, 10)?, n(op, 11)?, n(op, 12)?);
-            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
+            if w <= 0 || h <= 0 || sx < 0 || sy < 0 {
                 return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p0, p1), (p2.wrapping_sub(p0), p3.wrapping_sub(p1)), (p4.wrapping_sub(p0), p5.wrapping_sub(p1)));
+            let masked = op.tok.len() > 13;
+            let quarter = !masked && ax == 0 && by == 0 && ay.unsigned_abs() == w.unsigned_abs() && bx.unsigned_abs() == h.unsigned_abs();
+            let direct = matches!(d.s.bpp, 24 | 32) && !d.s.f565
+                && !s.s.ddb && !d.s.ddb
+                && d.mode == 1 && !s.ext.mapped()
+                && sx.saturating_add(w) <= i64::from(s.s.w)
+                && sy.saturating_add(h) <= i64::from(s.s.h)
+                && i128::from(ax).wrapping_mul(i128::from(by)) != i128::from(ay).wrapping_mul(i128::from(bx));
+            let bgr = direct && matches!(s.s.bpp, 24 | 32) && !s.s.f565;
+            let expand = direct && quarter && s.s.bpp == 16 && super::arch() == 32;
+            if masked || !s.s.same_format(&d.s) {
+                hit(clause::GDI_PLG_MAP);
+                if !bgr && !expand {
+                    return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                }
+                // Surf reads 24-bit pixels with a zero high byte and writes
+                // only their three BGR bytes. The footprint stays the same.
+                if !masked && bgr {
+                    hit(clause::GDI_PLG_BGR);
+                }
+            }
+            let mask = if masked {
+                if super::arch() != 32 || op.tok.len() != 16 {
+                    return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                }
+                let m = slot(g, op, 13)?.s;
+                let (mx, my) = (n(op, 14)?, n(op, 15)?);
+                if m.ddb || m.bpp != 1 || mx < 0 || my < 0
+                    || mx.saturating_add(w) > i64::from(m.w) || my.saturating_add(h) > i64::from(m.h)
+                {
+                    return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                }
+                Some((m, mx, my))
+            } else {
+                None
+            };
+            let rectangle = ay == 0 && bx == 0 && ax != 0 && by != 0;
+            let bottom_up = masked && !d.s.topdown;
             let dsl = filled_mut(&mut g.slots, k)?;
             let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
             // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
             // error — the pixels whose source position lands outside the bitmap are not
             // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
+                if let Some((m, mx, my)) = &mask {
+                    let (Ok(i), Ok(j)) = (i32::try_from(mx.wrapping_add(u)), i32::try_from(my.wrapping_add(v))) else { return };
+                    if m.get(i, j) == 0 {
+                        return;
+                    }
+                }
+                let u = if rectangle && ax < 0 { w.wrapping_sub(1).wrapping_sub(u) } else { u };
+                let v = if rectangle && by < 0 { h.wrapping_sub(1).wrapping_sub(v) } else { v };
                 let (x, y) = (x as i32, y as i32);
                 let (Some(su), Some(sv)) = (sx.checked_add(u), sy.checked_add(v)) else { return };
                 if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < i64::from(s.s.w) && sv < i64::from(s.s.h) {
                     // (in the source bitmap, so in i32)
                     if let (Ok(su), Ok(sv)) = (i32::try_from(su), i32::try_from(sv)) {
-                        dsl.s.set(x, y, s.s.get(su, sv));
+                        let pixel = s.s.get(su, sv);
+                        dsl.s.set(x, y, if expand { s.s.to_rgb(pixel) } else { pixel });
                     }
                 }
             };
-            if ay == 0 && bx == 0 && ax != 0 && by != 0 {
+            if rectangle && masked {
+                for (y, v) in masked_axis(y0, by, h, dh) {
+                    for (x, u) in masked_axis(x0, ax, w, dw) {
+                        put(x, y, u, v);
+                    }
+                }
+            } else if rectangle {
                 // Rectangular PlgBlt follows the same sampling and shrink modes.
                 hit(clause::GDI_PLG_RECT);
                 let Ok(source) = usize::try_from(n(op, 8)?) else { return Err(Fail::Bad) };
                 let coord = |v| i32::try_from(v).ok().ok_or(Fail::Bad);
                 g.stretch(k, coord(x0)?, coord(y0)?, coord(ax)?, coord(by)?, source,
                     coord(sx)?, coord(sy)?, coord(w)?, coord(h)?, 0xcc0020)?;
-            } else if ax == 0 && by == 0 && ay.abs() == w && bx.abs() == h {
+            } else if quarter && (bgr || expand) && super::arch() == 32 {
+                hit(clause::GDI_PLG_TURN);
+                for (y, u) in turn_axis(y0, p3, dh) {
+                    for (x, v) in turn_axis(x0, p4, dw) {
+                        put(x, y, u, v);
+                    }
+                }
+            } else if quarter {
                 // MEASURED: a quarter turn of the source's size: each destination pixel takes the
                 // source pixel under its center
                 hit(clause::GDI_PLG_TURN);
@@ -600,6 +684,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     i64::from(s.s.h),
                     dw,
                     dh,
+                    bottom_up,
                     |x, y, u, v| put(x, y, u, v),
                 );
             }
