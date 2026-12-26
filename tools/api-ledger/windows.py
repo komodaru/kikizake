@@ -16,6 +16,9 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import collate_results
+import casemap_results
+import nls_results
 import wicconv_results
 import wicmeta_results
 import ini_results
@@ -29,6 +32,9 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "collate": (collate_results.SOURCE, collate_results.bind),
+    "casemap": (casemap_results.SOURCE, casemap_results.bind),
+    "nls": (nls_results.SOURCE, nls_results.bind),
     "wicconv": (wicconv_results.SOURCE, wicconv_results.bind),
     "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
     "ini": (ini_results.SOURCE, ini_results.bind),
