@@ -71,6 +71,13 @@ NATIVE_API_TESTS = {
             FDICopy FDICreate FDIDestroy FDIIsCabinet FDITruncateCabinet
         """,
     },
+    "tests/windows_process_snapshotting_api.rs": {
+        "snapshot_capture_query_walk_duplicate_and_free_execute": """
+            PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
+            PssWalkMarkerCreate PssWalkMarkerFree PssWalkMarkerGetPosition
+            PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
+        """,
+    },
     "tests/windows_system_pipes_api.rs": {
         "anonymous_pipe_create_write_peek_and_read_roundtrip": """
             CreatePipe PeekNamedPipe
