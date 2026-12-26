@@ -1978,22 +1978,24 @@ impl Gdi {
                 for ox in 0..wi {
                     let mut outb = [0u8; 4];
                     for c in 0..bytes {
-                        let mut v = cell(ox, oy, c);
+                        // Keep all eighths until the neighbors have been summed.
+                        let center = cell(ox, oy, c);
+                        let mut v = center << 3;
                         for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
                             if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi && xvalid.get(nb).copied().unwrap_or(false) {
-                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> 3);
+                                v = v.wrapping_add(center.wrapping_sub(cell(nb, oy, c)));
                             }
                         }
                         for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
                             if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi && yvalid.get(nb).copied().unwrap_or(false) {
-                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> 3);
+                                v = v.wrapping_add(center.wrapping_sub(cell(ox, nb, c)));
                             }
                         }
                         if alloob {
                             v = 0;
                         }
                         if let Some(ob) = outb.get_mut(c) {
-                            *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
+                            *ob = u8::try_from((v >> 16).clamp(0, 255)).unwrap_or_default();
                         }
                     }
                     tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));

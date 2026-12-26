@@ -965,3 +965,58 @@ fn large_packed_to_indexed() {
         }
     }
 }
+
+/// x86 #655. The three equal differences of 5958 in the second impulse
+/// together reach a byte boundary that rounding each direction misses.
+#[test]
+fn two_axis_reduction_rounding() {
+    let mut g = Gdi::new();
+    for (sh, h, x, y, blue, expected) in [
+        (7, 5, 1, 5, 5, &[0, 0, 0, 0, 0, 0, 1, 1, 0, 0][..]),
+        (11, 4, 0, 3, 3, &[0, 0, 1, 0, 0, 0, 0, 0]),
+    ] {
+        let mut src = Surf::new(32, 32, 32, false, true, Vec::new());
+        src.set(x, y, blue);
+        g.slots[1] = Some(Slot::new(src));
+        let mut dst = Slot::new(Surf::new(32, 32, 32, false, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        assert!(g.stretch(0, 0, 0, 2, h, 1, 0, 0, 3, sh, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let pixels: Vec<_> = (0..2 * h).map(|i| image.get(i % 2, i / 2)).collect();
+        assert_eq!(pixels, expected);
+    }
+
+    let mut packed = Surf::new(32, 32, 16, false, true, Vec::new());
+    let mut state = 2778u32;
+    for byte in packed.rows.iter_mut().flatten() {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        *byte = state.to_le_bytes()[0];
+    }
+    // Repeat the RGB555 probe with the channels expanded to a 32 bpp DIB.
+    let mut src = Surf::new(32, 32, 32, false, true, Vec::new());
+    for y in 0..32 {
+        for x in 0..32 {
+            let v = packed.get(x, y);
+            src.set(x, y, ((v & 31) << 3) | ((v & 0x3e0) << 6) | ((v & 0x7c00) << 9));
+        }
+    }
+    g.slots[1] = Some(Slot::new(src));
+    for (bits, pixel, expected) in [(32, 0x9981ce, 0x8560c208u32), (16, 0x9c39, 0x2f029637)] {
+        let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        assert!(g.stretch(0, 0, 0, 13, 11, 1, 0, 0, 19, 15, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        assert_eq!(image.get(7, 1), pixel);
+        let mut hash = 0u32;
+        for y in 0..11 {
+            for x in 0..13 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected);
+    }
+}
