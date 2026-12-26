@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>旧 API の記録検索 | kikizake</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f7;color:#192f3e;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:34px 4%}
+header,nav,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;color:#416072;border-bottom:1px solid #d5dee2;padding-bottom:12px}
+h1{margin:23px 0 4px;font-size:28px}p{margin:0 0 22px;color:#476173}
+button,input,select{font:inherit;background:white;color:inherit;border:1px solid #b7c8cf;border-radius:6px;padding:8px 12px}
+button,select{cursor:pointer}button:hover:enabled{border-color:#0a716d}
+button:disabled{opacity:.45;cursor:default}
+#scopes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#scopes button{font-weight:680;text-align:left;padding:14px}
+#scopes small{display:block;font-weight:400;margin-top:4px}
+[aria-pressed=true]{background:#104a52;color:white;border-color:#104a52}
+.filters{margin:20px 0 12px;align-items:end}.filters label{font-size:13px;flex:1;min-width:150px}
+.filters label:first-child{flex:2;min-width:230px}input,select{display:block;width:100%;font-size:15px;margin-top:4px}
+nav{margin:14px 0;font-size:14px}#range{margin-right:auto}
+.panel{overflow:auto;background:white;border:1px solid #d6e0e4;border-radius:8px}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+td,th{padding:11px 14px;border-bottom:1px solid #e4eaec;font-size:14px}
+th{color:#425e6f;background:#e7eef0}td:first-child,code{font:14px ui-monospace,Consolas,monospace}
+td{color:#5a707f}td:first-child{color:#182f3e}tr:hover{background:#f6faf9}
+a{color:#006761;text-underline-offset:3px}code{margin-left:10px;color:#213b52}
+footer{margin-top:18px;font-size:13px;color:#476173}
+@media(max-width:760px){#scopes{grid-template-columns:repeat(2,1fr)}main{padding:18px 3%}#scopes button{padding:9px}}
+</style>
+<main>
+<header><span>kikizake　/　Windows x86　/　補助記録</span><span id="revision"></span></header>
+<h1>旧 API の記録検索</h1>
+<p>テストの宣言例と Windows の応答例を別々に表示します。WinMD 台帳と重複するため、件数は分野ごとに集計します。</p>
+<div id="scopes" role="group" aria-label="対象分野"></div>
+<div class="filters">
+<label>API・インターフェイス・ケース名<input type="search" id="query" placeholder="例　Blt / IDirectDrawSurface7 / basic-8"></label>
+<label>テスト宣言<select id="declared"><option value="">すべて</option><option value="1">宣言あり</option><option value="0">対応未確認</option></select></label>
+<label>実機の応答<select id="observed"><option value="">すべて</option><option value="1">記録あり</option><option value="0">未確認</option></select></label>
+<button id="reset">条件を解除</button>
+</div>
+<nav aria-label="検索結果"><span id="range" aria-live="polite"></span><button id="prev">前へ</button><button id="next">次へ</button></nav>
+<div class="panel"><table>
+<thead><tr><th>API</th><th>宣言例</th><th>Windows x86 の応答例</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<footer>リンクは記録時点の GitHub の行を開きます。応答にはエラーも含まれます。「未確認」は保存記録から対応を確かめられなかった項目です。</footer>
+</main>
+<script id="data" type="application/json">/*LEGACY*/</script>
+<script>
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const names = {'directdraw':'DirectDraw','direct3d-1-7':'Direct3D 1–7','desktop-gl-1.1':'OpenGL 1.1','wgl-core':'WGL'};
+let scope = 'directdraw', page = 0;
+const size = 40;
+function add(parent, tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+}
+function link(parent, name, path) {
+    const a = add(parent, 'a', name);
+    a.href = 'https://github.com/komodaru/kikizake/blob/' + data.sha + '/' + path;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.title = path;
+}
+$('revision').textContent = '記録版 ' + data.sha.slice(0, 12);
+$('revision').title = data.sha;
+for (const [key, rows] of Object.entries(data.groups)) {
+    const tab = add($('scopes'), 'button', names[key]);
+    tab.id = key;
+    const observed = data.verified[key] ? '応答 ' + rows.filter(r => r[3]).length : '記録未検証';
+    add(tab, 'small', '宣言 ' + rows.filter(r => r[1]).length + '　' + observed + '　/ ' + rows.length);
+    tab.onclick = () => { scope = key; render(0); };
+}
+function render(index) {
+    page = index;
+    for (const key of Object.keys(names)) $(key).setAttribute('aria-pressed', key === scope);
+    const q = $('query').value.trim().toLowerCase();
+    const matches = (id, value) => !$(id).value || $(id).value === (value ? '1' : '0');
+    const rows = data.groups[scope].filter(([name, sample, , result]) =>
+        matches('declared', sample) && matches('observed', result) &&
+        [name, sample, result?.[0] || ''].some(s => s.toLowerCase().includes(q)));
+    const first = page * size, last = Math.min(first + size, rows.length);
+    $('prev').disabled = page === 0;
+    $('next').disabled = last === rows.length;
+    $('range').textContent = names[scope] + '　' + (rows.length ? (first+1) + '–' + last + ' 件目 / ' + rows.length + ' 件' : '該当する API はありません');
+    $('rows').replaceChildren();
+    for (const [name, sample, path, result] of rows.slice(first, last)) {
+        const tr = add($('rows'), 'tr', '');
+        add(tr, 'td', name);
+        const declaration = add(tr, 'td', sample ? '' : '対応未確認');
+        if (sample) link(declaration, sample, path);
+        const response = add(tr, 'td', result ? '' : data.verified[scope] ? '未確認' : '記録未検証');
+        if (result) {
+            link(response, result[0], result[1]);
+            add(response, 'code', result[2]);
+        }
+    }
+}
+for (const id of ['query', 'declared', 'observed']) $(id).oninput = () => render(0);
+$('reset').onclick = () => {
+    for (const id of ['query', 'declared', 'observed']) $(id).value = '';
+    render(0);
+};
+$('prev').onclick = () => render(page - 1);
+$('next').onclick = () => render(page + 1);
+render(0);
+</script>
+</html>
