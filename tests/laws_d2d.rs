@@ -4453,6 +4453,7 @@ fn area_and_tessellation_native_case_matrix_is_exact() {
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2d-centered-arch", include_str!("fixtures/d2d_centered_arch.txt"), include_str!("fixtures/d2d_centered_arch.stdout.txt").replace("\r\n", "\n")),
     ];
     let mut total = 0usize;
     for (suite, cases, golden) in suites {
