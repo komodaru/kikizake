@@ -226,6 +226,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(g["windows"], sum(r["status"] == build.TAGS[4] for r in rows.values()))
         with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
             obs = {(r["id"], r["arch"]) for r in csv.DictReader(f) if r["mode"] in ("golden", "same")}
+        with (out / "api-tests.csv").open(encoding="utf-8-sig", newline="") as f:
+            registered = {r["id"] for r in csv.DictReader(f) if r["id"]}
+        with (out / "unobserved-x86.csv").open(encoding="utf-8-sig", newline="") as f:
+            gaps = list(csv.DictReader(f))
+        expected = {k for k in rows if (k, "32") not in obs}
+        self.assertEqual(len(gaps), len(expected))
+        self.assertEqual({r["id"] for r in gaps}, expected)
+        self.assertEqual({r["id"] for r in gaps if r["registered"] == "1"}, expected & registered)
         for k, v in rows.items():
             self.assertEqual(v["status"] == build.TAGS[4], any((k, a) in obs for a in ["32", "64"]))
         self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], build.TAGS[4])

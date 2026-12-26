@@ -4207,7 +4207,7 @@ def generate(root, sha, metadata, out, base=None):
             {r[3] for r in presence if r[2] == "native-integration"}
         ),
     }
-    rows, flat = [], []
+    rows, flat, gaps = [], [], []
     groups = defaultdict(Counter)
 
     def arch_modes(k, a):
@@ -4238,6 +4238,8 @@ def generate(root, sha, metadata, out, base=None):
             g["no_hit"] += int(status == 0)
         api = api_id(k)
         test_sources = presence_sources.get(api, [])
+        if state({}, modes[k]["32"]) != 4:
+            gaps.append((api, TAGS[status], int(bool(test_sources)), loc, a, sha))
         rows.append(
             [group, typ, name, dll, status, a, b, loc, count, bool(test_sources), len(test_sources), test_sources]
         )
@@ -4250,6 +4252,12 @@ def generate(root, sha, metadata, out, base=None):
         "windows-api",
         "id kind namespace interface name dll entry_point definitions status x86 x64 x86_cases x64_cases runner metadata commit",
         flat,
+    )
+    csv_file(
+        out,
+        "unobserved-x86",
+        "id status registered runner x86 commit",
+        gaps,
     )
     csv_file(
         out,
