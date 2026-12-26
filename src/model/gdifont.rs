@@ -242,7 +242,15 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let (x0, y0, x1, y1) = (b.0 as i64, b.1 as i64, b.2 as i64, b.3 as i64);
     // The em-height request compares pixel rows. A thin outline keeps one
     // row starting at its rounded lower edge, even across a signed descent.
-    let large_upright = z.slant == Slant::Upright && (-200..=-41).contains(&f.height);
+    let cell_request = z.slant == Slant::Upright && (2..=60).contains(&f.height);
+    let z = if cell_request {
+        // GetCharABCWidths rounds the scaled em twice, first to a 64th.
+        let em64 = rnd(z.scale.num.checked_mul(z.upm)?.checked_mul(64)?, z.scale.den);
+        Sized { ppem: rnd(em64, 64).max(2), ..z }
+    } else {
+        z
+    };
+    let large_upright = z.slant == Slant::Upright && ((-200..=-41).contains(&f.height) || (cell_request && z.ppem <= 200));
     // The outline loses a pixel at 51, 101 and 151 ppem. The cell,
     // advance and font-wide bound keep the original scale.
     let grow = if large_upright && z.bold == Weight::Bold {

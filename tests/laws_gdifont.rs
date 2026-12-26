@@ -62,6 +62,7 @@ fn fonts() -> Vec<Font> {
 /// the clauses' numbers for one font and request
 struct Want {
     em_rows: bool,
+    abc_ppem: i64,
     /// the scale num / den
     num: i64,
     den: i64,
@@ -102,7 +103,8 @@ fn want(f: &Font, height: i64, bold: bool) -> Want {
     };
     let h = if height == 0 { -16 } else { height };
     let (num, den) = if h < 0 { (-h, upm) } else { (h, cell) };
-    Want { em_rows: (-40..=-2).contains(&height), num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
+    let abc_ppem = if height > 0 { rnd(rnd(num * upm * 64, den), 64).max(2) } else { rnd(num * upm, den) };
+    Want { em_rows: height > 0 || (-40..=-2).contains(&height), num, den, abc_ppem, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
 }
 
 fn tm_line(f: &Font, w: &Want, italic: bool) -> String {
@@ -156,7 +158,7 @@ fn abc(f: &Font, w: &Want, c: u32) -> (i64, i64, i64) {
     let wd = width(f, w, c);
     let (x0, y0, x1, y1) = bbox(glyph_of(f, c)).unwrap();
     let outside = if w.em_rows {
-        let units = |v: i64| rnd(v * 64 * w.num, w.den);
+        let units = |v: i64| rnd(v * 64 * w.abc_ppem, i64::from(f.upm));
         let start = (units(y0) + 31).div_euclid(64);
         let end = rnd(units(y1), 64).max(start + 1);
         let cell = -rnd(w.d * w.num, w.den)..rnd(w.a * w.num, w.den);
@@ -170,7 +172,7 @@ fn abc(f: &Font, w: &Want, c: u32) -> (i64, i64, i64) {
     let upm = i64::from(f.upm);
     // (the edges on the rounded ppem in 1/64 pixel, halves up; the left rounded half down to a
     // pixel, the right half up)
-    let (l, r) = (rnd(x0 * w.ppem * 64, upm), rnd(x1 * w.ppem * 64, upm));
+    let (l, r) = (rnd(x0 * w.abc_ppem * 64, upm), rnd(x1 * w.abc_ppem * 64, upm));
     let a = -(-(2 * l - 64)).div_euclid(128);
     let b = ((r + 32).div_euclid(64) - a).max(1) + w.bold;
     (a, b, wd - a - b)
@@ -243,10 +245,10 @@ fn abc_cell_rows() {
     assert_eq!((a.a, a.b, a.c), (1, 1, 1));
     file.fixed_pitch = false;
     file.vertical = false;
-    assert_eq!(abc_hash(&mut file, 2..=40, false), 0x25270c7e);
+    assert_eq!(abc_hash(&mut file, (-40..=-2).rev(), false), 0x25270c7e);
 }
 
-fn abc_hash(file: &mut Font, heights: std::ops::RangeInclusive<i64>, horizontal: bool) -> u32 {
+fn abc_hash(file: &mut Font, heights: impl Iterator<Item = i64> + Clone, horizontal: bool) -> u32 {
     use kikizake::model::gdifont::{abc, Slant, TextFont, Weight};
     let mut hash = 0u32;
     for (k, d) in [-111i16, 0, 111, 300].into_iter().enumerate() {
@@ -274,10 +276,10 @@ fn abc_hash(file: &mut Font, heights: std::ops::RangeInclusive<i64>, horizontal:
             file.cmap.push((33 + u32::try_from(i).unwrap(), 1 + u16::try_from(i).unwrap()));
         }
         let p = kikizake::ttf::parse(&file.bytes()).unwrap();
-        for em in heights.clone() {
+        for height in heights.clone() {
             for weight in [Weight::Normal, Weight::Bold] {
                 for c in 33..=126 {
-                    let a = abc(&p, TextFont { file: 0, height: -em, weight, slant: Slant::Upright }, c).unwrap();
+                    let a = abc(&p, TextFont { file: 0, height, weight, slant: Slant::Upright }, c).unwrap();
                     for v in [a.a, a.b, a.c] {
                         let signed = i32::try_from(v).unwrap();
                         hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(signed.to_le_bytes()));
@@ -295,9 +297,9 @@ fn abc_bold_grid() {
     let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
     file.fixed_pitch = false;
     file.vertical = false;
-    assert_eq!(abc_hash(&mut file, 41..=100, false), 0xc9973218);
-    assert_eq!(abc_hash(&mut file, 101..=200, false), 0x5c06f6f2);
-    assert_eq!(abc_hash(&mut file, 41..=100, true), 0x53f48540);
+    assert_eq!(abc_hash(&mut file, (-100..=-41).rev(), false), 0xc9973218);
+    assert_eq!(abc_hash(&mut file, (-200..=-101).rev(), false), 0x5c06f6f2);
+    assert_eq!(abc_hash(&mut file, (-100..=-41).rev(), true), 0x53f48540);
 }
 
 /// Vary the font-wide xMax through both sides of a 1/16 pixel boundary.
@@ -329,4 +331,35 @@ fn abc_bold_limit() {
         }
         assert_eq!(hash, want);
     }
+}
+
+/// An outline starting at one em reports the rounded grid in ABC's A.
+#[test]
+fn abc_positive_grid() {
+    use kikizake::model::gdifont::{abc, Slant, TextFont, Weight};
+    let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
+    file.fixed_pitch = false;
+    file.vertical = false;
+    assert_eq!(abc_hash(&mut file, 2..=40, false), 0xc32be542);
+    file.glyphs.truncate(1);
+    let mut glyph = file.glyphs.first().unwrap().clone();
+    glyph.rects = vec![(1024, 0, 1440, 400)];
+    glyph.adv = 1440;
+    file.glyphs.push(glyph);
+    file.cmap = vec![(33, 1)];
+    let mut hash = 0u32;
+    for k in 0..128 {
+        file.family = format!("KzPP{k}");
+        file.win = (553 + k, 0);
+        let p = kikizake::ttf::parse(&file.bytes()).unwrap();
+        for height in 2..=60 {
+            let f = TextFont { file: 0, height, weight: Weight::Normal, slant: Slant::Upright };
+            let a = abc(&p, f, 33).unwrap().a;
+            if k == 6 && height == 3 {
+                assert_eq!(a, 6);
+            }
+            hash = hash.wrapping_mul(31).wrapping_add(u32::try_from(a).unwrap());
+        }
+    }
+    assert_eq!(hash, 0xa1ae5790);
 }
