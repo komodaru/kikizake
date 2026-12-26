@@ -6,7 +6,12 @@
 mod pairs;
 use pairs::zip_eq;
 use kikizake::model::d3d12_features::{answer, ANSWERS, UNEXPECTED};
-use kikizake::model::rootsig::{checksum, cost, dxbc, rts0, valid, DescKind, Param, Range, Sampler, Version};
+use kikizake::model::rootsig::{checksum, cost, dxbc, rts0, DescKind, Param, Range, Sampler, Version};
+
+/// whether the serializers take a description
+fn valid(ver: Version, flags: u32, ps: &[Param], ss: &[Sampler]) -> bool {
+    kikizake::model::rootcheck::verify(ver, flags, ps, ss).is_ok()
+}
 
 /// a case's answers from the model, as the executor prints them (x86 or x86-64)
 fn run(arch: u32, calls: &str) -> Vec<String> {
@@ -18,7 +23,7 @@ fn run(arch: u32, calls: &str) -> Vec<String> {
 }
 
 fn sampler(filter: u32) -> Sampler {
-    Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg: 0, space: 0, vis: 0 }
+    Sampler { filter, address: [1, 1, 1], bias: 0, aniso: 16, cmp: 1, border: 0, min_lod: 0, max_lod: f32::MAX.to_bits(), reg: 0, space: 0, vis: 0, flags: 0 }
 }
 
 /// D3D12_FILTER's defined values: point or linear min, mag, mip, or ANISOTROPIC, each with a
@@ -113,19 +118,21 @@ fn range_rule(v11: bool, r: &Range) -> bool {
 /// 0..9; root constants of visibilities 0..9; every pair of bindings (a table's range of each
 /// class, root constants, root descriptors, a static sampler) in spaces 0 and 1, visibilities
 /// 0..7 each, of registers 0, 0..1, 1..2, 2, 5..unbounded: refused exactly where a register of a
-/// class and space is bound twice where the visibilities meet (ALL, 0, meets every one)
+/// class and space is bound twice where the visibilities meet (ALL, 0, meets every one); two
+/// ranges in a table of counts and offsets 0..3 and the four last of u32; local root signatures
+/// of visibilities 0..9; parameter types 5..14
 #[test]
 fn root_signatures_are_the_clause() {
     for flags in (0..0x2000u32).chain((13..32).map(|b| 1 << b)) {
         for f in [flags, flags | 0x8000_0000] {
             let want = f & !0x8000_0fff == 0 && (f & 0x80 == 0 || f == 0x80);
-            for ver in [Version::V1_0, Version::V1_1] {
+            for ver in [Version::V1_0, Version::V1_1, Version::V1_2] {
                 assert_eq!(valid(ver, f, &[], &[]), want, "{f:#x}");
             }
         }
     }
     for v in 0..=4 {
-        assert_eq!(Version::of(v).is_some(), v == 1 || v == 2);
+        assert_eq!(Version::of(v).is_some(), (1..=3).contains(&v));
     }
     let flag_values: Vec<u32> = (0..0x20u32).chain(0x1_0000..0x1_0020).chain((5..32).map(|b| 1 << b)).collect();
     for ty in 0..=5 {
@@ -134,7 +141,7 @@ fn root_signatures_are_the_clause() {
                 for &flags in &flag_values {
                     for vis in 0..=9 {
                         let r = Range { ty, n, base, space: 0, offset: 0, flags };
-                        for (ver, v11) in [(Version::V1_0, false), (Version::V1_1, true)] {
+                        for (ver, v11) in [(Version::V1_0, false), (Version::V1_1, true), (Version::V1_2, true)] {
                             let want = vis <= 7 && range_rule(v11, &r);
                             assert_eq!(valid(ver, 0, &[Param::Table { vis, ranges: vec![r] }], &[]), want, "{r:?} {vis} {v11}");
                         }
@@ -162,6 +169,32 @@ fn root_signatures_are_the_clause() {
     }
     for vis in 0..=9 {
         assert_eq!(valid(Version::V1_1, 0, &[Param::Constants { reg: 0, space: 0, n: 4, vis }], &[]), vis <= 7);
+        // (a local root signature is seen by all its stages)
+        assert_eq!(valid(Version::V1_1, 0x80, &[Param::Constants { reg: 0, space: 0, n: 4, vis }], &[]), vis == 0);
+        assert_eq!(valid(Version::V1_1, 0x80, &[], &[Sampler { vis, ..sampler(0) }]), vis == 0);
+    }
+    for ty in 0..=9 {
+        for ver in [Version::V1_0, Version::V1_1, Version::V1_2] {
+            assert!(!valid(ver, 0, &[Param::Other { ty: ty + 5, vis: 0 }], &[]));
+        }
+    }
+    // (two ranges' places in the table: 2^32 of them, the last for a range that ends there)
+    let places = [0u32, 1, 2, 3, u32::MAX - 3, u32::MAX - 2, u32::MAX - 1, u32::MAX];
+    for n1 in places.into_iter().skip(1) {
+        for n2 in places.into_iter().skip(1) {
+            for o1 in places {
+                for o2 in places {
+                    let r = |ty: u32, n: u32, offset: u32| Range { ty, n, base: 0, space: 0, offset, flags: 0 };
+                    let end = |from: u64, n: u32| (n != u32::MAX).then(|| from + u64::from(n));
+                    let fits = |end: Option<u64>| end.is_none_or(|e| e <= 1 << 32);
+                    let first = end(if o1 == u32::MAX { 0 } else { u64::from(o1) }, n1);
+                    let from = if o2 == u32::MAX { first } else { Some(u64::from(o2)) };
+                    let want = fits(first) && from.is_some_and(|from| fits(end(from, n2)));
+                    let t = Param::Table { vis: 0, ranges: vec![r(0, n1, o1), r(1, n2, o2)] };
+                    assert_eq!(valid(Version::V1_1, 0, &[t], &[]), want, "{n1:#x} {o1:#x} {n2:#x} {o2:#x}");
+                }
+            }
+        }
     }
     // (the bindings: (class t 0, u 1, b 2, s 3), how it is bound)
     let regs: [(u32, u32); 5] = [(0, 1), (0, 2), (1, 2), (2, 1), (5, u32::MAX)];
@@ -334,7 +367,7 @@ fn read_rts0(p: &[u8]) -> (u32, u32, Vec<Param>, Vec<Sampler>) {
     let ss = (0..ns as usize)
         .map(|i| {
             let w = |k: usize| word(p, so as usize + 52 * i + 4 * k);
-            Sampler { filter: w(0), address: [w(1), w(2), w(3)], bias: w(4), aniso: w(5), cmp: w(6), border: w(7), min_lod: w(8), max_lod: w(9), reg: w(10), space: w(11), vis: w(12) }
+            Sampler { filter: w(0), address: [w(1), w(2), w(3)], bias: w(4), aniso: w(5), cmp: w(6), border: w(7), min_lod: w(8), max_lod: w(9), reg: w(10), space: w(11), vis: w(12), flags: 0 }
         })
         .collect();
     assert_eq!(p.len(), so as usize + 52 * ns as usize);

@@ -5,7 +5,9 @@
 //! of the code the goldens test: over the whole stated domain when the mirror is `Every`, on the stated
 //! samples when it is `Sampled` (spec/lean/README.md lists which).
 
+use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, BufWriter, Write};
+mod batch;
 use std::process::{Command, Stdio};
 
 mod d3d11;
@@ -182,11 +184,43 @@ fn line(name: &str, args: &[i64]) -> String {
     s
 }
 
-fn answer(m: &Mirror, args: &[i64]) -> String {
-    match (m.model)(args) {
-        Some(v) => v.iter().map(i64::to_string).collect::<Vec<_>>().join(" "),
-        None => "outside".into(),
+fn write_request(w: &mut impl Write, name: &str, args: &[i64]) -> std::io::Result<()> {
+    w.write_all(name.as_bytes())?;
+    for a in args {
+        write!(w, " {a}")?;
     }
+    w.write_all(b"\n")
+}
+
+fn answer_into(m: &Mirror, args: &[i64], s: &mut String) -> std::fmt::Result {
+    s.clear();
+    match (m.model)(args) {
+        Some(v) => {
+            for (i, value) in v.iter().enumerate() {
+                if i != 0 {
+                    s.push(' ');
+                }
+                write!(s, "{value}")?;
+            }
+        }
+        None => s.push_str("outside"),
+    }
+    Ok(())
+}
+
+// Match BufRead::lines exactly, but reuse the allocation across answers.
+fn read_answer(reader: &mut impl BufRead, s: &mut String) -> std::io::Result<bool> {
+    s.clear();
+    if reader.read_line(s)? == 0 {
+        return Ok(false);
+    }
+    if s.ends_with('\n') {
+        s.truncate(s.len().saturating_sub(1));
+        if s.ends_with('\r') {
+            s.truncate(s.len().saturating_sub(1));
+        }
+    }
+    Ok(true)
 }
 
 fn selected_mirrors(only: Option<&str>, shard: (usize, usize)) -> Vec<&'static Mirror> {
@@ -197,6 +231,82 @@ fn selected_mirrors(only: Option<&str>, shard: (usize, usize)) -> Vec<&'static M
         .collect()
 }
 
+
+// Timing weights are hints for scheduling only. This is the 48 slowest
+// mirrors in successful hosted run 51216528228, rounded to seconds; the
+// remaining mirrors averaged 5.85 s. New mirrors always get a nonzero
+// default and are never excluded. Every worker still runs the same checks.
+const WEIGHTS: &[(&str, u64)] = &[
+    ("gp.chain", 422),
+    ("d3d11.cliptri", 372),
+    ("d3d9.line", 361),
+    ("d3d9.clip", 325),
+    ("gp.render", 245),
+    ("d3d9.clipxyz", 235),
+    ("d3d9.normal", 230),
+    ("gp.flatten", 210),
+    ("d3d9.clipdepth", 167),
+    ("d3d9.xyz", 164),
+    ("d3d9.blendf", 163),
+    ("d3d11.clippedaway", 148),
+    ("gp.linear_span", 132),
+    ("gdi.mix", 122),
+    ("x9.bc1", 121),
+    ("gp.outline", 110),
+    ("gp.recolor", 109),
+    ("gdi.arc", 105),
+    ("d3d9.rhw", 104),
+    ("gp.bezier64", 94),
+    ("gp.linear", 93),
+    ("gp.wide-coverage", 87),
+    ("d3d9.linecut", 83),
+    ("d3d9.quadduv", 77),
+    ("gp.fill", 73),
+    ("d3d9.plane", 72),
+    ("d3d11.clipxy", 67),
+    ("d3d9.bump", 67),
+    ("d3d9.ttf", 65),
+    ("d3d12.small_tiles", 65),
+    ("d3d11.linecovers", 62),
+    ("gdi.glyph", 59),
+    ("d3d12.alloc_size", 58),
+    ("d3d9.grad", 51),
+    ("d3d9.arg", 50),
+    ("d3d9.footprint", 49),
+    ("d3d9.camera", 47),
+    ("d3d11.plane", 47),
+    ("gp.too_small", 47),
+    ("d3d11.clipline", 43),
+    ("d3d9.taps", 42),
+    ("gp.arc", 40),
+    ("gp.wide-anchors-dashed", 36),
+    ("d3d11.quadcorners", 35),
+    ("d3d9.stage", 34),
+    ("gp.axes", 30),
+    ("gp.apply", 30),
+    ("gp.wide-centered", 28),
+];
+
+fn weight(name: &str) -> u64 {
+    WEIGHTS.iter().find_map(|&(n, w)| (n == name).then_some(w)).unwrap_or(6)
+}
+
+fn balanced_shards(mut ms: Vec<&'static Mirror>, count: usize) -> Vec<Vec<&'static Mirror>> {
+    ms.sort_unstable_by_key(|m| (std::cmp::Reverse(weight(m.name)), m.name));
+    let count = count.min(ms.len());
+    let mut shards = vec![Vec::new(); count];
+    let mut loads = vec![0u64; count];
+    for m in ms {
+        if let Some((i, load)) = loads.iter_mut().enumerate().min_by_key(|(i, v)| (**v, *i)) {
+            if let Some(shard) = shards.get_mut(i) {
+                shard.push(m);
+                *load = load.saturating_add(weight(m.name));
+            }
+        }
+    }
+    shards
+}
+
 /// runs every mirror (or those whose name starts with `only`) through the Lean executable
 pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
     let mut reports = Vec::new();
@@ -204,28 +314,48 @@ pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
     Ok(reports)
 }
 
-fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) -> Result<(), String> {
+fn compare(exe: &str, ms: Vec<&'static Mirror>, report: impl FnMut(Report)) -> Result<(), String> {
+    compare_wire(exe, ms, false, report)
+}
+
+fn compare_wire(exe: &str, ms: Vec<&'static Mirror>, binary: bool, mut report: impl FnMut(Report)) -> Result<(), String> {
     if ms.is_empty() {
         return Err("no mirror by that name".into());
     }
-    let mut child = Command::new(exe).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("{exe}: {e}"))?;
+    let mut command = Command::new(exe);
+    if binary { command.arg("--binary"); }
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("{exe}: {e}"))?;
     let stdin = child.stdin.take().ok_or("no stdin")?;
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let feed = ms.clone();
     let writer = std::thread::spawn(move || -> std::io::Result<()> {
         let mut w = BufWriter::with_capacity(1 << 20, stdin);
+        if binary {
+            let mut bw = batch::Writer::new(w);
+            for m in feed {
+                let mut err = Ok(());
+                (m.inputs)(&mut |a| {
+                    if err.is_ok() { err = bw.push(m.name, a); }
+                });
+                err?;
+            }
+            return bw.finish();
+        }
         for m in feed {
             let mut err = Ok(());
             (m.inputs)(&mut |a| {
                 if err.is_ok() {
-                    err = writeln!(w, "{}", line(m.name, a));
+                    err = write_request(&mut w, m.name, a);
                 }
             });
             err?;
         }
         w.flush()
     });
-    let mut lines = BufReader::with_capacity(1 << 20, stdout).lines();
+    let mut reader = BufReader::with_capacity(1 << 20, stdout);
+    let mut got = String::new();
+    let mut want = String::new();
+    let mut numeric = Vec::new();
     let mut lost = None;
     for m in &ms {
         let mut r = Report { name: m.name, calls: 0, differ: Vec::new() };
@@ -234,13 +364,37 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
             if lost.is_some() {
                 return;
             }
-            let got = match lines.next() {
-                Some(Ok(l)) => l,
-                Some(Err(e)) => { lost = Some(e.to_string()); return; }
-                None => { lost = Some("the mirror stopped answering".into()); return; }
-            };
+            if binary {
+                let present = match batch::read_answer(&mut reader, &mut numeric) {
+                    Ok(Some(v)) => v,
+                    Ok(None) => { lost = Some("the mirror stopped answering".into()); return; }
+                    Err(e) => { lost = Some(e.to_string()); return; }
+                };
+                r.calls = r.calls.saturating_add(1);
+                let expected = (m.model)(a);
+                if !present || expected.as_deref() != Some(numeric.as_slice()) {
+                    differ = differ.saturating_add(1);
+                    if r.differ.len() < 5 {
+                        let display = |v: Option<&[i64]>| match v {
+                            Some(v) => v.iter().map(i64::to_string).collect::<Vec<_>>().join(" "),
+                            None => "outside".into(),
+                        };
+                        r.differ.push(format!("{}: lean {}, model {}", line(m.name, a),
+                            display(present.then_some(numeric.as_slice())), display(expected.as_deref())));
+                    }
+                }
+                return;
+            }
+            match read_answer(&mut reader, &mut got) {
+                Ok(true) => {}
+                Err(e) => { lost = Some(e.to_string()); return; }
+                Ok(false) => { lost = Some("the mirror stopped answering".into()); return; }
+            }
             r.calls = r.calls.saturating_add(1);
-            let want = answer(m, a);
+            if let Err(e) = answer_into(m, a, &mut want) {
+                lost = Some(e.to_string());
+                return;
+            }
             // (a mirror's inputs are its domain: an answer of neither side is a malformed input,
             // which would hide every difference)
             if got != want || want == "outside" {
@@ -263,13 +417,19 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
     // Require exactly one answer per input. Close the pipe on a protocol error
     // so a child blocked writing extra answers cannot keep the writer waiting.
     if lost.is_none() {
-        lost = match lines.next() {
-            None => None,
-            Some(Ok(line)) => Some(format!("unexpected extra mirror answer: {line}")),
-            Some(Err(e)) => Some(e.to_string()),
-        };
+        lost = if binary {
+            match batch::read_answer(&mut reader, &mut numeric) {
+                Ok(None) => None,
+                Ok(Some(_)) => Some("unexpected extra mirror answer".into()),
+                Err(e) => Some(e.to_string()),
+            }
+        } else { match read_answer(&mut reader, &mut got) {
+            Ok(false) => None,
+            Ok(true) => Some(format!("unexpected extra mirror answer: {got}")),
+            Err(e) => Some(e.to_string()),
+        }};
     }
-    drop(lines);
+    drop(reader);
     if lost.is_some() {
         if let Err(e) = child.kill() {
             eprintln!("stopping {exe}: {e}");
@@ -288,10 +448,10 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
 }
 
 pub fn main(args: &[&str]) -> i32 {
-    let (exe, only, shard) = match args {
-        [exe] => (*exe, None, (0, 1)),
-        [exe, only] => (*exe, Some(*only), (0, 1)),
-        [exe, "--shard", index, count, filter @ ..] if filter.len() <= 1 => {
+    let (exe, only, shard, balanced, binary) = match args {
+        [exe] => (*exe, None, (0, 1), false, false),
+        [exe, only] => (*exe, Some(*only), (0, 1), false, false),
+        [exe, mode @ ("--shard" | "--balanced-shard" | "--batch-shard"), index, count, filter @ ..] if filter.len() <= 1 => {
             let (Ok(index), Ok(count)) = (index.parse::<usize>(), count.parse::<usize>()) else {
                 eprintln!("invalid Lean shard: {index} of {count}");
                 return 2;
@@ -300,16 +460,22 @@ pub fn main(args: &[&str]) -> i32 {
                 eprintln!("invalid Lean shard: {index} of {count}");
                 return 2;
             }
-            (*exe, filter.first().copied(), (index, count))
+            (*exe, filter.first().copied(), (index, count), *mode != "--shard", *mode == "--batch-shard")
         }
         _ => {
-            eprintln!("usage: kikizake lean <mirror> [--shard <zero-based index> <count>] [mirror name prefix]");
+            eprintln!("usage: kikizake lean <mirror> [--shard|--balanced-shard|--batch-shard <zero-based index> <count>] [mirror name prefix]");
             return 2;
         }
     };
     let mut checked = 0usize;
     let mut bad = 0usize;
-    let result = compare(exe, selected_mirrors(only, shard), |r| {
+    let ms = if balanced {
+        let all = selected_mirrors(only, (0, 1));
+        balanced_shards(all, shard.1).into_iter().nth(shard.0).unwrap_or_default()
+    } else {
+        selected_mirrors(only, shard)
+    };
+    let result = compare_wire(exe, ms, binary, |r| {
         checked = checked.saturating_add(1);
         let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
         println!("{} {} calls {state}", r.name, r.calls);
@@ -326,9 +492,81 @@ pub fn main(args: &[&str]) -> i32 {
     i32::from(bad > 0)
 }
 
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reused_protocol_buffers_match_line_protocol() {
+        for args in [&[][..], &[i64::MIN, 0, i64::MAX][..], &[1, -1][..]] {
+            let mut sent = Vec::new();
+            write_request(&mut sent, "mirror", args).expect("encode");
+            assert_eq!(sent, format!("{}\n", line("mirror", args)).as_bytes());
+        }
+        for input in [&b"a\r\n\nlast\r"[..], &b"\xff\n"[..], &b""[..]] {
+            let mut old = input.lines();
+            let mut reader = input;
+            let mut buf = String::new();
+            loop {
+                let next = old.next();
+                let got = read_answer(&mut reader, &mut buf);
+                match next {
+                    Some(Ok(expected)) => {
+                        assert!(got.expect("read"));
+                        assert_eq!(buf, expected);
+                    }
+                    Some(Err(expected)) => {
+                        assert_eq!(got.expect_err("invalid input").kind(), expected.kind());
+                        break;
+                    }
+                    None => {
+                        assert!(!got.expect("EOF"));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reused_answer_buffer_handles_empty_and_outside() {
+        let m = Mirror {
+            name: "probe", lean: "", domain: Domain::Every("probe"),
+            inputs: |_| {},
+            model: |args| if args == [0] { None } else { Some(args.to_vec()) },
+        };
+        let mut buf = String::new();
+        for args in [&[i64::MIN, i64::MAX][..], &[0][..], &[][..], &[1][..]] {
+            answer_into(&m, args, &mut buf).expect("format");
+            let expected = if args == [0] { "outside".into() } else {
+                args.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")
+            };
+            assert_eq!(buf, expected);
+        }
+    }
+
+    #[test]
+    fn balanced_shards_partition_without_dropping_unknown_mirrors() {
+        assert_eq!(weight("future.mirror"), 6);
+        for filter in [None, Some("gp."), Some("dxgi.present")] {
+            let all = selected_mirrors(filter, (0, 1));
+            let mut expected = all.iter().map(|m| m.name).collect::<Vec<_>>();
+            expected.sort_unstable();
+            for count in [1, 2, 4, 5] {
+                let shards = balanced_shards(all.clone(), count);
+                assert_eq!(shards.len(), count.min(all.len()));
+                let mut actual = shards.iter().flatten().map(|m| m.name).collect::<Vec<_>>();
+                actual.sort_unstable();
+                assert_eq!(actual, expected);
+                let loads = shards.iter().map(|s| s.iter().map(|m| weight(m.name)).sum::<u64>()).collect::<Vec<_>>();
+                let max = loads.iter().max().copied().unwrap_or(0);
+                let min = loads.iter().min().copied().unwrap_or(0);
+                let heaviest = all.iter().map(|m| weight(m.name)).max().unwrap_or(0);
+                assert!(max.saturating_sub(min) <= heaviest);
+            }
+        }
+    }
 
     #[test]
     fn lean_shards_partition_the_selected_mirrors() {

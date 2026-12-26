@@ -282,8 +282,13 @@ pub const HALFTONE5_BLUE: [[i64; 32]; 16] = [[121,133,69,181,117,138,74,186,122,
 
 /// a byte channel quantized to 5 bits at bitmap position (x, y) by HALFTONE's matrix
 fn halftone5(w: i64, m: &[[i64; 32]; 16], x: i32, y: i32) -> i64 {
-    let b = m[y.rem_euclid(16) as usize][x.rem_euclid(32) as usize];
-    ((w * 31 + b) / 255).min(31)
+    let b = m.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 32))).copied().unwrap_or(0);
+    (w.wrapping_mul(31).wrapping_add(b) / 255).min(31)
+}
+
+/// where `v` falls in a period of `n` (n > 0): the row or column of a positional matrix
+fn lattice(v: i32, n: i32) -> usize {
+    usize::try_from(v.rem_euclid(n)).unwrap_or_default()
 }
 
 /// MEASURED (htidx4big probe, outidx4big.txt): per-position byte at which each channel of a
@@ -314,8 +319,9 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
     let q5r = halftone5(i64::from(r), &HALFTONE5_RED, x, y);
     let q5g = halftone5(i64::from(g), &HALFTONE5_GREEN, x, y);
     let q5b = halftone5(i64::from(b), &HALFTONE5_BLUE, x, y);
-    let g6 = 2 * q5g + i64::from(q5g >= 16);
-    ((q5r as u32) << 11) | ((g6 as u32) << 5) | q5b as u32
+    let g6 = q5g.wrapping_mul(2).wrapping_add(i64::from(q5g >= 16));
+    let bits = |q: i64| u32::try_from(q).unwrap_or_default();
+    (bits(q5r) << 11) | (bits(g6) << 5) | bits(q5b)
 }
 
 /// the source pixel at (x, y) as HALFTONE's byte triplet [B, G, R]: true-color formats read
@@ -323,22 +329,52 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
 /// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
 /// the palette's color up.
 fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    halftone_srcbytes_clamp(src, x, y, 0)
+}
+
+fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 3] {
+    // (the low byte: the callers' values fit it)
+    let byte = |v: u32| v.to_le_bytes()[0];
+    // MEASURED (oobmatrix probes): in a halftone reduction rows just beyond the bottom
+    // replicate the bottom row — one box group of `ratio` rows, while height >= ratio —
+    // deeper rows stay zero (clampbelow is src.h + ratio, or 0 to disable)
+    let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h.saturating_sub(1) } else { y };
+    // EXPERIMENT (HALFOOBX): horizontal overrun walks contiguous memory — the byte
+    // stream continues into the next memory row (the picture row above, bottom-up)
+    if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").unwrap_or_default() == "edge" {
+        return halftone_srcbytes_clamp(src, src.w.wrapping_sub(1), y, clampbelow);
+    }
+    if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").is_ok() {
+        let w = i64::from(src.w);
+        let h = i64::from(src.h);
+        let memrow = h.wrapping_sub(1).wrapping_sub(i64::from(y));
+        let lin = memrow.wrapping_mul(w).wrapping_add(i64::from(x));
+        let (mr, mc) = (lin.div_euclid(w), lin.rem_euclid(w));
+        let pic = h.wrapping_sub(1).wrapping_sub(mr);
+        if pic >= 0 && pic < h {
+            let v = src.get(i32::try_from(mc).unwrap_or(0), i32::try_from(pic).unwrap_or(0));
+            let b = v.to_le_bytes();
+            return if src.bpp == 32 || src.bpp == 24 { [b[0], b[1], b[2]] } else { [0, 0, 0] };
+        }
+        return [0, 0, 0];
+    }
     if x < 0 || y < 0 || x >= src.w || y >= src.h {
         return [0, 0, 0];
     }
     let v = src.get(x, y);
     match src.bpp {
         1 | 4 | 8 => {
-            let rgb = src.pal.get(v as usize).copied().unwrap_or(0);
-            [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8]
+            let rgb = usize::try_from(v).ok().and_then(|i| src.pal.get(i)).copied().unwrap_or(0);
+            let [b, g, r, _] = rgb.to_le_bytes();
+            [b, g, r]
         }
         16 if src.f565 => {
             let (r5, g6, b5) = (v >> 11 & 31, v >> 5 & 63, v & 31);
-            [(b5 << 3) as u8, (g6 << 2) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g6 << 2), byte(r5 << 3)]
         }
         16 => {
             let (r5, g5, b5) = (v >> 10 & 31, v >> 5 & 31, v & 31);
-            [(b5 << 3) as u8, (g5 << 3) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g5 << 3), byte(r5 << 3)]
         }
         _ => {
             let b = v.to_le_bytes();
@@ -347,42 +383,94 @@ fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
     }
 }
 
+/// MEASURED (vprobe/hoprobe corpora): the margin a despeckle-changed grayscale byte
+/// needs below its position threshold to ink in the mono output conversion — ink iff
+/// threshold - byte >= this offset. Piecewise-linear interpolation of the measured
+/// brackets (byte 96 -> 43, 128 -> 27, 191 -> 13, 207 -> 8, 223 -> 4)
+fn mono_gap_offset(byte: u8) -> i32 {
+    const PTS: [(i32, i32); 9] = [(0, 45), (96, 43), (112, 30), (128, 27), (160, 23), (191, 13), (207, 8), (223, 4), (255, 0)];
+    let w = i32::from(byte);
+    for pair in PTS.windows(2) {
+        let &[(x0, g0), (x1, g1)] = pair else { continue };
+        if w >= x0 && w <= x1 {
+            if x1 == x0 {
+                return g0;
+            }
+            return g0.wrapping_add((g1.wrapping_sub(g0)).wrapping_mul(w.wrapping_sub(x0)).checked_div(x1.wrapping_sub(x0)).unwrap_or(0));
+        }
+    }
+    0
+}
+
+/// whether a despeckled halftone byte triplet [B, G, R] (orig: before the despeckle) lights
+/// the mono bit under threshold t: positions the despeckle left alone compare the plain
+/// luminance sums, a gray byte it changed inks only past the gap law's margin
+fn mono_lit(pb: [u8; 3], orig: [u8; 3], t: u8) -> bool {
+    let [b, g, r] = pb;
+    if pb != orig && r == g && g == b {
+        return i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r);
+    }
+    let at = |table: &[u32; 256], i: u8| u64::from(table.get(usize::from(i)).copied().unwrap_or(0));
+    let lum = |r: u8, g: u8, b: u8| at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b));
+    lum(r, g, b) >= lum(t, t, t)
+}
+
+/// HALFTONE_MONO_THR at a position, the matrix tiling every 16 pixels
+fn mono_threshold(x: i64, y: i64) -> u8 {
+    let (Ok(x), Ok(y)) = (usize::try_from(x.rem_euclid(16)), usize::try_from(y.rem_euclid(16))) else { return 0 };
+    HALFTONE_MONO_THR.get(y).and_then(|row| row.get(x)).copied().unwrap_or(0)
+}
+
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
 /// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
-/// true-color formats take the bytes raw, indexed formats the nearest palette entry for now
-/// (the inverse-table conversion of the true-color path unmeasured here).
+/// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
+/// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
+    halftone_destbytes_ms(dest, bytes, x, y, false)
+}
+
+fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: bool) -> u32 {
     let (b, g, r) = (bytes[0], bytes[1], bytes[2]);
     match dest.bpp {
         16 if dest.f565 => halftone565_byte(b, g, r, x, y),
         16 => {
-            let q5 = |w: u8, m: &[[i64; 32]; 16]| halftone5(i64::from(w), m, x, y) as u32;
+            let q5 = |w: u8, m: &[[i64; 32]; 16]| u32::try_from(halftone5(i64::from(w), m, x, y)).unwrap_or_default();
             q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
         }
 1 => {
             // MEASURED (htmono): the luminance sum of the brush's tables compared against
             // the position's threshold mapped through the same curve — 261475/262144 exact
             // on the exhaustive probe (gray essentially perfect, residues are lattice drift)
-            let s = u64::from(MONO_T_R[r as usize]) + u64::from(MONO_T_G[g as usize]) + u64::from(MONO_T_B[b as usize]);
-            let t = HALFTONE_MONO_THR[y.rem_euclid(16) as usize][x.rem_euclid(16) as usize];
-            let lim = u64::from(MONO_T_R[t as usize]) + u64::from(MONO_T_G[t as usize]) + u64::from(MONO_T_B[t as usize]);
+            let lum = |r: u8, g: u8, b: u8| {
+                let at = |t: &[u32; 256], c: u8| u64::from(t.get(usize::from(c)).copied().unwrap_or(0));
+                at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b))
+            };
+            let s = lum(r, g, b);
+            let t = HALFTONE_MONO_THR.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 16))).copied().unwrap_or(0);
+            let lim = lum(t, t, t);
+            // MEASURED: mono-source intermediate grays obey the gap law — pipeline
+            // midpoints are effectively lighter than their byte
+            if mono_src && r == g && g == b && r != 0 && r != 255 {
+                return u32::from(i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r));
+            }
             u32::from(s >= lim)
         }
         4 => {
             // MEASURED (htidx4big): each channel dithers to 0 or 255 by its positional
             // threshold — the output is the nearest palette entry of that bright-cube color;
             // dark palette entries never occur
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let thr = |m: &[[u8; 16]; 16]| m.get(yi).and_then(|row| row.get(xi)).copied().unwrap_or(0);
             let bit = |w: u8, t: u8| if w >= t { 255u32 } else { 0 };
-            let (cr, cg, cb) = (bit(r, HALFTONE4_RED[yi][xi]), bit(g, HALFTONE4_GREEN[yi][xi]), bit(b, HALFTONE4_BLUE[yi][xi]));
+            let (cr, cg, cb) = (bit(r, thr(&HALFTONE4_RED)), bit(g, thr(&HALFTONE4_GREEN)), bit(b, thr(&HALFTONE4_BLUE)));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -392,19 +480,20 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             // threshold tables into the halftone cube's bytes, which the nearest palette
             // entry then takes
             let lvl = |w: u8, t: &[u8]| t.iter().filter(|&&th| w >= th).count();
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
-            let qr = lvl(r, &HALFTONE8_RED[yi][xi]);
-            let qg = lvl(g, &HALFTONE8_GREEN[yi][xi]);
-            let qb = lvl(b, &HALFTONE8_BLUE[yi][xi]);
-            let (cr, cg, cb) = ((qr * 51) as u32, (qg * 51) as u32, (qb * 85) as u32);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let qr = lvl(r, HALFTONE8_RED.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qg = lvl(g, HALFTONE8_GREEN.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qb = lvl(b, HALFTONE8_BLUE.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let level = |q: usize, step: usize| u32::try_from(q.wrapping_mul(step)).unwrap_or_default();
+            let (cr, cg, cb) = (level(qr, 51), level(qg, 51), level(qb, 85));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -432,49 +521,49 @@ pub fn uses_d(idx: u8) -> bool {
 /// top-only bit down when an adjacent column is exactly bottom-only. (MEASURED exhaustively
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
-fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
-    let (w, h) = (p.w as usize, p.h as usize);
-    let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
-    let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
-    if reversed && h == 3 {
-        // MEASURED (mpprobe18/21/22): in a three-row tile of width 9 a diagonal pair
-        // — a bit at (x-1, row0) together with one at (x, row1) — sets (x, row0) too,
-        // exactly at columns x ≡ 0 mod 4.
-        let (r0, r1) = (rows[0].clone(), rows[1].clone());
-        for x in 0..w {
-            if x % 4 == 0 && x >= 1 && r0[x - 1] != 0 && r1[x] != 0 {
-                rows[0][x] = 1;
-            }
+fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
+    let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
+    let at = |i: usize| i32::try_from(i).unwrap_or_default();
+    // MEASURED (nrprobe: both table orders corrupt identically — the pipeline sees
+    // bytes, not indices) — normal-order tiles realize through the same machinery
+    let light_idx = {
+        let lum = |c: u32| {
+            let [b, g, r, _] = c.to_le_bytes();
+            u32::from(r).wrapping_mul(77).wrapping_add(u32::from(g).wrapping_mul(150)).wrapping_add(u32::from(b).wrapping_mul(29))
+        };
+        match p.pal.as_slice() {
+            [first, second, ..] if lum(*first) > lum(*second) => 0u8,
+            _ => 1u8,
         }
-        // MEASURED (probe14 landing sweep): at positive horizontal origins the tile's
-        // sampling shifts five columns further.
-        if ox > 0 {
-            for row in rows.iter_mut() {
-                row.rotate_left(4 % w.max(1));
+    };
+    // MEASURED (mp1 oracle loop + the vprobe/hoprobe corpora): the reversed-table brush
+    // realizes through the HALFTONE stretch machinery — the tile's bits expand to bytes
+    // through the color table, exact two-by-two checkers are despeckled, and the bytes
+    // quantize into bits against the positional threshold; positions the despeckle
+    // changed ink only past the byte-dependent margin of the gap law
+    let mut rect = vec![[0u8; 3]; w.wrapping_mul(h)];
+    for y in 0..h {
+        for x in 0..w {
+            let v = p.get(at(x), at(y));
+            let rgb = usize::try_from(v).ok().and_then(|i| p.pal.get(i)).copied().unwrap_or(0);
+            if let Some(px) = rect.get_mut(y.wrapping_mul(w).wrapping_add(x)) {
+                let [b0, b1, b2, _] = rgb.to_le_bytes();
+                *px = [b0, b1, b2];
             }
         }
     }
-    if reversed && h == 2 {
-        let (r0, r1) = (rows[0].clone(), rows[1].clone());
-        for c in 0..w {
-            let (a0, a1) = (r0[c], r1[c]);
-            if a0 == a1 {
-                continue;
-            }
-            let pure = |cc: isize, want: (u8, u8)| -> bool {
-                if cc < 0 || cc >= w as isize {
-                    return false;
-                }
-                (r0[cc as usize], r1[cc as usize]) == want
-            };
-            let c = c as isize;
-            if c % 2 == 0 && (a0, a1) == (0, 1) && (pure(c - 1, (1, 0)) || pure(c + 1, (1, 0))) {
-                rows[0][c as usize] = 1;
-                rows[1][c as usize] = 0;
-            }
-            if c % 2 == 1 && (a0, a1) == (1, 0) && (pure(c - 1, (0, 1)) || pure(c + 1, (0, 1))) {
-                rows[0][c as usize] = 0;
-                rows[1][c as usize] = 1;
+    let pre = rect.clone();
+    halftone_despeckle(&mut rect, w, h);
+    let mut rows: Vec<Vec<u8>> = vec![vec![0u8; w]; h];
+    for y in 0..h {
+        for x in 0..w {
+            let pos = y.wrapping_mul(w).wrapping_add(x);
+            let pb = rect.get(pos).copied().unwrap_or([0; 3]);
+            let orig = pre.get(pos).copied().unwrap_or([0; 3]);
+            let t = mono_threshold(i64::try_from(x).unwrap_or_default(), i64::try_from(y).unwrap_or_default());
+            // the realized bitmap is mono with the brush's own table: lit is the light index
+            if let Some(cell) = rows.get_mut(y).and_then(|row| row.get_mut(x)) {
+                *cell = if mono_lit(pb, orig, t) { light_idx } else { 1u8.wrapping_sub(light_idx) };
             }
         }
     }
@@ -485,118 +574,245 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
 // per-channel luminance tables of the mono ordered-dither conversion. the bit at
 // tile position lights iff MONO_T_R[r]+MONO_T_G[g]+MONO_T_B[b] >= MONO_THR[MONO_RANK].
 pub const MONO_T_R: [u32; 256] = [
-    0, 1373, 1373, 1373, 2196, 2196, 2196, 2196,
-    2196, 2492, 2492, 2522, 2522, 2523, 2523, 2942,
-    2942, 2942, 3086, 4394, 4996, 4996, 4996, 6417,
-    6820, 6949, 9381, 9381, 9381, 10369, 11198, 12323,
-    12908, 13687, 15090, 15090, 15219, 16307, 16307, 17342,
-    19568, 19656, 21163, 21163, 23236, 23889, 26023, 26640,
-    28502, 29219, 29842, 30872, 31641, 31836, 32630, 32630,
-    32630, 37199, 37199, 38457, 38960, 40027, 40027, 42693,
-    43401, 45337, 45337, 45945, 47950, 48279, 48298, 51913,
-    52424, 54795, 54795, 54795, 57643, 59726, 59726, 60496,
-    62019, 64471, 65285, 65963, 66209, 68385, 68804, 70291,
-    72508, 72927, 75037, 75456, 78392, 78451, 81125, 81341,
-    81786, 84378, 84378, 85443, 86146, 89141, 90804, 90808,
-    92187, 93778, 94354, 96125, 97784, 100087, 100087, 101216,
-    103028, 103593, 104774, 107230, 107940, 110294, 111476, 111495,
-    114762, 116698, 116698, 117821, 119264, 120961, 121898, 122614,
-    124513, 128248, 128444, 128444, 131249, 132420, 134019, 136818,
-    138085, 139387, 140333, 141377, 142506, 145191, 145653, 147263,
-    147810, 148751, 151187, 153788, 153788, 157433, 157433, 159101,
-    161339, 161339, 164311, 165495, 166032, 169372, 169621, 171369,
-    173082, 175453, 177909, 178409, 179727, 180146, 181697, 182980,
-    184884, 185159, 189086, 190893, 191454, 192753, 195652, 195754,
-    198066, 198381, 200962, 202747, 202747, 206631, 207625, 208627,
-    211482, 212863, 215115, 216552, 216760, 218816, 220328, 223703,
-    223703, 226793, 227082, 228206, 231105, 231609, 231609, 234853,
-    236124, 241096, 241097, 242363, 243878, 245049, 247464, 248683,
-    250306, 252273, 253585, 256545, 260306, 260498, 262177, 262522,
-    263935, 265580, 268361, 269454, 271559, 273761, 276617, 277077,
-    278573, 280657, 280662, 283566, 284970, 286420, 289930, 291032,
-    292345, 293781, 295903, 298707, 300164, 300858, 300858, 305532,
-    306690, 308017, 310691, 312468, 314588, 315540, 316414, 319001,
-    320033, 320033, 320033, 320033, 320033, 320033, 320033, 320033,
+
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 68,
+    171, 298, 435, 586, 742, 913, 1094, 1274,
+    1470, 1665, 1870, 2080, 2295, 2515, 2739, 2969,
+    3203, 3442, 3687, 3931, 4180, 4434, 4692, 4956,
+    5220, 5488, 5757, 6030, 6309, 6592, 6875, 7158,
+    7446, 7734, 8032, 8330, 8633, 8936, 9238, 9546,
+    9858, 10171, 10483, 10801, 11118, 11440, 11768, 12090,
+    12422, 12749, 13081, 13418, 13755, 14092, 14434, 14775,
+    15122, 15469, 15811, 16167, 16519, 16870, 17227, 17588,
+    17944, 18306, 18667, 19033, 19399, 19771, 20137, 20513,
+    20884, 21260, 21636, 22012, 22393, 22773, 23159, 23540,
+    23926, 24316, 24702, 25093, 25488, 25879, 26274, 26670,
+    27070, 27471, 27871, 28271, 28677, 29082, 29487, 29893,
+    30303, 30713, 31128, 31538, 31953, 32368, 32788, 33203,
+    33623, 34048, 34468, 34893, 35317, 35742, 36172, 36597,
+    37031, 37461, 37891, 38325, 38765, 39194, 39634, 40073,
+    40513, 40952, 41392, 41836, 42280, 42725, 43174, 43618,
+    44067, 44517, 44971, 45420, 45874, 46328, 46782, 47241,
+    47700, 48154, 48618, 49077, 49541, 50000, 50464, 50933,
+    51396, 51865, 52334, 52803, 53271, 53740, 54214, 54688,
+    55161, 55635, 56113, 56592, 57070, 57549, 58027, 58511,
+    58989, 59473, 59956, 60444, 60928, 61416, 61904, 62393,
+    62881, 63374, 63862, 64355, 64849, 65347, 65840, 66338,
+    66831, 67329, 67832, 68330, 68833, 69331, 69834, 70332,
+    70845, 71343, 71855, 72358, 72866, 73379, 73887, 74399,
+    74907, 75420, 75933, 76440, 76963, 77471, 77993, 78511,
+    79028, 79546, 80068, 80586, 81108, 81631, 82153, 82681,
+    83203, 83730, 84253, 84780, 85308, 85840, 86367, 86899,
+    87427, 87959, 88491, 89028, 89561, 90098, 90625, 91167,
+    91704, 92246, 92783, 93320, 93862, 94404, 94946, 95488,
+    95679, 95679, 95679, 95679, 95679, 95679, 95679, 95679,
+
 ];
 pub const MONO_T_G: [u32; 256] = [
-    0, 0, 0, 0, 0, 148, 352, 352,
-    352, 352, 352, 352, 352, 372, 1250, 1250,
-    1314, 1322, 1970, 2080, 5439, 7827, 7827, 8243,
-    11215, 11394, 11394, 13148, 16243, 19227, 19227, 21564,
-    22165, 23983, 25208, 26651, 28865, 29060, 31800, 32851,
-    36542, 37905, 40219, 40219, 41321, 43901, 44146, 47603,
-    50179, 50179, 53470, 55464, 56795, 57481, 62130, 62296,
-    64992, 70669, 70669, 70702, 73461, 75852, 78099, 78437,
-    81856, 85255, 85767, 90260, 90540, 90674, 96397, 97110,
-    100274, 102446, 103658, 106494, 108269, 110152, 112815, 117125,
-    117125, 117786, 122552, 124040, 128224, 128224, 132891, 134627,
-    137222, 140256, 142982, 145034, 147103, 148798, 149817, 153865,
-    157445, 160406, 162462, 164824, 167198, 169746, 173772, 176086,
-    176245, 181348, 183159, 184421, 189505, 190627, 193310, 193889,
-    199223, 200771, 201983, 207073, 209208, 212220, 214978, 216301,
-    216534, 223886, 226955, 228243, 231772, 232495, 235608, 240260,
-    241706, 245018, 248019, 249102, 251417, 257236, 258858, 260009,
-    265259, 266633, 273424, 274721, 275513, 280076, 281834, 283648,
-    290385, 290385, 291407, 296089, 300045, 302334, 307468, 308760,
-    308932, 315059, 317208, 323477, 324541, 324610, 328963, 331790,
-    336125, 339536, 342146, 344131, 348292, 348727, 356111, 357500,
-    360246, 364450, 366500, 367112, 372731, 375381, 378726, 380934,
-    383711, 389421, 391263, 392762, 397810, 399232, 406283, 407047,
-    408792, 413808, 416745, 421947, 423096, 425076, 430357, 430776,
-    436630, 440200, 442837, 445562, 447112, 450511, 456250, 456864,
-    462033, 465678, 469125, 472862, 476848, 478027, 480871, 482567,
-    489104, 490466, 494864, 499080, 502055, 505434, 506344, 512197,
-    513790, 516489, 521587, 523998, 529967, 531861, 538265, 538265,
-    542688, 546263, 549747, 554935, 555386, 557959, 563282, 563795,
-    571625, 572285, 576719, 580061, 581535, 588592, 589849, 594887,
-    601360, 601361, 603081, 609592, 611078, 616211, 621514, 622360,
-    623799, 623819, 623819, 623819, 623819, 623841, 623841, 623841,
+
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 132,
+    337, 581, 850, 1147, 1455, 1792, 2144, 2505,
+    2881, 3271, 3672, 4077, 4507, 4937, 5381, 5830,
+    6289, 6758, 7236, 7720, 8208, 8706, 9214, 9727,
+    10244, 10771, 11304, 11841, 12388, 12935, 13491, 14053,
+    14624, 15195, 15771, 16357, 16948, 17539, 18140, 18740,
+    19351, 19966, 20581, 21206, 21831, 22461, 23096, 23740,
+    24385, 25029, 25684, 26343, 26997, 27666, 28335, 29009,
+    29683, 30366, 31050, 31738, 32427, 33120, 33823, 34521,
+    35229, 35937, 36650, 37368, 38086, 38809, 39536, 40264,
+    41001, 41733, 42476, 43218, 43960, 44712, 45464, 46216,
+    46973, 47734, 48501, 49268, 50034, 50806, 51582, 52363,
+    53145, 53926, 54712, 55503, 56294, 57090, 57891, 58691,
+    59492, 60298, 61108, 61919, 62729, 63550, 64360, 65190,
+    66011, 66841, 67666, 68501, 69336, 70171, 71011, 71851,
+    72695, 73540, 74390, 75239, 76094, 76943, 77808, 78662,
+    79526, 80396, 81260, 82134, 83008, 83882, 84756, 85635,
+    86514, 87397, 88286, 89170, 90063, 90952, 91846, 92739,
+    93643, 94541, 95444, 96348, 97256, 98164, 99077, 99985,
+    100903, 101821, 102739, 103657, 104580, 105508, 106436, 107363,
+    108296, 109229, 110161, 111099, 112036, 112979, 113921, 114863,
+    115811, 116758, 117710, 118662, 119614, 120571, 121528, 122490,
+    123452, 124414, 125376, 126348, 127314, 128286, 129258, 130229,
+    131206, 132183, 133164, 134146, 135127, 136113, 137095, 138091,
+    139077, 140068, 141064, 142061, 143057, 144053, 145054, 146055,
+    147061, 148066, 149072, 150083, 151094, 152104, 153120, 154131,
+    155151, 156167, 157187, 158213, 159233, 160259, 161284, 162314,
+    163345, 164375, 165410, 166445, 167480, 168516, 169556, 170601,
+    171641, 172686, 173730, 174785, 175825, 176875, 177930, 178984,
+    180039, 181094, 182153, 183213, 184272, 185332, 186396, 187466,
+    187837, 187837, 187837, 187837, 187837, 187837, 187837, 187837,
+
 ];
 pub const MONO_T_B: [u32; 256] = [
-    0, 0, 0, 0, 231, 231, 270, 270,
-    270, 270, 270, 270, 270, 270, 270, 270,
-    270, 270, 359, 498, 498, 613, 613, 625,
-    1391, 1391, 1391, 1391, 3478, 3887, 3887, 3887,
-    3887, 5415, 5415, 5435, 6145, 6145, 6145, 6448,
-    6868, 7585, 7585, 7585, 7585, 7585, 9743, 9743,
-    9743, 9743, 10497, 10497, 10967, 10967, 10977, 12461,
-    12461, 12461, 12557, 12557, 14520, 14525, 16004, 16004,
-    16004, 16923, 16923, 17519, 18403, 19089, 19793, 19815,
-    19966, 19985, 19985, 21611, 22331, 22331, 23420, 23420,
-    23693, 23693, 23709, 24422, 25609, 26106, 26106, 26106,
-    26106, 26106, 27225, 28491, 28876, 28876, 31085, 31614,
-    31614, 31635, 31635, 32992, 32992, 32992, 32992, 34798,
-    34798, 34798, 35620, 35765, 35769, 36810, 37738, 39379,
-    39799, 39807, 39917, 40835, 42144, 42144, 42144, 42859,
-    43654, 43804, 43821, 45063, 45958, 46064, 46064, 46064,
-    47407, 47407, 48095, 48095, 49421, 49497, 50128, 50154,
-    51136, 52070, 53422, 53422, 54795, 55214, 55214, 56212,
-    56215, 56863, 57308, 58070, 58373, 58373, 58373, 60345,
-    60349, 61300, 61999, 61999, 62236, 63826, 63826, 63826,
-    66207, 67472, 67472, 67472, 67472, 69486, 69486, 69566,
-    71473, 71473, 72933, 73353, 73353, 73353, 73773, 73773,
-    75888, 75888, 75888, 76932, 78965, 78965, 78965, 80036,
-    80036, 80665, 80665, 82362, 82766, 83418, 84166, 84739,
-    85728, 85728, 85732, 88031, 88585, 89560, 89980, 89980,
-    90631, 90810, 93069, 93069, 93482, 93482, 93484, 95251,
-    95540, 96837, 96837, 97508, 97604, 99115, 100186, 101187,
-    101341, 102666, 102666, 102666, 102768, 102768, 106167, 106586,
-    106987, 107152, 107949, 109957, 109957, 109957, 110583, 110584,
-    111350, 112310, 112310, 112310, 112310, 114032, 117601, 117601,
-    117627, 117627, 117627, 117627, 119144, 119144, 121898, 122317,
-    122317, 122317, 122317, 122317, 122317, 122317, 122317, 122324,
+
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 20,
+    63, 112, 166, 225, 283, 347, 410, 488,
+    562, 635, 713, 791, 874, 957, 1045, 1133,
+    1221, 1313, 1401, 1499, 1592, 1689, 1787, 1890,
+    1987, 2090, 2197, 2300, 2407, 2515, 2622, 2729,
+    2842, 2944, 3062, 3179, 3291, 3408, 3521, 3638,
+    3760, 3877, 3999, 4116, 4238, 4360, 4487, 4609,
+    4736, 4858, 4990, 5117, 5244, 5371, 5503, 5635,
+    5767, 5898, 6030, 6162, 6299, 6431, 6567, 6704,
+    6841, 6978, 7119, 7256, 7397, 7539, 7681, 7822,
+    7964, 8105, 8247, 8394, 8540, 8682, 8828, 8975,
+    9121, 9272, 9419, 9565, 9717, 9868, 10020, 10171,
+    10322, 10474, 10625, 10781, 10933, 11089, 11240, 11396,
+    11553, 11709, 11865, 12026, 12183, 12344, 12500, 12661,
+    12822, 12979, 13140, 13306, 13467, 13628, 13789, 13955,
+    14116, 14282, 14448, 14614, 14780, 14946, 15112, 15278,
+    15444, 15615, 15781, 15952, 16118, 16289, 16460, 16631,
+    16802, 16973, 17144, 17319, 17485, 17666, 17837, 18013,
+    18184, 18359, 18535, 18711, 18887, 19063, 19243, 19419,
+    19595, 19775, 19951, 20132, 20313, 20488, 20669, 20850,
+    21030, 21211, 21396, 21577, 21758, 21943, 22124, 22310,
+    22490, 22676, 22861, 23047, 23232, 23418, 23604, 23789,
+    23975, 24160, 24351, 24536, 24727, 24912, 25103, 25293,
+    25483, 25669, 25859, 26055, 26245, 26436, 26626, 26816,
+    27012, 27202, 27397, 27588, 27783, 27979, 28169, 28364,
+    28560, 28755, 28950, 29146, 29346, 29536, 29736, 29932,
+    30132, 30327, 30527, 30728, 30923, 31123, 31323, 31523,
+    31724, 31924, 32124, 32324, 32524, 32729, 32930, 33130,
+    33335, 33535, 33740, 33945, 34146, 34351, 34556, 34761,
+    34966, 35171, 35376, 35581, 35786, 35991, 36201, 36406,
+    36479, 36479, 36479, 36479, 36479, 36479, 36479, 36479,
+
 ];
 /// thresholds indexed by lighting rank 1..=64 (MONO_THR[0] unused)
 pub const MONO_THR: [u32; 65] = [
-    0, 5205, 21955, 39170, 55005, 72717, 89351, 105957,
-    122107, 140047, 157103, 172874, 189296, 206159, 223443, 239499,
-    256335, 273100, 288904, 306435, 323268, 339281, 355902, 372155,
-    388760, 405808, 421643, 439362, 455989, 472596, 488753, 505225,
-    521218, 538055, 554660, 571416, 588363, 601151, 621304, 638078,
-    654270, 666991, 687309, 704364, 721071, 733896, 754408, 771397,
-    786776, 800212, 819396, 836678, 854371, 866987, 883354, 902509,
-    921351, 932655, 950102, 971353, 988601, 999859, 1018230, 1038545,
-    1054124,
+
+    0, 1248, 6248, 11248, 16248, 21248, 26248, 31248,
+    36248, 41248, 46248, 51248, 56248, 61248, 66248, 71248,
+    76248, 81248, 86248, 91248, 96248, 101248, 106248, 111248,
+    116248, 121248, 126248, 131248, 136248, 141248, 146248, 151248,
+    156248, 161248, 166248, 171248, 176248, 179998, 186248, 191248,
+    196248, 199998, 206248, 211248, 216248, 219998, 226248, 231248,
+    236248, 239998, 246248, 251248, 256248, 259998, 264998, 271248,
+    276248, 279998, 284998, 291248, 296248, 299998, 304998, 311238,
+    316248,
+
+];
+/// MEASURED (nmscan corpus, 0/235450 count-exact): the mixing-rop variant of the mono
+/// ordered-dither conversion. Blts whose truth-table byte is not exactly 0xf0 convert
+/// color pattern pixels with these tables instead of MONO_T_*/MONO_THR. The channel
+/// tables are the same shape as the copy conversion; the thresholds sit half a step
+/// higher (the quantization rounds rather than truncates).
+pub const MONO_MIX_T_R: [u32; 256] = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 2, 2, 2, 58,
+    177, 298, 433, 604, 749, 904, 1098, 1256,
+    1477, 1667, 1869, 2081, 2295, 2494, 2748, 2964,
+    3200, 3465, 3700, 3910, 4171, 4445, 4708, 4958,
+    5218, 5472, 5768, 6020, 6318, 6586, 6865, 7089,
+    7447, 7747, 8033, 8287, 8638, 8947, 9230, 9558,
+    9861, 10170, 10491, 10780, 11118, 11443, 11785, 12088,
+    12413, 12745, 13083, 13405, 13755, 14078, 14451, 14718,
+    15122, 15453, 15822, 16148, 16529, 16835, 17234, 17590,
+    17938, 18323, 18660, 19043, 19409, 19777, 20140, 20513,
+    20887, 21259, 21642, 22006, 22396, 22757, 23155, 23549,
+    23924, 24322, 24720, 25099, 25479, 25908, 26290, 26685,
+    27077, 27478, 27870, 28262, 28661, 29069, 29496, 29875,
+    30311, 30728, 31136, 31478, 31957, 32367, 32803, 33203,
+    33630, 34042, 34476, 34911, 35314, 35741, 36175, 36605,
+    37035, 37459, 37905, 38332, 38766, 39182, 39648, 40068,
+    40510, 40931, 41388, 41849, 42284, 42733, 43187, 43626,
+    44084, 44526, 44991, 45404, 45888, 46322, 46796, 47254,
+    47707, 48118, 48614, 49089, 49561, 49999, 50479, 50949,
+    51395, 51867, 52340, 52814, 53282, 53746, 54226, 54702,
+    55172, 55638, 56122, 56566, 57064, 57564, 58031, 58524,
+    58996, 59485, 59966, 60458, 60950, 61374, 61919, 62396,
+    62888, 63379, 63877, 64379, 64853, 65361, 65842, 66343,
+    66853, 67308, 67839, 68342, 68832, 69317, 69842, 70338,
+    70843, 71353, 71852, 72350, 72871, 73393, 73890, 74405,
+    74914, 75429, 75950, 76394, 76972, 77468, 78007, 78501,
+    79039, 79562, 80065, 80598, 81131, 81645, 82160, 82679,
+    83215, 83742, 84263, 84789, 85315, 85844, 86377, 86902,
+    87432, 87957, 88488, 89055, 89580, 90119, 90649, 91146,
+    91725, 92261, 92797, 93330, 93875, 94409, 94955, 95484,
+    95689, 95689, 95689, 95689, 95689, 95689, 95689, 95689,
+];
+pub const MONO_MIX_T_G: [u32; 256] = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 153,
+    325, 589, 846, 1138, 1468, 1804, 2146, 2534,
+    2878, 3245, 3667, 4056, 4507, 4918, 5390, 5836,
+    6296, 6746, 7236, 7733, 8226, 8702, 9213, 9712,
+    10247, 10740, 11317, 11845, 12388, 12926, 13503, 14044,
+    14623, 15143, 15775, 16363, 16956, 17533, 18129, 18751,
+    19353, 19960, 20597, 21205, 21834, 22456, 23104, 23746,
+    24371, 25023, 25683, 26323, 27022, 27682, 28345, 29024,
+    29690, 30377, 31058, 31761, 32431, 33083, 33821, 34502,
+    35233, 35921, 36649, 37367, 38093, 38817, 39547, 40268,
+    41004, 41752, 42485, 43216, 43976, 44712, 45472, 46206,
+    46977, 47710, 48504, 49269, 50027, 50786, 51574, 52368,
+    53152, 53916, 54722, 55459, 56297, 57086, 57900, 58694,
+    59493, 60319, 61109, 61941, 62741, 63562, 64361, 65190,
+    66029, 66845, 67676, 68517, 69344, 70180, 71026, 71845,
+    72702, 73564, 74399, 75239, 76100, 76964, 77815, 78681,
+    79535, 80410, 81274, 82147, 83022, 83867, 84760, 85641,
+    86521, 87413, 88298, 89170, 90072, 90956, 91854, 92746,
+    93653, 94550, 95459, 96355, 97256, 98130, 99089, 99988,
+    100906, 101824, 102741, 103679, 104598, 105512, 106450, 107401,
+    108309, 109268, 110171, 111113, 112044, 112997, 113934, 114879,
+    115836, 116766, 117724, 118644, 119633, 120581, 121544, 122506,
+    123467, 124451, 125357, 126358, 127324, 128287, 129265, 130239,
+    131230, 132210, 133183, 134137, 135150, 136142, 137109, 138083,
+    139093, 140062, 141080, 142077, 143074, 144076, 145061, 146078,
+    147071, 148068, 149094, 150066, 151108, 152133, 153132, 154133,
+    155171, 156107, 157215, 158232, 159246, 160254, 161298, 162303,
+    163364, 164396, 165427, 166440, 167507, 168526, 169590, 170624,
+    171660, 172695, 173756, 174791, 175848, 176894, 177951, 178997,
+    180033, 181067, 182175, 183234, 184283, 185313, 186429, 187477,
+    187853, 187853, 187853, 187853, 187853, 187853, 187853, 187853,
+];
+pub const MONO_MIX_T_B: [u32; 256] = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 52,
+    72, 108, 164, 229, 283, 359, 420, 443,
+    566, 635, 714, 780, 882, 961, 1048, 1130,
+    1223, 1303, 1407, 1485, 1590, 1688, 1793, 1888,
+    2003, 2098, 2210, 2249, 2410, 2529, 2625, 2709,
+    2850, 2957, 3064, 3164, 3295, 3405, 3530, 3642,
+    3767, 3864, 4010, 4114, 4239, 4367, 4495, 4618,
+    4742, 4858, 4998, 5101, 5249, 5353, 5498, 5647,
+    5774, 5886, 6034, 6187, 6284, 6411, 6577, 6709,
+    6844, 6981, 7123, 7266, 7405, 7510, 7678, 7825,
+    7975, 8100, 8256, 8418, 8553, 8698, 8841, 8958,
+    9130, 9271, 9429, 9554, 9716, 9873, 10030, 10162,
+    10321, 10455, 10640, 10789, 10941, 11099, 11253, 11400,
+    11554, 11701, 11874, 12025, 12189, 12372, 12514, 12664,
+    12823, 12979, 13133, 13314, 13480, 13621, 13796, 13955,
+    14121, 14267, 14456, 14618, 14784, 14959, 15115, 15254,
+    15450, 15623, 15795, 15961, 16119, 16295, 16469, 16618,
+    16810, 16975, 17148, 17292, 17503, 17664, 17846, 18022,
+    18198, 18363, 18547, 18707, 18884, 19071, 19259, 19415,
+    19596, 19763, 19960, 20137, 20321, 20456, 20681, 20845,
+    21030, 21111, 21414, 21575, 21758, 21928, 22132, 22263,
+    22505, 22630, 22865, 23061, 23241, 23418, 23612, 23784,
+    23979, 24141, 24355, 24557, 24735, 24885, 25107, 25286,
+    25492, 25644, 25871, 26039, 26250, 26431, 26631, 26840,
+    27015, 27199, 27414, 27605, 27789, 27979, 28169, 28353,
+    28565, 28765, 28954, 29077, 29345, 29542, 29740, 29960,
+    30150, 30339, 30518, 30714, 30929, 31128, 31339, 31535,
+    31740, 31932, 32126, 32335, 32527, 32743, 32933, 33127,
+    33340, 33544, 33747, 33956, 34147, 34335, 34551, 34777,
+    34969, 35174, 35394, 35573, 35802, 35979, 36208, 36381,
+    36489, 36489, 36489, 36489, 36489, 36489, 36489, 36489,
+];
+/// mixing-variant thresholds indexed by lighting rank 1..=64 (MONO_MIX_THR[0] unused)
+pub const MONO_MIX_THR: [u32; 65] = [
+    0, 3757, 8754, 13749, 18758, 23760, 28759, 33755,
+    38757, 43758, 48760, 53760, 58768, 63757, 68769, 73768,
+    78759, 83765, 88764, 93767, 98759, 103768, 108763, 113767,
+    118765, 123765, 128770, 133766, 138771, 143762, 148774, 153767,
+    158775, 163777, 168774, 173769, 178776, 183771, 188772, 193779,
+    198777, 203779, 208775, 213773, 218777, 222525, 228776, 233779,
+    238787, 242536, 248788, 253792, 258774, 262529, 268775, 273774,
+    278781, 282546, 288772, 293774, 298784, 302534, 307528, 313743,
+    318757,
 ];
 /// lighting rank of each tile position mod 8 (row-major [y][x])
 pub const MONO_RANK: [[u8; 8]; 8] = [
@@ -615,9 +831,24 @@ pub const MONO_RANK: [[u8; 8]; 8] = [
 /// (npatbits: exact on the measurement corpus); the luminance is NOT a simple formula —
 /// the conversion is table-driven per channel (win32k halftone machinery).
 fn mono_dither_lit(c: u32, tx: i32, ty: i32) -> bool {
-    let (r, g, b) = ((c >> 16 & 255) as usize, (c >> 8 & 255) as usize, (c & 255) as usize);
-    let sum = MONO_T_R[r] + MONO_T_G[g] + MONO_T_B[b];
-    sum >= MONO_THR[MONO_RANK[ty.rem_euclid(8) as usize][tx.rem_euclid(8) as usize] as usize]
+    mono_dither_lit_conv(c, tx, ty, true)
+}
+
+/// MEASURED (ropscan 256/256 classified): the copy conversion (MONO_T_*) applies only
+/// when the truth-table byte is exactly 0xf0 — the pattern-copy fast path that blits the
+/// realized mono bitmap. Every other rop converts pattern colors through the mixing
+/// conversion (MONO_MIX_T_*) — same lattice, thresholds half a step higher.
+fn mono_dither_lit_conv(c: u32, tx: i32, ty: i32, copy: bool) -> bool {
+    let [b, g, r, _] = c.to_le_bytes();
+    let at = |t: &[u32; 256], c: u8| t.get(usize::from(c)).copied().unwrap_or(0);
+    let (tr, tg, tb, thr) = if copy {
+        (&MONO_T_R, &MONO_T_G, &MONO_T_B, &MONO_THR)
+    } else {
+        (&MONO_MIX_T_R, &MONO_MIX_T_G, &MONO_MIX_T_B, &MONO_MIX_THR)
+    };
+    let sum = at(tr, r).wrapping_add(at(tg, g)).wrapping_add(at(tb, b));
+    let rank = MONO_RANK.get(lattice(ty, 8)).and_then(|row| row.get(lattice(tx, 8))).copied().unwrap_or(0);
+    thr.get(usize::from(rank)).is_some_and(|&t| sum >= t)
 }
 
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
@@ -662,6 +893,11 @@ pub fn hatch_foreground(style: i64, x: i32, y: i32, (ox, oy): (i32, i32)) -> boo
     }
 }
 
+/// a channel's level v of `top` as 0 to 255
+fn level(v: u32, top: u32) -> u32 {
+    v.wrapping_mul(255).div_euclid(top)
+}
+
 /// a DIB section: rows top to bottom (whatever the memory order: the model needs none), each
 /// `stride` bytes as in memory
 #[derive(Clone, Debug, PartialEq)]
@@ -685,7 +921,7 @@ pub fn default_palette(bpp: u32) -> Vec<u32> {
     match bpp {
         1 => vec![0, 0xffffff],
         4 => VGA.to_vec(),
-        8 => (0..256u32).map(|i| ((i >> 5 & 7) * 255 / 7) << 16 | ((i >> 2 & 7) * 255 / 7) << 8 | (i & 3) * 255 / 3).collect(),
+        8 => (0..256u32).map(|i| level(i >> 5 & 7, 7) << 16 | level(i >> 2 & 7, 7) << 8 | level(i & 3, 3)).collect(),
         _ => Vec::new(),
     }
 }
@@ -815,21 +1051,21 @@ impl Translation {
         self.color(dest, src.to_rgb(value))
     }
 
-    /// MaskBlt reads the inverse table's holes as zero (MEASURED: the colormap memory
-    /// starts zeroed), unlike gradients where they are still unmodeled.
-    pub(super) fn pixel_hole_zero(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
-        match self.pixel(src, dest, value) {
-            Err(Fail::Unmodeled(open::GDI_GRAD_HOLE)) => Ok(0),
-            r => r,
-        }
-    }
-
     pub(super) fn color(&self, dest: &Surf, rgb: u32) -> Res<u32> {
         if let Some(table) = &self.0 {
             hit(clause::GDI_FMT_INVERSE);
             let [b, g, r, _] = rgb.to_le_bytes();
             let cell = super::gdiinvcmap::Cell::of(r >> 3, g >> 3, b >> 3);
-            return table.get(cell).map(u32::from).ok_or(Fail::Unmodeled(open::GDI_GRAD_HOLE));
+            // (a cell the inverse table's builder never writes: Windows reads what that memory
+            // held. FITTED: zero, as in the gradients — every hole read in the gdi goldens is
+            // zero; the nonzero reads elsewhere are recycled pool memory)
+            return match table.get(cell) {
+                Some(v) => Ok(u32::from(v)),
+                None => {
+                    super::approx(open::GDI_GRAD_HOLE)?;
+                    Ok(0)
+                }
+            };
         }
         Ok(dest.from_rgb(rgb))
     }
@@ -978,7 +1214,8 @@ impl Gdi {
                     let (x, y, w, h) = (n(op, 2)? as i32, n(op, 3)? as i32, n(op, 4)? as i32, n(op, 5)? as i32);
                     let m = &sl.ext.map;
                     let mut q = Vec::new();
-                    for c in [(x, y), (x + w, y), (x + w, y + h), (x, y + h)] {
+                    let (right, bottom) = (x.wrapping_add(w), y.wrapping_add(h));
+                    for c in [(x, y), (right, y), (right, bottom), (x, bottom)] {
                         let f = m.world_to_fix(c)?;
                         q.push((f.0 as i32, f.1 as i32));
                     }
@@ -1005,11 +1242,11 @@ impl Gdi {
                 let mut topdown = true;
                 if op.tok.get(i).is_some_and(|t| t == "td" || t == "bu") {
                     topdown = op.tok[i] == "td";
-                    i += 1;
+                    i = i.wrapping_add(1);
                 }
                 let f565 = op.tok.get(i).is_some_and(|t| t == "565");
                 if f565 {
-                    i += 1;
+                    i = i.wrapping_add(1);
                 }
                 // MEASURED (probe over bit counts 0..=33, widths -4..=16384, heights -4..=1024
                 // and the 565 mask on every depth): the depth is exactly one of 1, 4, 8, 16, 24,
@@ -1221,7 +1458,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = sl.s.get(x, y);
-                            o.set(x, y, translate.pixel_hole_zero(&sl.s, &o, v)?);
+                            o.set(x, y, translate.pixel(&sl.s, &o, v)?);
                         }
                     }
                     out.push(format!("dibits {h}"));
@@ -1247,7 +1484,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = translate.pixel_hole_zero(&o, &sl.s, v)?;
+                            let d = translate.pixel(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
@@ -1372,6 +1609,26 @@ impl Gdi {
         if w == 0 || h == 0 || sw == 0 || sh == 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
+        // MEASURED (negprobe/gridprobe sweeps): in halftone mode a negative source width fails
+        // the transfer outright when the original x is nonnegative and x + width reaches -3 or
+        // beyond (sw -3 at sx 0, sw -4 at sx 0..=1, sw -6 at sx 0..=3 — independent of the
+        // source's width, of the destination and of the height's signs; the y axis never fails,
+        // and modes other than halftone never fail)
+        if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
+            return Ok(false);
+        }
+        // the byte-space generalization answers Windows exactly only from 24 and 32 bpp sources
+        // read inside the bitmap: from other source formats (expanded to bytes) and from
+        // rectangles reaching outside it, some recorded stretches still differ by a step or
+        // two of the dither, so those stay a fitted approximation of the open clause
+        {
+            let (nsx, nsw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
+            let (nsy, nsh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
+            let outside = nsx < 0 || nsy < 0 || nsx.saturating_add(nsw) > src.w || nsy.saturating_add(nsh) > src.h;
+            if !matches!(src.bpp, 24 | 32) || outside {
+                super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
+            }
+        }
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
@@ -1380,9 +1637,47 @@ impl Gdi {
         let (y, h) = if h < 0 { (y.wrapping_add(h).wrapping_add(1), h.wrapping_neg()) } else { (y, h) };
         let (sx, sw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
         let (sy, sh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
-        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
-        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
+        // MEASURED (flip vertical mapping probes): a mirrored transfer is the unflipped
+        // pipeline's output sequence reversed — source reads are never index-reversed;
+        // the flip reverses the weight arrays below instead (exact for replication, and
+        // difference-symmetric for the unsharp neighborhoods)
+        let sxq = |i: i32| sx.wrapping_add(i);
+        let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
+        if rop.to_le_bytes()[2] != 0xcc {
+            // MEASURED (ropmatrix probes): truth tables other than SRCCOPY's 0xcc bypass the
+            // halftone filter entirely — each output pixel point-samples the source at the
+            // output center floor((2i + 1) * sn / (2dn)) per axis, memory inside the bitmap
+            // and zero outside it; a mirrored transfer reverses the output sequence
+            let sample = |i: i32, sn: i32, dn: i32| -> i32 {
+                i32::try_from((i64::from(i).wrapping_mul(2).wrapping_add(1)).wrapping_mul(i64::from(sn)).wrapping_div(i64::from(dn).wrapping_mul(2))).unwrap_or(0)
+            };
+            let (vis_x, vis_y) = (x.max(0), y.max(0));
+            let (x1, y1) = (x.saturating_add(w).min(dest.s.w), y.saturating_add(h).min(dest.s.h));
+            if vis_x >= x1 || vis_y >= y1 {
+                return Ok(true);
+            }
+            let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
+            let mut tmp = Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone());
+            for py in vis_y..y1 {
+                for px in vis_x..x1 {
+                    let mut ti = px.wrapping_sub(x);
+                    let mut tj = py.wrapping_sub(y);
+                    if flipx {
+                        ti = w.wrapping_sub(1).wrapping_sub(ti);
+                    }
+                    if flipy {
+                        tj = h.wrapping_sub(1).wrapping_sub(tj);
+                    }
+                    let qx = sx.wrapping_add(sample(ti, sw, w));
+                    let qy = sy.wrapping_add(sample(tj, sh, h));
+                    let v = if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h { src.get(qx, qy) } else { 0 };
+                    tmp.set(px.wrapping_sub(vis_x), py.wrapping_sub(vis_y), v);
+                }
+            }
+            let temp = Slot::new(tmp);
+            return Self::paint(filled_mut(&mut self.slots, k)?, (vis_x, vis_y, vw, vh), Some((&temp, 0, 0)), rop, false);
+        }
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {
             // MEASURED (issue #655's impulse and kernel probes): a mixed enlarge-and-reduce
@@ -1396,21 +1691,125 @@ impl Gdi {
             }
             return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy);
         }
-        let xw = halftone_axis(sw, w);
-        let yw = halftone_axis(sh, h);
+        let mut xw = halftone_axis(sw, w);
+        let mut yw = halftone_axis(sh, h);
+        if flipx {
+            xw.reverse();
+        }
+        if flipy {
+            yw.reverse();
+        }
+        // MEASURED (vertical row-tagged probes, oracle random-121 byte-exact): vertical
+        // phantom rows drop out of the box weights and
+        // the surviving entries renormalize proportionally — row-tagged probes show the
+        // straddling output keeps the valid rows' undiluted values (y3 = 255 undiluted),
+        // unlike the horizontal stream which dilutes (uniform probes: out1 = 16 there)
+        if std::env::var("HALFVRENORM").unwrap_or_default() != "off" && sh > h {
+            for ws in yw.iter_mut() {
+                let total: i64 = ws.iter().map(|&(_, wv)| wv).sum();
+                let valid: i64 = ws.iter().filter(|&&(ry, wv)| {
+                    if wv <= 0 { return false; }
+                    let yy = syq(ry);
+                    yy >= 0 && yy < src.h
+                }).map(|&(_, wv)| wv).sum();
+                if valid > 0 && valid < total {
+                    let mut acc = 0i64;
+                    let nvalid = ws.iter().filter(|&&(ry, wv)| {
+                        if wv <= 0 { return false; }
+                        let yy = syq(ry);
+                        yy >= 0 && yy < src.h
+                    }).count();
+                    let mut seen = 0usize;
+                    for e in ws.iter_mut() {
+                        let yy = syq(e.0);
+                        if e.1 > 0 && yy >= 0 && yy < src.h {
+                            seen = seen.wrapping_add(1);
+                            let scaled = if seen == nvalid {
+                                total.wrapping_sub(acc)
+                            } else {
+                                e.1.wrapping_mul(total).checked_div(valid).unwrap_or_default()
+                            };
+                            acc = acc.wrapping_add(scaled);
+                            e.1 = scaled;
+                        } else {
+                            e.1 = 0;
+                        }
+                    }
+                }
+            }
+        }
         // MEASURED (htexp probe): exact two-by-two checkers of the source are despeckled to
         // their means before any scaling — a 2x2 checker expanded 6x comes out a uniform
         // mean, not replicated samples
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        // EXPERIMENT (HALFOOB): the phantom-row replication rule of the vertical reducer
+        let oobclamp = if sh > h && h > 0 {
+            let mode = std::env::var("HALFOOBV").unwrap_or_default();
+            let ratio = sh.wrapping_add(h).wrapping_sub(1).wrapping_div(h);
+            let fratio = if h > 0 { sh.wrapping_div(h) } else { 0 };
+            // MEASURED: replication fires only for ratios of at least two rows per pixel
+            // (random-219 at ratio 1.2 shows none); one full box group must fit the bitmap
+            let r = match mode.as_str() {
+                "floor" => fratio.max(1),
+                _ => ratio,
+            };
+            let gate = match mode.as_str() {
+                "floor" => sh > h,
+                _ => sh >= h.wrapping_mul(2),
+            };
+            if mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if mode == "group" {
+                // EXPERIMENT: replication covers exactly the phantom rows of the first
+                // box-filter group containing any phantom row (matrix probes: deeper
+                // groups read zero); group edges in read coordinates
+                let pos = src.h.wrapping_sub(sy);
+                if pos > 0 && pos < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
+                    let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
+                    sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if mode.is_empty() || mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+        } else {
+            0
+        };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
         for ry in 0..shu {
             for rx in 0..swu {
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
-                    *p = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
+                    *p = halftone_srcbytes_clamp(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 }
             }
         }
+        let pre_despeckle = rect.clone();
         halftone_despeckle(&mut rect, swu, shu);
+        // MEASURED (vprobe/hoprobe corpora — 159/160 train, 99/100 holdout exact): a
+        // mono-to-mono 1:1 transfer quantizes the despeckled bytes straight into bits.
+        // Positions the despeckle left alone compare the plain luminance sum; positions
+        // it changed ink only against thresholds a byte-dependent margin above the byte
+        // (the gap law — despeckle midpoints are effectively lighter than their byte)
+        if src.bpp == 1 && dest.s.bpp == 1 && sw == w && sh == h {
+            let dpal = dest.s.pal.clone();
+            let mut tmp = Surf::new(w, h, 1, false, true, dpal);
+            for ry in 0..shu {
+                for rx in 0..swu {
+                    let pos = ry.wrapping_mul(swu).wrapping_add(rx);
+                    let pb = rect.get(pos).copied().unwrap_or([0; 3]);
+                    let orig = pre_despeckle.get(pos).copied().unwrap_or([0; 3]);
+                    let (dx, dy) = (x.wrapping_add(i32::try_from(rx).unwrap_or_default()), y.wrapping_add(i32::try_from(ry).unwrap_or_default()));
+                    let lit = mono_lit(pb, orig, mono_threshold(i64::from(dx), i64::from(dy)));
+                    tmp.set(dx.wrapping_sub(x), dy.wrapping_sub(y), u32::from(lit));
+                }
+            }
+            let temp = Slot::new(tmp);
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
+        }
         let read = |rx: i32, ry: i32| -> [u8; 3] {
             if rx >= 0 && ry >= 0 && usize::try_from(rx).map(|u| u < swu).unwrap_or(false) && usize::try_from(ry).map(|u| u < shu).unwrap_or(false) {
                 rect.get(usize::try_from(ry).unwrap_or_default().wrapping_mul(swu).wrapping_add(usize::try_from(rx).unwrap_or_default())).copied().unwrap_or([0; 3])
@@ -1419,6 +1818,30 @@ impl Gdi {
             }
         };
         let (sx_shrinks, sy_shrinks) = (sw > w, sh > h);
+        // MEASURED (straddle impulse decomposition): when the horizontal pixel stream
+        // terminates at the bitmap edge the straddled output is flushed without a right
+        // neighbor — outputs whose footprint holds no in-bounds coverage are zero-written
+        // and drop out of the unsharp neighborhood entirely (oracle 95 = 0.5 - (0.5-1)/4)
+        let xvalid: Vec<bool> = if sx_shrinks {
+            (0..usize::try_from(w).unwrap_or_default()).map(|ox| xw.get(ox).map(|ws| ws.iter().any(|&(rx, wv)| {
+                if wv <= 0 { return false; }
+                let xx = sxq(rx);
+                xx >= 0 && xx < src.w
+            })).unwrap_or(false)).collect()
+        } else {
+            vec![true; usize::try_from(w).unwrap_or_default()]
+        };
+        // the vertical stream terminates at the bitmap edge the same way (uniform-response
+        // probes: the last partially-valid row flushes (5A - L)/4 exactly)
+        let yvalid: Vec<bool> = if sy_shrinks {
+            (0..usize::try_from(h).unwrap_or_default()).map(|oy| yw.get(oy).map(|ws| ws.iter().any(|&(ry, wv)| {
+                if wv <= 0 { return false; }
+                let yy = syq(ry);
+                yy >= 0 && yy < src.h
+            })).unwrap_or(false)).collect()
+        } else {
+            vec![true; usize::try_from(h).unwrap_or_default()]
+        };
         // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
         let bytes = 3usize;
         let wi = usize::try_from(w).unwrap_or_default();
@@ -1427,15 +1850,16 @@ impl Gdi {
         let mut tmp = Surf::new(w, h, dbpp, df565, true, dpal);
         let px = |v: [u8; 3], c: usize| i64::from(v.get(c).copied().unwrap_or(0));
         if sx_shrinks && sy_shrinks {
-            // MEASURED (ht-random-29's exact values, imp116's impulse answers): when both axes
-            // shrink the pipeline is separable — a pass along x whose rows are rounded to bytes
-            // (nearest, not the floor of the final output), then a pass along y on those bytes —
-            // the corrections ride each pass at an eighth of its quantum (shift 3 at Q scale)
+            // MEASURED (2D random-content oracle probes 100/100 + 81/81 + 98/100 byte-exact,
+            // ShrinkDIB_CY_SrkCX's streaming structure): when both axes shrink the x pass is a
+            // pure box filter along each source row, rounded to bytes NEAREST with no sharpening
+            // inline; the y pass accumulates those bytes at Q scale; the unsharp correction
+            // rides once on the accumulated values as a symmetric 2d four-neighbor kernel at an
+            // eighth of the quantum per neighbor (shift 3), floored at the final shift
             let shi = usize::try_from(sh).unwrap_or_default();
             let mut inter = vec![vec![[0u8; 4]; wi]; shi];
             for (j, irow) in inter.iter_mut().enumerate() {
-                let mut rowbox = vec![[0i64; 4]; wi];
-                for (ox, rb) in rowbox.iter_mut().enumerate() {
+                for (ox, out) in irow.iter_mut().enumerate() {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = xw.get(ox) {
                         for &(rx, wxv) in ws {
@@ -1445,24 +1869,14 @@ impl Gdi {
                             }
                         }
                     }
-                    *rb = acc;
-                }
-                let cell = |xx: usize, c: usize| rowbox.get(xx).and_then(|r| r.get(c)).copied().unwrap_or(0);
-                for (ox, out) in irow.iter_mut().enumerate() {
                     for (c, ob) in out.iter_mut().enumerate().take(bytes) {
-                        let mut v = cell(ox, c);
-                        for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
-                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
-                                v = v.wrapping_add(cell(ox, c).wrapping_sub(cell(nb, c)) >> 3);
-                            }
-                        }
-                        *ob = u8::try_from((v.wrapping_add(1 << 12) >> 13).clamp(0, 255)).unwrap_or_default();
+                        *ob = u8::try_from((acc.get(c).copied().unwrap_or(0).wrapping_add(1 << 12) >> 13).clamp(0, 255)).unwrap_or_default();
                     }
                 }
             }
-            for ox in 0..wi {
-                let mut colbox = vec![[0i64; 4]; hi];
-                for (oy, cb) in colbox.iter_mut().enumerate() {
+            let mut acc2 = vec![vec![[0i64; 4]; wi]; hi];
+            for (oy, arow) in acc2.iter_mut().enumerate() {
+                for (ox, ab) in arow.iter_mut().enumerate() {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = yw.get(oy) {
                         for &(ry, wyv) in ws {
@@ -1475,23 +1889,38 @@ impl Gdi {
                             }
                         }
                     }
-                    *cb = acc;
+                    *ab = acc;
                 }
-                let cell = |yy: usize, c: usize| colbox.get(yy).and_then(|r| r.get(c)).copied().unwrap_or(0);
-                for oy in 0..hi {
+            }
+            let cell = |xx: usize, yy: usize, c: usize| acc2.get(yy).and_then(|r| r.get(xx)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+            let fullz = !matches!(std::env::var("HALFOOBV").unwrap_or_default().as_str(), "off" | "floor" | "group");
+            for oy in 0..hi {
+                // EXPERIMENT (fullz): output rows whose vertical footprint lies entirely
+                // beyond the source bitmap write black — oracle random-101's deep row is
+                // zero despite replication feeding its in-bounds neighbor
+                let alloob = fullz && yw.get(oy).map(|ws| !ws.is_empty() && ws.iter().all(|&(ry, wv)| wv == 0 || syq(ry) >= src.h)).unwrap_or(false);
+                for ox in 0..wi {
                     let mut outb = [0u8; 4];
                     for c in 0..bytes {
-                        let mut v = cell(oy, c);
-                        for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
-                            if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
-                                v = v.wrapping_add(cell(oy, c).wrapping_sub(cell(nb, c)) >> 3);
+                        let mut v = cell(ox, oy, c);
+                        for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
+                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi && xvalid.get(nb).copied().unwrap_or(false) {
+                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> 3);
                             }
+                        }
+                        for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
+                            if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi && yvalid.get(nb).copied().unwrap_or(false) {
+                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> 3);
+                            }
+                        }
+                        if alloob {
+                            v = 0;
                         }
                         if let Some(ob) = outb.get_mut(c) {
                             *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
                 }
             }
         } else {
@@ -1522,28 +1951,85 @@ impl Gdi {
                         let mut v = cell(ox, oy, c);
                         if sx_shrinks {
                             for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
-                                if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                                if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi && xvalid.get(nb).copied().unwrap_or(false) {
                                     v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> shift);
                                 }
                             }
                         }
+                        if sx_shrinks && !xvalid.get(ox).copied().unwrap_or(false) {
+                            v = 0;
+                        }
                         if sy_shrinks {
                             for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
-                                if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
+                                if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi && yvalid.get(nb).copied().unwrap_or(false) {
                                     v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> shift);
                                 }
                             }
+                        }
+                        if sy_shrinks && !yvalid.get(oy).copied().unwrap_or(false) {
+                            v = 0;
                         }
                         if let Some(ob) = outb.get_mut(c) {
                             *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
+                }
+            }
+        }
+        // MEASURED (4bpp phantom bright-lane probes): on a 4bpp destination the first
+        // out-of-bitmap column right of a single in-bounds window column inverse-quantizes
+        // as white — stable, content-independent, truecolor formats write the zero lane
+        if dest.s.bpp == 4 && w == sw && !flipx {
+            let nvalid = (0..sw).filter(|&rx| {
+                let xx = sxq(rx);
+                xx >= 0 && xx < src.w
+            }).count();
+            let edgevalid = sxq(sw.wrapping_sub(1)).wrapping_add(1) == src.w || (0..sw).any(|rx| sxq(rx) == src.w.wrapping_sub(1));
+            if nvalid == 1 && edgevalid {
+                for ox in 0..wi {
+                    let o32 = i32::try_from(ox).unwrap_or_default();
+                    if sxq(o32) == src.w {
+                        for oy in 0..hi {
+                            let y32 = i32::try_from(oy).unwrap_or_default();
+                            let white = halftone_destbytes_ms(&tmp, [255, 255, 255], x.wrapping_add(o32), y.wrapping_add(y32), false);
+                            tmp.set(o32, y32, white);
+                        }
+                    }
                 }
             }
         }
         let temp = Slot::new(tmp);
-        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
+        // MEASURED (dest-prefill probes, random-54's oracle byte-exact): on an axis the
+        // transfer does not scale, output positions whose source column or row falls
+        // outside the bitmap are never written at all — the write rectangle clips to
+        // the in-bounds portion (a scaled axis instead filters the overrun as zeros)
+        let (mut px, mut py, mut pw, mut ph) = (x, y, w, h);
+        let (mut ox0, mut oy0) = (0i32, 0i32);
+        // MEASURED (prefill probes): the clip fires on 16bpp and 8bpp destinations —
+        // 32bpp and 4bpp write the overrun positions as zeros instead, and the vertical
+        // axis never clips (random-190's oracle zeros are written, not preserved noise)
+        let clips = match std::env::var("HALFCLIP").as_deref() {
+            Ok("4") => matches!(dest.s.bpp, 16 | 8 | 4),
+            Ok("all") => dest.s.bpp != 32,
+            _ => matches!(dest.s.bpp, 16 | 8),
+        };
+        if clips && w == sw {
+            let lo = sx.wrapping_neg().max(0);
+            let hi = src.w.wrapping_sub(sx).min(w);
+            if hi > lo {
+                px = x.wrapping_add(lo);
+                pw = hi.wrapping_sub(lo);
+                ox0 = lo;
+            } else {
+                pw = 0;
+            }
+        }
+        if pw <= 0 || ph <= 0 {
+            hit(clause::GDI_STRETCH_HALFTONE);
+            return Ok(true);
+        }
+        Self::paint(filled_mut(&mut self.slots, k)?, (px, py, pw, ph), Some((&temp, ox0, oy0)), rop, false)
     }
 
     /// HALFTONE's mixed enlarge-and-reduce stretch (MEASURED on the impulse probes of issue
@@ -1559,51 +2045,181 @@ impl Gdi {
     fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
-        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
-        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
+        // MEASURED (mixed flip probes): mirrored mixed transfers are the unflipped output
+        // sequence reversed, byte-exact — reads stay unflipped, the output-side indices flip
+        let sxq = |i: i32| sx.wrapping_add(i);
+        let syq = |i: i32| sy.wrapping_add(i);
         let bytes = 3usize;
         let (dest_bpp, dest_f565, dest_pal) = (dest.s.bpp, dest.s.f565, dest.s.pal.clone());
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
-        let halved = (w > sw && h.wrapping_mul(2) <= sh) || (h > sh && w.wrapping_mul(2) <= sw);
+        // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
+        // a 2-row source reduced to one row point-samples instead, strict inequality only
+        let halved = (w > sw && h.wrapping_mul(2) < sh) || (h > sh && w.wrapping_mul(2) < sw);
         let cap = (h < sh && h.wrapping_mul(3).wrapping_add(2) <= sh.wrapping_mul(2)) || (w < sw && w.wrapping_mul(3).wrapping_add(2) <= sw.wrapping_mul(2));
         let native = halved || cap || w.wrapping_mul(h) < sw.wrapping_mul(sh);
         if !native {
             // the mild case: single source pixels — the shrinking axis takes the last source
-            // centre before the footprint's right edge, the growing one the centre sample
+            // centre before the footprint's right edge, the growing one the centre sample.
+            // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations an output whose
+            // shrinking-axis point sample lands outside the bitmap is never written — the
+            // touched rows or columns keep the destination's original bytes; 4/24/32 bpp
+            // write them with the phantom read as zero instead
+            let suppress = matches!(dest.s.bpp, 1 | 8 | 16);
+            let (mut vox0, mut vox1, mut voy0, mut voy1) = (0i32, w, 0i32, h);
             for oy in 0..hi {
                 for ox in 0..wi {
                     let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cx = if flipx { wi.wrapping_sub(1).wrapping_sub(ox) } else { ox };
+                    let cy = if flipy { hi.wrapping_sub(1).wrapping_sub(oy) } else { oy };
                     let xi = if w > sw {
-                        o32(ox).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                        o32(cx).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
                     } else {
-                        (o32(ox).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                        (o32(cx).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
                     };
                     let yi = if h > sh {
-                        o32(oy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                        o32(cy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     } else {
-                        (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                        (o32(cy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
+                    if suppress {
+                        let xok = if w < sw { sxq(xi) >= 0 && sxq(xi) < src.w } else { true };
+                        let yok = if h < sh { syq(yi) >= 0 && syq(yi) < src.h } else { true };
+                        if !xok || !yok {
+                            continue;
+                        }
+                    }
                     let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
-                    tmp.set(o32(ox), o32(oy), halftone_destbytes(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy))));
+                    tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
+                }
+            }
+            if suppress {
+                // the suppressed positions form contiguous runs at the transfer's edges —
+                // narrowing the write rectangle reproduces them exactly
+                let xvalid: Vec<bool> = (0..wi).map(|ox| {
+                    let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cx = if flipx { wi.wrapping_sub(1).wrapping_sub(ox) } else { ox };
+                    let xi = if w > sw {
+                        o32(cx).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(cx).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    if w < sw { sxq(xi) >= 0 && sxq(xi) < src.w } else { true }
+                }).collect();
+                let yvalid: Vec<bool> = (0..hi).map(|oy| {
+                    let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cy = if flipy { hi.wrapping_sub(1).wrapping_sub(oy) } else { oy };
+                    let yi = if h > sh {
+                        o32(cy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(cy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    if h < sh { syq(yi) >= 0 && syq(yi) < src.h } else { true }
+                }).collect();
+                let span = |v: &[bool], n: i32| -> (i32, i32) {
+                    let f = v.iter().position(|&b| b).map(|i| i32::try_from(i).unwrap_or_default());
+                    let l = v.iter().rposition(|&b| b).map(|i| i32::try_from(i).unwrap_or_default().wrapping_add(1));
+                    (f.unwrap_or(0), l.unwrap_or(0).min(n))
+                };
+                let (x0, x1) = span(&xvalid, w);
+                let (y0, y1) = span(&yvalid, h);
+                if w < sw {
+                    vox0 = x0;
+                    vox1 = x1;
+                }
+                if h < sh {
+                    voy0 = y0;
+                    voy1 = y1;
                 }
             }
             let temp = Slot::new(tmp);
-            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
+            let (pw, ph) = (vox1.wrapping_sub(vox0), voy1.wrapping_sub(voy0));
+            if pw <= 0 || ph <= 0 {
+                hit(clause::GDI_STRETCH_HALFTONE);
+                return Ok(true);
+            }
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x.wrapping_add(vox0), y.wrapping_add(voy0), pw, ph), Some((&temp, vox0, voy0)), rop, false);
         }
         let (sample_w, sample_h) = (sw.min(w), sh.min(h));
         let xw = halftone_axis(sw, sample_w);
         let yw = halftone_axis(sh, sample_h);
         let swi = usize::try_from(sample_w).unwrap_or_default();
         let shi = usize::try_from(sample_h).unwrap_or_default();
+        // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations an output of the
+        // shrinking axis whose box footprint reaches outside the bitmap is never written —
+        // the run of touched rows or columns simply stays the destination's original bytes;
+        // 4/24/32 bpp write those positions with the phantom read as zero instead
+        let suppress = matches!(dest.s.bpp, 1 | 8 | 16);
+        let footprint_valid = |ws: &Vec<(i32, i64)>, sq: &dyn Fn(i32) -> i32, dim: i32| {
+            ws.iter().all(|&(r, wv)| {
+                if wv <= 0 {
+                    return true;
+                }
+                let q = sq(r);
+                q >= 0 && q < dim
+            })
+        };
+        let xwrite: Vec<bool> = if suppress && sw > sample_w {
+            (0..swi).map(|i| xw.get(i).map(|ws| footprint_valid(ws, &sxq, src.w)).unwrap_or(false)).collect()
+        } else {
+            vec![true; swi]
+        };
+        let ywrite: Vec<bool> = if suppress && sh > sample_h {
+            (0..shi).map(|i| yw.get(i).map(|ws| footprint_valid(ws, &syq, src.h)).unwrap_or(false)).collect()
+        } else {
+            vec![true; shi]
+        };
         // the source rectangle copied to memory-order channel triples: the mild native case
         // (no axis halved or capped while the area shrinks) despeckles exact checkers first
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        let oobclamp = if (sh > h && h > 0) || (sw > w && src.h > sy && src.h.wrapping_sub(sy) < sh) {
+            let mode = std::env::var("HALFOOBV").unwrap_or_default();
+            let ratio = sh.wrapping_add(h).wrapping_sub(1).wrapping_div(h);
+            let fratio = if h > 0 { sh.wrapping_div(h) } else { 0 };
+            // MEASURED: replication fires only for ratios of at least two rows per pixel
+            // (random-219 at ratio 1.2 shows none); one full box group must fit the bitmap
+            let r = match mode.as_str() {
+                "floor" => fratio.max(1),
+                _ => ratio,
+            };
+            let gate = match mode.as_str() {
+                "floor" => sh > h,
+                _ => sh >= h.wrapping_mul(2),
+            };
+            if mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if mode == "group" {
+                // EXPERIMENT: replication covers exactly the phantom rows of the first
+                // box-filter group containing any phantom row (matrix probes: deeper
+                // groups read zero); group edges in read coordinates
+                let pos = src.h.wrapping_sub(sy);
+                if pos > 0 && pos < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
+                    let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
+                    sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if mode.is_empty() || mode == "fullz" {
+                let vreduce = sh.wrapping_mul(4) >= h.wrapping_mul(5);
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && (vreduce || sw > w) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+        } else {
+            0
+        };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
+        let hxedge = std::env::var("HALFMIXX").unwrap_or_default() == "edge";
         for ry in 0..shu {
             for rx in 0..swu {
-                let v = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
+                let mut xq = sxq(i32::try_from(rx).unwrap_or_default());
+                if hxedge && w > sw && xq >= src.w && xq.wrapping_sub(src.w) < 16 {
+                    xq = src.w.wrapping_sub(1);
+
+                }
+                let v = halftone_srcbytes_clamp(src, xq, syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
                     *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
                 }
@@ -1658,8 +2274,15 @@ impl Gdi {
             img = out.iter().map(|r| r.iter().map(|p| p.map(|b| i64::from(b).wrapping_mul(HALFTONE_Q.wrapping_mul(HALFTONE_Q)))).collect()).collect();
         }
         // enlarge: a single 2D sum over both axes' taps at Q^2 scale, rounded half up at the end
-        let xt = halftone_enlarge_axis(sample_w, w);
-        let yt = halftone_enlarge_axis(sample_h, h);
+        // (a mirrored transfer reverses the output sequence — the taps, not the reads)
+        let mut xt = halftone_enlarge_axis(sample_w, w);
+        let mut yt = halftone_enlarge_axis(sample_h, h);
+        if flipx {
+            xt.reverse();
+        }
+        if flipy {
+            yt.reverse();
+        }
         // the sharpened bytes, back at byte scale from the Q^2 the passes carry
         let q2 = HALFTONE_Q.wrapping_mul(HALFTONE_Q);
         let img: Vec<Vec<[i64; 4]>> = img.iter().map(|r| r.iter().map(|p| p.map(|b| b.checked_div(q2).unwrap_or_default())).collect()).collect();
@@ -1681,7 +2304,7 @@ impl Gdi {
                         *ob = u8::try_from((a.wrapping_add(1 << 25) >> 26).clamp(0, 255)).unwrap_or_default();
                     }
                 }
-                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
             }
         }
         let temp = Slot::new(tmp);
@@ -1734,8 +2357,9 @@ impl Gdi {
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 => {
-                    // (two-row tiles are the measured mono_brush_realize rule below)
-                    super::approx(open::GDI_BRUSH_MONOPATTERN)?;
+                    // MEASURED (mp1 oracle + the mono corpora): the realization is the
+                    // halftone pipeline of mono_brush_realize — no longer unmodeled
+                    hit(clause::GDI_BRUSH_MONOPATTERN_TILE);
                 }
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),
                 Brush::Pattern(_) => {
@@ -1776,18 +2400,20 @@ impl Gdi {
         // On a 1 bpp target a 1 bpp pattern tiles its realized bits, not its memory bits.
         let realized = match &d.brush {
             Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
-                let bits = mono_brush_realize(p, d.org.0);
-                let mut rows = vec![vec![0u8; p.stride]; p.h as usize];
+                let bits = mono_brush_realize(p);
+                let mut rows = vec![vec![0u8; p.stride]; usize::try_from(p.h).unwrap_or_default()];
                 for (y, row) in bits.iter().enumerate() {
                     for (x, &b) in row.iter().enumerate() {
                         if b != 0 {
-                            rows[y][x / 8] |= 0x80 >> (x % 8);
+                            if let Some(t) = rows.get_mut(y).and_then(|r| r.get_mut(x / 8)) {
+                                *t |= 0x80 >> (x % 8);
+                            }
                         }
                     }
                 }
                 Some(Surf { rows, ..p.clone() })
             }
-            _ => None,
+            Brush::Solid(_) | Brush::Hatch(..) | Brush::Pattern(_) | Brush::Null => None,
         };
         for py in y0..y1 {
             for px in x0..x1 {
@@ -1809,7 +2435,7 @@ impl Gdi {
                         } else if d.s.ddb && d.s.bpp == 1 && s.s.bpp != 1 {
                             u32::from(v == s.s.from_rgb(s.bk))
                         } else {
-                            translate.pixel_hole_zero(&s.s, &d.s, v)?
+                            translate.pixel(&s.s, &d.s, v)?
                         }
                     }
                 };
@@ -1835,7 +2461,7 @@ impl Gdi {
                     }
                     Brush::Pattern(p) if p.bpp == 1 => {
                         if pattern_used {
-                            mono_pattern_pixel(realized.as_ref().unwrap_or(p), &d.s, general_pattern, d.org, (px, py), span_left(px, py))
+                            mono_pattern_pixel(realized.as_ref().unwrap_or(p), &d.s, general_pattern || realized.is_some(), d.org, (px, py), span_left(px, py))
                         } else {
                             0
                         }
@@ -1846,8 +2472,9 @@ impl Gdi {
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
                             // MEASURED (npat-*): not the nearest color — the pixel is dithered
-                            // against MONO_DITHER_THR at the tile position. FITTED luminance.
-                            let lit = mono_dither_lit(p.to_rgb(v), tx, ty);
+                            // against the mono ordered-dither lattice at the tile position.
+                            // exact measured conversion tables (0/1.27M copy, 0/235k mixing).
+                            let lit = mono_dither_lit_conv(p.to_rgb(v), tx, ty, idx == 0xf0);
                             if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
                         } else {
                             pattern.pixel(p, &d.s, v)?

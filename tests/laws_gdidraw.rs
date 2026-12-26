@@ -80,7 +80,8 @@ end
 /// MaskBlt with a source of another format converts like BitBlt, measured across the
 /// lattice (golden blend maskfmt-*): every ordered pair of distinct formats converts
 /// without a failure, the 32 bpp to 8 bpp direction resolves through the inverse colormap
-/// (cb7425 -> 209, 1ad0d1 -> 58) whose never-written cells read as zero (7ee2fa -> 0).
+/// (cb7425 -> 209, 1ad0d1 -> 58), whose never-written cells (7ee2fa) are uninitialised memory
+/// the model refuses to guess.
 #[test]
 fn maskblt_converts_between_every_pair_of_formats() {
     for df in [1, 4, 8, 16, 24, 32] {
@@ -105,8 +106,9 @@ end
             assert!(out.iter().any(|l| l == "ret 1"), "{df}<-{sf}: {out:?}");
         }
     }
-    // the inverse colormap and its zero holes, one controlled pixel at a time
-    for (rgb, index) in [("2574cb00", 0xd1), ("d1d01a00", 0x3a), ("fae27e00", 0x00), ("ff94ba00", 0x00)] {
+    // the inverse colormap, one controlled pixel at a time: two written cells, and two never
+    // written, whose memory the model does not guess (GDI.GRAD.HOLE)
+    for (rgb, index) in [("2574cb00", Some(0xd1)), ("d1d01a00", Some(0x3a)), ("fae27e00", None), ("ff94ba00", None)] {
         let case = format!("case c
 dib 0 1 1 8
 fill 0 0
@@ -121,8 +123,54 @@ maskblt 0 0 0 1 1 1 0 0 2 0 0 0xaacc0020
 dump 0
 end
 ");
-        let out = run_case(&parse_cases(&case)[0]).expect("maskblt");
-        assert!(out.iter().any(|l| l == &format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}");
+        match (run_case(&parse_cases(&case)[0]), index) {
+            (Ok(out), Some(index)) => assert!(out.contains(&format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}"),
+            (Err(kikizake::model::Fail::Unmodeled(id)), None) => assert_eq!(id.as_str(), "GDI.GRAD.HOLE", "{rgb}"),
+            (got, want) => panic!("{rgb}: {got:?}, not {want:?}"),
+        }
+    }
+}
+
+/// A pen of width 1 under a transform (GDI.MAP.DRAWADV) is a polygon about its centre: over
+/// every linear part of quarter steps up to 7/2 with an inverse, its ring is symmetric about the
+/// centre and turns one way at every corner. Where the circle becomes over half a pixel thick
+/// across its longer diameter, the ring reaches as far as the ellipse in 16 directions, to
+/// 3/4 of a pixel; a thinner one is that diameter and a pixel along an axis.
+#[test]
+fn stretched_pen_is_the_transformed_circle() {
+    use kikizake::model::gdipenxf::pen;
+    let steps = || (-14i16..=14).map(|v| f32::from(v) / 4.0);
+    let directions: Vec<(f64, f64)> = (0..16).map(|k| (f64::from(k) * std::f64::consts::PI / 8.0).sin_cos()).collect();
+    for (a, b) in steps().flat_map(|a| steps().map(move |b| (a, b))) {
+        for (c, d) in steps().flat_map(|c| steps().map(move |d| (c, d))) {
+            if a * d == b * c {
+                continue;
+            }
+            let ring = pen([a, b, c, d]);
+            let case = format!("[{a} {b} {c} {d}]: {ring:?}");
+            let n = ring.len();
+            assert!(n >= 4 && n % 2 == 0, "{case}");
+            for i in 0..n {
+                let (p, q, r) = (ring[i], ring[(i + 1) % n], ring[(i + 2) % n]);
+                assert_eq!((-p.0, -p.1), ring[(i + n / 2) % n], "{case}");
+                assert!((q.0 - p.0) * (r.1 - q.1) - (q.1 - p.1) * (r.0 - q.0) < 0, "{case}");
+            }
+            let (long, across) = (a.hypot(b).max(c.hypot(d)), (a * d - b * c).abs());
+            if across * 2.0 <= long {
+                let on_axis = |&(u, v): &(i32, i32)| matches!((u.abs(), v.abs()), (0, 8) | (8, 0));
+                assert!(n == 4 && ring.iter().filter(|p| on_axis(p)).count() >= 2, "{case}");
+                let reach = ring.iter().map(|&(u, v)| f64::from(u).hypot(f64::from(v))).fold(0.0, f64::max);
+                assert!((reach - (f64::from(long) * 8.0).max(8.0)).abs() <= 1.0, "{case}");
+                continue;
+            }
+            for &(x, y) in &directions {
+                let along = |u: f32, v: f32| f64::from(u) * x + f64::from(v) * y;
+                let ellipse = along(a, b).hypot(along(c, d)) * 8.0;
+                let polygon = ring.iter().map(|&(u, v)| f64::from(u) * x + f64::from(v) * y).fold(0.0, f64::max);
+                // (2/3 of a pixel where the curve is cut, and the vertices' rounding)
+                assert!((polygon - ellipse).abs() <= 12.0, "{case} toward ({x}, {y}): {polygon}, the ellipse {ellipse}");
+            }
+        }
     }
 }
 
@@ -888,4 +936,107 @@ end
             }
         }
     }
+}
+
+/// GDI.PLG.FORWARD, checked against the clause's own wording with independent exact arithmetic:
+/// for every general parallelogram (not a rectangle, not a quarter turn, not degenerate) whose
+/// corners lie in 0..=6 on an 8 x 8 32 bpp destination (so the bounding box inflated by one fits
+/// and neither the clip nor the memory bound takes part), from a 2 x 2, 3 x 2 and 2 x 3 source,
+/// every destination pixel is the last texel, in row-major source order, whose footprint's span
+/// on that scanline holds it. A texel's corners are scaled by w h to integers; the scanline's
+/// two active edges are the lines through the ordered corners (ordered on the unscaled
+/// parallelogram, y then x), each evaluated directly at a row rather than walked: the edge that
+/// enters at a band boundary at its own vertex's row, plus the scanlines since the scan reached
+/// that band (the two differ when the scaled texel's vertex rows are out of the unscaled order).
+#[test]
+fn plgblt_is_the_forward_texel_scan() {
+    // (num, den) with den > 0
+    fn ceil(n: i128, d: i128) -> i128 {
+        -((-n).div_euclid(d))
+    }
+    const N: i64 = 8;
+    let mut checked = 0u32;
+    for (w, h) in [(2i64, 2i64), (3, 2), (2, 3)] {
+        let color = |i: i64, j: i64| format!("{:02x}{:02x}8000", i + 1, j + 1);
+        let mut pokes = String::new();
+        for j in 0..h {
+            for i in 0..w {
+                pokes.push_str(&format!("poke 1 {i} {j} {}\n", color(i, j)));
+            }
+        }
+        for c in 0..7i64.pow(6) {
+            let mut k = c;
+            let mut next = || {
+                let v = k % 7;
+                k /= 7;
+                v
+            };
+            let (x0, y0, x1, y1, x2, y2) = (next(), next(), next(), next(), next(), next());
+            let (ux, uy, vx, vy) = (x1 - x0, y1 - y0, x2 - x0, y2 - y0);
+            let (fx, fy) = (x1 + vx, y1 + vy);
+            if !(0..=6).contains(&fx) || !(0..=6).contains(&fy) || ux * vy == uy * vx {
+                continue;
+            }
+            if (uy == 0 && vx == 0) || (ux == 0 && vy == 0 && uy.abs() == w && vx.abs() == h) {
+                continue; // GDI.PLG.RECT and GDI.PLG.TURN
+            }
+            // the reference: one scan-converted footprint per texel, later texels on top
+            let full = [(x0, y0), (x1, y1), (fx, fy), (x2, y2)];
+            let mut order = [0usize, 1, 2, 3];
+            order.sort_by_key(|&q| (full[q].1, full[q].0));
+            let d = i128::from(w * h);
+            let mut want = vec![vec![String::from("00000000"); N as usize]; N as usize];
+            for j in 0..h {
+                for i in 0..w {
+                    let corner = |q: usize| -> (i128, i128) {
+                        let (di, dj) = [(0, 0), (1, 0), (1, 1), (0, 1)][q];
+                        let (ii, jj) = (i128::from(i + di), i128::from(j + dj));
+                        (
+                            i128::from(x0) * d + i128::from(ux) * ii * i128::from(h) + i128::from(vx) * jj * i128::from(w),
+                            i128::from(y0) * d + i128::from(uy) * ii * i128::from(h) + i128::from(vy) * jj * i128::from(w),
+                        )
+                    };
+                    // the x of the edge line through corner a toward corner b, at integer row y
+                    let line = |a: usize, b: usize, y: i128| -> (i128, i128) {
+                        let u = matches!((a.min(b), a.max(b)), (0, 1) | (2, 3));
+                        let (dx, dy) = if u { (ux, uy) } else { (vx, vy) };
+                        let (ax, ay) = corner(a);
+                        if dy == 0 {
+                            (ax, d)
+                        } else {
+                            let (dx, dy) = (i128::from(dx), i128::from(dy));
+                            let (n, den) = (ax * dy + (y * d - ay) * dx, d * dy);
+                            if den < 0 { (-n, -den) } else { (n, den) }
+                        }
+                    };
+                    let [s0, s1, s2, s3] = order;
+                    let yb = order.map(|q| ceil(corner(q).1, d));
+                    // an entering edge starts at its own vertex's row, precomputed, and then
+                    // steps once a scanline from where the scan actually is
+                    let start2 = yb[0].max(yb[1]);
+                    let start3 = start2.max(yb[2]);
+                    for y in yb[0]..yb[3] {
+                        let (a, b) = if y < yb[1] {
+                            (line(s0, s1, y), line(s0, s2, y))
+                        } else if y < yb[2] {
+                            (line(s1, s3, yb[1] + (y - start2)), line(s0, s2, y))
+                        } else {
+                            (line(s1, s3, yb[1] + (y - start2)), line(s2, s3, yb[2] + (y - start3)))
+                        };
+                        let (lo, hi) = if a.0 * b.1 < b.0 * a.1 { (a, b) } else { (b, a) };
+                        for x in ceil(lo.0, lo.1)..ceil(hi.0, hi.1) {
+                            want[y as usize][x as usize] = color(i, j);
+                        }
+                    }
+                }
+            }
+            let case = format!("case c\ndib 0 {N} {N} 32\ndib 1 {w} {h} 32\n{pokes}plgblt 0 {x0} {y0} {x1} {y1} {x2} {y2} 1 0 0 {w} {h}\ndump 0\nend\n");
+            let out = run_case(&parse_cases(&case)[0]).unwrap_or_else(|e| panic!("{case}: {e:?}"));
+            let rows: Vec<String> = want.iter().map(|r| r.concat()).collect();
+            let at = out.iter().position(|l| l.starts_with("px 0 ")).expect("dump");
+            assert_eq!(out[at + 1..at + 1 + N as usize], rows[..], "{case}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 10_000, "{checked} parallelograms");
 }

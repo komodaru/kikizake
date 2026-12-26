@@ -1,0 +1,22 @@
+case file
+open 3
+isatty errno 25
+close 0
+isatty errno 9
+end
+case directory
+mkdir 0
+open 3
+isatty errno 25
+end
+case pipe
+pipe 3 4
+isatty errno 25
+isatty errno 25
+end
+case closed
+isatty errno 9
+isatty errno 9
+isatty errno 9
+end
+done

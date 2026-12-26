@@ -230,3 +230,65 @@ fn narrow_samples_are_uncovered() {
     let all: Vec<i64> = (0..10_000).map(|_| s.range(0, i64::MAX)).collect();
     assert_eq!(kikizake::lean::uncovered(&all), None);
 }
+
+/// Binary transport has the same hard failure boundaries as the text mirror.
+/// Exercise the actual CLI/child pipes with controlled numeric frames.
+#[cfg(unix)]
+#[test]
+fn batched_lean_rejects_wrong_missing_truncated_and_extra_answers() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::Command;
+    let dir = std::env::temp_dir().join(format!("kikizake-lean-batch-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let script = r#"#!/usr/bin/env python3
+import os, struct, sys
+mode = os.path.basename(sys.argv[0])
+i, o = sys.stdin.buffer, sys.stdout.buffer
+count = 0
+def read(n):
+    b = i.read(n)
+    if len(b) != n: raise ValueError("truncated request")
+    return b
+while True:
+    h = i.read(8)
+    if not h: break
+    if len(h) != 8: raise ValueError("partial header")
+    nl, arity, rows = struct.unpack("<HHI", h)
+    assert read(nl) == b"gl.control_index" and arity == 5
+    data = read(arity * rows * 8)
+    for a, b, u, v, c in struct.iter_unpack("<qqqqq", data):
+        if mode == "short" and count == 1: sys.exit(0)
+        if mode == "truncated" and count == 1:
+            o.write(b"\x01")
+            sys.exit(0)
+        if mode == "outside" and count == 0:
+            o.write(struct.pack("<H", 65535))
+        else:
+            o.write(struct.pack("<Hq", 1, a*u+b*v+c+(mode == "wrong" and count == 0)))
+        count += 1
+if mode == "extra": o.write(struct.pack("<H", 0))
+"#;
+    for (mode, code) in [("correct", 0), ("wrong", 1), ("outside", 1),
+                         ("short", 2), ("truncated", 2), ("extra", 2)] {
+        let p = dir.join(mode);
+        std::fs::write(&p, script).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let run = || Command::new(env!("CARGO_BIN_EXE_kikizake"))
+            .args(["lean", p.to_str().unwrap(), "--batch-shard", "0", "1", "gl.control_index"])
+            .output().unwrap();
+        let mut got = run();
+        for _ in 0..50 {
+            if !String::from_utf8_lossy(&got.stderr).contains("Text file busy") { break; }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            got = run();
+        }
+        assert_eq!(got.status.code(), Some(code), "{mode}: {:?}", got);
+        if mode == "correct" {
+            assert!(String::from_utf8_lossy(&got.stdout).contains("1 mirrors, 0 differ from the model"));
+        }
+        if mode == "short" { assert!(String::from_utf8_lossy(&got.stderr).contains("stopped answering")); }
+        if mode == "extra" { assert!(String::from_utf8_lossy(&got.stderr).contains("extra mirror answer")); }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+

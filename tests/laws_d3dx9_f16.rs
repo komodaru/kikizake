@@ -124,29 +124,49 @@ fn amd_halves_are_ties_to_even_for_every_float() {
     }), None);
 }
 
-/// D3DX9.F16 (x64 AuthenticAMD's rest): a NaN as -131008; a number clamped to
-/// +-131008 and v rounded as the f32 sum 8193 v less 8192 v gives it (the sum rounded to 24
-/// bits with ties to even: the half's step, twice it where 8193 v passes the binade), a
-/// magnitude below 2^-14 then rounded to 2^-37 with ties to even, the half's bits truncated
+/// D3DX9.F16 (x64 AuthenticAMD's rest): a NaN 0xffff; infinities and past 131008 the
+/// sign's 0x7fff; the magnitude first rounded to the significand's top 11 bits with ties
+/// to even (a carry into the exponent), then into the half with the step truncated, so a
+/// normal rounds once and a denormal twice (MEASURED golden d3dx9-64 f16-*, all 107 array
+/// rests, and D3DX9.LOAD.F16RANGE's b75ffa2a 80e0 the double rounding; the clean-room sum
+/// trick rounds the ties of 0x3fdd3000's kind down and is wrong)
 #[test]
-fn amd_rest_is_the_sum_trick_for_every_float() {
+fn amd_rest_rounds_then_truncates_for_every_float() {
     assert_eq!(all_u32(|x| {
         let r = f16_x64_tail(x);
-        let x = if x & 0x7fff_ffff > 0x7f80_0000 { 0xc7ff_e000 } else { x };
-        let i = x & 0x7fff_ffff;
-        let (m, e) = exact(i.min(0x47ff_e000));
+        let mag = x & 0x7fff_ffff;
+        if mag > 0x7f80_0000 {
+            return r == 0xffff;
+        }
+        if mag > 0x47ff_efff {
+            return r == sign(x) | 0x7fff;
+        }
+        let (m, e) = exact(mag);
         if m == 0 {
             return r == sign(x);
         }
-        // (8193 m 2^e rounded to 24 bits at step 2^t, less 8192 m 2^e, in steps of 2^(t - 1):
-        // the sum has at most 38 bits, so t - e is at most 14)
-        let s = m * 8193;
-        let t = binade(s, e) - 23;
-        let c = if t >= e { (m << 14) >> (t - e) } else { (m << 14) << (e - t) };
-        let v = 2 * steps(s, e, t, Ties::Even) - c;
-        let (v, ve) = pre(v, t - 1, Ties::Even);
-        r == with_sign(x, half_of(v, ve, Ties::Trunc))
+        // (the f32 significand's bit 13: at the binade's step 2^(k - 10), fixed at 2^-136
+        // for a denormal float)
+        let q = if mag >> 23 & 0xff == 0 { -136 } else { binade(m, e) - 10 };
+        let v = steps(m, e, q, Ties::Even);
+        r == with_sign(x, half_of(v, q, Ties::Trunc))
     }), None);
+}
+
+/// Tiny inputs keep the sign, including subnormal inputs and the fast-path boundary.
+#[test]
+fn tiny_amd_bulk_halves_keep_the_sign() {
+    for mag in [0, 1, 0x007f_ffff, 0x0080_0000, 0x327f_ffff, 0x3280_0000, 0x3280_0001, 0x3300_0000] {
+        for s in [0, 0x8000_0000] {
+            let x = s | mag;
+            assert_eq!(f16_x64(x), sign(x), "{x:#010x}");
+        }
+    }
+    // The documented double-rounded case above the first midpoint must still round up.
+    for s in [0, 0x8000_0000] {
+        let x = s | 0x3300_0401;
+        assert_eq!(f16_x64(x), sign(x) | 1, "{x:#010x}");
+    }
 }
 
 /// D3DX9.F32: every half as its value, exponent 31 a number like the others (no infinities or

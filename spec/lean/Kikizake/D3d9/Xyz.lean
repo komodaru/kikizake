@@ -1,10 +1,10 @@
 import Kikizake.Mirror
 import Kikizake.F32
 import Kikizake.D3d9.Line
-/-! Direct3D 9's untransformed vertices (spec/d3d9draw.txt D3D9.DRAW.XYZ, DRAW.XYZ.CLIP) and the
+/-! Direct3D 9's untransformed vertices (spec/d3d9draw.txt D3D9.DRAW.XYZ, DRAW.XYZ.DEPTH, DRAW.XYZ.CLIP) and the
 perspective-correct attributes of pretransformed ones (DRAW.RHW), in binary32 (Kikizake.F32) as
-src/model/d3d9draw.rs `transform_xyz`, `clip_xyz`, `xyz_vertex`, `rhw_attrs` and `rhw_value`
-compute them (mirrors `d3d9.xyz`, `d3d9.clipxyz`, `d3d9.xyzvertex`, `d3d9.rhw`). -/
+src/model/d3d9draw.rs `transform_xyz`, `clip_depth`, `clip_xyz`, `xyz_vertex`, `rhw_attrs` and
+`rhw_value` compute them (mirrors `d3d9.xyz`, `d3d9.clipdepth`, `d3d9.clipxyz`, `d3d9.xyzvertex`, `d3d9.rhw`). -/
 namespace Kikizake.D3d9.Xyz
 
 open Kikizake.F32 (add sub mul div lt isNaN)
@@ -128,6 +128,47 @@ theorem pass_keeps (plane : Nat) (poly : List CV) (h : ∀ v ∈ poly, ge0 (dist
         List.append_nil, List.singleton_append]
       rw [ih (fun v hv => h v (by simp [hv])) nr (fun v hv => hq v (by simp [hv])) (by simpa using hl)]
 
+/-- a color's nearest 8-bit share, half to even (2^23 added leaves no room for a fraction) -/
+def byteShare (x : Nat) : Nat := div (sub (add (mul x 0x437f0000) 0x4b000000) 0x4b000000) 0x437f0000
+
+/-- the depth planes: z, then w - z -/
+def depth (q : List Nat) (far : Bool) : Nat := if far then sub (q.getD 3 0) (q.getD 2 0) else q.getD 2 0
+
+/-- the last vertex first -/
+def lastFirst (poly : List CV) : List CV := poly.drop (poly.length - 1) ++ poly.take (poly.length - 1)
+
+/-- one depth plane: kept as it is with no vertex outside, else turned to start at its last vertex
+and cut, a new vertex's colors (attributes 1 .. 8) rounded to 8 bits -/
+def depthPass (far : Bool) (poly : List CV) : List CV :=
+  if poly.all (fun v => ge0 (depth v.q far)) then poly
+  else
+    let p := lastFirst poly
+    (p.zip (p.drop 1 ++ p.take 1)).flatMap fun (p, q) =>
+      let dp := depth p.q far
+      let dq := depth q.q far
+      (if ge0 dp then [p] else []) ++
+        (if ge0 dp != ge0 dq then
+          let t := div dp (sub dp dq)
+          let l := lerpL t p.at' q.at'
+          [⟨lerpL t p.q q.q, (List.range l.length).map fun k => if 1 ≤ k ∧ k ≤ 8 then byteShare (l.getD k 0) else l.getD k 0⟩] else [])
+
+/-- D3D9.DRAW.XYZ.DEPTH: the triangle clipped to 0 <= z, then to z <= w; none when no vertex is
+outside -/
+def clipDepth (poly : List CV) : Option (List CV) :=
+  let near := depthPass false poly
+  if poly.all (fun v => ge0 (depth v.q false)) && near.all (fun v => ge0 (depth v.q true)) then none
+  else some (depthPass true near)
+
+/-- D3D9.DRAW.XYZ.DEPTH: a triangle between the planes is not clipped -/
+theorem depth_none (poly : List CV) (h : ∀ v ∈ poly, ∀ far, ge0 (depth v.q far) = true) : clipDepth poly = none := by
+  have a : ∀ far, poly.all (fun v => ge0 (depth v.q far)) = true := fun far => List.all_eq_true.mpr fun v hv => h v hv far
+  simp [clipDepth, depthPass, a]
+
+/-- D3D9.DRAW.XYZ.DEPTH: turning the polygon keeps its vertices -/
+theorem last_first (poly : List CV) (v : CV) : v ∈ lastFirst poly ↔ v ∈ poly := by
+  unfold lastFirst
+  rw [List.mem_append, or_comm, ← List.mem_append, List.take_append_drop]
+
 /-- D3D9.DRAW.XYZ.CLIP: a clipped vertex on the screen: x, y half a pixel up and left of the
 viewport's, rhw, its position unshifted -/
 def vertex (q : List Nat) (vx vy vw vh : Int) : Nat × Nat × Nat × List Nat :=
@@ -180,6 +221,16 @@ def mirrors : List Mirror := [
       if ws.length != 3 * (4 + k) then none
       let vs := [0, 1, 2].map fun i => let v := (ws.drop (i * (4 + k))).take (4 + k); (⟨v.take 4, v.drop 4⟩ : CV)
       match clipXyz vs vw vh with
+      | none => pure [-1]
+      | some out => pure (out.flatMap fun v => (v.q ++ v.at').map fun b => (F32.canon b : Int))
+    | _ => none⟩,
+  ⟨"d3d9.clipdepth", fun
+    | n :: rest => do
+      let k ← nat n
+      let ws ← rest.mapM nat
+      if ws.length != 3 * (4 + k) then none
+      let vs := [0, 1, 2].map fun i => let v := (ws.drop (i * (4 + k))).take (4 + k); (⟨v.take 4, v.drop 4⟩ : CV)
+      match clipDepth vs with
       | none => pure [-1]
       | some out => pure (out.flatMap fun v => (v.q ++ v.at').map fun b => (F32.canon b : Int))
     | _ => none⟩,

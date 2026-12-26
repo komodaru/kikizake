@@ -1,13 +1,70 @@
 import csv
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import build
 import windows
 from catalog import Catalog, tokens
 
 
+# Rules for answers no recording holds (setters that print only their failures). A new rule binds.
+UNBOUND = {
+    ("d9fvf", r"fvf hr"),
+    ("d9palette", r"palette hr"),
+    ("d9scissor", r"scissor hr"),
+    ("d9settex", r"settex hr"),
+    ("d9target", r"target depth failed"),
+    ("d9texfill", r"texfill hr"),
+    ("d9viewport", r"viewport hr"),
+    ("d9xform", r"xform hr"),
+    ("device11b", r"device11b failed"),
+    ("draw", r"draw hr"),
+    ("open", r"open = (?:[0-9a-fA-F]+ ){5}"),
+    ("open 2 0 kmt", r"open hr"),
+    ("rs set", r"rs -?\d+ set hr"),
+    ("ss set", r"ss -?\d+ -?\d+ set hr"),
+    ("tss set", r"tss -?\d+ -?\d+ set hr"),
+    ("x9load", r"load hr"),
+    ("x9loadtex", r"load hr"),
+}
+
+
 class Rules(unittest.TestCase):
+    def test_every_rule_binds_a_recorded_answer(self):
+        root = Path(__file__).parents[2]
+        self.assertEqual({rule[:2] for rule in windows.unbound(root, windows.RULES)}, UNBOUND)
+        # (a label that stops before the line's end is dead unless the rule asks for whole lines)
+        part = ("rootread12", "read old hr 00000000", "D3D12CreateRootSignatureDeserializer")
+        whole = ("rootread12", "read old hr 00000000 made", "D3D12CreateRootSignatureDeserializer", True)
+        self.assertEqual(windows.unbound(root, {"d3d12root": [part, whole]}), {part})
+
+    def test_every_probe_rule_binds_a_recorded_answer(self):
+        root = Path(__file__).parents[2]
+        self.assertEqual(windows.probe_unbound(root), set())
+        self.assertEqual(windows.probe_arches(root, "ddraw"), ("32", "64"))
+        self.assertEqual(windows.probe_arches(root, "ddmode"), ("32",))
+        bound = windows.probe_bound(
+            root,
+            "dxgienum",
+            windows.PROBE_RULES["dxgienum"][0],
+            "64",
+        )
+        self.assertEqual(len(bound), 1)
+        self.assertEqual(bound[0][0], "IDXGIFactory1_EnumAdapters")
+
+    def test_marker_probe_output_is_bound(self):
+        root = Path(__file__).parents[2]
+        bound32 = windows.probe_marker_bound(root, "ddapisweep", "32")
+        bound64 = windows.probe_marker_bound(root, "ddapisweep", "64")
+        self.assertEqual(len(bound32), 310)
+        self.assertEqual(len(bound64), 306)
+        self.assertEqual(len({row[0] for row in bound32}), 310)
+        self.assertIn("DirectDrawEnumerateA", {row[0] for row in bound32})
+        self.assertIn("IDirectDrawSurface7_SetPriority", {row[0] for row in bound32})
+        self.assertNotIn("IDirectDrawSurface7_SetPriority", {row[0] for row in bound64})
+
     def test_docs_alone_have_no_weight(self):
         self.assertEqual(build.state({"doc": "p", "proof": "q"}, []), 0)
         self.assertEqual(build.state({"call": "p"}, []), 2)
@@ -26,6 +83,55 @@ class Rules(unittest.TestCase):
         self.assertEqual(list(windows.architectures("# x86 only")), ["32"])
         self.assertEqual(list(windows.architectures("# x64 only")), ["64"])
         self.assertEqual(list(windows.architectures("case both")), ["32", "64"])
+
+    def test_expected_crash_prefix_policy(self):
+        suite, arch = "d3d10draw", "32"
+        status, final_case, digest, unrun = windows.EXPECTED_CRASHES[suite, arch]
+        inputs = windows.cases(
+            "case prior\ncommand\n"
+            f"case {final_case}\ncommand\n"
+        )
+
+        def validate(
+            output_cases,
+            exit_status=str(status),
+            source_hash=digest,
+            header=f"kikizake {suite}",
+            done=False,
+        ):
+            text = header + "\n" + "".join(f"case {case}\nresult\n" for case in output_cases)
+            if done:
+                text += "done\n"
+            return windows.validate_crash_prefix(suite, arch, exit_status, source_hash, digest, text.encode(), inputs)
+
+        self.assertEqual(validate(["prior", final_case]), (final_case, unrun))
+        with self.assertRaisesRegex(ValueError, "exit status"):
+            validate(["prior", final_case], str(status + 1))
+        with self.assertRaisesRegex(ValueError, "case order"):
+            validate(["prior"])
+        with self.assertRaisesRegex(ValueError, "case order"):
+            validate([final_case, "prior"])
+        with self.assertRaisesRegex(ValueError, "source"):
+            validate(["prior", final_case], source_hash="stale")
+        with self.assertRaisesRegex(ValueError, "header"):
+            validate(["prior", final_case], header=f"kikizake {suite}-64")
+        with self.assertRaisesRegex(ValueError, "completed"):
+            validate(["prior", final_case], done=True)
+        unrun_inputs = windows.cases(
+            "case prior\ncommand\n"
+            f"case {final_case}\ncommand\n"
+            "case unexpected-unrun\ncommand\n"
+        )
+        with self.assertRaisesRegex(ValueError, "unrun case suffix"):
+            windows.validate_crash_prefix(
+                suite,
+                arch,
+                str(status),
+                digest,
+                digest,
+                (f"kikizake {suite}\ncase prior\nresult\ncase {final_case}\nresult\n").encode(),
+                unrun_inputs,
+            )
 
     def test_case_quality(self):
         for value in ["out golden", "out same", "out unknown"]:
@@ -59,6 +165,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(c.resolve("IChild_Draw"), {("G", "IBase", "Draw")})
         self.assertEqual(len(c.entries), 1)
         self.assertEqual(c.entries["G", "IBase", "Draw"][3], 2)
+        c = Catalog([
+            "a\tfunction\tN.One\tApis\tGetDeviceID\tone.dll\tGetDeviceID",
+            "a\tfunction\tN.Two\tApis\tGetDeviceID\ttwo.dll\tGetDeviceID",
+        ])
+        self.assertEqual(len(c.resolve("GetDeviceID")), 2)
+        self.assertEqual(c.resolve("N.One.GetDeviceID"), {("N.One", "Apis", "GetDeviceID")})
 
     def test_no_comments_or_message_text(self):
         self.assertEqual(
@@ -67,13 +179,40 @@ class Rules(unittest.TestCase):
         )
 
     def test_offline_index(self):
-        html = (build.REPORT / "index.html").read_text(encoding="utf8")
-        data = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
-        payload = json.loads(data)
-        self.assertEqual(len(payload["rows"]), build.PIN["names"])
-        self.assertIn("Windows.Win32.Graphics.Gdi.BitBlt", payload["details"])
-        self.assertEqual(payload["version"], build.VERSION)
-        self.assertNotIn("/*LEDGER*/", html)
+        with tempfile.TemporaryDirectory() as directory:
+            temporary = Path(directory)
+            root = temporary / "snapshot"
+            root.mkdir()
+            sha = build.snapshot(build.ROOT, "HEAD", root)
+            report = temporary / "report"
+            build.generate(root, sha, build.ROOT / "target" / "win32.tsv", report)
+            html = (report / "index.html").read_text(encoding="utf8")
+            data = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
+            payload = json.loads(data)
+            self.assertEqual(len(payload["rows"]), build.PIN["names"])
+            self.assertIn("Windows.Win32.Graphics.Gdi.BitBlt", payload["details"])
+            self.assertEqual(payload["version"], build.VERSION)
+            for row in payload["rows"]:
+                self.assertEqual(len(row), 12)
+                self.assertEqual(row[9], row[10] > 0)
+                self.assertEqual(row[10], len(row[11]))
+            dxc_create = next(
+                row
+                for row in payload["rows"]
+                if row[0] == "Graphics.Direct3D.Dxc" and row[2] == "DxcCreateInstance"
+            )
+            self.assertTrue(dxc_create[9])
+            self.assertGreater(dxc_create[10], 0)
+            self.assertIn(
+                "tests/windows_dxc_api.rs",
+                {source["source"] for source in dxc_create[11]},
+            )
+            self.assertIn('id="tests"', html)
+            self.assertIn('value="present"', html)
+            self.assertIn('value="absent"', html)
+            self.assertIn("テスト存在 / ソース数", html)
+            self.assertIn('href="api-tests.csv"', html)
+            self.assertNotIn("/*LEDGER*/", html)
 
     def test_report_keys_and_counts(self):
         out = build.REPORT
@@ -91,6 +230,110 @@ class Rules(unittest.TestCase):
             self.assertEqual(v["status"] == build.TAGS[4], any((k, a) in obs for a in ["32", "64"]))
         self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], build.TAGS[4])
         self.assertIn("runner/wicimage.c", rows["Windows.Win32.System.Com.ISequentialStream.Read"]["runner"])
+
+    def test_pdb_utils_v1_presence_tracks_legacy_interface_calls(self):
+        with (build.ROOT / "target" / "win32.tsv").open(encoding="utf8") as f:
+            cat = Catalog(f)
+        rows = build.test_presence(cat)
+        symbols = {
+            row[1]
+            for row in rows
+            if row[2] == "native-integration" and row[3] == "tests/windows_dxc_pdb_api.rs"
+        }
+        self.assertTrue(
+            {
+                "IDxcPdbUtils2_Load",
+                "IDxcPdbUtils2_IsFullPDB",
+            }
+            <= symbols
+        )
+        # v1 getters are present only because the native test now calls them
+        # through the separately created IDxcPdbUtils pointer.
+        self.assertEqual(
+            {symbol for symbol in symbols if symbol.startswith("IDxcPdbUtils_")},
+            {
+                "IDxcPdbUtils_Load",
+                "IDxcPdbUtils_GetSourceCount",
+                "IDxcPdbUtils_GetSource",
+                "IDxcPdbUtils_GetSourceName",
+                "IDxcPdbUtils_GetFlagCount",
+                "IDxcPdbUtils_GetFlag",
+                "IDxcPdbUtils_GetArgCount",
+                "IDxcPdbUtils_GetArg",
+                "IDxcPdbUtils_GetArgPairCount",
+                "IDxcPdbUtils_GetArgPair",
+                "IDxcPdbUtils_GetDefineCount",
+                "IDxcPdbUtils_GetDefine",
+                "IDxcPdbUtils_GetTargetProfile",
+                "IDxcPdbUtils_GetEntryPoint",
+                "IDxcPdbUtils_GetMainFileName",
+                "IDxcPdbUtils_GetHash",
+                "IDxcPdbUtils_GetName",
+                "IDxcPdbUtils_GetVersionInfo",
+                "IDxcPdbUtils_SetCompiler",
+                "IDxcPdbUtils_CompileForFullPDB",
+                "IDxcPdbUtils_OverrideArgs",
+                "IDxcPdbUtils_OverrideRootSignature",
+                "IDxcPdbUtils_IsFullPDB",
+                "IDxcPdbUtils_GetFullPDB",
+            },
+        )
+        self.assertTrue(
+            all(
+                len(cat.resolve(build.NATIVE_API_ALIASES.get(symbol, symbol))) == 1
+                for symbol in symbols
+            ),
+            "PDB v1/v2 declaring-interface symbols must each resolve uniquely",
+        )
+
+    def test_api_test_presence_integrity_and_counts(self):
+        with (build.ROOT / "target" / "win32.tsv").open(encoding="utf8") as f:
+            cat = Catalog(f)
+        rows = build.test_presence(cat)
+        self.assertTrue(rows)
+        self.assertEqual(len({tuple(row) for row in rows}), len(rows))
+
+        api_ids = {build.api_id(key) for key in cat.entries}
+        for api_id, symbol, source_type, source, suite, test_name, selector, resolution in rows:
+            self.assertTrue(symbol and source and test_name)
+            self.assertIn(source_type, {"windows-case", "native-integration"})
+            if resolution == "resolved":
+                self.assertIn(api_id, api_ids)
+            else:
+                self.assertEqual(source_type, "windows-case")
+                self.assertIn(resolution, {"unmapped", "ambiguous"})
+            if source_type == "native-integration":
+                self.assertTrue((build.ROOT / source).is_file(), source)
+
+        native = [r for r in rows if r[2] == "native-integration"]
+        self.assertTrue(native)
+        api_test_sources = {
+            path.relative_to(build.ROOT).as_posix()
+            for path in (build.ROOT / "tests").glob("windows_*_api.rs")
+        }
+        self.assertLessEqual(api_test_sources, set(build.NATIVE_API_TESTS))
+        self.assertEqual(
+            {r[3] for r in native},
+            set(build.NATIVE_API_TESTS),
+        )
+        self.assertTrue(all(r[7] == "resolved" and r[0] for r in native))
+        for source_name, catalog_name in build.NATIVE_API_ALIASES.items():
+            alias_rows = [r for r in native if r[1] == source_name]
+            matches = cat.resolve(catalog_name)
+            self.assertEqual(len(alias_rows), 1)
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(alias_rows[0][0], build.api_id(next(iter(matches))))
+
+        columns = (
+            "id symbol source_type source suite test_name selector resolution"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            build.csv_file(out, "api-tests", columns, rows)
+            with (out / "api-tests.csv").open(encoding="utf-8-sig", newline="") as f:
+                saved = list(csv.reader(f))
+            self.assertEqual(saved[0], columns.split())
+            self.assertEqual(saved[1:], [[str(value) for value in row] for row in rows])
 
     def test_behavioral_depth_is_distinct_cases(self):
         out = build.REPORT

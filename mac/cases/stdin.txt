@@ -1,0 +1,31 @@
+# kikizake-mac suite stdin (mac/README.md). Made by `kikizake-mac gen stdin`.
+case stdin
+feed abcdef
+feed ghij
+fstat 0
+read 0 0
+read 0 2
+fstat 0
+lseek 0 0 1
+pread 0 1 0
+write 0 x
+fcntl 0 1 0
+fcntl 0 3 0
+fsync 0
+take 0 0 2
+mmap 0 4096 3 0x1012 -1 0
+take 0 4095 2
+take 0 0 2
+pages
+dup 0
+read 3 16
+read 3 16
+read 0 16
+read 0 16
+fstat 0
+isatty 0
+close 0
+isatty 0
+read 0 1
+read 3 1
+end

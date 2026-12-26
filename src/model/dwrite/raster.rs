@@ -299,13 +299,19 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
             Scale::Direct
         }
     };
+    let dropout = Dropout::at(em);
     for r in rects(p, em, g, scale, x4, y4, run) {
-        lit.extend(aliased(&r, Dropout::at(em))?);
-        on.extend(aliased(&r, Dropout::On)?);
+        lit.extend(aliased(&r, dropout)?);
+        if dropout == Dropout::Off {
+            on.extend(aliased(&r, Dropout::On)?);
+        }
     }
     let cleartype = matches!(mode, Mode::ClearType | Mode::CtNatural | Mode::CtGdi | Mode::CtGdiNatural);
     let val = values(&lit, g, cleartype);
-    let bound = values(&on, g, cleartype);
+    // At sizes with dropout enabled, the texture itself is the bounds
+    // raster, and the same sample conversion applies to both.
+    let bounds = (dropout == Dropout::Off).then(|| values(&on, g, cleartype));
+    let bound = bounds.as_ref().unwrap_or(&val);
     let bpp = if cleartype { 3 } else { 1 };
     let mut out = Vec::new();
     let xs = bound.keys().map(|k| k.0.div_euclid(bpp));

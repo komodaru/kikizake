@@ -120,12 +120,12 @@ fn heaps_take_the_clause() {
 /// a grid of descriptions: every dimension 0..5, sizes at the edges, 1 and 2 slices, mip levels
 /// 0..2, every format id 0..191, 1 and 4 samples, layouts 0..3, the flags 0, RT, DS, UAV, RT|UAV,
 /// ALLOW_CROSS_ADAPTER, USE_TIGHT_ALIGNMENT
-fn descs(each: &mut dyn FnMut(&Desc)) {
+fn descs_with_formats(formats: impl Iterator<Item = u32> + Clone, each: &mut dyn FnMut(&Desc)) {
     for dim in 0..=5 {
         for (w, h) in [(0u32, 1u32), (1, 1), (64, 64), (65, 33), (256, 1), (16384, 16384), (16385, 1)] {
             for d in [1u32, 2] {
                 for mips in 0..=2 {
-                    for fmt in 0..=191 {
+                    for fmt in formats.clone() {
                         for samples in [1u32, 4] {
                             for layout in 0..=3 {
                                 for flags in [0u32, 1, 2, 4, 5, 0x10, 0x400] {
@@ -137,6 +137,36 @@ fn descs(each: &mut dyn FnMut(&Desc)) {
                 }
             }
         }
+    }
+}
+
+fn descs(each: &mut dyn FnMut(&Desc)) {
+    descs_with_formats(0..192, each);
+}
+
+fn format_shard(worker: usize, workers: usize) -> impl Iterator<Item = u32> + Clone {
+    (u32::try_from(worker).unwrap_or(192)..192).step_by(workers)
+}
+
+// A placed-resource check is independent for each description. Interleave
+// formats across the same runner's workers to distribute cheap invalid and
+// expensive valid descriptions without changing the Cartesian product.
+fn parallel_descs(each: impl Fn(&Desc) + Sync) {
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get()).min(16);
+    std::thread::scope(|scope| {
+        for worker in 0..workers {
+            let each = &each;
+            scope.spawn(move || descs_with_formats(format_shard(worker, workers), &mut |d| each(d)));
+        }
+    });
+}
+
+#[test]
+fn format_shards_partition_the_grid() {
+    for workers in 1..=16 {
+        let mut formats: Vec<_> = (0..workers).flat_map(|worker| format_shard(worker, workers)).collect();
+        formats.sort_unstable();
+        assert_eq!(formats, (0..192).collect::<Vec<_>>());
     }
 }
 
@@ -278,20 +308,29 @@ fn clears_refuse_formats_without_a_target() {
 /// description of the grid
 #[test]
 fn placed_resources_fit_their_heap() {
-    descs(&mut |d| {
+    parallel_descs(|d| {
+        let kind = if d.dim == 1 { 0x4 } else if d.flags & 3 != 0 { 0x40 } else { 0x80 };
+        let mut allocation = None;
         for heap in [Heap::Default, Heap::Upload, Heap::Readback] {
-            for hflags in [0u32, 0xc0, 0x84, 0x44] {
-                for hsize in [65536u64, 4 << 20, 16 << 20] {
-                    for off in [0u64, 4096, 65536, 4 << 20, 12 << 20] {
-                        for state in [0u32, 0xac3] {
-                            let c = create_hr(heap, state, d).unwrap();
+            for state in [0u32, 0xac3] {
+                // The reference creation result depends on this description,
+                // heap and state, not the placement arguments. The allocation
+                // depends only on the description. Reuse those exact values,
+                // but call placed_hr for every original tuple.
+                let c = create_hr(heap, state, d).unwrap();
+                let size_align = if c == S_FALSE {
+                    Some(*allocation.get_or_insert_with(|| alloc(d).unwrap()))
+                } else {
+                    None
+                };
+                for hflags in [0u32, 0xc0, 0x84, 0x44] {
+                    for hsize in [65536u64, 4 << 20, 16 << 20] {
+                        for off in [0u64, 4096, 65536, 4 << 20, 12 << 20] {
                             let got = placed_hr(heap, hflags, hsize, off, state, d).unwrap();
-                            let want = if c != S_FALSE {
-                                c
-                            } else {
-                                let kind = if d.dim == 1 { 0x4 } else if d.flags & 3 != 0 { 0x40 } else { 0x80 };
-                                let (size, al) = alloc(d).unwrap();
-                                if hflags & kind != 0 || d.samples > 1 || off % al != 0 || off + size > hsize { E_INVALIDARG } else { S_OK }
+                            let want = match size_align {
+                                Some((size, al)) if hflags & kind != 0 || d.samples > 1 || off % al != 0 || off + size > hsize => E_INVALIDARG,
+                                Some(_) => S_OK,
+                                None => c,
                             };
                             assert_eq!(got, want, "{heap:?} {hflags:#x} {hsize} {off} {state:#x} {d:?}");
                         }

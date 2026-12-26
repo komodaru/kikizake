@@ -2,7 +2,8 @@ import Kikizake.Mirror
 import Kikizake.F32
 /-! Direct3D 9's sets of texture coordinates (D3D9.STAGE.TCI) as src/model/d3d9draw.rs picks
 them: `slots` `tci_slots`, `row` `coord_row`, and a stage's texture matrix (D3D9.STAGE.TEXXFORM)
-`texTransform` `tex_transform` (mirrors `d3d9.slots`, `d3d9.row`, `d3d9.ttf`). -/
+`texTransform` `tex_transform`, `placedTci` `placed_tci`, `stray` `stray` (mirrors `d3d9.slots`,
+`d3d9.row`, `d3d9.ttf`, `d3d9.placedtci`, `d3d9.stray`). -/
 namespace Kikizake.D3d9.Coord
 
 /-- what tells sets apart: the TEXCOORDINDEX, the TEXTURETRANSFORMFLAGS and the stage whose
@@ -91,22 +92,81 @@ theorem slots_sets (keys : List Key) (cops : List Nat) (s : List Key) (h : slots
         · right; exact hx
     · simp at h
 
+/-- the TEXCOORDINDEX stage st reads a transformed vertex of `count` sets by: the set its low word
+names, none (0xffff) where it has a generation mode and the vertex no set of the stage's number -/
+def placedTci (tci st count : Nat) : Nat := if tci / 65536 ≠ 0 ∧ count ≤ st then 0xffff else tci % 65536
+
+/-- D3D9.STAGE.TCI: on a transformed vertex no mode generates (the high word is gone), a stage
+without a mode or with a set of its own number reads the set it names, another one none -/
+theorem placed_tci (tci st count : Nat) :
+    placedTci tci st count < 65536 ∧ (tci < 65536 → placedTci tci st count = tci) ∧
+      (st < count → placedTci tci st count = tci % 65536) ∧ (65536 ≤ tci → count ≤ st → placedTci tci st count = 0xffff) := by
+  unfold placedTci
+  refine ⟨?_, fun _ => ?_, fun _ => ?_, fun _ _ => ?_⟩ <;> split <;> omega
+
+/-- Direct3D 8's generation mode of a TEXCOORDINDEX (no SPHEREMAP: 4 passes the set through) -/
+def generates (tci : Nat) : Bool := tci / 65536 ≠ 0 && tci / 65536 ≠ 4
+
+/-- what Direct3D 8 reads of a set the vertex lacks: 0 (0, 0), 1 the first set (or the position), 2
++ i what stage i generates; from the enabled stages' keys, the first at number `at'` -/
+def strayFrom (count : Nat) : Nat → List Key → Nat
+  | _, [] => 0
+  | at', k :: ks =>
+    if generates k.1 then (if at' = 0 then 1 else 2 + at')
+    else if k.2.1 ≠ 0 ∧ k.1 % 65536 < count then 1
+    else strayFrom count (at' + 1) ks
+
+/-- the stages up to the first COLOROP DISABLE -/
+def stray (keys : List Key) (cops : List Nat) (count : Nat) : Nat :=
+  strayFrom count 0 (((keys.zip cops).takeWhile (fun e => e.2 != 1)).map (·.1))
+
+/-- D3D9.STAGE.STRAY: a first stage that generates gives the first set; one of a set passed through
+or lacking leaves it to the next stages; without a stage that makes coordinates (0, 0) -/
+theorem stray_first (count : Nat) (k : Key) (ks : List Key) (cop : Nat) (cops : List Nat) (h : cop ≠ 1) :
+    (generates k.1 = true → stray (k :: ks) (cop :: cops) count = 1) ∧
+    (generates k.1 = false → k.2.1 ≠ 0 → k.1 % 65536 < count → stray (k :: ks) (cop :: cops) count = 1) ∧
+    stray (k :: ks) (1 :: cops) count = 0 := by
+  refine ⟨fun g => ?_, fun g f l => ?_, ?_⟩ <;> simp_all [stray, strayFrom]
+
+/-- D3D9.STAGE.STRAY: the stage generated from is one that generates, past the first -/
+theorem stray_made (count : Nat) (ks : List Key) : ∀ at' i, strayFrom count at' ks = 2 + i →
+    0 < i ∧ at' ≤ i ∧ ∃ k, ks[i - at']? = some k ∧ generates k.1 = true := by
+  induction ks with
+  | nil => intro at' i h; simp [strayFrom] at h; omega
+  | cons k ks ih =>
+    intro at' i h
+    unfold strayFrom at h
+    split at h
+    · rename_i g
+      split at h
+      · omega
+      · have : at' = i := by omega
+        subst this
+        exact ⟨by omega, Nat.le_refl _, k, by simp, g⟩
+    · split at h
+      · omega
+      · have ⟨a, b, k', hk, g⟩ := ih (at' + 1) i h
+        refine ⟨a, by omega, k', ?_, g⟩
+        have e : i - at' = (i - (at' + 1)) + 1 := by omega
+        rw [e, List.getElem?_cons_succ]
+        exact hk
+
 /-- the row of set `set` of the vertex's sets (tex: their words; sizes: each set's count): its
-coordinates, then 1, then 0, past the sets (0, 0, 1, 0); and as passed through, (0, 0) for a
-set past them or of one coordinate -/
+coordinates, then 1, then 0, past the sets (0, 1, 0, 0), one coordinate of 0; and as passed
+through, (0, 0) for a set past them or of one coordinate -/
 def row (tex sizes : List Nat) (set : Nat) : Option (List Nat × List Nat) :=
   match sizes[set]? with
-  | none => some ([0, 0, 0x3f800000, 0], [0, 0, 0x3f800000, 0])
+  | none => some ([0, 0x3f800000, 0, 0], [0, 0, 0, 0])
   | some n => do
     let o := (sizes.take set).foldl (· + ·) 0
     let r ← [0, 1, 2, 3].mapM fun k => if k < n then tex[o + k]? else if k = n then some 0x3f800000 else some 0
     pure (r, if 2 ≤ n then r else [0, 0, r.getD 2 0, r.getD 3 0])
 
-/-- D3D9.STAGE.TCI: a set past the vertex's is (0, 0, 1, 0) either way; a set of two read after
+/-- D3D9.STAGE.TCI: a set past the vertex's is a set of one coordinate, 0; a set of two read after
 the sets before it is (u, v, 1, 0), of three (u, v, w, 1), of four as it is; a set of one is
 (u, 1, 0, 0) to a texture matrix and passed through as (0, 0) -/
 theorem row_sets (tex sizes : List Nat) (set a b u v w q : Nat) (h : sizes.length ≤ set) :
-    row tex sizes set = some ([0, 0, 0x3f800000, 0], [0, 0, 0x3f800000, 0]) ∧
+    row tex sizes set = some ([0, 0x3f800000, 0, 0], [0, 0, 0, 0]) ∧
     row [a, b, u, v] [2, 2] 1 = some ([u, v, 0x3f800000, 0], [u, v, 0x3f800000, 0]) ∧
     row [a, u, v, w] [1, 3] 1 = some ([u, v, w, 0x3f800000], [u, v, w, 0x3f800000]) ∧
     row [u, v, w, q] [4] 0 = some ([u, v, w, q], [u, v, w, q]) ∧
@@ -169,6 +229,13 @@ def mirrors : List Mirror := [
     match slots keys cops with
     | some s => pure (s.flatMap fun (t, f, st) => [(t : Int), f, st])
     | none => pure []⟩,
+  ⟨"d3d9.placedtci", fun
+    | [tci, st, count] => do pure [(placedTci (← nat tci) (← nat st) (← nat count) : Int)]
+    | _ => none⟩,
+  ⟨"d3d9.stray", fun l => do
+    let keys ← [0, 1, 2, 3, 4, 5, 6, 7].mapM (key l)
+    let cops ← [0, 1, 2, 3, 4, 5, 6, 7].mapM fun i => do nat (← l[24 + i]?)
+    pure [(stray keys cops (← nat (← l[32]?)) : Int)]⟩,
   ⟨"d3d9.row", fun
     | n :: rest => do
       let n ← nat n

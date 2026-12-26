@@ -919,6 +919,32 @@ pub static MIRRORS: &[Mirror] = &[
         },
     },
     Mirror {
+        name: "d3d9.clipdepth",
+        lean: XYZ,
+        domain: Domain::Sampled("100,000 triangles of clip-space positions (w in 1/4 .. 4, x and y within -2w .. 2w and z in -w .. 2w, or in 0 .. w in one of four, on the 1/64 grid) with 19 attributes as d3d9.grad's; -1 for none clipped"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x8f1a_0004);
+            for i in 0..100_000 {
+                let mut v = vec![19];
+                for _ in 0..3 {
+                    let w = rng.range(16, 256);
+                    let (lo, hi) = if i % 4 == 0 { (0, w) } else { (-w, 2 * w) };
+                    for (lo, hi) in [(-2 * w, 2 * w), (-2 * w, 2 * w), (lo, hi), (w, w)] {
+                        v.push(i64::from(to_f32(f64::from(i32::try_from(rng.range(lo, hi)).unwrap_or(0)) / 64.0).to_bits()));
+                    }
+                    v.extend((0..19).map(|_| attribute(&mut rng)));
+                }
+                each(&v);
+            }
+        },
+        model: |a| {
+            let words: Vec<f32> = (1..a.len()).map(|i| bits32(a, i)).collect::<Option<_>>()?;
+            let corner = |v: &[f32]| Some((*v.first_chunk::<4>()?, *v.last_chunk::<{ d3d9draw::ATTRS }>()?));
+            let poly: Vec<_> = words.chunks(4 + d3d9draw::ATTRS).map(corner).collect::<Option<_>>()?;
+            Some(d3d9draw::clip_depth(&poly).map_or(vec![-1], |out| out.iter().flat_map(|(q, at)| q.iter().chain(at.iter())).map(|&x| canon32(x)).collect()))
+        },
+    },
+    Mirror {
         name: "d3d9.xyzvertex",
         lean: XYZ,
         domain: Domain::Sampled("100,000 clip-space positions as d3d9.clipxyz's and any finite binary32 ones, viewports at 0..8 of 1..16 pixels"),

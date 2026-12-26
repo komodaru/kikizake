@@ -1,0 +1,2267 @@
+//! The suite `dynamic`: x86-64 Mach-O files that need dyld, whose `main` calls functions of
+//! libSystem. Each case is a program of [`Step`]s, from which both its file and what the
+//! specification says it does are made (README.md, "Dynamic linking").
+//!
+//! The file is what a linker makes: `__PAGEZERO`, `__TEXT`, `__DATA_CONST` with the slots that
+//! dyld fills (chained fixups), `__LINKEDIT`, `LC_MAIN`, `/usr/lib/dyld` and libSystem.
+
+use std::cmp::Ordering;
+
+use crate::macho::described;
+
+/// Where the file is put, before the slide.
+const BASE: u64 = 0x1_0000_0000;
+/// Where the code is in the file, and the slots, and `__LINKEDIT`.
+const CODE: u64 = 0x800;
+const SLOTS: u64 = 0x1000;
+const LINKEDIT: u64 = 0x2000;
+const PAGE: u64 = 0x1000;
+
+/// What the slot of a function that `main` calls holds: libSystem's address of the name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Function {
+    Write,
+    Error,
+    Close,
+    Open,
+    Lseek,
+    Exit,
+    ExitNow,
+    Dup,
+    Dup2,
+    Getuid,
+    Geteuid,
+    Getpid,
+    Getppid,
+    Abort,
+    StackFail,
+    Guard,
+    Memcmp,
+    Strcmp,
+    Strncmp,
+    Strlen,
+    Puts,
+    Putchar,
+    Printf,
+    Fputs,
+    Fwrite,
+    Fprintf,
+    Fflush,
+    Stdout,
+    Stderr,
+    Malloc,
+    Calloc,
+    Realloc,
+    Free,
+    Memset,
+    Snprintf,
+    Sprintf,
+    Strtol,
+    Strtoul,
+    Atoi,
+    Atol,
+    Strdup,
+    Getenv,
+    Fopen,
+    Fdopen,
+    Fclose,
+    Fputc,
+    Fileno,
+    Unlink,
+    Read,
+    Fgetc,
+    Fgets,
+    Fread,
+    Fseek,
+    Ftell,
+    Feof,
+    Ferror,
+    Atexit,
+    Qsort,
+}
+
+/// The functions in the order of their slots.
+const FUNCTIONS: [(Function, &str); 58] = [
+    (Function::Write, "_write"),
+    (Function::Error, "___error"),
+    (Function::Close, "_close"),
+    (Function::Open, "_open"),
+    (Function::Lseek, "_lseek"),
+    (Function::Exit, "_exit"),
+    (Function::ExitNow, "__exit"),
+    (Function::Dup, "_dup"),
+    (Function::Dup2, "_dup2"),
+    (Function::Getuid, "_getuid"),
+    (Function::Geteuid, "_geteuid"),
+    (Function::Getpid, "_getpid"),
+    (Function::Getppid, "_getppid"),
+    (Function::Abort, "_abort"),
+    (Function::StackFail, "___stack_chk_fail"),
+    (Function::Guard, "___stack_chk_guard"),
+    (Function::Memcmp, "_memcmp"),
+    (Function::Strcmp, "_strcmp"),
+    (Function::Strncmp, "_strncmp"),
+    (Function::Strlen, "_strlen"),
+    (Function::Puts, "_puts"),
+    (Function::Putchar, "_putchar"),
+    (Function::Printf, "_printf"),
+    (Function::Fputs, "_fputs"),
+    (Function::Fwrite, "_fwrite"),
+    (Function::Fprintf, "_fprintf"),
+    (Function::Fflush, "_fflush"),
+    (Function::Stdout, "___stdoutp"),
+    (Function::Stderr, "___stderrp"),
+    (Function::Malloc, "_malloc"),
+    (Function::Calloc, "_calloc"),
+    (Function::Realloc, "_realloc"),
+    (Function::Free, "_free"),
+    (Function::Memset, "_memset"),
+    (Function::Snprintf, "_snprintf"),
+    (Function::Sprintf, "_sprintf"),
+    (Function::Strtol, "_strtol"),
+    (Function::Strtoul, "_strtoul"),
+    (Function::Atoi, "_atoi"),
+    (Function::Atol, "_atol"),
+    (Function::Strdup, "_strdup"),
+    (Function::Getenv, "_getenv"),
+    (Function::Fopen, "_fopen"),
+    (Function::Fdopen, "_fdopen"),
+    (Function::Fclose, "_fclose"),
+    (Function::Fputc, "_fputc"),
+    (Function::Fileno, "_fileno"),
+    (Function::Unlink, "_unlink"),
+    (Function::Read, "_read"),
+    (Function::Fgetc, "_fgetc"),
+    (Function::Fgets, "_fgets"),
+    (Function::Fread, "_fread"),
+    (Function::Fseek, "_fseek"),
+    (Function::Ftell, "_ftell"),
+    (Function::Feof, "_feof"),
+    (Function::Ferror, "_ferror"),
+    (Function::Atexit, "_atexit"),
+    (Function::Qsort, "_qsort"),
+];
+/// The slot of the address of the text that is written, and of a name that no file has.
+const TEXT_SLOT: u32 = 58;
+const MISSING_SLOT: u32 = 59;
+const SLOT_COUNT: usize = 60;
+
+const TEXT: &[u8] = b"hi\n";
+const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
+/// The file that the steps of a stream open.
+const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
+
+/// One thing that `main` does. What a step adds to is the status that `main` returns.
+#[derive(Clone, Copy, Debug)]
+enum Step {
+    /// write(fd, the text)
+    Write(u8),
+    /// add RSP & 15 as `main` was entered
+    Alignment,
+    /// add argc * 16
+    Arguments,
+    /// add 1 when the environment is empty
+    NoEnvironment,
+    /// write the first `n` bytes of argv[0]
+    Argument(u8),
+    /// write the first `n` bytes of apple[0]
+    Apple(u8),
+    /// add errno
+    Errno,
+    /// write(99, ..), and add 64 if it did not return -1
+    BadWrite,
+    /// lseek(1, 0, SEEK_CUR), and add 64 if it did not return -1
+    Seek,
+    /// open of a name that is not there, and add 64 if it did not return -1
+    OpenMissing,
+    /// add 1 when getuid and geteuid agree
+    SameUser,
+    /// add 1 when getpid and getppid differ
+    OwnProcess,
+    /// dup(1), and write the text to what it gave
+    Duplicate,
+    /// dup2(1, 9), and write the text to 9
+    DuplicateTo,
+    /// close(fd)
+    Close(u8),
+    /// exit(status) (`_exit`) or _exit(status) (`__exit`)
+    Exit(u8),
+    ExitNow(u8),
+    /// store a byte in the slot of `_write`
+    StoreSlot,
+    /// add 1 when the guard of the stack is not 0
+    Guard,
+    /// abort()
+    Abort,
+    /// __stack_chk_fail()
+    StackFail,
+    /// add what `function` gives of the text and the text from its third byte on, 3 bytes
+    /// at most: in this order, or the other way round
+    Compare(Function, bool),
+    /// add strlen of the name that no file has
+    Length,
+    /// add a number
+    Add(u32),
+    /// dup2(1, 2)
+    Join,
+    /// add what puts("out") gave
+    Puts,
+    /// add what putchar(c) gave
+    Putchar(u8),
+    /// add what printf("n=%d\n", value) gave
+    Printf(u32),
+    /// printf("%*d", width, 7)
+    Wide(u32),
+    /// add what fputs("put\n", stdout) gave
+    Fputs,
+    /// add what fwrite("write\n", 2, 3, stdout) gave
+    Fwrite,
+    /// add what fprintf(stderr, "e%d\n", 5) gave
+    Complain,
+    /// add what fflush(stdout) or, when false, fflush(NULL) gave
+    Flush(bool),
+    /// keep malloc(size) (the block that the steps below name)
+    Malloc(u64),
+    /// keep calloc(count, size)
+    Calloc(u64, u64),
+    /// keep realloc(the block, size), or realloc(NULL, size) when true
+    Realloc(u64, bool),
+    /// add 1 when the block is not NULL
+    Nonzero,
+    /// add the block's address & 15
+    Aligned,
+    /// memset(the block, byte, count)
+    Fill(u8, u32),
+    /// write the first `n` bytes of the block
+    Show(u32),
+    /// free(the block)
+    Free,
+    /// free(NULL)
+    FreeNull,
+    /// free of an address on the stack
+    FreeStack,
+    /// fwrite(the block, 1, n, stdout)
+    Fwritten(u32),
+    /// add what puts(the block) gave
+    PutsBlock,
+    /// add what fputs(the block, stdout) gave
+    FputsBlock,
+    /// add what printf("x%sy", the block) gave
+    PrintfBlock,
+    /// add what snprintf(buffer of 8 '.', size, "n=%d", 12345) gave and write the 8 bytes
+    Snprintf(u32),
+    /// the same with sprintf
+    Sprintf,
+    /// with errno 99 before it: convert the text in the base, and printf the value, how far
+    /// the end pointer is from the text, and errno
+    Long(&'static str, u32),
+    Unsigned(&'static str, u32),
+    /// with errno 99 before it: printf what atoi or atol gave of the text, and errno
+    Whole(&'static str),
+    Wider(&'static str),
+    /// keep strdup(the text)
+    Duplicated(&'static str),
+    /// make the text the first entry of envp (the next entry is apple[0], then its end)
+    Environment(&'static str),
+    /// printf("[%s]\n", getenv(name))
+    Lookup(&'static str),
+    /// unlink the stream's file
+    Unlink,
+    /// keep fopen(the stream's file, mode) (the stream that the steps below name)
+    Fopen(&'static str),
+    /// keep fdopen(1, "w")
+    Fdopen,
+    /// add 1 when the stream is not NULL
+    Opened,
+    /// add fileno(the stream)
+    Fileno,
+    /// add what fputs(the text, the stream) gave
+    Sent(&'static str),
+    /// add what fwrite(the block, 1, n, the stream) gave
+    Filled(u32),
+    /// add what fprintf(the stream, "n=%d\n", value) gave
+    Recorded(u32),
+    /// add what fputc(c, the stream) gave
+    Fputc(u8),
+    /// add what fflush(the stream) gave
+    Emptied,
+    /// add what fclose(the stream) gave
+    Fclose,
+    /// open the stream's file, printf("size=%ld;") of its end, write its first 8 bytes,
+    /// close
+    Peek,
+    /// printf("%ld;") of fgetc(the stream)
+    Get,
+    /// printf("%s;") of fgets(a buffer of 64, size, the stream): "(null)" when it gave NULL
+    Line(u32),
+    /// printf("%ld;") of fread(a buffer of 16384 on the stack, size, count, the stream), and
+    /// write the first 4 bytes of the buffer
+    Take(u32, u32),
+    /// printf("%ld;") of fseek(the stream, offset, whence)
+    Seek2(i32, u8),
+    /// printf("%ld;") of ftell(the stream)
+    Tell,
+    /// printf("@%ld;") of lseek(fileno(the stream), 0, SEEK_CUR)
+    Offset,
+    /// printf("%ld;") of feof and of ferror
+    AtEnd,
+    Failed,
+    /// add what atexit(a function that puts the name, then does `after`) gave
+    Later(&'static str, After),
+    /// qsort of `count` elements of 8 bytes (a key, then the number of its first place) with a
+    /// function that printfs the numbers of the two it compares; then printf of the numbers
+    Sorted(u8, Keys),
+}
+
+/// What a function given to atexit does after its puts.
+#[derive(Clone, Copy, Debug)]
+enum After {
+    Return,
+    /// exit(status)
+    Exit(u8),
+    /// _exit(status)
+    Quit(u8),
+    /// atexit(a function that puts "inner")
+    Register,
+}
+
+/// The keys of the elements that are sorted.
+#[derive(Clone, Copy, Debug)]
+enum Keys {
+    Rising,
+    Falling,
+    Same,
+    /// (i * 37 + 11) modulo the number
+    Mixed(u8),
+    /// rising to the middle, then falling
+    Hill,
+    /// rising, but the last one is the least
+    LastLeast,
+}
+
+impl Keys {
+    fn key(self, at: u8, count: u8) -> u32 {
+        let at = u32::from(at);
+        let count = u32::from(count);
+        match self {
+            Self::Rising => at,
+            Self::Falling => count.saturating_sub(at),
+            Self::Same => 5,
+            Self::Mixed(modulus) => at.saturating_mul(37).saturating_add(11).checked_rem(u32::from(modulus)).unwrap_or(0),
+            Self::Hill => at.min(count.saturating_sub(at)),
+            Self::LastLeast => {
+                if at.saturating_add(1) == count {
+                    0
+                } else {
+                    at.saturating_add(1)
+                }
+            }
+        }
+    }
+}
+
+/// The cases: a name and what `main` does.
+const CASES: [(&str, &[Step]); 171] = [
+    ("write", &[Step::Write(1), Step::Add(3)]),
+    ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
+    ("paths", &[Step::Argument(13), Step::Apple(29)]),
+    ("status", &[Step::Add(0x1234)]),
+    ("exit", &[Step::Write(1), Step::Exit(7), Step::Write(1)]),
+    ("exit_now", &[Step::ExitNow(8), Step::Write(1)]),
+    ("errno", &[Step::BadWrite, Step::Errno]),
+    ("errno_stays", &[Step::BadWrite, Step::Write(1), Step::Errno]),
+    ("seek_pipe", &[Step::Seek, Step::Errno]),
+    ("open_missing", &[Step::OpenMissing, Step::Errno]),
+    ("who", &[Step::SameUser, Step::OwnProcess]),
+    ("duplicates", &[Step::Duplicate, Step::DuplicateTo]),
+    ("closed", &[Step::Close(1), Step::Write(1), Step::Errno]),
+    ("sealed", &[Step::Write(1), Step::StoreSlot, Step::Write(1)]),
+    ("guard", &[Step::Guard]),
+    ("abort", &[Step::Write(1), Step::Abort, Step::Write(1)]),
+    ("stack_fail", &[Step::Write(1), Step::StackFail, Step::Write(1)]),
+    ("memcmp_more", &[Step::Compare(Function::Memcmp, true)]),
+    ("memcmp_less", &[Step::Compare(Function::Memcmp, false)]),
+    ("strcmp_more", &[Step::Compare(Function::Strcmp, true)]),
+    ("strcmp_less", &[Step::Compare(Function::Strcmp, false)]),
+    ("strncmp_more", &[Step::Compare(Function::Strncmp, true)]),
+    ("strncmp_less", &[Step::Compare(Function::Strncmp, false)]),
+    ("strlen", &[Step::Length]),
+    ("puts", &[Step::Puts, Step::Write(1)]),
+    ("printf", &[Step::Printf(42), Step::Write(1), Step::Putchar(b'x'), Step::Write(1)]),
+    ("flush", &[Step::Puts, Step::Flush(true), Step::Write(1), Step::Puts, Step::Flush(false), Step::Write(1), Step::Puts]),
+    ("exit_flushes", &[Step::Puts, Step::Write(1), Step::Exit(3)]),
+    ("exit_now_drops", &[Step::Puts, Step::Write(1), Step::ExitNow(3)]),
+    ("abort_buffered", &[Step::Puts, Step::Write(1), Step::Abort]),
+    ("fault_buffered", &[Step::Puts, Step::Write(1), Step::StoreSlot]),
+    ("streams", &[Step::Fputs, Step::Fwrite, Step::Write(1)]),
+    ("stderr", &[Step::Join, Step::Puts, Step::Complain, Step::Write(1)]),
+    ("wide_1023", &[Step::Wide(1023), Step::Write(1)]),
+    ("wide_4096", &[Step::Wide(4096), Step::Write(1)]),
+    ("wide_5000", &[Step::Wide(5000), Step::Write(1)]),
+    ("wide_16384", &[Step::Wide(16384), Step::Write(1)]),
+    ("wide_20000", &[Step::Wide(20000), Step::Write(1)]),
+    ("pieces", &[Step::Wide(3000), Step::Write(1), Step::Wide(3000), Step::Write(1), Step::Wide(12000), Step::Write(1), Step::Wide(3000), Step::Write(1)]),
+    ("puts_closed", &[Step::Close(1), Step::Puts, Step::Errno]),
+    ("flush_closed", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::Errno]),
+    ("malloc", &[Step::Malloc(1), Step::Nonzero, Step::Aligned, Step::Fill(b'a', 1), Step::Show(1), Step::Free]),
+    ("malloc_zero", &[Step::Malloc(0), Step::Nonzero, Step::Aligned, Step::Free]),
+    ("malloc_sizes", &[Step::Malloc(100), Step::Aligned, Step::Malloc(5000), Step::Aligned, Step::Malloc(200_000), Step::Aligned, Step::Fill(b'z', 200_000), Step::Show(3)]),
+    ("malloc_huge", &[Step::Malloc(u64::MAX), Step::Nonzero, Step::Errno]),
+    ("calloc_zero", &[Step::Malloc(64), Step::Fill(b'x', 64), Step::Free, Step::Calloc(8, 8), Step::Show(8)]),
+    ("calloc_overflow", &[Step::Calloc(1 << 63, 2), Step::Nonzero, Step::Errno]),
+    ("calloc_nothing", &[Step::Calloc(0, 8), Step::Nonzero, Step::Free]),
+    ("realloc_keeps", &[Step::Malloc(8), Step::Fill(b'q', 8), Step::Realloc(100_000, false), Step::Show(8), Step::Realloc(4, false), Step::Show(4), Step::Free]),
+    ("realloc_null", &[Step::Realloc(16, true), Step::Nonzero, Step::Free]),
+    ("realloc_zero", &[Step::Malloc(8), Step::Realloc(0, false), Step::Nonzero, Step::Free]),
+    ("realloc_huge", &[Step::Malloc(8), Step::Realloc(u64::MAX, false), Step::Nonzero, Step::Errno]),
+    ("free_null", &[Step::FreeNull, Step::Add(2)]),
+    ("free_stack", &[Step::Puts, Step::FreeStack, Step::Write(1)]),
+    ("free_twice", &[Step::Puts, Step::Malloc(16), Step::Free, Step::Free, Step::Write(1)]),
+    ("errno_after_puts", &[Step::Puts, Step::Errno]),
+    ("errno_after_malloc", &[Step::Malloc(16), Step::Errno]),
+    ("stack_fail_buffered", &[Step::Puts, Step::StackFail]),
+    ("fwrite_16383", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(16_383), Step::Write(1)]),
+    ("fwrite_16384", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(16_384), Step::Write(1)]),
+    ("fwrite_20000", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(20_000), Step::Write(1)]),
+    ("fwrite_after", &[Step::Puts, Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(40_000), Step::Write(1)]),
+    ("snprintf_cut", &[Step::Snprintf(4)]),
+    ("snprintf_fits", &[Step::Snprintf(64)]),
+    ("snprintf_nothing", &[Step::Snprintf(0)]),
+    ("sprintf", &[Step::Sprintf]),
+    ("puts_long", &[Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PutsBlock, Step::Write(1)]),
+    ("fputs_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::FputsBlock, Step::Write(1)]),
+    ("printf_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PrintfBlock, Step::Write(1)]),
+    ("strtol_spaces", &[Step::Long(" \t\n\x0b\x0c\r -42xyz", 10)]),
+    ("strtol_hex_auto", &[Step::Long("+0x1Ag", 0)]),
+    ("strtol_octal_auto", &[Step::Long("0109", 0)]),
+    ("strtol_hex_given", &[Step::Long("0x1A", 16)]),
+    ("strtol_letters", &[Step::Long("zZ!", 36)]),
+    ("strtol_binary", &[Step::Long("10102", 2)]),
+    ("strtol_empty", &[Step::Long("", 10)]),
+    ("strtol_blank", &[Step::Long("  ", 10)]),
+    ("strtol_sign_only", &[Step::Long("-", 10)]),
+    ("strtol_base_one", &[Step::Long("123", 1)]),
+    ("strtol_base_big", &[Step::Long("123", 37)]),
+    ("strtol_prefix_only", &[Step::Long("0x", 16)]),
+    ("strtol_prefix_bad", &[Step::Long("0xg", 0)]),
+    ("strtol_0b_auto", &[Step::Long("0b101", 0)]),
+    ("strtol_0b_two", &[Step::Long("0b101", 2)]),
+    ("strtol_max", &[Step::Long("9223372036854775807", 10)]),
+    ("strtol_past_max", &[Step::Long("9223372036854775808x", 10)]),
+    ("strtol_min", &[Step::Long("-9223372036854775808", 10)]),
+    ("strtol_past_min", &[Step::Long("-99999999999999999999", 10)]),
+    ("strtoul_negative", &[Step::Unsigned("-5", 10)]),
+    ("strtoul_max", &[Step::Unsigned("18446744073709551615", 10)]),
+    ("strtoul_past", &[Step::Unsigned("18446744073709551616x", 10)]),
+    ("strtoul_negative_max", &[Step::Unsigned("-18446744073709551615", 10)]),
+    ("strtoul_negative_past", &[Step::Unsigned("-18446744073709551616", 10)]),
+    ("atoi_plain", &[Step::Whole("  123abc")]),
+    ("atoi_letters", &[Step::Whole("x")]),
+    ("atoi_past_int", &[Step::Whole("-2147483649")]),
+    ("atoi_past_long", &[Step::Whole("99999999999999999999")]),
+    ("atol_past", &[Step::Wider("-99999999999999999999")]),
+    ("strdup", &[Step::Duplicated("copy me"), Step::PutsBlock, Step::Free]),
+    ("strdup_empty", &[Step::Duplicated(""), Step::Nonzero, Step::PutsBlock, Step::Free]),
+    ("getenv_missing", &[Step::Lookup("KIKI")]),
+    ("getenv_found", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKI")]),
+    ("getenv_prefix", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIK")]),
+    ("getenv_longer", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKIZ")]),
+    ("getenv_equals", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKI=a")]),
+    ("getenv_no_name", &[Step::Environment("KIKI=a=b"), Step::Lookup("")]),
+    ("stream_small", &[Step::Unlink, Step::Fopen("w"), Step::Opened, Step::Fileno, Step::Sent("abc"), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_fill", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Filled(4095), Step::Peek, Step::Filled(1), Step::Peek, Step::Filled(1), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_large", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Filled(10_000), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_after", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Sent("abc"), Step::Filled(10_000), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_flush", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Emptied, Step::Peek, Step::Sent("de"), Step::Flush(false), Step::Peek]),
+    ("stream_bytes", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(b'x'), Step::Recorded(5), Step::Fputc(200), Step::Fclose, Step::Peek]),
+    ("stream_append", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Sent("de"), Step::Fclose, Step::Peek, Step::Fopen("w"), Step::Fclose, Step::Peek]),
+    ("stream_missing", &[Step::Unlink, Step::Fopen("r"), Step::Opened, Step::Errno]),
+    ("stream_binary", &[Step::Unlink, Step::Fopen("wb"), Step::Sent("abc"), Step::Fclose, Step::Fopen("rb"), Step::Opened, Step::Fclose, Step::Peek]),
+    ("stream_mode", &[Step::Unlink, Step::Fopen("z"), Step::Opened, Step::Errno]),
+    ("stream_exclusive", &[Step::Unlink, Step::Fopen("wx"), Step::Opened, Step::Fclose, Step::Fopen("wx"), Step::Opened, Step::Errno]),
+    ("stream_read_only", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Fopen("r"), Step::Sent("abc"), Step::Errno]),
+    ("stream_exit", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Fputc(b'\n')]),
+    ("stream_quit", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::ExitNow(0)]),
+    ("stream_abort", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Abort]),
+    ("read_getc", &[Step::Unlink, Step::Fopen("w"), Step::Sent("ab"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Offset, Step::Tell, Step::Get, Step::AtEnd, Step::Get, Step::AtEnd, Step::Failed, Step::Get]),
+    ("read_gets", &[Step::Unlink, Step::Fopen("w"), Step::Sent("one\ntwo\nthree"), Step::Fclose, Step::Fopen("r"), Step::Line(64), Step::Line(3), Step::Line(64), Step::Line(64), Step::AtEnd, Step::Line(64), Step::AtEnd]),
+    ("read_gets_small", &[Step::Unlink, Step::Fopen("w"), Step::Sent("xyz\n"), Step::Fclose, Step::Fopen("r"), Step::Line(1), Step::Line(0), Step::Line(64), Step::AtEnd, Step::Line(64), Step::AtEnd]),
+    ("read_fread", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Take(1, 100), Step::Offset, Step::Tell, Step::Take(1, 5000), Step::Offset, Step::Take(1, 16000), Step::Offset, Step::AtEnd, Step::Take(1, 1), Step::Failed]),
+    ("read_items", &[Step::Unlink, Step::Fopen("w"), Step::Sent("0123456789"), Step::Fclose, Step::Fopen("r"), Step::Take(3, 5), Step::Tell, Step::AtEnd, Step::Take(3, 1), Step::Take(0, 5), Step::Take(5, 0)]),
+    ("read_exact", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcd"), Step::Fclose, Step::Fopen("r"), Step::Take(1, 4), Step::AtEnd, Step::Take(1, 4), Step::AtEnd]),
+    ("seek_read", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(5000, 0), Step::Offset, Step::Tell, Step::Get, Step::Offset, Step::Seek2(-2, 2), Step::Offset, Step::Tell, Step::Get, Step::Get, Step::Get, Step::AtEnd, Step::Seek2(0, 0), Step::AtEnd, Step::Offset, Step::Get, Step::Seek2(1, 1), Step::Tell, Step::Offset]),
+    ("seek_bad", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(-100, 0), Step::Errno, Step::Tell, Step::Seek2(0, 7), Step::Errno, Step::Get]),
+    ("seek_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Tell, Step::Offset, Step::Seek2(1, 0), Step::Offset, Step::Sent("z"), Step::Tell, Step::Fclose, Step::Peek]),
+    ("read_write_only", &[Step::Unlink, Step::Fopen("w"), Step::Get, Step::Errno, Step::Failed, Step::AtEnd, Step::Line(64), Step::Take(1, 4)]),
+    ("seek_past", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(4095, 0), Step::Offset, Step::Seek2(4096, 0), Step::Offset, Step::Seek2(10_000, 0), Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(20_000, 0), Step::Offset, Step::Tell, Step::AtEnd, Step::Get, Step::AtEnd]),
+    ("append_tell", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Tell, Step::Offset, Step::Sent("de"), Step::Tell, Step::Offset, Step::Seek2(0, 0), Step::Tell, Step::Sent("fg"), Step::Tell, Step::Fclose, Step::Peek]),
+    ("seek_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Seek2(5000, 0), Step::Offset, Step::Tell, Step::Get, Step::Offset]),
+    ("atexit_order", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts]),
+    ("atexit_exit", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts, Step::Exit(3)]),
+    ("atexit_quit", &[Step::Later("one", After::Return), Step::ExitNow(4)]),
+    ("atexit_abort", &[Step::Later("one", After::Return), Step::Puts, Step::Abort]),
+    ("atexit_again", &[Step::Later("one", After::Return), Step::Later("two", After::Exit(9)), Step::Later("three", After::Return), Step::Exit(3)]),
+    ("atexit_stops", &[Step::Later("one", After::Return), Step::Later("two", After::Quit(8)), Step::Puts, Step::Exit(3)]),
+    ("atexit_nested", &[Step::Later("one", After::Return), Step::Later("two", After::Register)]),
+    ("atexit_status", &[Step::Later("one", After::Return), Step::Add(5)]),
+    ("atexit_stream", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Later("one", After::Return)]),
+    ("qsort_mixed_0", &[Step::Sorted(0, Keys::Mixed(101))]),
+    ("qsort_mixed_1", &[Step::Sorted(1, Keys::Mixed(101))]),
+    ("qsort_mixed_2", &[Step::Sorted(2, Keys::Mixed(101))]),
+    ("qsort_mixed_3", &[Step::Sorted(3, Keys::Mixed(101))]),
+    ("qsort_mixed_7", &[Step::Sorted(7, Keys::Mixed(101))]),
+    ("qsort_mixed_8", &[Step::Sorted(8, Keys::Mixed(101))]),
+    ("qsort_mixed_13", &[Step::Sorted(13, Keys::Mixed(101))]),
+    ("qsort_mixed_40", &[Step::Sorted(40, Keys::Mixed(101))]),
+    ("qsort_mixed_41", &[Step::Sorted(41, Keys::Mixed(101))]),
+    ("qsort_mixed_64", &[Step::Sorted(64, Keys::Mixed(101))]),
+    ("qsort_rising_7", &[Step::Sorted(7, Keys::Rising)]),
+    ("qsort_rising_20", &[Step::Sorted(20, Keys::Rising)]),
+    ("qsort_rising_50", &[Step::Sorted(50, Keys::Rising)]),
+    ("qsort_falling_7", &[Step::Sorted(7, Keys::Falling)]),
+    ("qsort_falling_20", &[Step::Sorted(20, Keys::Falling)]),
+    ("qsort_falling_50", &[Step::Sorted(50, Keys::Falling)]),
+    ("qsort_same_7", &[Step::Sorted(7, Keys::Same)]),
+    ("qsort_same_20", &[Step::Sorted(20, Keys::Same)]),
+    ("qsort_same_50", &[Step::Sorted(50, Keys::Same)]),
+    ("qsort_few_7", &[Step::Sorted(7, Keys::Mixed(3))]),
+    ("qsort_few_20", &[Step::Sorted(20, Keys::Mixed(3))]),
+    ("qsort_few_50", &[Step::Sorted(50, Keys::Mixed(3))]),
+    ("qsort_hill_7", &[Step::Sorted(7, Keys::Hill)]),
+    ("qsort_hill_20", &[Step::Sorted(20, Keys::Hill)]),
+    ("qsort_hill_50", &[Step::Sorted(50, Keys::Hill)]),
+    ("qsort_last_7", &[Step::Sorted(7, Keys::LastLeast)]),
+    ("qsort_last_20", &[Step::Sorted(20, Keys::LastLeast)]),
+    ("qsort_last_50", &[Step::Sorted(50, Keys::LastLeast)]),
+];
+
+/// The code of a `main`, built at its place in the file.
+#[derive(Default)]
+struct Code(Vec<u8>);
+
+impl Code {
+    fn put(&mut self, bytes: &[u8]) {
+        self.0.extend_from_slice(bytes);
+    }
+
+    /// An instruction that names a slot relative to the next instruction: `before`, the
+    /// distance, `after`.
+    fn slot(&mut self, before: &[u8], slot: u32, after: &[u8]) {
+        self.put(before);
+        let next = CODE.saturating_add(long(self.0.len())).saturating_add(4).saturating_add(long(after.len()));
+        let target = SLOTS.saturating_add(u64::from(slot).saturating_mul(8));
+        let [a, b, c, d, ..] = target.saturating_sub(next).to_le_bytes();
+        self.put(&[a, b, c, d]);
+        self.put(after);
+    }
+
+    /// call [rip + the slot of a function]
+    fn call(&mut self, function: Function) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == function).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0xFF, 0x15], at, &[]);
+    }
+
+    /// mov edi, value
+    fn edi(&mut self, value: u8) {
+        self.put(&[0xBF, value, 0, 0, 0]);
+    }
+
+    /// write(edi, the text)
+    fn write_text(&mut self) {
+        self.slot(&[0x48, 0x8B, 0x35], TEXT_SLOT, &[]); // mov rsi, [the text's slot]
+        self.put(&[0xBA, 3, 0, 0, 0]); // mov edx, 3
+        self.call(Function::Write);
+    }
+
+    /// write(1, rax, count)
+    fn write_at_rax(&mut self, count: u8) {
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.edi(1);
+        self.put(&[0xBA, count, 0, 0, 0]);
+        self.call(Function::Write);
+    }
+
+    /// lea of a register at `text` (with its 0), which lies behind a jump over it. `register` is
+    /// the ModRM byte of `lea r64, [rip+2]` (0x3D rdi, 0x35 rsi, 0x15 rdx).
+    fn text(&mut self, register: u8, text: &[u8]) {
+        let [skip, ..] = text.len().saturating_add(1).to_le_bytes();
+        self.put(&[0x48, 0x8D, register, 2, 0, 0, 0, 0xEB, skip]);
+        self.put(text);
+        self.put(&[0]);
+    }
+
+    /// mov the register (0x3D rdi, 0x35 rsi, 0x0D rcx), [the FILE * that a slot names]
+    fn stream(&mut self, register: u8, which: Function) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == which).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
+        self.put(&[0x48, 0x8B, register & 0x38]); // mov register, [rax]
+    }
+
+    /// mov rdi, value
+    fn rdi(&mut self, value: u64) {
+        self.put(&[0x48, 0xBF]);
+        self.put(&value.to_le_bytes());
+    }
+
+    /// mov rsi, value
+    fn rsi(&mut self, value: u64) {
+        self.put(&[0x48, 0xBE]);
+        self.put(&value.to_le_bytes());
+    }
+
+    /// The formats into a buffer of 64 bytes on the stack, whose first 8 bytes are '.' before
+    /// the call, and are written after it.
+    fn formatted(&mut self, size: Option<u32>) {
+        self.put(&[0x48, 0x83, 0xEC, 0x40]); // sub rsp, 64
+        self.put(&[0x48, 0xB8]); // mov rax, "........"
+        self.put(b"........");
+        self.put(&[0x48, 0x89, 0x04, 0x24]); // mov [rsp], rax
+        self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+        let function = match size {
+            Some(size) => {
+                self.put(&[0xBE]); // mov esi, size
+                self.put(&size.to_le_bytes());
+                self.text(0x15, b"n=%d");
+                self.put(&[0xB9, 0x39, 0x30, 0, 0]); // mov ecx, 12345
+                Function::Snprintf
+            }
+            None => {
+                self.text(0x35, b"n=%d");
+                self.put(&[0xBA, 0x39, 0x30, 0, 0]); // mov edx, 12345
+                Function::Sprintf
+            }
+        };
+        self.put(&[0x31, 0xC0]); // xor eax, eax
+        self.call(function);
+        self.take();
+        self.edi(1);
+        self.put(&[0x48, 0x89, 0xE6, 0xBA, 8, 0, 0, 0]); // mov rsi, rsp; mov edx, 8
+        self.call(Function::Write);
+        self.put(&[0x48, 0x83, 0xC4, 0x40]); // add rsp, 64
+    }
+
+    /// Converts `text` (in `base`, with an end pointer) with errno 99 before, and printfs
+    /// by `format` what came back, how far the end is (with a base) and errno.
+    fn converted(&mut self, function: Function, text: &str, base: Option<u32>, format: &[u8]) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 99, 0, 0, 0]); // mov dword [rax], 99
+        self.text(0x3D, text.as_bytes());
+        self.put(&[0x48, 0x89, 0xFD]); // mov rbp, rdi
+        if let Some(base) = base {
+            self.put(&[0x48, 0x89, 0xE6, 0xBA]); // mov rsi, rsp; mov edx, base
+            self.put(&base.to_le_bytes());
+        }
+        self.call(function);
+        self.put(&[0x48, 0x89, 0x44, 0x24, 0x08]); // mov [rsp+8], rax
+        self.call(Function::Error);
+        if base.is_some() {
+            // mov ecx, [rax]; mov rdx, [rsp]; sub rdx, rbp
+            self.put(&[0x8B, 0x08, 0x48, 0x8B, 0x14, 0x24, 0x48, 0x29, 0xEA]);
+        } else {
+            self.put(&[0x8B, 0x10]); // mov edx, [rax]
+        }
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x08]); // mov rsi, [rsp+8]
+        self.text(0x3D, format);
+        self.put(&[0x31, 0xC0]); // xor eax, eax
+        self.call(Function::Printf);
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// add atexit(a function that puts `name` and then does `after`); the function lies
+    /// behind a jump over it.
+    fn later(&mut self, name: &str, after: After) {
+        let mut body = Code(Vec::new());
+        // (the place where the body will be, so that its slots are right)
+        let start = self.0.len().saturating_add(5);
+        body.0.resize(start, 0);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.text(0x3D, name.as_bytes());
+        body.call(Function::Puts);
+        match after {
+            After::Return => {}
+            After::Exit(status) => {
+                body.edi(status);
+                body.call(Function::Exit);
+            }
+            After::Quit(status) => {
+                body.edi(status);
+                body.call(Function::ExitNow);
+            }
+            After::Register => body.later("inner", After::Return),
+        }
+        body.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&function);
+        // lea rdi, [rip - the function and this instruction]
+        self.put(&[0x48, 0x8D, 0x3D]);
+        let back = u32::try_from(function.len().saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.call(Function::Atexit);
+        self.take();
+    }
+
+    /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
+    /// over it, and printfs the numbers in their order.
+    fn sorted(&mut self, count: u8, keys: Keys) {
+        let room = u32::from(count).saturating_mul(8).saturating_add(15) & !15;
+        self.put(&[0x48, 0x81, 0xEC]); // sub rsp, room
+        self.put(&room.to_le_bytes());
+        // the elements lie behind a jump over them, and are copied onto the stack
+        let elements: Vec<u8> = (0..count).flat_map(|at| (u64::from(at) << 32 | u64::from(keys.key(at, count))).to_le_bytes()).collect();
+        self.put(&[0xE9]);
+        self.put(&u32::try_from(elements.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&elements);
+        self.put(&[0x48, 0x8D, 0x35]); // lea rsi, [rip - the elements and this instruction]
+        let back = u32::try_from(elements.len().saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.put(&[0x48, 0x89, 0xE7, 0xB9, count, 0, 0, 0, 0xFC, 0xF3, 0x48, 0xA5]); // mov rdi, rsp; mov ecx; cld; rep movsq
+        // the function, whose slots are right for where it will lie
+        let start = self.0.len().saturating_add(5);
+        let mut body = Code(vec![0; start]);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.put(&[0x8B, 0x56, 0x04, 0x8B, 0x07, 0x2B, 0x06]); // mov edx, [rsi+4]; mov eax, [rdi]; sub eax, [rsi]
+        body.put(&[0x89, 0x04, 0x24, 0x8B, 0x77, 0x04]); // mov [rsp], eax; mov esi, [rdi+4]
+        body.show(b"%d,%d;");
+        body.put(&[0x8B, 0x04, 0x24, 0x48, 0x83, 0xC4, 0x08, 0xC3]); // mov eax, [rsp]; add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&function);
+        self.put(&[0x48, 0x89, 0xE7, 0xBE, count, 0, 0, 0, 0xBA, 8, 0, 0, 0]); // mov rdi, rsp; mov esi; mov edx, 8
+        // lea rcx, [rip - the function and the instructions since it]
+        self.put(&[0x48, 0x8D, 0x0D]);
+        let back = u32::try_from(function.len().saturating_add(13).saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.call(Function::Qsort);
+        self.put(&[0x45, 0x31, 0xE4]); // xor r12d, r12d
+        let top = self.0.len();
+        self.put(&[0x41, 0x83, 0xFC, count, 0x73, 0]); // cmp r12d, count; jae past the loop
+        let body = self.0.len();
+        self.put(&[0x42, 0x8B, 0x74, 0xE4, 0x04]); // mov esi, [rsp + r12 * 8 + 4]
+        self.show(b"%d ");
+        self.put(&[0x41, 0xFF, 0xC4, 0xEB, 0]); // inc r12d; jmp to the top
+        let end = self.0.len();
+        let [forward, ..] = end.saturating_sub(body).to_le_bytes();
+        let [again, ..] = end.saturating_sub(top).to_le_bytes();
+        if let Some(jump) = self.0.get_mut(body.saturating_sub(1)) {
+            *jump = forward;
+        }
+        if let Some(jump) = self.0.last_mut() {
+            *jump = again.wrapping_neg();
+        }
+        self.put(&[0x48, 0x81, 0xC4]); // add rsp, room
+        self.put(&room.to_le_bytes());
+    }
+
+    /// mov rdi, r15: the stream
+    fn stream_in(&mut self) {
+        self.put(&[0x4C, 0x89, 0xFF]);
+    }
+
+    /// printf(format, rsi)
+    fn show(&mut self, format: &[u8]) {
+        self.text(0x3D, format);
+        self.put(&[0x31, 0xC0]);
+        self.call(Function::Printf);
+    }
+
+    /// The size and the first 8 bytes of the stream's file, through a descriptor of its own.
+    fn peek(&mut self) {
+        self.text(0x3D, STREAM);
+        self.put(&[0x31, 0xF6]); // xor esi, esi: O_RDONLY
+        self.call(Function::Open);
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x89, 0x04, 0x24]); // sub rsp, 16; mov [rsp], eax
+        self.put(&[0x89, 0xC7, 0x31, 0xF6, 0xBA, 2, 0, 0, 0]); // mov edi, eax; xor esi, esi; mov edx, SEEK_END
+        self.call(Function::Lseek);
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.text(0x3D, b"size=%ld;");
+        self.put(&[0x31, 0xC0]);
+        self.call(Function::Printf);
+        self.stream(0x3D, Function::Stdout);
+        self.call(Function::Fflush);
+        self.put(&[0x8B, 0x3C, 0x24, 0x31, 0xF6, 0x31, 0xD2]); // mov edi, [rsp]; xor esi, esi; xor edx, edx
+        self.call(Function::Lseek);
+        self.put(&[0x8B, 0x3C, 0x24, 0x48, 0x8D, 0x74, 0x24, 0x08, 0xBA, 8, 0, 0, 0]); // mov edi, [rsp]; lea rsi, [rsp+8]; mov edx, 8
+        self.call(Function::Read);
+        self.put(&[0x48, 0x89, 0xC2, 0x48, 0x8D, 0x74, 0x24, 0x08, 0xBF, 1, 0, 0, 0]); // mov rdx, rax; lea rsi, [rsp+8]; mov edi, 1
+        self.call(Function::Write);
+        self.put(&[0x8B, 0x3C, 0x24]); // mov edi, [rsp]
+        self.call(Function::Close);
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// add ebx, eax
+    fn take(&mut self) {
+        self.put(&[0x01, 0xC3]);
+    }
+
+    /// add 64 unless the ssize_t or off_t that came back is -1
+    fn expect_long_failure(&mut self) {
+        self.put(&[0x48, 0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp rax, -1; je +3; add ebx, 64
+    }
+
+    /// add 64 unless the int that came back is -1 (the upper half of rax is not said)
+    fn expect_int_failure(&mut self) {
+        self.put(&[0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp eax, -1; je +3; add ebx, 64
+    }
+
+    fn step(&mut self, step: Step) {
+        match step {
+            Step::Write(fd) => {
+                self.edi(fd);
+                self.write_text();
+            }
+            // lea rax, [rsp+56]; and eax, 15; add ebx, eax
+            Step::Alignment => self.put(&[0x48, 0x8D, 0x44, 0x24, 0x38, 0x83, 0xE0, 0x0F, 0x01, 0xC3]),
+            // mov eax, r12d; shl eax, 4; add ebx, eax
+            Step::Arguments => self.put(&[0x44, 0x89, 0xE0, 0xC1, 0xE0, 0x04, 0x01, 0xC3]),
+            // xor eax, eax; cmp qword [r14], 0; sete al; add ebx, eax
+            Step::NoEnvironment => self.put(&[0x31, 0xC0, 0x49, 0x83, 0x3E, 0x00, 0x0F, 0x94, 0xC0, 0x01, 0xC3]),
+            Step::Argument(count) => {
+                self.put(&[0x49, 0x8B, 0x45, 0x00]); // mov rax, [r13]
+                self.write_at_rax(count);
+            }
+            Step::Apple(count) => {
+                self.put(&[0x49, 0x8B, 0x07]); // mov rax, [r15]
+                self.write_at_rax(count);
+            }
+            Step::Errno => {
+                self.call(Function::Error);
+                self.put(&[0x03, 0x18]); // add ebx, [rax]
+            }
+            Step::BadWrite => {
+                self.edi(99);
+                self.put(&[0x31, 0xF6, 0x31, 0xD2]); // xor esi, esi; xor edx, edx
+                self.call(Function::Write);
+                self.expect_long_failure();
+            }
+            Step::Seek => {
+                self.edi(1);
+                self.put(&[0x31, 0xF6, 0xBA, 1, 0, 0, 0]); // xor esi, esi; mov edx, SEEK_CUR
+                self.call(Function::Lseek);
+                self.expect_long_failure();
+            }
+            Step::OpenMissing => {
+                self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
+                self.put(&[0x31, 0xF6]);
+                self.call(Function::Open);
+                self.expect_int_failure();
+            }
+            Step::SameUser => self.compare(Function::Getuid, Function::Geteuid, 0x94),
+            Step::OwnProcess => self.compare(Function::Getpid, Function::Getppid, 0x95),
+            Step::Duplicate => {
+                self.edi(1);
+                self.call(Function::Dup);
+                self.put(&[0x89, 0xC7]); // mov edi, eax
+                self.write_text();
+            }
+            Step::DuplicateTo => {
+                self.edi(1);
+                self.put(&[0xBE, 9, 0, 0, 0]); // mov esi, 9
+                self.call(Function::Dup2);
+                self.edi(9);
+                self.write_text();
+            }
+            Step::Close(fd) => {
+                self.edi(fd);
+                self.call(Function::Close);
+            }
+            Step::Exit(status) => {
+                self.edi(status);
+                self.call(Function::Exit);
+            }
+            Step::ExitNow(status) => {
+                self.edi(status);
+                self.call(Function::ExitNow);
+            }
+            Step::StoreSlot => self.slot(&[0xC6, 0x05], 0, &[0]), // mov byte [slot 0], 0
+            Step::Guard => {
+                let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::Guard).map_or(MISSING_SLOT, |(at, _)| at);
+                self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the guard's slot]
+                // xor ecx, ecx; cmp qword [rax], 0; setne cl; add ebx, ecx
+                self.put(&[0x31, 0xC9, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x95, 0xC1, 0x01, 0xCB]);
+            }
+            Step::Compare(function, forward) => {
+                // mov rdi or rsi, [the text's slot]; lea the other, [it + 2]; mov edx, 3
+                let (load, other): (&[u8], &[u8]) =
+                    if forward { (&[0x48, 0x8B, 0x3D], &[0x48, 0x8D, 0x77, 0x02]) } else { (&[0x48, 0x8B, 0x35], &[0x48, 0x8D, 0x7E, 0x02]) };
+                self.slot(load, TEXT_SLOT, &[]);
+                self.put(other);
+                self.put(&[0xBA, 3, 0, 0, 0]);
+                self.call(function);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
+            }
+            Step::Length => {
+                self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
+                self.call(Function::Strlen);
+                self.put(&[0x01, 0xC3]); // add ebx, eax
+            }
+            Step::Join => {
+                self.edi(1);
+                self.put(&[0xBE, 2, 0, 0, 0]); // mov esi, 2
+                self.call(Function::Dup2);
+            }
+            Step::Puts => {
+                self.text(0x3D, b"out");
+                self.call(Function::Puts);
+                self.take();
+            }
+            Step::Putchar(byte) => {
+                self.edi(byte);
+                self.call(Function::Putchar);
+                self.take();
+            }
+            Step::Printf(value) => {
+                self.text(0x3D, b"n=%d\n");
+                self.put(&[0xBE]); // mov esi, value
+                self.put(&value.to_le_bytes());
+                self.put(&[0x31, 0xC0]); // xor eax, eax: no vector registers
+                self.call(Function::Printf);
+                self.take();
+            }
+            Step::Wide(width) => {
+                self.text(0x3D, b"%*d");
+                self.put(&[0xBE]); // mov esi, width
+                self.put(&width.to_le_bytes());
+                self.put(&[0xBA, 7, 0, 0, 0, 0x31, 0xC0]); // mov edx, 7; xor eax, eax
+                self.call(Function::Printf);
+            }
+            Step::Fputs => {
+                self.stream(0x35, Function::Stdout);
+                self.text(0x3D, b"put\n");
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::Fwrite => {
+                self.stream(0x0D, Function::Stdout);
+                self.text(0x3D, b"write\n");
+                self.put(&[0xBE, 2, 0, 0, 0, 0xBA, 3, 0, 0, 0]); // mov esi, 2; mov edx, 3
+                self.call(Function::Fwrite);
+                self.take();
+            }
+            Step::Complain => {
+                self.stream(0x3D, Function::Stderr);
+                self.text(0x35, b"e%d\n");
+                self.put(&[0xBA, 5, 0, 0, 0, 0x31, 0xC0]); // mov edx, 5; xor eax, eax
+                self.call(Function::Fprintf);
+                self.take();
+            }
+            Step::Flush(one) => {
+                if one {
+                    self.stream(0x3D, Function::Stdout);
+                } else {
+                    self.put(&[0x31, 0xFF]); // xor edi, edi
+                }
+                self.call(Function::Fflush);
+                self.take();
+            }
+            Step::Malloc(size) => {
+                self.rdi(size);
+                self.call(Function::Malloc);
+                self.put(&[0x48, 0x89, 0xC5]); // mov rbp, rax
+            }
+            Step::Calloc(count, size) => {
+                self.rdi(count);
+                self.rsi(size);
+                self.call(Function::Calloc);
+                self.put(&[0x48, 0x89, 0xC5]);
+            }
+            Step::Realloc(size, from_nothing) => {
+                if from_nothing {
+                    self.put(&[0x31, 0xFF]); // xor edi, edi
+                } else {
+                    self.put(&[0x48, 0x89, 0xEF]); // mov rdi, rbp
+                }
+                self.rsi(size);
+                self.call(Function::Realloc);
+                self.put(&[0x48, 0x89, 0xC5]);
+            }
+            // xor eax, eax; test rbp, rbp; setne al; add ebx, eax
+            Step::Nonzero => self.put(&[0x31, 0xC0, 0x48, 0x85, 0xED, 0x0F, 0x95, 0xC0, 0x01, 0xC3]),
+            // mov eax, ebp; and eax, 15; add ebx, eax
+            Step::Aligned => self.put(&[0x89, 0xE8, 0x83, 0xE0, 0x0F, 0x01, 0xC3]),
+            Step::Fill(byte, count) => {
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, byte, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi; mov edx
+                self.put(&count.to_le_bytes());
+                self.call(Function::Memset);
+            }
+            Step::Show(count) => {
+                self.edi(1);
+                self.put(&[0x48, 0x89, 0xEE, 0xBA]); // mov rsi, rbp; mov edx, count
+                self.put(&count.to_le_bytes());
+                self.call(Function::Write);
+            }
+            Step::Free => {
+                self.put(&[0x48, 0x89, 0xEF]);
+                self.call(Function::Free);
+            }
+            Step::FreeNull => {
+                self.put(&[0x31, 0xFF]);
+                self.call(Function::Free);
+            }
+            Step::FreeStack => {
+                self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+                self.call(Function::Free);
+            }
+            Step::Fwritten(count) => {
+                self.stream(0x0D, Function::Stdout);
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, 1, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi, 1; mov edx
+                self.put(&count.to_le_bytes());
+                self.call(Function::Fwrite);
+            }
+            Step::PutsBlock => {
+                self.put(&[0x48, 0x89, 0xEF]); // mov rdi, rbp
+                self.call(Function::Puts);
+                self.take();
+            }
+            Step::FputsBlock => {
+                self.stream(0x35, Function::Stdout);
+                self.put(&[0x48, 0x89, 0xEF]);
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::PrintfBlock => {
+                self.text(0x3D, b"x%sy");
+                self.put(&[0x48, 0x89, 0xEE, 0x31, 0xC0]); // mov rsi, rbp; xor eax, eax
+                self.call(Function::Printf);
+                self.take();
+            }
+            Step::Snprintf(size) => self.formatted(Some(size)),
+            Step::Sprintf => self.formatted(None),
+            Step::Long(text, base) => self.converted(Function::Strtol, text, Some(base), b"%ld %ld %d\n"),
+            Step::Unsigned(text, base) => self.converted(Function::Strtoul, text, Some(base), b"%lu %ld %d\n"),
+            Step::Whole(text) => self.converted(Function::Atoi, text, None, b"%d %d\n"),
+            Step::Wider(text) => self.converted(Function::Atol, text, None, b"%ld %d\n"),
+            Step::Duplicated(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.call(Function::Strdup);
+                self.put(&[0x48, 0x89, 0xC5]); // mov rbp, rax
+            }
+            Step::Environment(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.put(&[0x49, 0x89, 0x3E]); // mov [r14], rdi
+            }
+            Step::Lookup(name) => {
+                self.text(0x3D, name.as_bytes());
+                self.call(Function::Getenv);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.text(0x3D, b"[%s]\n");
+                self.put(&[0x31, 0xC0]); // xor eax, eax
+                self.call(Function::Printf);
+            }
+            Step::Unlink => {
+                self.text(0x3D, STREAM);
+                self.call(Function::Unlink);
+            }
+            Step::Fopen(mode) => {
+                self.text(0x3D, STREAM);
+                self.text(0x35, mode.as_bytes());
+                self.call(Function::Fopen);
+                self.put(&[0x49, 0x89, 0xC7]); // mov r15, rax
+            }
+            Step::Fdopen => {
+                self.edi(1);
+                self.text(0x35, b"w");
+                self.call(Function::Fdopen);
+                self.put(&[0x49, 0x89, 0xC7]);
+            }
+            // xor eax, eax; test r15, r15; setne al; add ebx, eax
+            Step::Opened => self.put(&[0x31, 0xC0, 0x4D, 0x85, 0xFF, 0x0F, 0x95, 0xC0, 0x01, 0xC3]),
+            Step::Fileno => {
+                self.put(&[0x4C, 0x89, 0xFF]); // mov rdi, r15
+                self.call(Function::Fileno);
+                self.take();
+            }
+            Step::Sent(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.put(&[0x4C, 0x89, 0xFE]); // mov rsi, r15
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::Filled(count) => {
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, 1, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi, 1; mov edx
+                self.put(&count.to_le_bytes());
+                self.put(&[0x4C, 0x89, 0xF9]); // mov rcx, r15
+                self.call(Function::Fwrite);
+                self.take();
+            }
+            Step::Recorded(value) => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.text(0x35, b"n=%d\n");
+                self.put(&[0xBA]); // mov edx, value
+                self.put(&value.to_le_bytes());
+                self.put(&[0x31, 0xC0]);
+                self.call(Function::Fprintf);
+                self.take();
+            }
+            Step::Fputc(byte) => {
+                self.edi(byte);
+                self.put(&[0x4C, 0x89, 0xFE]);
+                self.call(Function::Fputc);
+                self.take();
+            }
+            Step::Emptied => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.call(Function::Fflush);
+                self.take();
+            }
+            Step::Fclose => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.call(Function::Fclose);
+                self.take();
+            }
+            Step::Peek => self.peek(),
+            Step::Get => {
+                self.stream_in();
+                self.call(Function::Fgetc);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::Line(size) => {
+                self.put(&[0x48, 0x83, 0xEC, 0x40, 0x48, 0x89, 0xE7, 0xBE]); // sub rsp, 64; mov rdi, rsp; mov esi
+                self.put(&size.to_le_bytes());
+                self.put(&[0x4C, 0x89, 0xFA]); // mov rdx, r15
+                self.call(Function::Fgets);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s;");
+                self.put(&[0x48, 0x83, 0xC4, 0x40]); // add rsp, 64
+            }
+            Step::Take(size, count) => {
+                self.put(&[0x48, 0x81, 0xEC, 0x00, 0x40, 0x00, 0x00, 0x48, 0x89, 0xE7]); // sub rsp, 16384; mov rdi, rsp
+                self.put(&[0xC7, 0x04, 0x24, b'.', b'.', b'.', b'.', 0xBE]); // mov dword [rsp], "...."; mov esi
+                self.put(&size.to_le_bytes());
+                self.put(&[0xBA]); // mov edx
+                self.put(&count.to_le_bytes());
+                self.put(&[0x4C, 0x89, 0xF9]); // mov rcx, r15
+                self.call(Function::Fread);
+                self.put(&[0x48, 0x89, 0xC6]);
+                self.show(b"%ld;");
+                self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+                self.text(0x3D, b"%.4s;");
+                self.put(&[0x31, 0xC0]);
+                self.call(Function::Printf);
+                self.put(&[0x48, 0x81, 0xC4, 0x00, 0x40, 0x00, 0x00]); // add rsp, 16384
+            }
+            Step::Seek2(offset, whence) => {
+                self.stream_in();
+                self.put(&[0x48, 0xC7, 0xC6]); // mov rsi, offset
+                self.put(&offset.to_le_bytes());
+                self.put(&[0xBA, whence, 0, 0, 0]);
+                self.call(Function::Fseek);
+                self.put(&[0x48, 0x63, 0xF0]);
+                self.show(b"%ld;");
+            }
+            Step::Tell => {
+                self.stream_in();
+                self.call(Function::Ftell);
+                self.put(&[0x48, 0x89, 0xC6]);
+                self.show(b"%ld;");
+            }
+            Step::Offset => {
+                self.stream_in();
+                self.call(Function::Fileno);
+                self.put(&[0x89, 0xC7, 0x31, 0xF6, 0xBA, 1, 0, 0, 0]); // mov edi, eax; xor esi, esi; mov edx, SEEK_CUR
+                self.call(Function::Lseek);
+                self.put(&[0x48, 0x89, 0xC6]);
+                self.show(b"@%ld;");
+            }
+            Step::AtEnd | Step::Failed => {
+                self.stream_in();
+                self.call(if matches!(step, Step::AtEnd) { Function::Feof } else { Function::Ferror });
+                self.put(&[0x48, 0x63, 0xF0]);
+                self.show(b"%ld;");
+            }
+            Step::Later(name, after) => self.later(name, after),
+            Step::Sorted(count, keys) => self.sorted(count, keys),
+            Step::Abort => self.call(Function::Abort),
+            Step::StackFail => self.call(Function::StackFail),
+            Step::Add(value) => {
+                self.put(&[0x81, 0xC3]); // add ebx, value
+                self.put(&value.to_le_bytes());
+            }
+        }
+    }
+
+    /// add 1 to ebx when `set` (0x94 equal, 0x95 differ) holds of what two calls gave
+    fn compare(&mut self, first: Function, second: Function, set: u8) {
+        self.call(first);
+        self.put(&[0x89, 0xC5]); // mov ebp, eax
+        self.call(second);
+        // cmp eax, ebp; mov eax, 0; sete/setne al; add ebx, eax
+        self.put(&[0x39, 0xE8, 0xB8, 0, 0, 0, 0, 0x0F, set, 0xC0, 0x01, 0xC3]);
+    }
+}
+
+fn long(length: usize) -> u64 {
+    u64::try_from(length).unwrap_or(u64::MAX)
+}
+
+/// The code of `main(argc, argv, envp, apple)`.
+fn main_of(steps: &[Step]) -> Vec<u8> {
+    let mut code = Code::default();
+    // push rbx, rbp, r12..r15; sub rsp, 8 (RSP is a multiple of 16 at every call)
+    code.put(&[0x53, 0x55, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x08]);
+    // mov r12, rdi; mov r13, rsi; mov r14, rdx; mov r15, rcx; xor ebx, ebx
+    code.put(&[0x49, 0x89, 0xFC, 0x49, 0x89, 0xF5, 0x49, 0x89, 0xD6, 0x49, 0x89, 0xCF, 0x31, 0xDB]);
+    for step in steps {
+        code.step(*step);
+    }
+    // mov eax, ebx; add rsp, 8; pop r15..r12, rbp, rbx; ret
+    code.put(&[0x89, 0xD8, 0x48, 0x83, 0xC4, 0x08, 0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D, 0x41, 0x5C, 0x5D, 0x5B, 0xC3]);
+    code.0
+}
+
+/// `bytes` at `at` of `file`, which grows to hold them.
+fn put_at(file: &mut Vec<u8>, at: u64, bytes: &[u8]) {
+    let at = usize::try_from(at).unwrap_or(usize::MAX);
+    let end = at.saturating_add(bytes.len());
+    if file.len() < end {
+        file.resize(end, 0);
+    }
+    file.iter_mut().skip(at).zip(bytes).for_each(|(to, byte)| *to = *byte);
+}
+
+fn words(out: &mut Vec<u8>, values: &[u32]) {
+    values.iter().for_each(|value| out.extend_from_slice(&value.to_le_bytes()));
+}
+
+fn longs(out: &mut Vec<u8>, values: &[u64]) {
+    values.iter().for_each(|value| out.extend_from_slice(&value.to_le_bytes()));
+}
+
+/// A load command: its number, its size (a multiple of 8) and `body`.
+fn command(id: u32, body: &[u8]) -> Vec<u8> {
+    let size = body.len().next_multiple_of(8).saturating_add(8);
+    let mut out = Vec::new();
+    words(&mut out, &[id, u32::try_from(size).unwrap_or(u32::MAX)]);
+    out.extend_from_slice(body);
+    out.resize(size, 0);
+    out
+}
+
+fn name16(name: &str) -> [u8; 16] {
+    let mut out = [0; 16];
+    out.iter_mut().zip(name.bytes()).for_each(|(to, byte)| *to = byte);
+    out
+}
+
+/// A section of a segment: names, address, size, offset in the file, flags.
+struct Section {
+    name: &'static str,
+    at: u64,
+    size: u64,
+    flags: u32,
+}
+
+/// LC_SEGMENT_64: name, [vmaddr, vmsize, fileoff, filesize], rights, flags, a section or none.
+fn segment(name: &str, place: [u64; 4], rights: u32, flags: u32, section: Option<Section>) -> Vec<u8> {
+    let mut body = name16(name).to_vec();
+    longs(&mut body, &place);
+    words(&mut body, &[rights, rights, u32::from(section.is_some()), flags]);
+    if let Some(section) = section {
+        body.extend_from_slice(&name16(section.name));
+        body.extend_from_slice(&name16(name));
+        longs(&mut body, &[BASE.saturating_add(section.at), section.size]);
+        let offset = u32::try_from(section.at).unwrap_or(u32::MAX);
+        words(&mut body, &[offset, 3, 0, 0, section.flags, 0, 0, 0]);
+    }
+    command(0x19, &body)
+}
+
+/// The slots, and the blob of `dyld_chained_fixups_header` that says what dyld writes in them.
+fn fixups(text: u64, missing: u64) -> (Vec<u8>, Vec<u8>) {
+    let mut names = vec![0];
+    let mut imports = Vec::new();
+    let mut slots = Vec::new();
+    let own = [text, missing];
+    let count = FUNCTIONS.len();
+    for (number, (_, name)) in (0_u32..).zip(FUNCTIONS) {
+        let at = u32::try_from(names.len()).unwrap_or(u32::MAX);
+        names.extend_from_slice(name.as_bytes());
+        names.push(0);
+        // (the first library)
+        words(&mut imports, &[1 | at << 9]);
+        // (a bind; the next slot is 2 words of 4 bytes further)
+        longs(&mut slots, &[1 << 63 | 2 << 51 | u64::from(number)]);
+    }
+    for (number, offset) in (count.saturating_add(1)..).zip(own) {
+        let next = if number == SLOT_COUNT { 0 } else { 2 << 51 };
+        longs(&mut slots, &[offset | next]);
+    }
+    // the header of 28 bytes, padded; the four segments' table; the one of the slots' segment
+    let (starts, table) = (32_u32, 24_u32);
+    let entries = starts.saturating_add(table).saturating_add(24);
+    let strings = entries.saturating_add(u32::try_from(imports.len()).unwrap_or(u32::MAX));
+    let mut blob = Vec::new();
+    words(&mut blob, &[0, starts, entries, strings, u32::try_from(count).unwrap_or(u32::MAX), 1, 0, 0]);
+    words(&mut blob, &[4, 0, 0, table, 0, 0]);
+    // size, page size 0x1000 and pointer format 6 (offsets), the segment's offset, no
+    // weak pointers, one page whose first slot is at its start
+    words(&mut blob, &[24, 0x0006_1000]);
+    longs(&mut blob, &[SLOTS]);
+    words(&mut blob, &[0, 1]);
+    blob.extend_from_slice(&imports);
+    blob.extend_from_slice(&names);
+    (slots, blob)
+}
+
+/// The file whose `main` is `code`.
+fn file(code: &[u8]) -> Vec<u8> {
+    let text = CODE.saturating_add(long(code.len()));
+    let missing = text.saturating_add(long(TEXT.len()));
+    let (slots, blob) = fixups(text, missing);
+    let symbols = LINKEDIT.saturating_add(long(blob.len()).next_multiple_of(8));
+    let strings = symbols;
+    let end = strings.saturating_add(8);
+    let linkedit_size = end.saturating_sub(LINKEDIT);
+    let number = |value: u64| u32::try_from(value).unwrap_or(u32::MAX);
+    let commands = [
+        segment("__PAGEZERO", [0, BASE, 0, 0], 0, 0, None),
+        segment("__TEXT", [BASE, PAGE, 0, PAGE], 5, 0, Some(Section { name: "__text", at: CODE, size: long(code.len()), flags: 0x8000_0400 })),
+        segment("__DATA_CONST", [BASE.saturating_add(SLOTS), PAGE, SLOTS, PAGE], 3, 0x10, Some(Section { name: "__got", at: SLOTS, size: long(slots.len()), flags: 0 })),
+        segment("__LINKEDIT", [BASE.saturating_add(LINKEDIT), PAGE, LINKEDIT, linkedit_size], 1, 0, None),
+        command(0x8000_0034, &[number(LINKEDIT), number(long(blob.len()))].map(u32::to_le_bytes).concat()),
+        // LC_SYMTAB: no symbols, an empty string table
+        command(2, &[number(symbols), 0, number(strings), 8].map(u32::to_le_bytes).concat()),
+        command(0xB, &[0; 72]),
+        command(0xE, b"\x0c\0\0\0/usr/lib/dyld\0"),
+        command(0x1B, b"kikizake-dynamic"),
+        // LC_BUILD_VERSION: macOS, at least 13.0, SDK 13.0, no tools
+        command(0x32, &[1, 0x000D_0000, 0x000D_0000, 0].map(u32::to_le_bytes).concat()),
+        command(0x8000_0028, &[CODE, 0].map(u64::to_le_bytes).concat()),
+        command(0xC, b"\x18\0\0\0\x02\0\0\0\0\0\x01\0\0\0\x01\0/usr/lib/libSystem.B.dylib\0"),
+    ];
+    let count = u32::try_from(commands.len()).unwrap_or(u32::MAX);
+    let commands = commands.concat();
+    let mut out = Vec::new();
+    // MH_EXECUTE; MH_NOUNDEFS, MH_DYLDLINK, MH_TWOLEVEL, MH_PIE
+    words(&mut out, &[0xFEED_FACF, 0x0100_0007, 3, 2, count, u32::try_from(commands.len()).unwrap_or(u32::MAX), 0x0020_0085, 0]);
+    out.extend_from_slice(&commands);
+    put_at(&mut out, CODE, code);
+    put_at(&mut out, text, TEXT);
+    put_at(&mut out, missing, MISSING);
+    put_at(&mut out, SLOTS, &slots);
+    put_at(&mut out, LINKEDIT, &blob);
+    put_at(&mut out, end.saturating_sub(1), &[0]);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CASES, CODE, SLOTS, long, main_of};
+
+    /// The code of a `main` ends before the slots, or dyld's writes would land in it.
+    #[test]
+    fn the_code_of_every_case_fits() {
+        for (name, steps) in CASES {
+            assert!(CODE.saturating_add(long(main_of(steps).len())).saturating_add(64) <= SLOTS, "{name}");
+        }
+    }
+}
+
+fn files() -> Vec<(String, Vec<u8>)> {
+    CASES.iter().map(|(name, steps)| ((*name).to_owned(), file(&main_of(steps)))).collect()
+}
+
+/// The case file.
+pub fn cases() -> String {
+    described("dynamic", files())
+}
+
+/// What a program does: what reaches the pipe that is its standard output, and how it ends.
+struct Run {
+    shown: Vec<u8>,
+    status: u32,
+    errno: u32,
+    /// the descriptors that are the pipe
+    pipe: Vec<u8>,
+    /// what stdout holds back
+    held: Vec<u8>,
+    /// the block's bytes, and whether it is there
+    block: Vec<u8>,
+    kept: bool,
+    /// the entry that was put into envp
+    environment: Option<&'static str>,
+    /// what atexit was given, the last one last
+    later: Vec<(&'static str, After)>,
+    /// the stream's file, when it is there, and the open stream
+    disk: Option<Vec<u8>>,
+    stream: Option<Stream>,
+}
+
+/// An open stream other than stdout: where it writes, and what it holds back.
+struct Stream {
+    target: Target,
+    writes: bool,
+    held: Vec<u8>,
+    /// where the descriptor is, what was read and not yet taken, and the flags
+    offset: usize,
+    appends: bool,
+    ahead: Vec<u8>,
+    /// how much the last read brought
+    read: usize,
+    ended: bool,
+    failed: bool,
+}
+
+impl Stream {
+    fn new(target: Target, writes: bool) -> Self {
+        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, ended: false, failed: false }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Target {
+    File,
+    Output,
+}
+
+/// What a stream on a file holds back (the st_blksize of the volume).
+const BLOCK: usize = 4096;
+const EEXIST: u32 = 17;
+
+/// What stdout holds back when it is a pipe.
+const BUFFER: usize = 16384;
+
+const EBADF: u32 = 9;
+const ENOENT: u32 = 2;
+const ESPIPE: u32 = 29;
+const ENOMEM: u32 = 12;
+const EINVAL: u32 = 22;
+const ERANGE: u32 = 34;
+/// The path that runner/loads.py executes begins so.
+const DIRECTORY: &[u8] = b"/private/tmp/kikizake-loads/";
+
+impl Run {
+    fn write(&mut self, fd: u8, bytes: &[u8]) {
+        if self.pipe.contains(&fd) {
+            self.shown.extend_from_slice(bytes);
+        } else {
+            self.errno = EBADF;
+        }
+    }
+
+    /// One piece that stdio hands to stdout. A held buffer is filled and written when more
+    /// comes; with nothing held, whole buffers are written from the piece itself. The buffer is
+    /// made with fstat of the descriptor, which leaves EBADF when it is closed.
+    fn print(&mut self, mut bytes: &[u8]) {
+        if !self.pipe.contains(&1) {
+            self.errno = EBADF;
+        }
+        while !bytes.is_empty() {
+            let space = BUFFER.saturating_sub(self.held.len());
+            if !self.held.is_empty() && bytes.len() > space {
+                let (filling, rest) = bytes.split_at(space);
+                self.held.extend_from_slice(filling);
+                let full = std::mem::take(&mut self.held);
+                self.write(1, &full);
+                bytes = rest;
+            } else if self.held.is_empty() && bytes.len() >= BUFFER {
+                let whole = bytes.len().checked_div(BUFFER).map_or(0, |count| count.saturating_mul(BUFFER));
+                let (direct, rest) = bytes.split_at(whole);
+                self.write(1, direct);
+                bytes = rest;
+            } else {
+                self.held.extend_from_slice(bytes);
+                bytes = &[];
+            }
+        }
+    }
+
+    /// Writes what stdout holds; 0, or -1 when its descriptor is closed.
+    fn flush(&mut self) -> u32 {
+        let held = std::mem::take(&mut self.held);
+        if held.is_empty() {
+            return 0;
+        }
+        let open = self.pipe.contains(&1);
+        self.write(1, &held);
+        if open { 0 } else { u32::MAX }
+    }
+
+    /// A block of `size` bytes of 0, or none (ENOMEM) when no machine has that much.
+    fn allocate(&mut self, size: u64) {
+        match usize::try_from(size).ok().filter(|size| *size <= 1 << 30) {
+            Some(size) => {
+                self.block = vec![0; size];
+                self.kept = true;
+            }
+            None => {
+                self.block = Vec::new();
+                self.kept = false;
+                self.errno = ENOMEM;
+            }
+        }
+    }
+
+    /// "n=12345" with its 0, cut to `size`, over 8 bytes of '.'.
+    fn format(&mut self, size: usize) {
+        let text = b"n=12345";
+        let mut buffer = *b"........";
+        if size > 0 {
+            let kept = text.len().min(size.saturating_sub(1));
+            buffer.iter_mut().zip(text.iter().take(kept).chain([&0])).for_each(|(to, byte)| *to = *byte);
+        }
+        self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+        self.write(1, &buffer);
+    }
+
+    /// The block's bytes before its first 0.
+    fn text_of_block(&self) -> Vec<u8> {
+        self.block.iter().copied().take_while(|byte| *byte != 0).collect()
+    }
+
+    /// One printf, whose arguments stdio takes as one piece per part.
+    fn printed(&mut self, text: &str) {
+        self.print(text.as_bytes());
+    }
+
+    fn sorted(&mut self, count: u8, keys: Keys) {
+        let mut array: Vec<(u32, u8)> = (0..count).map(|at| (keys.key(at, count), at)).collect();
+        let mut shown = Vec::new();
+        sort(&mut array, 0, usize::from(count), 2_u32.saturating_mul(u32::from(count).checked_ilog2().unwrap_or(0)), &mut |left: (u32, u8), right: (u32, u8)| {
+            shown.push(format!("{},{};", left.1, right.1));
+            left.0.cmp(&right.0)
+        });
+        for text in shown {
+            self.printed(&text);
+        }
+        for (_, at) in array {
+            self.printed(&format!("{at} "));
+        }
+    }
+
+    /// Up to `wanted` bytes of the stream, reading a block at a time; a read that finds
+    /// nothing marks the end, and a stream that does not read fails.
+    fn pull(&mut self, wanted: usize) -> Vec<u8> {
+        let disk = self.disk.clone().unwrap_or_default();
+        let Some(stream) = self.stream.as_mut() else {
+            return Vec::new();
+        };
+        if stream.writes {
+            stream.failed = true;
+            self.errno = EBADF;
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        while out.len() < wanted {
+            if stream.ahead.is_empty() {
+                let rest = disk.get(stream.offset..).unwrap_or_default();
+                if rest.is_empty() {
+                    stream.ended = true;
+                    break;
+                }
+                let got = rest.get(..BLOCK).unwrap_or(rest);
+                stream.offset = stream.offset.saturating_add(got.len());
+                stream.read = got.len();
+                stream.ahead = got.to_vec();
+            }
+            let count = stream.ahead.len().min(wanted.saturating_sub(out.len()));
+            out.extend(stream.ahead.drain(..count));
+        }
+        out
+    }
+
+    /// fgets into `size` bytes.
+    fn line(&mut self, size: usize) -> Option<Vec<u8>> {
+        if size == 0 {
+            return None;
+        }
+        let mut line = Vec::new();
+        while line.len() < size.saturating_sub(1) {
+            let byte = self.pull(1);
+            let Some(&byte) = byte.first() else {
+                if line.is_empty() {
+                    return None;
+                }
+                break;
+            };
+            line.push(byte);
+            if byte == b'\n' {
+                break;
+            }
+        }
+        Some(line)
+    }
+
+    /// fseek: held bytes are written, what was read ahead is dropped.
+    fn seek(&mut self, offset: i64, whence: u8) -> i32 {
+        self.empty();
+        let size = self.disk.as_ref().map_or(0, Vec::len);
+        let Some(stream) = self.stream.as_mut() else {
+            return -1;
+        };
+        let base = match whence {
+            0 => Some(0),
+            1 => Some(stream.offset.saturating_sub(stream.ahead.len())),
+            2 => Some(size),
+            _ => None,
+        };
+        let target = base.and_then(|base| usize::try_from(i64::try_from(base).ok()?.saturating_add(offset)).ok());
+        let Some(target) = target else {
+            self.errno = EINVAL;
+            return -1;
+        };
+        stream.ended = false;
+        // (a stream that writes moves the descriptor)
+        if stream.writes {
+            stream.offset = target;
+            stream.ahead.clear();
+            return 0;
+        }
+        // (within what was read, only the place in it moves)
+        let start = stream.offset.saturating_sub(stream.read);
+        if target >= start && target < stream.offset {
+            let disk = self.disk.clone().unwrap_or_default();
+            stream.ahead = disk.get(target..stream.offset).unwrap_or_default().to_vec();
+            return 0;
+        }
+        // (else the block that holds the target is read, up to the target)
+        let block = target.checked_rem(BLOCK).map_or(0, |rest| target.saturating_sub(rest));
+        let disk = self.disk.clone().unwrap_or_default();
+        let got = disk.get(block..).unwrap_or_default();
+        let got = got.get(..BLOCK).unwrap_or(got);
+        let skip = target.saturating_sub(block);
+        stream.offset = block;
+        stream.ahead.clear();
+        stream.read = 0;
+        if skip > 0 {
+            if got.len() < skip {
+                stream.offset = target;
+            } else {
+                stream.offset = block.saturating_add(got.len());
+                stream.read = got.len();
+                stream.ahead = got.get(skip..).unwrap_or_default().to_vec();
+            }
+        }
+        0
+    }
+
+    /// fopen: "r", "w", "a", "wx"; anything else is EINVAL.
+    fn open_stream(&mut self, mode: &str) {
+        let (writes, fresh) = match mode {
+            "r" | "rb" => (false, false),
+            "w" | "wx" | "wb" => (true, true),
+            "a" => (true, false),
+            _ => {
+                self.stream = None;
+                self.errno = EINVAL;
+                return;
+            }
+        };
+        let refused = match (&self.disk, mode) {
+            (None, "r" | "rb") => Some(ENOENT),
+            (Some(_), "wx") => Some(EEXIST),
+            _ => None,
+        };
+        if let Some(error) = refused {
+            self.stream = None;
+            self.errno = error;
+            return;
+        }
+        if fresh || self.disk.is_none() {
+            self.disk = Some(Vec::new());
+        }
+        // (a stream that appends starts at the end)
+        let offset = if mode == "a" { self.disk.as_ref().map_or(0, Vec::len) } else { 0 };
+        self.stream = Some(Stream { appends: mode == "a", offset, ..Stream::new(Target::File, writes) });
+    }
+
+    /// Writes to where the stream writes.
+    fn deliver(&mut self, stream: &mut Stream, bytes: &[u8]) {
+        match stream.target {
+            Target::File => {
+                let disk = self.disk.get_or_insert_default();
+                if stream.appends {
+                    stream.offset = disk.len();
+                }
+                let end = stream.offset.saturating_add(bytes.len());
+                disk.resize(disk.len().max(end), 0);
+                disk.iter_mut().skip(stream.offset).zip(bytes).for_each(|(to, byte)| *to = *byte);
+                stream.offset = end;
+            }
+            Target::Output => self.write(1, bytes),
+        }
+    }
+
+    /// One piece of stdio to the stream, which gives `gave` when it takes it and EOF when it
+    /// does not write.
+    fn send(&mut self, mut bytes: &[u8], gave: usize) -> u32 {
+        let Some(mut stream) = self.stream.take() else {
+            return u32::MAX;
+        };
+        if !stream.writes {
+            self.errno = EBADF;
+            self.stream = Some(stream);
+            return u32::MAX;
+        }
+        // (a pipe's buffer is 16384, a file's the block of its volume)
+        let size = if stream.target == Target::File { BLOCK } else { BUFFER };
+        while !bytes.is_empty() {
+            let space = size.saturating_sub(stream.held.len());
+            if !stream.held.is_empty() && bytes.len() > space {
+                let (filling, rest) = bytes.split_at(space);
+                stream.held.extend_from_slice(filling);
+                let full = std::mem::take(&mut stream.held);
+                self.deliver(&mut stream, &full);
+                bytes = rest;
+            } else if stream.held.is_empty() && bytes.len() >= size {
+                let whole = bytes.len().checked_div(size).map_or(0, |count| count.saturating_mul(size));
+                let (direct, rest) = bytes.split_at(whole);
+                self.deliver(&mut stream, direct);
+                bytes = rest;
+            } else {
+                stream.held.extend_from_slice(bytes);
+                bytes = &[];
+            }
+        }
+        self.stream = Some(stream);
+        u32::try_from(gave).unwrap_or(u32::MAX)
+    }
+
+    /// Writes what the stream holds.
+    fn empty(&mut self) {
+        if let Some(mut stream) = self.stream.take() {
+            let held = std::mem::take(&mut stream.held);
+            if !held.is_empty() {
+                self.deliver(&mut stream, &held);
+            }
+            self.stream = Some(stream);
+        }
+    }
+
+    /// What exit and abort write: stdout, then the other streams.
+    /// exit: the functions of atexit, the last first, then what the streams hold.
+    fn exit(&mut self, mut status: u32) -> String {
+        while let Some((name, after)) = self.later.pop() {
+            self.print(name.as_bytes());
+            self.print(b"\n");
+            match after {
+                After::Return => {}
+                // (exit in such a function goes on with the ones that are left)
+                After::Exit(new) => status = u32::from(new),
+                After::Quit(new) => return format!("exit {new}"),
+                After::Register => self.later.push(("inner", After::Return)),
+            }
+        }
+        self.leave();
+        format!("exit {}", status & 0xFF)
+    }
+
+    fn leave(&mut self) {
+        self.flush();
+        self.empty();
+    }
+
+    fn add(&mut self, value: u32) {
+        self.status = self.status.wrapping_add(value);
+    }
+
+    /// The step, and Some(how the process ended) if it did.
+    fn step(&mut self, step: Step) -> Option<String> {
+        match step {
+            Step::Write(fd) => self.write(fd, TEXT),
+            // (a function is entered 8 bytes below a multiple of 16)
+            Step::Alignment => self.status = self.status.wrapping_add(8),
+            // (argc is 1 and the environment is empty)
+            Step::Arguments => self.status = self.status.wrapping_add(16),
+            Step::NoEnvironment | Step::SameUser | Step::OwnProcess => self.status = self.status.wrapping_add(1),
+            Step::Argument(count) => self.write(1, DIRECTORY.get(..usize::from(count)).unwrap_or(DIRECTORY)),
+            Step::Apple(count) => {
+                let apple = [b"executable_path=".as_slice(), DIRECTORY].concat();
+                self.write(1, apple.get(..usize::from(count)).unwrap_or(&apple));
+            }
+            Step::Errno => self.status = self.status.wrapping_add(self.errno),
+            Step::BadWrite => self.errno = EBADF,
+            Step::Seek => self.errno = ESPIPE,
+            Step::OpenMissing => self.errno = ENOENT,
+            // (the lowest free descriptor is 3)
+            Step::Duplicate => {
+                self.pipe.push(3);
+                self.write(3, TEXT);
+            }
+            Step::DuplicateTo => {
+                self.pipe.push(9);
+                self.write(9, TEXT);
+            }
+            Step::Close(fd) => self.pipe.retain(|open| *open != fd),
+            // (exit and abort write what stdout holds; _exit and a fault do not)
+            Step::Exit(status) => {
+                return Some(self.exit(u32::from(status)));
+            }
+            Step::ExitNow(status) => return Some(format!("exit {status}")),
+            Step::Join => self.pipe.push(2),
+            Step::Puts => {
+                self.print(b"out\n");
+                self.add(10);
+            }
+            Step::Putchar(byte) => {
+                self.print(&[byte]);
+                self.add(u32::from(byte));
+            }
+            Step::Printf(value) => {
+                let text = format!("n={value}\n");
+                self.print(text.as_bytes());
+                self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+            }
+            Step::Wide(width) => {
+                let text = format!("{:>width$}", 7, width = usize::try_from(width).unwrap_or(usize::MAX));
+                text.as_bytes().chunks(16).for_each(|piece| self.print(piece));
+            }
+            Step::Fputs => {
+                self.print(b"put\n");
+                self.add(4);
+            }
+            Step::Fwrite => {
+                self.print(b"write\n");
+                self.add(3);
+            }
+            // (stderr holds nothing back)
+            Step::Complain => {
+                self.write(2, b"e5\n");
+                self.add(3);
+            }
+            Step::Flush(one) => {
+                if !one {
+                    self.empty();
+                }
+                let value = self.flush();
+                self.add(value);
+            }
+            // (`__DATA_CONST` is read only once dyld has written it: SIGBUS)
+            Step::StoreSlot => return Some("signal 10".to_owned()),
+            Step::Add(value) => self.status = self.status.wrapping_add(value),
+            Step::Guard => self.status = self.status.wrapping_add(1),
+            // (the first bytes that differ, as unsigned numbers, subtracted: 'h' and '\n')
+            Step::Compare(_, forward) => {
+                let difference = u32::from(b'h').wrapping_sub(u32::from(b'\n'));
+                self.status = self.status.wrapping_add(if forward { difference } else { difference.wrapping_neg() });
+            }
+            Step::Length => self.status = self.status.wrapping_add(u32::try_from(MISSING.len()).unwrap_or(u32::MAX).wrapping_sub(1)),
+            // (SIGABRT)
+            Step::Abort => {
+                self.leave();
+                return Some("signal 6".to_owned());
+            }
+            Step::StackFail => return Some("signal 6".to_owned()),
+            Step::Malloc(size) => self.allocate(size),
+            Step::Calloc(count, size) => self.allocate(count.checked_mul(size).unwrap_or(u64::MAX)),
+            Step::Realloc(size, from_nothing) => {
+                let old = if from_nothing { Vec::new() } else { self.block.clone() };
+                self.allocate(size);
+                self.block.iter_mut().zip(old).for_each(|(to, byte)| *to = byte);
+            }
+            Step::Nonzero => self.add(u32::from(self.kept)),
+            Step::Aligned | Step::FreeNull => {}
+            Step::Fill(byte, count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                self.block.iter_mut().take(count).for_each(|to| *to = byte);
+            }
+            Step::Show(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                self.write(1, &bytes);
+            }
+            Step::Free => {
+                if self.kept {
+                    self.kept = false;
+                } else {
+                    self.flush();
+                    return Some("signal 6".to_owned());
+                }
+            }
+            Step::FreeStack => {
+                self.flush();
+                return Some("signal 6".to_owned());
+            }
+            Step::Fwritten(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                self.print(&bytes);
+            }
+            Step::PutsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.print(b"\n");
+                self.add(10);
+            }
+            Step::FputsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+            }
+            Step::PrintfBlock => {
+                let text = self.text_of_block();
+                for piece in [b"x".as_slice(), &text, b"y"] {
+                    self.print(piece);
+                }
+                self.add(u32::try_from(text.len().saturating_add(2)).unwrap_or(u32::MAX));
+            }
+            Step::Snprintf(size) => self.format(usize::try_from(size).unwrap_or(usize::MAX)),
+            Step::Sprintf => self.format(usize::MAX),
+            Step::Long(text, base) => {
+                let read = read(text.as_bytes(), base);
+                let limit = if read.negative { 1_u128 << 63 } else { (1_u128 << 63).saturating_sub(1) };
+                let (magnitude, over) = (read.magnitude.min(limit), read.magnitude > limit);
+                let value = if read.negative { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                let [a, b, c, d, e, f, g, h, ..] = value.to_le_bytes();
+                let value = i64::from_le_bytes([a, b, c, d, e, f, g, h]);
+                self.printed(&format!("{value} {} {}\n", read.end, self.errno));
+            }
+            Step::Unsigned(text, base) => {
+                let read = read(text.as_bytes(), base);
+                let over = read.magnitude > u128::from(u64::MAX);
+                let magnitude = u64::try_from(read.magnitude).unwrap_or(u64::MAX);
+                let value = if read.negative && !over { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                self.printed(&format!("{value} {} {}\n", read.end, self.errno));
+            }
+            Step::Whole(text) | Step::Wider(text) => {
+                let read = read(text.as_bytes(), 10);
+                let limit = if read.negative { 1_u128 << 63 } else { (1_u128 << 63).saturating_sub(1) };
+                let (magnitude, over) = (read.magnitude.min(limit), read.magnitude > limit);
+                let value = if read.negative { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                let [a, b, c, d, e, f, g, h, ..] = value.to_le_bytes();
+                let text = if matches!(step, Step::Whole(_)) {
+                    format!("{} {}\n", i32::from_le_bytes([a, b, c, d]), self.errno)
+                } else {
+                    format!("{} {}\n", i64::from_le_bytes([a, b, c, d, e, f, g, h]), self.errno)
+                };
+                self.printed(&text);
+            }
+            Step::Duplicated(text) => {
+                self.block = [text.as_bytes(), &[0]].concat();
+                self.kept = true;
+            }
+            Step::Environment(entry) => self.environment = Some(entry),
+            // (BSD reads the name up to its first '=')
+            Step::Unlink => self.disk = None,
+            Step::Fopen(mode) => self.open_stream(mode),
+            Step::Fdopen => self.stream = Some(Stream::new(Target::Output, true)),
+            Step::Opened => self.add(u32::from(self.stream.is_some())),
+            // (0, 1 and 2 are taken)
+            Step::Fileno => self.add(3),
+            Step::Sent(text) => {
+                let gave = self.send(text.as_bytes(), text.len());
+                self.add(gave);
+            }
+            Step::Filled(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                let gave = self.send(&bytes, bytes.len());
+                self.add(gave);
+            }
+            Step::Recorded(value) => {
+                let text = format!("n={value}\n");
+                let gave = self.send(text.as_bytes(), text.len());
+                self.add(gave);
+            }
+            Step::Fputc(byte) => {
+                let gave = self.send(&[byte], usize::from(byte));
+                self.add(gave);
+            }
+            Step::Emptied => self.empty(),
+            Step::Fclose => {
+                self.empty();
+                self.stream = None;
+            }
+            Step::Peek => {
+                let disk = self.disk.clone().unwrap_or_default();
+                self.print(format!("size={};", disk.len()).as_bytes());
+                self.flush();
+                self.write(1, disk.get(..8).unwrap_or(&disk));
+            }
+            Step::Get => {
+                let taken = self.pull(1);
+                let value = taken.first().map_or(-1, |byte| i64::from(*byte));
+                self.printed(&format!("{value};"));
+            }
+            Step::Line(size) => {
+                let line = self.line(usize::try_from(size).unwrap_or(usize::MAX));
+                let shown = line.map_or_else(|| "(null)".to_owned(), |line| String::from_utf8_lossy(&line).into_owned());
+                self.printed(&format!("{shown};"));
+            }
+            Step::Take(size, count) => {
+                let size = usize::try_from(size).unwrap_or(usize::MAX);
+                let wanted = size.saturating_mul(usize::try_from(count).unwrap_or(usize::MAX));
+                let taken = if wanted == 0 { Vec::new() } else { self.pull(wanted) };
+                let gave = taken.len().checked_div(size).unwrap_or(0);
+                self.printed(&format!("{gave};"));
+                let mut buffer = *b"....";
+                buffer.iter_mut().zip(&taken).for_each(|(to, byte)| *to = *byte);
+                let shown: Vec<u8> = buffer.iter().copied().take_while(|byte| *byte != 0).collect();
+                self.print(&[shown.as_slice(), b";"].concat());
+            }
+            Step::Seek2(offset, whence) => {
+                let gave = self.seek(i64::from(offset), whence);
+                self.printed(&format!("{gave};"));
+            }
+            Step::Tell => {
+                let at = self.stream.as_ref().map_or(0, |stream| stream.offset.saturating_sub(stream.ahead.len()).saturating_add(stream.held.len()));
+                self.printed(&format!("{at};"));
+            }
+            Step::Offset => {
+                let at = self.stream.as_ref().map_or(0, |stream| stream.offset);
+                self.printed(&format!("@{at};"));
+            }
+            Step::AtEnd => {
+                let ended = self.stream.as_ref().is_some_and(|stream| stream.ended);
+                self.printed(&format!("{};", u8::from(ended)));
+            }
+            Step::Failed => {
+                let failed = self.stream.as_ref().is_some_and(|stream| stream.failed);
+                self.printed(&format!("{};", u8::from(failed)));
+            }
+            Step::Later(name, after) => self.later.push((name, after)),
+            Step::Sorted(count, keys) => self.sorted(count, keys),
+            Step::Lookup(name) => {
+                let name = name.split('=').next().unwrap_or(name);
+                let found = self.environment.and_then(|entry| {
+                    let (known, value) = entry.split_once('=')?;
+                    (known == name).then_some(value)
+                });
+                self.printed(&format!("[{}]\n", found.unwrap_or("(null)")));
+            }
+        }
+        None
+    }
+}
+
+type Element = (u32, u8);
+
+fn insertion(array: &mut [Element], first: usize, count: usize, limit: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) -> bool {
+    let mut swaps = 0_usize;
+    for at in first.saturating_add(1)..first.saturating_add(count) {
+        let mut place = at;
+        while place > first && compare(item(array, place.saturating_sub(1)), item(array, place)) == Ordering::Greater {
+            array.swap(place, place.saturating_sub(1));
+            place = place.saturating_sub(1);
+            swaps = swaps.saturating_add(1);
+            if swaps > limit {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+fn median(array: &[Element], [a, b, c]: [usize; 3], compare: &mut dyn FnMut(Element, Element) -> Ordering) -> usize {
+    if compare(item(array, a), item(array, b)) == Ordering::Less {
+        if compare(item(array, b), item(array, c)) == Ordering::Less {
+            b
+        } else if compare(item(array, a), item(array, c)) == Ordering::Less {
+            c
+        } else {
+            a
+        }
+    } else if compare(item(array, b), item(array, c)) == Ordering::Greater {
+        b
+    } else if compare(item(array, a), item(array, c)) == Ordering::Less {
+        a
+    } else {
+        c
+    }
+}
+
+/// The element at `at`. The places are all in the array: one past it would show in the
+/// answers as 255.
+fn item(array: &[Element], at: usize) -> Element {
+    array.get(at).copied().unwrap_or((u32::MAX, u8::MAX))
+}
+
+/// Writes the element at `at`.
+fn set(array: &mut [Element], at: usize, element: Element) {
+    if let Some(slot) = array.get_mut(at) {
+        *slot = element;
+    }
+}
+
+/// The heapsort of Libc (Floyd's form: the hole goes to the bottom, then the kept element up).
+fn heap(array: &mut [Element], first: usize, count: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+    let Some(part) = array.get_mut(first..first.saturating_add(count)) else { return };
+    let under = |node: usize| node.saturating_sub(1);
+    for root in (1..=count / 2).rev() {
+        let mut parent = root;
+        loop {
+            let mut child = parent.saturating_mul(2);
+            if child > count {
+                break;
+            }
+            if child < count && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            if compare(item(part, under(child)), item(part, under(parent))) != Ordering::Greater {
+                break;
+            }
+            part.swap(under(parent), under(child));
+            parent = child;
+        }
+    }
+    for size in (1..count).rev() {
+        let kept = item(part, size);
+        set(part, size, item(part, 0));
+        let mut hole = 1_usize;
+        loop {
+            let mut child = hole.saturating_mul(2);
+            if child > size {
+                break;
+            }
+            if child < size && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            set(part, under(hole), item(part, under(child)));
+            hole = child;
+        }
+        while hole > 1 && compare(kept, item(part, under(hole / 2))) != Ordering::Less {
+            set(part, under(hole), item(part, under(hole / 2)));
+            hole /= 2;
+        }
+        set(part, under(hole), kept);
+    }
+}
+
+/// qsort as the BSD libraries have it (Bentley and McIlroy, "Engineering a Sort Function"):
+/// insertion sort up to 7, the median of 3 (of 9 above 40) as the pivot, the elements equal
+/// to it kept at both ends, insertion sort when nothing was swapped, the smaller side first, heapsort below twice the binary logarithm of the whole count.
+fn sort(array: &mut [Element], mut first: usize, mut count: usize, mut depth: u32, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+    loop {
+        let Some(deeper) = depth.checked_sub(1) else {
+            heap(array, first, count, compare);
+            return;
+        };
+        depth = deeper;
+        if count <= 7 {
+            insertion(array, first, count, usize::MAX, compare);
+            return;
+        }
+        let mut middle = first.saturating_add(count / 2);
+        let mut low = first;
+        let mut high = first.saturating_add(count.saturating_sub(1));
+        if count > 40 {
+            let step = count / 8;
+            low = median(array, [low, low.saturating_add(step), low.saturating_add(step.saturating_mul(2))], compare);
+            middle = median(array, [middle.saturating_sub(step), middle, middle.saturating_add(step)], compare);
+            high = median(array, [high.saturating_sub(step.saturating_mul(2)), high.saturating_sub(step), high], compare);
+        }
+        middle = median(array, [low, middle, high], compare);
+        array.swap(first, middle);
+        let (mut equal_low, mut next) = (first.saturating_add(1), first.saturating_add(1));
+        let (mut last, mut equal_high) = (first.saturating_add(count.saturating_sub(1)), first.saturating_add(count.saturating_sub(1)));
+        let mut swapped = false;
+        loop {
+            while next <= last {
+                let order = compare(item(array, next), item(array, first));
+                if order == Ordering::Greater {
+                    break;
+                }
+                if order == Ordering::Equal {
+                    swapped = true;
+                    array.swap(equal_low, next);
+                    equal_low = equal_low.saturating_add(1);
+                }
+                next = next.saturating_add(1);
+            }
+            while next <= last {
+                let order = compare(item(array, last), item(array, first));
+                if order == Ordering::Less {
+                    break;
+                }
+                if order == Ordering::Equal {
+                    swapped = true;
+                    array.swap(last, equal_high);
+                    equal_high = equal_high.saturating_sub(1);
+                }
+                last = last.saturating_sub(1);
+            }
+            if next > last {
+                break;
+            }
+            array.swap(next, last);
+            swapped = true;
+            next = next.saturating_add(1);
+            last = last.saturating_sub(1);
+        }
+        let end = first.saturating_add(count);
+        let run = equal_low.saturating_sub(first).min(next.saturating_sub(equal_low));
+        for at in 0..run {
+            array.swap(first.saturating_add(at), next.saturating_sub(run).saturating_add(at));
+        }
+        let run = equal_high.saturating_sub(last).min(end.saturating_sub(equal_high).saturating_sub(1));
+        for at in 0..run {
+            array.swap(next.saturating_add(at), end.saturating_sub(run).saturating_add(at));
+        }
+        if !swapped && insertion(array, first, count, 1_usize.saturating_add(count / 4), compare) {
+            return;
+        }
+        let left = next.saturating_sub(equal_low);
+        let right = equal_high.saturating_sub(last);
+        let (below, above) = ((first, left), (end.saturating_sub(right), right));
+        let (sooner, rest) = if left <= right { (below, above) } else { (above, below) };
+        if sooner.1 > 1 {
+            sort(array, sooner.0, sooner.1, depth, compare);
+        }
+        if rest.1 <= 1 {
+            return;
+        }
+        (first, count) = rest;
+    }
+}
+
+/// What the digits of a text say: their value (capped far above 64 bits), the sign, how far
+/// they end, and errno when nothing was converted.
+struct Read {
+    magnitude: u128,
+    negative: bool,
+    end: usize,
+    errno: Option<u32>,
+}
+
+/// The subject sequence of strtol (C17 7.22.1.4), with BSD's EINVAL for a bad base or for no
+/// digits.
+fn read(text: &[u8], base: u32) -> Read {
+    let none = Read { magnitude: 0, negative: false, end: 0, errno: Some(EINVAL) };
+    let mut at = text.iter().take_while(|byte| matches!(byte, b' ' | 9..=13)).count();
+    let negative = text.get(at) == Some(&b'-');
+    if matches!(text.get(at), Some(b'+' | b'-')) {
+        at = at.saturating_add(1);
+    }
+    let rest = text.get(at..).unwrap_or_default();
+    let prefixed = matches!(rest, [b'0', b'x' | b'X', digit, ..] if digit.is_ascii_hexdigit());
+    let (base, at) = match base {
+        0 | 16 if prefixed => (16, at.saturating_add(2)),
+        0 if rest.first() == Some(&b'0') => (8, at),
+        0 => (10, at),
+        other => (other, at),
+    };
+    if !(2..=36).contains(&base) {
+        return none;
+    }
+    let digits = text.get(at..).unwrap_or_default().iter().map_while(|byte| char::from(*byte).to_digit(base));
+    let (count, magnitude) = digits.fold((0_usize, 0_u128), |(count, value), digit| {
+        (count.saturating_add(1), value.saturating_mul(u128::from(base)).saturating_add(u128::from(digit)).min(1 << 100))
+    });
+    if count == 0 {
+        return none;
+    }
+    Read { magnitude, negative, end: at.saturating_add(count), errno: None }
+}
+
+/// What runner/loads.py prints for execve of a file of this suite; None for any other file.
+pub fn answer(candidate: &[u8]) -> Option<String> {
+    let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None };
+    let end = steps.iter().find_map(|step| run.step(*step));
+    // (returning from main is exit of the status)
+    let mut line = end.unwrap_or_else(|| run.exit(run.status));
+    if !run.shown.is_empty() {
+        line.push(' ');
+        run.shown.iter().for_each(|byte| line.push_str(&format!("{byte:02x}")));
+    }
+    Some(line)
+}
+

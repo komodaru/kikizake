@@ -1,6 +1,6 @@
 //! D3D10, 10.1 and 11 resource validation on independent finite grids.
 use kikizake::model::d3dres::{
-    Desc, Dev, E_INVALIDARG, check_desc, check_view_with, check_with, create_refused, facts, view_facts,
+    Desc, Dev, E_INVALIDARG, E_OUTOFMEMORY, allocation_refused, check_desc, check_view_with, check_with, create_refused, facts, texture2d_bytes, view_facts,
 };
 
 const DEVICES: [Dev; 3] = [Dev::D10, Dev::D101(0xa100), Dev::D11(0xb000)];
@@ -109,6 +109,66 @@ fn usage_access_and_creation() {
             }
         }
     }
+}
+
+/// WARP's measured one-subresource allocation ceiling: format bytes, row
+/// alignment, multisample multiplication and the final 64 KiB alignment all
+/// count. x86-64 refuses exactly 4 GiB; x86 takes the middle of its unstable
+/// address-space zone.
+#[test]
+fn big_texture_creation_bytes() {
+    let dev = Dev::D11(0xb000);
+    let d = |w, h, fmt, count| Desc { w, h, fmt, count, ..RGBA };
+    assert_eq!(texture2d_bytes(&d(32768, 32767, 28, 1)), 0xfffe0000);
+    assert_eq!(texture2d_bytes(&d(16384, 65535, 28, 1)), 0xffff0000);
+    assert_eq!(texture2d_bytes(&d(32768, 32768, 28, 1)), 0x1_0000_0000);
+    assert_eq!(texture2d_bytes(&d(48841, 87931, 61, 1)), 0x1_0000_0000);
+    assert_eq!(texture2d_bytes(&d(4096, 16383, 28, 16)), 0xfffc0000);
+    assert_eq!(texture2d_bytes(&d(16382, 16384, 61, 16)), 0xfff80000);
+    assert_eq!(texture2d_bytes(&d(16383, 16384, 61, 16)), 0x1_0000_0000);
+    assert_eq!(texture2d_bytes(&d(4096, 699040, 103, 1)), 0xffff0000);
+    assert_eq!(texture2d_bytes(&d(4096, 349520, 104, 1)), 0xffff0000);
+
+    kikizake::model::set_arch(64);
+    assert_eq!(allocation_refused(dev, &d(16385, 16385, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(23171, 23171, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(32768, 32767, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(16384, 65535, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(16384, 65536, 28, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(32768, 32768, 28, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(65536, 32768, 61, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(65536, 65536, 61, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(48841, 87931, 61, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(4096, 699040, 103, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 699042, 103, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(4096, 349520, 105, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 349522, 105, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(32768, 262140, 71, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(32768, 262144, 71, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(32768, 131068, 73, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(32768, 131072, 73, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 2)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 4)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 8)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16383, 28, 16)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 16)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(16382, 16384, 61, 16)), None);
+    assert_eq!(allocation_refused(dev, &d(16383, 16384, 61, 16)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(16384, 16383, 61, 16)), None);
+    assert_eq!(allocation_refused(dev, &d(16385, 1, 28, 4)), Some(E_INVALIDARG));
+    assert_eq!(allocation_refused(dev, &d(16384, 1, 28, 4)), None);
+
+    kikizake::model::set_arch(32);
+    assert_eq!(allocation_refused(dev, &d(16385, 16385, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(32768, 13823, 28, 1)), None);
+    assert_eq!(allocation_refused(dev, &d(32768, 13824, 28, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(23171, 23171, 28, 1)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 2)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 4)), None);
+    assert_eq!(allocation_refused(dev, &d(4096, 16384, 28, 8)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(4096, 16383, 28, 16)), Some(E_OUTOFMEMORY));
+    assert_eq!(allocation_refused(dev, &d(16384, 1, 28, 4)), None);
+    kikizake::model::set_arch(32);
 }
 
 /// Every 13-bit misc field on a square six-face color target with

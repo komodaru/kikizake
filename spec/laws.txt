@@ -26,7 +26,9 @@ tests/laws.rs::inverse_table_cells_are_written_or_unmodeled_exactly exhaustive G
 tests/laws_gdidraw.rs::dib_creation_validation_follows_the_measured_table exhaustive GDI.DIB.PARAMS | every bit count 0..=33 x the zero, negative and past-boundary dimensions x the 565 mask on the paletted, 16, 24 and 32 depths x the byte-size bound stride x |height| against 2^31 and 2^32
 tests/laws_gdidraw.rs::transparency_key_is_the_exact_preconversion_color exhaustive GDI.TRANS.KEY | every color of the one-step cube key +/- 1 a channel (27 colors incl. the key) x omission-or-copy, in one 32 bpp transfer
 tests/laws_gdidraw.rs::devcaps_cover_every_documented_index_with_the_measured_values exhaustive GDI.DDB.CAPS.OTHER | every documented public GetDeviceCaps index: the measured value of Windows' runner, the desktop resolution the display's own, ASPECTXY the diagonal of ASPECTX/Y, the undocumented indexes unmodeled
-tests/laws_gdidraw.rs::maskblt_converts_between_every_pair_of_formats exhaustive GDI.MASK.FORMATS | every ordered pair of distinct bit depths (1/4/8/16/24/32) x the inverse-colormap cells measured, written entries and the never-written zero holes
+tests/laws_gdidraw.rs::maskblt_converts_between_every_pair_of_formats exhaustive GDI.MASK.FORMATS | every ordered pair of distinct bit depths (1/4/8/16/24/32) x the inverse-colormap cells measured, written entries, and never-written holes each refused
+tests/laws_gdidraw.rs::stretched_pen_is_the_transformed_circle exhaustive GDI.MAP.DRAWADV | every world linear part of quarter steps in -7/2..=7/2 with an inverse (29^4 less the singular), each ring against the ellipse in 16 directions
+tests/laws_gdidraw.rs::plgblt_is_the_forward_texel_scan exhaustive GDI.PLG.FORWARD | every general parallelogram (not a rectangle, quarter turn or degenerate) with all four corners in 0..=6 on an 8x8 32 bpp destination, from a 2x2, 3x2 and 2x3 source: inside the destination with its inflated box, so the clip and the memory bound of the clause are not exercised
 tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
 tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE | every endpoint pair on the lattice -6..=6 in all four coordinates (13^4 lines), each checked forward and reversed
 tests/laws_gdidraw.rs::dash_phase_counts_pixels_not_calls exhaustive GDI.PEN.STYLE | every style 1..=4 x five collinear directions x eleven cut points: the two-step line equals the whole one, the MoveTo restart begins on
@@ -117,6 +119,7 @@ tests/laws_dd.rs::pitches_hold_a_row exhaustive DDRAW.PITCH DDRAW.LOCK | both ar
 tests/laws_dd.rs::clear_fills_the_target pbt D3D7.CLEAR D3D7.LOCK
 src/model/d3dim.rs::viewport_pixels_are_the_intersection_in_target_coordinates exhaustive D3D7.VIEWPORT | every bound pair combination of the viewport lattice x the 5 sample positions
 tests/laws_dd.rs::vertex_order_and_redraw pbt D3D7.TRI D3D7.CULL D3D7.FLAT
+tests/laws_dd.rs::equal_top_vertex_order_matches_native_edge_rounding exhaustive D3D7.TRI.CLIP | all six permutations of the native measured clipped flat-top triangle
 tests/laws_dd.rs::walk_stays_by_the_edges pbt D3D7.TRI.WALK D3D7.TRI D3D7.TRI.GUARD
 tests/laws_dd.rs::gouraud_spans_follow_the_plane pbt D3D7.GOURAUD D3D7.TRI.GUARD
 tests/laws_dd.rs::warp_lines_stay_by_the_segment pbt D3D7.LINE.HW
@@ -250,7 +253,7 @@ tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the neu
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED | the fixed set of malformed executor lines
 tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16 | the whole 16-bit gray domain (all 65536 levels)
 tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16 | every one of the 2^24 BGR colors, alpha varying over its domain and ignored
-tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors, alpha varying and ignored
+tests/laws_wic.rs::gray8_of_every_color_is_windows_own exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors against the hash of Windows' own levels, alpha varying and ignored
 tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2 | every 8-bit gray level (all 256) through both the gray-source path and the color conversion path
 tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR | every ordered pair of the format table (the complete pair domain)
 tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN | every conversion pair of the format table
@@ -261,6 +264,7 @@ tests/laws_wic.rs::alpha_multiplication_is_the_integer_arithmetic exhaustive WIC
 tests/laws_wic.rs::alpha_and_indexed_pixels_follow_the_format_tables exhaustive WIC.TO.ALPHA WIC.TO.INDEXED WIC.TO.INDEX.OUTSIDE | every alpha value and every palette index including the out-of-palette range
 tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WIC.FROM.INDEXED | every one of the 4096 top-bit color table cells
 tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT | every 8-bit channel value through the truncation and widening paths
+tests/laws_wicapi.rs::fixed_operation_status_vectors_are_exhaustive exhaustive WICAPI.FACTORY WICAPI.EXPORTS WICAPI.BITMAP WICAPI.PALETTE WICAPI.STREAM WICAPI.COLOR WICAPI.COMPONENT WICAPI.FORMATINFO WICAPI.METAINFO WICAPI.METADATA WICAPI.METABLOCK WICAPI.METAQUERY WICAPI.DECODER WICAPI.ENCODER WICAPI.TRANSFORM WICAPI.DDS WICAPI.JPEG WICAPI.FASTPERSIST WICAPI.TONEPLANAR WICAPI.DISPLAY | all 20 fixed zero-argument smoke operations, every status of both architecture-independent output vectors exact
 tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP | every transform x format x size up to 4x4
 tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST | source widths 1..8 x destination widths 1..17, every output pixel
 tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY | every documented palette type plus the out-of-range values
@@ -809,11 +813,18 @@ tests/laws_d3d12_args.rs::clears_refuse_formats_without_a_target exhaustive D3D1
 tests/laws_d3d12_args.rs::placed_resources_fit_their_heap exhaustive D3D12.MAKE.PLACED | the heap types CreateHeap takes x the resource descriptions of the committed lattice
 tests/laws_d3d12_args.rs::committed_flags_and_clears_are_the_clause exhaustive D3D12.COMMITTED.FLAGS D3D12.COMMITTED.CLEAR | the heap-flag combinations none/SHARED/ALLOW_DISPLAY/cross-adapter/atomics x the clear-value lattice
 tests/laws_d3d12_rootsig.rs::static_samplers_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLER | every filter 0..0x3ff and each bit alone, every address triple 0..7, the MipLODBias and boundary fields of the clause lattice
-tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID | every flags value 0..0x1fff, each bit 13..31 alone, and 0x80000000, in empty signatures of both versions
+tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID | every flags value 0..0x1fff, each bit 13..31 alone, and 0x80000000, in empty signatures of both versions; every pair of ranges of counts and offsets 0..3 and the last four of u32 in a table
 tests/laws_d3d12_rootsig.rs::blobs_are_dxbc_of_one_rts0_part exhaustive D3D12.ROOTSIG.BLOB | the RFC 1321 MD5 vectors and every root signature of up to three parameters over the table/range/constants lattice
 tests/laws_d3d12_rootsig.rs::root_signatures_cost_at_most_64 exhaustive D3D12.ROOTSIG.MAKE | the serializer blobs at and around the 64-DWORD cost boundary of the parameter lattice
 tests/laws_d3d12_rootsig.rs::features_answer_at_one_size exhaustive D3D12.FEATURE.SCAN | every feature id 0..0x10000 at the structure-size boundary
 tests/laws_d3d12_rootsig.rs::copies_give_every_byte_back exhaustive D3D12.COPY.ROUNDTRIP D3D12.COPY.D24 | every format 0..191 as a 2D texture, every byte of every row of every plane through the buffer round trip
+tests/laws_d3d12root.rs::sampler_flags_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLERFLAGS | flags 0..8 and each bit alone, border colors 0..6, every defined filter, AddressU and AddressV 1..5, and MinLOD, MaxLOD and MipLODBias of 0, -0, 1 and the least float
+tests/laws_d3d12root.rs::the_first_fault_is_told exhaustive D3D12.ROOTSIG.TEXT | every set of at most four of 32 faults in one description, at 1.1 and 1.2
+tests/laws_d3d12root.rs::the_binding_named_is_the_clause exhaustive D3D12.ROOTSIG.TEXT | three bindings apart in every order and of every visibilities, met by one of every visibility
+tests/laws_d3d12root.rs::the_pointers_are_the_clause exhaustive D3D12.ROOTSIG.ARGS | both serializers, every pointer given or NULL, versions 0..5 and 2^32 - 1, good and bad root flags, x86 and x86-64
+tests/laws_d3d12root.rs::containers_are_the_clause exhaustive D3D12.ROOTSIG.CONTAINER | each container word at 0..600, each bit alone and one bit from the right value, every length, checksums one bit wrong and of sixteen equal bytes, the part's size 1 to 599 short of 2^32, two parts of first length and gap 0..40
+tests/laws_d3d12root.rs::what_is_written_is_read exhaustive D3D12.ROOTSIG.READ D3D12.ROOTSIG.READAT | every parameter kind alone and together, 0..2 samplers, root flags 0, 0x1d and 0x8000001d, from and to every version
+tests/laws_d3d12root.rs::offsets_end_by_the_parts_end exhaustive D3D12.ROOTSIG.READ | payload, range and sampler offsets 0 to 8 past the part and the 64 below 2^32, versions and parameter types 0..64, x86 and x86-64
 spec/lean/Kikizake/D3d9/DeclFvf.lean::unpacked_refused lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::stream_or_offset_unpacked lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::out_of_turn_refused lean D3DX9.DECLFVF.INVALID
@@ -825,7 +836,7 @@ spec/lean/Kikizake/D3d9/Arg.lean::modifiers lean D3D9.STAGE.ARG
 tests/laws_d3dx9_f16.rs::sse_halves_are_ties_toward_zero_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
 tests/laws_d3dx9_f16.rs::one_by_one_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
 tests/laws_d3dx9_f16.rs::amd_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
-tests/laws_d3dx9_f16.rs::amd_rest_is_the_sum_trick_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
+tests/laws_d3dx9_f16.rs::amd_rest_rounds_then_truncates_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
 tests/laws_d3dx9_f16.rs::every_half_is_its_value exhaustive D3DX9.F32 | every 16-bit half bit pattern (all 65536)
 tests/laws_d3dx9_f16.rs::the_routine_is_the_place_and_the_processor exhaustive D3DX9.F16.CPU | every array length up to 64 x the arch/vendor combinations
 spec/lean/Kikizake/D3d11/View.lean::view_needs lean D3DRES.VIEW
@@ -892,6 +903,7 @@ spec/lean/Kikizake/D3d9/Formats.lean::d3d8 lean D3D9.FORMATS
 spec/lean/Kikizake/D3d9/Formats.lean::check_formats lean D3D9.FORMATS.CHECK
 spec/lean/Kikizake/D3d9/Formats.lean::usage lean D3D9.FORMATS.USAGE
 tests/laws_dwrite_layout.rs::layouts_are_the_lines_and_clusters exhaustive DW.LAYOUT.LINE DW.LAYOUT.WRAP DW.LAYOUT.EMERGENCY DW.LAYOUT.CLUSTERS DW.LAYOUT.DEPTH | the layout seeds x em/max-width combinations x wrap modes
+tests/laws_dwrite_layout.rs::layouts_break_at_newlines_and_tab_stops exhaustive DW.LAYOUT.NEWLINE DW.LAYOUT.TAB DW.LAYOUT.WRAP DW.LAYOUT.EMERGENCY | the layout seeds x em/max-width combinations x wrap modes
 spec/lean/Kikizake/D3d9/Tex.lean::mag_only lean D3D9.TEX.MAGONLY
 spec/lean/Kikizake/D3d9/Tex.lean::filter_other lean D3D9.TEX.FILTEROTHER
 spec/lean/Kikizake/D3d9/Tex.lean::quad lean D3D9.TEX.QUAD
@@ -1352,6 +1364,7 @@ tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables 
 tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP | every rectangle pair of the finite coordinate lattice including touching, equal and degenerate ones
 tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT | the coordinate lattice including inverted inputs and corner radii
 tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW | the three nonfinite tokens x the center/angle lattice for rotate, finite skew matrices
+tests/laws_d2d.rs::matrix_edges_follow_the_architecture exhaustive D2D.ROT D2D.SKEW D2D.TRIG | the signed-zero, tiny-angle and NaN edges x both architectures, 8001 angles of a few turns
 tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE | every endpoint pair 0..3 x the channel-value lattice
 tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN | the finite coordinate lattice of rectangle corners and path lengths
 tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT | the point/tolerance lattice x both fill modes on rectangles and line paths
@@ -1396,7 +1409,8 @@ tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive 
 tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT | all 23 WIC source formats x all seven containers (the complete matrix)
 tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE | the metadata/flipbit option lattice x the indexed formats
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING | the frame index boundary cases
-tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 15x5 format table x the zero-size validation cases
+tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 23x5 format table x the zero-size validation cases x 18 sizes about the limits in five formats
+tests/wicimage_laws.rs::scaled_reordered_formats_are_windows_own exhaustive WICIMAGE.SCALE.FORMAT | Windows' first and last rows of four formats x five modes
 tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING | the unknown byte sequences x the absent codec containers
 tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW | every begin mode 0..9 x invalid values x attribute stack depths 1..16
 tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS | the measured fixed query table
@@ -1759,6 +1773,7 @@ tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.
 tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN | the LOD bit patterns of the bit-level proof integrated with descriptor decoding
 tests/laws_d2d_opacity.rs::every_dyadic_stripe_basis exhaustive D2D.OPACITY | all 9 source sizes x 9 destination sizes x 2 formats x 2 stripe polarities x 2 source origins x 2 axis orders
 tests/laws_d3dres_desc_grid.rs::texture_size_boundaries exhaustive D3DRES.DESC D3DRES.DESC.SIZE D3DRES.DESC.BIG | dimension 1..3 x the size lattice at each feature-level boundary, all devices
+tests/laws_d3dres_desc_grid.rs::big_texture_creation_bytes exhaustive D3DRES.DESC.BIGBYTES | the measured allocation-boundary lattice: RGBA8, R8, BC1, BC2, NV12 and P016 one-subresource textures straddling 4 GiB, row-alignment residues, NV12/P016 chroma sizes, multisample counts 2/4/8/16 at the maximum size and the multisampled past-level invalid case, both architectures
 tests/laws_d3dres_desc_grid.rs::block_grid_top_level exhaustive D3DRES.DESC.BLOCKSIZE | every width and height 1..32 x the BC formats 68..84, all devices
 tests/laws_d3dres_desc_grid.rs::usage_access_and_creation exhaustive D3DRES.DESC.USAGEFF D3DRES.DESC.CPURTV | usage x initial data x color bindings x CPU access crossed on one subresource, all devices
 tests/laws_d3dres_desc_grid.rs::cube_and_misc_combinations exhaustive D3DRES.DESC.MISC D3DRES.DESC.CUBE10 | every 13-bit misc field on the square six-face target, plus the cube bit outside 2D
@@ -1823,12 +1838,18 @@ tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.
 tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND | every byte boundary on right triangles of side 1..8
 tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY | both anisotropic target orientations x the 16 weight combinations over the dyadic extent lattice
 spec/lean/Kikizake/D3d9/Coord.lean::disabled_first lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::placed_tci lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::stray_first lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Coord.lean::stray_made lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Xyz.lean::depth_none lean D3D9.DRAW.XYZ.DEPTH
+spec/lean/Kikizake/D3d9/Xyz.lean::last_first lean D3D9.DRAW.XYZ.DEPTH
 tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE | all 256 stage masks x every assignment of four distinct coordinate keys in the first four slots
 tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN | the five states per stage over the dependency-position lattice
 tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI | the low-word UV selections under the generation modes and projected transforms
 tests/laws_d3d9_stages.rs::generated_coordinates_follow_world_view_and_projected_texture_matrices exhaustive D3D9.DRAW.XYZ D3D9.STAGE.TCIGEN D3D9.STAGE.TEXXFORM | every integer sample of the 4x4 target under translation, scale and perspective divide
 tests/laws_d3d9_stages.rs::texture_stage_operations_use_the_selected_channels exhaustive D3D9.STAGE.OP | the RGB operation matrix on the 18x18 byte grid with spacing 15
 tests/laws_d3d9_stages.rs::bump_displacement_and_luminance_apply_to_the_next_stage exhaustive D3D9.STAGE.BUMP | the entire signed ternary matrix x both bump modes against exact texels
+tests/laws_d3d9_stages.rs::lacking_sets_read_what_the_first_working_stage_leaves exhaustive D3D9.STAGE.STRAY | every chain of three stages, each off or of any generation mode x sets 0..2 x a texture matrix or none, on vertices of 0..2 sets
 tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.CLIPW.AREA D3DRASTER.CLIPW.AWAY | both devices x both axes x both signs x major coordinates 2,4,6,8
 tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN | both devices x all 12 vertex slots x NaN sign x five payload classes
 tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE | each axis x endpoint distances in -16..16 squared x w values 0.5..4
@@ -1837,6 +1858,7 @@ tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_withou
 tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE | every payload length and vertex count 0..77 x every supported FVF size
 tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW | every triple of RHW in {1/4,1/2,1,2,4} x all 15 quarter-grid barycentric weights x 16 attribute patterns
 tests/laws_d3d9_remaining.rs::xyz_clip_vertices_are_exactly_the_supported_corners exhaustive D3D9.DRAW.XYZ.CLIP | every nondegenerate ordered triangle on the 3x3 grid x W in 1,2,4 x all viewport dimension pairs of 2,4,8
+tests/laws_d3d9_remaining.rs::depth_clip_keeps_the_part_of_every_edge_between_the_planes exhaustive D3D9.DRAW.XYZ.DEPTH | every triangle of vertex depths behind the near plane, on it and past the far plane x W in 1,2,4
 tests/laws_gdipath_grid.rs::arc_octant_controls exhaustive GDI.PATH.ARC | every nonempty even width and height through 64 x both directions x every ordered pair of cardinal or diagonal parametric rays
 tests/laws_gdipath_grid.rs::flatten_cubic_lattice exhaustive GDI.PATH.FLATTENHFD | all four control points independently on the 5x5 lattice in sixteenths
 tests/laws_gdipath_grid.rs::flatten_large_subcurve_controls exhaustive GDI.PATH.FLATTENHFD | spans of at least 1024 pixels with 3*b straddling the 32768 threshold, every residue modulo eight
@@ -1846,3 +1868,22 @@ tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALI
 tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW | 15 horizontal x 11 vertical placements x 3 strings x both weights, all BGRA bytes compared
 tests/laws_gditext_grid.rs::every_thin_italic_boundary exhaustive GDI.TEXT.ITALIC GDI.TEXT.BITMAP | 6 rows x 24 subpixel thicknesses x both weights, one horizontal stroke on the 16-ppem grid including a fully clipped row
 tests/laws_gditext_grid.rs::every_linked_pair_placement exhaustive GDI.TEXT.FONT GDI.TEXT.DRAW GDI.TEXT.EXTENT GDI.TEXT.OPAQUE | small italic linked e pair on the 12 x 9 grid, 7 x 6 placements x both weights x both background modes x ETO_OPAQUE and ETO_CLIPPED on/off, advances and every BGRA byte
+tests/laws_dcomp.rs::runner_metadata_table_is_the_inventory_source exhaustive DCOMP.INVENTORY | all 314 metadata entries, 231 methods, 45 interfaces and 83 adjacent overload pairs
+tests/laws_dcomp.rs::generated_cases_invoke_every_metadata_method_once exhaustive DCOMP.INVENTORY | the checked-in generated case lattice: 47 cases totaling 314 canonical invocations in metadata order
+tests/laws_dcomp.rs::canonical_calls_succeed_on_both_architectures exhaustive DCOMP.CANONICAL | all 314 canonical invocations x both executor architectures
+tests/laws_dcomp.rs::device_and_utility_answers_are_exact exhaustive DCOMP.CREATE DCOMP.FUNCTIONS | three creation versions x null/rendering device x both architectures plus the eight utility calls
+tests/laws_xaudio2.rs::generated_cases_are_checked_in_and_structured exhaustive XAUDIO2.ENGINE | the checked-in generated case lattice: 38 cases including the 66-submit queue-cap case, LF-terminated without carriage returns
+tests/laws_xaudio2.rs::generated_model_output_is_architecture_independent_and_complete exhaustive XAUDIO2.ENGINE XAUDIO2.VOICE.CREATE XAUDIO2.VOICE.GRAPH XAUDIO2.VOICE.CONTROL XAUDIO2.SOURCE XAUDIO2.XAPO XAUDIO2.HRTF | all 38 generated cases x both executor architectures, every line modeled identically
+tests/laws_xaudio2.rs::voice_rate_and_flag_lattice_is_exact exhaustive XAUDIO2.VOICE.CREATE | mastering rates 999/1000/192000/192001/200000/200001 x submix rates 999/1000/200000/200001 x source creation flags 1/2/4/8/15/16 against the measured 1000..200000 acceptance and flag table
+tests/laws_xaudio2.rs::filter_type_and_range_lattice_is_exact exhaustive XAUDIO2.VOICE.CONTROL | filter types 0..=6 x the frequency bit lattice (zero, 1.0, one ulp past, negative, NaN) x the OneOverQ boundaries (zero, 1/128, 1.5, one ulp past) on a USEFILTER stereo source
+tests/laws_xaudio2.rs::operation_sets_defer_frequency_until_commit_and_a_pass exhaustive XAUDIO2.SOURCE XAUDIO2.VOICE.CONTROL | one fixed operation-set scenario: set inside set 1, read before and after commit, each separated by one processing pass
+tests/laws_xaudio2.rs::buffer_loop_boundaries_follow_the_play_range_rules exhaustive XAUDIO2.SOURCE | the nine loop (begin, length) boundary pairs against a 60-frame play range on one queued 400-byte PCM16 buffer, each flushed afterwards
+tests/laws_xaudio2.rs::xapo_fixed_tables_and_meter_arithmetic_are_exact exhaustive XAUDIO2.XAPO | the fixed volume-meter sequence: creation, interface table, registration properties, lock, one four-frame pattern Process, peak/RMS levels
+tests/laws_dsound.rs::device_enum_capture_and_fullduplex_follow_the_measured_fixed_tables exhaustive DSOUND.DEVICE DSOUND.ENUM DSOUND.CAPTURE DSOUND.FULLDUPLEX | the executor's complete fixed device lattice: both playback constructors, cooperative levels 0..5 and MAX, both enumeration widths for playback and capture, null/zero/all four predefined device IDs, both capture constructors, initialization and the full-duplex pair
+tests/laws_dsound.rs::playback_creation_validation_follows_the_measured_table exhaustive DSOUND.BUFFER.CREATE | all nine executor wave-format choices x nine byte-size boundaries x every one- and two-flag combination of the fifteen public flag tokens plus the recorded three/four-flag interactions and unknown bits
+tests/laws_dsound.rs::lock_ranges_follow_the_wrap_arithmetic exhaustive DSOUND.BUFFER.LOCK | buffer sizes 4 and 8 x every offset through size+2 x every byte count through size+4 x all three-bit flag combinations x every write cursor through size+2
+tests/laws_dsound.rs::notification_positions_round_down_without_collisions exhaustive DSOUND.BUFFER.NOTIFY | buffer size 8 x alignments 1/2/4 x every notification array through length three drawn from offsets 0/1/2/3/7/8 and DSBPN_OFFSETSTOP
+tests/laws_dsound.rs::playback_state_controls_and_duplicate_follow_their_tables exhaustive DSOUND.BUFFER.STATE DSOUND.BUFFER.DUPLICATE | the measured boundary values of frequency, pan, volume and position on one 4096-byte PCM16 stereo buffer x play flags 0/1/2/16/MAX, plus the fixed memory-sharing and copied-control duplicate lattice
+tests/laws_dsound.rs::threed_validation_and_deferred_commit_follow_the_tables exhaustive DSOUND.THREED.LISTENER DSOUND.THREED.BUFFER DSOUND.THREED.DEFERRED | the signed-zero/finite/infinite/NaN scalar lattice for every listener and buffer distance factor, all orientation zero sign combinations, cone-angle and volume boundaries, modes 0..3/MAX x apply values immediate/deferred/invalid through commit
+tests/laws_dsound.rs::effect_chains_and_parameters_follow_the_measured_tables exhaustive DSOUND.FX DSOUND.FX.PARAMS | every field of all nine effect parameter formats x the integer/float boundary lattice including both infinities and quiet NaNs, the first-invalid-field prefix lattice, the parametric equalizer clamp, and the fixed standard-chain/I3DL2-missing tables
+tests/laws_dsound.rs::capture_buffer_validation_state_and_effects_follow_the_tables exhaustive DSOUND.CAPTURE.BUFFER DSOUND.CAPTURE.FX | all nine executor wave-format choices x eleven capture-size/alignment boundaries x effect descriptions on/off, start flags 0/1/2/MAX, and the fixed capture-effect object failure table on DirectSoundCapture 7 and 8

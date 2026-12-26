@@ -5,6 +5,22 @@ artifact for each tested revision. Extract it and open `index.html` in a browser
 Search by API, DLL or interface. Click a name for links to the exact revision's case,
 Windows output and runner code. The index works offline. Evidence links open GitHub.
 
+`issue-dashboard.html` is the compact, static view for Issue Artifacts. It validates
+catalog and observed counts against the generated CSV and summary, then shows
+separate Windows observation and test-source presence for every catalog family
+and namespace. It links to the same CI run for the full offline ledger. This
+file is generated in the existing read-only api-ledger job. After the test
+workflow's ledger, Windows, model-test and D3D12 barrier jobs succeed, the small
+`api-dashboard-publish` job on trusted `main` updates
+[Issue #676 artifact 1](https://github.com/komodaru/kikizake/issues/676/artifacts/1)
+with the compact report from that same run. PRs cannot publish; no additional
+native build runs. Pending publishers queue rather than replacing each other, so
+an older run that finishes testing late cannot evict the newest pending report.
+The publisher checks the latest main SHA and the existing
+artifact's identity before writing, skips stale/identical reports, and verifies
+the response and readback. It uses job-local `issues: write` and never creates or
+deletes artifacts; a publication failure does not fabricate an updated report.
+
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
 
@@ -38,6 +54,15 @@ names exercised. It does not establish complete behavior, model agreement or pro
 coverage. Static matching skips runner/main.c, may include inactive branches and
 can miss computed names or vtable slots. The existing model and formal tests run separately.
 
+The separate **test-presence inventory** in `api-tests.csv` is not a result ledger.
+Its case entries come from reviewed API symbols in `windows.RULES`; its native
+integration entries come from the explicit source-to-API registry in `build.py`.
+Presence means only that a reviewed case rule or registered test source names an API.
+It does not mean a test passed, ran on Windows, produced an observation, or established
+correctness. Test presence never changes the Windows status, observed count or
+`observed.txt` floor. Case-rule symbols missing from the pinned metadata catalog are
+retained in the CSV as unresolved entries and are not counted as catalog API names.
+
 * `same` uses a returned call from a Windows shirusu case whose output matched the
   plain run. Case-level `truncated`, `repeated` and `differ` records remain visible separately:
   a `differ` case is one whose output matched neither the plain run nor any repeat
@@ -50,6 +75,25 @@ can miss computed names or vtable slots. The existing model and formal tests run
   output matrix. Source hashes cover the case file and linked runner sources.
   Changing a bound module requires reviewing those bindings and updating its
   `REVIEWED` digest in [build.py](build.py). A bad case cannot establish coverage.
+  Clean goldens still require exit status 0, every input case in order and the final
+  `done` marker. The explicit `EXPECTED_CRASHES` allowlist in [windows.py](windows.py)
+  permits only the measured D3D10, D3D11 and D3DX9 suite/architecture pairs pinned there, with source
+   hashes, exit statuses, final output-case names and any exact unrun input suffix.
+   Their golden output must be the source-case prefix through the allowlisted crash
+   case and contain no `done`; that case is excluded in full from golden bindings and
+   call evidence. Unrun suffix cases are never evidence. Any unlisted crash or
+   mismatch fails validation.
+* `golden/probes` can back reviewed probe bindings in [probe_rules.py](probe_rules.py).
+  A probe recording is evidence only when its source hash matches the probe inputs and
+  the probe exits 0. Every bound symbol must occur as a call in the probe source, and
+  its output label is a whole-line match. A probe has no case structure, so it is one
+  behavioral case in the depth count even when it measures several operations.
+  Marker probes listed there print lines of the form `api <symbol> <hresult>` beside
+  the measured call. Each marker must resolve to one catalog API, and its `MEASURE`
+  line must both name and call the same symbol; malformed or uncalled markers fail
+  validation. Architecture
+  differences are still recordings: a marker absent from one architecture simply has
+  no evidence there.
 
 ## Regenerate and extend
 
@@ -75,7 +119,25 @@ package binaries. The report goes to `target/api-ledger/`.
   x64_cases in `windows-api.csv` and as a distribution in the summary. The observation rate
   and the behavioral depth are separate measurements: a name observed once has the same
   weight in the rate as one exercised by hundreds of distinct inputs.
-  `windows-inputs.csv` identifies the inputs by hash.
+  `windows-inputs.csv` identifies inputs by hash and records total source cases,
+  output cases, eligible complete cases, exit status, the excluded crash case and
+  any input cases not reached after that crash.
+* `api-tests.csv` is the separate test-presence inventory. Case entries identify the
+  suite, reviewed rule/test label and selector from `windows.RULES`. Native entries map
+  each registered API call to its test source and test name; each is resolved uniquely
+  against the pinned catalog. Explicit source/header spelling aliases are listed in
+  `NATIVE_API_ALIASES` in `build.py`; for example, `IDxcUtils_GetBlobAsUtf16` resolves
+  to the catalog declaration `IDxcUtils.GetBlobAsWide`, and the DXC PDB test's
+  `IDxcBlobWide` string methods resolve to the catalog's `IDxcBlobUtf16` methods.
+  Aliases preserve source names and do not add catalog APIs. The offline index has a
+  separate test-presence column and filter; an API's detail view lists registered
+  test labels and links source files when they are present in the report commit.
+  `summary.md` and `summary.json` report resolved catalog API names, case-rule
+  entries/suites, and native API names/source/entry counts. Ledger tests require every
+  `tests/windows_*_api.rs` file to be registered. The legacy DXC and advanced FXC
+  mappings include only methods actually called by those tests. These are
+  test-presence counts, not passing-test results, Windows observations or correctness
+  claims.
 * Extend the [recorded suites](../../spec/calls-suites.txt) or add a binding in
   `windows.py` backed by a Windows case. Confirm the result and review the diff
   between `target/api-ledger/observed.txt` and [observed.txt](observed.txt).

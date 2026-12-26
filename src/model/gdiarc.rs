@@ -36,7 +36,7 @@ impl Quad {
 }
 
 /// truncation toward zero
-fn trunc(x: f32) -> i32 {
+pub(super) fn trunc(x: f32) -> i32 {
     x as i32
 }
 

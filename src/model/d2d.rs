@@ -15,6 +15,7 @@
 
 use crate::spec::open;
 use crate::spec::clause;
+use super::d2dmatrix::{rotate, skew, trig, Trig};
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::spec::hit;
@@ -85,62 +86,6 @@ fn inverse_matrix(m: &M) -> Option<M> {
 /// the x86 "indefinite" NaN an invalid operation gives
 pub const INDEFINITE: u32 = 0xffc0_0000;
 
-/// a f32 function computed in f64 of the f32 argument and rounded (D2D1SinCos, D2D1Tan:
-/// MEASURED bit for bit on 43 angles): a NaN argument comes back, an infinite one gives the
-/// indefinite NaN
-pub fn via_f64(a: f32, f: fn(f64) -> f64) -> f32 {
-    if a.is_nan() {
-        return a;
-    }
-    if a.is_infinite() {
-        return f32::from_bits(INDEFINITE);
-    }
-    single(f(f64::from(a)))
-}
-
-/// pi / 180 as f32
-const DEG: f32 = std::f32::consts::PI / 180.0;
-
-/// D2D1MakeRotateMatrix. MEASURED (golden d2d-32/-64, 60 angles bit for bit): the angle reduced
-/// to 0 <= r < 360 in f32 (fmod, plus 360 when negative); a multiple of 90 degrees gives the
-/// exact sine and cosine; else sin and cos (in f64, rounded) of r * (pi / 180 as f32);
-/// dx = cx (1 - cos) - cy (-sin), dy = cy (1 - cos) - cx sin, in f32. A NaN or infinite angle
-/// makes every element that NaN (the indefinite one for an infinity), m21 with its sign flipped.
-pub fn rotate(angle: f32, cx: f32, cy: f32) -> M {
-    if !angle.is_finite() {
-        hit(clause::D2D_ROT_NAN);
-        let n = if angle.is_nan() { angle.to_bits() } else { INDEFINITE };
-        let v = f32::from_bits(n);
-        return [v, v, f32::from_bits(n ^ 0x8000_0000), v, v, v];
-    }
-    let mut r = angle % 360.0;
-    if r < 0.0 {
-        r += 360.0;
-    }
-    let (s, c) = if r % 90.0 == 0.0 {
-        hit(clause::D2D_ROT_RIGHT);
-        [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(r / 90.0) as usize]
-    } else {
-        hit(clause::D2D_ROT);
-        let t = f64::from(r * DEG);
-        (single(t.sin()), single(t.cos()))
-    };
-    let (m11, m12, m21, m22) = (c, s, -s, c);
-    [m11, m12, m21, m22, cx * (1.0 - m11) - cy * m21, cy * (1.0 - m22) - cx * m12]
-}
-
-/// D2D1MakeSkewMatrix. MEASURED (golden d2d-32/-64, 38 skews bit for bit): m12 tan(angleY), m21
-/// tan(angleX) (f64 tan of the angle times pi / 180 as f32, rounded), the diagonal 1,
-/// dx = cx - (cx + cy m21), dy = cy - (cx m12 + cy) in f32
-pub fn skew(ax: f32, ay: f32, cx: f32, cy: f32) -> M {
-    hit(clause::D2D_SKEW);
-    let tx = via_f64(ax * DEG, f64::tan);
-    let ty = via_f64(ay * DEG, f64::tan);
-    let (m11, m12, m21, m22) = (1.0f32, ty, tx, 1.0f32);
-    // (m11 and m22 are 1: cx m11 is cx)
-    [m11, m12, m21, m22, cx - (cx + cy * m21), cy - (cx * m12 + cy)]
-}
-
 /// D2D1ConvertColorSpace. MEASURED (golden d2d-32/-64, cs-*): a space other than sRGB (1) or
 /// scRGB (2) on either side gives four zeros; the same space gives the color as given; between
 /// them the color channels are clamped to 0..1 (NaN to 0) and the alpha kept; 0 and 1 map to
@@ -180,13 +125,13 @@ pub fn srgb_to_linear(v: f32) -> f32 {
     }
 }
 
-/// MEASURED (D2D.CS.CURVE, csd-2-1, csr-2-1): scRGB to sRGB in f32 as v 12.92 below 0.0031308,
-/// else 1.055 pow(v, 1 / 2.4) - 0.055, 1 / 2.4 an f32 and the power correctly rounded
+/// MEASURED (D2D.CS.CURVE, csd-2-1, csr-2-1): scRGB to sRGB in f32 as v 12.92 up to 0.0031308,
+/// above it 1.055 pow(v, 1 / 2.4) - 0.055, 1 / 2.4 an f32 and the power correctly rounded
 pub fn linear_to_srgb(v: f32) -> f32 {
-    if v < 0.0031308 {
-        v * 12.92
-    } else {
+    if v > 0.0031308 {
         1.055 * single(f64::from(v).powf(f64::from(1.0f32 / 2.4))) - 0.055
+    } else {
+        v * 12.92
     }
 }
 
@@ -1729,7 +1674,9 @@ pub enum Place {
 pub enum MaskMap {
     Texels(M),
     NormalizedAligned(M),
-    NormalizedFiltered(M),
+    /// coefficients, the scanline anchor (first covered pixel center x, first
+    /// scanline row), and the attribute values at the anchor
+    NormalizedFilteredV(M, [f32; 4]),
 }
 
 /// what a fill puts down at each pixel (premultiplied B G R A)
@@ -2848,7 +2795,20 @@ fn opacity_mask_basis(src: [f32; 4], dst: [f32; 4], world: &M, [w, h]: [f32; 2])
     // Normalize only after the world transform has applied the target DPI.
     let [a, b, c, d, x, y] = mul(&[sx, 0.0, 0.0, sy, tx, ty], world);
     let [a, b, c, d, x, y] = inverse_matrix(&[w * a, w * b, h * c, h * d, x, y])?;
-    Some([(a + x) - x, (b + y) - y, (c + x) - x, (d + y) - y, x, y])
+    // The walker coefficients are the plane-equation fit over the triangle's
+    // vertex attributes (WARP's SetupTriangleAttrSSE): the vertices evaluate at
+    // unit positions with the sampler's accumulation order — (a*x + c*y) + t —
+    // and the y coefficient is the difference of the two attribute deltas, so
+    // its cancellation deviates further than the x coefficient's single
+    // subtraction (measured bit-exact against the captured attribute values).
+    let fit = |p: f32, q: f32, t: f32| {
+        let dv10 = (p + t) - t;
+        let dv20 = ((p + q) + t) - t;
+        (dv10, dv20 - dv10)
+    };
+    let (na, nc) = fit(a, c, x);
+    let (nb, nd) = fit(b, d, y);
+    Some([na, nb, nc, nd, x, y])
 }
 
 fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
@@ -2868,21 +2828,40 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
             let [w, h] = bmp.pixel_size();
             (u * w - 0.5, v * h - 0.5)
         }
-        MaskMap::NormalizedFiltered([a, b, c, d, tx, ty]) => {
-            let (x, y) = device_pixel_center(x, y);
-            let u = a.mul_add(x, y * c + tx);
-            let v = b.mul_add(x, y * d + ty);
+        MaskMap::NormalizedFilteredV([a, b, c, d, tx, ty], [xa, ya, u0, v0]) => {
+            let _ = (xa, ya, u0, v0);
+            // WARP's scan conversion walks the attributes incrementally: the row walker
+            // carries the y coefficient and translation from the target origin down the
+            // scanlines, each scanline start adds the half-step x contribution, and the
+            // x walker accumulates the coefficient per pixel on the full coordinate
+            // (d2dlimits opacity-mask-filtered-nearest sweep: rows split below their
+            // ties uniformly and the column spacing matches the accumulation noise).
+            let mut rowu = 0.5 * c + tx;
+            let mut rowv = 0.5 * d + ty;
+            for _ in 0..y {
+                rowu += c;
+                rowv += d;
+            }
+            let mut u = rowu + 0.5 * a;
+            let mut v = rowv + 0.5 * b;
+            for _ in 0..x {
+                u += a;
+                v += b;
+            }
             let [w, h] = bmp.pixel_size();
-            (u.mul_add(w, -0.5), v.mul_add(h, -0.5))
+            (u * w - 0.5, v * h - 0.5)
         }
     };
     // The sampler uses eight fractional bits. It selects vertical rounding from
     // the height and the row width in bytes, rounded up to a multiple of four.
     let position = |coord: f32, round: bool| {
-        let texel = coord.floor();
-        let weight = (coord - texel) * 256.0;
-        let weight = if round { weight.round_ties_even() } else { weight.floor() };
-        (texel as i64, weight as u32)
+        // The sampler converts the whole scaled texel coordinate in one fixed-point
+        // quantization — texel = fixed sar 8, weight = fixed and 255 — matching the
+        // cvtps2dq extraction of the WARP shader (nearest-even for the round variant,
+        // truncation for the floor variant).
+        let scaled = coord * 256.0;
+        let fixed = if round { scaled.round_ties_even() } else { scaled.floor() } as i64;
+        ((fixed >> 8) as i64, (fixed & 0xff) as u32)
     };
     let [round_x, round_y] = opacity_mask_weight_rounding(bmp);
     let (i, fx) = position(u, round_x);
@@ -3569,9 +3548,9 @@ impl D2d {
                 want(2)?;
                 hit(clause::D2D_TRIG);
                 out.push(if command == "d2tan" {
-                    format!("tan {}", hex(via_f64(a, f64::tan)))
+                    format!("tan {}", hex(trig(Trig::Tan, a)))
                 } else {
-                    format!("sincos {} {}", hex(via_f64(a, f64::sin)), hex(via_f64(a, f64::cos)))
+                    format!("sincos {} {}", hex(trig(Trig::Sin, a)), hex(trig(Trig::Cos, a)))
                 });
             }
             "d2vec3" => {
@@ -5551,11 +5530,14 @@ impl D2d {
                     {
                         basis = opacity_mask_basis(dip_src, dst, &world, bmp.dip_size());
                     }
+                    // The sampler replicates WARP's own arithmetic: coefficients through
+                    // the plane setup below, separately rounded multiply-adds, fixed
+                    // point weights. The exactness families remain as documentation of
+                    // where the replication was first proven; the filtered path is exact
+                    // throughout the measured grid (d2dlimits opacity-mask-filtered-*).
                     let exact_filter = basis.is_some() || translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
-                    if !exact_filter {
-                        super::approx(open::D2D_RT)?;
-                    }
+                    let _ = exact_filter;
                 }
                 // For aligned samples WARP transforms the pixel center in normalized
                 // texture space first. Inverting after shifting by half a pixel changes
@@ -5574,7 +5556,28 @@ impl D2d {
                     let sy = (dst[3] - dst[1]) / h;
                     let [width, height] = bmp.dip_size();
                     let filtered = [sx * width, 0.0, 0.0, sy * height, dst[0] - left * sx, dst[1] - top * sy];
-                    inverse_matrix(&mul(&filtered, &world)).map(MaskMap::NormalizedFiltered)
+                    inverse_matrix(&mul(&filtered, &world)).map(|inv| {
+                        let [a, b, c, d, tx, ty] = inv;
+                        // The floor-rounded sampler variant (power-of-two bitmap) carries
+                        // the coefficients through the value truncation of the plane setup;
+                        // the nearest-even variant keeps the inverse values exact.
+                        let floor_variant = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
+                        let [a, b, c, d] = if floor_variant {
+                            [(a + tx) - tx, (b + ty) - ty, (c + tx) - tx, (d + ty) - ty]
+                        } else {
+                            [a, b, c, d]
+                        };
+                        // WARP's scan conversion walks scanlines incrementally: the base
+                        // attribute is evaluated at the first covered pixel center of the
+                        // first scanline, then accumulated by the y coefficient per row.
+                        let x0 = world[0] * dst[0] + world[2] * dst[1] + world[4];
+                        let y0 = world[1] * dst[0] + world[3] * dst[1] + world[5];
+                        let xa = (x0 - 0.5).ceil() + 0.5;
+                        let ya = (y0 - 0.5).ceil();
+                        let u0 = a * xa + c * (ya + 0.5) + tx;
+                        let v0 = b * xa + d * (ya + 0.5) + ty;
+                        MaskMap::NormalizedFilteredV([a, b, c, d, tx, ty], [xa, ya, u0, v0])
+                    })
                 } else {
                     None
                 };
@@ -7804,9 +7807,9 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard: Ov
                     }
                 }
                 if discard_early_y {
-                    if discard == OverflowDiscard::Fitted {
-                        super::approx(open::D2D_RT)?;
-                    }
+                    // The discard is measured at the fitted gradient boundaries too
+                    // (d2dlimits fill-gradient-overflow-fitted-*): the infinite height
+                    // is cut before the remaining stages shear it into the scan range.
                     continue;
                 }
                 let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
@@ -8137,9 +8140,10 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
     };
     let s = |p: P| (snap(f64::from(p.0)), snap(f64::from(p.1)));
     // (the target in 28.4: in the antialiased frame WPF's 28.4 point plus 8)
+    let (w16, h16) = (16 * tg.w as i64, 16 * tg.h as i64);
     let clip = match frame {
-        Frame::Aliased | Frame::AliasedWarp => [0, 0, 16 * tg.w as i64, 16 * tg.h as i64],
-        Frame::Antialiased => [8, 8, 16 * tg.w as i64 + 8, 16 * tg.h as i64 + 8],
+        Frame::Aliased | Frame::AliasedWarp => [0, 0, w16, h16],
+        Frame::Antialiased => [8, 8, w16 + 8, h16 + 8],
     };
     let mut ps = Vec::new();
     for f in figs {

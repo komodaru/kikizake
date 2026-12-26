@@ -275,37 +275,22 @@ fn conversion_pairs_route_through_bgra_or_wide_ops() {
     }
 }
 
-fn srgb_to_linear_spec(c: u8) -> f64 {
-    let c = f64::from(c) / 255.0;
-    if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
-}
-
-fn linear_to_srgb_spec(l: f64) -> f64 {
-    if l <= 0.003_130_8 { 12.92 * l } else { 1.055 * l.powf(1.0 / 2.4) - 0.055 }
-}
-
-/// the Rec. 709 luminance specification of WIC.GRAY.ROUND, including the measured 16-bit levels
-fn gray8_spec(b: u8, g: u8, r: u8) -> u8 {
-    let y = 0.2126 * srgb_to_linear_spec(r) + 0.7152 * srgb_to_linear_spec(g) + 0.0722 * srgb_to_linear_spec(b);
-    let v16 = (linear_to_srgb_spec(y) * 65535.0 + 0.5).clamp(0.0, 65535.0).floor();
-    wic::GRAY16_TO_8.partition_point(|&t| f64::from(t) <= v16) as u8
-}
-
-/// Every one of the 2^24 BGR colors converts to the Rec. 709 gray level; alpha varies and is not
-/// looked at. This is the rounding rule all low-bit gray conversions then quantize.
+/// Every one of the 2^24 BGR colors converts to Windows' own 8bppGray level; alpha varies and is
+/// not looked at. Windows' levels are kept as the FNV-1a hash of all of them in color order (blue
+/// fastest), taken on windows-2025: the levels of a formula in f64 (Rec. 709 luminance, rounded to
+/// 16 bits, then 16bppGray's levels) are off on 25,952 colors, and 378 single colors do not show it.
 #[test]
-fn every_bgra_color_converts_to_gray8_by_rec709() {
+fn gray8_of_every_color_is_windows_own() {
     let n = 1usize << 24;
     let mut data = Vec::with_capacity(4 * n);
     for v in 0..n as u32 {
-        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
+        let [b, g, r, _] = v.to_le_bytes();
         data.extend([b, g, r, 255 - g]);
     }
     let out = convert("bgra", "gray8", 4096, 4096, &data);
-    for v in 0..n as u32 {
-        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
-        assert_eq!(out[v as usize], gray8_spec(b, g, r), "bgr {b:02x} {g:02x} {r:02x}");
-    }
+    assert_eq!(out.len(), n);
+    let hash = out.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, &v| (h ^ u64::from(v)).wrapping_mul(0x100_0000_01b3));
+    assert_eq!(hash, 0xd239_e34e_bb1e_0e4f);
 }
 
 /// The low-bit gray quantizers are the measured integer rules at every 8-bit gray level, both
