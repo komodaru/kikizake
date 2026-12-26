@@ -685,6 +685,41 @@ fn depth_clears_clamp_unorm_and_keep_floats() {
     }
 }
 
+/// Keep exact depth-format thresholds and clause evidence observable per call.
+#[test]
+fn depth_clear_thresholds_preserve_values_and_evidence() {
+    use kikizake::spec::{clause, take};
+    let _ = take();
+    // x86 WARP ClearDepthStencilView readback. The rounded product stays
+    // at or below 0.5 for several inputs past the fast path's cutoff.
+    for (n, zero_limit, first_one, below_one) in [
+        (16u32, 0x3700_0000u32, 0x3700_0081u32, 0xffffu64),
+        (24, 0x3300_0000, 0x3300_0002, 0xff_fffe),
+    ] {
+        let max = (1u64 << n) - 1;
+        let half = 1u64 << (n - 1);
+        for (bits, want, evidence) in [
+            (0, 0, None), (0x8000_0000, 0, None),
+            (1, 0, Some(clause::D3D12_CLEAR_DENORM)),
+            (0x807f_ffff, 0, Some(clause::D3D12_CLEAR_DENORM)),
+            (0x0080_0000, 0, None), (zero_limit - 1, 0, None),
+            (zero_limit, 0, None), (zero_limit + 1, 0, None),
+            (first_one - 1, 0, None), (first_one, 1, None),
+            (0xbf00_0000, 0, None), (0x3eff_ffff, half - 1, None),
+            (0x3f00_0000, half, None), (0x3f00_0001, half, None),
+            (0x3f7f_ffff, below_one, None),
+            (0x3f80_0000, max, None), (0x3f80_0001, max, None),
+            (0x7f80_0000, max, None), (0xff80_0000, 0, None),
+            (0x7f80_0001, 0, Some(clause::D3D12_CLEARDSV_NAN)),
+            (0xffc0_0000, 0, Some(clause::D3D12_CLEARDSV_NAN)),
+        ] {
+            assert_eq!(unorm_depth(bits, n), want, "{bits:08x} {n}");
+            assert_eq!(take(), evidence.into_iter().map(|id| id.as_str()).collect(), "{bits:08x} {n}");
+            assert!(take().is_empty());
+        }
+    }
+}
+
 /// Keep the complete previous rounding expression as an independent reference
 /// for bit widths beyond the formats covered by the exhaustive format laws.
 #[test]

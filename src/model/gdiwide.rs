@@ -288,15 +288,39 @@ fn round_ratio(num: i128, den: i128) -> i128 {
     floor_div(add(mul(2, num), den), mul(2, den))
 }
 
+#[derive(Clone, Copy)]
+struct PathLimit {
+    radius_squared: f32,
+    rising: bool,
+}
+
+impl PathLimit {
+    // MEASURED (#656): only the limit test uses whole pixels. Keep the tip
+    // itself in 28.4. For an eastbound first segment, round both coordinates
+    // down on a rising turn, up on a falling one.
+    fn accepts(self, tip: Pt) -> bool {
+        let bias = if self.rising { 0 } else { 15 };
+        let x = floor_div(add(tip.0, bias), 16);
+        let y = floor_div(add(tip.1, bias), 16);
+        let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) else { return false };
+        let (x, y) = (f64::from(x), f64::from(y));
+        x * x + y * y <= f64::from(self.radius_squared)
+    }
+}
+
 /// the miter's intersection, or None past the limit (win32k falls back to a bevel)
-fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Option<Pt> {
+fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, path_limit: Option<PathLimit>) -> Option<Pt> {
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
+    let tip = (round_ratio(numx, den), round_ratio(numy, den));
+    if let Some(limit) = path_limit {
+        return limit.accepts(tip).then_some(tip);
+    }
     let length2 = add(mul(numx, numx), mul(numy, numy));
-    let maximum = mul(mul(limit, width), den);
+    let maximum = mul(mul(10, width), den);
     if mul(4, length2) > mul(maximum, maximum) {
         return None;
     }
-    Some((round_ratio(numx, den), round_ratio(numy, den)))
+    Some(tip)
 }
 
 /// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
@@ -335,6 +359,7 @@ fn small_float(value: i128) -> f64 {
 /// assembles the contour of an open polyline
 struct Outliner<'a> {
     width: i128,
+    path_limit: Option<PathLimit>,
     cap: Cap,
     join: Join,
     pen: &'a [(i32, i32)],
@@ -353,6 +378,7 @@ impl<'a> Outliner<'a> {
         let max_x = pen.iter().map(|&(x, _)| i128::from(x).saturating_abs()).max().unwrap_or(0);
         Outliner {
             width,
+            path_limit: None,
             cap,
             join,
             pen,
@@ -589,7 +615,7 @@ impl<'a> Outliner<'a> {
                     let (da, db) = ((before.dx, before.dy), (after.dx, after.dy));
                     let tip = match self.stretched {
                         Some(m) => miter_tip(m, sa, da, sb, db),
-                        None => miter_point(sa, da, sb, db, self.width, 10),
+                        None => miter_point(sa, da, sb, db, self.width, self.path_limit),
                     };
                     if let Some(miter) = tip {
                         self.push(p, miter);
@@ -727,6 +753,40 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
     let width = i128::from(width);
     let pen = hobby_pen(width)?;
     widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
+}
+
+pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width = i128::from(width);
+    let mut outliner = Outliner::new(width, cap, join, hobby_pen(width)?);
+    if let [start, bend, end] = points
+        && cap == Cap::Flat && join == Join::Miter
+        && start.0 < bend.0 && start.1 == bend.1 && end.1 != bend.1
+    {
+        let radius = limit * (f32::from(i16::try_from(width).ok()?) / 32.0);
+        outliner.path_limit = Some(PathLimit { radius_squared: radius * radius, rising: end.1 < bend.1 });
+    }
+    Some(outline_open(points, outliner))
+}
+
+#[test]
+fn widen_flat_miter_boundary() {
+    // Windows i686 (#656), GetPath with 16 logical units per pixel after
+    // WidenPath. Each pair of adjacent FLOAT limits changes just one vertex.
+    for (width, end, below, at, index, tip) in [
+        (32, (0, 640), 0x3fb5_04f3, 0x3fb5_04f4, 8, (16, -16)),
+        (80, (0, -640), 0x3f90_d0c2, 0x3f90_d0c3, 3, (40, 40)),
+        (80, (0, 640), 0x3fb8_9aad, 0x3fb8_9aae, 8, (40, -40)),
+        (32, (-768, 160), 0x4120_cc4a, 0x4120_cc4b, 8, (154, -16)),
+    ] {
+        let points = [(-960, 0), (0, 0), end];
+        let outline = |join, bits| widen_path_open(&points, width, Cap::Flat, join, f32::from_bits(bits)).unwrap();
+        let mut bevel = outline(Join::Bevel, below);
+        assert_eq!(outline(Join::Miter, below), bevel);
+        let contour = bevel.first_mut().unwrap();
+        assert_eq!(contour.len(), 9);
+        contour.insert(index, tip);
+        assert_eq!(outline(Join::Miter, at), bevel);
+    }
 }
 
 /// the widening with the pen vertices given directly (a transform's scaled Hobby pen):
