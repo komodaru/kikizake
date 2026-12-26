@@ -224,7 +224,7 @@ fn ext_pen(style: i32, width: i32, color: u32) -> Option<Pen> {
         (0, 0..=4 | 8) if w == 1 => {}
         (1, 0 | 6) => {}
         (1, 1..=4) => {
-            let cycle = [4, 2, 6, 8][(kind - 1) as usize];
+            let cycle = match kind { 1 => 4, 2 => 2, 3 => 6, _ => 8 };
             let factor = if cap == 2 && kind != 2 { 3 } else { 2 };
             if w.wrapping_mul(cycle) <= 0 || w.wrapping_mul(factor) < 0 {
                 return None;
@@ -625,7 +625,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let (style, width, color) = (n(op, 2)?, n(op, 3)?, c(op, 4)?);
             if op.tok.len() == 5 && style & !0x3_330f == 0 && style >> 16 <= 2 {
                 hit(clause::GDI_PEN_EXTCREATE);
-                let width = crate::case::windows_long(&op.tok[3]).ok_or(Fail::Bad)?;
+                let width = op.tok.get(3).and_then(|s| crate::case::windows_long(s)).ok_or(Fail::Bad)?;
                 if let Some(pen) = ext_pen(low32(style), width, color) {
                     sl.ext.pen = pen;
                 } else {
