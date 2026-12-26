@@ -232,6 +232,15 @@ D3D7_DEV_RULES = [
 ]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    # gdiplus.c prints both the query status and the inversion status in matinv.
+    # Matrix deletion in the reset has no recorded result.
+    "gdiplusmat": [
+        ("gpmatrix", r"matrix [0-9]+", "GdipCreateMatrix2", True),
+        ("gpmatrix", r"elements 0(?: [0-9a-f]{8}){6}", "GdipGetMatrixElements", True),
+        ("gpmatmul", r"matmul [0-9]+", "GdipMultiplyMatrix", True),
+        ("gpmatinv", r"matinv [0-9]+ [01] [0-9]+", "GdipIsMatrixInvertible GdipInvertMatrix", True),
+        ("gpmatpts", r"pts 0(?: [0-9a-f]{8} [0-9a-f]{8}){1,16}", "GdipTransformMatrixPoints", True),
+    ],
     "ddraw": DDRAW_BASE_RULES,
     "ddclip": DDRAW_BASE_RULES + DDRAW_CLIP_RULES,
     "ddpal": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES,
