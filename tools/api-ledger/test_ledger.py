@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_outptr_results import OutptrResults
 from test_heap_results import HeapResults
 from test_res_results import ResourceResults
 from test_msgwait_results import MsgWaitResults
