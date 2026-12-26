@@ -1841,6 +1841,7 @@ tests/laws_d3draster_coverage.rs::major_axis_diamond_exits exhaustive D3DRASTER.
 tests/laws_d3draster_coverage.rs::stroke_rectangles_and_alpha exhaustive D3DRASTER.LINE.QUAD D3DRASTER.LINE.ALPHA | normals in -8..8 squared x sample positions -9..9 squared
 tests/laws_d3draster_coverage.rs::wireframe_order exhaustive D3DRASTER.WIREFRAME D3DRASTER.CLIPW.WIRE | vertex coordinates in -16..16 cubed x triangle fan sizes 3..9
 tests/laws_gdiblend_grid.rs::plg_bgr_byte_lanes exhaustive GDI.PLG.BGR | every value of each source byte in both 24/32 directions and its complement on a quarter-turned 2x1 strip, including the untouched column
+tests/laws_gdiblend_grid.rs::plg_quarter_turn_grid exhaustive GDI.PLG.TURN | both signs of both unit axes x widths 1..9 x heights 1..7 from (1,1) in an 11x9 DIB x five origins on and off a 19x21 destination x 24/32 bpp and both row orders independently for source and destination
 tests/laws_gdiblend_grid.rs::plg_mask_grid native GDI.PLG.MAP
 tests/laws_gdiblend_grid.rs::plg_bgr native GDI.PLG.BGR
 tests/laws_gdiblend_grid.rs::packed_alpha_carries exhaustive GDI.ALPHA.CARRY GDI.ALPHA.PERPIXEL | every pair of byte alphas x every source intensity x complementary destination intensities

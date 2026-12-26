@@ -171,6 +171,15 @@ fn plg_vbound([a, b, c, d]: [(i64, i64); 4]) -> (i64, i64, i64, i64) {
     (l, t, r, bot)
 }
 
+// Source unit cells run along the opposite destination axis. Clip the
+// interval of edges first, keeping the original anchor for the offset.
+fn turn_axis(anchor: i64, end: i64, limit: i64) -> impl Iterator<Item = (i64, i64)> {
+    (anchor.min(end).max(0)..anchor.max(end).min(limit)).map(move |p| {
+        let offset = if end > anchor { p.wrapping_sub(anchor) } else { anchor.wrapping_sub(1).wrapping_sub(p) };
+        (p, offset)
+    })
+}
+
 // A masked rectangle samples the centers even when shrinking. A negative
 // extent mirrors the colors, leaving the mask in device order.
 fn masked_axis(origin: i64, extent: i64, size: i64, limit: i64) -> impl Iterator<Item = (i64, i64)> {
@@ -562,14 +571,14 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p0, p1), (p2.wrapping_sub(p0), p3.wrapping_sub(p1)), (p4.wrapping_sub(p0), p5.wrapping_sub(p1)));
             let masked = op.tok.len() > 13;
+            let bgr = matches!((s.s.bpp, d.s.bpp), (24 | 32, 24 | 32))
+                && !s.s.ddb && !d.s.ddb && !s.s.f565 && !d.s.f565
+                && d.mode == 1 && !s.ext.mapped()
+                && sx.saturating_add(w) <= i64::from(s.s.w)
+                && sy.saturating_add(h) <= i64::from(s.s.h)
+                && i128::from(ax).wrapping_mul(i128::from(by)) != i128::from(ay).wrapping_mul(i128::from(bx));
             if masked || !s.s.same_format(&d.s) {
                 hit(clause::GDI_PLG_MAP);
-                let bgr = matches!((s.s.bpp, d.s.bpp), (24 | 32, 24 | 32))
-                    && !s.s.ddb && !d.s.ddb && !s.s.f565 && !d.s.f565
-                    && d.mode == 1 && !s.ext.mapped()
-                    && sx.saturating_add(w) <= i64::from(s.s.w)
-                    && sy.saturating_add(h) <= i64::from(s.s.h)
-                    && i128::from(ax).wrapping_mul(i128::from(by)) != i128::from(ay).wrapping_mul(i128::from(bx));
                 if !bgr {
                     return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
                 }
@@ -595,6 +604,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 None
             };
             let rectangle = ay == 0 && bx == 0 && ax != 0 && by != 0;
+            let quarter = !masked && ax == 0 && by == 0 && ay.unsigned_abs() == w.unsigned_abs() && bx.unsigned_abs() == h.unsigned_abs();
             let bottom_up = masked && !d.s.topdown;
             let dsl = filled_mut(&mut g.slots, k)?;
             let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
@@ -632,7 +642,14 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 let coord = |v| i32::try_from(v).ok().ok_or(Fail::Bad);
                 g.stretch(k, coord(x0)?, coord(y0)?, coord(ax)?, coord(by)?, source,
                     coord(sx)?, coord(sy)?, coord(w)?, coord(h)?, 0xcc0020)?;
-            } else if !masked && ax == 0 && by == 0 && ay.abs() == w && bx.abs() == h {
+            } else if quarter && bgr && super::arch() == 32 {
+                hit(clause::GDI_PLG_TURN);
+                for (y, u) in turn_axis(y0, p3, dh) {
+                    for (x, v) in turn_axis(x0, p4, dw) {
+                        put(x, y, u, v);
+                    }
+                }
+            } else if quarter {
                 // MEASURED: a quarter turn of the source's size: each destination pixel takes the
                 // source pixel under its center
                 hit(clause::GDI_PLG_TURN);

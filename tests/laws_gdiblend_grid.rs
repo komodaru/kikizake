@@ -231,3 +231,58 @@ fn plg_mask_grid() {
         }
     }
 }
+
+/// Place each source texel forward. Reflected unit cells end at the
+/// anchor instead of starting there. Compare every destination byte.
+#[test]
+fn plg_quarter_turn_grid() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiblend};
+
+    let color = |x: i32, y: i32| {
+        let i = (1 + x + y * 11).unsigned_abs();
+        (i * 0x345671 & 0xffffff) | ((0x80 + i) << 24)
+    };
+    for (sb, db) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+        for (st, dt) in [(false, false), (false, true), (true, false), (true, true)] {
+            let mut src = Surf::new(11, 9, sb, false, st, Vec::new());
+            for y in 0..9 {
+                for x in 0..11 {
+                    src.set(x, y, color(x, y));
+                }
+            }
+            let mut blank = Surf::new(19, 21, db, false, dt, Vec::new());
+            for row in &mut blank.rows {
+                row.fill(0xbd);
+            }
+            let mut g = Gdi::default();
+            g.slots[1] = Some(Slot::new(src));
+            for w in 1..=9 {
+                for h in 1..=7 {
+                    for (x, y) in [(9, 10), (1, 1), (18, 20), (-1, -1), (20, 22)] {
+                        for (ay, bx) in [(w, h), (-w, h), (w, -h), (-w, -h)] {
+                            let mut expected = blank.clone();
+                            for v in 0..h {
+                                for u in 0..w {
+                                    let dx = if bx < 0 { x - v - 1 } else { x + v };
+                                    let dy = if ay < 0 { y - u - 1 } else { y + u };
+                                    if (0..19).contains(&dx) && (0..21).contains(&dy) {
+                                        let pixel = color(u + 1, v + 1);
+                                        expected.set(dx, dy, if sb == 24 { pixel & 0xffffff } else { pixel });
+                                    }
+                                }
+                            }
+                            g.slots[0] = Some(Slot::new(blank.clone()));
+                            let text = format!("plgblt 0 {x} {y} {x} {} {} {y} 1 1 1 {w} {h}", y + ay, x + bx);
+                            let op = Op { line: 1, tok: tokens(&text) };
+                            let mut out = Vec::new();
+                            assert!(gdiblend::op(&mut g, &op, &mut out).unwrap());
+                            assert_eq!(out, ["ret 1"]);
+                            assert_eq!(g.slots[0].as_ref().unwrap().s.rows, expected.rows, "{text} {sb} {db} {st} {dt}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
