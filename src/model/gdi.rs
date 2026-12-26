@@ -1599,7 +1599,7 @@ impl Gdi {
     /// an unsharp correction of (box - neighbor) >> 2 per adjacent output pixel (>> 3 when both
     /// axes shrink), all in units of 1/8192 per axis. Weights are a Bresenham split of exactly
     /// 8192 over the window by cumulative coverage, so uniform input reproduces exactly.
-    /// Except for the large 2x through 8x filters, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
+    /// Except for the large BGRX filters, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
     #[allow(clippy::too_many_arguments)]
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
@@ -1658,7 +1658,9 @@ impl Gdi {
             // output center floor((2i + 1) * sn / (2dn)) per axis, memory inside the bitmap
             // and zero outside it; a mirrored transfer reverses the output sequence
             let sample = |i: i32, sn: i32, dn: i32| -> i32 {
-                i32::try_from((i64::from(i).wrapping_mul(2).wrapping_add(1)).wrapping_mul(i64::from(sn)).wrapping_div(i64::from(dn).wrapping_mul(2))).unwrap_or(0)
+                // Large SRCCOPY replicates a left-hand sample on a tie.
+                let center = i64::from(i).wrapping_mul(2).wrapping_add(1).wrapping_mul(i64::from(sn));
+                i32::try_from(center.wrapping_sub(i64::from(large)).checked_div(i64::from(dn).wrapping_mul(2)).unwrap_or_default()).unwrap_or(0)
             };
             let (vis_x, vis_y) = (x.max(0), y.max(0));
             let (x1, y1) = (x.saturating_add(w).min(dest.s.w), y.saturating_add(h).min(dest.s.h));

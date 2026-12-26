@@ -1,4 +1,4 @@
-//! GDI.STRETCH.HALFTONE — the large 2x through 8x BGRX transfer (issue #655).
+//! GDI.STRETCH.HALFTONE — the large BGRX enlargement (issue #655).
 use super::{Surf, halftone_enlarge_axis};
 use std::collections::BTreeSet;
 use std::num::NonZeroI32;
@@ -18,13 +18,12 @@ pub(super) enum Filter {
 
 impl Filter {
     pub(super) fn new(sw: i32, sh: i32, w: i32, h: i32) -> Option<Self> {
+        if let (Some(x), Some(y)) = (Scale::new(sw, w), Scale::new(sh, h)) {
+            return Some(Self::VerticalFirst(x, y));
+        }
         let factor = |src: i32, dst: i32| (2..=8).find(|&n| src.checked_mul(n) == Some(dst));
         let (x, y) = (factor(sw, w)?, factor(sh, h)?);
-        if x.max(y) >= 6 {
-            Some(Self::HorizontalFirst(Axis::new(NonZeroI32::new(x)?), Axis::new(NonZeroI32::new(y)?)))
-        } else {
-            Some(Self::VerticalFirst(Scale::new(x)?, Scale::new(y)?))
-        }
+        Some(Self::HorizontalFirst(Axis::new(NonZeroI32::new(x)?), Axis::new(NonZeroI32::new(y)?)))
     }
 }
 
@@ -54,49 +53,45 @@ impl Axis {
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum Scale {
-    Twice,
-    Three,
-    Four,
-    Five,
+pub(super) struct Scale {
+    src: i64,
+    dst: i64,
 }
 
 impl Scale {
-    fn new(scale: i32) -> Option<Self> {
-        match scale {
-            2 => Some(Self::Twice),
-            3 => Some(Self::Three),
-            4 => Some(Self::Four),
-            5 => Some(Self::Five),
-            _ => None,
-        }
+    fn new(src: i32, dst: i32) -> Option<Self> {
+        let (src, dst) = (i64::from(src), i64::from(dst));
+        (src > 0 && dst > src && dst <= src.wrapping_mul(5)).then_some(Self { src, dst })
+    }
+
+    fn boundary(self, i: i64) -> i64 {
+        i.wrapping_mul(self.dst).wrapping_add(self.src / 2).checked_div(self.src).unwrap_or_default()
     }
 
     fn sample(self, pos: i32, read: impl Fn(i32) -> i32) -> i32 {
-        // The three taps sum to 32. Round only after all taps of this
-        // axis: two rounded passes change the intermediate bytes.
-        let (i, left, middle, right) = match self {
-            Self::Twice if pos & 1 == 0 => (pos / 2, 8, 24, 0),
-            Self::Twice => (pos / 2, 0, 24, 8),
-            Self::Three => match pos % 3 {
-                0 => (pos / 3, 12, 20, 0),
-                1 => (pos / 3, 2, 28, 2),
-                _ => (pos / 3, 0, 20, 12),
-            },
-            Self::Four => match pos & 3 {
-                0 => (pos / 4, 12, 20, 0),
-                1 => (pos / 4, 6, 24, 2),
-                2 => (pos / 4, 2, 24, 6),
-                _ => (pos / 4, 0, 20, 12),
-            },
-            Self::Five => match pos % 5 {
-                0 => (pos / 5, 13, 19, 0),
-                1 => (pos / 5, 6, 25, 1),
-                2 => (pos / 5, 3, 26, 3),
-                3 => (pos / 5, 1, 25, 6),
-                _ => (pos / 5, 0, 19, 13),
-            },
+        // Invert the half-up boundaries without allocating a destination-sized
+        // map. A sample exactly on a source boundary belongs to the left run.
+        let pos = i64::from(pos);
+        let center = pos.wrapping_mul(2).wrapping_add(1).wrapping_mul(self.src).wrapping_sub(1);
+        let index = center.checked_div(self.dst.wrapping_mul(2)).unwrap_or_default();
+        let start = self.boundary(index);
+        let length = self.boundary(index.wrapping_add(1)).wrapping_sub(start);
+        let phase = pos.wrapping_sub(start);
+        let i = i32::try_from(index).unwrap_or_default();
+        // Mirror the first half of each run. Only the completed weighted
+        // sum is rounded, once per axis.
+        let other = length.wrapping_sub(1).wrapping_sub(phase);
+        let (a, middle, b) = match (length, phase.min(other)) {
+            (1, _) => (5, 22, 5),
+            (2, _) => (8, 24, 0),
+            (3 | 4, 0) => (12, 20, 0),
+            (3, _) => (2, 28, 2),
+            (4, _) => (6, 24, 2),
+            (5, 0) => (13, 19, 0),
+            (5, 1) => (6, 25, 1),
+            _ => (3, 26, 3),
         };
+        let (left, right) = if phase > other { (b, a) } else { (a, b) };
         let mut sum = read(i).wrapping_mul(middle).wrapping_add(16);
         if left != 0 {
             sum = sum.wrapping_add(read(i.wrapping_sub(1)).wrapping_mul(left));

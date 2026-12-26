@@ -189,13 +189,18 @@ fn doubled(src: Surf, w: i32, h: i32) -> Surf {
 }
 
 fn scaled(src: Surf, w: i32, h: i32, ax: i32, ay: i32) -> Surf {
+    let (dw, dh) = (ax * src.w, ay * src.h);
+    stretch_to(src, w, h, dw, dh)
+}
+
+fn stretch_to(src: Surf, w: i32, h: i32, dw: i32, dh: i32) -> Surf {
     let mut g = Gdi::new();
     let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
     dst.mode = 4;
     let (sw, sh) = (src.w, src.h);
     g.slots[0] = Some(dst);
     g.slots[1] = Some(Slot::new(src));
-    assert!(g.stretch(0, 0, 0, ax * sw, ay * sh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
     g.slots[0].take().unwrap().s
 }
 
@@ -357,6 +362,38 @@ fn large_integer_stripe() {
                 let pixel = if horizontal { dst.get(i, 16) } else { dst.get(16, i) };
                 assert_eq!(pixel & 255, expected, "{n} {horizontal} {i}");
             }
+        }
+    }
+}
+
+/// Windows x86, 64x48. Odd extents exercise exact half-way boundaries
+/// both with the three-tap filter and with five-color replication.
+#[test]
+fn large_fractional_pixels() {
+    for (pattern, w, h, pixels) in [
+        (false, 65, 49, [0x4e92e2, 0x473e7d, 0xa21f6f, 0x30464d, 0x463a31, 0xcae2cb]),
+        (false, 127, 95, [0x40b1ff, 0x3e4570, 0xbb0f74, 0x30464d, 0x463a31, 0xc5fccb]),
+        (false, 129, 97, [0x40b1ff, 0x5d5d6b, 0x9d0f82, 0x3a523f, 0x4d3219, 0xc5fccb]),
+        (false, 161, 143, [0x41b0ff, 0x5d5c6c, 0x9d0f82, 0x3a523f, 0x4d3219, 0xc6facb]),
+        (false, 319, 239, [0x41b0ff, 0x64616b, 0x960f85, 0x3e553c, 0x4b4126, 0xc6facb]),
+        (true, 65, 49, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 127, 95, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 129, 97, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 161, 143, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 319, 239, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+    ] {
+        let mut state = 123u32;
+        let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+        for i in 0i32..64 * 48 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let color = if pattern { (i.unsigned_abs() % 5) * 0x300111 } else { state >> 8 };
+            src.set(i % 64, i / 64, color);
+        }
+        let dst = stretch_to(src, w, h, w, h);
+        let points = [(0, 0), (w / 2, 0), (0, h / 2), (w / 2, h / 2), (w / 2 + 1, h / 2), (w - 1, h - 1)];
+        for (index, pixel) in pixels.into_iter().enumerate() {
+            let (x, y) = points[index];
+            assert_eq!(dst.get(x, y), pixel, "{pattern} {w}x{h} at {x},{y}");
         }
     }
 }
