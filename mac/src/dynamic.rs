@@ -1208,7 +1208,9 @@ impl Run {
                 self.kept = true;
             }
             Step::Environment(entry) => self.environment = Some(entry),
+            // (BSD reads the name up to its first '=')
             Step::Lookup(name) => {
+                let name = name.split('=').next().unwrap_or(name);
                 let found = self.environment.and_then(|entry| {
                     let (known, value) = entry.split_once('=')?;
                     (known == name).then_some(value)
