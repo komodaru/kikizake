@@ -1522,7 +1522,7 @@ impl Run {
     fn sorted(&mut self, count: u8, keys: Keys) {
         let mut array: Vec<(u32, u8)> = (0..count).map(|at| (keys.key(at, count), at)).collect();
         let mut shown = Vec::new();
-        sort(&mut array, 0, usize::from(count), &mut |left: (u32, u8), right: (u32, u8)| {
+        sort(&mut array, 0, usize::from(count), 2_u32.saturating_mul(u32::from(count).checked_ilog2().unwrap_or(0)), &mut |left: (u32, u8), right: (u32, u8)| {
             shown.push(format!("{},{};", left.1, right.1));
             left.0.cmp(&right.0)
         });
@@ -2068,11 +2068,59 @@ fn median(array: &[Element], [a, b, c]: [usize; 3], compare: &mut dyn FnMut(Elem
     }
 }
 
+/// The heapsort of Libc (Floyd's form: the hole goes to the bottom, then the kept element up).
+fn heap(array: &mut [Element], first: usize, count: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+    let Some(part) = array.get_mut(first..first.saturating_add(count)) else { return };
+    for root in (1..=count / 2).rev() {
+        let mut parent = root;
+        loop {
+            let mut child = parent.saturating_mul(2);
+            if child > count {
+                break;
+            }
+            if child < count && compare(part[child - 1], part[child]) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            if compare(part[child - 1], part[parent - 1]) != Ordering::Greater {
+                break;
+            }
+            part.swap(parent - 1, child - 1);
+            parent = child;
+        }
+    }
+    for size in (1..count).rev() {
+        let kept = part[size];
+        part[size] = part[0];
+        let mut hole = 1_usize;
+        loop {
+            let mut child = hole.saturating_mul(2);
+            if child > size {
+                break;
+            }
+            if child < size && compare(part[child - 1], part[child]) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            part[hole - 1] = part[child - 1];
+            hole = child;
+        }
+        while hole > 1 && compare(kept, part[hole / 2 - 1]) != Ordering::Less {
+            part[hole - 1] = part[hole / 2 - 1];
+            hole /= 2;
+        }
+        part[hole - 1] = kept;
+    }
+}
+
 /// qsort as the BSD libraries have it (Bentley and McIlroy, "Engineering a Sort Function"):
 /// insertion sort up to 7, the median of 3 (of 9 above 40) as the pivot, the elements equal
-/// to it kept at both ends, insertion sort when nothing was swapped.
-fn sort(array: &mut [Element], mut first: usize, mut count: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+/// to it kept at both ends, insertion sort when nothing was swapped, the smaller side first, heapsort below twice the binary logarithm of the whole count.
+fn sort(array: &mut [Element], mut first: usize, mut count: usize, mut depth: u32, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
     loop {
+        let Some(deeper) = depth.checked_sub(1) else {
+            heap(array, first, count, compare);
+            return;
+        };
+        depth = deeper;
         if count <= 7 {
             insertion(array, first, count, usize::MAX, compare);
             return;
@@ -2138,14 +2186,15 @@ fn sort(array: &mut [Element], mut first: usize, mut count: usize, compare: &mut
         }
         let left = next.saturating_sub(equal_low);
         let right = equal_high.saturating_sub(last);
-        if left > 1 {
-            sort(array, first, left, compare);
+        let (below, above) = ((first, left), (end.saturating_sub(right), right));
+        let (sooner, rest) = if left <= right { (below, above) } else { (above, below) };
+        if sooner.1 > 1 {
+            sort(array, sooner.0, sooner.1, depth, compare);
         }
-        if right <= 1 {
+        if rest.1 <= 1 {
             return;
         }
-        first = end.saturating_sub(right);
-        count = right;
+        (first, count) = rest;
     }
 }
 
