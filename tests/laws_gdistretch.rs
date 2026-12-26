@@ -966,6 +966,54 @@ fn large_packed_to_indexed() {
     }
 }
 
+/// #655, Windows x86. The C probe alternates top-down and bottom-up
+/// memory for each DIB. Fold every output bit in logical row order.
+#[test]
+fn small_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 71112u32;
+        let mut next = || {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            seed >> 12
+        };
+        let mut hash = 0u32;
+        let mut count = 0;
+        for i in 0..4096 {
+            let [sw, sh, w, h] = loop {
+                let dims @ [a, b, c, d] = std::array::from_fn(|_| 1 + i32::try_from(next() % 12).unwrap());
+                if (a - c) * (b - d) >= 0 {
+                    break dims;
+                }
+            };
+            let dx = i32::try_from(next() % 16).unwrap();
+            let dy = i32::try_from(next() % 16).unwrap();
+            let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
+            for y in 0..sh {
+                for x in 0..sw {
+                    src.set(x, y, (next() >> 13) & 1);
+                }
+            }
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(w + dx, h + dy, 1, false, i & 2 == 0, vec![0, 0xffffff]));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src));
+            assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+            let out = &g.slots[0].as_ref().unwrap().s;
+            for y in 0..h {
+                for x in 0..w {
+                    hash = hash.wrapping_mul(31).wrapping_add(out.get(dx + x, dy + y));
+                    count += 1;
+                }
+            }
+        }
+        assert_eq!(count, 186834);
+        assert_eq!(hash, 0x7a2f47c4);
+    });
+}
+
 /// Windows x86 #655. For each format pair in order, all positive strict
 /// two-axis reductions through 12. Fold the visible bytes in DIB order.
 #[test]

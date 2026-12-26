@@ -8,6 +8,7 @@
 //! answers confirmed it, or the case is left `unmodeled` (only checked against Windows).
 
 mod large_double;
+mod mono_stretch;
 
 use crate::spec::{clause, open};
 use super::{filled, filled_mut, Fail, Res};
@@ -1632,6 +1633,14 @@ impl Gdi {
         // and modes other than halftone never fail)
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
+        }
+        if super::arch() == 32 && k != ks && rop == 0xcc0020
+            && (sx, sy, sw, sh) == (0, 0, src.w, src.h)
+            && let Some(image) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
+        {
+            hit(clause::GDI_STRETCH_HALFTONE_MONO);
+            let temp = Slot::new(image);
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
         }
         let small_16_reduction = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
             && rop.to_le_bytes()[2] == 0xcc
