@@ -32,6 +32,36 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_shape_selection(self):
+        cmds = [(1, "gpshape 0 pen 0 - copy 0 0 0 ellipse 1 2 3 4"),
+                (2, "gpshape 0 pen 0 0 copy 0 0 0 line 1 2 3 4"),
+                (3, "gpshape 0 brush 0 0 copy 0 0 0 ellipse 1 2 3 4")]
+        replies = [(4, "shape 0 0"), (5, "shape 0 2"), (6, "shape 0 0")]
+        rules = windows.RULES["gdiplusline"]
+        self.assertCountEqual(windows.bound(cmds, replies, rules), [
+            ("GdipDrawEllipse", 1, 4, "shape 0 0"),
+            ("GdipSetWorldTransform", 3, 6, "shape 0 0"),
+            ("GdipFillEllipse", 3, 6, "shape 0 0"),
+        ])
+        self.assertEqual(list(windows.bound(cmds, replies[1:], rules)), [])
+
+    def test_gdiplus_shape_coverage(self):
+        root = Path(__file__).parents[2]
+        data = windows.cases((root / "cases/gdiplusline.txt").read_text(encoding="utf8"))
+        gold = windows.cases((root / "golden/gdiplusline-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(data), list(gold))
+        for case, (_, lines) in data.items():
+            output = gold[case][1]
+            self.assertLessEqual(sum(s.startswith("gppen ") for _, s in lines), 1, case)
+            cmds = [(i, s.split()[4]) for i, s in lines if s.startswith("gpshape ")]
+            results = [(i, s) for i, s in output if s.startswith(("shape ", "gpshape "))]
+            pairs = [(*cmd, ln) for cmd, (ln, s) in zip(cmds, results, strict=True) if s == "shape 0 0"]
+            hits = list(windows.bound(lines, output, windows.RULES["gdiplusline"]))
+            self.assertCountEqual([(i, j) for name, i, j, _ in hits if name.startswith(("GdipDraw", "GdipFill"))],
+                                  [(i, j) for i, _, j in pairs], case)
+            self.assertEqual([(i, j) for name, i, j, _ in hits if name == "GdipSetWorldTransform"],
+                             [(i, j) for i, matrix, j in pairs if matrix != "-"], case)
+
     def test_gdiplus_path_status_order(self):
         rules = windows.RULES["gdipluspath"]
         commands = [(2, "gpadd 0 line 1 2 3 4"), (3, "gpadd 0 lines 0"), (4, "gpadd 0 close")]
