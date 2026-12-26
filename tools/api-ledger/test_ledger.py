@@ -6,34 +6,6 @@ from pathlib import Path
 
 import build
 import windows
-from test_opengl_results import OpenGLCaseResults
-from test_mfdxgi_results import MfdxgiResults
-from test_mfengine_results import MfengineResults
-from test_mfreader_results import MfreaderResults
-from test_mfwmv_results import MfwmvResults
-from test_security_results import SecurityResults
-from test_d3d9sb_results import D3d9sbResults
-from test_mfsession_results import MfsessionResults
-from test_mfvideo_results import MfvideoResults
-from test_user_results import UserResults
-from test_versions_results import VersionsResults
-from test_smallapis_results import SmallApisResults
-from test_dinput_results import InputResults
-from test_gdip_results import BitmapResults
-from test_nls_results import NlsResults
-from test_wicconv_results import WicConversionResults
-from test_wicmeta_results import WicMetadataResults
-from test_ini_results import IniResults
-from test_reg_results import RegResults
-from test_gdipbrush_images import GdipbrushImages
-from test_gdipbrush_results import BrushResults
-from test_dshow_results import DirectShowResults
-from test_outptr_results import OutptrResults
-from test_heap_results import HeapResults
-from test_res_results import ResourceResults
-from test_msgwait_results import MsgWaitResults
-from test_sync_results import SyncResults
-from test_gl_results import GlResults
 from catalog import Catalog, tokens
 
 
@@ -660,4 +632,12 @@ class Rules(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    # The workflow invokes this file directly. Normal unittest discovery
+    # already visits these modules, so extend only the direct invocation.
+    def load_tests(loader, tests, pattern):
+        for path in sorted(Path(__file__).parent.glob("test_*.py")):
+            if path.stem.endswith(("_results", "_images", "_state")):
+                tests.addTests(loader.loadTestsFromName(path.stem))
+        return tests
+
     unittest.main()

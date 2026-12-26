@@ -17,11 +17,27 @@ from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
+import opengl_state
 import mfdxgi_results
 import mfengine_results
 import mfreader_results
 import mfwmv_results
 import security_results
+import icubrk_results
+import windowlife_results
+import dce_results
+import files_results
+import fmt_results
+import keymap_results
+import emptyname_results
+import msgwidth_results
+import d2d_results
+import cfgmgr_results
+import menubar_results
+import shell_results
+import pipes_results
+import mmio_results
+import sizes_results
 import time_results
 import d3d7state_results
 import d3d9sb_results
@@ -56,6 +72,21 @@ X86_PROBES = {
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
     "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
     "security": (security_results.SOURCE, security_results.bind),
+    "icubrk": (icubrk_results.SOURCE, icubrk_results.bind),
+    "windowlife": (windowlife_results.SOURCE, windowlife_results.bind),
+    "dce": (dce_results.SOURCE, dce_results.bind),
+    "files": (files_results.SOURCE, files_results.bind),
+    "fmt": (fmt_results.SOURCE, fmt_results.bind),
+    "cfgmgr": (cfgmgr_results.SOURCE, cfgmgr_results.bind),
+    "d2d": (d2d_results.SOURCE, d2d_results.bind),
+    "msgwidth": (msgwidth_results.SOURCE, msgwidth_results.bind),
+    "emptyname": (emptyname_results.SOURCE, emptyname_results.bind),
+    "keymap": (keymap_results.SOURCE, keymap_results.bind),
+    "menubar": (menubar_results.SOURCE, menubar_results.bind),
+    "shell": (shell_results.SOURCE, shell_results.bind),
+    "pipes": (pipes_results.SOURCE, pipes_results.bind),
+    "mmio": (mmio_results.SOURCE, mmio_results.bind),
+    "sizes": (sizes_results.SOURCE, sizes_results.bind),
     "time": (time_results.SOURCE, time_results.bind),
     "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
     "d3d9sb": (d3d9sb_results.SOURCE, d3d9sb_results.bind),
@@ -982,6 +1013,28 @@ def path_points(lines, output):
             yield cmd, ln, points
 
 
+def alpha_result(lines, output):
+    """Only one command in this blend sequence can produce the ret line."""
+    if len(lines) < 2 or not lines[-2][1].startswith("alphablend "):
+        return []
+    cmd, call = lines[-2]
+    args = call.split()
+    if len(args) != 13 or lines[-1][1].split() != ["dump", args[1]]:
+        return []
+    setup = [op.split()[0] for _, op in lines[:-2]]
+    if set(setup) - {"dib", "fill", "poke", "clip"}:
+        return []
+    pos = setup.count("clip")
+    if len(output) < pos + 2 or any(not s.startswith("clip ") for _, s in output[:pos]):
+        return []
+    ln, reply = output[pos]
+    if reply not in ("ret 0", "ret 1") or not output[pos + 1][1].startswith(f"px {args[1]} "):
+        return []
+    if sum(s.startswith("ret ") for _, s in output) != 1:
+        return []
+    return [("GdiAlphaBlend", cmd, ln, reply)]
+
+
 def bound(lines, output, rules):
     shapes = None
     pens = None
@@ -1280,8 +1333,13 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "blend" and arch == "32":
+                    for api, cmd, ln, result in alpha_result(inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 if suite == "opengl" and arch == "32":
-                    for api, cmd, ln, result in opengl_results.bind(case, inputs[case][1], output):
+                    gl_rows = opengl_results.bind(case, inputs[case][1], output)
+                    gl_rows.extend(opengl_state.bind(case, inputs[case][1], output))
+                    for api, cmd, ln, result in gl_rows:
                         add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
