@@ -65,6 +65,32 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_registry_api.rs": {
+        "registry_create_write_read_enumerate_roundtrip": """
+            RegCreateKeyExW RegCreateKeyW RegCreateKeyA RegCreateKeyExA RegSetValueExW RegSetValueExA
+            RegSetValueW RegSetValueA RegQueryValueExW RegQueryValueExA RegQueryValueW RegQueryValueA
+            RegGetValueW RegGetValueA RegSetKeyValueW RegSetKeyValueA RegOpenKeyExW RegOpenKeyW RegOpenKeyExA
+            RegOpenKeyA RegQueryInfoKeyW RegQueryInfoKeyA RegEnumKeyExW RegEnumKeyW RegEnumKeyA RegEnumKeyExA
+            RegEnumValueW RegEnumValueA RegQueryMultipleValuesW RegQueryMultipleValuesA RegCloseKey
+            RegDeleteValueW RegDeleteValueA RegDeleteKeyValueW RegDeleteKeyValueA RegDeleteKeyExW RegDeleteKeyW RegDeleteKeyA
+            RegDeleteKeyExA RegDeleteTreeW
+        """,
+        "registry_tree_copy_rename_connect_and_misc": """
+            RegFlushKey RegCopyTreeW RegCopyTreeA RegRenameKey RegOpenCurrentUser RegOpenUserClassesRoot
+            RegConnectRegistryW RegConnectRegistryA RegConnectRegistryExW RegConnectRegistryExA
+            RegDisablePredefinedCache RegDisablePredefinedCacheEx RegDeleteTreeA
+        """,
+        "registry_security_save_load_and_notify": """
+            RegGetKeySecurity RegSetKeySecurity RegNotifyChangeKeyValue RegSaveKeyExW RegSaveKeyW RegSaveKeyA
+            RegSaveKeyExA RegLoadMUIStringW RegLoadMUIStringA GetRegistryValueWithFallbackW
+        """,
+        "registry_transacted_reflection_override_and_hives": """
+            RegCreateKeyTransactedW RegCreateKeyTransactedA RegOpenKeyTransactedW RegOpenKeyTransactedA
+            RegDeleteKeyTransactedW RegDeleteKeyTransactedA RegQueryReflectionKey RegDisableReflectionKey
+            RegEnableReflectionKey RegOverridePredefKey RegLoadAppKeyW RegLoadAppKeyA RegLoadKeyW RegLoadKeyA
+            RegRestoreKeyW RegRestoreKeyA RegReplaceKeyW RegReplaceKeyA RegUnLoadKeyW RegUnLoadKeyA
+        """,
+    },
     "tests/windows_foundation_api.rs": {
         "handle_duplication_information_comparison_library_and_close_execute": """
             CloseHandle CompareObjectHandles DuplicateHandle FreeLibrary GetHandleInformation
