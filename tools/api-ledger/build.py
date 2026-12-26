@@ -73,6 +73,56 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_opc_com_contracts_api.rs": {
+        "opc_com_contract_vtables_dispatch_all_methods": """
+            IOpcCertificateEnumerator_MoveNext IOpcCertificateEnumerator_MovePrevious IOpcCertificateEnumerator_GetCurrent IOpcCertificateEnumerator_Clone
+            IOpcCertificateSet_Add IOpcCertificateSet_Remove IOpcCertificateSet_GetEnumerator IOpcDigitalSignature_GetNamespaces
+            IOpcDigitalSignature_GetSignatureId IOpcDigitalSignature_GetSignaturePartName IOpcDigitalSignature_GetSignatureMethod IOpcDigitalSignature_GetCanonicalizationMethod
+            IOpcDigitalSignature_GetSignatureValue IOpcDigitalSignature_GetSignaturePartReferenceEnumerator IOpcDigitalSignature_GetSignatureRelationshipReferenceEnumerator IOpcDigitalSignature_GetSigningTime
+            IOpcDigitalSignature_GetTimeFormat IOpcDigitalSignature_GetPackageObjectReference IOpcDigitalSignature_GetCertificateEnumerator IOpcDigitalSignature_GetCustomReferenceEnumerator
+            IOpcDigitalSignature_GetCustomObjectEnumerator IOpcDigitalSignature_GetSignatureXml IOpcDigitalSignatureEnumerator_MoveNext IOpcDigitalSignatureEnumerator_MovePrevious
+            IOpcDigitalSignatureEnumerator_GetCurrent IOpcDigitalSignatureEnumerator_Clone IOpcDigitalSignatureManager_GetSignatureOriginPartName IOpcDigitalSignatureManager_SetSignatureOriginPartName
+            IOpcDigitalSignatureManager_GetSignatureEnumerator IOpcDigitalSignatureManager_RemoveSignature IOpcDigitalSignatureManager_CreateSigningOptions IOpcDigitalSignatureManager_Validate
+            IOpcDigitalSignatureManager_Sign IOpcDigitalSignatureManager_ReplaceSignatureXml IOpcFactory_CreatePackageRootUri IOpcFactory_CreatePartUri
+            IOpcFactory_CreateStreamOnFile IOpcFactory_CreatePackage IOpcFactory_ReadPackageFromStream IOpcFactory_WritePackageToStream
+            IOpcFactory_CreateDigitalSignatureManager IOpcPackage_GetPartSet IOpcPackage_GetRelationshipSet IOpcPart_GetRelationshipSet
+            IOpcPart_GetContentStream IOpcPart_GetName IOpcPart_GetContentType IOpcPart_GetCompressionOptions
+            IOpcPartEnumerator_MoveNext IOpcPartEnumerator_MovePrevious IOpcPartEnumerator_GetCurrent IOpcPartEnumerator_Clone
+            IOpcPartSet_GetPart IOpcPartSet_CreatePart IOpcPartSet_DeletePart IOpcPartSet_PartExists
+            IOpcPartSet_GetEnumerator IOpcPartUri_ComparePartUri IOpcPartUri_GetSourceUri IOpcPartUri_IsRelationshipsPartUri
+            IOpcRelationship_GetId IOpcRelationship_GetRelationshipType IOpcRelationship_GetSourceUri IOpcRelationship_GetTargetUri
+            IOpcRelationship_GetTargetMode IOpcRelationshipEnumerator_MoveNext IOpcRelationshipEnumerator_MovePrevious IOpcRelationshipEnumerator_GetCurrent
+            IOpcRelationshipEnumerator_Clone IOpcRelationshipSelector_GetSelectorType IOpcRelationshipSelector_GetSelectionCriterion IOpcRelationshipSelectorEnumerator_MoveNext
+            IOpcRelationshipSelectorEnumerator_MovePrevious IOpcRelationshipSelectorEnumerator_GetCurrent IOpcRelationshipSelectorEnumerator_Clone IOpcRelationshipSelectorSet_Create
+            IOpcRelationshipSelectorSet_Delete IOpcRelationshipSelectorSet_GetEnumerator IOpcRelationshipSet_GetRelationship IOpcRelationshipSet_CreateRelationship
+            IOpcRelationshipSet_DeleteRelationship IOpcRelationshipSet_RelationshipExists IOpcRelationshipSet_GetEnumerator IOpcRelationshipSet_GetEnumeratorForType
+            IOpcRelationshipSet_GetRelationshipsContentStream IOpcSignatureCustomObject_GetXml IOpcSignatureCustomObjectEnumerator_MoveNext IOpcSignatureCustomObjectEnumerator_MovePrevious
+            IOpcSignatureCustomObjectEnumerator_GetCurrent IOpcSignatureCustomObjectEnumerator_Clone IOpcSignatureCustomObjectSet_Create IOpcSignatureCustomObjectSet_Delete
+            IOpcSignatureCustomObjectSet_GetEnumerator IOpcSignaturePartReference_GetPartName IOpcSignaturePartReference_GetContentType IOpcSignaturePartReference_GetDigestMethod
+            IOpcSignaturePartReference_GetDigestValue IOpcSignaturePartReference_GetTransformMethod IOpcSignaturePartReferenceEnumerator_MoveNext IOpcSignaturePartReferenceEnumerator_MovePrevious
+            IOpcSignaturePartReferenceEnumerator_GetCurrent IOpcSignaturePartReferenceEnumerator_Clone IOpcSignaturePartReferenceSet_Create IOpcSignaturePartReferenceSet_Delete
+            IOpcSignaturePartReferenceSet_GetEnumerator IOpcSignatureReference_GetId IOpcSignatureReference_GetUri IOpcSignatureReference_GetType
+            IOpcSignatureReference_GetTransformMethod IOpcSignatureReference_GetDigestMethod IOpcSignatureReference_GetDigestValue IOpcSignatureReferenceEnumerator_MoveNext
+            IOpcSignatureReferenceEnumerator_MovePrevious IOpcSignatureReferenceEnumerator_GetCurrent IOpcSignatureReferenceEnumerator_Clone IOpcSignatureReferenceSet_Create
+            IOpcSignatureReferenceSet_Delete IOpcSignatureReferenceSet_GetEnumerator IOpcSignatureRelationshipReference_GetSourceUri IOpcSignatureRelationshipReference_GetDigestMethod
+            IOpcSignatureRelationshipReference_GetDigestValue IOpcSignatureRelationshipReference_GetTransformMethod IOpcSignatureRelationshipReference_GetRelationshipSigningOption IOpcSignatureRelationshipReference_GetRelationshipSelectorEnumerator
+            IOpcSignatureRelationshipReferenceEnumerator_MoveNext IOpcSignatureRelationshipReferenceEnumerator_MovePrevious IOpcSignatureRelationshipReferenceEnumerator_GetCurrent IOpcSignatureRelationshipReferenceEnumerator_Clone
+            IOpcSignatureRelationshipReferenceSet_Create IOpcSignatureRelationshipReferenceSet_CreateRelationshipSelectorSet IOpcSignatureRelationshipReferenceSet_Delete IOpcSignatureRelationshipReferenceSet_GetEnumerator
+            IOpcSigningOptions_GetSignatureId IOpcSigningOptions_SetSignatureId IOpcSigningOptions_GetSignatureMethod IOpcSigningOptions_SetSignatureMethod
+            IOpcSigningOptions_GetDefaultDigestMethod IOpcSigningOptions_SetDefaultDigestMethod IOpcSigningOptions_GetCertificateEmbeddingOption IOpcSigningOptions_SetCertificateEmbeddingOption
+            IOpcSigningOptions_GetTimeFormat IOpcSigningOptions_SetTimeFormat IOpcSigningOptions_GetSignaturePartReferenceSet IOpcSigningOptions_GetSignatureRelationshipReferenceSet
+            IOpcSigningOptions_GetCustomObjectSet IOpcSigningOptions_GetCustomReferenceSet IOpcSigningOptions_GetCertificateSet IOpcSigningOptions_GetSignaturePartName
+            IOpcSigningOptions_SetSignaturePartName IOpcUri_GetRelationshipsPartUri IOpcUri_GetRelativeUri IOpcUri_CombinePartUri
+            IUri_GetPropertyBSTR IUri_GetPropertyLength IUri_GetPropertyDWORD IUri_HasProperty
+            IUri_GetAbsoluteUri IUri_GetAuthority IUri_GetDisplayUri IUri_GetDomain
+            IUri_GetExtension IUri_GetFragment IUri_GetHost IUri_GetPassword
+            IUri_GetPath IUri_GetPathAndQuery IUri_GetQuery IUri_GetRawUri
+            IUri_GetSchemeName IUri_GetUserInfo IUri_GetUserName IUri_GetHostType
+            IUri_GetPort IUri_GetScheme IUri_GetZone IUri_GetProperties
+            IUri_IsEqual
+        """,
+    },
+
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
