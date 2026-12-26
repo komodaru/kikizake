@@ -205,6 +205,18 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_lifetime_api.rs": {
+        "fibers_round_trip_through_normal_and_extended_creation": """
+            ConvertFiberToThread ConvertThreadToFiber ConvertThreadToFiberEx CreateFiber
+            CreateFiberEx DeleteFiber SwitchToFiber
+        """,
+        "created_threads_suspend_resume_and_return_an_exit_code": """
+            CreateThread ResumeThread SuspendThread
+        """,
+        "ansi_and_wide_process_creation_launch_input_idle_processes": """
+            CreateProcessA CreateProcessW TerminateProcess WaitForInputIdle
+        """,
+    },
     "tests/windows_threading_pool_api.rs": {
         "threadpool_work_and_simple_callbacks_execute": """
             CallbackMayRunLong CloseThreadpoolWork CreateThreadpoolWork DisassociateCurrentThreadFromCallback
