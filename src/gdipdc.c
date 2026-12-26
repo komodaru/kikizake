@@ -1,7 +1,9 @@
+/*
+ * 32 ビットの DIB を選んだメモリ DC への GDI+ の塗り・線・文字の画素を、上から下と下から上の DIB、下地、色、
+ * 文字の滑らかさの組で出す。
+ */
 #include "gdiplus.h"
 #include "gdipshow.h"
-#include "gdipbmp.h"
-IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateFromHDC(void *dc, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
 IMPORT DWORD WINAPI GdipFillRectangleI(GPOBJ g, GPOBJ brush, int x, int y, int w, int h);
@@ -11,7 +13,6 @@ IMPORT DWORD WINAPI GdipDrawLineI(GPOBJ g, GPOBJ pen, int x0, int y0, int x1, in
 IMPORT void *WINAPI CreateCompatibleDC(void *dc);
 IMPORT void *WINAPI CreateDIBSection(void *dc, const void *info, DWORD usage, void **bits, void *section, DWORD offset);
 IMPORT void *WINAPI SelectObject(void *dc, void *object);
-static DWORD mine[32 * 32];
 IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ g, int hint);
 static DWORD paint(GPOBJ g, int k, GPOBJ brush, GPOBJ pen, GPOBJ font, GPOBJ format) {
     static const REAL AT[4] = {0, 0, 0, 0};
@@ -40,24 +41,19 @@ void entry(void) {
     bitmap = CreateDIBSection(0, info, 0, &bits, 0, 0);
     SelectObject(dc, bitmap);
     for (b = 0; b < 4; b++) for (c = 0; c < 4; c++) for (k = 0; k < 8; k++) {
-        GPOBJ g = 0, image = 0, brush = 0, pen = 0;
+        GPOBJ g = 0, brush = 0, pen = 0;
         DWORD st = 0, st2 = 0;
         DWORD *px = (DWORD *)bits;
-        for (i = 0; i < 1024; i++) { mine[i] = BACKS[b] + (i % 7) * 0x010203; px[up ? (31 - i / 32) * 32 + i % 32 : i] = mine[i]; }
+        for (i = 0; i < 1024; i++) { px[up ? (31 - i / 32) * 32 + i % 32 : i] = BACKS[b] + (i % 7) * 0x010203; }
         GdipCreateSolidFill(COLORS[c], &brush);
         GdipCreatePen1(COLORS[c], 0x3f800000, 0, &pen);
         st = GdipCreateFromHDC(dc, &g);
         st2 = paint(g, k, brush, pen, font, format);
         GdipDeleteGraphics(g);
-        GdipCreateBitmapFromScan0(32, 32, 128, 0x22009, (PIXEL_BYTE *)mine, &image);
-        GdipGetImageGraphicsContext(image, &g);
-        paint(g, k, brush, pen, font, format);
-        GdipDeleteGraphics(g);
         {
-            int same = 1, same24 = 1;
-            for (i = 0; i < 1024; i++) { DWORD got = px[up ? (31 - i / 32) * 32 + i % 32 : i]; if (got != mine[i]) same = 0; if ((got & 0xffffff) != (mine[i] & 0xffffff)) same24 = 0; }
-            say("r "); say_hex(up << 12 | b << 8 | c << 4 | k); say(" "); say_status(st); say(" "); say_status(st2); say(" "); say_dec(same); say_dec(same24);
-            say(" "); say_hex(px[4 * 32 + 4]); say(" "); say_hex(px[4 * 32 + 30]); say(" "); say_hex(mine[4 * 32 + 4]); say(" "); say_hex(px[2 * 32 + 1]); say(" "); say_hex(mine[2 * 32 + 1]); end_line();
+            DWORD sum = 2166136261u;
+            for (i = 0; i < 1024; i++) sum = (sum ^ px[up ? (31 - i / 32) * 32 + i % 32 : i]) * 16777619u;
+            say("r "); say_hex(up << 12 | b << 8 | c << 4 | k); say(" "); say_status(st); say(" "); say_status(st2); say(" "); say_hex(sum); end_line();
         }
     }
     }
