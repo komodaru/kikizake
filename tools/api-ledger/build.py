@@ -242,6 +242,130 @@ NATIVE_API_TESTS = {
             CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
         """,
     },
+    "tests/windows_threading_sync_api.rs": {
+        "critical_sections_srw_locks_condition_variables_init_once_and_slists_execute": """
+            AcquireSRWLockExclusive AcquireSRWLockShared DeleteCriticalSection EnterCriticalSection
+            InitOnceBeginInitialize InitOnceComplete InitOnceExecuteOnce InitOnceInitialize
+            InitializeConditionVariable InitializeCriticalSection InitializeCriticalSectionAndSpinCount InitializeCriticalSectionEx
+            InitializeSListHead InitializeSRWLock InterlockedFlushSList InterlockedPopEntrySList
+            InterlockedPushEntrySList InterlockedPushListSListEx LeaveCriticalSection QueryDepthSList
+            ReleaseSRWLockExclusive ReleaseSRWLockShared SetCriticalSectionSpinCount SleepConditionVariableCS
+            SleepConditionVariableSRW TryAcquireSRWLockExclusive TryAcquireSRWLockShared TryEnterCriticalSection
+            WakeAllConditionVariable WakeConditionVariable
+        """,
+        "events_mutexes_semaphores_and_wait_functions_execute": """
+            CreateEventA CreateEventExA CreateEventExW CreateEventW
+            CreateMutexA CreateMutexExA CreateMutexExW CreateMutexW
+            CreateSemaphoreA CreateSemaphoreExA CreateSemaphoreExW CreateSemaphoreW
+            OpenEventA OpenEventW OpenMutexW OpenSemaphoreW PulseEvent
+            ReleaseMutex ReleaseSemaphore ResetEvent SetEvent SignalObjectAndWait
+            WaitForMultipleObjects WaitForMultipleObjectsEx WaitForSingleObject WaitForSingleObjectEx
+        """,
+        "waitable_timers_execute": """
+            CancelWaitableTimer CreateWaitableTimerA CreateWaitableTimerExA CreateWaitableTimerExW
+            CreateWaitableTimerW OpenWaitableTimerA OpenWaitableTimerW SetWaitableTimer SetWaitableTimerEx
+        """,
+        "timer_queues_execute_and_clean_up_callbacks": """
+            CancelTimerQueueTimer ChangeTimerQueueTimer CreateTimerQueue CreateTimerQueueTimer
+            DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer SetTimerQueueTimer
+        """,
+        "address_waits_apcs_work_items_and_registered_waits_execute": """
+            QueueUserAPC QueueUserAPC2 QueueUserWorkItem RegisterWaitForSingleObject
+            UnregisterWait UnregisterWaitEx WaitOnAddress WakeByAddressAll WakeByAddressSingle
+            Sleep SleepEx SwitchToThread
+        """,
+    },
+    "tests/windows_threading_process_api.rs": {
+        "current_process_thread_identity_priority_and_query_surfaces_execute": """
+            FlushProcessWriteBuffers GetCurrentProcess GetCurrentProcessId GetCurrentProcessToken
+            GetCurrentThread GetCurrentThreadEffectiveToken GetCurrentThreadId GetCurrentThreadToken
+            GetExitCodeProcess GetExitCodeThread GetGuiResources GetMachineTypeAttributes
+            GetPriorityClass GetProcessAffinityMask GetProcessDEPPolicy GetProcessDefaultCpuSets
+            GetProcessGroupAffinity GetProcessHandleCount GetProcessId GetProcessIdOfThread
+            GetProcessIoCounters GetProcessMitigationPolicy GetProcessPriorityBoost GetProcessShutdownParameters
+            GetProcessTimes GetProcessVersion GetProcessWorkingSetSize GetStartupInfoA
+            GetStartupInfoW GetSystemTimes GetThreadDescription GetThreadIOPendingFlag
+            GetThreadId GetThreadIdealProcessorEx GetThreadInformation GetThreadPriority
+            GetThreadPriorityBoost GetThreadSelectedCpuSets GetThreadTimes IsImmersiveProcess
+            IsProcessCritical IsProcessorFeaturePresent IsThreadAFiber IsWow64Process
+            OpenProcess OpenProcessToken OpenThread OpenThreadToken QueryFullProcessImageNameA
+            QueryFullProcessImageNameW QueryProcessAffinityUpdateMode SetPriorityClass SetProcessPriorityBoost
+            SetProcessShutdownParameters SetThreadDescription SetThreadPriority SetThreadPriorityBoost
+        """,
+        "processor_group_and_numa_query_surfaces_execute": """
+            GetActiveProcessorCount GetActiveProcessorGroupCount GetCurrentProcessorNumber GetCurrentProcessorNumberEx
+            GetMaximumProcessorCount GetMaximumProcessorGroupCount GetNumaAvailableMemoryNode GetNumaAvailableMemoryNodeEx
+            GetNumaHighestNodeNumber GetNumaNodeNumberFromHandle GetNumaNodeProcessorMask GetNumaProcessorNode
+            GetNumaProcessorNodeEx GetNumaProximityNode GetNumaProximityNodeEx
+        """,
+        "tls_and_fls_slots_roundtrip_values": """
+            FlsAlloc FlsFree FlsGetValue FlsGetValue2 FlsSetValue
+            TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
+        """,
+    },
+    "tests/windows_threading_misc_api.rs": {
+        "synchronization_barrier_releases_one_of_two_waiting_threads": """
+            InitializeSynchronizationBarrier EnterSynchronizationBarrier DeleteSynchronizationBarrier
+        """,
+        "thread_stack_limits_wow64_machine_and_stack_guarantee_are_reported": """
+            GetCurrentThreadStackLimits IsWow64Process2 SetThreadStackGuarantee
+        """,
+        "process_and_thread_information_memory_priorities_round_trip": """
+            GetProcessInformation SetProcessInformation GetThreadInformation SetThreadInformation
+        """,
+        "process_affinity_mask_and_auto_update_mode_are_set_to_their_current_values": """
+            SetProcessAffinityMask QueryProcessAffinityUpdateMode SetProcessAffinityUpdateMode
+        """,
+    },
+    "tests/windows_threading_affinity_api.rs": {
+        "affinity_masks_groups_and_ideal_processors_round_trip": """
+            GetProcessAffinityMask SetThreadAffinityMask SetThreadIdealProcessor GetThreadIdealProcessorEx
+            SetThreadIdealProcessorEx GetThreadGroupAffinity SetThreadGroupAffinity GetProcessGroupAffinity
+        """,
+        "default_and_selected_cpu_sets_clear_and_query_empty_selections": """
+            SetProcessDefaultCpuSets SetProcessDefaultCpuSetMasks SetThreadSelectedCpuSets
+            SetThreadSelectedCpuSetMasks GetProcessDefaultCpuSets GetProcessDefaultCpuSetMasks
+            GetThreadSelectedCpuSets GetThreadSelectedCpuSetMasks
+        """,
+        "thread_descriptions_round_trip_and_startup_info_is_populated": """
+            SetThreadDescription GetThreadDescription GetStartupInfoW
+        """,
+    },
+    "tests/windows_threading_lifetime_api.rs": {
+        "fibers_round_trip_through_normal_and_extended_creation": """
+            ConvertFiberToThread ConvertThreadToFiber ConvertThreadToFiberEx CreateFiber
+            CreateFiberEx DeleteFiber SwitchToFiber
+        """,
+        "created_threads_suspend_resume_and_return_an_exit_code": """
+            CreateThread ResumeThread SuspendThread
+        """,
+        "ansi_and_wide_process_creation_launch_input_idle_processes": """
+            CreateProcessA CreateProcessW TerminateProcess WaitForInputIdle
+        """,
+    },
+    "tests/windows_threading_pool_api.rs": {
+        "threadpool_work_and_simple_callbacks_execute": """
+            CallbackMayRunLong CloseThreadpoolWork CreateThreadpoolWork DisassociateCurrentThreadFromCallback
+            SubmitThreadpoolWork TrySubmitThreadpoolCallback WaitForThreadpoolWorkCallbacks
+        """,
+        "threadpool_timer_and_wait_objects_execute": """
+            CloseThreadpoolTimer CloseThreadpoolWait CreateThreadpoolTimer CreateThreadpoolWait
+            IsThreadpoolTimerSet SetThreadpoolTimer SetThreadpoolTimerEx SetThreadpoolWait
+            SetThreadpoolWaitEx WaitForThreadpoolTimerCallbacks WaitForThreadpoolWaitCallbacks
+        """,
+        "threadpool_completion_io_reads_a_file_and_cancels_a_pending_start": """
+            CancelThreadpoolIo CloseThreadpoolIo CreateThreadpoolIo StartThreadpoolIo WaitForThreadpoolIoCallbacks
+        """,
+        "callback_return_cleanup_actions_release_their_objects": """
+            FreeLibraryWhenCallbackReturns LeaveCriticalSectionWhenCallbackReturns ReleaseMutexWhenCallbackReturns
+            ReleaseSemaphoreWhenCallbackReturns SetEventWhenCallbackReturns
+        """,
+        "custom_pool_limits_stack_settings_and_cleanup_groups_execute": """
+            CloseThreadpool CloseThreadpoolCleanupGroup CloseThreadpoolCleanupGroupMembers CreateThreadpool
+            CreateThreadpoolCleanupGroup QueryThreadpoolStackInformation SetThreadpoolStackInformation
+            SetThreadpoolThreadMaximum SetThreadpoolThreadMinimum
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
