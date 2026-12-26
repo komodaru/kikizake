@@ -14,7 +14,7 @@ for source in "$here"/*.m; do
   frameworks=()
   case "$name" in
     *string*) frameworks=(-framework Foundation -framework CoreFoundation) ;;
-    *appkit*) frameworks=(-framework AppKit -framework Foundation -framework CoreFoundation) ;;
+    *appkit* | *launch*) frameworks=(-framework AppKit -framework Foundation -framework CoreFoundation) ;;
   esac
   clang -target x86_64-apple-macos13 -O1 ${arc[@]+"${arc[@]}"} "$source" -lobjc ${frameworks[@]+"${frameworks[@]}"} -o "objc-exe/$name"
   st=0
