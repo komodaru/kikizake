@@ -468,7 +468,7 @@ impl Ctx {
     /// blended, or into alpha bits, the open clause GL.RASTER.MODE
     fn fast_routine(&self, b: &Bound<'_>, mode: Env) -> Res<Option<FastRoutine>> {
         let Some(first) = b.levels.first() else { return Ok(None) };
-        let rgba_decal = mode == Env::Decal && first.base == Base::Rgba;
+        let rgba_decal = mode == Env::Decal && matches!(first.base, Base::Rgba | Base::Index);
         let generic = self.cap(ALPHA_TEST)
             || self.cap(STENCIL_TEST)
             || self.cap(COLOR_LOGIC_OP)
