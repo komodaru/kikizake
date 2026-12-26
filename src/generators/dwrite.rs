@@ -519,6 +519,10 @@ fn targeted(s: &mut String, r: &mut XorShift32) {
             writeln!(s, "dwlayoutnf 16 {w} {wrap} {t}");
         }
     }
+    // lines narrower than their first cluster
+    for t in ["0x2d 0xa0 0x61", "0x2d 0x9 0x61", "0x41 0xa 0x42", "0x41 0x20 0xd 0xa 0x20 0x42", "0x9 0x41"] {
+        writeln!(s, "dwlayoutnf 20 1 1 {t}");
+    }
     writeln!(s, "end");
     for i in 1..12u32 {
         let f = font(0x0fe4_0000 + i);

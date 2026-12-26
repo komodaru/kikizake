@@ -1,5 +1,5 @@
 //! IDWriteTextLayout's lines and clusters without fallback (spec/dwrite.txt DW.LAYOUT.LINE,
-//! WRAP, EMERGENCY, CLUSTERS, DEPTH) over every text of up to 5 characters of an alphabet of
+//! WRAP, EMERGENCY, CLUSTERS, DEPTH, NEWLINE, TAB) over every text of up to 5 characters of an alphabet of
 //! letters, a space, a hyphen, a no-break space, a digit, Hebrew and a supplementary character,
 //! at 4 line widths, wrapping and not, in 4 fonts (kind exhaustive). The breaks and levels are
 //! the line break and bidi analyses' (laws_dwrite.rs), the face's metrics Metrics.lean's.
@@ -14,12 +14,12 @@ use kikizake::ttf::{glyph_of, parse};
 const ALPHABET: [u32; 7] = [0x61, 0x20, 0x2d, 0xa0, 0x30, 0x5d0, 0x1f600];
 
 /// every text of 1..=n of the characters
-fn texts(n: u32) -> Vec<Vec<u32>> {
-    let k = u32::try_from(ALPHABET.len()).unwrap();
+fn texts(of: &[u32], n: u32) -> Vec<Vec<u32>> {
+    let k = u32::try_from(of.len()).unwrap();
     let mut v = Vec::new();
     for len in 1..=n {
         for idx in 0..k.pow(len) {
-            v.push((0..len).map(|j| ALPHABET[usize::try_from(idx / k.pow(j) % k).unwrap()]).collect());
+            v.push((0..len).map(|j| of[usize::try_from(idx / k.pow(j) % k).unwrap()]).collect());
         }
     }
     v
@@ -54,33 +54,47 @@ fn layout(em: u16, mw4: u16, wrap: bool, cps: &[u32], fonts: &[(u16, LineMetrics
     let ws = |i: usize| br[i].2 != 0;
     // [s, e) less its trailing whitespace
     let trim = |s: usize, e: usize| (s..e).rev().find(|&k| !ws(k)).map_or(s, |k| k + 1);
-    let width = |s: usize, e: usize| adv[s..trim(s, e)].iter().fold(0.0f32, |a, x| a + x);
+    // DW.LAYOUT.NEWLINE: a line feed, and a carriage return no line feed follows
+    let newline = |i: usize| cps[i] == 0xa || cps[i] == 0xd && cps.get(i + 1) != Some(&0xa);
+    // DW.LAYOUT.TAB: how far [s, e) reaches, a tab to the next multiple of 4 em from the start
+    let stop = 4.0 * f32::from(em);
+    let pos = |s: usize, e: usize| (s..e).fold(0.0f32, |a, i| if cps[i] == 9 { ((a / stop).floor() + 1.0) * stop } else { a + adv[i] });
+    let width = |s: usize, e: usize| pos(s, trim(s, e));
     let maxw = f32::from(mw4) / 4.0;
-    // DW.LAYOUT.WRAP: greedy, each line to the last CAN opportunity (or the end) whose width
-    // without trailing whitespace fits; DW.LAYOUT.EMERGENCY: none fits: the most clusters that
-    // fit, at least one, and the whitespace after them
+    // DW.LAYOUT.NEWLINE: the text up to each newline is broken on its own, by DW.LAYOUT.WRAP:
+    // greedy, each line to the last CAN opportunity (or the end) whose width without trailing
+    // whitespace fits; DW.LAYOUT.EMERGENCY: none fits: the most clusters that fit, at least one,
+    // and the whitespace after them
     let mut lines = Vec::new();
     let mut s = 0;
     while s < n {
-        let e = if !wrap {
-            n
-        } else if let Some(e) = (s + 1..=n).rev().find(|&e| (e == n || br[e - 1].1 == linebreak::CAN) && width(s, e) <= maxw) {
-            e
-        } else {
-            let mut f = (s + 1..=n).rev().find(|&f| width(s, f) <= maxw).unwrap_or(s + 1).max(s + 1);
-            while f < n && ws(f) {
-                f += 1;
-            }
-            f
-        };
-        lines.push((s, e));
-        s = e;
+        let end = (s..n).find(|&i| newline(i)).map_or(n, |i| i + 1);
+        while s < end {
+            let e = if !wrap {
+                end
+            } else if let Some(e) = (s + 1..=end).rev().find(|&e| (e == end || br[e - 1].1 == linebreak::CAN) && width(s, e) <= maxw) {
+                e
+            } else {
+                let mut f = (s + 1..=end).rev().find(|&f| width(s, f) <= maxw).unwrap_or(s + 1);
+                while f < end && ws(f) {
+                    f += 1;
+                }
+                f
+            };
+            lines.push((s, e));
+            s = e;
+        }
+    }
+    // DW.LAYOUT.NEWLINE: one empty line more after a text that ends in a newline
+    if n > 0 && newline(n - 1) {
+        lines.push((n, n));
     }
     // DW.LAYOUT.LINE: baseline (ascent + lineGap) em / upm, height baseline + descent em / upm;
     // DW.LAYOUT.FALLBACK: a line the greatest baseline and descent of its characters' fonts
     let line = |s: usize, e: usize| {
-        let base = fonts[s..e].iter().map(|&(_, m)| (f32::from(m.asc) + f32::from(m.gap)) * f32::from(em) / f32::from(m.upm)).fold(0.0f32, f32::max);
-        let desc = fonts[s..e].iter().map(|&(_, m)| f32::from(m.desc) * f32::from(em) / f32::from(m.upm)).fold(0.0f32, f32::max);
+        let of = if s == e { &fonts[..1] } else { &fonts[s..e] };
+        let base = of.iter().map(|&(_, m)| (f32::from(m.asc) + f32::from(m.gap)) * f32::from(em) / f32::from(m.upm)).fold(0.0f32, f32::max);
+        let desc = of.iter().map(|&(_, m)| f32::from(m.desc) * f32::from(em) / f32::from(m.upm)).fold(0.0f32, f32::max);
         (base, base + desc)
     };
     let classes: Vec<bidi::Class> = cps.iter().map(|&c| bidi::class(c)).collect();
@@ -92,33 +106,43 @@ fn layout(em: u16, mw4: u16, wrap: bool, cps: &[u32], fonts: &[(u16, LineMetrics
     }
     // DW.LAYOUT.DEPTH: the most runs of one level on a line
     let depth = lines.iter().map(|&(s, e)| 1 + lv[s..e].windows(2).filter(|w| w[0] != w[1]).count()).max().unwrap_or(1);
-    let w = lines.iter().map(|&(s, e)| width(s, e)).fold(0.0f32, f32::max);
-    let wt = lines.iter().map(|&(s, e)| adv[s..e].iter().fold(0.0f32, |a, x| a + x)).fold(0.0f32, f32::max);
+    // DW.LAYOUT.TAB: a tab is whitespace a line's width and trailing length count as text
+    let shown = |s: usize, e: usize| (s..e).rev().find(|&k| !ws(k) || cps[k] == 9).map_or(s, |k| k + 1);
+    let w = lines.iter().map(|&(s, e)| pos(s, shown(s, e))).fold(0.0f32, f32::max);
+    let wt = lines.iter().map(|&(s, e)| pos(s, e)).fold(0.0f32, f32::max);
     let height = lines.iter().fold(0.0f32, |a, &(s, e)| a + line(s, e).1);
+    let units = |s: usize, e: usize| cps[s..e].iter().map(|&c| len(c)).sum::<usize>();
     let mut out = vec![format!("metrics hr 00000000 left {} top 00000000 width {} wtrail {} height {} lines {} depth {depth}", b(-0.0), b(w), b(wt), b(height), lines.len())];
+    let mut widths = adv.clone();
     for &(s, e) in &lines {
-        let units: usize = cps[s..e].iter().map(|&c| len(c)).sum();
         let (base, lh) = line(s, e);
-        out.push(format!("line {units} trail {} nl 0 height {} base {} trimmed 0", e - trim(s, e), b(lh), b(base)));
+        let ends = (s..e).rev().take_while(|&k| cps[k] == 0xa || cps[k] == 0xd).count();
+        out.push(format!("line {} trail {} nl {ends} height {} base {} trimmed 0", units(s, e), units(shown(s, e), e), b(lh), b(base)));
+        for k in s..e {
+            if cps[k] == 9 {
+                widths[k] = pos(s, k + 1) - pos(s, k);
+            }
+        }
     }
-    // DW.LAYOUT.CLUSTERS: width, UTF-16 length, canWrapLineAfter, isWhitespace, isNewline 0,
+    // DW.LAYOUT.CLUSTERS: width, UTF-16 length, canWrapLineAfter, isWhitespace, isNewline,
     // isSoftHyphen, isRightToLeft for an odd level
-    let cl: String = (0..n).map(|i| format!(" {}/{}/{}{}0{}{}", b(adv[i]), len(cps[i]), u8::from(br[i].1 == linebreak::CAN), br[i].2, br[i].3, lv[i] % 2)).collect();
+    let cl: String = (0..n).map(|i| format!(" {}/{}/{}{}{}{}{}", b(widths[i]), len(cps[i]), u8::from(br[i].1 == linebreak::CAN || br[i].1 == linebreak::MUST), br[i].2, u8::from(newline(i)), br[i].3, lv[i] % 2)).collect();
     out.push(format!("clusters hr 00000000 n {n}{cl}"));
     out
 }
 
-#[test]
-fn layouts_are_the_lines_and_clusters() {
-    let all = texts(5);
+/// the layouts of `all`, of the font of each seed, at each em, width and wrapping, are [`layout`]'s
+/// (tabs, line feeds and carriage returns draw no glyph: 0 wide)
+fn agree(all: &[Vec<u32>], sizes: &[(u16, u16)]) {
+    let blank = |c: u32| matches!(c, 9 | 0xa | 0xd);
     for seed in [0u32, 3, 5, 9] {
         let f = font(seed);
         let p = parse(&f.bytes()).unwrap();
-        let ok: Vec<&Vec<u32>> = all.iter().filter(|t| t.iter().all(|&c| glyph_of(&p, c) != 0)).collect();
+        let ok: Vec<&Vec<u32>> = all.iter().filter(|t| t.iter().all(|&c| blank(c) || glyph_of(&p, c) != 0)).collect();
         assert!(ok.len() > 1000, "{seed}");
         let hex: String = f.bytes().iter().map(|x| format!("{x:02x}")).collect();
         let name: String = p.family.encode_utf16().map(|u| format!(" {u}")).collect();
-        for (em, mw4) in [(20u16, 1u16), (20, 90), (20, 300), (13, 4000)] {
+        for &(em, mw4) in sizes {
             for wrap in [false, true] {
                 let mut lines = format!("case c\ndwfont {hex}");
                 for t in &ok {
@@ -130,12 +154,23 @@ fn layouts_are_the_lines_and_clusters() {
                 assert!(out[2].starts_with("dwlayout families 1 hr 00000000"));
                 for t in &ok {
                     let got = it.next().unwrap();
-                    assert_eq!(got, layout(em, mw4, wrap, t, &own(&p, t)), "{seed} {em} {mw4} {wrap} {t:x?}");
+                    let fonts: Vec<_> = own(&p, t).into_iter().zip(t.iter()).map(|((a, m), &c)| (if blank(c) { 0 } else { a }, m)).collect();
+                    assert_eq!(got, layout(em, mw4, wrap, t, &fonts), "{seed} {em} {mw4} {wrap} {t:x?}");
                 }
                 assert!(out.iter().filter(|l| l.starts_with("dwlayout families")).all(|l| l == &format!("dwlayout families 1 hr 00000000 name{name}")));
             }
         }
     }
+}
+
+#[test]
+fn layouts_are_the_lines_and_clusters() {
+    agree(&texts(&ALPHABET, 5), &[(20, 1), (20, 90), (20, 300), (13, 4000)]);
+}
+
+#[test]
+fn layouts_break_at_newlines_and_tab_stops() {
+    agree(&texts(&[0x61, 0x20, 0x2d, 0xa0, 9, 0xa, 0xd], 5), &[(20, 1), (20, 90), (20, 400), (13, 4000)]);
 }
 
 /// the characters of the fallback's table (DW.FALLBACK.FONTS): every one the cases name
