@@ -179,11 +179,11 @@ jobs:
           set -o pipefail
           target/release/kikizake tla --all ~/tla2tools.jar spec/tla tla-dumps | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # After the proof backends pass, run the ledger and the Windows recordings against the same
-  # models. This is the consistency gate between the formal laws and golden/: a proof drift and a
-  # golden drift cannot cancel each other or land as two independently green workflows.
+  # The ledger and the Windows recordings against the same models: the consistency gate between
+  # the formal laws and golden/, so that a proof drift and a golden drift cannot cancel each other
+  # or land as two independently green workflows (the workflow is green only with all four jobs).
+  # It runs beside the proofs: it reads nothing they make, and waiting for them added 4 minutes.
   golden-consistency:
-    needs: [kani, lean, tla]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

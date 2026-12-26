@@ -928,7 +928,7 @@ proptest! {
     /// a font the suite writes measures consistently: tmHeight is ascent + descent, A + B + C
     /// is the advance width, the extent is the widths' sum, GetTextExtentExPoint's running
     /// widths are the extent's prefix sums cut at the maximum, and bold adds its pixel to every
-    /// advance that is not 0
+    /// advance that does not round to 0
     #[test]
     fn font_measures_add_up(seed in 0u32..4096, h in -40i64..40, bold in any::<bool>(), max in 0i64..200) {
         use kikizake::model::gdifont::{abc, extent, extent_ex, metrics, width, Slant, TextFont, Weight};
@@ -948,8 +948,7 @@ proptest! {
                 prop_assert!(x.b >= 1);
             }
             let n = width(&p, TextFont { weight: Weight::Normal, ..f }, c).unwrap();
-            let adv = p.hmtx[kikizake::ttf::glyph_of(&p, c) as usize].0;
-            prop_assert_eq!(w - n, if bold && adv > 0 { 1 } else { 0 });
+            prop_assert_eq!(w - n, if bold && n > 0 { 1 } else { 0 });
         }
         prop_assert_eq!(extent(&p, f, &s, 0).unwrap(), (sum, t.height));
         let (fit, dx, e) = extent_ex(&p, f, &s, max, 0).unwrap();
