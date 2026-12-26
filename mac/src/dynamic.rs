@@ -49,6 +49,11 @@ enum Function {
     Memchr,
     Memmem,
     PatternFill,
+    Getc,
+    Clearerr,
+    Isatty,
+    AssertRtn,
+    Chkstk,
     Puts,
     Putchar,
     Printf,
@@ -109,7 +114,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 85] = [
+const FUNCTIONS: [(Function, &str); 90] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -138,6 +143,11 @@ const FUNCTIONS: [(Function, &str); 85] = [
     (Function::Memchr, "_memchr"),
     (Function::Memmem, "_memmem"),
     (Function::PatternFill, "_memset_pattern16"),
+    (Function::Getc, "_getc"),
+    (Function::Clearerr, "_clearerr"),
+    (Function::Isatty, "_isatty"),
+    (Function::AssertRtn, "___assert_rtn"),
+    (Function::Chkstk, "___chkstk_darwin"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -197,9 +207,9 @@ const FUNCTIONS: [(Function, &str); 85] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 85;
-const MISSING_SLOT: u32 = 86;
-const SLOT_COUNT: usize = 87;
+const TEXT_SLOT: u32 = 90;
+const MISSING_SLOT: u32 = 91;
+const SLOT_COUNT: usize = 92;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -257,6 +267,16 @@ enum Step {
     Length,
     /// a function of <string.h> on literal texts, and what it gave
     Text(TextCall),
+    /// getc of the stream, printed
+    GetByGetc,
+    /// clearerr of the stream
+    Clear,
+    /// print what isatty gave and errno after it
+    Terminal(i8),
+    /// __assert_rtn, with or without the name of a function
+    Assertion(bool),
+    /// ___chkstk_darwin of this many bytes: print RAX and RCX after it
+    Probe(u32),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -612,7 +632,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 244] = [
+const CASES: [(&str, &[Step]); 250] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -637,6 +657,12 @@ const CASES: [(&str, &[Step]); 244] = [
     ("strncmp_more", &[Step::Compare(Function::Strncmp, true)]),
     ("strncmp_less", &[Step::Compare(Function::Strncmp, false)]),
     ("strlen", &[Step::Length]),
+    ("getc", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(65), Step::Fputc(255), Step::Fclose, Step::Fopen("r"), Step::GetByGetc, Step::GetByGetc, Step::GetByGetc, Step::AtEnd]),
+    ("clearerr", &[Step::Unlink, Step::Fopen("w"), Step::GetByGetc, Step::Failed, Step::Clear, Step::Failed, Step::Fclose, Step::Fopen("r"), Step::GetByGetc, Step::AtEnd, Step::Clear, Step::AtEnd]),
+    ("isatty", &[Step::Input("", 1), Step::Terminal(0), Step::Terminal(1), Step::Terminal(9), Step::Terminal(-1)]),
+    ("assertion", &[Step::Join, Step::Puts, Step::Assertion(true)]),
+    ("assertion_nameless", &[Step::Join, Step::Assertion(false)]),
+    ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
     ("memset_pattern16", &[Step::Text(TextCall::Pattern(0)), Step::Text(TextCall::Pattern(1)), Step::Text(TextCall::Pattern(15)), Step::Text(TextCall::Pattern(16))]),
@@ -1575,6 +1601,46 @@ impl Code {
                 self.put(&[0x01, 0xC3]); // add ebx, eax
             }
             Step::Text(call) => self.text_call(call),
+            Step::GetByGetc => {
+                self.stream_in();
+                self.call(Function::Getc);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::Clear => {
+                self.stream_in();
+                self.call(Function::Clearerr);
+            }
+            Step::Terminal(fd) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                let [a, b, c, d] = i32::from(fd).to_le_bytes();
+                self.put(&[0xBF, a, b, c, d]); // mov edi, fd
+                self.call(Function::Isatty);
+                self.put(&[0x48, 0x63, 0xF0]);
+                self.show(b"%ld,");
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Assertion(named) => {
+                if named {
+                    self.text(0x3D, b"probe");
+                } else {
+                    self.put(&[0x48, 0xC7, 0xC7, 0xFF, 0xFF, 0xFF, 0xFF]); // mov rdi, -1
+                }
+                self.text(0x35, b"a.c");
+                self.text(0x0D, b"x > 0");
+                self.put(&[0xBA, 7, 0, 0, 0]); // mov edx, 7
+                self.call(Function::AssertRtn);
+            }
+            Step::Probe(size) => {
+                self.put(&[0xB9, 0x34, 0x12, 0, 0, 0xB8]); // mov ecx, 0x1234; mov eax, size
+                self.put(&size.to_le_bytes());
+                self.call(Function::Chkstk);
+                self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xCA]); // mov rsi, rax; mov rdx, rcx
+                self.show(b"%lx,%lx;");
+            }
             Step::Join => {
                 self.edi(1);
                 self.put(&[0xBE, 2, 0, 0, 0]); // mov esi, 2
@@ -2170,6 +2236,7 @@ const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
 const EINVAL: u32 = 22;
+const ENOTTY: u32 = 25;
 const ERANGE: u32 = 34;
 /// The path that runner/loads.py executes begins so.
 const DIRECTORY: &[u8] = b"/private/tmp/kikizake-loads/";
@@ -2847,6 +2914,28 @@ impl Run {
                 self.printed(&format!("{gave};"));
             }
             Step::Text(call) => self.printed(&text_answer(call)),
+            Step::GetByGetc => {
+                let value = self.pull(1).first().map_or(-1, |byte| i64::from(*byte));
+                self.printed(&format!("{value};"));
+            }
+            Step::Clear => {
+                if let Some(stream) = self.stream.as_mut() {
+                    (stream.ended, stream.failed) = (false, false);
+                }
+            }
+            // (none of the three standard descriptors of a case is a terminal)
+            Step::Terminal(fd) => {
+                let error = if u8::try_from(fd).is_ok_and(|fd| fd <= 2) { ENOTTY } else { EBADF };
+                self.errno = error;
+                self.printed(&format!("0,{error};"));
+            }
+            Step::Assertion(named) => {
+                let function = if named { "function probe, " } else { "" };
+                self.write(2, format!("Assertion failed: (x > 0), {function}file a.c, line 7.\n").as_bytes());
+                self.leave();
+                return Some("signal 6".to_owned());
+            }
+            Step::Probe(size) => self.printed(&format!("{size:x},1234;")),
             Step::Net(operations) => {
                 let mut sockets = Sockets::default();
                 for operation in operations {
