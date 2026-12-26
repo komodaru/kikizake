@@ -479,7 +479,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 221] = [
+const CASES: [(&str, &[Step]); 222] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -690,8 +690,9 @@ const CASES: [(&str, &[Step]); 221] = [
     ("plus_unget_after_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Sent("XY"), Step::Unget(113), Step::Offset, Step::Get, Step::Get, Step::Fclose, Step::Peek]),
     ("plus_long", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Fputc(88), Step::Tell, Step::Offset, Step::Fputc(89), Step::Get, Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
     ("socket_tcp", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Peer(2), Net::Name(1), Net::Send(1, 5), Net::Recv(2, 16, 0), Net::Send(2, 3), Net::Recv(1, 2, 0), Net::Recv(1, 16, 0), Net::Close(1), Net::Recv(2, 16, 0)])]),
-    ("socket_tcp_shutdown", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Recv(2, 16, 0), Net::Send(2, 3), Net::Recv(1, 16, 0), Net::Shutdown(2, 3), Net::Shutdown(2, 2), Net::Recv(1, 16, 0)])]),
-    ("socket_tcp_dontwait", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Recv(2, 16, DONTWAIT), Net::Send(1, 8), Net::Recv(2, 3, DONTWAIT), Net::Recv(2, 16, DONTWAIT), Net::Recv(2, 16, DONTWAIT), Net::Connect(1), Net::Accept(1, 3)])]),
+    ("socket_tcp_shutdown", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Recv(2, 16, 0), Net::Send(2, 3), Net::Recv(1, 16, 0)])]),
+    ("socket_tcp_shutdown_both", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(2, 3), Net::Shutdown(2, 2), Net::Recv(2, 16, 0), Net::Recv(1, 16, 0)])]),
+    ("socket_tcp_dontwait", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Recv(2, 16, DONTWAIT), Net::Send(1, 8), Net::Recv(2, 3, 0), Net::Recv(2, 16, DONTWAIT), Net::Recv(2, 16, DONTWAIT), Net::Connect(1), Net::Accept(1, 3)])]),
     ("socket_refused", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Close(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Connect(1), Net::Option(1, SO_ERROR)])]),
     ("socket_in_use", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Bind(1), Net::Open(2, SOCK_STREAM), Net::Reuse(2), Net::Bind(2), Net::Bind(0)])]),
     ("socket_unconnected", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Name(0), Net::Peer(0), Net::Send(0, 3), Net::Recv(0, 4, 0), Net::Shutdown(0, 2), Net::Accept(0, 1), Net::Address(Place::Elsewhere), Net::Bind(0), Net::Listen(0, 1), Net::Name(0)])]),
@@ -2806,8 +2807,9 @@ impl Sockets {
         if self.at(index)?.peer.is_some() {
             return Err(EISCONN);
         }
+        // (断られた接続の二度目は、つながっていると答える)
         if self.at(index)?.refused {
-            return Err(EINVAL);
+            return Err(EISCONN);
         }
         let Some(listener) = self.holder(to.port, false).filter(|found| self.sockets.get(*found).is_some_and(|socket| socket.listening)) else {
             self.at(index)?.refused = true;
