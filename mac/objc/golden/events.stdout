@@ -1,0 +1,26 @@
+window 0 90 320 152
+content 0 0 320 120
+input 20 70 280 24
+button 0 0 72 24
+output 0 0 4 16
+key window 0 first editor
+hit 1 1 output
+hit 5 5 button
+hit 20 10 button
+hit 42 16 button
+hit 60 20 button
+hit 160 82 editor
+hit 200 40 content
+hit 319 119 content
+hit 330 10 nil
+click 160 82 first editor value []
+key 0 value [a] output []
+key 11 value [ab] output []
+key 49 value [ab ] output []
+key 8 value [ab C] output []
+click 40 16 first editor value [ab C]
+click 160 82 first editor value [ab C]
+key 2 value [ab Cd] output []
+key 51 value [ab C] output []
+key 36 value [ab C] output []
+click 200 40 first editor value [ab C]
