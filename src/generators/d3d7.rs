@@ -890,7 +890,6 @@ d3ddump
 end");
     }
     // Keep color attached to position through all cyclic orders and both windings.
-    let points = ["133 111", "151 32", "68 -9"];
     let mut draw = |name: &str, triangle: &str| {
         writeln!(s, "case clip-order-{name}\nd3d 7\nd3ddev hal 32 12 12\nd3drs set 22 1\nd3dclear 0\nd3dtri {triangle}\nd3ddump\nend");
     };
@@ -899,11 +898,15 @@ end");
         ("mixed", ["816bdd", "0a7309", "cb4a12"]),
         ("basis", ["ff0000", "00ff00", "0000ff"]),
     ] {
-        for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
-            let [a, b, c] = order;
-            let colors = order.map(|i| format!("0xff{}", rgb[i])).join("/");
-            let xy = order.map(|i| points[i]).join(" ");
-            draw(&format!("{name}-{a}{b}{c}"), &format!("{colors} {xy}"));
+        let [first, second, third] = rgb;
+        let (a, b, c) = ((first, "133 111"), (second, "151 32"), (third, "68 -9"));
+        for (tag, order) in [
+            ("012", [a, b, c]), ("021", [a, c, b]), ("102", [b, a, c]),
+            ("120", [b, c, a]), ("201", [c, a, b]), ("210", [c, b, a]),
+        ] {
+            let colors = order.map(|(color, _)| format!("0xff{color}")).join("/");
+            let xy = order.map(|(_, point)| point).join(" ");
+            draw(&format!("{name}-{tag}"), &format!("{colors} {xy}"));
         }
     }
     // Multiple planes and a right-edge control from Windows run 49210404894.
