@@ -259,6 +259,15 @@ RULES = {
     # creates two other brushes on slot 1 with the same "brush" output label.
     "gdiplusline": [
         ("gppen", r"pen [0-9]+(?: [0-9]+)*", "GdipCreatePen1", True),
+        *((f"gppen {op}", "pen", "GdipSetPen" + suffix) for op, suffix in (
+            ("dash", "DashStyle"), ("cap", "LineCap197819"), ("join", "LineJoin"),
+            ("align", "Mode"), ("miter", "MiterLimit"), ("compound", "CompoundArray"),
+            ("dashoff", "DashOffset"), ("dasharray", "DashArray"),
+            ("start", "CustomStartCap"), ("end", "CustomEndCap"),
+        )),
+        ("gppen arrowcap", "pen", "GdipCreateAdjustableArrowCap GdipSetAdjustableArrowCapMiddleInset"),
+        ("gppen customcap", "pen", "GdipCreateCustomLineCap GdipSetCustomLineCapWidthScale "
+         "GdipSetCustomLineCapStrokeJoin GdipSetCustomLineCapStrokeCaps"),
         ("gpshape matrix", "shape 0 0", "GdipSetWorldTransform", True),
         *((f"gpshape pen {shape}", "shape 0 0", "GdipDraw" + method, True) for shape, method in (
             ("line", "Line"), ("rect", "Rectangle"), ("ellipse", "Ellipse"), ("bezier", "Bezier"),
@@ -834,6 +843,51 @@ def trace_rows(lines):
     return [(name, line, value, quality) for name, line, value in events]
 
 
+def pen_settings(parts):
+    """One result per option, even after a previous option failed."""
+    widths = {"dash": 2, "cap": 4, "join": 2, "align": 2, "miter": 2, "dashoff": 2, "arrowcap": 6}
+    options = []
+    i = 4
+    while i < len(parts):
+        op = parts[i]
+        if op in ("dasharray", "compound", "customcap"):
+            offset = 9 if op == "customcap" else 1
+            if i + offset >= len(parts) or not parts[i + offset].isdecimal():
+                return None
+            count = int(parts[i + offset])
+            if count > 16:
+                return None
+            size = 10 + 2 * count if op == "customcap" else 2 + count
+        else:
+            size = widths.get(op, 0)
+        if not size or i + size > len(parts):
+            return None
+        options.append(parts[i:i + size])
+        i += size
+    return options
+
+
+def pen_calls(lines, output):
+    commands = [(i, v.split()) for i, v in lines if v.startswith("gppen ")]
+    answers = [(i, v) for i, v in output if v.startswith("pen ")]
+    if len(commands) != 1 or len(answers) != 1:
+        return
+    (cmd, parts), (ln, reply) = commands[0], answers[0]
+    if not re.fullmatch(r"pen 0(?: [0-9]+)*", reply):
+        return
+    options = pen_settings(parts)
+    status = reply.split()[2:]
+    if options is None or len(options) != len(status):
+        return
+    for option, result in zip(options, status):
+        if option[0] in ("arrowcap", "customcap"):
+            # A single nonzero status cannot identify the failed call in a cap chain.
+            if result != "0" or option[1] not in ("0", "1"):
+                continue
+            yield "gppen start" if option[1] == "0" else "gppen end", cmd, ln, reply
+        yield "gppen " + option[0], cmd, ln, reply
+
+
 def shape_calls(lines, output):
     # Each reply covers setup and the drawing call together. Only a final
     # success proves that execution reached the selected shape.
@@ -851,8 +905,17 @@ def shape_calls(lines, output):
 
 def bound(lines, output, rules):
     shapes = None
+    pens = None
     for rule in rules:
         prefix, label, symbols = rule[:3]
+        if prefix.startswith("gppen "):
+            if pens is None:
+                pens = list(pen_calls(lines, output))
+            for selector, cmd, ln, reply in pens:
+                if selector == prefix:
+                    for symbol in symbols.split():
+                        yield symbol, cmd, ln, reply
+            continue
         if prefix.startswith("gpshape "):
             if shapes is None:
                 shapes = list(shape_calls(lines, output))
