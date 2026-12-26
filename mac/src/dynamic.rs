@@ -1447,10 +1447,7 @@ pub fn cases() -> String {
     for line in described("dynamic", files()).lines() {
         if let Some(name) = line.strip_prefix("case ") {
             input = CASES.iter().find(|(known, _)| *known == name).and_then(|(_, steps)| {
-                steps.iter().find_map(|step| match step {
-                    Step::Input(text, times) => Some((*text, *times)),
-                    _ => None,
-                })
+                steps.iter().find_map(|step| if let Step::Input(text, times) = step { Some((*text, *times)) } else { None })
             });
         }
         if line == "run"
