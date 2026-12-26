@@ -21,6 +21,7 @@ import mfdxgi_results
 import mfengine_results
 import mfreader_results
 import mfwmv_results
+import security_results
 import mfsession_results
 import mfvideo_results
 import user_results
@@ -48,6 +49,7 @@ X86_PROBES = {
     "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
     "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
+    "security": (security_results.SOURCE, security_results.bind),
     "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
     "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
     "user": (user_results.SOURCE, user_results.bind),
