@@ -983,6 +983,135 @@ fn large_indexed_both() {
     }
 }
 
+/// x86 #655. Fold all 128 bytes of each 16x16 DIB, including the preserved
+/// nibbles next to odd destination coordinates and odd widths.
+#[test]
+fn small_packed_enlarge() {
+    check_packed(PackedCase::Enlarge, 5940, [0x9119f846, 0x2f6219d7, 0xbfcd1116, 0xee1f3200]);
+}
+
+#[test]
+fn small_packed_reduce() {
+    check_packed(PackedCase::Reduce, 4356, [0x11aeb4e4, 0x8c65c8b3, 0x45bca91c, 0x37824e9c]);
+}
+
+/// x86 #655. Each digest includes all 256 bytes of every 8 bpp DIB.
+#[test]
+fn small_packed_reduce_to_8() {
+    check_packed(PackedCase::BothTo8, 4356, [0x2a66a72c, 0xdde5e5b0, 0x5fa9d7af, 0xed409096]);
+    check_packed(PackedCase::HorizontalTo8, 792, [0xbeaf64a8, 0x7e95d32e, 0x0e3571ca, 0xc025c5e7]);
+    check_packed(PackedCase::VerticalTo8, 792, [0x527d317b, 0xac5f0967, 0x22f4952e, 0xc8aeddab]);
+}
+
+/// Both axes or either axis alone shrink. Fold the complete 16 bpp output.
+#[test]
+fn small_packed_reduce_to_16() {
+    check_packed(PackedCase::To555, 5940, [0x21da66c6, 0xb83e189d, 0xad787194, 0x59be26ba]);
+    check_packed(PackedCase::To565, 5940, [0x10fc8f70, 0x85a5bd3f, 0x62a782ce, 0xff9e46ff]);
+}
+
+#[test]
+fn small_packed_enlarge_to_24() {
+    check_packed(PackedCase::To24, 5940, [0x7ed9d92a, 0x1e6a4941, 0x5f94f558, 0x5ff52c88]);
+}
+
+#[test]
+fn small_packed_enlarge_8_to_4() {
+    check_packed(PackedCase::From8, 5940, [0xe7ad472a, 0x55b9df26, 0x32ad0fa4, 0xa844f713]);
+}
+
+#[derive(Clone, Copy)]
+enum PackedCase {
+    Enlarge,
+    Reduce,
+    BothTo8,
+    HorizontalTo8,
+    VerticalTo8,
+    To555,
+    To565,
+    To24,
+    From8,
+}
+
+fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (kind, want) in expected.into_iter().enumerate() {
+            let mut pal = kikizake::model::gdi::default_palette(4);
+            if kind >= 2 {
+                pal = (0..16).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+                pal[1] = 0x320000;
+                pal[4] = 0x0000c8;
+            }
+            let checker = kind % 2 == 1;
+            let (sx, sy, dx, dy) = if checker { (1, 2, 3, 4) } else { (0, 0, 0, 0) };
+            let mut seed = 0u32;
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let (bits, colors) = match case {
+                PackedCase::Enlarge | PackedCase::Reduce | PackedCase::From8 => (4, pal.clone()),
+                PackedCase::To555 | PackedCase::To565 => (16, Vec::new()),
+                PackedCase::To24 => (24, Vec::new()),
+                _ if kind >= 2 => (8, (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()),
+                _ => (8, kikizake::model::gdi::default_palette(8)),
+            };
+            let mut dst = Slot::new(Surf::new(16, 16, bits, matches!(case, PackedCase::To565), true, colors));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            let (src_bits, src_pal, red, blue) = match case {
+                PackedCase::From8 if kind < 2 => (8, kikizake::model::gdi::default_palette(8), 224, 3),
+                PackedCase::From8 => {
+                    pal.extend((16..256).map(|i| (i * 0x1379b1) & 0xffffff));
+                    (8, pal, 1, 4)
+                }
+                _ => (4, pal, 1, 4),
+            };
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, src_bits, false, true, src_pal)));
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in 1..=12 {
+                        for h in 1..=12 {
+                            let selected = match case {
+                                PackedCase::Enlarge | PackedCase::To24 | PackedCase::From8 => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                PackedCase::Reduce | PackedCase::BothTo8 => w < sw && h < sh,
+                                PackedCase::HorizontalTo8 => w < sw && h == sh,
+                                PackedCase::VerticalTo8 => w == sw && h < sh,
+                                PackedCase::To555 | PackedCase::To565 => w <= sw && h <= sh && (w, h) != (sw, sh),
+                            };
+                            if !selected {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            let src = &mut g.slots[1].as_mut().unwrap().s;
+                            for byte in src.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            if checker {
+                                let (x, y) = (sx + (sw - 1) / 2, sy + (sh - 1) / 2);
+                                src.set(x, y, red);
+                                src.set(x + 1, y, blue);
+                                src.set(x, y + 1, blue);
+                                src.set(x + 1, y + 1, red);
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0x56);
+                            }
+                            assert!(g.stretch(0, dx, dy, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                            for byte in g.slots[0].as_ref().unwrap().s.rows.iter().flatten() {
+                                hash = hash.wrapping_mul(31).wrapping_add(u32::from(*byte));
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(seed, count);
+            assert_eq!(hash, want, "{kind}");
+        }
+    });
+}
+
 /// x86 #655. Each input is measured as a packed DIB and as expanded RGB.
 /// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
 #[test]

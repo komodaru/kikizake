@@ -1703,6 +1703,18 @@ impl Gdi {
         let small_mixed = super::arch() == 32 && (indexed_pair || (mixed_format(src) && mixed_format(&dest.s)))
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w));
+        let enlarge = w >= sw && h >= sh && (w > sw || h > sh);
+        let small_packed = super::arch() == 32
+            && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
+            && match (src.bpp, dest.s.bpp) {
+                (8, 4) => src.pal.len() == 256 && dest.s.pal.len() == 16 && enlarge,
+                (4, _) if src.pal.len() != 16 => false,
+                (4, 4) => dest.s.pal.len() == 16 && (enlarge || (w < sw && h < sh)),
+                (4, 8) => dest.s.pal.len() == 256 && w <= sw && h <= sh && (w < sw || h < sh),
+                (4, 16) => w <= sw && h <= sh && (w < sw || h < sh),
+                (4, 24) => enlarge,
+                _ => false,
+            };
         let small = super::arch() == 32 && small_pair
             && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
@@ -1741,7 +1753,7 @@ impl Gdi {
             && !outside;
         let small_mixed = small_mixed && !outside;
         // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !small && !small_reduction && !small_mixed && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1935,13 +1947,13 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
-        if small_reduction {
+        if small_reduction || small_packed {
             let mild = |s: i32, d: i32| s.wrapping_mul(2) < d.wrapping_mul(3).wrapping_add(2);
             if mild(sw, w) && mild(sh, h) {
+                // This buffer is BGR. Select the diagonal by 4R + 8G + B.
                 despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
             }
         } else if small {
-            // This buffer is BGR. Select the diagonal by 4R + 8G + B.
             despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
         } else {
             halftone_despeckle(&mut rect, swu, shu);
