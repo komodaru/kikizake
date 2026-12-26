@@ -200,6 +200,28 @@ NATIVE_API_TESTS = {
             RtlGetImageFileMachines
         """,
     },
+    "tests/windows_process_status_api.rs": {
+        "process_and_module_query_surfaces_execute": """
+            EnumProcesses EnumProcessModules EnumProcessModulesEx
+            GetModuleBaseNameA GetModuleBaseNameW GetModuleFileNameExA GetModuleFileNameExW
+            GetModuleInformation GetMappedFileNameA GetMappedFileNameW
+            GetProcessImageFileNameA GetProcessImageFileNameW
+            K32EnumProcesses K32EnumProcessModules K32EnumProcessModulesEx
+            K32GetModuleBaseNameA K32GetModuleBaseNameW K32GetModuleFileNameExA K32GetModuleFileNameExW
+            K32GetModuleInformation K32GetMappedFileNameA K32GetMappedFileNameW
+            K32GetProcessImageFileNameA K32GetProcessImageFileNameW
+        """,
+        "memory_system_status_and_driver_query_surfaces_execute": """
+            EmptyWorkingSet InitializeProcessForWsWatch GetWsChanges GetWsChangesEx
+            QueryWorkingSet QueryWorkingSetEx GetProcessMemoryInfo GetPerformanceInfo
+            EnumPageFilesA EnumPageFilesW EnumDeviceDrivers
+            GetDeviceDriverBaseNameA GetDeviceDriverBaseNameW GetDeviceDriverFileNameA GetDeviceDriverFileNameW
+            K32EmptyWorkingSet K32InitializeProcessForWsWatch K32GetWsChanges K32GetWsChangesEx
+            K32QueryWorkingSet K32QueryWorkingSetEx K32GetProcessMemoryInfo K32GetPerformanceInfo
+            K32EnumPageFilesA K32EnumPageFilesW K32EnumDeviceDrivers
+            K32GetDeviceDriverBaseNameA K32GetDeviceDriverBaseNameW K32GetDeviceDriverFileNameA K32GetDeviceDriverFileNameW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
