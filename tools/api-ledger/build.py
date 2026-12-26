@@ -186,6 +186,20 @@ NATIVE_API_TESTS = {
             EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
         """,
     },
+    "tests/windows_system_misc_api.rs": {
+        "netbios_lana_enumeration_executes": """
+            Netbios
+        """,
+        "application_verifier_heap_enumeration_visits_current_process": """
+            VerifierEnumerateResource
+        """,
+        "mapi_free_buffer_accepts_null": """
+            MAPIFreeBuffer
+        """,
+        "rtl_image_file_machines_identifies_the_current_executable": """
+            RtlGetImageFileMachines
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
