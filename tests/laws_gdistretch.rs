@@ -47,6 +47,65 @@ fn row() -> Gdi {
     g
 }
 
+/// #655. Preserve the geometry and ROP of stretch random-142 with
+/// colors whose subset ORs all land on populated inverse cells.
+#[test]
+fn combine_before_palette_lookup() {
+    use kikizake::model::{Fitted, ModelContext, gdi::default_palette, gdiinvcmap::{Cell, table}};
+    let colors = [0x088088u32, 0x000888, 0x080800, 0x088008, 0x880008];
+    let palette = default_palette(8);
+    let inverse = table(&palette);
+    let index = |rgb: u32| {
+        let [b, g, r, _] = rgb.to_le_bytes();
+        inverse.get(Cell::of(r >> 3, g >> 3, b >> 3)).unwrap()
+    };
+    let subsets: Vec<_> = (0..32).map(|mask| {
+        let rgb = colors.iter().enumerate().filter(|(i, _)| mask & (1 << i) != 0)
+            .fold(0, |value, (_, color)| value | color);
+        index(rgb)
+    }).collect();
+    assert_eq!(subsets[7], 0x12);
+    assert_eq!(subsets[1] | subsets[2] | subsets[4], 0x16);
+    assert_eq!(subsets[31], 0x92);
+
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut g = Gdi::new();
+        let mut check = |row: [u32; 5], mask, max_d| {
+            let mut src = Surf::new(10, 3, 24, false, false, Vec::new());
+            for (x, rgb) in zip_eq(5..10, row) {
+                src.set(x, 0, rgb);
+            }
+            g.slots[1] = Some(Slot::new(src));
+            for height in [-1, 1] {
+                for d in 0..=max_d {
+                    let mut dst = Slot::new(Surf::new(3, 4, 8, false, true, palette.clone()));
+                    dst.mode = 2;
+                    for y in 0..4 {
+                        for x in 0..3 {
+                            dst.s.set(x, y, d);
+                        }
+                    }
+                    g.slots[0] = Some(dst);
+                    assert!(g.stretch(0, 2, 2, 1, 6, 1, 5, 0, 5, height, 0xbbdad4).unwrap());
+                    let out = &g.slots[0].as_ref().unwrap().s;
+                    for y in 0..4 {
+                        for x in 0..3 {
+                            let expected = if x == 2 && y >= 2 { d | mask } else { d };
+                            assert_eq!(out.get(x, y), expected, "{row:x?} {height} {d} {x} {y}");
+                        }
+                    }
+                }
+            }
+        };
+        check(colors, 0xed, 255);
+        for position in 0..5 {
+            let row = std::array::from_fn(|i| if i == position { 0x088888 } else { 0 });
+            check(row, if position < 3 { 0xed } else { 0xff }, 0);
+        }
+    });
+}
+
 fn edge_count(i: i32, n: i32, m: i32, reflected: bool) -> i32 {
     if !reflected && (n - m).abs() == 1 {
         return i.min(m - 1);
