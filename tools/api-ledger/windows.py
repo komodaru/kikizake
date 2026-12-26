@@ -39,6 +39,7 @@ import wicconv_results
 import wicmeta_results
 import ini_results
 import reg_results
+import gdipbrush_images
 import gdipbrush_results
 import dshow_results
 import outptr_results
@@ -1120,7 +1121,12 @@ def reviewed_x86(root, probe):
     digest, bind = X86_PROBES[probe]
     if probe_src_hash(root, probe) != digest:
         raise ValueError(f"unreviewed x86 probe source: {probe}")
-    return bind(probe_text(root, probe), probe_output(root, probe, "32"))
+    source = probe_text(root, probe)
+    output = probe_output(root, probe, "32")
+    rows = bind(source, output)
+    if probe == "gdipbrush":
+        rows.extend(gdipbrush_images.bind(source, output))
+    return rows
 
 
 def probe_marker_calls(root, probe):
@@ -1308,6 +1314,8 @@ def collect(root, catalog):
                     golden = gl_results.image_path(root, result)
                 elif probe == "gdi" and result.startswith("image "):
                     golden = gdi_images.image_path(root, result)
+                elif probe == "gdipbrush" and result.startswith("image "):
+                    golden = gdipbrush_images.image_path(root, result)
                 store(
                     api,
                     "golden",
