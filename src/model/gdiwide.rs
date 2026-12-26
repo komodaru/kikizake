@@ -291,15 +291,15 @@ fn round_ratio(num: i128, den: i128) -> i128 {
 #[derive(Clone, Copy)]
 struct PathLimit {
     radius_squared: f32,
-    rising: bool,
+    negative_turn: bool,
 }
 
 impl PathLimit {
     // MEASURED (#656): only the limit test uses whole pixels. Keep the tip
-    // itself in 28.4. For an eastbound first segment, round both coordinates
-    // down on a rising turn, up on a falling one.
+    // itself in 28.4. Round both coordinates down for a negative cross
+    // product in device coordinates, up for a positive one.
     fn accepts(self, tip: Pt) -> bool {
-        let bias = if self.rising { 0 } else { 15 };
+        let bias = if self.negative_turn { 0 } else { 15 };
         let x = floor_div(add(tip.0, bias), 16);
         let y = floor_div(add(tip.1, bias), 16);
         let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) else { return false };
@@ -755,15 +755,38 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
     widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
 }
 
+// Return whether the incoming and outgoing vectors have a negative
+// cross product. Beyond the original eastbound case the measured range
+// requires a nonpositive dot product. Compare endpoints to avoid overflow.
+fn measured_miter_turn(start: (i64, i64), bend: (i64, i64), end: (i64, i64)) -> Option<bool> {
+    if start.1 == bend.1 && end.1 != bend.1 {
+        if start.0 < bend.0 {
+            return Some(end.1 < bend.1);
+        }
+        if super::arch() == 32 && start.0 > bend.0 && end.0 >= bend.0 {
+            return Some(end.1 > bend.1);
+        }
+    }
+    if super::arch() == 32 && start.0 == bend.0 && end.0 != bend.0 {
+        if start.1 < bend.1 && end.1 <= bend.1 {
+            return Some(end.0 > bend.0);
+        }
+        if start.1 > bend.1 && end.1 >= bend.1 {
+            return Some(end.0 < bend.0);
+        }
+    }
+    None
+}
+
 pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
     let width = i128::from(width);
     let mut outliner = Outliner::new(width, cap, join, hobby_pen(width)?);
     if let [start, bend, end] = points
         && cap == Cap::Flat && join == Join::Miter
-        && start.0 < bend.0 && start.1 == bend.1 && end.1 != bend.1
+        && let Some(negative_turn) = measured_miter_turn(*start, *bend, *end)
     {
         let radius = limit * (f32::from(i16::try_from(width).ok()?) / 32.0);
-        outliner.path_limit = Some(PathLimit { radius_squared: radius * radius, rising: end.1 < bend.1 });
+        outliner.path_limit = Some(PathLimit { radius_squared: radius * radius, negative_turn });
     }
     Some(outline_open(points, outliner))
 }
@@ -772,13 +795,19 @@ pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join:
 fn widen_flat_miter_boundary() {
     // Windows i686 (#656), GetPath with 16 logical units per pixel after
     // WidenPath. Each pair of adjacent FLOAT limits changes just one vertex.
-    for (width, end, below, at, index, tip) in [
-        (32, (0, 640), 0x3fb5_04f3, 0x3fb5_04f4, 8, (16, -16)),
-        (80, (0, -640), 0x3f90_d0c2, 0x3f90_d0c3, 3, (40, 40)),
-        (80, (0, 640), 0x3fb8_9aad, 0x3fb8_9aae, 8, (40, -40)),
-        (32, (-768, 160), 0x4120_cc4a, 0x4120_cc4b, 8, (154, -16)),
+    for (width, start, end, below, at, index, tip) in [
+        (32, (-960, 0), (0, 640), 0x3fb5_04f3, 0x3fb5_04f4, 8, (16, -16)),
+        (80, (-960, 0), (0, -640), 0x3f90_d0c2, 0x3f90_d0c3, 3, (40, 40)),
+        (80, (-960, 0), (0, 640), 0x3fb8_9aad, 0x3fb8_9aae, 8, (40, -40)),
+        (32, (-960, 0), (-768, 160), 0x4120_cc4a, 0x4120_cc4b, 8, (154, -16)),
+        (80, (960, 0), (0, 640), 0x3fd9_3924, 0x3fd9_3925, 3, (-40, -40)),
+        (32, (960, 0), (768, -160), 0x4110_e2db, 0x4110_e2dc, 8, (-154, 16)),
+        (80, (0, -960), (-640, 0), 0x3fd9_3924, 0x3fd9_3925, 8, (40, 40)),
+        (32, (0, -960), (160, -768), 0x4110_e2db, 0x4110_e2dc, 3, (-16, 154)),
+        (80, (0, 960), (-640, 0), 0x3fb8_9aad, 0x3fb8_9aae, 3, (40, -40)),
+        (32, (0, 960), (160, 768), 0x4110_e2db, 0x4110_e2dc, 8, (-16, -154)),
     ] {
-        let points = [(-960, 0), (0, 0), end];
+        let points = [start, (0, 0), end];
         let outline = |join, bits| widen_path_open(&points, width, Cap::Flat, join, f32::from_bits(bits)).unwrap();
         let mut bevel = outline(Join::Bevel, below);
         assert_eq!(outline(Join::Miter, below), bevel);
