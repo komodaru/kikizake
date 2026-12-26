@@ -138,7 +138,7 @@ fn round_half_grid(num: i128, den: i128) -> i128 {
 /// whose tangent parallels the segment, parabola-interpolated between the draw vertex and
 /// its neighbors as a rational, onto the half-pixel grid: biased a half unit by direction for a
 /// Hobby pen; for a stretched one, `stretched_side`
-fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt {
+fn flat_vector(pen: &[(i32, i32)], stretched: bool, axis_path: bool, dx0: i128, dy0: i128) -> Pt {
     let flip = dx0 < 0 || (dx0 == 0 && dy0 < 0);
     let dx = if flip { neg(dx0) } else { dx0 };
     let dy = if flip { neg(dy0) } else { dy0 };
@@ -176,7 +176,12 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
         // (the coordinate times den)
         let between = |d: i128, b: i128| add(mul(d, den), mul(sub(b, d), wnum));
         let toward = |value: i128, sign: i128| round_half_grid(add(value, mul(sign, den / 2)), den);
-        (toward(between(draw.0, near.0), dy.signum()), toward(between(draw.1, near.1), dx.signum()))
+        // With dx normalized positive, an ascending axis-path side breaks
+        // a tie in its biased y coordinate toward the smaller grid point.
+        let y = between(draw.1, near.1);
+        let biased = add(y, mul(dx.signum(), den / 2));
+        let tie = i128::from(axis_path && dy < 0);
+        (toward(between(draw.0, near.0), dy.signum()), round_half_grid(sub(biased, tie), den))
     };
     if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
 }
@@ -295,6 +300,19 @@ struct PathLimit {
 }
 
 impl PathLimit {
+    // #656: the incoming axis parameter is rounded to FLOAT before
+    // multiplication by the length. The left rail is traversed backward.
+    fn axis_tip(self, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+        let (s, d, t, e) = if self.negative_turn { (sa, da, sb, db) } else { (sb, db, sa, da) };
+        let scalar = |v| i32::try_from(v).ok().map(|n| super::d2d::single(f64::from(n)));
+        let (dx, dy) = (scalar(d.0)?, scalar(d.1)?);
+        let (ex, ey) = (scalar(e.0)?, scalar(e.1)?);
+        let (wx, wy) = (scalar(sub(t.0, s.0))?, scalar(sub(t.1, s.1))?);
+        let ratio = (wx * ey - wy * ex) / (dx * ey - dy * ex);
+        let step = |v: f32| i128::from(super::gdiarc::trunc((v * ratio).round()));
+        Some((add(s.0, step(dx)), add(s.1, step(dy))))
+    }
+
     // MEASURED (#656): only the limit test uses whole pixels. Keep the tip
     // itself in 28.4. Round both coordinates down for a negative cross
     // product in device coordinates, up for a positive one.
@@ -313,6 +331,7 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, path_limit: Option<P
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
     let tip = (round_ratio(numx, den), round_ratio(numy, den));
     if let Some(limit) = path_limit {
+        let tip = if super::arch() == 32 { limit.axis_tip(sa, da, sb, db)? } else { tip };
         return limit.accepts(tip).then_some(tip);
     }
     let length2 = add(mul(numx, numx), mul(numy, numy));
@@ -392,6 +411,10 @@ impl<'a> Outliner<'a> {
         }
     }
 
+    fn axis_path(&self) -> bool {
+        self.path_limit.is_some() && super::arch() == 32
+    }
+
     fn seg(&self, a: Pt, b: Pt) -> Seg {
         let dx = sub(b.0, a.0);
         let dy = sub(b.1, a.1);
@@ -402,7 +425,7 @@ impl<'a> Outliner<'a> {
             dy,
             left,
             right,
-            perpendicular: flat_vector(self.pen, self.stretched.is_some(), dx, dy),
+            perpendicular: flat_vector(self.pen, self.stretched.is_some(), self.axis_path(), dx, dy),
             extension: square_extension(self.width, dx, dy),
         }
     }
@@ -577,7 +600,9 @@ impl<'a> Outliner<'a> {
         let sb = self.join_side(after, right);
         let da = if right { before.right } else { before.left };
         let db = if right { after.right } else { after.left };
-        if self.round_join_sides && da == db {
+        // Equal quantized sides share one point on each rail. Otherwise
+        // even a miter coincident with a neighboring vertex has its own entry.
+        if (self.axis_path() && sa == sb) || (self.round_join_sides && da == db) {
             self.push(p, sa);
             return;
         }
@@ -652,9 +677,10 @@ impl<'a> Outliner<'a> {
     /// flush the gathered vertices as one closed figure
     fn flush(&mut self) {
         let mut figure: Vec<Pt> = Vec::new();
+        let keep_tip = self.axis_path();
         let mut last: Option<Pt> = None;
         for point in self.points.iter().copied() {
-            if last != Some(point) {
+            if keep_tip || last != Some(point) {
                 figure.push(point);
                 last = Some(point);
             }
@@ -755,25 +781,14 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
     widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
 }
 
-// Return whether the incoming and outgoing vectors have a negative
-// cross product. Beyond the original eastbound case the measured range
-// requires a nonpositive dot product. Compare endpoints to avoid overflow.
+// Sign of the cross product for a noncollinear, axis-aligned entry.
 fn measured_miter_turn(start: (i64, i64), bend: (i64, i64), end: (i64, i64)) -> Option<bool> {
-    if start.1 == bend.1 && end.1 != bend.1 {
-        if start.0 < bend.0 {
-            return Some(end.1 < bend.1);
+    if start.1 == bend.1 && start.0 != bend.0 && end.1 != bend.1 {
+        if start.0 < bend.0 || super::arch() == 32 {
+            return Some((start.0 < bend.0) == (end.1 < bend.1));
         }
-        if super::arch() == 32 && start.0 > bend.0 && end.0 >= bend.0 {
-            return Some(end.1 > bend.1);
-        }
-    }
-    if super::arch() == 32 && start.0 == bend.0 && end.0 != bend.0 {
-        if start.1 < bend.1 && end.1 <= bend.1 {
-            return Some(end.0 > bend.0);
-        }
-        if start.1 > bend.1 && end.1 >= bend.1 {
-            return Some(end.0 < bend.0);
-        }
+    } else if super::arch() == 32 && start.0 == bend.0 && start.1 != bend.1 && end.0 != bend.0 {
+        return Some((start.1 < bend.1) == (end.0 > bend.0));
     }
     None
 }
@@ -782,7 +797,7 @@ pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join:
     let width = i128::from(width);
     let mut outliner = Outliner::new(width, cap, join, hobby_pen(width)?);
     if let [start, bend, end] = points
-        && cap == Cap::Flat && join == Join::Miter
+        && cap == Cap::Flat && (join == Join::Miter || (super::arch() == 32 && join == Join::Bevel))
         && let Some(negative_turn) = measured_miter_turn(*start, *bend, *end)
     {
         let radius = limit * (f32::from(i16::try_from(width).ok()?) / 32.0);
@@ -815,6 +830,30 @@ fn widen_flat_miter_boundary() {
         assert_eq!(contour.len(), 9);
         contour.insert(index, tip);
         assert_eq!(outline(Join::Miter, at), bevel);
+    }
+}
+
+#[test]
+fn widen_axis_join_vertices() {
+    // GetPath at 16 logical units per pixel, i686 (#656).
+    for (width, start, end, expected) in [
+        // Identical sides: no center excursion on the inner rail.
+        (16, (-128, 0), (144, -160), vec![(-128, -8), (-128, 8), (0, 8), (144, -152), (144, -168), (0, -8)]),
+        // Different sides: the tip may coincide with the preceding vertex.
+        (16, (0, -128), (48, 48), vec![(8, -128), (-8, -128), (-8, 0), (-8, 0), (0, 8), (48, 56), (48, 40), (0, -8), (0, 0), (8, 0)]),
+        // Side tie, negative half-unit tip, and parameter rounding.
+        (16, (-128, 0), (112, -128), vec![(-128, -8), (-128, 8), (0, 8), (1, 8), (8, 0), (120, -128), (104, -128), (-8, 0), (0, 0), (0, -8)]),
+        (16, (128, 0), (-16, 256), vec![(128, 8), (128, -8), (0, -8), (-8, -8), (-8, 0), (-24, 256), (-8, 256), (8, 0), (0, 0), (0, 8)]),
+        (32, (0, -416), (256, -112), vec![(16, -416), (-16, -416), (-16, 0), (-16, 26), (8, 16), (264, -96), (248, -128), (-8, -16), (0, 0), (16, 0)]),
+    ] {
+        let points = [start, (0, 0), end];
+        let outline = |join| widen_path_open(&points, width, Cap::Flat, join, 100.0).unwrap();
+        assert_eq!(outline(Join::Miter), [expected.clone()]);
+        let mut bevel = expected;
+        if bevel.len() == 10 {
+            bevel.remove(3);
+        }
+        assert_eq!(outline(Join::Bevel), [bevel]);
     }
 }
 
