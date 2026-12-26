@@ -3675,6 +3675,148 @@ end
     }
 }
 
+/// All 2 * 3^3 choices. A new name before each image flushes any
+/// previous hit, so a spurious hit cannot hide under the raster name.
+#[test]
+fn selection_raster_command_grid() {
+    let pos = "gl glRasterPos3f 4 4 0.5";
+    let draw = "gldraw 2 2 0x1908 0x1401 5 16";
+    let copy = "gl glCopyPixels 0 0 2 2 0x1800";
+    let bitmap = "glp glBitmap iiffff 8 4 0 0 1 2 ub 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255";
+    let mut tested = 0;
+    for inside in [false, true] {
+        let (before, during) = if inside { ("", pos) } else { (pos, "") };
+        for a in ["", draw, "gl glCallList 11"] {
+            for b in ["", copy, "gl glCallList 12"] {
+                for c in ["", bitmap, "gl glCallList 13"] {
+                    let body = format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glNewList 11 0x1300
+{draw}
+gl glEndList
+gl glNewList 12 0x1300
+{copy}
+gl glEndList
+gl glNewList 13 0x1300
+{bitmap}
+gl glEndList
+{before}
+glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+{during}
+gl glLoadName 2
+{a}
+gl glLoadName 3
+{b}
+gl glLoadName 4
+{c}
+glr glRenderMode i i 0x1c00
+globuf u 5
+glget f 0xb07 4
+glerr");
+                    kikizake::spec::take();
+                    let out = gl_law_run(&body);
+                    let reached = kikizake::spec::take();
+                    assert_eq!(reached.contains(kikizake::spec::clause::GL_SELECT_RASTER.as_str()),
+                        inside || !a.is_empty() || !b.is_empty() || !c.is_empty(), "{body}");
+                    let (hits, record) = if inside {
+                        ("ret 1", "obuf 1 1073741248 1073741248 1 3435973836")
+                    } else {
+                        ("ret 0", "obuf 3435973836 3435973836 3435973836 3435973836 3435973836")
+                    };
+                    let raster = if c.is_empty() {
+                        "get b07 = 40800000 407fc000 3e800000 3f800000"
+                    } else {
+                        "get b07 = 40a00000 40bfe000 3e800000 3f800000"
+                    };
+                    assert_eq!(&out[1..], ["ret 0", hits, record, raster, "glerr 0"], "{body}");
+                    tested += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(tested, 54);
+}
+
+/// GL.SELECT.RASTER. In gap-select-11 and 12 the raster position and
+/// image share a name. Split them to distinguish the source of each hit.
+/// x86 GDI Generic, 16 by 16 DIB, 32-bit color and depth.
+#[test]
+fn selection_records_the_raster_position_and_skips_pixel_commands() {
+    let draw = "gldraw 2 2 0x1908 0x1401 5 16";
+    let copy = "gl glCopyPixels 0 0 2 2 0x1800";
+    let bitmap = "glp glBitmap iiffff 8 4 0 0 1 2 ub 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255";
+    let mut lists = String::new();
+    for (id, command) in [(11, draw), (12, copy), (13, bitmap)] {
+        lists.push_str(&format!("gl glNewList {id} 0x1300\n{command}\ngl glEndList\n"));
+    }
+    for (setup, image, pixels, bits) in [
+        ("", draw, copy, bitmap),
+        (lists.as_str(), "gl glCallList 11", "gl glCallList 12", "gl glCallList 13"),
+    ] {
+        let out = gl_law_run(&format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+{setup}glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+gl glRasterPos3f 4 4 0.5
+gl glLoadName 2
+{image}
+gl glLoadName 3
+{pixels}
+gl glLoadName 4
+{bits}
+gl glLoadName 5
+gl glBegin 0
+gl glVertex3f 4 4 -0.5
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 12
+glget f 0xb07 4
+glerr"));
+        assert_eq!(&out[1..], [
+            "ret 0", "ret 2",
+            "obuf 1 1073741248 1073741248 1 1 3221223680 3221223680 5 3435973836 3435973836 3435973836 3435973836",
+            "get b07 = 40a00000 40bfe000 3e800000 3f800000", "glerr 0",
+        ]);
+    }
+}
+
+#[test]
+fn selection_does_not_replay_a_raster_position_set_before_entry() {
+    for command in [
+        "gldraw 2 2 0x1908 0x1401 5 16",
+        "gl glCopyPixels 0 0 2 2 0x1800",
+        "glp glBitmap iiffff 2 2 0 0 0 0 ub 255 255 255 255 255 255 255 255",
+    ] {
+        let out = gl_law_run(&format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glRasterPos3f 8 8 0.5
+glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+gl glLoadName 2
+gl glPixelZoom 1 1
+{command}
+glr glRenderMode i i 0x1c00
+glerr"));
+        assert_eq!(&out[1..], ["ret 0", "ret 0", "glerr 0"], "{command}");
+    }
+}
+
 #[test]
 fn selection_reentry_clears_names_and_exit_preserves_depth() {
     let input = "case stack
