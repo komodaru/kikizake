@@ -59,7 +59,8 @@ def png_write(path, w, h, rows):
 
 def png_read(path):
     """8-bit RGB PNGs as png_write makes them (filter 0 rows) -> (w, h, rows)."""
-    d = open(path, "rb").read()
+    with open(path, "rb") as f:
+        d = f.read()
     i, idat, w, h = 8, b"", 0, 0
     while i < len(d):
         n = struct.unpack(">I", d[i:i + 4])[0]
