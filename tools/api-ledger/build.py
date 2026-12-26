@@ -93,6 +93,33 @@ NATIVE_API_TESTS = {
             RtlValidateCorrelationVector
         """,
     },
+    "tests/windows_system_diagnostics_api.rs": {
+        "ceip_opt_in_query_executes": "CeipIsOptedIn",
+        "thread_profiling_enable_query_read_and_disable_round_trip": """
+            DisableThreadProfiling EnableThreadProfiling QueryThreadProfiling ReadThreadProfilingData
+        """,
+    },
+    "tests/windows_system_recovery_api.rs": {
+        "application_restart_registration_round_trips_command_line_and_flags": """
+            GetApplicationRestartSettings RegisterApplicationRestart UnregisterApplicationRestart
+        """,
+        "application_recovery_callback_registration_round_trips_and_progress_fails_outside_recovery": """
+            ApplicationRecoveryInProgress GetApplicationRecoveryCallback
+            RegisterApplicationRecoveryCallback UnregisterApplicationRecoveryCallback
+        """,
+        "application_recovery_finished_returns_outside_recovery": "ApplicationRecoveryFinished",
+    },
+    "tests/windows_storage_operation_api.rs": {
+        "operation_recorder_start_and_discard_end_round_trip": "OperationEnd OperationStart",
+    },
+    "tests/windows_ui_xinput_api.rs": {
+        "xinput_state_capabilities_and_vibration_report_connection_state": """
+            XInputEnable XInputGetCapabilities XInputGetState XInputSetState
+        """,
+        "xinput_audio_battery_and_keystroke_queries_use_documented_error_paths": """
+            XInputGetAudioDeviceIds XInputGetBatteryInformation XInputGetKeystroke
+        """,
+    },
     "tests/windows_toolhelp_api.rs": {
         "toolhelp_process_thread_and_module_snapshots_enumerate_current_process": """
             CreateToolhelp32Snapshot Process32First Process32Next Process32FirstW Process32NextW
