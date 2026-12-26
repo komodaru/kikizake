@@ -96,10 +96,12 @@ enum Function {
     GetSockName,
     GetPeerName,
     Shutdown,
+    Poll,
+    Select,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 75] = [
+const FUNCTIONS: [(Function, &str); 77] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -175,11 +177,13 @@ const FUNCTIONS: [(Function, &str); 75] = [
     (Function::GetSockName, "_getsockname"),
     (Function::GetPeerName, "_getpeername"),
     (Function::Shutdown, "_shutdown"),
+    (Function::Poll, "_poll"),
+    (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 75;
-const MISSING_SLOT: u32 = 76;
-const SLOT_COUNT: usize = 77;
+const TEXT_SLOT: u32 = 77;
+const MISSING_SLOT: u32 = 78;
+const SLOT_COUNT: usize = 79;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -392,7 +396,48 @@ enum Net {
     Reuse(u8),
     /// getsockopt(SOL_SOCKET, name), printing the value
     Option(u8, u16),
+    /// poll of the watched descriptors and events, waiting that many milliseconds; the answer
+    /// and each revents are printed
+    Poll(&'static [(Watched, u8)], u16),
+    /// select of the descriptors for reading and for writing, waiting that many
+    /// milliseconds; the answer and the first word of each set are printed
+    Select(&'static [u8], &'static [u8], u16),
+    /// select on empty sets with these seconds and microseconds
+    SelectFor(i8, i32),
 }
+
+/// What a pollfd names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Watched {
+    /// what a place of the program holds
+    Place(u8),
+    /// -1
+    Skipped,
+    /// standard input
+    Input,
+    /// standard output
+    Output,
+    /// a number that nothing was opened on
+    Unopened,
+}
+
+impl Watched {
+    fn number(self) -> Option<i32> {
+        match self {
+            Self::Place(_) => None,
+            Self::Skipped => Some(-1),
+            Self::Input => Some(0),
+            Self::Output => Some(1),
+            Self::Unopened => Some(60),
+        }
+    }
+}
+
+/// POLLIN, POLLOUT, POLLHUP and POLLNVAL.
+const POLLIN: u8 = 1;
+const POLLOUT: u8 = 4;
+const POLLHUP: u8 = 0x10;
+const POLLNVAL: u8 = 0x20;
 
 /// An address with port 0, or the one that the address already holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -479,7 +524,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 222] = [
+const CASES: [(&str, &[Step]); 236] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -702,6 +747,20 @@ const CASES: [(&str, &[Step]); 222] = [
     ("socket_udp", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 4), Net::RecvFrom(0, 16, 0), Net::SendTo(0, 3), Net::RecvFrom(1, 16, 0), Net::Name(1)])]),
     ("socket_udp_short", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 8), Net::SendTo(1, 2), Net::Recv(0, 3, 0), Net::Recv(0, 16, 0), Net::Recv(0, 16, DONTWAIT)])]),
     ("socket_udp_connected", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::Send(1, 3), Net::Connect(1), Net::Peer(1), Net::Send(1, 3), Net::Recv(0, 16, 0), Net::Listen(1, 1), Net::Accept(1, 2)])]),
+    ("socket_poll_listener", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Poll(&[(Watched::Place(0), POLLIN)], 1000), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::Accept(0, 2), Net::Poll(&[(Watched::Place(0), POLLIN)], 0)])]),
+    ("socket_poll_stream", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Poll(&[(Watched::Place(1), POLLIN | POLLOUT), (Watched::Place(2), POLLIN | POLLOUT)], 0), Net::Send(1, 3), Net::Poll(&[(Watched::Place(2), POLLIN)], 1000), Net::Poll(&[(Watched::Place(2), POLLIN | POLLOUT), (Watched::Place(1), POLLIN)], 0), Net::Recv(2, 16, 0), Net::Poll(&[(Watched::Place(2), POLLIN)], 20)])]),
+    ("socket_poll_shutdown", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Poll(&[(Watched::Place(2), POLLIN)], 1000), Net::Poll(&[(Watched::Place(2), POLLIN | POLLOUT), (Watched::Place(1), POLLIN | POLLOUT)], 0)])]),
+    ("socket_poll_closed_peer", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Close(1), Net::Poll(&[(Watched::Place(2), POLLIN)], 1000), Net::Poll(&[(Watched::Place(2), POLLIN | POLLOUT)], 0), Net::Recv(2, 16, 0), Net::Poll(&[(Watched::Place(2), POLLIN)], 0)])]),
+    ("socket_poll_special", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Poll(&[(Watched::Skipped, POLLIN), (Watched::Unopened, POLLIN), (Watched::Output, POLLOUT)], 0), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Place(0), 0)], 0)])]),
+    ("socket_poll_udp", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::SendTo(1, 4), Net::Poll(&[(Watched::Place(0), POLLIN)], 1000), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::Recv(0, 16, 0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0)])]),
+    ("socket_select_stream", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Select(&[1, 2], &[1, 2], 0), Net::Send(1, 3), Net::Select(&[2], &[], 1000), Net::Select(&[1, 2], &[1, 2], 0), Net::Recv(2, 16, 0), Net::Select(&[2], &[], 20)])]),
+    ("socket_select_listener", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Select(&[0], &[], 20), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Select(&[0], &[], 1000)])]),
+    ("socket_select_closed", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Close(0), Net::Select(&[0], &[], 0)])]),
+    ("socket_poll_hung", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Poll(&[(Watched::Place(1), POLLIN)], 0), Net::Poll(&[(Watched::Place(1), 0)], 0), Net::Poll(&[(Watched::Place(2), 0)], 0), Net::Poll(&[(Watched::Place(2), POLLHUP)], 1000), Net::Poll(&[(Watched::Place(2), POLLOUT)], 0), Net::Shutdown(1, 0), Net::Poll(&[(Watched::Place(1), POLLIN)], 0), Net::Poll(&[(Watched::Place(1), POLLOUT)], 0), Net::Close(1), Net::Poll(&[(Watched::Place(2), POLLOUT)], 20)])]),
+    ("socket_poll_udp_shut", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Connect(0), Net::Shutdown(0, 1), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0), Net::Shutdown(0, 0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0), Net::Poll(&[(Watched::Place(0), POLLOUT)], 0)])]),
+    ("socket_select_times", &[Step::Net(&[Net::SelectFor(0, 999_999), Net::SelectFor(0, 1_000_000), Net::SelectFor(0, -1), Net::SelectFor(-1, 0), Net::SelectFor(1, 0)])]),
+    ("stdin_poll", &[Step::Input("ab", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0)]), Step::ReadInput(8), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN)], 1000)])]),
+    ("stdin_poll_empty", &[Step::Input("", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Input, 0)], 0)])]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1131,6 +1190,9 @@ impl Code {
                 self.put(&[0x41, 0xB8, 4, 0, 0, 0]); // mov r8d, 4
                 self.done(Function::SetSockOpt, report);
             }
+            Net::Poll(watched, wait) => self.poll(watched, wait, report),
+            Net::Select(read, write, wait) => self.select(read, write, (i64::from(wait / 1000), u32::from(wait % 1000).saturating_mul(1000).cast_signed()), report),
+            Net::SelectFor(seconds, micros) => self.select(&[], &[], (i64::from(seconds), micros), report),
             Net::Option(at, name) => {
                 let [low, high] = name.to_le_bytes();
                 self.put(&[0xC7, 0x44, 0x24, VALUE, 0, 0, 0, 0]);
@@ -1144,6 +1206,54 @@ impl Code {
                 self.show(b"{%d};");
             }
         }
+    }
+
+    /// poll over pollfds built in the buffer
+    fn poll(&mut self, watched: &[(Watched, u8)], wait: u16, report: usize) {
+        let places = (BUFFER_AT..).step_by(8);
+        for (at, (descriptor, events)) in places.clone().zip(watched) {
+            match *descriptor {
+                Watched::Place(place) => self.put(&[0x8B, 0x44, 0x24, place.saturating_mul(4)]), // mov eax, [descriptor]
+                Watched::Skipped | Watched::Input | Watched::Output | Watched::Unopened => {
+                    let [a, b, c, d] = descriptor.number().unwrap_or(-1).to_le_bytes();
+                    self.put(&[0xB8, a, b, c, d]); // mov eax, number
+                }
+            }
+            self.put(&[0x89, 0x44, 0x24, at]); // mov [fd], eax
+            self.put(&[0xC7, 0x44, 0x24, at.saturating_add(4), *events, 0, 0x77, 0x77]); // mov dword [events, revents], events | 0x7777 << 16
+        }
+        self.framed(0x48, 0x7C, BUFFER_AT); // lea rdi, [pollfds]
+        let count = u8::try_from(watched.len()).unwrap_or(0);
+        let [low, high] = wait.to_le_bytes();
+        self.put(&[0xBE, count, 0, 0, 0, 0xBA, low, high, 0, 0]); // mov esi, count; mov edx, wait
+        self.done(Function::Poll, report);
+        for (at, _) in places.zip(watched) {
+            self.put(&[0x0F, 0xB7, 0x74, 0x24, at.saturating_add(6)]); // movzx esi, word [revents]
+            self.show(b"%x;");
+        }
+    }
+
+    /// select over one word of each set, built in the buffer, with the timeval after them
+    fn select(&mut self, read: &[u8], write: &[u8], (seconds, micros): (i64, i32), report: usize) {
+        for (at, places) in [(BUFFER_AT, read), (BUFFER_AT.saturating_add(4), write)] {
+            self.put(&[0x31, 0xC0]); // xor eax, eax
+            for place in places {
+                self.put(&[0x8B, 0x4C, 0x24, place.saturating_mul(4), 0x0F, 0xAB, 0xC8]); // mov ecx, [descriptor]; bts eax, ecx
+            }
+            self.put(&[0x89, 0x44, 0x24, at]); // mov [set], eax
+        }
+        for (at, value) in [(BUFFER_AT.saturating_add(8), seconds), (BUFFER_AT.saturating_add(16), i64::from(micros))] {
+            let [a, b, c, d, ..] = value.to_le_bytes();
+            self.put(&[0x48, 0xC7, 0x44, 0x24, at, a, b, c, d]); // mov qword [timeval], value (sign extended)
+        }
+        self.put(&[0xBF, 32, 0, 0, 0]); // mov edi, 32
+        self.framed(0x48, 0x74, BUFFER_AT); // lea rsi, [read]
+        self.framed(0x48, 0x54, BUFFER_AT.saturating_add(4)); // lea rdx, [write]
+        self.put(&[0x31, 0xC9]); // xor ecx, ecx
+        self.framed(0x4C, 0x44, BUFFER_AT.saturating_add(8)); // lea r8, [timeval]
+        self.done(Function::Select, report);
+        self.put(&[0x8B, 0x74, 0x24, BUFFER_AT, 0x8B, 0x54, 0x24, BUFFER_AT.saturating_add(4)]); // mov esi, [read]; mov edx, [write]
+        self.show(b"(%x,%x);");
     }
 
     fn stream_in(&mut self) {
@@ -2589,6 +2699,15 @@ impl Run {
     }
 }
 
+/// What can be done with a descriptor without waiting.
+#[derive(Clone, Copy, Debug, Default)]
+struct Ready {
+    readable: bool,
+    writable: bool,
+    reads_ended: bool,
+    writes_ended: bool,
+}
+
 /// What a socket program holds: its descriptors, the sockets behind them and its address.
 #[derive(Default)]
 struct Sockets {
@@ -2691,6 +2810,29 @@ impl Sockets {
                 shown(result.map(|(count, _)| count)) + &format!("[{data}];")
             }
             Net::Reuse(at) => shown(self.socket(at).map(|_| 0)),
+            Net::Poll(watched, _) => {
+                let returned: Vec<u8> = watched.iter().map(|&(descriptor, events)| self.returned(descriptor, events)).collect();
+                let happened = returned.iter().filter(|&&events| events != 0).count();
+                let mut said = shown(Ok(i32::try_from(happened).unwrap_or(i32::MAX)));
+                for events in returned {
+                    said.push_str(&format!("{events:x};"));
+                }
+                said
+            }
+            Net::SelectFor(seconds, micros) => {
+                // (itimerfix refuses a time that is negative or has a whole second of microseconds)
+                let result = if seconds < 0 || !(0..1_000_000).contains(&micros) { Err(EINVAL) } else { Ok(0) };
+                shown(result) + "(0,0);"
+            }
+            Net::Select(read, write, _) => {
+                let answer = self.selected(read, write);
+                let (result, sets) = match answer {
+                    Ok((count, sets)) => (Ok(count), sets),
+                    // (断られた select は、組を変えない)
+                    Err(error) => (Err(error), (self.bits(read), self.bits(write))),
+                };
+                shown(result) + &format!("({:x},{:x});", sets.0, sets.1)
+            }
             Net::Option(at, name) => {
                 let result = self.socket(at).and_then(|index| self.sockets.get(index).map(|socket| socket.datagram).ok_or(EBADF));
                 let value = match result {
@@ -2915,6 +3057,73 @@ impl Sockets {
         socket.input_shut |= how != 1;
         socket.output_shut |= how != 0;
         Ok(0)
+    }
+
+    /// What can be done with the socket without waiting, and which of its directions have
+    /// ended.
+    fn ready(&self, index: usize) -> Ready {
+        let none = Ready::default();
+        let Some(socket) = self.sockets.get(index) else { return none };
+        let writes = socket.output_shut;
+        if socket.datagram {
+            return Ready { readable: !socket.datagrams.is_empty() || socket.input_shut, writable: true, reads_ended: socket.input_shut, writes_ended: writes };
+        }
+        if socket.listening {
+            return Ready { readable: !socket.waiting.is_empty(), ..none };
+        }
+        let Some(peer) = socket.peer.and_then(|peer| self.sockets.get(peer)) else { return none };
+        let ended = socket.input_shut || peer.output_shut;
+        Ready { readable: !socket.bytes.is_empty() || ended, writable: true, reads_ended: ended, writes_ended: writes }
+    }
+
+    /// The revents of a pollfd. A side of the socket is looked at only when the events ask
+    /// for it (POLLHUP asks for the reading side), and a side that has ended answers
+    /// POLLHUP, which leaves POLLOUT out.
+    fn returned(&self, descriptor: Watched, events: u8) -> u8 {
+        let ready = match descriptor {
+            Watched::Skipped => return 0,
+            Watched::Unopened => return POLLNVAL,
+            Watched::Output => Ready { writable: true, ..Ready::default() },
+            // (the runner fills the pipe and closes it before the program starts)
+            Watched::Input => Ready { readable: true, reads_ended: true, ..Ready::default() },
+            Watched::Place(at) => match self.socket(at) {
+                Ok(index) => self.ready(index),
+                Err(_) => return POLLNVAL,
+            },
+        };
+        let reads = events & (POLLIN | POLLHUP) != 0;
+        let writes = events & POLLOUT != 0;
+        let mut returned = 0;
+        if reads && ready.readable {
+            returned |= events & POLLIN;
+        }
+        if reads && ready.reads_ended || writes && ready.writes_ended {
+            returned |= POLLHUP;
+        } else if ready.writable {
+            returned |= events & POLLOUT;
+        }
+        returned
+    }
+
+    fn bits(&self, places: &[u8]) -> u32 {
+        places.iter().fold(0, |bits, &at| bits | 1_u32.checked_shl(self.descriptor(at).cast_unsigned()).unwrap_or(0))
+    }
+
+    /// The count of ready bits and the two sets that select leaves.
+    fn selected(&self, read: &[u8], write: &[u8]) -> Result<(i32, (u32, u32)), u32> {
+        let mut count = 0_i32;
+        let mut sets = [0_u32; 2];
+        for (kind, (places, set)) in [read, write].into_iter().zip(&mut sets).enumerate() {
+            for &at in places {
+                let Ready { readable, writable, .. } = self.ready(self.socket(at)?);
+                if if kind == 0 { readable } else { writable } {
+                    *set |= self.bits(&[at]);
+                    count = count.saturating_add(1);
+                }
+            }
+        }
+        let [reading, writing] = sets;
+        Ok((count, (reading, writing)))
     }
 
     fn close(&mut self, at: u8) -> Result<i32, u32> {
