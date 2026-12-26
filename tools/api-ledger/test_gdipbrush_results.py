@@ -6,7 +6,12 @@ import windows
 
 class BrushResults(unittest.TestCase):
     def test_path_gradient_outputs(self):
-        rows = windows.reviewed_x86(Path(__file__).resolve().parents[2], "gdipbrush")
+        all_rows = windows.reviewed_x86(Path(__file__).resolve().parents[2], "gdipbrush")
+        rows = [r for r in all_rows if not r[3].startswith("image ")]
+        images = [r for r in all_rows if r[3].startswith("image ")]
+        self.assertEqual(len(images), 211)
+        self.assertEqual(len({r[2] for r in images}), 67)
+        self.assertEqual(len({r[0] for r in images}), 11)
         self.assertEqual(len(rows), 43)
         self.assertEqual(len({x[0] for x in rows}), 25)
         self.assertEqual([sum(n == line for _, _, n, _ in rows) for line in range(377, 381)], [1, 1, 8, 8])
