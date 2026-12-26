@@ -73,12 +73,12 @@ void entry(void) {
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
     for (n = 0; n < 12; n++) {
         const int *l = LINES[n];
-        DWORD bad = 0, shown = 0;
+        DWORD bad = 0, shown = 0, ins = 0, insbad = 0, aps = 0, apsbad = 0;
         GdipResetClip(g);
         wipe();
         GdipDrawLineI(g, pen, l[0], l[1], l[2], l[3]);
         for (i = 0; i < 256; i++) whole[i] = pixels[i];
-        for (x0 = 0; x0 < 14; x0++) for (y0 = 0; y0 < 14; y0++) for (w = 1; w < 14; w += 3) for (h = 1; h < 14; h += 3) {
+        for (x0 = 0; x0 < 14; x0++) for (y0 = 0; y0 < 14; y0++) for (w = 1; w < 18; w += 2) for (h = 1; h < 18; h += 2) {
             DWORD diff = 0;
             GdipSetClipRectI(g, x0, y0, w, h, 0);
             wipe();
@@ -87,12 +87,19 @@ void entry(void) {
                 DWORD want = (x >= (int)x0 && x < (int)(x0 + w) && y >= (int)y0 && y < (int)(y0 + h)) ? whole[y * 16 + x] : 0;
                 if (pixels[y * 16 + x] != want) diff++;
             }
+            {
+                int ax = l[0] < l[2] ? l[0] : l[2], bx = l[0] < l[2] ? l[2] : l[0], ay = l[1] < l[3] ? l[1] : l[3], by = l[1] < l[3] ? l[3] : l[1];
+                int inside = ax >= (int)x0 && bx < (int)(x0 + w) && ay >= (int)y0 && by < (int)(y0 + h);
+                int apart = bx < (int)x0 || ax >= (int)(x0 + w) || by < (int)y0 || ay >= (int)(y0 + h);
+                if (inside) { ins++; if (diff) insbad++; }
+                if (apart) { aps++; if (diff) apsbad++; }
+            }
             if (diff) {
                 bad++;
                 if (shown < 3) { shown++; say("at"); num(n); num(x0); num(y0); num(w); num(h); num(diff); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (pixels[y * 16 + x]) bits |= 1u << x; num(bits); } end_line(); }
             }
         }
-        say("line"); num(n); num(bad); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (whole[y * 16 + x]) bits |= 1u << x; num(bits); } end_line();
+        say("line"); num(n); num(bad); num(ins); num(insbad); num(aps); num(apsbad); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (whole[y * 16 + x]) bits |= 1u << x; num(bits); } end_line();
     }
     GdiplusShutdown(token);
     gp_flush();
