@@ -1666,6 +1666,15 @@ impl Gdi {
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
+        let small_pair = match (src.bpp, dest.s.bpp) {
+            (16, 16) => true,
+            (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
+            (8, 16) => src.pal.len() == 256,
+            _ => false,
+        };
+        let small = super::arch() == 32 && small_pair
+            && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
+            && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
         let (flipx, flipy) = ((w < 0) != (sw < 0), (h < 0) != (sh < 0));
         let (x, w) = if w < 0 { (x.wrapping_add(w).wrapping_add(1), w.wrapping_neg()) } else { (x, w) };
         let (y, h) = if h < 0 { (y.wrapping_add(h).wrapping_add(1), h.wrapping_neg()) } else { (y, h) };
@@ -1699,7 +1708,8 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
-        if outside || (!large && !small_reduction && !matches!(src.bpp, 24 | 32)) {
+        // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
+        if outside || (!large && !small && !small_reduction && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1898,6 +1908,9 @@ impl Gdi {
             if mild(sw, w) && mild(sh, h) {
                 despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
             }
+        } else if small {
+            // This buffer is BGR. Select the diagonal by 4R + 8G + B.
+            despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
         } else {
             halftone_despeckle(&mut rect, swu, shu);
         }

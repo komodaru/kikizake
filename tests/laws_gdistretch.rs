@@ -1056,6 +1056,135 @@ fn large_packed_to_indexed() {
     }
 }
 
+#[test]
+fn small_16_enlargements() {
+    small_enlargements(16, 16, false, [0xfedbb7e8, 0xb311821d, 0xda2dc400, 0xe23582a5]);
+}
+
+#[test]
+fn small_8_enlargements() {
+    small_enlargements(8, 8, false, [0x519787cd, 0x96d3c540, 0x9a09fa5c, 0x3ced7aab]);
+}
+
+#[test]
+fn small_8_to_16_enlargements() {
+    small_enlargements(8, 16, false, [0x64ab2801, 0x119780b5, 0x13bf7595, 0xb0cc5f90]);
+    small_enlargements(8, 16, true, [0x2f9b8184, 0x49ceecf7, 0xf35a11c2, 0xfed622f7]);
+}
+
+/// Windows x86 #655. Fold active bytes in DIB order, with a new seed
+/// per size tuple. Source format varies more slowly than destination.
+fn small_enlargements(input: u32, output: u32, checker: bool, hashes: [u32; 4]) {
+    let bytes = usize::try_from(output / 8).unwrap();
+    let palette = |bits, custom| match bits {
+        16 => Vec::new(),
+        8 if custom => (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        8 => kikizake::model::gdi::default_palette(8),
+        _ => panic!("unexpected depth"),
+    };
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        let formats = [(false, false), (false, true), (true, false), (true, true)];
+        for ((source, dest), expected) in zip_eq(formats, hashes) {
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(32, 32, output, output == 16 && dest, true, palette(output, dest)));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, input, input == 16 && source, true, palette(input, source))));
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in sw..=12 {
+                        for h in sh..=12 {
+                            if (w, h) == (sw, sh) {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for row in &mut g.slots[1].as_mut().unwrap().s.rows {
+                                for byte in row {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                            }
+                            if checker && sw >= 2 && sh >= 2 {
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                let x = (sw - 2) / 2;
+                                let y = (sh - 2) / 2;
+                                src.set(x, y, 193);
+                                src.set(x + 1, y + 1, 193);
+                                src.set(x + 1, y, 225);
+                                src.set(x, y + 1, 225);
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0);
+                            }
+                            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..h {
+                                for x in 0..w {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(bytes) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{input} {output} {source} {dest} {checker}");
+        }
+        assert_eq!(seed, 23760);
+    });
+}
+
+#[test]
+fn small_16_checker() {
+    small_checker(16, 1025, 0x19e63551);
+}
+
+#[test]
+fn small_8_checker() {
+    small_checker(8, 1, 0x8a945c39);
+}
+
+fn small_checker(bits: u32, first: u32, expected: u32) {
+    let surface = || Surf::new(32, 32, bits, false, true, kikizake::model::gdi::default_palette(bits));
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut hash = 0u32;
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(surface());
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        for seed in first..first + 1024 {
+            let mut src = surface();
+            let mut rng = kikizake::rng::XorShift32::new(seed);
+            for row in &mut src.rows {
+                for byte in row {
+                    *byte = rng.next().to_le_bytes()[0];
+                }
+            }
+            for y in 3..5 {
+                for x in 3..5 {
+                    src.set(x, y, seed * if (x + y) % 2 == 1 { 113 } else { 391 });
+                }
+            }
+            g.slots[1] = Some(Slot::new(src));
+            assert!(g.stretch(0, 0, 0, 12, 12, 1, 0, 0, 8, 8, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            for row in image.rows.iter().take(12) {
+                for &value in row.iter().take(12 * usize::try_from(bits / 8).unwrap()) {
+                    hash = hash.wrapping_mul(31).wrapping_add(u32::from(value));
+                }
+            }
+        }
+        assert_eq!(hash, expected);
+    });
+}
+
 /// Windows x86 #655. For each format pair in order, all positive strict
 /// two-axis reductions through 12. Fold the visible bytes in DIB order.
 #[test]
