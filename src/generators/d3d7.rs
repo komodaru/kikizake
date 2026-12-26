@@ -889,6 +889,29 @@ d3dtri {triangle}
 d3ddump
 end");
     }
+    // Keep color attached to position through all cyclic orders and both windings.
+    let points = ["133 111", "151 32", "68 -9"];
+    let mut draw = |name: &str, triangle: &str| {
+        writeln!(s, "case clip-order-{name}\nd3d 7\nd3ddev hal 32 12 12\nd3drs set 22 1\nd3dclear 0\nd3dtri {triangle}\nd3ddump\nend");
+    };
+    for (name, rgb) in [
+        ("white", ["ffffff"; 3]),
+        ("mixed", ["816bdd", "0a7309", "cb4a12"]),
+        ("basis", ["ff0000", "00ff00", "0000ff"]),
+    ] {
+        for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+            let [a, b, c] = order;
+            let colors = order.map(|i| format!("0xff{}", rgb[i])).join("/");
+            let xy = order.map(|i| points[i]).join(" ");
+            draw(&format!("{name}-{a}{b}{c}"), &format!("{colors} {xy}"));
+        }
+    }
+    // Multiple planes and a right-edge control from Windows run 49210404894.
+    draw("fz21", "0xffcc2020/0xffa2e939/0xff806ef0 307 241 99 166 136 96");
+    draw("fz27", "0xff7e8120/0xffe4dc80/0xffe0e805 157 211 16 -40 301 277");
+    draw("fz75", "0xff8c8a7e/0xffd24b42/0xff8363d0 212 256 161 89 -13 53");
+    draw("fz153", "0xff8b5c0e/0xff1f2175/0xffe4a3e2 186 135 84 114 24 242");
+    draw("fz196", "0xff8fb484/0xffc5ceee/0xff8e2d5c 200 212 69 35 139 -60");
     s
 }
 
