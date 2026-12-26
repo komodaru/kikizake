@@ -132,6 +132,16 @@ fn gray16(pixel: u32, green6: bool) -> Option<u8> {
     u8::try_from(r.wrapping_add(g).wrapping_add(b) / 1250).ok()
 }
 
+// The 256 default 3:3:2 entries reproduce the solid, black-checker
+// and white-checker screens with the existing brush weights (#655).
+fn gray332(rgb: u32) -> Option<u8> {
+    let [b, g, r, _] = rgb.to_le_bytes();
+    let red = *super::MONO_T_R.get(usize::from(r))?;
+    let green = *super::MONO_T_G.get(usize::from(g))?;
+    let blue = *super::MONO_T_B.get(usize::from(b))?;
+    u8::try_from(red.wrapping_add(green).wrapping_add(blue) / 1250).ok()
+}
+
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
     // A solid 7 and a solid 14 light 180 positions each. A checker
     // with black distinguishes their gray bytes before filtering.
@@ -141,22 +151,24 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let indexed = dest.bpp == 8 && dest.pal == super::default_palette(8);
     let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
-    let vga = !src.ddb && src.bpp == 4 && src.pal == super::default_palette(4)
-        && mono(dest) && (sw, sh) != (w, h);
+    let paletted = !src.ddb && matches!(src.bpp, 4 | 8) && mono(dest)
+        && (sw, sh) != (w, h) && src.pal == super::default_palette(src.bpp);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
-    if !(color16 || vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    if !(color16 || paletted || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
     {
         return None;
     }
-    let gray: &[u8] = if vga { &VGA_GRAY } else { &[0, 255] };
+    let gray: &[u8] = if src.bpp == 4 { &VGA_GRAY } else { &[0, 255] };
     let mut pixels = Vec::new();
     for j in 0..sh {
         for i in 0..sw {
             let pixel = src.get(i, j);
             let value = if color16 {
                 gray16(pixel, src.f565)?
+            } else if src.bpp == 8 {
+                gray332(*src.pal.get(usize::try_from(pixel).ok()?)?)?
             } else {
                 *gray.get(usize::try_from(pixel).ok()?)?
             };
@@ -212,7 +224,7 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     }
     if color16 {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_RGB16MONO);
-    } else if vga {
+    } else if paletted {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_VGAMONO);
     } else if indexed {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO8);
@@ -248,6 +260,22 @@ mod tests {
             }
             bytes
         }).collect();
+        // Top-down and bottom-up GetDIBColorTable readbacks agree.
+        let palette = super::super::default_palette(8);
+        assert_eq!(palette.len(), 256);
+        let mut table = 0u32;
+        let mut screen = 0u32;
+        for rgb in palette {
+            table = table.wrapping_mul(31).wrapping_add(rgb);
+            let level = usize::from(super::gray332(rgb).unwrap());
+            for mean in [level, level.div_ceil(2), (level + 256) / 2] {
+                for b in tiles[mean] {
+                    screen = screen.wrapping_mul(31).wrapping_add(u32::from(b));
+                }
+            }
+        }
+        assert_eq!(table, 0x268bca80);
+        assert_eq!(screen, 0x2123a5f6);
         let mut solid = 0u32;
         let mut checker = 0u32;
         for green6 in [false, true] {

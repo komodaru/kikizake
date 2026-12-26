@@ -1045,10 +1045,10 @@ fn indexed8_mono_halftone() {
     mono_to_rgb_grid((8, false), [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
 }
 
-fn vga_to_mono([sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
+fn palette_to_mono(bpp: u32, [sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
     use kikizake::model::gdi::default_palette;
     let mut g = Gdi::new();
-    let mut src = Surf::new(sw, sh, 4, false, i & 1 == 0, default_palette(4));
+    let mut src = Surf::new(sw, sh, bpp, false, i & 1 == 0, default_palette(bpp));
     for y in 0..sh {
         for x in 0..sw {
             src.set(x, y, color(x, y));
@@ -1078,7 +1078,7 @@ fn vga_mono_halftone() {
             let mut hash = 0;
             for pair in 0..colors {
                 for offset in [[0, 0], [8, 0], [0, 8], [8, 8]] {
-                    vga_to_mono([size, size, 8, 8], offset, pair, |x, y| {
+                    palette_to_mono(4, [size, size, 8, 8], offset, pair, |x, y| {
                         if x == y { pair & 15 } else { pair >> 4 }
                     }, &mut hash);
                 }
@@ -1087,7 +1087,7 @@ fn vga_mono_halftone() {
         }
         let mut hash = 0;
         for pattern in 0..=65535u32 {
-            vga_to_mono([2, 2, 4, 6], [0, 0], pattern, |x, y| {
+            palette_to_mono(4, [2, 2, 4, 6], [0, 0], pattern, |x, y| {
                 (pattern >> (12 - 4 * (2 * y + x))) & 15
             }, &mut hash);
         }
@@ -1104,7 +1104,7 @@ fn vga_mono_halftone() {
                         }
                         cases += 1;
                         let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
-                        vga_to_mono([sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
+                        palette_to_mono(4, [sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
                     }
                 }
             }
@@ -1114,21 +1114,37 @@ fn vga_mono_halftone() {
     });
 }
 
-/// #655. Reset the same seed for each run so that only the center
-/// changes between the two images. Cycle the ordered pair of colors.
 #[test]
 fn vga_reduced_mono_halftone() {
+    palette_mono_sweep(4, [
+        (PaletteScale::Mixed, 8712, [0x5b27a1f9, 0x2326747d]),
+        (PaletteScale::Both, 4356, [0x2ad8fc9d, 0xe18c47c5]),
+        (PaletteScale::One, 1584, [0x63a44e38, 0xeb45c204]),
+    ]);
+}
+
+#[test]
+fn palette8_to_mono_halftone() {
+    palette_mono_sweep(8, [
+        (PaletteScale::Mixed, 8712, [0xdb916672, 0xd68c54d0]),
+        (PaletteScale::Both, 4356, [0x195f2be5, 0xfcba733e]),
+        (PaletteScale::One, 1584, [0x385fcb03, 0x3ef93b01]),
+        (PaletteScale::Grow, 5940, [0x924eed8a, 0xdec97ac3]),
+    ]);
+}
+
+#[derive(Clone, Copy, Debug)]
+enum PaletteScale { Mixed, Both, One, Grow }
+
+/// #655. Reset the same seed for each run so that only the center
+/// changes between the two images. Cycle the ordered pair of colors.
+fn palette_mono_sweep<const N: usize>(bpp: u32, runs: [(PaletteScale, u32, [u32; 2]); N]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        #[derive(Clone, Copy, Debug)]
-        enum Scale { Mixed, Both, One }
-        use Scale::*;
-        for (scale, count, hashes) in [
-            (Mixed, 8712, [0x5b27a1f9u32, 0x2326747d]),
-            (Both, 4356, [0x2ad8fc9d, 0xe18c47c5]),
-            (One, 1584, [0x63a44e38, 0xeb45c204]),
-        ] {
+        use PaletteScale::*;
+        let mask = (1 << bpp) - 1;
+        for (scale, count, hashes) in runs {
             for (index, expected) in hashes.into_iter().enumerate() {
                 let checker = index == 1;
                 let mut next = mono_sequence();
@@ -1139,6 +1155,7 @@ fn vga_reduced_mono_halftone() {
                         for w in 1..=12 {
                             for h in 1..=12 {
                                 let selected = match scale {
+                                    Grow => w >= sw && h >= sh && (w, h) != (sw, sh),
                                     Mixed => (w - sw) * (h - sh) < 0,
                                     Both => w < sw && h < sh,
                                     One => (w < sw && h == sh) || (w == sw && h < sh),
@@ -1148,12 +1165,12 @@ fn vga_reduced_mono_halftone() {
                                 }
                                 cases += 1;
                                 let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
-                                vga_to_mono([sw, sh, w, h], offset, cases, |x, y| {
-                                    let value = (next() >> 12) & 15;
+                                palette_to_mono(bpp, [sw, sh, w, h], offset, cases, |x, y| {
+                                    let value = (next() >> 12) & mask;
                                     if checker && (sw / 2 - 1..=sw / 2).contains(&x)
                                         && (sh / 2 - 1..=sh / 2).contains(&y)
                                     {
-                                        if (x ^ y) & 1 != 0 { cases & 15 } else { (cases >> 4) & 15 }
+                                        if (x ^ y) & 1 != 0 { cases & mask } else { (cases >> bpp) & mask }
                                     } else {
                                         value
                                     }
