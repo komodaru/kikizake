@@ -32,6 +32,32 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_path_status_order(self):
+        rules = windows.RULES["gdipluspath"]
+        commands = [(2, "gpadd 0 line 1 2 3 4"), (3, "gpadd 0 lines 0"), (4, "gpadd 0 close")]
+        answers = [(7, "add 0"), (8, "add 2"), (9, "add 0")]
+        self.assertCountEqual(windows.bound(commands, answers, rules), [
+            ("GdipAddPathLine", 2, 7, "add 0"),
+            ("GdipAddPathLine2", 3, 8, "add 2"),
+            ("GdipClosePathFigure", 4, 9, "add 0"),
+        ])
+        self.assertEqual(list(windows.bound(commands, answers[1:], rules)), [])
+        answers[1] = (8, "gpadd nopath")
+        self.assertEqual({ln for _, _, ln, _ in windows.bound(commands, answers, rules)}, {7, 9})
+
+    def test_gdiplus_path_recorded_commands(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdipluspath.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdipluspath-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            output = replies[case][1]
+            cmds = [i for i, s in lines if s.startswith("gpadd ")]
+            results = [i for i, s in output if s.startswith("add ")]
+            actual = [(j, k) for _, j, k, s in windows.bound(lines, output, windows.RULES["gdipluspath"])
+                      if s.startswith("add ")]
+            self.assertEqual(sorted(actual), list(zip(cmds, results, strict=True)), case)
+
     def test_gdiplus_draw_chain(self):
         def names(command, reply):
             return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusdraw"])}
