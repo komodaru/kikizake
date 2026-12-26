@@ -205,6 +205,18 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_avrt_api.rs": {
+        "multimedia_thread_characteristics_and_priorities_round_trip": """
+            AvSetMmThreadCharacteristicsA AvQuerySystemResponsiveness AvSetMmThreadPriority
+            AvRevertMmThreadCharacteristics AvSetMmThreadCharacteristicsW AvSetMmMaxThreadCharacteristicsA
+            AvSetMmMaxThreadCharacteristicsW
+        """,
+        "thread_ordering_group_apis_create_groups_or_report_disabled_service": """
+            AvRtCreateThreadOrderingGroup AvRtCreateThreadOrderingGroupExA AvRtCreateThreadOrderingGroupExW
+            AvRtDeleteThreadOrderingGroup AvRtJoinThreadOrderingGroup AvRtWaitOnThreadOrderingGroup
+            AvRtLeaveThreadOrderingGroup
+        """,
+    },
     "tests/windows_threading_namespace_api.rs": {
         "private_namespaces_round_trip_through_wide_and_ansi_apis": """
             CreateBoundaryDescriptorW CreatePrivateNamespaceW CreateBoundaryDescriptorA CreatePrivateNamespaceA
