@@ -295,3 +295,4 @@ GdipGetClipBounds@8
 GdipGetVisibleClipBounds@8
 GdipIsClipEmpty@8
 GdipIsVisibleClipEmpty@8
+GdipDrawLine@24
