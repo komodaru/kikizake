@@ -1045,7 +1045,7 @@ fn indexed8_mono_halftone() {
     mono_to_rgb_grid((8, false), [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
 }
 
-fn palette_to_mono(bpp: u32, [sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
+fn color_to_mono(bpp: u32, [sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
     use kikizake::model::gdi::default_palette;
     let mut g = Gdi::new();
     let mut src = Surf::new(sw, sh, bpp, false, i & 1 == 0, default_palette(bpp));
@@ -1078,7 +1078,7 @@ fn vga_mono_halftone() {
             let mut hash = 0;
             for pair in 0..colors {
                 for offset in [[0, 0], [8, 0], [0, 8], [8, 8]] {
-                    palette_to_mono(4, [size, size, 8, 8], offset, pair, |x, y| {
+                    color_to_mono(4, [size, size, 8, 8], offset, pair, |x, y| {
                         if x == y { pair & 15 } else { pair >> 4 }
                     }, &mut hash);
                 }
@@ -1087,7 +1087,7 @@ fn vga_mono_halftone() {
         }
         let mut hash = 0;
         for pattern in 0..=65535u32 {
-            palette_to_mono(4, [2, 2, 4, 6], [0, 0], pattern, |x, y| {
+            color_to_mono(4, [2, 2, 4, 6], [0, 0], pattern, |x, y| {
                 (pattern >> (12 - 4 * (2 * y + x))) & 15
             }, &mut hash);
         }
@@ -1104,7 +1104,7 @@ fn vga_mono_halftone() {
                         }
                         cases += 1;
                         let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
-                        palette_to_mono(4, [sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
+                        color_to_mono(4, [sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
                     }
                 }
             }
@@ -1116,38 +1116,52 @@ fn vga_mono_halftone() {
 
 #[test]
 fn vga_reduced_mono_halftone() {
-    palette_mono_sweep(4, [
-        (PaletteScale::Mixed, 8712, [0x5b27a1f9, 0x2326747d]),
-        (PaletteScale::Both, 4356, [0x2ad8fc9d, 0xe18c47c5]),
-        (PaletteScale::One, 1584, [0x63a44e38, 0xeb45c204]),
+    color_mono_sweep(4, [
+        (ColorScale::Mixed, 8712, [0x5b27a1f9, 0x2326747d]),
+        (ColorScale::Both, 4356, [0x2ad8fc9d, 0xe18c47c5]),
+        (ColorScale::One, 1584, [0x63a44e38, 0xeb45c204]),
     ]);
 }
 
 #[test]
 fn palette8_to_mono_halftone() {
-    palette_mono_sweep(8, [
-        (PaletteScale::Mixed, 8712, [0xdb916672, 0xd68c54d0]),
-        (PaletteScale::Both, 4356, [0x195f2be5, 0xfcba733e]),
-        (PaletteScale::One, 1584, [0x385fcb03, 0x3ef93b01]),
-        (PaletteScale::Grow, 5940, [0x924eed8a, 0xdec97ac3]),
+    color_mono_sweep(8, [
+        (ColorScale::Mixed, 8712, [0xdb916672, 0xd68c54d0]),
+        (ColorScale::Both, 4356, [0x195f2be5, 0xfcba733e]),
+        (ColorScale::One, 1584, [0x385fcb03, 0x3ef93b01]),
+        (ColorScale::Grow, 5940, [0x924eed8a, 0xdec97ac3]),
     ]);
 }
 
+#[test]
+fn truecolor_to_mono_halftone() {
+    for bpp in [24, 32] {
+        color_mono_sweep(bpp, [
+            (ColorScale::Mixed, 8712, [0x1a3b63b2, 0xdabc3c82]),
+            (ColorScale::Both, 4356, [0xa43094ef, 0xc9aa3fbc]),
+            (ColorScale::One, 1584, [0xf1774e1e, 0x1d81059f]),
+            (ColorScale::Grow, 5940, [0x933c9362, 0x853d6f01]),
+        ]);
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
-enum PaletteScale { Mixed, Both, One, Grow }
+enum ColorScale { Mixed, Both, One, Grow }
 
 /// #655. Reset the same seed for each run so that only the center
 /// changes between the two images. Cycle the ordered pair of colors.
-fn palette_mono_sweep<const N: usize>(bpp: u32, runs: [(PaletteScale, u32, [u32; 2]); N]) {
+fn color_mono_sweep<const N: usize>(bpp: u32, runs: [(ColorScale, u32, [u32; 2]); N]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        use PaletteScale::*;
-        let mask = (1 << bpp) - 1;
+        use ColorScale::*;
+        let mask = if bpp <= 8 { (1 << bpp) - 1 } else { 0xffffff };
         for (scale, count, hashes) in runs {
             for (index, expected) in hashes.into_iter().enumerate() {
                 let checker = index == 1;
-                let mut next = mono_sequence();
+                let mut indices = mono_sequence();
+                let mut pixels = kikizake::rng::XorShift32::new(71112);
+                let mut next = || if bpp <= 8 { indices() } else { pixels.next() };
                 let mut cases = 0;
                 let mut hash = 0;
                 for sw in 1..=12 {
@@ -1165,12 +1179,19 @@ fn palette_mono_sweep<const N: usize>(bpp: u32, runs: [(PaletteScale, u32, [u32;
                                 }
                                 cases += 1;
                                 let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
-                                palette_to_mono(bpp, [sw, sh, w, h], offset, cases, |x, y| {
-                                    let value = (next() >> 12) & mask;
+                                color_to_mono(bpp, [sw, sh, w, h], offset, cases, |x, y| {
+                                    let bits = next();
+                                    let value = if bpp <= 8 { (bits >> 12) & mask } else { bits };
                                     if checker && (sw / 2 - 1..=sw / 2).contains(&x)
                                         && (sh / 2 - 1..=sh / 2).contains(&y)
                                     {
-                                        if (x ^ y) & 1 != 0 { cases & mask } else { (cases >> bpp) & mask }
+                                        let odd = (x ^ y) & 1 != 0;
+                                        if bpp <= 8 {
+                                            if odd { cases & mask } else { (cases >> bpp) & mask }
+                                        } else {
+                                            let factor = if odd { 0x2b0419 } else { 0x8c3c87 };
+                                            (bits & !mask) | (cases.wrapping_mul(factor) & mask)
+                                        }
                                     } else {
                                         value
                                     }
