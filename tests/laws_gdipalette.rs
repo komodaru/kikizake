@@ -300,6 +300,25 @@ fn mono24_gray_phase() {
     }
 }
 
+fn measured_brush(case: u32, depth: u32, vary_x: bool) -> Surf {
+    let mut tile = dib(8, 8, depth);
+    let mut state = 0xf00d1234u32.wrapping_add(case);
+    for y in 0..8 {
+        for x in 0..8 {
+            let mut bytes = [0u8; 4];
+            for component in &mut bytes[..3] {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                *component = state.to_be_bytes()[0];
+            }
+            if vary_x {
+                bytes[3] = state.to_be_bytes()[1];
+            }
+            tile.set(x, y, u32::from_le_bytes(bytes));
+        }
+    }
+    tile
+}
+
 /// Two multicolor brushes that differed by a bit before the RGB boundary
 /// sweep. Each byte is one row copied from the x86 DIB at origin (0, 0).
 #[test]
@@ -308,17 +327,7 @@ fn mono24_multicolor() {
         (421, 0x41ba14a810ee15aau64, 0xe41fb10db54bb00fu64),
         (481, 0x55af10aa55aa44ea, 0xf00ab50ff00fe14f),
     ] {
-        let mut state = 0xf00d1234u32.wrapping_add(case);
-        let mut next = || {
-            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
-            state.to_be_bytes()[0]
-        };
-        let mut tile = dib(8, 8, 24);
-        for y in 0..8 {
-            for x in 0..8 {
-                tile.set(x, y, u32::from_le_bytes([next(), next(), next(), 0]));
-            }
-        }
+        let tile = measured_brush(case, 24, false);
         let mut g = Gdi::new();
         let mut dst = Slot::new(dib(8, 8, 1));
         dst.brush = Brush::Pattern(tile);
@@ -330,6 +339,34 @@ fn mono24_multicolor() {
             assert!(g.blt(0, 0, 0, 8, 8, None, rop, true).unwrap());
             for (row, byte) in pairs::zip_eq(&g.slots[0].as_ref().unwrap().s.rows, result.to_be_bytes()) {
                 assert_eq!(row[0], byte, "case {case} {rop:x}");
+            }
+        }
+    }
+}
+
+/// The same measured brush has complementary packed bits if only the
+/// destination palette is reversed. The fourth byte is not a transparency.
+#[test]
+fn mono24_bgrx_palette_order() {
+    for (depth, vary_x) in [(24, false), (32, false), (32, true)] {
+        let tile = measured_brush(421, depth, vary_x);
+        for reverse in [false, true] {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(dib(8, 8, 1));
+            if reverse {
+                dst.s.pal.reverse();
+            }
+            dst.brush = Brush::Pattern(tile.clone());
+            g.slots[0] = Some(dst);
+            for (rop, bg, raw) in [(0xf00021, 0, 0x41ba14a810ee15aau64), (0x5a0049, 0xa5, 0xe41fb10db54bb00f)] {
+                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                    row[0] = bg;
+                }
+                assert!(g.blt(0, 0, 0, 8, 8, None, rop, true).unwrap());
+                let expected = if reverse { !raw } else { raw };
+                for (row, byte) in pairs::zip_eq(&g.slots[0].as_ref().unwrap().s.rows, expected.to_be_bytes()) {
+                    assert_eq!(row[0], byte, "{depth} {vary_x} {reverse} {rop:x}");
+                }
             }
         }
     }
