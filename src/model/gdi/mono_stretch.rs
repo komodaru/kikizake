@@ -147,7 +147,7 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
         && mono(dest) && sw <= w && sh <= h && (sw, sh) != (w, h);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
     if !(color16 || vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
-        || !(0..16).contains(&x) || !(0..16).contains(&y)
+        || x >= 16 || y >= 16 || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
         || x >= dest.w || y >= dest.h
     {
         return None;
@@ -155,7 +155,7 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
     let mild = sw.saturating_mul(2) <= w.saturating_mul(3).saturating_add(1)
         && sh.saturating_mul(2) <= h.saturating_mul(3).saturating_add(1);
     let region = mono(src) && mono(dest) && w < sw && h < sh;
-    if !region && ((sx, sy, sw, sh) != (0, 0, src.w, src.h)
+    if !region && (x < 0 || y < 0 || (sx, sy, sw, sh) != (0, 0, src.w, src.h)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h)
     {
         return None;
@@ -174,24 +174,27 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
         }
     }
     if mild {
-        // The last visible box needs one more box for sharpening. Mirror
-        // the checker pass at the end of that box's source footprint.
-        let extent = |s: i32, d: i32, space: i32| {
-            let boxes = space.saturating_add(1).min(d);
-            let end = boxes.wrapping_mul(s).wrapping_add(d).wrapping_sub(1).checked_div(d)?;
-            usize::try_from(end).ok()
+        // The first and last visible boxes each need their outer neighbor
+        // for sharpening. Reflect the checker pass at that footprint's edges.
+        let extent = |s: i32, d: i32, origin: i32, limit: i32| {
+            let first = origin.saturating_neg().saturating_sub(1).max(0);
+            let last = limit.saturating_sub(origin).saturating_add(1).min(d);
+            let start = first.wrapping_mul(s).checked_div(d)?;
+            let end = last.wrapping_mul(s).wrapping_add(d).wrapping_sub(1).checked_div(d)?;
+            Some((usize::try_from(start).ok()?, usize::try_from(end.checked_sub(start)?).ok()?))
         };
         let stride = usize::try_from(sw).ok()?;
-        let cw = extent(sw, w, dest.w.wrapping_sub(x))?;
-        let ch = extent(sh, h, dest.h.wrapping_sub(y))?;
+        let (left, cw) = extent(sw, w, x, dest.w)?;
+        let (top, ch) = extent(sh, h, y, dest.h)?;
         if cw == stride && ch == usize::try_from(sh).ok()? {
             halftone_despeckle(&mut pixels, cw, ch);
         } else {
-            let mut window: Vec<_> = pixels.chunks_exact(stride).take(ch)
-                .flat_map(|row| row.iter().take(cw)).copied().collect();
+            let mut window: Vec<_> = pixels.chunks_exact(stride).skip(top).take(ch)
+                .flat_map(|row| row.iter().skip(left).take(cw)).copied().collect();
             halftone_despeckle(&mut window, cw, ch);
             let mut filtered = window.into_iter();
-            for pixel in pixels.chunks_exact_mut(stride).take(ch).flat_map(|row| row.iter_mut().take(cw)) {
+            for pixel in pixels.chunks_exact_mut(stride).skip(top).take(ch)
+                .flat_map(|row| row.iter_mut().skip(left).take(cw)) {
                 *pixel = filtered.next()?;
             }
         }

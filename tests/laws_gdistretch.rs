@@ -1147,16 +1147,21 @@ fn mixed_mono_halftone() {
 
 #[test]
 fn mono_region_reduction() {
-    check_mono_region(false, 8, 29440, 0x99491905);
-    check_mono_region(true, 64, 43264, 0x7770586c);
+    let far = |id, _, _| (id % 12, id / 12 % 12);
+    let near = |id: i32, w: i32, h: i32| (-(id % w), -(id / 12 % h));
+    check_mono_region(12, far, false, 8, 29440, 0x99491905);
+    check_mono_region(12, far, true, 64, 43264, 0x7770586c);
+    check_mono_region(12, near, false, 8, 29440, 0x1f418518);
+    check_mono_region(12, near, true, 64, 43264, 0x9487ad25);
+    check_mono_region(5, |id, w, h| (4 - id % (w + 4), 4 - id / 12 % (h + 4)), true, 64, 43264, 0xae11ffe0);
 }
 
-fn check_mono_region(mild: bool, rounds: usize, count: i32, expected: u32) {
+fn check_mono_region(size: i32, origin: fn(i32, i32, i32) -> (i32, i32), mild: bool, rounds: usize, count: i32, expected: u32) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         let mut g = Gdi::new();
-        let mut dst = Slot::new(Surf::new(12, 12, 1, false, true, vec![0, 0xffffff]));
+        let mut dst = Slot::new(Surf::new(size, size, 1, false, true, vec![0, 0xffffff]));
         dst.mode = 4;
         g.slots[0] = Some(dst);
         g.slots[1] = Some(Slot::new(Surf::new(16, 16, 1, false, true, vec![0, 0xffffff])));
@@ -1178,11 +1183,11 @@ fn check_mono_region(mild: bool, rounds: usize, count: i32, expected: u32) {
                             for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                 row.fill(0x55);
                             }
-                            let (x, y) = (id % 12, id / 12 % 12);
+                            let (x, y) = origin(id, w, h);
                             assert!(g.stretch(0, x, y, w, h, 1, id % 4, id % 5, sw, sh, 0xcc0020).unwrap());
                             let image = &g.slots[0].as_ref().unwrap().s;
-                            for j in 0..12 {
-                                for i in 0..12 {
+                            for j in 0..size {
+                                for i in 0..size {
                                     hash = hash.wrapping_mul(31).wrapping_add(image.get(i, j));
                                 }
                             }
