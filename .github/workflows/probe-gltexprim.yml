@@ -1,0 +1,23 @@
+name: probe-gltexprim
+on:
+  push:
+    branches: [claude/project-thread-v87zqs]
+    paths: ['probes/gltexprim/**', '.github/workflows/probe-gltexprim.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: probes/gltexprim
+      - shell: cmd
+        run: |
+          for /f "delims=" %%i in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath') do set VS=%%i
+          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x86
+          cd probes\gltexprim
+          cl /nologo /O1 probe.c opengl32.lib gdi32.lib user32.lib
+          probe.exe
+          powershell -NoProfile -Command "(Get-Item C:\Windows\SysWOW64\opengl32.dll).VersionInfo.FileVersion"
