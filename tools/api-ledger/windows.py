@@ -17,7 +17,7 @@ from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 
-X86_PROBES = {"ole": (ole_results.SOURCE, ole_results.hresults)}
+X86_PROBES = {"ole": (ole_results.SOURCE, ole_results.bind)}
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
