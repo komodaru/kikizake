@@ -14,12 +14,15 @@ workflow's ledger, Windows, model-test and D3D12 barrier jobs succeed, the small
 `api-dashboard-publish` job on trusted `main` updates
 [Issue #676 artifact 1](https://github.com/komodaru/kikizake/issues/676/artifacts/1)
 with the compact report from that same run. PRs cannot publish; no additional
-native build runs. Pending publishers queue rather than replacing each other, so
-an older run that finishes testing late cannot evict the newest pending report.
-The publisher checks the latest main SHA and the existing
-artifact's identity before writing, skips stale/identical reports, and verifies
-the response and readback. It uses job-local `issues: write` and never creates or
-deletes artifacts; a publication failure does not fabricate an updated report.
+native build runs. Pending publishers queue rather than replacing each other. The
+publisher checks that the report belongs to current main's history, compares its
+revision with the revision already embedded in the artifact, and writes only when
+the new report is the same revision or a descendant. A busy main can therefore
+publish the newest verified report instead of starving behind an exact-current
+check, while a late older report cannot evict a newer one. The publisher checks
+the artifact's identity, skips identical reports, and verifies the response and
+readback. It uses job-local `issues: write` and never creates or deletes
+artifacts; a publication failure does not fabricate an updated report.
 
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
