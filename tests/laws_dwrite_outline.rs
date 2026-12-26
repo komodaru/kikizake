@@ -79,8 +79,8 @@ fn symmetric_outline_rounding() {
         input.push_str("end\n");
     }
     // At 64 ppem a design unit is half a 26.6 unit. The strip crosses
-    // exactly one sample centre line, through the implicit join. Thus no
-    // approximation of either quadratic is needed to predict its coverage.
+    // exactly one sample centre line. Its intersection with the curved
+    // edge is the implicit join shared by the two quadratics.
     for (vertical, lo, far) in [(true, -6, 128), (true, 5, 128), (true, 16, 128), (true, -16, 128), (false, 6, 128), (false, -7, -128)] {
         let mid = if vertical { 32 } else { 16 };
         let pt = |u: i16, v: i16| if vertical { (2 * u, 2 * v) } else { (2 * v, 2 * u) };
@@ -95,8 +95,25 @@ fn symmetric_outline_rounding() {
         let (ex, ey) = scaled(if far > lo { points[0] } else { points[3] });
         expected.extend(raster::cleartype_strip(join, (6 * i64::from(x), -5 * i64::from(y)), (6 * i64::from(ex), -5 * i64::from(ey))).unwrap());
     }
+    // The face-1 font has no gasp table. At these six boundaries
+    // explicit nofit changes the texture even though fit equals default.
+    let bytes = font(0x0f00_0001).bytes();
+    let p = parse(&bytes).unwrap();
+    assert!(p.gasp.is_empty());
+    probe(&mut input, &mut expected, "without-gasp", &bytes);
+    for (gid, em) in [(5, 9), (9, 27), (10, 23), (10, 27), (11, 8), (14, 18)] {
+        let default = raster::run(&p, Mode::ClearType, Fit::Default, em, 0, 1, &[(gid, 40)]).unwrap();
+        for (suffix, fit) in [("", Fit::Default), (".fit", Fit::Enabled), (".nofit", Fit::Disabled)] {
+            writeln!(input, "dwrun cleartype{suffix} {em} 0 1 {gid} 40").unwrap();
+            let result = raster::run(&p, Mode::ClearType, fit, em, 0, 1, &[(gid, 40)]).unwrap();
+            assert_eq!(result != default, fit == Fit::Disabled);
+            expected.push("dwrun hr 00000000".into());
+            expected.extend(result);
+        }
+    }
+    input.push_str("end\n");
     expected.push("done".into());
-    assert_eq!(expected.iter().filter(|line| line.starts_with("bounds hr 00000000")).count(), 60);
+    assert_eq!(expected.iter().filter(|line| line.starts_with("bounds hr 00000000")).count(), 78);
     if let Some(exe) = std::env::var_os("KZ_DW_RUNNER") {
         let file = std::path::Path::new("target/dw-round.txt");
         std::fs::write(file, input).unwrap();
