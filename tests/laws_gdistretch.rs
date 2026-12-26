@@ -974,7 +974,7 @@ fn mono_sequence() -> impl FnMut() -> u32 {
     }
 }
 
-fn mono_case(bpp: u32, next: &mut impl FnMut() -> u32, [sw, sh, w, h]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
+fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh, w, h]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
     let dx = i32::try_from(next() % 16).unwrap();
     let dy = i32::try_from(next() % 16).unwrap();
     let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
@@ -985,7 +985,7 @@ fn mono_case(bpp: u32, next: &mut impl FnMut() -> u32, [sw, sh, w, h]: [i32; 4],
     }
     let mut g = Gdi::new();
     let pal = if bpp == 1 { vec![0, 0xffffff] } else { Vec::new() };
-    let mut dst = Slot::new(Surf::new(w + dx, h + dy, bpp, false, i & 2 == 0, pal));
+    let mut dst = Slot::new(Surf::new(w + dx, h + dy, bpp, green6, i & 2 == 0, pal));
     dst.mode = 4;
     g.slots[0] = Some(dst);
     g.slots[1] = Some(Slot::new(src));
@@ -999,10 +999,8 @@ fn mono_case(bpp: u32, next: &mut impl FnMut() -> u32, [sw, sh, w, h]: [i32; 4],
     }
 }
 
-/// #655. One transfer for every tuple with at least one growing axis,
-/// checking all four bytes separately by scale direction.
-#[test]
-fn rgb_mono_halftone() {
+/// #655. One transfer per tuple with at least one growing axis.
+fn mono_to_rgb_grid(format: (u32, bool), expected: [u32; 3]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
@@ -1020,15 +1018,26 @@ fn rgb_mono_halftone() {
                         cases += 1;
                         let direction = if sw > w { 1 } else if sh > h { 2 } else { 0 };
                         let hash = &mut hashes[direction];
-                        mono_case(32, &mut next, [sw, sh, w, h], cases, hash, &mut count);
+                        mono_case(format, &mut next, [sw, sh, w, h], cases, hash, &mut count);
                     }
                 }
             }
         }
         assert_eq!(cases, 14652);
         assert_eq!(count, 743600);
-        assert_eq!(hashes, [0x27833df0, 0xba58eb3c, 0xaf3a1410]);
+        assert_eq!(hashes, expected);
     });
+}
+
+#[test]
+fn rgb_mono_halftone() {
+    mono_to_rgb_grid((32, false), [0x27833df0, 0xba58eb3c, 0xaf3a1410]);
+}
+
+#[test]
+fn rgb16_mono_halftone() {
+    mono_to_rgb_grid((16, false), [0x253ece2e, 0xd833f919, 0xde7d5b33]);
+    mono_to_rgb_grid((16, true), [0x7b1e424e, 0x3eecd059, 0xeaa617b3]);
 }
 
 /// #655. All opposite changes of axis lengths, one measured transfer
@@ -1051,7 +1060,7 @@ fn mixed_mono_halftone() {
                         }
                         cases += 1;
                         let hash = &mut hashes[usize::from(sw > w)];
-                        mono_case(1, &mut next, [sw, sh, w, h], cases, hash, &mut count);
+                        mono_case((1, false), &mut next, [sw, sh, w, h], cases, hash, &mut count);
                     }
                 }
             }
@@ -1081,7 +1090,7 @@ fn nonmixed_mono_halftone() {
                             continue;
                         }
                         cases += 1;
-                        mono_case(1, &mut next, [sw, sh, w, h], cases, &mut hash, &mut count);
+                        mono_case((1, false), &mut next, [sw, sh, w, h], cases, &mut hash, &mut count);
                     }
                 }
             }
@@ -1109,7 +1118,7 @@ fn small_mono_halftone() {
                     break dims;
                 }
             };
-            mono_case(1, &mut next, [sw, sh, w, h], i, &mut hash, &mut count);
+            mono_case((1, false), &mut next, [sw, sh, w, h], i, &mut hash, &mut count);
         }
         assert_eq!(count, 186834);
         assert_eq!(hash, 0x7a2f47c4);

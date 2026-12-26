@@ -102,7 +102,8 @@ impl Pass {
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
-    let rgb = !dest.ddb && dest.bpp == 32 && !dest.f565 && (sw < w || sh < h);
+    let rgb = !dest.ddb && (dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
+        && (sw < w || sh < h);
     if !mono(src) || !(mono(dest) || rgb) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
@@ -125,7 +126,7 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     } else {
         Scale::MixedFilter
     };
-    // A 32-bit target always reduces first in a filtered mixed stretch.
+    // An RGB target always reduces first in a filtered mixed stretch.
     // Change traversal only after the checker pass in source order.
     let transpose = rgb && matches!(scale, Scale::MixedFilter) && sh > h;
     let orient = |u, v| if transpose { (v, u) } else { (u, v) };
@@ -142,7 +143,7 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
         }));
     }
     let last = if rgb { Pass::Byte } else { Pass::TwelveBits };
-    let mut out = Surf::new(w, h, dest.bpp, false, true, dest.pal.clone());
+    let mut out = Surf::new(w, h, dest.bpp, dest.f565, true, dest.pal.clone());
     for u in 0..du {
         let col = usize::try_from(u).ok()?;
         let values = last.line(&vs, |v| {
@@ -152,14 +153,16 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
         for (v, value) in (0..dv).zip(values) {
             let (i, j) = orient(u, v);
             let pixel = if rgb {
-                u32::try_from(value).ok()?.wrapping_mul(0x010101)
+                super::halftone_destbytes(dest, [u8::try_from(value).ok()?; 3], x.wrapping_add(i), y.wrapping_add(j))
             } else {
                 u32::from(value >= threshold(x.wrapping_add(i), y.wrapping_add(j)))
             };
             out.set(i, j, pixel);
         }
     }
-    if rgb {
+    if dest.bpp == 16 {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO16);
+    } else if rgb {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONORGB);
     } else {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO);
