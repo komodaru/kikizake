@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import opengl_results
 import mfsession_results
 import mfvideo_results
 import user_results
@@ -1063,6 +1064,9 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "opengl" and arch == "32":
+                    for api, cmd, ln, result in opengl_results.bind(case, inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
     for probe, own in PROBE_RULES.items():

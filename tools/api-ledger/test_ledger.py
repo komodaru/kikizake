@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_opengl_results import OpenGLCaseResults
 from test_mfsession_results import MfsessionResults
 from test_mfvideo_results import MfvideoResults
 from test_user_results import UserResults
