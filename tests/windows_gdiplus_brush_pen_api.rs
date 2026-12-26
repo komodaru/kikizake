@@ -914,3 +914,108 @@ fn gdiplus_pen_and_custom_cap_surface_executes() {
         gp::GdipDeletePen(pen);
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn pen_transform_status_and_elements() {
+    use native::gdiplus::{Matrix, Pen, matrix, pen, startup};
+
+    assert!(startup());
+    unsafe {
+        let p = Pen(pen(0xff123456, 3.0));
+        let base = Matrix(matrix());
+        let arg = Matrix(matrix());
+        let out = Matrix(matrix());
+        let original = [2., 1., -1., 3., 5., -7.];
+        ok(
+            gp::GdipSetMatrixElements(base.0, 2., 1., -1., 3., 5., -7.),
+            "base",
+        );
+        ok(
+            gp::GdipSetMatrixElements(arg.0, 1., -2., 3., 1., 7., 11.),
+            "arg",
+        );
+
+        macro_rules! check {
+            ($call:expr, $status:expr, $expected:expr) => {{
+                ok(gp::GdipSetPenTransform(p.0, base.0), "restore");
+                assert_eq!($call, $status, "{}", stringify!($call));
+                ok(
+                    gp::GdipSetMatrixElements(out.0, 11., 12., 13., 14., 15., 16.),
+                    "sentinel",
+                );
+                ok(gp::GdipGetPenTransform(p.0, out.0), "get");
+                let mut got = [0.0f32; 6];
+                ok(
+                    gp::GdipGetMatrixElements(out.0, got.as_mut_ptr()),
+                    "elements",
+                );
+                assert_eq!(
+                    // Appending a zero x scale produces negative zero in m21.
+                    got.map(f32::to_bits),
+                    $expected.map(f32::to_bits),
+                    "{}",
+                    stringify!($call)
+                );
+            }};
+        }
+
+        check!(
+            gp::GdipMultiplyPenTransform(p.0, arg.0, gp::MatrixOrderPrepend),
+            gp::Ok,
+            [4., -5., 5., 6., 8., 33.]
+        );
+        for order in [gp::MatrixOrderAppend, 2] {
+            check!(
+                gp::GdipMultiplyPenTransform(p.0, arg.0, order),
+                gp::Ok,
+                [5., -3., 8., 5., -9., -6.]
+            );
+        }
+        check!(
+            gp::GdipMultiplyPenTransform(p.0, ptr::null_mut(), 0),
+            gp::Ok,
+            original
+        );
+        check!(
+            gp::GdipTranslatePenTransform(p.0, 7., -2., 2),
+            gp::InvalidParameter,
+            original
+        );
+        check!(
+            gp::GdipScalePenTransform(p.0, -2., 3., 2),
+            gp::InvalidParameter,
+            original
+        );
+        check!(
+            gp::GdipRotatePenTransform(p.0, 90., 2),
+            gp::InvalidParameter,
+            original
+        );
+
+        ok(
+            gp::GdipSetMatrixElements(arg.0, 1., 2., 2., 4., 3., 4.),
+            "singular",
+        );
+        check!(
+            gp::GdipSetPenTransform(p.0, arg.0),
+            gp::InvalidParameter,
+            original
+        );
+        check!(
+            gp::GdipMultiplyPenTransform(p.0, arg.0, gp::MatrixOrderAppend),
+            gp::InvalidParameter,
+            original
+        );
+        check!(
+            gp::GdipScalePenTransform(p.0, 0., 3., gp::MatrixOrderAppend),
+            gp::Ok,
+            [0., 3., -0., 9., 0., -21.]
+        );
+        check!(
+            gp::GdipResetPenTransform(p.0),
+            gp::Ok,
+            [1., 0., 0., 1., 0., 0.]
+        );
+    }
+}

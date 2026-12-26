@@ -125,3 +125,50 @@ fn shared_exponent_codes_and_ties() {
         }
     }
 }
+
+/// Reproduce the i686 WARP Load grid in #661. Rotate three
+/// fields so that each channel takes every mantissa at each exponent.
+#[test]
+fn shared_exponent_load_grid() {
+    let f = format(67).unwrap();
+    for e in 0..32_u32 {
+        let scale = 2.0_f32.powi(e as i32 - 24);
+        for m in 0..512_u32 {
+            let mut fields = [m, 511 - m, 256];
+            for _ in 0..3 {
+                let [r, g, b] = fields;
+                let word = (e << 27) | (b << 18) | (g << 9) | r;
+                let [r, g, b] = fields.map(|v| (v as f32 * scale).to_bits());
+                let actual = decode(f, &word.to_le_bytes()).unwrap();
+                assert_eq!(actual, [r, g, b, 1.0_f32.to_bits()], "{word:08x}");
+                fields.rotate_right(1);
+            }
+        }
+    }
+}
+
+/// Model only. At 511.5 the largest field rounds to 512, so both
+/// neighbors must be rounded again at twice the scale. At E=31 the
+/// largest field saturates instead, preserving both neighbors.
+#[test]
+fn shared_exponent_carry_and_saturation() {
+    for e in 0..32_u32 {
+        let scale = 2.0_f32.powi(e as i32 - 24);
+        let tie = 511.5 * scale;
+        for x in [tie.next_down(), tie, tie.next_up()] {
+            let mut rgb = [x, 253.0 * scale, 255.0 * scale];
+            let (exp, mut fields) = if e < 31 && x >= tie {
+                (e + 1, [256, 126, 128])
+            } else {
+                (e, [511, 253, 255])
+            };
+            for _ in 0..3 {
+                let [r, g, b] = fields;
+                let expected = (exp << 27) | (b << 18) | (g << 9) | r;
+                assert_eq!(to_rgb9e5(rgb), expected, "E={e} rgb={rgb:?}");
+                fields.rotate_right(1);
+                rgb.rotate_right(1);
+            }
+        }
+    }
+}

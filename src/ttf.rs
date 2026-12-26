@@ -425,6 +425,8 @@ pub fn ttc(fonts: &[Vec<u8>]) -> Vec<u8> {
 /// what the reader takes from a font file
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Parsed {
+    /// Version 1 gasp ranges, inclusive upper ppem and behaviour bits.
+    pub gasp: Vec<(u16, u16)>,
     pub upm: u16,
     /// head xMin, yMin, xMax, yMax
     pub head_box: (i16, i16, i16, i16),
@@ -543,6 +545,13 @@ pub fn parse_face(f: &[u8], at: usize) -> Option<Parsed> {
     let t = tables_at(f, at)?;
     let get = |tag: &[u8; 4]| t.iter().find(|x| &x.0 == tag).map(|x| R(x.1));
     let mut p = Parsed { upm: 2048, ..Default::default() };
+    if let Some(g) = get(b"gasp").filter(|g| g.u16(0) == Some(1)) {
+        let count = usize::from(g.u16(2)?);
+        let ranges = g.0.get(4..)?.get(..count.checked_mul(4)?)?;
+        for range in ranges.chunks_exact(4).map(R) {
+            p.gasp.push((range.u16(0)?, range.u16(2)?));
+        }
+    }
     let head = get(b"head");
     let has_head = head.is_some();
     let mut long_loca = false;

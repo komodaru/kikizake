@@ -15,6 +15,106 @@ from dcomp_rules import RULES as DCOMP_RULES
 from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
+import ole_results
+import opengl_results
+import opengl_state
+import mfdxgi_results
+import mfengine_results
+import mfreader_results
+import mfwmv_results
+import security_results
+import icubrk_results
+import windowlife_results
+import dce_results
+import files_results
+import fmt_results
+import keymap_results
+import emptyname_results
+import msgwidth_results
+import d2d_results
+import cfgmgr_results
+import menubar_results
+import shell_results
+import pipes_results
+import mmio_results
+import sizes_results
+import time_results
+import d3d7state_results
+import d3d9sb_results
+import mfsession_results
+import mfvideo_results
+import user_results
+import versions_results
+import smallapis_results
+import dinput_results
+import gdip_results
+import collate_results
+import casemap_results
+import nls_results
+import wicconv_results
+import wicmeta_results
+import ini_results
+import reg_results
+import gdipbrush_images
+import gdipbrush_results
+import dshow_results
+import outptr_results
+import heap_results
+import res_results
+import msgwait_results
+import sync_results
+import gdi_images
+import gl_results
+
+X86_PROBES = {
+    "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
+    "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
+    "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
+    "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
+    "security": (security_results.SOURCE, security_results.bind),
+    "icubrk": (icubrk_results.SOURCE, icubrk_results.bind),
+    "windowlife": (windowlife_results.SOURCE, windowlife_results.bind),
+    "dce": (dce_results.SOURCE, dce_results.bind),
+    "files": (files_results.SOURCE, files_results.bind),
+    "fmt": (fmt_results.SOURCE, fmt_results.bind),
+    "cfgmgr": (cfgmgr_results.SOURCE, cfgmgr_results.bind),
+    "d2d": (d2d_results.SOURCE, d2d_results.bind),
+    "msgwidth": (msgwidth_results.SOURCE, msgwidth_results.bind),
+    "emptyname": (emptyname_results.SOURCE, emptyname_results.bind),
+    "keymap": (keymap_results.SOURCE, keymap_results.bind),
+    "menubar": (menubar_results.SOURCE, menubar_results.bind),
+    "shell": (shell_results.SOURCE, shell_results.bind),
+    "pipes": (pipes_results.SOURCE, pipes_results.bind),
+    "mmio": (mmio_results.SOURCE, mmio_results.bind),
+    "sizes": (sizes_results.SOURCE, sizes_results.bind),
+    "time": (time_results.SOURCE, time_results.bind),
+    "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
+    "d3d9sb": (d3d9sb_results.SOURCE, d3d9sb_results.bind),
+    "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
+    "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
+    "user": (user_results.SOURCE, user_results.bind),
+    "versions": (versions_results.SOURCE, versions_results.bind),
+    "smallapis": (smallapis_results.SOURCE, smallapis_results.bind),
+    "dinput": (dinput_results.SOURCE, dinput_results.bind),
+    "gdip": (gdip_results.SOURCE, gdip_results.bind),
+    "collate": (collate_results.SOURCE, collate_results.bind),
+    "casemap": (casemap_results.SOURCE, casemap_results.bind),
+    "nls": (nls_results.SOURCE, nls_results.bind),
+    "wicconv": (wicconv_results.SOURCE, wicconv_results.bind),
+    "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
+    "ini": (ini_results.SOURCE, ini_results.bind),
+    "reg": (reg_results.SOURCE, reg_results.bind),
+    "gdipbrush": (gdipbrush_results.SOURCE, gdipbrush_results.bind),
+    "dshow": (dshow_results.SOURCE, dshow_results.bind),
+    "outptr": (outptr_results.SOURCE, outptr_results.bind),
+    "heap": (heap_results.SOURCE, heap_results.bind),
+    "res": (res_results.RECORD_SOURCE, res_results.bind),
+    "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
+    "ole": (ole_results.SOURCE, ole_results.bind),
+    "sync": (sync_results.SOURCE, sync_results.bind),
+    "gdi": (gdi_images.SOURCE, gdi_images.bind),
+    "gl": (gl_results.SOURCE, gl_results.bind),
+}
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -232,6 +332,89 @@ D3D7_DEV_RULES = [
 ]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    "gdiplus": [
+        ("gpbitmap", r"bitmap [0-9]+", "GdipCreateBitmapFromScan0", True),
+        ("gpread", r"read [0-9]+", "GdipBitmapLockBits", True),
+        ("gpwrite", r"write 0 [0-9]+", "GdipBitmapLockBits GdipBitmapUnlockBits", True),
+        ("gpset", r"set [0-9]+", "GdipBitmapSetPixel", True),
+        ("gpget", r"get (?:0 [0-9a-f]{8}|[1-9][0-9]*)", "GdipBitmapGetPixel", True),
+        ("gpinfo", r"info [0-9a-f]{8} [0-9]+ [0-9]+ palette 0 [0-9]+ [0-9]+",
+         "GdipGetImagePixelFormat GdipGetImageWidth GdipGetImageHeight GdipGetImagePaletteSize GdipGetImagePalette", True),
+        ("gpclear", r"clear 0 [0-9]+", "GdipGetImageGraphicsContext GdipGraphicsClear", True),
+        # All three statuses must have succeeded for the fill to report zero.
+        ("gpfill", r"fill 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipCreateSolidFill GdipFillRectangleI", True),
+        ("gprotate", r"rotate [0-9]+ [0-9]+ [0-9]+", "GdipImageRotateFlip GdipGetImageWidth GdipGetImageHeight", True),
+        ("gpclone", r"clone [0-9]+", "GdipCloneBitmapAreaI", True),
+    ],
+    # The gradient and texture commands use slot 0. The texture case also
+    # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdiplusline": [
+        ("gppen", r"pen [0-9]+(?: [0-9]+)*", "GdipCreatePen1", True),
+        *((f"gppen {op}", "pen", "GdipSetPen" + suffix) for op, suffix in (
+            ("dash", "DashStyle"), ("cap", "LineCap197819"), ("join", "LineJoin"),
+            ("align", "Mode"), ("miter", "MiterLimit"), ("compound", "CompoundArray"),
+            ("dashoff", "DashOffset"), ("dasharray", "DashArray"),
+            ("start", "CustomStartCap"), ("end", "CustomEndCap"),
+        )),
+        ("gppen arrowcap", "pen", "GdipCreateAdjustableArrowCap GdipSetAdjustableArrowCapMiddleInset"),
+        ("gppen customcap", "pen", "GdipCreateCustomLineCap GdipSetCustomLineCapWidthScale "
+         "GdipSetCustomLineCapStrokeJoin GdipSetCustomLineCapStrokeCaps"),
+        ("gpshape matrix", "shape 0 0", "GdipSetWorldTransform", True),
+        *((f"gpshape pen {shape}", "shape 0 0", "GdipDraw" + method, True) for shape, method in (
+            ("line", "Line"), ("rect", "Rectangle"), ("ellipse", "Ellipse"), ("bezier", "Bezier"),
+            ("arc", "Arc"), ("pie", "Pie"), ("lines", "Lines"), ("polygon", "Polygon"),
+            ("curve", "Curve2"), ("closedcurve", "ClosedCurve2"),
+        )),
+        *((f"gpshape brush {shape}", "shape 0 0", "GdipFill" + method, True) for shape, method in (
+            ("ellipse", "Ellipse"), ("pie", "Pie"), ("polygon", "Polygon"), ("closedcurve", "ClosedCurve2"),
+        )),
+    ],
+    "gdipluspaint": [
+        ("gpbrush 0 hatch", r"brush [0-9]+", "GdipCreateHatchBrush", True),
+    ],
+    "gdipluspath": [
+        ("gpfillpath", "fillpath 0 0", "GdipFillPath", True),
+        ("gppathinfo", "pathpts 0 0", "GdipGetPathTypes GdipGetPathPoints", True),
+        ("gppath", r"path [0-9]+", "GdipCreatePath", True),
+        ("gpflat", r"flat [0-9]+", "GdipFlattenPath", True),
+        ("gpwiden", r"widen [0-9]+", "GdipWidenPath", True),
+        ("gppathinfo", r"pathinfo [0-9]+ [0-9]+", "GdipGetPointCount", True),
+        ("gppathinfo", r"bounds [0-9]+(?: [0-9a-f]{8}){4}", "GdipGetPathWorldBounds", True),
+        *((f"gpadd 0 {op}", r"add [0-9]+", "Gdip" + method, True) for op, method in (
+            ("line", "AddPathLine"), ("lines", "AddPathLine2"), ("rect", "AddPathRectangle"),
+            ("ellipse", "AddPathEllipse"), ("arc", "AddPathArc"), ("pie", "AddPathPie"),
+            ("bezier", "AddPathBezier"), ("beziers", "AddPathBeziers"), ("polygon", "AddPathPolygon"),
+            ("curve", "AddPathCurve2"), ("closedcurve", "AddPathClosedCurve2"),
+            ("close", "ClosePathFigure"), ("start", "StartPathFigure"),
+        )),
+    ],
+    "gdiplusdraw": [
+        ("gpattr", r"attr [0-9]+ [0-9]+", "GdipCreateImageAttributes", True),
+        ("gpattr 0 matrix", r"attr 0 [0-9]+", "GdipSetImageAttributesColorMatrix", True),
+        # Only success proves that every short-circuited call ran. The recorder
+        # discards the return values of SetCompositingMode and DeleteGraphics.
+        ("gpdraw", r"draw 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality "
+         "GdipSetInterpolationMode GdipSetPixelOffsetMode GdipDrawImageRectRectI", True),
+    ],
+    "gdiplusbrush": [
+        ("gpbrush 0 linear", r"brush [0-9]+", "GdipCreateLineBrushI", True),
+        ("gpbrush 0 texture", r"brush [0-9]+", "GdipCreateTexture", True),
+        ("gpbrushinfo 0", r"brushinfo 0 4 0(?: [0-9a-f]{8}){4} 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipGetLineRect GdipCreateMatrix2 GdipGetLineTransform GdipGetMatrixElements", True),
+        ("gpbrushinfo 0", r"brushinfo 0 2 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipCreateMatrix2 GdipGetTextureTransform GdipGetMatrixElements", True),
+        ("gppaint", r"paint 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipSetSmoothingMode "
+         "GdipSetPixelOffsetMode GdipSetRenderingOrigin GdipFillRectangle", True),
+    ],
+    # gdiplus.c prints both the query status and the inversion status in matinv.
+    # Matrix deletion in the reset has no recorded result.
+    "gdiplusmat": [
+        ("gpmatrix", r"matrix [0-9]+", "GdipCreateMatrix2", True),
+        ("gpmatrix", r"elements 0(?: [0-9a-f]{8}){6}", "GdipGetMatrixElements", True),
+        ("gpmatmul", r"matmul [0-9]+", "GdipMultiplyMatrix", True),
+        ("gpmatinv", r"matinv [0-9]+ [01] [0-9]+", "GdipIsMatrixInvertible GdipInvertMatrix", True),
+        ("gpmatpts", r"pts 0(?: [0-9a-f]{8} [0-9a-f]{8}){1,16}", "GdipTransformMatrixPoints", True),
+    ],
     "ddraw": DDRAW_BASE_RULES,
     "ddclip": DDRAW_BASE_RULES + DDRAW_CLIP_RULES,
     "ddpal": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES,
@@ -756,9 +939,138 @@ def trace_rows(lines):
     return [(name, line, value, quality) for name, line, value in events]
 
 
+def pen_settings(parts):
+    """One result per option, even after a previous option failed."""
+    widths = {"dash": 2, "cap": 4, "join": 2, "align": 2, "miter": 2, "dashoff": 2, "arrowcap": 6}
+    options = []
+    i = 4
+    while i < len(parts):
+        op = parts[i]
+        if op in ("dasharray", "compound", "customcap"):
+            offset = 9 if op == "customcap" else 1
+            if i + offset >= len(parts) or not parts[i + offset].isdecimal():
+                return None
+            count = int(parts[i + offset])
+            if count > 16:
+                return None
+            size = 10 + 2 * count if op == "customcap" else 2 + count
+        else:
+            size = widths.get(op, 0)
+        if not size or i + size > len(parts):
+            return None
+        options.append(parts[i:i + size])
+        i += size
+    return options
+
+
+def pen_calls(lines, output):
+    commands = [(i, v.split()) for i, v in lines if v.startswith("gppen ")]
+    answers = [(i, v) for i, v in output if v.startswith("pen ")]
+    if len(commands) != 1 or len(answers) != 1:
+        return
+    (cmd, parts), (ln, reply) = commands[0], answers[0]
+    if not re.fullmatch(r"pen 0(?: [0-9]+)*", reply):
+        return
+    options = pen_settings(parts)
+    status = reply.split()[2:]
+    if options is None or len(options) != len(status):
+        return
+    for option, result in zip(options, status):
+        if option[0] in ("arrowcap", "customcap"):
+            # A single nonzero status cannot identify the failed call in a cap chain.
+            if result != "0" or option[1] not in ("0", "1"):
+                continue
+            yield "gppen start" if option[1] == "0" else "gppen end", cmd, ln, reply
+        yield "gppen " + option[0], cmd, ln, reply
+
+
+def shape_calls(lines, output):
+    # Each reply covers setup and the drawing call together. Only a final
+    # success proves that execution reached the selected shape.
+    commands = [(i, v.split()) for i, v in lines if v.startswith("gpshape ")]
+    answers = [(i, v) for i, v in output if v.startswith(("shape ", "gpshape "))]
+    if len(commands) != len(answers):
+        return
+    for (cmd, parts), (ln, reply) in zip(commands, answers):
+        if len(parts) < 10 or reply != "shape 0 0":
+            continue
+        if parts[4].isdecimal():
+            yield "gpshape matrix", cmd, ln, reply
+        yield f"gpshape {parts[2]} {parts[9]}", cmd, ln, reply
+
+
+def path_points(lines, output):
+    commands = [i for i, v in lines if v.startswith("gppathinfo ")]
+    info = [i for i, (_, v) in enumerate(output) if v.startswith(("pathinfo ", "gppathinfo "))]
+    if len(commands) != len(info):
+        return
+    for cmd, index in zip(commands, info):
+        count = re.fullmatch(r"pathinfo 0 ([0-9]+)", output[index][1])
+        if not count or not 1 <= int(count[1]) <= 4096 or index + 1 >= len(output):
+            continue
+        ln, points = output[index + 1]
+        if re.fullmatch(r"pathpts 0 0(?: [0-9a-f]{2} [0-9a-f]{8} [0-9a-f]{8}){" + count[1] + "}", points):
+            yield cmd, ln, points
+
+
+def alpha_result(lines, output):
+    """Only one command in this blend sequence can produce the ret line."""
+    if len(lines) < 2 or not lines[-2][1].startswith("alphablend "):
+        return []
+    cmd, call = lines[-2]
+    args = call.split()
+    if len(args) != 13 or lines[-1][1].split() != ["dump", args[1]]:
+        return []
+    setup = [op.split()[0] for _, op in lines[:-2]]
+    if set(setup) - {"dib", "fill", "poke", "clip"}:
+        return []
+    pos = setup.count("clip")
+    if len(output) < pos + 2 or any(not s.startswith("clip ") for _, s in output[:pos]):
+        return []
+    ln, reply = output[pos]
+    if reply not in ("ret 0", "ret 1") or not output[pos + 1][1].startswith(f"px {args[1]} "):
+        return []
+    if sum(s.startswith("ret ") for _, s in output) != 1:
+        return []
+    return [("GdiAlphaBlend", cmd, ln, reply)]
+
+
 def bound(lines, output, rules):
+    shapes = None
+    pens = None
     for rule in rules:
         prefix, label, symbols = rule[:3]
+        if prefix.startswith("gppen "):
+            if pens is None:
+                pens = list(pen_calls(lines, output))
+            for selector, cmd, ln, reply in pens:
+                if selector == prefix:
+                    for symbol in symbols.split():
+                        yield symbol, cmd, ln, reply
+            continue
+        if prefix.startswith("gpshape "):
+            if shapes is None:
+                shapes = list(shape_calls(lines, output))
+            for selector, cmd, ln, reply in shapes:
+                if selector == prefix and reply == label:
+                    yield symbols, cmd, ln, reply
+            continue
+        if prefix == "gppathinfo" and label == "pathpts 0 0":
+            for cmd, ln, reply in path_points(lines, output):
+                for symbol in symbols.split():
+                    yield symbol, cmd, ln, reply
+            continue
+        if prefix.startswith("gpadd ") or prefix in ("gpbrush 0 hatch", "gpfillpath"):
+            # A line, an arc and a close all print the same status label.
+            # Pair the complete stream in order before filtering by operation.
+            command = prefix.split()[0] + " "
+            commands = [(i, v) for i, v in lines if v.startswith(command)]
+            answers = [(i, v) for i, v in output if v.startswith((command[2:], command))]
+            if len(commands) == len(answers):
+                for (cmd, op), (ln, reply) in zip(commands, answers):
+                    if (op == prefix or op.startswith(prefix + " ")) and re.fullmatch(label, reply):
+                        yield symbols, cmd, ln, reply
+            continue
         full = len(rule) > 3 and rule[3]
         command = next((i for i, v in lines if v == prefix or v.startswith(prefix + " ")), None)
         if not command:
@@ -856,6 +1168,18 @@ def probe_bound(root, probe, rule, arch):
     if not result:
         return []
     return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
+
+
+def reviewed_x86(root, probe):
+    digest, bind = X86_PROBES[probe]
+    if probe_src_hash(root, probe) != digest:
+        raise ValueError(f"unreviewed x86 probe source: {probe}")
+    source = probe_text(root, probe)
+    output = probe_output(root, probe, "32")
+    rows = bind(source, output)
+    if probe == "gdipbrush":
+        rows.extend(gdipbrush_images.bind(source, output))
+    return rows
 
 
 def probe_marker_calls(root, probe):
@@ -1009,6 +1333,14 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "blend" and arch == "32":
+                    for api, cmd, ln, result in alpha_result(inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+                if suite == "opengl" and arch == "32":
+                    gl_rows = opengl_results.bind(case, inputs[case][1], output)
+                    gl_rows.extend(opengl_state.bind(case, inputs[case][1], output))
+                    for api, cmd, ln, result in gl_rows:
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
     for probe, own in PROBE_RULES.items():
@@ -1028,12 +1360,20 @@ def collect(root, catalog):
                         result,
                         probe=True,
                     )
-    for probe in MARKER_PROBES:
-        for arch in probe_arches(root, probe):
-            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+    for probe in (*MARKER_PROBES, *X86_PROBES):
+        for arch in (("32",) if probe in X86_PROBES else probe_arches(root, probe)):
+            bindings = reviewed_x86(root, probe) if probe in X86_PROBES else probe_marker_bound(root, probe, arch)
+            for api, source_line, ln, result in bindings:
                 if len(catalog.resolve(api)) != 1:
-                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                    raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                golden = record
+                if probe == "gl" and result.startswith("image "):
+                    golden = gl_results.image_path(root, result)
+                elif probe == "gdi" and result.startswith("image "):
+                    golden = gdi_images.image_path(root, result)
+                elif probe == "gdipbrush" and result.startswith("image "):
+                    golden = gdipbrush_images.image_path(root, result)
                 store(
                     api,
                     "golden",
@@ -1042,7 +1382,7 @@ def collect(root, catalog):
                     probe,
                     f"probes/src/{probe}.c#L{source_line}",
                     record,
-                    record,
+                    golden,
                     result,
                     probe=True,
                 )

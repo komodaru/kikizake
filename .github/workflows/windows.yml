@@ -45,9 +45,12 @@ on:
       - 'tests/d3d7_triangle_viewport.py'
       - 'tests/d3d7_line_viewport.py'
       - 'tests/d3d7_hal_clip_profiles.py'
+      - 'tests/d3d7_clip_order.py'
       - 'tests/d2d_winding_intersection.py'
       - 'tests/d2d_tessellation_ears.py'
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
+      - 'tests/fixtures/d3d7_hal_lines.txt'
+      - 'tests/d3d7_hal_lines.py'
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_centered_transform.txt'
       - 'tests/fixtures/d2d_linear_clamp_phase.txt'
@@ -198,6 +201,9 @@ jobs:
       - name: Verify Direct2D linear sampling under clipping and translation
         if: github.event_name == 'pull_request'
         run: python tests/d2d_linear_span_phase.py exe
+      - name: Verify Direct3D 7 HAL line masks
+        if: github.event_name == 'pull_request'
+        run: python tests/d3d7_hal_lines.py exe
       - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
         if: github.event_name == 'pull_request'
         shell: pwsh
@@ -215,6 +221,9 @@ jobs:
           Get-CimInstance Win32_VideoController | Format-Table Name, DriverVersion
           Get-Item "$env:WINDIR/SysWOW64/d3d10warp.dll" -ErrorAction SilentlyContinue | ForEach-Object { $_.VersionInfo.FileVersion }
           python tests/d3d7_hal_clip_profiles.py exe
+      - name: Verify Direct3D 7 clipped Gouraud vertex orders
+        if: github.event_name == 'pull_request'
+        run: python tests/d3d7_clip_order.py exe
       - name: Verify Direct2D winding intersections
         if: github.event_name == 'pull_request'
         run: python tests/d2d_winding_intersection.py exe

@@ -318,7 +318,6 @@ pub struct TriVertex<const N: usize> {
 pub enum FanDiffuse {
     Original,
     Clipped,
-    NextVertex,
 }
 
 /// a triangle as WARP's clipper hands it to its setup
@@ -373,17 +372,17 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
             continue;
         }
         let mut next = Vec::with_capacity(poly.len().wrapping_add(1));
-        for i in 0..poly.len() {
-            let (Some(&cur), Some(&prev)) = (poly.get(i), poly.get(i.checked_sub(1).unwrap_or(poly.len().wrapping_sub(1)))) else { return Err(bad()) };
-            let (ic, ip) = (!out(&cur, k), !out(&prev, k));
-            match (ip, ic) {
-                (true, true) => next.push(cur),
-                (true, false) => next.push(cut(k, &prev, &cur)?),
+        for (cur, end) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+            // Emit the current vertex before its outgoing crossing. Moving the
+            // closing edge's crossing to the front changes the fan diagonal.
+            match (out(cur, k), out(end, k)) {
+                (false, false) => next.push(*cur),
                 (false, true) => {
-                    next.push(cut(k, &cur, &prev)?);
-                    next.push(cur);
+                    next.push(*cur);
+                    next.push(cut(k, cur, end)?);
                 }
-                (false, false) => {}
+                (true, false) => next.push(cut(k, end, cur)?),
+                (true, true) => {}
             }
         }
         poly = next;
@@ -391,21 +390,13 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
     if poly.len() < 3 {
         return Ok(TriCut::Gone);
     }
-    let skip_right = !any(1) && v.iter().any(|&(x, _)| x > right);
-    let skip_bottom = !any(3) && v.iter().any(|&(_, y)| y > bottom);
-    let clamped = |e: &CutEnd<N>| skip_right && e.x > e.w || skip_bottom && e.y < -e.w;
-    // A clamped anchor moves the diffuse fan origin forward by one vertex.
-    // The next vertex may also lie beyond the viewport (d3d7shade clip-diffuse-next-anchor-*).
-    // A lone left cut also advances the anchor when screen conversion clamps
-    // a bottom vertex. A polygon with additional cuts follows the usual rule.
-    let lower_left = any(0) && !any(1) && !any(2) && skip_bottom && poly.iter().any(|e| e.y < -e.w);
-    let diffuse = if lower_left || poly.first().is_some_and(clamped) {
-        FanDiffuse::NextVertex
-    } else if poly.iter().any(clamped) {
-        FanDiffuse::Clipped
-    } else {
-        FanDiffuse::Original
-    };
+    // In the last half pixel at an active far side the diffuse setup is
+    // unresolved (d3d7shade clip-order-fz153). Keep the original planes
+    // there. A skipped side that clamps a vertex needs the cut planes.
+    let fringe = |coord, edge: i64| coord > edge && coord <= edge.wrapping_add(8);
+    let in_fringe = v.iter().any(|&(x, y)| fringe(x, right) || fringe(y, bottom));
+    let clamped = poly.iter().any(|e| (!any(1) && e.x > e.w) || (!any(3) && e.y < -e.w));
+    let diffuse = if in_fringe && !clamped { FanDiffuse::Original } else { FanDiffuse::Clipped };
     let vertices = poly.iter().map(|e| Ok(TriVertex { pos: screen(e, w, h)?, attrs: e.a })).collect::<Res<_>>()?;
     Ok(TriCut::Fan { vertices, diffuse })
 }

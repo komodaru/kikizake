@@ -10,6 +10,11 @@ differently. So a model that breaks a clause on any short sequence fails, withou
     java -cp tla2tools.jar tlc2.TLC -workers auto -dump /tmp/GdiPath.dump -config GdiPath.cfg GdiPath.tla
     cargo run --release -- tla /tmp/GdiPath.dump
 
+CI runs every configuration at once and keeps each dump beside what made it (the jar, the
+configuration and the modules), so TLC runs again only when one of them changes:
+
+    cargo run --release -- tla --all tla2tools.jar spec/tla target/tla-dumps
+
 | spec | clauses | states (MaxOps) |
 |---|---|---|
 | GdiPath | BeginPath, EndPath, AbortPath, CloseFigure, GetPath, MoveToEx, LineTo (GDI.PATH.*, GDI.POS.MOVE) | 402,234 (5) |

@@ -2,10 +2,12 @@
 //! and allowed conversion pairs below are sets, independent of the
 //! implementation's group-search and element-layout predicates.
 use kikizake::{
+    case::parse_cases,
     lean::mirrors,
     model::{
         d3dres::{Dev, copy_compatible},
         dxgifmt::FORMATS,
+        run_case,
     },
 };
 
@@ -56,6 +58,42 @@ fn copyable_family_pairs() {
                     a.name,
                     b.name
                 );
+            }
+        }
+    }
+}
+
+/// WARP x86 (#661), 8x4 single-sample textures. Check the actual bytes:
+/// a zero-filled destination cannot distinguish ignoring a copy from clearing it.
+#[test]
+fn copy_preserves_or_replaces_every_row() {
+    for device in ["device10", "device11"] {
+        let mut groups: Vec<&[u32]> = vec![&[24], &[26], &[28, 29, 31]];
+        if device == "device10" {
+            groups.extend([&[41, 42][..], &[67][..]]);
+        } else {
+            groups.extend([&[41, 42, 67][..], &[87, 91][..], &[88][..]]);
+        }
+        for &group in &groups {
+            for &src in group {
+                for &dst in groups.iter().copied().flatten() {
+                    for op in ["copy 1 0", "copysub 1 0 0 0 0 0 0"] {
+                        let text = format!("case preserve\n{device}\n\
+                            tex 0 2 8 4 1 1 {src} 0 8 0 0 1 0 init 1 32 0\n\
+                            tex 1 2 8 4 1 1 {dst} 0 8 0 0 1 0 init 2 32 0\n\
+                            read 0 0 32 4 1\nread 1 0 32 4 1\n{op}\nread 1 0 32 4 1\nend\n");
+                        let out = run_case(&parse_cases(&text)[0]).unwrap();
+                        let reads: Vec<_> = out.split(|s| s == "read 4 1").skip(1).collect();
+                        let [source, before, after] = reads.as_slice() else { panic!("{text}{out:?}") };
+                        for rows in [source, before, after] {
+                            assert_eq!(rows.len(), 4, "{text}{out:?}");
+                            assert!(rows.iter().all(|row| row.len() == 64), "{text}{out:?}");
+                        }
+                        assert_ne!(source, before, "{text}");
+                        assert!(before.iter().any(|row| row.contains(|c| c != '0')), "{text}");
+                        assert_eq!(after, if group.contains(&dst) { source } else { before }, "{text}");
+                    }
+                }
             }
         }
     }

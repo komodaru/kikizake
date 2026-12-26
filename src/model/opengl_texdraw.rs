@@ -208,10 +208,6 @@ fn inner(l: &Level, one_d: bool) -> (u32, u32) {
 /// the levels a texture object samples, if it is complete (GL 1.1 3.8.8; texture.md 4.1)
 fn complete(o: &Object, one_d: bool) -> Option<Vec<&Level>> {
     let first = o.levels.first()?.as_ref()?;
-    // (a paletted level draws as no texture: MEASURED, golden opengl-32 / 64 tex-open-more-paletted)
-    if first.base == Base::Index {
-        return None;
-    }
     let (w0, h0) = inner(first, one_d);
     if w0 == 0 || h0 == 0 {
         return None;
@@ -235,11 +231,16 @@ fn complete(o: &Object, one_d: bool) -> Option<Vec<&Level>> {
 
 impl Bound<'_> {
     /// the texel at column i, row j of `level` (from 0 inside the border; the border at -1 and
-    /// the size, or the border color without one)
+    /// the size, or the border color without one). An index level draws its color table's entry:
+    /// the table of a texture that was given none holds one white RGBA entry (GL.TEX.PALETTE)
     fn fetch(&self, level: &Level, i: i64, j: i64) -> [f32; 4] {
         let b = i64::from(level.border);
         let (ci, cj) = (i.saturating_add(b), if self.one_d { 0 } else { j.saturating_add(b) });
         let got = u32::try_from(ci).ok().zip(u32::try_from(cj).ok()).filter(|(x, y)| *x < level.width && *y < level.height).and_then(|(x, y)| level.texel(x, y));
+        if level.base == Base::Index && got.is_some() {
+            hit(clause::GL_TEX_PALETTE);
+            return [1.0; 4];
+        }
         got.unwrap_or(self.border)
     }
 
@@ -398,15 +399,15 @@ pub fn env(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale:
         (Env::Modulate, Base::LuminanceAlpha) => [r * tr, g * tr, b * tr, a * ta],
         (Env::Modulate, Base::Intensity) => [r * tr, g * tr, b * tr, a * tr],
         (Env::Modulate, Base::Rgb) => [r * tr, g * tg, b * tb, a],
-        (Env::Modulate, Base::Rgba) => [r * tr, g * tg, b * tb, a * ta],
+        (Env::Modulate, Base::Rgba | Base::Index) => [r * tr, g * tg, b * tb, a * ta],
         (Env::Replace, Base::Alpha) => [r, g, b, sa * ta],
         (Env::Replace, Base::Luminance) => [sr * tr, sg * tr, sb * tr, a],
         (Env::Replace, Base::LuminanceAlpha) => [sr * tr, sg * tr, sb * tr, sa * ta],
         (Env::Replace, Base::Intensity) => [sr * tr, sg * tr, sb * tr, sa * tr],
         (Env::Replace | Env::Decal, Base::Rgb) => [sr * tr, sg * tg, sb * tb, a],
-        (Env::Replace, Base::Rgba) => [sr * tr, sg * tg, sb * tb, sa * ta],
+        (Env::Replace, Base::Rgba | Base::Index) => [sr * tr, sg * tg, sb * tb, sa * ta],
         (Env::Decal, Base::Alpha | Base::Luminance | Base::LuminanceAlpha | Base::Intensity) => c,
-        (Env::Decal, Base::Rgba) => {
+        (Env::Decal, Base::Rgba | Base::Index) => {
             let d = |tc: f32, x: f32, s: f32| (ta * tc) * s + (1.0 - ta) * x;
             [d(tr, r, sr), d(tg, g, sg), d(tb, b, sb), a]
         }
@@ -414,9 +415,7 @@ pub fn env(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale:
         (Env::Blend, Base::LuminanceAlpha) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), a * ta],
         (Env::Blend, Base::Intensity) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), mix(a, tr, ca)],
         (Env::Blend, Base::Rgb) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a],
-        (Env::Blend, Base::Rgba) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
-        // (a paletted texture is never bound: complete)
-        (Env::Modulate | Env::Replace | Env::Decal | Env::Blend, Base::Index) => c,
+        (Env::Blend, Base::Rgba | Base::Index) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
     }
 }
 
@@ -469,7 +468,7 @@ impl Ctx {
     /// blended, or into alpha bits, the open clause GL.RASTER.MODE
     fn fast_routine(&self, b: &Bound<'_>, mode: Env) -> Res<Option<FastRoutine>> {
         let Some(first) = b.levels.first() else { return Ok(None) };
-        let rgba_decal = mode == Env::Decal && first.base == Base::Rgba;
+        let rgba_decal = mode == Env::Decal && matches!(first.base, Base::Rgba | Base::Index);
         let generic = self.cap(ALPHA_TEST)
             || self.cap(STENCIL_TEST)
             || self.cap(COLOR_LOGIC_OP)
@@ -480,7 +479,7 @@ impl Ctx {
             || mode == Env::Blend
             || rgba_decal
             || b.min != Filter::Nearest
-            || b.levels.iter().any(|l| l.undefined())
+            || b.levels.iter().any(|l| l.base != Base::Index && l.undefined())
             || b.mag != Filter::Nearest
             || b.wrap != [Wrap::Repeat; 2]
             || first.border != 0
@@ -679,6 +678,10 @@ impl Ctx {
         };
         let fog_color: [f32; 4] = std::array::from_fn(|k| self.fog.color.get(k).copied().unwrap_or(0.0) * scale.get(k).copied().unwrap_or(S));
         let fast = if factors.is_some() { None } else { self.fast_routine(&bound, mode)? };
+        // (a fast routine reads an index level's bytes as colors, past their end: what it
+        // draws is what memory held, GL.TEX.PALETTE)
+        let unfixed = fast.is_some() && base == Base::Index;
+        let fast = if unfixed { None } else { fast };
         let mut frags = Vec::with_capacity(px.len());
         for (n, ((x, y, c, zf), stq)) in px.into_iter().enumerate() {
             if let Some(fast) = fast {
@@ -705,7 +708,12 @@ impl Ctx {
                 let rcp = 1.0 / qv;
                 (stq.at[0] * rcp, stq.at[1] * rcp, rho2(&stq, tri::float(i64::from(w0)), tri::float(i64::from(h0))))
             };
-            let texel = bound.sample(s, t, rho_used.then_some(rho));
+            let texel = if unfixed {
+                hit(clause::GL_UNDEFINED);
+                [f32::NAN; 4]
+            } else {
+                bound.sample(s, t, rho_used.then_some(rho))
+            };
             let c = env(mode, base, c.map(tri::narrow), texel, cc, scale);
             let c = match factors.as_ref().and_then(|f| f.get(n)) {
                 Some(f) => {

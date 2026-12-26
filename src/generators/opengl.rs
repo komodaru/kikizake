@@ -1082,6 +1082,14 @@ fn textures_more(s: &mut String, last: &mut String) {
     quad(s, 0.0, 0.0, 1.0, 1.0);
     read_all(s);
     writeln!(s, "glerr\nend");
+    // a texture of color indices given no color table, complete (NEAREST), under each
+    // environment on a fragment that is not white
+    for (name, env, mag) in [("modulate", 0x2100u32, 9728u32), ("replace", 0x1e01, 9728), ("decal", 0x2101, 9728), ("blend", 0xbe2, 9728), ("modulate-linear", 0x2100, 9729), ("replace-linear", 0x1e01, 9729)] {
+        head(s, &format!("tex-open-more-paletted-{name}"), 32);
+        writeln!(s, "gltex {T2} 0 0x80e5 4 4 0 0x1900 0x1401 24 16\ngl glTexParameteri {T2} 10241 9728\ngl glTexParameteri {T2} 10240 {mag}\ngl glTexEnvi 8960 8704 {env}\ngltexv env 8960 8705 f 0.25 0.5 0.75 1\ngl glEnable {T2}\ngl glClear 0x4000\ngl glColor4ub 200 150 100 180\ngl glBegin 7\ngl glTexCoord2f 0 0\ngl glVertex2f 0 0\ngl glTexCoord2f 1 0\ngl glVertex2f 16 0\ngl glTexCoord2f 1 1\ngl glVertex2f 16 16\ngl glTexCoord2f 0 1\ngl glVertex2f 0 16\ngl glEnd");
+        read_all(s);
+        writeln!(s, "glerr\nend");
+    }
     head(s, "tex-open-more-copypixels", 32);
     writeln!(s, "gldraw 16 16 0x1908 0x1401 25 1024\n{tex}gl glTexCoord2f 0.3 0.6\ngl glRasterPos2i 4 3\ngl glCopyPixels 1 1 6 5 0x1800");
     read_all(s);
@@ -3791,15 +3799,15 @@ fn gaps(s: &mut String) {
         writeln!(s, "glp glFeedbackBuffer ii 128 {ty} obuf\nglr glRenderMode i i 0x1c01\ngl glPassThrough 3.5\n{tri}\ngl glBegin 1\ngl glVertex2f 1 15\ngl glVertex2f 15 1\ngl glEnd\ngl glBegin 0\ngl glVertex2f 8 8\ngl glEnd\ngl glRasterPos2f 3 3\ngldraw 1 1 0x1908 0x1401 1 4\nglr glRenderMode i i 0x1c00\nglobuf f 96\nglerr\nend");
     }
     // vertex arrays in selection and feedback: the hits and tokens of the lines they expand to
-    // (GL.SELECT.INTERACTION)
+    // (GL.SELECT.ARRAY)
     head(s, "gap-select-6", 32);
     writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13 1 15\ngl glEnableClientState 0x8074\nglp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glDrawArrays 4 0 3\ngl glLoadName 8\nglp glDrawElements iii 1 2 0x1403 us 3 0\ngl glPushClientAttrib 2\ngl glDisableClientState 0x8074\ngl glPopClientAttrib\ngl glBegin 0\ngl glArrayElement 3\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf u 20\nglerr\nend");
     // display lists in selection: the compiled arrays read at compile time, a name pushed in a
-    // list staying pushed (GL.SELECT.INTERACTION)
+    // list staying pushed (GL.SELECT.LIST)
     head(s, "gap-select-7", 32);
     writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\ngl glNewList 1 0x1300\ngl glDrawArrays 4 0 3\ngl glEndList\ngl glNewList 2 0x1300\ngl glPushName 9\ngl glCallList 1\ngl glEndList\nglp glVertexPointer iii 2 0x1406 0 f 20 20 24 20 22 24\nglp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glCallList 2\ngl glLoadName 8\ngl glCallList 1\nglr glRenderMode i i 0x1c00\nglobuf u 20\nglerr\nend");
     // vertex arrays in feedback: glDrawArrays, glArrayElement in glBegin, glDrawElements
-    // (GL.SELECT.INTERACTION)
+    // (GL.SELECT.ARRAY)
     head(s, "gap-select-8", 32);
     writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\nglp glFeedbackBuffer ii 128 1536 obuf\nglr glRenderMode i i 0x1c01\ngl glPassThrough 3.5\ngl glDrawArrays 4 0 3\ngl glBegin 1\ngl glArrayElement 0\ngl glArrayElement 1\ngl glEnd\nglp glDrawElements iii 4 3 0x1401 b 0 1 2\nglr glRenderMode i i 0x1c00\nglobuf f 60\nglerr\nend");
     // evaluators in selection: an evaluated line and mesh hit as the lines they are
@@ -3927,7 +3935,7 @@ globuf f 8
 glerr
 end");
     // clipping in selection: the hit records carry the depth range of the clipped
-    // geometry (GL.SELECT.INTERACTION)
+    // geometry (GL.SELECT.TRIANGLE)
     head(s, "gap-select-19", 32);
     writeln!(s, "glp glSelectBuffer i 64 obuf
 glr glRenderMode i i 0x1c02
@@ -3961,7 +3969,7 @@ globuf u 20
 glerr
 end");
     // the 3D feedback types: window depth in the 3D tokens, colors in the color types,
-    // glCallLists replaying in selection (GL.SELECT.INTERACTION)
+    // glCallLists replaying in selection (GL.SELECT.LIST)
     head(s, "gap-select-20", 32);
     writeln!(s, "glp glFeedbackBuffer ii 64 1538 obuf
 glr glRenderMode i i 0x1c01
@@ -3989,8 +3997,8 @@ glr glRenderMode i i 0x1c00
 globuf u 8
 glerr
 end");
-    // culling reaches selection: culled triangles do not hit, and the viewport transform
-    // applies to the hit geometry (GL.SELECT.INTERACTION)
+    // The first two triangles distinguish front and back culling (GL.SELECT.TRIANGLE).
+    // The viewport changes keep front culling active (GL.SELECT.INTERACTION).
     head(s, "gap-select-21", 32);
     writeln!(s, "glp glSelectBuffer i 64 obuf
 glr glRenderMode i i 0x1c02

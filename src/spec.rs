@@ -2,7 +2,7 @@
 //! and source. The models name each clause they apply (`hit`); a case that reaches an `open`
 //! clause is unmodelled (Fail::Unmodeled(id)). The coverage of a run is the set of clauses hit.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -84,37 +84,37 @@ impl std::fmt::Debug for OpenId {
 include!(concat!(env!("OUT_DIR"), "/clauses.rs"));
 
 /// Record each distinct generated clause once. A direct slot check avoids
-/// searching a tree of strings on every model operation; take still returns
-/// the same ordered set of names.
+/// searching a tree of strings on every model operation. Only the first hit
+/// borrows the pending list; take still returns the same ordered set of names.
 struct Hits {
-    seen: [bool; clause::ALL.len()],
-    pending: Vec<ClauseId>,
+    seen: [Cell<bool>; clause::ALL.len()],
+    pending: RefCell<Vec<ClauseId>>,
 }
 
 impl Hits {
     const fn new() -> Self {
-        Self { seen: [false; clause::ALL.len()], pending: Vec::new() }
+        Self { seen: [const { Cell::new(false) }; clause::ALL.len()], pending: RefCell::new(Vec::new()) }
     }
 
     #[inline]
-    fn insert(&mut self, id: ClauseId) {
+    fn insert(&self, id: ClauseId) {
         // The generated slot is always present. Even an unexpected slot must
         // not lose evidence: it takes the fallback path and is deduplicated
         // when the ordered set is returned.
-        if let Some(seen) = self.seen.get_mut(id.1) {
-            if *seen {
+        if let Some(seen) = self.seen.get(id.1) {
+            if seen.get() {
                 return;
             }
-            *seen = true;
+            seen.set(true);
         }
-        self.pending.push(id);
+        self.pending.borrow_mut().push(id);
     }
 
-    fn take(&mut self) -> BTreeSet<&'static str> {
-        let seen = &mut self.seen;
-        self.pending.drain(..).map(|id| {
-            if let Some(slot) = seen.get_mut(id.1) {
-                *slot = false;
+    fn take(&self) -> BTreeSet<&'static str> {
+        let seen = &self.seen;
+        self.pending.borrow_mut().drain(..).map(|id| {
+            if let Some(slot) = seen.get(id.1) {
+                slot.set(false);
             }
             id.as_str()
         }).collect()
@@ -122,7 +122,7 @@ impl Hits {
 }
 
 thread_local! {
-    static HITS: RefCell<Hits> = const { RefCell::new(Hits::new()) };
+    static HITS: Hits = const { Hits::new() };
 }
 
 /// the model applies clause `id`
@@ -130,14 +130,14 @@ thread_local! {
 pub fn hit(id: ClauseId) {
     // (Kani's compiler cannot take the thread-local set; the proofs need no coverage)
     #[cfg(not(kani))]
-    HITS.with(|h| h.borrow_mut().insert(id));
+    HITS.with(|h| h.insert(id));
     #[cfg(kani)]
     let _ = id;
 }
 
 /// the clauses hit since the last call
 pub fn take() -> BTreeSet<&'static str> {
-    HITS.with(|h| h.borrow_mut().take())
+    HITS.with(Hits::take)
 }
 
 /// every suite's cases through the models: clause -> the cases ("suite:case") that reach it
@@ -194,6 +194,98 @@ mod hit_tests {
             hit(id);
         }
         assert_eq!(take(), want);
+    }
+
+    #[test]
+    fn recursive_hits_and_fallback_match_an_ordered_reference() {
+        fn visit(depth: usize, seed: usize, expected: &mut BTreeSet<&'static str>) {
+            let known = clause::ALL[(seed * 17 + depth) % clause::ALL.len()];
+            let unknown = ClauseId("test-only fallback", usize::MAX);
+            let alias = ClauseId(known.as_str(), clause::ALL.len());
+            for id in [known, unknown, alias, known, unknown] {
+                hit(id);
+                expected.insert(id.as_str());
+            }
+            if depth != 0 {
+                visit(depth - 1, seed + 1, expected);
+            }
+            // Include resets while an outer call is still on the stack.
+            if depth % 5 == 0 {
+                assert_eq!(take(), std::mem::take(expected));
+                assert!(take().is_empty());
+            }
+            hit(known);
+            expected.insert(known.as_str());
+        }
+        let _ = take();
+        for seed in 0..32 {
+            let mut expected = BTreeSet::new();
+            visit(32, seed, &mut expected);
+            assert_eq!(take(), expected);
+            assert!(take().is_empty());
+        }
+    }
+
+    #[test]
+    fn concurrent_threads_have_independent_repeated_resets_and_exit() {
+        const WORKERS: usize = 8;
+        const FALLBACK: [&str; WORKERS] = [
+            "test-fallback-0", "test-fallback-1", "test-fallback-2", "test-fallback-3",
+            "test-fallback-4", "test-fallback-5", "test-fallback-6", "test-fallback-7",
+        ];
+        let _ = take();
+        let parent = clause::ALL.last().copied().unwrap();
+        hit(parent);
+        let barrier = std::sync::Barrier::new(WORKERS + 1);
+        std::thread::scope(|scope| {
+            let mut threads = Vec::new();
+            for (worker, &name) in FALLBACK.iter().enumerate() {
+                let barrier = &barrier;
+                threads.push(scope.spawn(move || {
+                    barrier.wait();
+                    assert!(take().is_empty());
+                    let fallback = ClauseId(name, usize::MAX);
+                    let mut expected: BTreeSet<_> = clause::ALL.iter().skip(worker)
+                        .step_by(WORKERS).map(|id| id.as_str()).collect();
+                    expected.insert(name);
+                    for _ in 0..128 {
+                        for &id in clause::ALL.iter().skip(worker).step_by(WORKERS) {
+                            hit(id);
+                            hit(id);
+                        }
+                        hit(fallback);
+                        hit(fallback);
+                        assert_eq!(take(), expected);
+                        assert!(take().is_empty());
+                    }
+                    // Deliberately leave pending evidence to be dropped at thread exit.
+                    hit(fallback);
+                }));
+            }
+            barrier.wait();
+            assert_eq!(take(), BTreeSet::from([parent.as_str()]));
+            for thread in threads {
+                thread.join().unwrap();
+            }
+        });
+        assert!(take().is_empty());
+        std::thread::spawn(|| assert!(take().is_empty())).join().unwrap();
+    }
+
+    #[test]
+    fn pending_trace_survives_unwind_and_can_be_reset() {
+        let _ = take();
+        let known = clause::ALL.first().copied().unwrap();
+        let unknown = ClauseId("test-fallback-unwind", usize::MAX);
+        assert!(std::panic::catch_unwind(|| {
+            hit(known);
+            hit(unknown);
+            panic!("test-only unwind");
+        }).is_err());
+        assert_eq!(take(), BTreeSet::from([known.as_str(), unknown.as_str()]));
+        assert!(take().is_empty());
+        hit(known);
+        assert_eq!(take(), BTreeSet::from([known.as_str()]));
     }
 
     #[test]

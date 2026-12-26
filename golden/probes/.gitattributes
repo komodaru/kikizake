@@ -1,3 +1,5 @@
 # Windows' answers and the probes' inputs hash (src) are LF bytes: a CRLF checkout
 # (core.autocrlf) would corrupt both the comparison and the hash.
 * text eol=lf
+# PNG signatures and compressed image bytes must survive Git checkout and add.
+*.png binary

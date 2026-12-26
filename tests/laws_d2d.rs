@@ -4443,6 +4443,26 @@ want {want:?}");
     }
     assert!(total >= 900, "the widening matrix itself is incomplete: {total}");
 }
+/// #13: x86, ACP 932, geometry sink only. The middle 4-to-3 boundary
+/// stays put even though translation changes the other three. Compare
+/// every vertex bit and triangle order, including the reflected paths.
+#[test]
+fn asymmetric_arch_tessellation_boundaries_x86() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let input = include_str!("fixtures/d2d_asymmetric_arch.txt").replace("\r\n", "\n");
+        let golden = include_str!("fixtures/d2d_asymmetric_arch.stdout.txt").replace("\r\n", "\n");
+        let cases = parse_cases(&input);
+        assert_eq!(cases.len(), 4);
+        for case in cases {
+            let expected = golden_case(&golden, &case.name);
+            assert_eq!(expected.len(), 12);
+            assert_eq!(run_case(&case).unwrap(), expected, "{}", case.name);
+        }
+    });
+}
+
 /// Geometry area and fill tessellation are fixed by the native path/area/tessellation matrix:
 /// control-point scaling and flattening, crossing cuts, sweep-order boundary exchange, huge
 /// coordinates, exact rectangle fast paths, hollow figures, workspace recuts and degenerate ears.
@@ -4450,9 +4470,11 @@ want {want:?}");
 #[test]
 fn area_and_tessellation_native_case_matrix_is_exact() {
     fitted();
+    let arch = include_str!("fixtures/d2d_centered_arch.txt").replace("\r\n", "\n");
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2d-centered-arch", arch.as_str(), include_str!("fixtures/d2d_centered_arch.stdout.txt").replace("\r\n", "\n")),
     ];
     let mut total = 0usize;
     for (suite, cases, golden) in suites {
