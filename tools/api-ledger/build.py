@@ -71,6 +71,14 @@ NATIVE_API_TESTS = {
             FDICopy FDICreate FDIDestroy FDIIsCabinet FDITruncateCabinet
         """,
     },
+    "tests/windows_restart_manager_api.rs": {
+        "empty_session_shutdown_restart_cancel_and_join_execute": """
+            RmStartSession RmJoinSession RmEndSession RmCancelCurrentTask RmShutdown RmRestart
+        """,
+        "file_resources_getlist_and_file_filters_roundtrip": """
+            RmRegisterResources RmGetList RmAddFilter RmGetFilterList RmRemoveFilter
+        """,
+    },
     "tests/windows_websocket_api.rs": {
         "websocket_handshake_messages_actions_abort_and_delete_execute": """
             WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
