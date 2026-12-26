@@ -1639,7 +1639,7 @@ impl Gdi {
         }
         let small_reduction = super::arch() == 32
             && match (src.bpp, dest.s.bpp) {
-                (16, 16) => true,
+                (16, 16 | 32) => true,
                 (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
                 _ => false,
             }

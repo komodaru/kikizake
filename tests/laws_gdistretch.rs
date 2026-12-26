@@ -1056,6 +1056,70 @@ fn small_reductions(bits: u32, checked: bool, hashes: [u32; 4]) {
     });
 }
 
+/// Windows x86 #655. RGB555 and RGB565 to a 32 bpp DIB filled with 0xf7.
+/// Include all four destination bytes, including the high byte, in the fold.
+#[test]
+fn small_16_to_32_reductions() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (checked, hashes) in [
+            (false, [0x26491bc1u32, 0x80cc18cf]),
+            (true, [0x0a6ad410, 0x262ae09e]),
+        ] {
+            let mut seed = 0u32;
+            let pairs = [false, true];
+            for (source, expected) in zip_eq(pairs, hashes) {
+                let mut hash = 0u32;
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(32, 32, 32, false, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, source, true, Vec::new())));
+                for sw in 2..=12 {
+                    for sh in 2..=12 {
+                        for w in 1..sw {
+                            for h in 1..sh {
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                                if checked {
+                                    let src = &mut g.slots[1].as_mut().unwrap().s;
+                                    let x = (sw - 2) / 2;
+                                    let y = (sh - 2) / 2;
+                                    for j in y..y + 2 {
+                                        for i in x..x + 2 {
+                                            let factor = if (i + j) % 2 == 0 { 391 } else { 113 };
+                                            let value = (seed * factor) & 65535;
+                                            src.set(i, j, value);
+                                        }
+                                    }
+                                }
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0xf7);
+                                }
+                                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[0].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        for byte in image.get(x, y).to_le_bytes() {
+                                            hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(hash, expected, "{source} {checked}");
+            }
+            assert_eq!(seed, 8712);
+        }
+    });
+}
+
 /// x86 #655. The three equal differences of 5958 in the second impulse
 /// together reach a byte boundary that rounding each direction misses.
 #[test]
