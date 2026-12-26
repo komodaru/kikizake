@@ -965,3 +965,57 @@ fn large_packed_to_indexed() {
         }
     }
 }
+
+/// Windows x86 #655. Fold the two bytes of each output pixel in DIB order.
+/// Each size tuple advances the seed once, including across format pairs.
+#[test]
+fn small_16_enlargements() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        for (src565, dst565, expected) in [
+            (false, false, 0xfedbb7e8u32), (false, true, 0xb311821d),
+            (true, false, 0xda2dc400), (true, true, 0xe23582a5),
+        ] {
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(32, 32, 16, dst565, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, src565, true, Vec::new())));
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in sw..=12 {
+                        for h in sh..=12 {
+                            if (w, h) == (sw, sh) {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for row in &mut g.slots[1].as_mut().unwrap().s.rows {
+                                for byte in row {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0);
+                            }
+                            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..h {
+                                for x in 0..w {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(2) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{src565} {dst565}");
+        }
+        assert_eq!(seed, 23760);
+    });
+}
