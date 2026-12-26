@@ -22,6 +22,7 @@ import mfengine_results
 import mfreader_results
 import mfwmv_results
 import security_results
+import d3d7state_results
 import d3d9sb_results
 import mfsession_results
 import mfvideo_results
@@ -51,6 +52,7 @@ X86_PROBES = {
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
     "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
     "security": (security_results.SOURCE, security_results.bind),
+    "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
     "d3d9sb": (d3d9sb_results.SOURCE, d3d9sb_results.bind),
     "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
     "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
