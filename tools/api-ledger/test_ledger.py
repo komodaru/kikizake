@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_mfvideo_results import MfvideoResults
 from test_user_results import UserResults
 from test_versions_results import VersionsResults
 from test_smallapis_results import SmallApisResults
