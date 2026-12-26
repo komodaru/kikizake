@@ -251,8 +251,8 @@ pub fn htlarge() -> String {
             s.push_str("fill 1 73\n");
         }
         s.push_str("poke 1 0 0 00000000\npoke 1 1 0 ff000000\npoke 1 0 1 00ff0000\npoke 1 1 1 0000ff00\n");
-        for i in 1..colours {
-            let (x, y) = (i % w, i / w);
+        let pixels = (0..h).flat_map(|y| (0..w).map(move |x| (x, y)));
+        for (i, (x, y)) in (0..colours).zip(pixels) {
             if x >= 2 || y >= 2 {
                 writeln!(s, "poke 1 {x} {y} {:02x}{:02x}0100", i & 255, i >> 8);
             }
