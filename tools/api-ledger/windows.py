@@ -17,6 +17,7 @@ from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
+import mfdxgi_results
 import mfsession_results
 import mfvideo_results
 import user_results
@@ -40,6 +41,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
     "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
     "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
     "user": (user_results.SOURCE, user_results.bind),
