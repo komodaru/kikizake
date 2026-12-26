@@ -11,6 +11,112 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// All boxes at the origin with sides 2..12, both directions and all
+/// eleven measured pens. The digests include every x, y and point type.
+#[test]
+fn ellipse_widening_box_sweep() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (style, width, expected) in [
+            (0, 1, 0xddcf4a2cu32), (0, 3, 0xdf5f7cfb),
+            (0x10000, 3, 0xdf5f7cfb), (0x10100, 4, 0x382d2db9),
+            (0x10200, 3, 0xae62396d), (0x11000, 5, 0xa32d2f08),
+            (0x12000, 5, 0xa32d2f08), (0x11000, 3, 0xae62396d),
+            (0x12000, 3, 0xae62396d), (0x10000, 5, 0x78bd19fb),
+            (0x10200, 5, 0xa32d2f08),
+        ] {
+            let op = if style == 0 { "pen" } else { "extpen" };
+            let mut hash = 0u32;
+            let mut count = 0;
+            for dir in 1..=2 {
+                for w in 2..=12 {
+                    for h in 2..=12 {
+                        let input = format!("case e\ndib 0 16 16 8\n{op} 0 {style:#x} {width} #ffffff\narcdir 0 {dir}\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\nwiden 0\ngetpath 0\nend\n");
+                        let result = run_case(&parse_cases(&input)[0]);
+                        if w <= 4 && h <= 2 + dir {
+                            assert!(matches!(result, Err(model::Fail::Unmodeled(_))), "{input}");
+                            continue;
+                        }
+                        count += 1;
+                        for line in result.unwrap_or_else(|e| panic!("{input} {e:?}")) {
+                            if let Some(point) = line.strip_prefix("pt ") {
+                                for field in point.split_whitespace() {
+                                    let v = field.parse::<i32>().unwrap();
+                                    hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(v.to_le_bytes()));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(count, 227);
+            assert_eq!(hash, expected, "{op} {style:#x} {width}");
+        }
+    });
+}
+
+#[test]
+fn direct_ellipse_widening() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        let cases = parse_cases(include_str!("../cases/path.txt"));
+        let expected = kikizake::case::parse_output(include_str!("../golden/path-32/stdout.txt"));
+        let mut checked = 0;
+        for (name, lines) in expected.cases {
+            if name.starts_with("widen-") && name.ends_with("-4") {
+                let case = cases.iter().find(|c| c.name == name).unwrap();
+                assert_eq!(run_case(case).unwrap(), lines, "{name}");
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 7);
+        for (w, h, before) in [(2, 2, ""), (2, 13, ""), (2, 21, ""), (2, 4, "flatten 0\n")] {
+            let text = format!("case e\ndib 0 16 16 8\npen 0 0 3 #ffffff\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\n{before}widen 0\ngetpath 0\nend\n");
+            assert!(matches!(run_case(&parse_cases(&text)[0]), Err(model::Fail::Unmodeled(_))));
+        }
+    });
+}
+
+#[test]
+fn widened_paths_match_recorded_x86_vertices() {
+    let cases = parse_cases(include_str!("../cases/path.txt"));
+    let expected = kikizake::case::parse_output(include_str!("../golden/path-32/stdout.txt"));
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Answered };
+    ctx.evaluate(|| {
+        let mut checked = 0;
+        for (name, lines) in expected.cases {
+            if name.starts_with("widen-") {
+                let case = cases.iter().find(|c| c.name == name).unwrap();
+                assert_eq!(run_case(case).unwrap(), lines, "{name}");
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 21);
+    });
+}
+
+#[test]
+fn widening_retains_ellipse_tangents_only_for_two_edges_per_quarter() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Answered };
+    ctx.evaluate(|| {
+        for (w, h, count) in [(2, 2, 5), (2, 4, 9), (3, 4, 9), (2, 13, 13), (2, 21, 17)] {
+            let run = |ops: &str| {
+                let text = format!("case e\ndib 0 16 16 8\npen 0 0 3 #ffffff\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\n{ops}\ngetpath 0\nend\n");
+                let lines = run_case(&parse_cases(&text)[0]).unwrap();
+                lines.into_iter().filter(|s| s.starts_with("pt ")).collect::<Vec<_>>()
+            };
+            assert_eq!(run("flatten 0").len(), count);
+            let direct = run("widen 0");
+            let lines = run("flatten 0\nwiden 0");
+            if count == 9 {
+                assert_ne!(direct, lines);
+            } else {
+                assert_eq!(direct, lines);
+            }
+        }
+    });
+}
+
 /// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
 /// rectangles from runs of equal four-bit rows, independently of region operations.
 #[test]
@@ -1218,6 +1324,231 @@ fn extpen_creation_grid() {
         }
     }
     assert_eq!(widths.len(), 33);
+}
+
+fn rectangle_commands(poly: usize, dir: i32, w: i32, h: i32) -> String {
+    if poly == 0 {
+        format!("rectangle 0 2 3 {} {}\n", w + 2, h + 3)
+    } else {
+        let corners = [(w + 1, 3), (2, 3), (2, h + 2), (w + 1, h + 2)];
+        let step = if dir == 1 { 1 } else { 3 };
+        let mut shape = String::new();
+        for i in 0..4 {
+            let (x, y) = corners[(poly - 1 + step * i) % 4];
+            let op = if i == 0 { "moveto" } else { "lineto" };
+            shape.push_str(&format!("{op} 0 {x} {y}\n"));
+        }
+        shape.push_str("closefig 0\n");
+        shape
+    }
+}
+
+/// Windows x86 #656. Fold each GetPath count followed by all (x, y, type)
+/// triples, in direction, width and height order, separately for each start.
+#[test]
+fn rectangle_widening_box_sweep() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (poly, expected) in [0xb82cc522u32, 0x645a2246, 0x5988ee34, 0xb49539f4, 0xcabe9fe2].into_iter().enumerate() {
+            let mut hash = 0u32;
+            for dir in 1..=2 {
+                for w in 2..=12 {
+                    for h in 2..=12 {
+                        let shape = rectangle_commands(poly, dir, w, h);
+                        let input = format!("case r\ndib 0 16 16 8\nextpen 0 0x10200 3 #ffffff\narcdir 0 {dir}\nbeginpath 0\n{shape}endpath 0\nwiden 0\ngetpath 0\nend\n");
+                        let result = run_case(&parse_cases(&input)[0]).unwrap_or_else(|e| panic!("{input} {e:?}"));
+                        let points: Vec<_> = result.iter().filter_map(|line| line.strip_prefix("pt ")).collect();
+                        hash = hash.wrapping_mul(31).wrapping_add(u32::try_from(points.len()).unwrap());
+                        for field in points.iter().flat_map(|point| point.split_whitespace()) {
+                            let v = field.parse::<i32>().unwrap();
+                            hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(v.to_le_bytes()));
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "poly {poly}");
+        }
+    });
+}
+
+/// At 1/16 pixel resolution, compare every coordinate and PT_* byte,
+/// including the extra support vertex of a clockwise round join.
+fn widened_path_hash(mut hash: u32, pen: &str, dir: i32, shape: &str) -> u32 {
+    let input = format!("case r\ndib 0 16 16 8\n{pen}\narcdir 0 {dir}\nbeginpath 0\n{shape}endpath 0\nwiden 0\nmapmode 0 8\nwinext 0 16 16\nvpext 0 1 1\ngetpath 0\nend\n");
+    let lines = run_case(&parse_cases(&input)[0]).unwrap_or_else(|e| panic!("{input} {e:?}"));
+    assert!(lines.iter().any(|s| s == "widen 1"));
+    for line in lines {
+        if let Some(fields) = line.strip_prefix("path ").or_else(|| line.strip_prefix("pt ")) {
+            for n in fields.split_whitespace() {
+                let bits = n.parse::<i32>().unwrap().to_le_bytes();
+                hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(bits));
+            }
+        }
+    }
+    hash
+}
+
+#[test]
+fn rectangle_widening_join_grid() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (pen, expected) in [
+            ("pen 0 0 1 #ffffff", 0xdeab2c70u32), ("pen 0 0 3 #ffffff", 0x1bfb8625),
+            ("extpen 0 0x10000 3 #ffffff", 0x1bfb8625), ("extpen 0 0x10100 4 #ffffff", 0x84d419f5),
+            ("extpen 0 0x11000 5 #ffffff", 0x4f25d340), ("extpen 0 0x12000 5 #ffffff", 0xb7dae340),
+        ] {
+            let mut hash = 0;
+            for dir in 1..=2 {
+                for poly in 0..=4 {
+                    for w in 2..=12 {
+                        for h in 2..=12 {
+                            hash = widened_path_hash(hash, pen, dir, &rectangle_commands(poly, dir, w, h));
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{pen}");
+        }
+    });
+}
+
+#[test]
+fn rectangle_widening_miter_limits() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        let shape = "rectangle 0 2 3 12 9\n";
+        for (dir, stages) in [
+            (1, [0x7ba2060e, 0xbf83e24f, 0x5a1bfb4d, 0x7b431392]),
+            (2, [0xb2ab698e, 0x774226d5, 0xdba59e13, 0xab1c2b92]),
+        ] {
+            // Adjacent FLOAT limits leave 0, 1, 3 and 4 tips respectively.
+            for (i, at) in [0x3f90d0c3, 0x3fb89aae, 0x3fd93925].into_iter().enumerate() {
+                for (bits, expected) in [(at - 1, stages[i]), (at, stages[i + 1])] {
+                    let pen = |style| format!("extpen 0 {style:#x} 5 #ffffff\nmiter 0 {}", f32::from_bits(bits));
+                    assert_eq!(widened_path_hash(0, &pen(0x11000), dir, shape), stages[0]);
+                    assert_eq!(widened_path_hash(0, &pen(0x12000), dir, shape), expected);
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn open_miter_grid() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        // x86 GetPath in sixteenths, folding every count, coordinate and type.
+        for (width, expected) in zip_eq(1..=6, [0x4f9677bc, 0xe36f2188, 0x58a9c1dc, 0x4e6e8cf0, 0x2a8e7478, 0x6ed746b0]) {
+            let mut hash = 0;
+            for style in [0x12000, 0x12200] {
+                for limit in [2, 10] {
+                    let pen = format!("extpen 0 {style:#x} {width} #ffffff\nmiter 0 {limit}");
+                    for u in [-1, 1] {
+                        for v in [-1, 1] {
+                            for f in [-1, 1] {
+                                for i in 2..=13 {
+                                    let (x, y) = (8*u*f, v*f);
+                                    let (a, b) = (x - 9*u, y + i*v);
+                                    let shape = format!("polyline 0 0 0 {x} {y} {a} {b} {x} {}\n", b + 3*v);
+                                    hash = widened_path_hash(hash, &pen, 1, &shape);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "width {width}");
+        }
+        // At scale 23 the second tip is (-63,21) relative to the bend,
+        // while the neighboring scale 22 gives (-64,22).
+        let mut hash = 0;
+        for scale in 1..=512 {
+            let (a, b) = (8 - 9*scale, 1 + 13*scale);
+            let shape = format!("polyline 0 0 0 8 1 {a} {b} {} {}\n", a + 9, b + 3);
+            hash = widened_path_hash(hash, "extpen 0 0x12200 5 #ffffff", 1, &shape);
+        }
+        assert_eq!(hash, 0xb61dd8f1);
+    });
+}
+
+#[test]
+fn open_miter_scope() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (width, limit, points) in [
+            (5, 3, "0 0 8 1 -1 14 8 17"),
+            (5, 10, "0 0 1 1 2 2 3 2"),
+            (5, 10, "0 0 1 1 2 1 0 0"),
+            (4, 10, "0 0 8 1 -13 14 -4 17"),
+        ] {
+            let input = format!("case p\ndib 0 16 16 8\nextpen 0 0x12000 {width} #ffffff\nmiter 0 {limit}\nbeginpath 0\npolyline 0 {points}\nendpath 0\nwiden 0\nend\n");
+            assert!(matches!(run_case(&parse_cases(&input)[0]), Err(model::Fail::Unmodeled(_))));
+        }
+    });
+}
+
+#[test]
+fn open_join_grid() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (pen, grid, random) in [
+            ("pen 0 0 1 #ffffff", 0x2d541f40, 0x648c79bc),
+            ("pen 0 0 3 #ffffff", 0x57a443c0, 0x0c84274e),
+            ("extpen 0 0x10000 3 #ffffff", 0x57a443c0, 0x0c84274e),
+            ("extpen 0 0x10100 4 #ffffff", 0xa8e04ad0, 0x384da6f9),
+            ("extpen 0 0x10200 3 #ffffff", 0x0ddae680, 0x75ee3f31),
+            ("extpen 0 0x11000 5 #ffffff", 0x1c2fde80, 0x1aac4304),
+        ] {
+            let check = |hash, [x, y, a, b, c, d]: [i32; 6]| {
+                let (u, v) = (x + a, y + b);
+                let shape = format!("polyline 0 0 0 {x} {y} {u} {v} {} {}\n", u + c, v + d);
+                widened_path_hash(hash, pen, 1, &shape)
+            };
+            let mut hash = 0;
+            for x in 4..=10 {
+                for a in 2..=8 {
+                    for c in 5..=12 {
+                        for b in 5..=9 {
+                            hash = check(hash, [x, 1, -a, b, c, 3]);
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, grid, "{pen} near widen-*-11");
+            let mut seed = 883747u32;
+            let mut hash = 0;
+            let mut count = 0;
+            for _ in 0..10_000 {
+                let edges @ [x, y, a, b, c, d] = std::array::from_fn(|_| {
+                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                    i32::try_from((seed >> 12) % 41).unwrap() - 20
+                });
+                if x*b == y*a || a*d == b*c || (x+a+c == 0 && y+b+d == 0) {
+                    continue;
+                }
+                hash = check(hash, edges);
+                count += 1;
+            }
+            assert_eq!(count, 9894);
+            assert_eq!(hash, random, "{pen} all directions");
+        }
+    });
+}
+
+#[test]
+fn open_join_scope() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (width, points) in [
+            (3, "0 0 1 1 2 2 3 2"),
+            (3, "0 0 1 1 2 1 0 0"),
+            (3, "0 0 8 1 -13 14 -4 17"),
+            (4, "0 0 8 1 -1 14 8 17"),
+        ] {
+            let input = format!("case p\ndib 0 16 16 8\nextpen 0 0x10200 {width} #ffffff\nbeginpath 0\npolyline 0 {points}\nendpath 0\nwiden 0\nend\n");
+            assert!(matches!(run_case(&parse_cases(&input)[0]), Err(model::Fail::Unmodeled(_))));
+        }
+    });
 }
 
 /// Invert both patrop transforms analytically in half units. At a boundary,
