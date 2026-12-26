@@ -1662,7 +1662,8 @@ impl Gdi {
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
         let mixed_format = |s: &Surf| s.bpp == 32 || (s.bpp == 4 && s.pal.len() == 16);
-        let small_mixed = super::arch() == 32 && mixed_format(src) && mixed_format(&dest.s)
+        let small_mixed = super::arch() == 32
+            && ((mixed_format(src) && mixed_format(&dest.s)) || (src.bpp == 16 && dest.s.bpp == 16))
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w));
         let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
