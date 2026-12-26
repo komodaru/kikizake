@@ -165,3 +165,12 @@ nothing back. A piece that does not fit fills the buffer, and whole buffers of a
 written from it directly. `malloc`, `calloc` and `realloc` give addresses that are multiples of 16
 (NULL and ENOMEM for sizes no machine has), `free` of what they did not give is an `abort`, and
 `snprintf` returns the length it would write.
+
+## Objective-C
+
+`mac/objc/*.m` are programs of the Objective-C runtime: messages, `super`, categories, reference
+counts, autorelease pools, what ARC releases, a selector no class has, and `NSString` with its case
+mappings over every code point. They declare what they
+use and need no SDK header, so an implementation can build the same sources on Linux.
+`objc/run.sh` builds them on the Mac against macOS' libobjc (the job `objc` of the workflow
+`macos`); `objc/golden/` holds what each wrote through a pipe and its exit status.
