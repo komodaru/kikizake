@@ -893,6 +893,77 @@ fn large_indexed_both() {
     }
 }
 
+/// x86 #655. Fold all 128 bytes of each 16x16 DIB, including the preserved
+/// nibbles next to odd destination coordinates and odd widths.
+#[test]
+fn small_packed_enlarge() {
+    check_packed(false, 5940, [0x9119f846, 0x2f6219d7, 0xbfcd1116, 0xee1f3200]);
+}
+
+#[test]
+fn small_packed_reduce() {
+    check_packed(true, 4356, [0x11aeb4e4, 0x8c65c8b3, 0x45bca91c, 0x37824e9c]);
+}
+
+fn check_packed(reduce: bool, count: u32, expected: [u32; 4]) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (kind, want) in expected.into_iter().enumerate() {
+            let mut pal = kikizake::model::gdi::default_palette(4);
+            if kind >= 2 {
+                pal = (0..16).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+                pal[1] = 0x320000;
+                pal[4] = 0x0000c8;
+            }
+            let checker = kind % 2 == 1;
+            let (sx, sy, dx, dy) = if checker { (1, 2, 3, 4) } else { (0, 0, 0, 0) };
+            let mut seed = 0u32;
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(16, 16, 4, false, true, pal.clone()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 4, false, true, pal)));
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in 1..=12 {
+                        for h in 1..=12 {
+                            let enlarge = w >= sw && h >= sh && (w, h) != (sw, sh);
+                            let selected = if reduce { w < sw && h < sh } else { enlarge };
+                            if !selected {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            let src = &mut g.slots[1].as_mut().unwrap().s;
+                            for byte in src.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            if checker {
+                                let (x, y) = (sx + (sw - 1) / 2, sy + (sh - 1) / 2);
+                                src.set(x, y, 1);
+                                src.set(x + 1, y, 4);
+                                src.set(x, y + 1, 4);
+                                src.set(x + 1, y + 1, 1);
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0x56);
+                            }
+                            assert!(g.stretch(0, dx, dy, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                            for byte in g.slots[0].as_ref().unwrap().s.rows.iter().flatten() {
+                                hash = hash.wrapping_mul(31).wrapping_add(u32::from(*byte));
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(seed, count);
+            assert_eq!(hash, want, "{kind}");
+        }
+    });
+}
+
 /// x86 #655. Each input is measured as a packed DIB and as expanded RGB.
 /// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
 #[test]

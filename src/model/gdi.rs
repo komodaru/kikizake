@@ -1665,6 +1665,10 @@ impl Gdi {
         let small_mixed = super::arch() == 32 && mixed_format(src) && mixed_format(&dest.s)
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w));
+        let small_packed = super::arch() == 32 && src.bpp == 4 && dest.s.bpp == 4
+            && src.pal.len() == 16 && dest.s.pal.len() == 16 && rop.to_le_bytes()[2] == 0xcc
+            && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
+            && ((w >= sw && h >= sh && (w > sw || h > sh)) || (w < sw && h < sh));
         let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
             && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
@@ -1702,7 +1706,7 @@ impl Gdi {
             }
             && !outside;
         let small_mixed = small_mixed && !outside;
-        if outside || (!large && !small_mixed && !small_16 && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small_mixed && !small_packed && !small_16 && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1896,9 +1900,12 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
-        if small_16 {
-            // This buffer is BGR. Select the diagonal by 4R + 8G + B.
-            despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+        if small_packed || small_16 {
+            let mild = |s: i32, d: i32| s.wrapping_mul(2) < d.wrapping_mul(3).wrapping_add(2);
+            if mild(sw, w) && mild(sh, h) {
+                // This buffer is BGR. Select the diagonal by 4R + 8G + B.
+                despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+            }
         } else {
             halftone_despeckle(&mut rect, swu, shu);
         }
