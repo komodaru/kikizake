@@ -1635,8 +1635,7 @@ impl Gdi {
             return Ok(false);
         }
         if super::arch() == 32 && k != ks && rop == 0xcc0020
-            && (sx, sy, sw, sh) == (0, 0, src.w, src.h)
-            && let Some(image) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
+            && let Some(image) = mono_stretch::transfer(src, (sx, sy, sw, sh), &dest.s, (x, y, w, h))
         {
             let temp = Slot::new(image);
             return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
