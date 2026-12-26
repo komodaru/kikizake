@@ -1662,6 +1662,10 @@ impl Gdi {
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
         let mixed_format = |s: &Surf| s.bpp == 32 || (s.bpp == 4 && s.pal.len() == 16);
+        let reversed_row = super::arch() == 32 && k != ks && rop == 0xcc0020
+            && src.bpp == 16 && dest.s.bpp == 16 && sh == 1 && (-12..=-2).contains(&sw)
+            && w > 0 && w < sw.wrapping_neg() && (2..=12).contains(&h)
+            && x >= 0 && y >= 0 && x < dest.s.w && y < dest.s.h;
         let word_rop = super::arch() == 32 && k != ks && matches!(rop, 0x42 | 0x660046)
             && src.bpp == 16 && dest.s.bpp == 16 && src.f565 == dest.s.f565
             && [w, h, sw, sh].iter().all(|n| (1..=12).contains(n));
@@ -1705,7 +1709,7 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
-        let small_mixed = small_mixed && !outside;
+        let small_mixed = (small_mixed || reversed_row) && !outside;
         if outside || (!large && !word_rop && !small_mixed && !small_16 && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }

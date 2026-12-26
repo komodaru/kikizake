@@ -896,6 +896,49 @@ fn large_indexed_both() {
 /// Windows x86 #655. Each output format has four row-major word hashes:
 /// random and forced checker for RGB555 input, then the same for RGB565.
 #[test]
+fn small_reversed_row() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (case, want) in [0x6070ad90, 0x5a1cd510, 0x79703570, 0x52a45a30].into_iter().enumerate() {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(12, 12, 16, case % 2 != 0, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 16, case >= 2, true, Vec::new())));
+            let mut hash = 0u32;
+            let mut id = 0;
+            for row in 0..8 {
+                for sw in 2..=12 {
+                    for w in 1..sw {
+                        for h in 2..=12 {
+                            id += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(id as u32);
+                            for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            for bytes in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                bytes.fill(0x5a);
+                            }
+                            let sx = row % 4 + sw - 1;
+                            assert!(g.stretch(0, id % 12, id / 12 % 12, w, h, 1, sx, row, -sw, 1, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..12 {
+                                for x in 0..12 {
+                                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(id, 5808);
+            assert_eq!(hash, want, "{case}");
+        }
+    });
+}
+
+#[test]
 fn small_word_rop() {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };

@@ -53,6 +53,7 @@ tests/laws_gdistretch.rs::small_16_enlargements native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_indexed_both native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_mixed_16_to_rgb native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_word_rop native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_reversed_row native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_mixed_16_to_16 native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_mixed_strong native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_mixed_area native GDI.STRETCH.HALFTONE
