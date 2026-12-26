@@ -1040,3 +1040,44 @@ fn plgblt_is_the_forward_texel_scan() {
     }
     assert!(checked > 10_000, "{checked} parallelograms");
 }
+
+/// Invert both patrop transforms analytically in half units. At a boundary,
+/// the device scan includes its left crossing and excludes its right one.
+/// A step right increases u and decreases v for both transforms. Thus the
+/// logical left and bottom edges are included, the right and top excluded.
+#[test]
+fn transformed_patblt_inverts_each_covered_pixel_once() {
+    for (world, shear) in [("1 0.5 0 1 6 4", true), ("1 1 -1 1 12 2", false)] {
+        for (rop, xor) in [("0x5a0049", 0xe0u8), ("0x550009", 0xff)] {
+            for x in 0..=2 {
+                for y in 0..=2 {
+                    let sizes = (1..=3).flat_map(|w| (1..=3).map(move |h| (w, h))).chain([(7, 6)]);
+                    for (w, h) in sizes {
+                        let case = format!("case c\ndib 0 24 24 8\nfill 0 7\nbrush 0 solid #ff0000\ndump 0\ngmode 0 2\nsetxform 0 {world}\npatblt 0 {x} {y} {w} {h} {rop}\ndump 0\nend\n");
+                        let out = run_case(&parse_cases(&case)[0]).expect("transformed PatBlt");
+                        let first = out.iter().position(|l| l == "px 0 24 24 8").unwrap();
+                        let last = out.iter().rposition(|l| l == "px 0 24 24 8").unwrap();
+                        assert_eq!(out[first + 25..last], ["gmode 1", "setxform 1", "ret 1"]);
+                        for j in 0..24 {
+                            let row = &out[first + 1 + j as usize];
+                            let mut want = String::new();
+                            for i in 0..24 {
+                                let (u, v) = if shear {
+                                    (2 * (i - 6), 2 * (j - 4) - (i - 6))
+                                } else {
+                                    ((j - 2) + (i - 12), (j - 2) - (i - 12))
+                                };
+                                let inside = (2 * x..2 * (x + w)).contains(&u) && 2 * y < v && v <= 2 * (y + h);
+                                let at = 2 * i as usize;
+                                let old = u8::from_str_radix(&row[at..at + 2], 16).unwrap();
+                                let new = if inside { old ^ xor } else { old };
+                                want.push_str(&format!("{new:02x}"));
+                            }
+                            assert_eq!(out[last + 1 + j as usize], want, "row {j}: {case}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
