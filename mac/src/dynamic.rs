@@ -47,10 +47,17 @@ enum Function {
     Fflush,
     Stdout,
     Stderr,
+    Malloc,
+    Calloc,
+    Realloc,
+    Free,
+    Memset,
+    Snprintf,
+    Sprintf,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 29] = [
+const FUNCTIONS: [(Function, &str); 36] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -80,11 +87,18 @@ const FUNCTIONS: [(Function, &str); 29] = [
     (Function::Fflush, "_fflush"),
     (Function::Stdout, "___stdoutp"),
     (Function::Stderr, "___stderrp"),
+    (Function::Malloc, "_malloc"),
+    (Function::Calloc, "_calloc"),
+    (Function::Realloc, "_realloc"),
+    (Function::Free, "_free"),
+    (Function::Memset, "_memset"),
+    (Function::Snprintf, "_snprintf"),
+    (Function::Sprintf, "_sprintf"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 29;
-const MISSING_SLOT: u32 = 30;
-const SLOT_COUNT: usize = 31;
+const TEXT_SLOT: u32 = 36;
+const MISSING_SLOT: u32 = 37;
+const SLOT_COUNT: usize = 38;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -158,10 +172,42 @@ enum Step {
     Complain,
     /// add what fflush(stdout) or, when false, fflush(NULL) gave
     Flush(bool),
+    /// keep malloc(size) (the block that the steps below name)
+    Malloc(u64),
+    /// keep calloc(count, size)
+    Calloc(u64, u64),
+    /// keep realloc(the block, size), or realloc(NULL, size) when true
+    Realloc(u64, bool),
+    /// add 1 when the block is not NULL
+    Nonzero,
+    /// add the block's address & 15
+    Aligned,
+    /// memset(the block, byte, count)
+    Fill(u8, u32),
+    /// write the first `n` bytes of the block
+    Show(u32),
+    /// free(the block)
+    Free,
+    /// free(NULL)
+    FreeNull,
+    /// free of an address on the stack
+    FreeStack,
+    /// fwrite(the block, 1, n, stdout)
+    Fwritten(u32),
+    /// add what puts(the block) gave
+    PutsBlock,
+    /// add what fputs(the block, stdout) gave
+    FputsBlock,
+    /// add what printf("x%sy", the block) gave
+    PrintfBlock,
+    /// add what snprintf(buffer of 8 '.', size, "n=%d", 12345) gave and write the 8 bytes
+    Snprintf(u32),
+    /// the same with sprintf
+    Sprintf,
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 41] = [
+const CASES: [(&str, &[Step]); 69] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -203,6 +249,34 @@ const CASES: [(&str, &[Step]); 41] = [
     ("pieces", &[Step::Wide(3000), Step::Write(1), Step::Wide(3000), Step::Write(1), Step::Wide(12000), Step::Write(1), Step::Wide(3000), Step::Write(1)]),
     ("puts_closed", &[Step::Close(1), Step::Puts, Step::Errno]),
     ("flush_closed", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::Errno]),
+    ("malloc", &[Step::Malloc(1), Step::Nonzero, Step::Aligned, Step::Fill(b'a', 1), Step::Show(1), Step::Free]),
+    ("malloc_zero", &[Step::Malloc(0), Step::Nonzero, Step::Aligned, Step::Free]),
+    ("malloc_sizes", &[Step::Malloc(100), Step::Aligned, Step::Malloc(5000), Step::Aligned, Step::Malloc(200_000), Step::Aligned, Step::Fill(b'z', 200_000), Step::Show(3)]),
+    ("malloc_huge", &[Step::Malloc(u64::MAX), Step::Nonzero, Step::Errno]),
+    ("calloc_zero", &[Step::Malloc(64), Step::Fill(b'x', 64), Step::Free, Step::Calloc(8, 8), Step::Show(8)]),
+    ("calloc_overflow", &[Step::Calloc(1 << 63, 2), Step::Nonzero, Step::Errno]),
+    ("calloc_nothing", &[Step::Calloc(0, 8), Step::Nonzero, Step::Free]),
+    ("realloc_keeps", &[Step::Malloc(8), Step::Fill(b'q', 8), Step::Realloc(100_000, false), Step::Show(8), Step::Realloc(4, false), Step::Show(4), Step::Free]),
+    ("realloc_null", &[Step::Realloc(16, true), Step::Nonzero, Step::Free]),
+    ("realloc_zero", &[Step::Malloc(8), Step::Realloc(0, false), Step::Nonzero, Step::Free]),
+    ("realloc_huge", &[Step::Malloc(8), Step::Realloc(u64::MAX, false), Step::Nonzero, Step::Errno]),
+    ("free_null", &[Step::FreeNull, Step::Add(2)]),
+    ("free_stack", &[Step::Puts, Step::FreeStack, Step::Write(1)]),
+    ("free_twice", &[Step::Puts, Step::Malloc(16), Step::Free, Step::Free, Step::Write(1)]),
+    ("errno_after_puts", &[Step::Puts, Step::Errno]),
+    ("errno_after_malloc", &[Step::Malloc(16), Step::Errno]),
+    ("stack_fail_buffered", &[Step::Puts, Step::StackFail]),
+    ("fwrite_16383", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(16_383), Step::Write(1)]),
+    ("fwrite_16384", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(16_384), Step::Write(1)]),
+    ("fwrite_20000", &[Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(20_000), Step::Write(1)]),
+    ("fwrite_after", &[Step::Puts, Step::Malloc(40_000), Step::Fill(b'a', 40_000), Step::Fwritten(40_000), Step::Write(1)]),
+    ("snprintf_cut", &[Step::Snprintf(4)]),
+    ("snprintf_fits", &[Step::Snprintf(64)]),
+    ("snprintf_nothing", &[Step::Snprintf(0)]),
+    ("sprintf", &[Step::Sprintf]),
+    ("puts_long", &[Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PutsBlock, Step::Write(1)]),
+    ("fputs_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::FputsBlock, Step::Write(1)]),
+    ("printf_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PrintfBlock, Step::Write(1)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -265,6 +339,49 @@ impl Code {
         let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == which).map_or(MISSING_SLOT, |(at, _)| at);
         self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
         self.put(&[0x48, 0x8B, register & 0x38]); // mov register, [rax]
+    }
+
+    /// mov rdi, value
+    fn rdi(&mut self, value: u64) {
+        self.put(&[0x48, 0xBF]);
+        self.put(&value.to_le_bytes());
+    }
+
+    /// mov rsi, value
+    fn rsi(&mut self, value: u64) {
+        self.put(&[0x48, 0xBE]);
+        self.put(&value.to_le_bytes());
+    }
+
+    /// The formats into a buffer of 64 bytes on the stack, whose first 8 bytes are '.' before
+    /// the call, and are written after it.
+    fn formatted(&mut self, size: Option<u32>) {
+        self.put(&[0x48, 0x83, 0xEC, 0x40]); // sub rsp, 64
+        self.put(&[0x48, 0xB8]); // mov rax, "........"
+        self.put(b"........");
+        self.put(&[0x48, 0x89, 0x04, 0x24]); // mov [rsp], rax
+        self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+        let function = match size {
+            Some(size) => {
+                self.put(&[0xBE]); // mov esi, size
+                self.put(&size.to_le_bytes());
+                self.text(0x15, b"n=%d");
+                self.put(&[0xB9, 0x39, 0x30, 0, 0]); // mov ecx, 12345
+                Function::Snprintf
+            }
+            None => {
+                self.text(0x35, b"n=%d");
+                self.put(&[0xBA, 0x39, 0x30, 0, 0]); // mov edx, 12345
+                Function::Sprintf
+            }
+        };
+        self.put(&[0x31, 0xC0]); // xor eax, eax
+        self.call(function);
+        self.take();
+        self.edi(1);
+        self.put(&[0x48, 0x89, 0xE6, 0xBA, 8, 0, 0, 0]); // mov rsi, rsp; mov edx, 8
+        self.call(Function::Write);
+        self.put(&[0x48, 0x83, 0xC4, 0x40]); // add rsp, 64
     }
 
     /// add ebx, eax
@@ -432,6 +549,79 @@ impl Code {
                 self.call(Function::Fflush);
                 self.take();
             }
+            Step::Malloc(size) => {
+                self.rdi(size);
+                self.call(Function::Malloc);
+                self.put(&[0x48, 0x89, 0xC5]); // mov rbp, rax
+            }
+            Step::Calloc(count, size) => {
+                self.rdi(count);
+                self.rsi(size);
+                self.call(Function::Calloc);
+                self.put(&[0x48, 0x89, 0xC5]);
+            }
+            Step::Realloc(size, from_nothing) => {
+                if from_nothing {
+                    self.put(&[0x31, 0xFF]); // xor edi, edi
+                } else {
+                    self.put(&[0x48, 0x89, 0xEF]); // mov rdi, rbp
+                }
+                self.rsi(size);
+                self.call(Function::Realloc);
+                self.put(&[0x48, 0x89, 0xC5]);
+            }
+            // xor eax, eax; test rbp, rbp; setne al; add ebx, eax
+            Step::Nonzero => self.put(&[0x31, 0xC0, 0x48, 0x85, 0xED, 0x0F, 0x95, 0xC0, 0x01, 0xC3]),
+            // mov eax, ebp; and eax, 15; add ebx, eax
+            Step::Aligned => self.put(&[0x89, 0xE8, 0x83, 0xE0, 0x0F, 0x01, 0xC3]),
+            Step::Fill(byte, count) => {
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, byte, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi; mov edx
+                self.put(&count.to_le_bytes());
+                self.call(Function::Memset);
+            }
+            Step::Show(count) => {
+                self.edi(1);
+                self.put(&[0x48, 0x89, 0xEE, 0xBA]); // mov rsi, rbp; mov edx, count
+                self.put(&count.to_le_bytes());
+                self.call(Function::Write);
+            }
+            Step::Free => {
+                self.put(&[0x48, 0x89, 0xEF]);
+                self.call(Function::Free);
+            }
+            Step::FreeNull => {
+                self.put(&[0x31, 0xFF]);
+                self.call(Function::Free);
+            }
+            Step::FreeStack => {
+                self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+                self.call(Function::Free);
+            }
+            Step::Fwritten(count) => {
+                self.stream(0x0D, Function::Stdout);
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, 1, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi, 1; mov edx
+                self.put(&count.to_le_bytes());
+                self.call(Function::Fwrite);
+            }
+            Step::PutsBlock => {
+                self.put(&[0x48, 0x89, 0xEF]); // mov rdi, rbp
+                self.call(Function::Puts);
+                self.take();
+            }
+            Step::FputsBlock => {
+                self.stream(0x35, Function::Stdout);
+                self.put(&[0x48, 0x89, 0xEF]);
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::PrintfBlock => {
+                self.text(0x3D, b"x%sy");
+                self.put(&[0x48, 0x89, 0xEE, 0x31, 0xC0]); // mov rsi, rbp; xor eax, eax
+                self.call(Function::Printf);
+                self.take();
+            }
+            Step::Snprintf(size) => self.formatted(Some(size)),
+            Step::Sprintf => self.formatted(None),
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
@@ -623,6 +813,9 @@ struct Run {
     pipe: Vec<u8>,
     /// what stdout holds back
     held: Vec<u8>,
+    /// the block's bytes, and whether it is there
+    block: Vec<u8>,
+    kept: bool,
 }
 
 /// What stdout holds back when it is a pipe.
@@ -631,6 +824,7 @@ const BUFFER: usize = 16384;
 const EBADF: u32 = 9;
 const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
+const ENOMEM: u32 = 12;
 /// The path that runner/loads.py executes begins so.
 const DIRECTORY: &[u8] = b"/private/tmp/kikizake-loads/";
 
@@ -643,16 +837,30 @@ impl Run {
         }
     }
 
-    /// Bytes for stdout: it writes a full buffer when more comes, and holds what is left. The
-    /// buffer is made with fstat of the descriptor, which leaves EBADF when it is closed.
-    fn print(&mut self, bytes: &[u8]) {
+    /// One piece that stdio hands to stdout. A held buffer is filled and written when more
+    /// comes; with nothing held, whole buffers are written from the piece itself. The buffer is
+    /// made with fstat of the descriptor, which leaves EBADF when it is closed.
+    fn print(&mut self, mut bytes: &[u8]) {
         if !self.pipe.contains(&1) {
             self.errno = EBADF;
         }
-        self.held.extend_from_slice(bytes);
-        while self.held.len() > BUFFER {
-            let full: Vec<u8> = self.held.drain(..BUFFER).collect();
-            self.write(1, &full);
+        while !bytes.is_empty() {
+            let space = BUFFER.saturating_sub(self.held.len());
+            if !self.held.is_empty() && bytes.len() > space {
+                let (filling, rest) = bytes.split_at(space);
+                self.held.extend_from_slice(filling);
+                let full = std::mem::take(&mut self.held);
+                self.write(1, &full);
+                bytes = rest;
+            } else if self.held.is_empty() && bytes.len() >= BUFFER {
+                let whole = bytes.len().checked_div(BUFFER).map_or(0, |count| count.saturating_mul(BUFFER));
+                let (direct, rest) = bytes.split_at(whole);
+                self.write(1, direct);
+                bytes = rest;
+            } else {
+                self.held.extend_from_slice(bytes);
+                bytes = &[];
+            }
         }
     }
 
@@ -665,6 +873,38 @@ impl Run {
         let open = self.pipe.contains(&1);
         self.write(1, &held);
         if open { 0 } else { u32::MAX }
+    }
+
+    /// A block of `size` bytes of 0, or none (ENOMEM) when no machine has that much.
+    fn allocate(&mut self, size: u64) {
+        match usize::try_from(size).ok().filter(|size| *size <= 1 << 30) {
+            Some(size) => {
+                self.block = vec![0; size];
+                self.kept = true;
+            }
+            None => {
+                self.block = Vec::new();
+                self.kept = false;
+                self.errno = ENOMEM;
+            }
+        }
+    }
+
+    /// "n=12345" with its 0, cut to `size`, over 8 bytes of '.'.
+    fn format(&mut self, size: usize) {
+        let text = b"n=12345";
+        let mut buffer = *b"........";
+        if size > 0 {
+            let kept = text.len().min(size.saturating_sub(1));
+            buffer.iter_mut().zip(text.iter().take(kept).chain([&0])).for_each(|(to, byte)| *to = *byte);
+        }
+        self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+        self.write(1, &buffer);
+    }
+
+    /// The block's bytes before its first 0.
+    fn text_of_block(&self) -> Vec<u8> {
+        self.block.iter().copied().take_while(|byte| *byte != 0).collect()
     }
 
     fn add(&mut self, value: u32) {
@@ -721,7 +961,7 @@ impl Run {
             }
             Step::Wide(width) => {
                 let text = format!("{:>width$}", 7, width = usize::try_from(width).unwrap_or(usize::MAX));
-                self.print(text.as_bytes());
+                text.as_bytes().chunks(16).for_each(|piece| self.print(piece));
             }
             Step::Fputs => {
                 self.print(b"put\n");
@@ -756,6 +996,61 @@ impl Run {
                 return Some("signal 6".to_owned());
             }
             Step::StackFail => return Some("signal 6".to_owned()),
+            Step::Malloc(size) => self.allocate(size),
+            Step::Calloc(count, size) => self.allocate(count.checked_mul(size).unwrap_or(u64::MAX)),
+            Step::Realloc(size, from_nothing) => {
+                let old = if from_nothing { Vec::new() } else { self.block.clone() };
+                self.allocate(size);
+                self.block.iter_mut().zip(old).for_each(|(to, byte)| *to = byte);
+            }
+            Step::Nonzero => self.add(u32::from(self.kept)),
+            Step::Aligned | Step::FreeNull => {}
+            Step::Fill(byte, count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                self.block.iter_mut().take(count).for_each(|to| *to = byte);
+            }
+            Step::Show(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                self.write(1, &bytes);
+            }
+            Step::Free => {
+                if self.kept {
+                    self.kept = false;
+                } else {
+                    self.flush();
+                    return Some("signal 6".to_owned());
+                }
+            }
+            Step::FreeStack => {
+                self.flush();
+                return Some("signal 6".to_owned());
+            }
+            Step::Fwritten(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                self.print(&bytes);
+            }
+            Step::PutsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.print(b"\n");
+                self.add(10);
+            }
+            Step::FputsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+            }
+            Step::PrintfBlock => {
+                let text = self.text_of_block();
+                for piece in [b"x".as_slice(), &text, b"y"] {
+                    self.print(piece);
+                }
+                self.add(u32::try_from(text.len().saturating_add(2)).unwrap_or(u32::MAX));
+            }
+            Step::Snprintf(size) => self.format(usize::try_from(size).unwrap_or(usize::MAX)),
+            Step::Sprintf => self.format(usize::MAX),
         }
         None
     }
@@ -764,7 +1059,7 @@ impl Run {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new() };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false };
     let end = steps.iter().find_map(|step| run.step(*step));
     if end.is_none() {
         run.flush();
