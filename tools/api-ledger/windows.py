@@ -790,37 +790,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
+        "45b1fedcc36b11a7d9e0ebb2923201927a825460ef87b350d8e422578dc91cc4",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
+        "45b1fedcc36b11a7d9e0ebb2923201927a825460ef87b350d8e422578dc91cc4",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "30c82842e448750465e47a8f07ccc1483321b887c7085f1a3693a0262688c68d",
+        "4797526234497ea51a93f8444eabead8681d786e6268a7044953a92d1178e014",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
+        "fa349a8a123d3fa7668f5e4fc648d3f01f430dc8c54c7b186216b992867cc675",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
+        "fa349a8a123d3fa7668f5e4fc648d3f01f430dc8c54c7b186216b992867cc675",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "2b003c8f99d4e696edfa6aaa9efe1acb948a69833aca3545bbfe12e42286f132",
+        "9f27f7fc2208f13620429e319248ef9048e318c6d745706f567529d9d445327d",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -828,7 +828,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "7667c70ebaef673f5bd9a0ecd536e2dfb80a9d06f0c5548838cba1409a0beefb",
+        "8c9c5829611b89272924e881012a466fe06f39355bf8f94cea41ede9d53e121d",
         (),
     ),
 }
