@@ -176,3 +176,58 @@ fn plg_bgr_byte_lanes() {
         }
     }
 }
+
+/// x86. The mask starts at bit 31, with the palette reversed. H, J, O
+/// and Q identify the four set bits by source position in the 6x4 DIB.
+#[test]
+fn plg_mask_grid() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiblend};
+
+    for (points, top, pixels) in [
+        ("1 1 4 1 1 3", true, "....... .HJ.... ...Q... ....... ....... ......."),
+        ("5 4 0 4 5 1", true, "....... ....... .Q.OO.. ..J..H. ..J..H. ......."),
+        ("4 1 4 5 2 1", true, "....... ...H... ..O.... ...J... ..Q.... ......."),
+        ("4 1 4 5 6 1", true, "....... ....H.. .....O. ....J.. .....Q. ......."),
+        ("0 1 5 0 2 5", true, "....... HH.JJ.. .H..J.. ...O..Q ...OO.Q ......."),
+        ("3 1 -5 -7 -6 3", false, "HH..... HHH.... ....... ....... ....... ......."),
+        ("3 1 -5 -7 -6 3", true, "....... HHH.... ....... ....... ....... ......."),
+        ("3 4 -5 12 -6 2", false, "....... ....... ....... ....... HHH.... ......."),
+        ("3 4 -5 12 -6 2", true, "....... ....... ....... ....... HHH.... HH....."),
+    ] {
+        for (sb, db) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+            let mut src = Surf::new(6, 4, sb, false, true, Vec::new());
+            for y in 0..4 {
+                for x in 0..6 {
+                    src.set(x, y, 0x80000000 | (1 + x + 6 * y).unsigned_abs() * 0x080503);
+                }
+            }
+            let mut dst = Surf::new(7, 6, db, false, top, Vec::new());
+            for row in &mut dst.rows {
+                row.fill(0xbd);
+            }
+            let mut mask = Surf::new(41, 4, 1, false, false, vec![0xffffff, 0]);
+            for (x, y) in [(31, 1), (33, 1), (32, 2), (34, 2)] {
+                mask.set(x, y, 1);
+            }
+            let mut g = Gdi::default();
+            g.slots[0] = Some(Slot::new(dst));
+            g.slots[1] = Some(Slot::new(src));
+            g.slots[2] = Some(Slot::new(mask));
+            let op = Op { line: 1, tok: tokens(&format!("plgblt 0 {points} 1 1 1 4 2 2 31 1")) };
+            let mut out = Vec::new();
+            assert!(gdiblend::op(&mut g, &op, &mut out).unwrap());
+            assert_eq!(out, ["ret 1"]);
+            let dst = &g.slots[0].as_ref().unwrap().s;
+            for (y, line) in pixels.split_whitespace().enumerate() {
+                for (x, c) in line.bytes().enumerate() {
+                    let value = match c {
+                        b'.' => if db == 24 { 0xbdbdbd } else { 0xbdbdbdbd },
+                        _ => u32::from(c - b'A' + 1) * 0x080503 | if sb == 32 && db == 32 { 0x80000000 } else { 0 },
+                    };
+                    assert_eq!(dst.get(i32::try_from(x).unwrap(), i32::try_from(y).unwrap()), value, "{points} {top} {sb} {db} {x} {y}");
+                }
+            }
+        }
+    }
+}
