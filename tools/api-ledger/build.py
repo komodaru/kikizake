@@ -21,6 +21,7 @@ VERSION = PIN["version"]
 BASE = "https://github.com/komodaru/kikizake/blob/"
 TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録要確認", "実機結果あり"]
 REVIEWED = {
+    "gdiplus": "c2a0ab57fc81610fd2c37c242ec0c0b5871ac5526c931070408c10568940242b",
     "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
     "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
@@ -48,6 +49,8 @@ REVIEWED = {
 
 # Suites whose operations live in another module (the executor links every module).
 RUNNER = {
+    "gdiplusmat": "gdiplus",
+    "gdiplusbrush": "gdiplus",
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
     "d3d7dev": "d3d7",
@@ -76,6 +79,20 @@ NATIVE_API_TESTS = {
         """,
         "toolhelp_read_process_memory_reads_current_process_bytes": """
             Toolhelp32ReadProcessMemory
+        """,
+    },
+    "tests/windows_system_jobobjects_api.rs": {
+        "named_job_objects_open_and_form_a_job_set": """
+            CreateJobObjectA CreateJobObjectW CreateJobSet OpenJobObjectA OpenJobObjectW
+        """,
+        "job_limits_ui_restrictions_and_user_handle_access_round_trip": """
+            QueryInformationJobObject SetInformationJobObject UserHandleGrantAccess
+        """,
+        "job_assignment_query_and_termination_use_a_child_process": """
+            AssignProcessToJobObject IsProcessInJob TerminateJobObject
+        """,
+        "legacy_io_rate_control_surfaces_execute_and_free_query_memory": """
+            FreeMemoryJobObject QueryIoRateControlInformationJobObject SetIoRateControlInformationJobObject
         """,
     },
     "tests/windows_system_time_api.rs": {
@@ -4193,7 +4210,7 @@ def generate(root, sha, metadata, out, base=None):
             {r[3] for r in presence if r[2] == "native-integration"}
         ),
     }
-    rows, flat = [], []
+    rows, flat, gaps = [], [], []
     groups = defaultdict(Counter)
 
     def arch_modes(k, a):
@@ -4224,6 +4241,8 @@ def generate(root, sha, metadata, out, base=None):
             g["no_hit"] += int(status == 0)
         api = api_id(k)
         test_sources = presence_sources.get(api, [])
+        if state({}, modes[k]["32"]) != 4:
+            gaps.append((api, TAGS[status], int(bool(test_sources)), loc, a, sha))
         rows.append(
             [group, typ, name, dll, status, a, b, loc, count, bool(test_sources), len(test_sources), test_sources]
         )
@@ -4236,6 +4255,12 @@ def generate(root, sha, metadata, out, base=None):
         "windows-api",
         "id kind namespace interface name dll entry_point definitions status x86 x64 x86_cases x64_cases runner metadata commit",
         flat,
+    )
+    csv_file(
+        out,
+        "unobserved-x86",
+        "id status registered runner x86 commit",
+        gaps,
     )
     csv_file(
         out,

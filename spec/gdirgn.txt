@@ -11,7 +11,7 @@ GDI.RGN.COMBINE doc | CombineRgn | RGN_AND intersection, RGN_OR union, RGN_XOR u
 GDI.RGN.COPY doc | CombineRgn | RGN_COPY copies the first region
 GDI.RGN.BADMODE measured | golden region combine-mode-{-1,0,6} | CombineRgn with a mode out of 1..5 returns ERROR (0) and leaves the destination as it was
 GDI.RGN.KIND doc | CombineRgn | returns NULLREGION (1), SIMPLEREGION (2, one rectangle) or COMPLEXREGION (3)
-GDI.RGN.DATA assumed | GetRegionData, RGNDATAHEADER | the rectangles: bands top to bottom, each band's rectangles left to right and apart, equal neighbouring bands merged; the bound rectangle; 0 0 0 0 and no rectangle for no region
+GDI.RGN.DATA measured | GetRegionData, RGNDATAHEADER; golden region combine-* poly-* | with the requested space, rectangles in bands from top to bottom, disjoint non-touching intervals from left to right within each band. Merge adjacent rows exactly when their entire interval lists agree. Report the region's bound (including GDI.RGN.LOOSE), or 0 0 0 0 and no rectangles for an empty region
 GDI.RGN.BOX doc | GetRgnBox | the region's type and bounding rectangle
 GDI.RGN.OFFSET doc | OffsetRgn | moves the region; returns its type
 GDI.RGN.PTIN doc | PtInRegion | whether the point is in the region

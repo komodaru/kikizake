@@ -11,6 +11,59 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
+/// rectangles from runs of equal four-bit rows, independently of region operations.
+#[test]
+fn region_data_matches_row_masks() {
+    use std::fmt::Write;
+
+    for mask in 0u16..4096 {
+        let mut case = String::from("case grid\nrgn 0 rect 0 0 0 0\n");
+        let (mut l, mut t, mut r, mut b) = (2, 2, -2, -1);
+        for i in (0i32..12).rev() {
+            if mask & (1 << i) == 0 {
+                continue;
+            }
+            let (x, y) = (i % 4 - 2, i / 4 - 1);
+            writeln!(case, "rgn 1 rect {x} {y} {} {}\ncombine 0 0 1 2", x + 1, y + 1).unwrap();
+            (l, t, r, b) = (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1));
+        }
+        if mask == 0 {
+            (l, t, r, b) = (0, 0, 0, 0);
+        }
+        case.push_str("rgndata 0\nend\n");
+        let out = run_case(&parse_cases(&case)[0]).expect("region grid");
+
+        let mut rects = String::from("rects");
+        let mut count = 0;
+        let row = |y: i32| (mask >> (4 * y)) & 15;
+        let mut y = 0;
+        while y < 3 {
+            let top = y;
+            let bits = row(y);
+            y += 1;
+            while y < 3 && row(y) == bits {
+                y += 1;
+            }
+            let mut x = 0;
+            while x < 4 {
+                if bits & (1 << x) == 0 {
+                    x += 1;
+                    continue;
+                }
+                let left = x;
+                while x < 4 && bits & (1 << x) != 0 {
+                    x += 1;
+                }
+                write!(rects, " {} {} {} {}", left - 2, top - 1, x - 2, y - 1).unwrap();
+                count += 1;
+            }
+        }
+        let header = format!("rgndata {count} {l} {t} {r} {b}");
+        assert_eq!(&out[mask.count_ones() as usize..], [header, rects], "mask {mask:03x}");
+    }
+}
+
 /// CreateDIBSection's validation, measured on every bit count 0..=33 and the dimension and
 /// mask edges (probe, both executors through the dibparam-* cases): exactly the depths
 /// 1/4/8/16/24/32 create, positive dimensions of any size create, the 565 masks create on
