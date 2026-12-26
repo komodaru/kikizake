@@ -191,6 +191,10 @@ pub fn halftone_enlarge_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
 /// unmodified image while the pixel itself carries earlier updates. `px` is sw x sh channel
 /// triples in memory order, changed in place.
 pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
+    despeckle_channels(px, sw, sh, [4, 8, 1]);
+}
+
+fn despeckle_channels(px: &mut [[u8; 3]], sw: usize, sh: usize, weights: [i32; 3]) {
     if sw < 2 || sh < 2 {
         return;
     }
@@ -246,7 +250,7 @@ pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
                 continue;
             }
             let mut br = 0i32;
-            for (c, wmul) in [(0usize, 4i32), (1, 8), (2, 1)] {
+            for (c, wmul) in weights.into_iter().enumerate() {
                 let a = i32::from(src.get(ia).and_then(|t| t.get(c)).copied().unwrap_or(0));
                 let b = i32::from(src.get(ib).and_then(|t| t.get(c)).copied().unwrap_or(0));
                 br = br.wrapping_add(wmul.wrapping_mul(a.wrapping_sub(b)));
@@ -1633,7 +1637,12 @@ impl Gdi {
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
         }
-        let small_16_reduction = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
+        let small_reduction = super::arch() == 32
+            && match (src.bpp, dest.s.bpp) {
+                (16, 16) => true,
+                (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
+                _ => false,
+            }
             && rop.to_le_bytes()[2] == 0xcc
             && 0 < w && w < sw && sw <= 12 && 0 < h && h < sh && sh <= 12;
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
@@ -1672,7 +1681,7 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
-        if outside || (!large && !small_16_reduction && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small_reduction && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1866,7 +1875,14 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
-        halftone_despeckle(&mut rect, swu, shu);
+        if small_reduction && src.bpp == 8 {
+            let mild = |s: i32, d: i32| s.wrapping_mul(2) < d.wrapping_mul(3).wrapping_add(2);
+            if mild(sw, w) && mild(sh, h) {
+                despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+            }
+        } else {
+            halftone_despeckle(&mut rect, swu, shu);
+        }
         // MEASURED (vprobe/hoprobe corpora — 159/160 train, 99/100 holdout exact): a
         // mono-to-mono 1:1 transfer quantizes the despeckled bytes straight into bits.
         // Positions the despeckle left alone compare the plain luminance sum; positions

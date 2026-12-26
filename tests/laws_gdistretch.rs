@@ -970,20 +970,39 @@ fn large_packed_to_indexed() {
 /// two-axis reductions through 12. Fold the visible bytes in DIB order.
 #[test]
 fn small_16_reductions() {
+    small_reductions(16, false, [0x8900b907, 0xf0ae9723, 0x5cc87cd5, 0xa6df9abe]);
+}
+
+#[test]
+fn small_8_reductions() {
+    small_reductions(8, false, [0xc678eec1, 0xe20cd956, 0x574ad50a, 0xbd3e4511]);
+}
+
+#[test]
+fn small_8_reduction_checker() {
+    small_reductions(8, true, [0x3a6798d8, 0xfa1c92f3, 0xbe85c9ac, 0xb8364162]);
+}
+
+fn small_reductions(bits: u32, checked: bool, hashes: [u32; 4]) {
+    let bytes = usize::try_from(bits / 8).unwrap();
+    let palette = |custom| match bits {
+        16 => Vec::new(),
+        8 if custom => (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        8 => kikizake::model::gdi::default_palette(8),
+        _ => panic!("unexpected depth"),
+    };
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         let mut seed = 0u32;
-        for (src565, dst565, expected) in [
-            (false, false, 0x8900b907u32), (false, true, 0xf0ae9723),
-            (true, false, 0x5cc87cd5), (true, true, 0xa6df9abe),
-        ] {
+        let pairs = [(false, false), (false, true), (true, false), (true, true)];
+        for ((source, dest), expected) in zip_eq(pairs, hashes) {
             let mut hash = 0u32;
             let mut g = Gdi::new();
-            let mut dst = Slot::new(Surf::new(32, 32, 16, dst565, true, Vec::new()));
+            let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, palette(dest)));
             dst.mode = 4;
             g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, src565, true, Vec::new())));
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, bits, bits == 16 && source, true, palette(source))));
             for sw in 2..=12 {
                 for sh in 2..=12 {
                     for w in 1..sw {
@@ -993,6 +1012,15 @@ fn small_16_reductions() {
                             for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
                                 *byte = rng.next().to_le_bytes()[0];
                             }
+                            if checked {
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                let x = (sw - 2) / 2;
+                                let y = (sh - 2) / 2;
+                                src.set(x, y, 193);
+                                src.set(x + 1, y + 1, 193);
+                                src.set(x + 1, y, 225);
+                                src.set(x, y + 1, 225);
+                            }
                             for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                 row.fill(0);
                             }
@@ -1000,7 +1028,7 @@ fn small_16_reductions() {
                             let image = &g.slots[0].as_ref().unwrap().s;
                             for y in 0..h {
                                 for x in 0..w {
-                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(2) {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(bytes) {
                                         hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
                                     }
                                 }
@@ -1009,7 +1037,7 @@ fn small_16_reductions() {
                     }
                 }
             }
-            assert_eq!(hash, expected, "{src565} {dst565}");
+            assert_eq!(hash, expected, "{source} {dest}");
         }
         assert_eq!(seed, 17424);
     });
