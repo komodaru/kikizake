@@ -1599,7 +1599,7 @@ impl Gdi {
     /// an unsharp correction of (box - neighbor) >> 2 per adjacent output pixel (>> 3 when both
     /// axes shrink), all in units of 1/8192 per axis. Weights are a Bresenham split of exactly
     /// 8192 over the window by cumulative coverage, so uniform input reproduces exactly.
-    /// Except for the large BGRX filters, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
+    /// Except for the large true-color filters, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
     #[allow(clippy::too_many_arguments)]
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
@@ -1619,18 +1619,6 @@ impl Gdi {
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
         }
-        // the byte-space generalization answers Windows exactly only from 24 and 32 bpp sources
-        // read inside the bitmap: from other source formats (expanded to bytes) and from
-        // rectangles reaching outside it, some recorded stretches still differ by a step or
-        // two of the dither, so those stay a fitted approximation of the open clause
-        {
-            let (nsx, nsw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
-            let (nsy, nsh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
-            let outside = nsx < 0 || nsy < 0 || nsx.saturating_add(nsw) > src.w || nsy.saturating_add(nsh) > src.h;
-            if !matches!(src.bpp, 24 | 32) || outside {
-                super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
-            }
-        }
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
@@ -1645,13 +1633,19 @@ impl Gdi {
         // difference-symmetric for the unsharp neighborhoods)
         let sxq = |i: i32| sx.wrapping_add(i);
         let syq = |i: i32| sy.wrapping_add(i);
-        hit(clause::GDI_STRETCH_HALFTONE);
+        let outside = sx < 0 || sy < 0 || sx.saturating_add(sw) > src.w || sy.saturating_add(sh) > src.h;
         let scales = large_double::Filter::new(sw, sh, w, h);
         let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
-            && matches!(src.bpp, 24 | 32) && matches!(dest.s.bpp, 24 | 32) && !src.f565 && !dest.s.f565
-            && sx >= 0 && sy >= 0 && sx.saturating_add(sw) <= src.w && sy.saturating_add(sh) <= src.h;
+            && (src.bpp == 16 || (matches!(src.bpp, 24 | 32) && !src.f565))
+            && matches!(dest.s.bpp, 24 | 32) && !dest.s.f565
+            && !outside;
+        // The 16-bit expansion is verified here only for in-bounds large enlargements.
+        if outside || (!large && !matches!(src.bpp, 24 | 32)) {
+            super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
+        }
+        hit(clause::GDI_STRETCH_HALFTONE);
         if large || rop.to_le_bytes()[2] != 0xcc {
             // MEASURED (ropmatrix probes): truth tables other than SRCCOPY's 0xcc bypass the
             // halftone filter entirely — each output pixel point-samples the source at the
@@ -1670,7 +1664,12 @@ impl Gdi {
             let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
             let filter = large.then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
                 .filter(large_double::Source::interpolates).zip(scales);
-            let mut tmp = Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone());
+            // Filtering a 16-bit input produces byte channels. Keep them until the final paint.
+            let mut tmp = if large {
+                Surf::new(vw, vh, 32, false, true, Vec::new())
+            } else {
+                Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone())
+            };
             for py in vis_y..y1 {
                 for px in vis_x..x1 {
                     let mut ti = px.wrapping_sub(x);
@@ -1686,7 +1685,7 @@ impl Gdi {
                     let v = if let Some((source, axes)) = &filter {
                         source.pixel(ti, tj, axes)
                     } else if large {
-                        src.get(qx, qy) & 0xffffff
+                        large_double::color(src, qx, qy)
                     } else if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h {
                         src.get(qx, qy)
                     } else {

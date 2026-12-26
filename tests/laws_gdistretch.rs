@@ -444,3 +444,68 @@ fn large_mirrored_dibs() {
         }
     }
 }
+
+/// Windows x86, 65x48 to 130x96. The random input takes the filter and the
+/// five-color input takes the center sample. Bit 15 varies even in RGB555.
+#[test]
+fn large_source_16() {
+    for (green6, few, corners) in [
+        (false, false, [0x890e04, 0xde5c91, 0xdc07be, 0xdcd2cb]),
+        (true, false, [0x460004, 0x5aca91, 0x5e03be, 0x69fccb]),
+        (false, true, [0, 0x800060, 0, 0x800060]),
+        (true, true, [0, 0x400060, 0, 0x400060]),
+    ] {
+        let mut src = Surf::new(65, 48, 16, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let mut v = if few { u32::try_from(i % 5).unwrap() * 0x1003 } else { state >> 16 };
+            if !green6 {
+                v = (v & 0x7fff) | (state & 0x8000);
+            }
+            src.set(i % 65, i / 65, v);
+        }
+        for bpp in [24, 32] {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(1, 1, bpp, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src.clone()));
+            for ((x, y), expected) in zip_eq([(0, 0), (-129, 0), (0, -95), (-129, -95)], corners) {
+                assert!(g.stretch(0, x, y, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), expected, "{green6} {few} {bpp} {x} {y}");
+            }
+        }
+    }
+}
+
+/// Hash every output RGB in row order on both sides of the 146-color limit.
+#[test]
+fn source_16_color_limit() {
+    for (green6, count, expected) in [
+        (false, 146, 0x85f94800u32), (false, 147, 0xa822e69b),
+        (true, 146, 0xe3694800), (true, 147, 0xb5b74f9b),
+    ] {
+        let mut src = Surf::new(65, 48, 16, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = u32::try_from(i % count).unwrap() * 113;
+            src.set(i % 65, i / 65, if green6 { v } else { v | (state & 0x8000) });
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(130, 96, 32, false, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in 0..96 {
+            for x in 0..130 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{green6} {count}");
+    }
+}

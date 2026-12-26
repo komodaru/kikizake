@@ -1,4 +1,4 @@
-//! GDI.STRETCH.HALFTONE — the large BGRX enlargement (issue #655).
+//! GDI.STRETCH.HALFTONE — large true-color enlargements (issue #655).
 use super::Surf;
 use std::collections::BTreeSet;
 mod axis;
@@ -80,9 +80,14 @@ impl Scale {
     }
 }
 
+pub(super) fn color(image: &Surf, x: i32, y: i32) -> u32 {
+    let [b, g, r] = super::halftone_srcbytes(image, x, y);
+    u32::from_le_bytes([b, g, r, 0])
+}
+
 impl Source<'_> {
     fn rgb(&self, x: i32, y: i32) -> u32 {
-        self.image.get(self.x.wrapping_add(x), self.y.wrapping_add(y)) & 0xffffff
+        color(self.image, self.x.wrapping_add(x), self.y.wrapping_add(y))
     }
 
     fn key(&self, x: i32, y: i32) -> u32 {
