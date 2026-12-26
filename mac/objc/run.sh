@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# run.sh <directory>: builds every program of mac/objc/ against macOS' libobjc and libSystem and puts
+# what it said through a pipe in <directory>/<name>.stdout and its status in <directory>/<name>.exit.
+# A program named *arc* is compiled with ARC. Run on macOS.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+out=${1:?out dir}
+mkdir -p "$out" objc-exe
+for source in "$here"/*.m; do
+  name=$(basename "$source" .m)
+  arc=()
+  case "$name" in *arc*) arc=(-fobjc-arc) ;; esac
+  clang -target x86_64-apple-macos13 -O1 ${arc[@]+"${arc[@]}"} "$source" -lobjc -o "objc-exe/$name"
+  st=0
+  "objc-exe/$name" 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
+  echo $st > "$out/$name.exit"
+  echo "== $name: exit $st"
+  cat "$out/$name.stdout"
+  echo "-- stderr"
+  cat "objc-exe/$name.stderr"
+done

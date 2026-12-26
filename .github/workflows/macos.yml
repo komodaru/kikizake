@@ -49,3 +49,29 @@ jobs:
             ref
             again
           retention-days: 30
+
+  # The programs of mac/objc/ against macOS' Objective-C runtime.
+  objc:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and run on macOS
+        run: |
+          sw_vers
+          clang --version
+          mac/objc/run.sh objc-ref
+      - name: Run again, for what differs between two runs
+        run: |
+          mac/objc/run.sh objc-again > /dev/null
+          diff -r objc-ref objc-again
+      - name: Compare with the recorded answers
+        run: diff -ru mac/objc/golden objc-ref
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ always() }}
+        with:
+          name: macos-objc
+          path: objc-ref
+          retention-days: 30
