@@ -24,6 +24,38 @@ fn rows(out: &[String], header: &str) -> Vec<String> {
     out[i + 1..i + 1 + h].to_vec()
 }
 
+/// All six submissions of the top cut in d3d7shade clip-order-basis-*.
+/// The blue vertex is 1/16 px outside. The crossings are 1/120 of the
+/// way to red and 1/41 to green. Quantize their positions to 24.8 and
+/// inspect their colors independently of the rasterized pixel planes.
+#[test]
+fn top_cut_preserves_the_outgoing_edge_in_every_order() {
+    use kikizake::model::warp::{FanDiffuse, TriCut, cut_tri, unorm};
+
+    let points = [(133, 111), (151, 32), (68, -9)];
+    let basis = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+    let mut expected = [
+        ((1225, 0), [2, 0, 253]),
+        ((2256, 1904), [255, 0, 0]),
+        ((2544, 640), [0, 255, 0]),
+        ((1248, 0), [0, 6, 249]),
+    ];
+    for mut order in [[0, 1, 2], [1, 0, 2]] {
+        for _ in 0..3 {
+            let cut = cut_tri(order.map(|i| points[i]), order.map(|i| basis[i]), 12, 12).unwrap();
+            let TriCut::Fan { vertices, diffuse: FanDiffuse::Clipped } = cut else {
+                panic!("expected a clipped fan for {order:?}");
+            };
+            let got: Vec<_> = vertices.iter().map(|v| {
+                (v.pos, v.attrs.map(|a| unorm(a, 8).unwrap()))
+            }).collect();
+            assert_eq!(got, expected, "{order:?}");
+            order.rotate_left(1);
+        }
+        expected.reverse();
+    }
+}
+
 #[test]
 fn final_scan_row_does_not_advance_a_long_slope() {
     for device in ["rgb", "mmx"] {
@@ -267,6 +299,36 @@ fn software_triangle_walk_is_exhaustive_on_the_vertex_lattice() {
         }}
     }}}}}}
     assert!(clipped > 0 && unclipped > 0, "clipped {clipped} unclipped {unclipped}");
+}
+
+/// MEASURED: full masks from the Windows x86 D3D7 HAL runner (backend not independently identified):
+/// https://github.com/komodaru/kikizake/actions/runs/50555013784/job/155992367959
+#[test]
+fn warp_line_masks_from_d3d7_hal_x86() {
+    // Each record gives endpoints in sixteenths, first row and row masks (bit x at x).
+    let cases = include_str!("fixtures/d3d7_hal_lines.txt");
+    assert_eq!(cases.lines().count(), 7);
+    for case in cases.lines() {
+        let mut fields = case.split_whitespace();
+        let name = fields.next().unwrap();
+        let mut point = || {
+            let mut coordinate = || fields.next().unwrap().parse::<i64>().unwrap();
+            (coordinate(), coordinate())
+        };
+        let endpoints = [point(), point()];
+        let start_row = fields.next().unwrap().parse::<usize>().unwrap();
+        let the_rows: Vec<_> = fields.map(|s| u64::from_str_radix(s, 16).unwrap()).collect();
+        assert!(!the_rows.is_empty() && start_row + the_rows.len() <= 36);
+        let cover = kikizake::model::warp::line(endpoints, 40, 36).unwrap();
+        assert_eq!(cover.len(), 40 * 36, "{name}");
+        for (y, row) in cover.chunks_exact(40).enumerate() {
+            let actual = row.iter().enumerate().fold(0_u64, |mask, (x, &lit)| {
+                mask | (u64::from(lit) << x)
+            });
+            let expected = y.checked_sub(start_row).and_then(|i| the_rows.get(i)).copied().unwrap_or(0);
+            assert_eq!(actual, expected, "{name} row {y}");
+        }
+    }
 }
 
 /// WARP/HAL line geometry over the complete small endpoint lattice: lit pixels lie beside the
@@ -1421,8 +1483,8 @@ proptest! {
     }
 
     /// WARP's aliased lines (the HAL devices): every lit pixel's centre lies within a pixel of the
-    /// segment (diamonds of half a pixel, moved endpoints), and a line never lights more pixels
-    /// than its major length plus two (a pixel at each end)
+    /// segment. Each major-axis slice has at most two adjacent pixels. Axis-aligned lines
+    /// still obey the tighter total-count bound (major length plus two).
     #[test]
     fn warp_lines_stay_by_the_segment(v in prop::array::uniform4(-160i64..800)) {
         let (w, h) = (40i64, 36i64);
@@ -1431,16 +1493,30 @@ proptest! {
         let (ax, ay, bx, by) = (a.0 as f64 / 16.0, a.1 as f64 / 16.0, b.0 as f64 / 16.0, b.1 as f64 / 16.0);
         let (dx, dy) = (bx - ax, by - ay);
         let len2 = dx * dx + dy * dy;
+        let xmajor = dx.abs() >= dy.abs();
+        let mut slices = vec![(0, i64::MAX, i64::MIN); if xmajor { w as usize } else { h as usize }];
         let mut lit = 0;
         for k in 0..cover.len() {
             if !cover[k] { continue; }
             lit += 1;
-            let (px, py) = ((k as i64 % w) as f64, (k as i64 / w) as f64);
+            let (ix, iy) = (k as i64 % w, k as i64 / w);
+            let (major, minor) = if xmajor { (ix, iy) } else { (iy, ix) };
+            let (count, lo, hi) = &mut slices[major as usize];
+            *count += 1;
+            *lo = (*lo).min(minor);
+            *hi = (*hi).max(minor);
+            let (px, py) = (ix as f64, iy as f64);
             let t = if len2 > 0.0 { (((px - ax) * dx + (py - ay) * dy) / len2).clamp(0.0, 1.0) } else { 0.0 };
             let (qx, qy) = (ax + t * dx - px, ay + t * dy - py);
             prop_assert!(qx.abs() <= 1.0 && qy.abs() <= 1.0, "{a:?} {b:?}: pixel ({px}, {py})");
         }
-        prop_assert!(lit as f64 <= dx.abs().max(dy.abs()) + 2.0, "{a:?} {b:?}: {lit} pixels");
+        for (count, lo, hi) in slices {
+            prop_assert!(count <= 2 && (count < 2 || hi - lo == 1),
+                "{a:?} {b:?}: {count} pixels in major slice, {lo}..{hi}");
+        }
+        if dx == 0.0 || dy == 0.0 {
+            prop_assert!(lit as f64 <= dx.abs().max(dy.abs()) + 2.0, "{a:?} {b:?}: {lit} pixels");
+        }
     }
 
     /// The software rasterizers' triangle walk stays within 1.5 px of its edges.

@@ -6,6 +6,12 @@ from pathlib import Path
 
 import build
 import windows
+from test_dshow_results import DirectShowResults
+from test_outptr_results import OutptrResults
+from test_heap_results import HeapResults
+from test_res_results import ResourceResults
+from test_msgwait_results import MsgWaitResults
+from test_sync_results import SyncResults
 from catalog import Catalog, tokens
 
 
@@ -32,6 +38,205 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_points_follow_positive_count(self):
+        commands = [(1, "gppathinfo 0"), (2, "gppathinfo 0")]
+        row = "pathpts 0 0 00 00000000 3f800000"
+        replies = [(5, "pathinfo 0 0"), (6, "pathinfo 0 1"), (7, row)]
+        self.assertEqual(list(windows.path_points(commands, replies)), [(2, 7, row)])
+        for invalid in ("pathinfo 0 2", "pathinfo 0 4097", "pathinfo 2 1"):
+            replies[1] = (6, invalid)
+            self.assertEqual(list(windows.path_points(commands, replies)), [])
+
+    def test_gdiplus_fill_and_hatch_order(self):
+        cmds = [(1, "gpbrush 0 solid"), (2, "gpbrush 0 hatch")]
+        rows = [(3, "brush 0"), (4, "brush 2")]
+        self.assertEqual(list(windows.bound(cmds, rows, windows.RULES["gdipluspaint"])),
+                         [("GdipCreateHatchBrush", 2, 4, "brush 2")])
+        cmds = [(1, "gpfillpath 0"), (2, "gpfillpath 1"), (3, "gpfillpath 2")]
+        rows = [(4, "gpfillpath nopath"), (5, "fillpath 0 2"), (6, "fillpath 0 0")]
+        self.assertEqual(list(windows.bound(cmds, rows, windows.RULES["gdipluspath"])),
+                         [("GdipFillPath", 3, 6, "fillpath 0 0")])
+
+    def test_pen_options_keep_their_status_slots(self):
+        def names(options, response):
+            command = "gppen 0 0xffff0000 2 " + options
+            return {api for api, *_ in windows.bound([(1, command)], [(2, response)], windows.RULES["gdiplusline"])}
+
+        opts = "dasharray 2 1 2 arrowcap 1 4 3 1 0 join 2"
+        create = {"GdipCreatePen1"}
+        simple = create | {"GdipSetPenDashArray", "GdipSetPenLineJoin"}
+        self.assertEqual(names(opts, "pen 0 2 3 0"), simple)
+        self.assertEqual(names(opts, "pen 0 2 0 0"), simple | {
+            "GdipCreateAdjustableArrowCap", "GdipSetAdjustableArrowCapMiddleInset", "GdipSetPenCustomEndCap",
+        })
+        self.assertEqual(names(opts, "pen 3"), create)
+        self.assertEqual(names(opts, "pen 0 0 0"), create)
+        self.assertEqual(names("compound 2 1", "pen 0 0"), create)
+        self.assertEqual(names("customcap 0 1 0 0 1 0 0 0 2 0 0 1 1", "pen 0 0"), create | {
+            "GdipCreateCustomLineCap", "GdipSetCustomLineCapWidthScale", "GdipSetCustomLineCapStrokeJoin",
+            "GdipSetCustomLineCapStrokeCaps", "GdipSetPenCustomStartCap",
+        })
+
+    def test_pen_recorded_option_counts(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusline.txt").read_text(encoding="utf8"))
+        gold = windows.cases((root / "golden/gdiplusline-32/stdout.txt").read_text(encoding="utf8"))
+        for case, (_, lines) in inputs.items():
+            commands = [v.split() for _, v in lines if v.startswith("gppen ")]
+            replies = [v.split() for _, v in gold[case][1] if v.startswith("pen ")]
+            for cmd, result in zip(commands, replies, strict=True):
+                opts = windows.pen_settings(cmd)
+                self.assertIsNotNone(opts, case)
+                self.assertEqual(len(result) - 2, len(opts) if result[1] == "0" else 0, case)
+
+    def test_gdiplus_shape_selection(self):
+        cmds = [(1, "gpshape 0 pen 0 - copy 0 0 0 ellipse 1 2 3 4"),
+                (2, "gpshape 0 pen 0 0 copy 0 0 0 line 1 2 3 4"),
+                (3, "gpshape 0 brush 0 0 copy 0 0 0 ellipse 1 2 3 4")]
+        replies = [(4, "shape 0 0"), (5, "shape 0 2"), (6, "shape 0 0")]
+        rules = windows.RULES["gdiplusline"]
+        self.assertCountEqual(windows.bound(cmds, replies, rules), [
+            ("GdipDrawEllipse", 1, 4, "shape 0 0"),
+            ("GdipSetWorldTransform", 3, 6, "shape 0 0"),
+            ("GdipFillEllipse", 3, 6, "shape 0 0"),
+        ])
+        self.assertEqual(list(windows.bound(cmds, replies[1:], rules)), [])
+
+    def test_gdiplus_shape_coverage(self):
+        root = Path(__file__).parents[2]
+        data = windows.cases((root / "cases/gdiplusline.txt").read_text(encoding="utf8"))
+        gold = windows.cases((root / "golden/gdiplusline-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(data), list(gold))
+        for case, (_, lines) in data.items():
+            output = gold[case][1]
+            self.assertLessEqual(sum(s.startswith("gppen ") for _, s in lines), 1, case)
+            cmds = [(i, s.split()[4]) for i, s in lines if s.startswith("gpshape ")]
+            results = [(i, s) for i, s in output if s.startswith(("shape ", "gpshape "))]
+            pairs = [(*cmd, ln) for cmd, (ln, s) in zip(cmds, results, strict=True) if s == "shape 0 0"]
+            hits = list(windows.bound(lines, output, windows.RULES["gdiplusline"]))
+            self.assertCountEqual([(i, j) for name, i, j, _ in hits if name.startswith(("GdipDraw", "GdipFill"))],
+                                  [(i, j) for i, _, j in pairs], case)
+            self.assertEqual([(i, j) for name, i, j, _ in hits if name == "GdipSetWorldTransform"],
+                             [(i, j) for i, matrix, j in pairs if matrix != "-"], case)
+
+    def test_gdiplus_path_status_order(self):
+        rules = windows.RULES["gdipluspath"]
+        commands = [(2, "gpadd 0 line 1 2 3 4"), (3, "gpadd 0 lines 0"), (4, "gpadd 0 close")]
+        answers = [(7, "add 0"), (8, "add 2"), (9, "add 0")]
+        self.assertCountEqual(windows.bound(commands, answers, rules), [
+            ("GdipAddPathLine", 2, 7, "add 0"),
+            ("GdipAddPathLine2", 3, 8, "add 2"),
+            ("GdipClosePathFigure", 4, 9, "add 0"),
+        ])
+        self.assertEqual(list(windows.bound(commands, answers[1:], rules)), [])
+        answers[1] = (8, "gpadd nopath")
+        self.assertEqual({ln for _, _, ln, _ in windows.bound(commands, answers, rules)}, {7, 9})
+
+    def test_gdiplus_path_recorded_commands(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdipluspath.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdipluspath-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            output = replies[case][1]
+            cmds = [i for i, s in lines if s.startswith("gpadd ")]
+            results = [i for i, s in output if s.startswith("add ")]
+            actual = [(j, k) for _, j, k, s in windows.bound(lines, output, windows.RULES["gdipluspath"])
+                      if s.startswith("add ")]
+            self.assertEqual(sorted(actual), list(zip(cmds, results, strict=True)), case)
+
+    def test_gdiplus_draw_chain(self):
+        def names(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusdraw"])}
+
+        create = {"GdipCreateImageAttributes"}
+        self.assertEqual(names("gpattr 0 none", "attr 0 0"), create)
+        self.assertEqual(names("gpattr 0 matrix", "attr 3 0"), create)
+        self.assertEqual(names("gpattr 0 matrix", "attr 0 2"), create | {"GdipSetImageAttributesColorMatrix"})
+        for reply in ("draw noattr", "draw 0 2", "draw 1 0", "draw 0", "draw 0 0 0"):
+            self.assertEqual(names("gpdraw", reply), set())
+        self.assertEqual(names("gpdraw", "draw 0 0"), {
+            "GdipGetImageGraphicsContext", "GdipSetCompositingQuality", "GdipSetInterpolationMode",
+            "GdipSetPixelOffsetMode", "GdipDrawImageRectRectI",
+        })
+
+    def test_gdiplus_draw_unique_replies(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusdraw.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdiplusdraw-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            for op in ("attr", "draw"):
+                commands = [s for _, s in lines if s.startswith("gp" + op + " ")]
+                answers = [s for _, s in replies[case][1] if s.startswith(op + " ")]
+                self.assertLessEqual(len(commands), 1, case)
+                self.assertEqual(len(commands), len(answers), case)
+
+    def test_gdiplus_brush_command_order(self):
+        # The recorder labels every brush creation "brush", independent of slot.
+        # Require a one-to-one match before attributing the first reply to slot 0.
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusbrush.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdiplusbrush-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            commands = [(n, s) for n, s in lines if s.startswith("gpbrush ")]
+            output = replies[case][1]
+            answers = [(n, s) for n, s in output if s.startswith("brush ")]
+            self.assertEqual(len(commands), len(answers), case)
+            for symbol, cmd, result, _ in windows.bound(lines, output, windows.RULES["gdiplusbrush"]):
+                if symbol in {"GdipCreateTexture", "GdipCreateLineBrushI"}:
+                    self.assertEqual(cmd, commands[0][0], case)
+                    self.assertEqual(result, answers[0][0], case)
+
+    def test_gdiplus_brush_types_and_outputs(self):
+        def names(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusbrush"])}
+
+        matrix = " 0" + " 00000000" * 6
+        gradient = "brushinfo 0 4 0" + " 00000000" * 4 + matrix
+        texture = "brushinfo 0 2" + matrix
+        self.assertIn("GdipGetLineRect", names("gpbrushinfo 0", gradient))
+        self.assertNotIn("GdipGetTextureTransform", names("gpbrushinfo 0", gradient))
+        self.assertIn("GdipGetTextureTransform", names("gpbrushinfo 0", texture))
+        self.assertEqual(names("gpbrushinfo 0", texture[:-9]), set())
+        self.assertEqual(names("gpbrushinfo 1", texture), set())
+        self.assertEqual(names("gpbrush 0 linear", "brush 3"), {"GdipCreateLineBrushI"})
+        self.assertEqual(names("gppaint 0 0", "paint nobrush"), set())
+        self.assertEqual(names("gppaint 0 0", "paint 0 2"), set())
+        self.assertIn("GdipFillRectangle", names("gppaint 0 0", "paint 0 0"))
+
+
+    def test_gdiplus_bitmap_short_circuits(self):
+        def results(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplus"])}
+
+        self.assertEqual(results("gpwrite 0", "write 0 locked 1 1"), set())
+        self.assertEqual(results("gpwrite 0", "write 2"), set())
+        self.assertIn("GdipBitmapUnlockBits", results("gpwrite 0", "write 0 2"))
+        self.assertEqual(results("gpget 0", "get 0"), set())
+        self.assertEqual(results("gpget 0", "get 2"), {"GdipBitmapGetPixel"})
+        self.assertEqual(results("gpinfo 0", "info 0026200a 1 1 palette 0 size 0"), set())
+        self.assertIn("GdipGetImagePalette", results("gpinfo 0", "info 00030101 5 3 palette 0 2 2"))
+        self.assertEqual(results("gpclear 0", "clear 2"), set())
+        self.assertEqual(results("gpfill 0", "fill 0 2"), set())
+        self.assertIn("GdipFillRectangleI", results("gpfill 0", "fill 0 0"))
+
+
+    def test_gdiplus_matrix_results(self):
+        def bound(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusmat"])}
+
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 0 2"), {"GdipIsMatrixInvertible", "GdipInvertMatrix"})
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 1"), set())
+        self.assertEqual(bound("gpmatinv 0", "gpmatinv nomatrix"), set())
+        self.assertEqual(bound("gpmatmul 0 1 0", "matinv 0 1 0"), set())
+        self.assertEqual(bound("gpmatrix 0", "matrix 0"), {"GdipCreateMatrix2"})
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 5), set())
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 6), {"GdipGetMatrixElements"})
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000"), set())
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000 00000000"), {"GdipTransformMatrixPoints"})
+
     def test_every_rule_binds_a_recorded_answer(self):
         root = Path(__file__).parents[2]
         self.assertEqual({rule[:2] for rule in windows.unbound(root, windows.RULES)}, UNBOUND)
@@ -39,6 +244,43 @@ class Rules(unittest.TestCase):
         part = ("rootread12", "read old hr 00000000", "D3D12CreateRootSignatureDeserializer")
         whole = ("rootread12", "read old hr 00000000 made", "D3D12CreateRootSignatureDeserializer", True)
         self.assertEqual(windows.unbound(root, {"d3d12root": [part, whole]}), {part})
+
+    def test_ole_x86_expression_order(self):
+        root = Path(__file__).parents[2]
+        rows = windows.ole_results.hresults(windows.probe_text(root, "ole"), windows.probe_output(root, "ole", "32"))
+        self.assertEqual(len(rows), 63)
+        self.assertEqual(len({api for api, *_ in rows}), 30)
+        self.assertIn("IStream_Read", {api for api, *_ in rows})
+        self.assertEqual([(line, ln, text[-8:]) for api, line, ln, text in rows if api == "SafeArrayPutElement"],
+                         [(145, 68, "00000000"), (147, 69, "8002000b"),
+                          (149, 70, "00000000"), (151, 71, "8002000b")])
+
+    def test_ole_printed_values_have_matching_sources(self):
+        root = Path(__file__).parents[2]
+        rows = windows.reviewed_x86(root, "ole")
+        calls = windows.probe_calls(root, "ole")
+        for api, source, _, _ in rows:
+            self.assertIn(source, calls[api.removeprefix("IStream_")])
+        self.assertEqual(len({api for api, *_ in rows}), 47)
+        self.assertEqual([(line, ln) for api, line, ln, _ in rows if api == "CoTaskMemAlloc"], [(132, 59)])
+        self.assertEqual(sum(api == "VarAdd" for api, *_ in rows), 8)
+        self.assertNotIn("SysFreeString", {api for api, *_ in rows})
+        output = windows.probe_output(root, "ole", "32")
+        source = windows.probe_text(root, "ole")
+        for invalid in (output + [output[90]], [(ln, v.replace("mul 3*5 ", "mul 3*8 ")) for ln, v in output]):
+            with self.assertRaises(ValueError):
+                windows.ole_results.bind(source, invalid)
+
+    def test_ole_rejects_missing_swapped_and_malformed_results(self):
+        root = Path(__file__).parents[2]
+        source = windows.probe_text(root, "ole")
+        output = windows.probe_output(root, "ole", "32")
+        self.assertIn(" = ", output[0][1])
+        for altered in (output[1:], output[1::-1] + output[2:], [(1, output[0][1][:-1])] + output[1:]):
+            with self.assertRaises(ValueError):
+                windows.ole_results.hresults(source, altered)
+        with self.assertRaises(ValueError):
+            windows.ole_results.hresults(source.replace("lpVtbl->Read(s,", "lpVtbl->Read(c,"), output)
 
     def test_every_probe_rule_binds_a_recorded_answer(self):
         root = Path(__file__).parents[2]
@@ -226,6 +468,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(g["windows"], sum(r["status"] == build.TAGS[4] for r in rows.values()))
         with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
             obs = {(r["id"], r["arch"]) for r in csv.DictReader(f) if r["mode"] in ("golden", "same")}
+        with (out / "api-tests.csv").open(encoding="utf-8-sig", newline="") as f:
+            registered = {r["id"] for r in csv.DictReader(f) if r["id"]}
+        with (out / "unobserved-x86.csv").open(encoding="utf-8-sig", newline="") as f:
+            gaps = list(csv.DictReader(f))
+        expected = {k for k in rows if (k, "32") not in obs}
+        self.assertEqual(len(gaps), len(expected))
+        self.assertEqual({r["id"] for r in gaps}, expected)
+        self.assertEqual({r["id"] for r in gaps if r["registered"] == "1"}, expected & registered)
         for k, v in rows.items():
             self.assertEqual(v["status"] == build.TAGS[4], any((k, a) in obs for a in ["32", "64"]))
         self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], build.TAGS[4])

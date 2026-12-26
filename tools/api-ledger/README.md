@@ -145,3 +145,42 @@ package binaries. The report goes to `target/api-ledger/`.
   protected pair fails the job even if the overall count grows. Investigate missing
   observations before changing the baseline. Review denominator changes separately
   when updating the metadata pin.
+
+## x86 measurement queue
+
+The existing ledger job writes `unobserved-x86.csv`. Each ID lacks a `same` trace
+or an attributed `golden` result for x86 in this ledger revision. `status` is
+the catalog-wide label, `registered` is membership in `api-tests.csv`, and
+`runner` is a source candidate. A registered API can have no runner match.
+Check independent recordings before scheduling a new capture.
+
+### Supplemental archive audit
+
+After exporting the pinned metadata, run the following from the repository root.
+
+```powershell
+python -B tools/api-ledger/supplement.py
+python -B tools/api-ledger/test_legacy.py
+python -B tools/api-ledger/test_directwrite_archive.py
+python -B tools/api-ledger/test_dx_windows_archive.py
+```
+
+The optional command reads committed inputs from HEAD. Use `--source-dir DIR`
+to supply the four declaration files listed in `legacy.PINS` offline. The same
+SHA-256 checks apply in either mode. No Windows program is run. Inspect
+`target/supplement-x86/commit.txt` before comparing reports.
+
+* `explicit-cases.csv` includes complete cases with an explicit call expectation
+  or reviewed opcode. `unresolved-cases.csv` retains ambiguous and unknown symbols.
+  These are input declarations, independent of the test registration counts.
+* `legacy-test-presence.csv` covers DirectDraw, Direct3D through 7, desktop GL
+  through 1.1 and core WGL. `legacy-windows-inputs.csv` records source and exit
+  verification. `legacy-windows-evidence.csv` links attributable case results.
+  The catalogs overlap WinMD. Do not add their denominators.
+* `directwrite-windows-evidence.csv` and `dx-windows-evidence.csv` require reviewed
+  source and output hashes and exit zero. Changed captures need review. An error
+  result only establishes that outcome. WARP enumeration identifies the adapter
+  for that query alone. A default-device call leaves the adapter unidentified.
+
+The supplemental files stay outside the protected observation floor and CI
+dashboard. They can overlap existing results and leave other recordings unclassified.

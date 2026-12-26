@@ -1837,16 +1837,11 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
             shade(&cover, tri.v.map(fixed_point), attrs)?;
         }
         TriCut::Gone => hit(clause::D3D7_TRI_HW),
-        TriCut::Fan { vertices: mut poly, diffuse } => {
+        TriCut::Fan { vertices: poly, diffuse } => {
             hit(clause::D3D7_TRI_HW);
-            if !effects {
-                if !varying_diffuse || matches!(diffuse, FanDiffuse::Original) {
-                    let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
-                    return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
-                }
-                if matches!(diffuse, FanDiffuse::NextVertex) {
-                    poly.rotate_left(1);
-                }
+            if !effects && (!varying_diffuse || matches!(diffuse, FanDiffuse::Original)) {
+                let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
+                return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
             }
             if let [first, rest @ ..] = poly.as_slice() {
                 for pair in rest.windows(2) {
