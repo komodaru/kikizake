@@ -33,6 +33,9 @@ IMPORT DWORD WINAPI GdipSetSmoothingMode(GPOBJ g, int mode);
 IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ brush, REAL x, REAL y, REAL w, REAL h);
 IMPORT DWORD WINAPI GdipCreateLineBrushI(const int *from, const int *to, DWORD first, DWORD second, int wrap, GPOBJ *brush);
 IMPORT DWORD WINAPI GdipCreateTexture(GPOBJ image, int wrap, GPOBJ *brush);
+IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, REAL angle, int order);
+IMPORT DWORD WINAPI GdipCreateHatchBrush(int style, DWORD fore, DWORD back, GPOBJ *brush);
+IMPORT DWORD WINAPI GdipSetPageScale(GPOBJ g, REAL scale);
 static DWORD paint(GPOBJ g, int k, GPOBJ brush, GPOBJ pen, GPOBJ font, GPOBJ format) {
     static const REAL AT[4] = {0, 0, 0, 0};
     if (k == 0) return GdipFillRectangleI(g, brush, 3, 3, 20, 10);
@@ -49,7 +52,11 @@ static DWORD paint(GPOBJ g, int k, GPOBJ brush, GPOBJ pen, GPOBJ font, GPOBJ for
             GdipCreateTexture(image, 0, &other);
             return GdipFillRectangleI(g, other, 3, 3, 20, 10);
         }
-        return GdipFillRectangleI(g, brush, 0, 0, 40, 40);
+        if (k == 12) return GdipFillRectangleI(g, brush, 0, 0, 40, 40);
+        if (k == 13) { GdipRotateWorldTransform(g, 0x41f00000, 0); return GdipFillRectangleI(g, brush, 3, 3, 20, 10); }
+        if (k == 14) { GdipCreateHatchBrush(2, 0xffff0000, 0xff00ff00, &other); return GdipFillRectangleI(g, other, 3, 3, 20, 10); }
+        GdipSetPageScale(g, 0x40000000);
+        return GdipFillRectangleI(g, brush, 1, 1, 10, 8);
     }
     GdipSetTextRenderingHint(g, k - 2);
     return GdipDrawString(g, u"Ag", -1, font, AT, format, brush);
@@ -98,7 +105,7 @@ void entry(void) {
         SelectObject(stage, ddb);
         SetLastError(MARK);
         for (where = 0; where < 5; where++)
-        for (b = 0; b < 2; b++) for (c = 0; c < 2; c++) for (k = 0; k < 13; k++) {
+        for (b = 0; b < 2; b++) for (c = 0; c < 2; c++) for (k = 0; k < 16; k++) {
             GPOBJ g = 0, brush = 0, pen = 0;
             DWORD st = 0, st2 = 0;
             DWORD *px = (DWORD *)bits;
