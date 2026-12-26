@@ -65,6 +65,15 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_xinput_api.rs": {
+        "xinput_state_capabilities_battery_audio_and_zero_vibration_execute": """
+            XInputEnable XInputGetAudioDeviceIds XInputGetBatteryInformation XInputGetCapabilities
+            XInputGetState XInputSetState
+        """,
+        "xinput_keystroke_reports_empty_or_valid_controller_event": """
+            XInputGetKeystroke
+        """,
+    },
     "tests/windows_toolhelp_api.rs": {
         "toolhelp_process_thread_and_module_snapshots_enumerate_current_process": """
             CreateToolhelp32Snapshot Process32First Process32Next Process32FirstW Process32NextW
