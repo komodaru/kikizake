@@ -1,5 +1,5 @@
 //! HALFTONE between small black-and-white DIBs (#655, x86).
-use super::{Surf, halftone_axis, halftone_despeckle};
+use super::{Surf, halftone_axis, halftone_despeckle, halftone_enlarge_axis};
 
 /// Each input bit of the coordinates contributes a base-four digit,
 /// starting with the low bits. The two lowest ranks share a threshold.
@@ -20,15 +20,69 @@ enum Pass {
     Vertical,
 }
 
+type Weights = Vec<Vec<(i32, i64)>>;
+
+#[derive(Clone, Copy)]
+enum Scale {
+    SameDirection,
+    MixedPoint,
+    MixedFilter,
+}
+
+enum Axis {
+    Copy(Weights),
+    Reduce(Weights),
+    Enlarge { last: i32, weights: Weights },
+}
+
+impl Axis {
+    fn new(src: i32, dst: i32, scale: Scale) -> Self {
+        if matches!(scale, Scale::MixedPoint) && dst < src {
+            // The last source center up to the end of each footprint.
+            return Self::Copy((1..=dst).map(|i| {
+                let end = i.wrapping_mul(2).wrapping_mul(src).wrapping_sub(dst);
+                let pos = end.checked_div(dst.wrapping_mul(2)).unwrap_or_default();
+                vec![(pos, super::HALFTONE_Q)]
+            }).collect());
+        }
+        if dst < src {
+            Self::Reduce(halftone_axis(src, dst))
+        } else if matches!(scale, Scale::MixedFilter) {
+            Self::Enlarge { last: src.wrapping_sub(1), weights: halftone_enlarge_axis(src, dst) }
+        } else {
+            Self::Copy(halftone_axis(src, dst))
+        }
+    }
+}
+
 impl Pass {
     /// Filter in Q13. The two neighbor corrections share one shift.
     /// Horizontal results are bytes, vertical results are twelve bits.
-    fn line(self, taps: &[Vec<(i32, i64)>], shrink: bool, sample: impl Fn(i32) -> i64) -> Vec<i64> {
+    fn line(self, axis: &Axis, sample: impl Fn(i32) -> i64) -> Vec<i64> {
+        let taps = match axis {
+            Axis::Copy(taps) | Axis::Reduce(taps) => taps,
+            Axis::Enlarge { last, weights } => {
+                // Mixed filtering always runs x first. Sharpen the growing
+                // axis before resampling, even when it is the first pass.
+                let sharp = |i: i32| {
+                    let prev = sample(i.saturating_sub(1).max(0));
+                    let next = sample(i.saturating_add(1).min(*last));
+                    (sample(i).wrapping_mul(6).wrapping_sub(prev).wrapping_sub(next) >> 2).clamp(0, 255)
+                };
+                return weights.iter().map(|row| {
+                    let v: i64 = row.iter().map(|&(i, weight)| sharp(i).wrapping_mul(weight)).sum();
+                    match self {
+                        Self::Horizontal => v.wrapping_add(4096) >> 13,
+                        Self::Vertical => v.wrapping_add(256) >> 9,
+                    }
+                }).collect();
+            }
+        };
         let boxes: Vec<i64> = taps.iter().map(|row| {
             row.iter().map(|&(i, weight)| sample(i).wrapping_mul(weight)).sum()
         }).collect();
         boxes.iter().enumerate().map(|(i, &v)| {
-            if !shrink {
+            if matches!(axis, Axis::Copy(_)) {
                 let byte = v >> 13;
                 return match self {
                     Self::Horizontal => byte,
@@ -50,7 +104,6 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
     if !mono(src) || !mono(dest) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
-        || (sw < w && sh > h) || (sw > w && sh < h)
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
     {
@@ -59,16 +112,24 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let mut pixels: Vec<_> = (0..sh).flat_map(|j| {
         (0..sw).map(move |i| [if src.get(i, j) == 0 { 0u8 } else { 255 }; 3])
     }).collect();
-    if sw.saturating_mul(2) <= w.saturating_mul(3).saturating_add(1)
-        && sh.saturating_mul(2) <= h.saturating_mul(3).saturating_add(1)
-    {
+    let mild = sw.saturating_mul(2) <= w.saturating_mul(3).saturating_add(1)
+        && sh.saturating_mul(2) <= h.saturating_mul(3).saturating_add(1);
+    if mild {
         halftone_despeckle(&mut pixels, usize::try_from(sw).ok()?, usize::try_from(sh).ok()?);
     }
-    let xs = halftone_axis(sw, w);
-    let ys = halftone_axis(sh, h);
+    let mixed = (sw < w && sh > h) || (sw > w && sh < h);
+    let scale = if !mixed {
+        Scale::SameDirection
+    } else if mild && w.wrapping_mul(h) >= sw.wrapping_mul(sh) {
+        Scale::MixedPoint
+    } else {
+        Scale::MixedFilter
+    };
+    let xs = Axis::new(sw, w, scale);
+    let ys = Axis::new(sh, h, scale);
     let mut rows = Vec::new();
     for row in pixels.chunks_exact(usize::try_from(sw).ok()?) {
-        rows.push(Pass::Horizontal.line(&xs, sw > w, |i| {
+        rows.push(Pass::Horizontal.line(&xs, |i| {
             let pos = usize::try_from(i).unwrap_or_default();
             row.get(pos).map_or(0, |p| i64::from(p[0]))
         }));
@@ -76,13 +137,16 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let mut out = Surf::new(w, h, 1, false, true, dest.pal.clone());
     for i in 0..w {
         let col = usize::try_from(i).ok()?;
-        let values = Pass::Vertical.line(&ys, sh > h, |j| {
+        let values = Pass::Vertical.line(&ys, |j| {
             let pos = usize::try_from(j).unwrap_or_default();
             rows.get(pos).and_then(|r| r.get(col)).copied().unwrap_or(0)
         });
         for (j, value) in (0..h).zip(values) {
             out.set(i, j, u32::from(value >= threshold(x.wrapping_add(i), y.wrapping_add(j))));
         }
+    }
+    if mixed {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONOMIX);
     }
     Some(out)
 }

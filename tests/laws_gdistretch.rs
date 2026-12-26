@@ -966,6 +966,69 @@ fn large_packed_to_indexed() {
     }
 }
 
+fn mono_sequence() -> impl FnMut() -> u32 {
+    let mut seed = 71112u32;
+    move || {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        seed >> 12
+    }
+}
+
+fn mono_case(next: &mut impl FnMut() -> u32, [sw, sh, w, h]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
+    let dx = i32::try_from(next() % 16).unwrap();
+    let dy = i32::try_from(next() % 16).unwrap();
+    let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
+    for y in 0..sh {
+        for x in 0..sw {
+            src.set(x, y, (next() >> 13) & 1);
+        }
+    }
+    let mut g = Gdi::new();
+    let mut dst = Slot::new(Surf::new(w + dx, h + dy, 1, false, i & 2 == 0, vec![0, 0xffffff]));
+    dst.mode = 4;
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    let out = &g.slots[0].as_ref().unwrap().s;
+    for y in 0..h {
+        for x in 0..w {
+            *hash = hash.wrapping_mul(31).wrapping_add(out.get(dx + x, dy + y));
+            *count += 1;
+        }
+    }
+}
+
+/// #655. All opposite changes of axis lengths, one measured transfer
+/// per dimension tuple. Keep separate checks for each direction.
+#[test]
+fn mixed_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hashes = [0u32; 2];
+        let mut cases = 0;
+        let mut count = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in 1..=12 {
+                    for h in 1..=12 {
+                        if (sw - w) * (sh - h) >= 0 {
+                            continue;
+                        }
+                        cases += 1;
+                        let hash = &mut hashes[usize::from(sw > w)];
+                        mono_case(&mut next, [sw, sh, w, h], cases, hash, &mut count);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 8712);
+        assert_eq!(count, 327184);
+        assert_eq!(hashes, [0x64ad8b1f, 0x790b8f97]);
+    });
+}
+
 /// #655, Windows x86. The C probe alternates top-down and bottom-up
 /// memory for each DIB. Fold every output bit in logical row order.
 #[test]
@@ -973,11 +1036,7 @@ fn small_mono_halftone() {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        let mut seed = 71112u32;
-        let mut next = || {
-            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            seed >> 12
-        };
+        let mut next = mono_sequence();
         let mut hash = 0u32;
         let mut count = 0;
         for i in 0..4096 {
@@ -987,27 +1046,7 @@ fn small_mono_halftone() {
                     break dims;
                 }
             };
-            let dx = i32::try_from(next() % 16).unwrap();
-            let dy = i32::try_from(next() % 16).unwrap();
-            let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
-            for y in 0..sh {
-                for x in 0..sw {
-                    src.set(x, y, (next() >> 13) & 1);
-                }
-            }
-            let mut g = Gdi::new();
-            let mut dst = Slot::new(Surf::new(w + dx, h + dy, 1, false, i & 2 == 0, vec![0, 0xffffff]));
-            dst.mode = 4;
-            g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(src));
-            assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
-            let out = &g.slots[0].as_ref().unwrap().s;
-            for y in 0..h {
-                for x in 0..w {
-                    hash = hash.wrapping_mul(31).wrapping_add(out.get(dx + x, dy + y));
-                    count += 1;
-                }
-            }
+            mono_case(&mut next, [sw, sh, w, h], i, &mut hash, &mut count);
         }
         assert_eq!(count, 186834);
         assert_eq!(hash, 0x7a2f47c4);

@@ -49,6 +49,7 @@ tests/laws_gdistretch.rs::large_palette_input native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::indexed_cube native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_indexed_dest native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_indexed_both native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::mixed_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONOMIX | x86, all 8712 mixed dimension pairs in 1..12, fixed-seed monochrome bits and destination offsets, both axis orders
 tests/laws_gdistretch.rs::small_mono_halftone native GDI.STRETCH.HALFTONE.MONO
 tests/laws_gdistretch.rs::small_16_reductions native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::two_axis_reduction_rounding native GDI.STRETCH.HALFTONE
