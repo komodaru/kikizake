@@ -64,6 +64,44 @@ fn region_data_matches_row_masks() {
     }
 }
 
+#[test]
+fn frame_checks_the_whole_neighbourhood() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::gdi::{Gdi, Slot, Surf};
+
+    let sizes = [-16i32, -6, -3, -2, -1, 0, 1, 2, 3, 6, 16];
+    for (l, t, r, b) in [
+        (0, 0, 0, 0), (12, 12, 20, 20), (15, 15, 16, 16), (15, 10, 16, 21),
+        (9, 15, 23, 16), (9, 8, 13, 14), (15, 0, 17, 17), (0, 0, 32, 32),
+    ] {
+        let region = Rgn::rect(4, 4, 28, 28).combine(&Rgn::rect(l, t, r, b), SetOp::Diff);
+        let inside = |x, y| (4..28).contains(&x) && (4..28).contains(&y)
+            && !((l..r).contains(&x) && (t..b).contains(&y));
+        for w in sizes {
+            for h in sizes {
+                let mut g = Gdi::new();
+                g.rgns[0] = Some(region.clone());
+                g.slots[0] = Some(Slot::new(Surf::new(32, 32, 32, false, true, Vec::new())));
+                let op = Op { line: 1, tok: tokens(&format!("framergn 0 0 {w} {h}")) };
+                let mut out = Vec::new();
+                assert!(model::gdirgn::op(&mut g, &op, &mut out).expect("FrameRgn"));
+                let ok = w != 0 && h != 0;
+                assert_eq!(out, [if ok { "ret 1" } else { "ret 0" }]);
+                let surface = &g.slots[0].as_ref().expect("DIB").s;
+                for y in 0..32 {
+                    for x in 0..32 {
+                        let paint = ok && inside(x, y) && (-h.abs()..=h.abs()).any(|dy| {
+                            (-w.abs()..=w.abs()).any(|dx| !inside(x + dx, y + dy))
+                        });
+                        assert_eq!(surface.get(x, y), if paint { 0xffffff } else { 0 },
+                            "cut {l},{t},{r},{b}, size {w},{h}, pixel {x},{y}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// CreateDIBSection's validation, measured on every bit count 0..=33 and the dimension and
 /// mask edges (probe, both executors through the dibparam-* cases): exactly the depths
 /// 1/4/8/16/24/32 create, positive dimensions of any size create, the 565 masks create on
@@ -1094,40 +1132,52 @@ fn plgblt_is_the_forward_texel_scan() {
     assert!(checked > 10_000, "{checked} parallelograms");
 }
 
+/// Each mask in the native fixture has bit k set if style k creates a pen.
+/// All invalid type/cap/join combinations accept just PS_NULL.
 #[test]
-fn frame_checks_the_whole_neighbourhood() {
+fn extpen_creation_grid() {
     use kikizake::case::{Op, tokens};
-    use kikizake::model::gdi::{Gdi, Slot, Surf};
+    use kikizake::model::{gdi::Gdi, gdiline::{self, Pen}};
 
-    let sizes = [-16i32, -6, -3, -2, -1, 0, 1, 2, 3, 6, 16];
-    for (l, t, r, b) in [
-        (0, 0, 0, 0), (12, 12, 20, 20), (15, 15, 16, 16), (15, 10, 16, 21),
-        (9, 15, 23, 16), (9, 8, 13, 14), (15, 0, 17, 17), (0, 0, 32, 32),
-    ] {
-        let region = Rgn::rect(4, 4, 28, 28).combine(&Rgn::rect(l, t, r, b), SetOp::Diff);
-        let inside = |x, y| (4..28).contains(&x) && (4..28).contains(&y)
-            && !((l..r).contains(&x) && (t..b).contains(&y));
-        for w in sizes {
-            for h in sizes {
-                let mut g = Gdi::new();
-                g.rgns[0] = Some(region.clone());
-                g.slots[0] = Some(Slot::new(Surf::new(32, 32, 32, false, true, Vec::new())));
-                let op = Op { line: 1, tok: tokens(&format!("framergn 0 0 {w} {h}")) };
-                let mut out = Vec::new();
-                assert!(model::gdirgn::op(&mut g, &op, &mut out).expect("FrameRgn"));
-                let ok = w != 0 && h != 0;
-                assert_eq!(out, [if ok { "ret 1" } else { "ret 0" }]);
-                let surface = &g.slots[0].as_ref().expect("DIB").s;
-                for y in 0..32 {
-                    for x in 0..32 {
-                        let paint = ok && inside(x, y) && (-h.abs()..=h.abs()).any(|dy| {
-                            (-w.abs()..=w.abs()).any(|dx| !inside(x + dx, y + dy))
-                        });
-                        assert_eq!(surface.get(x, y), if paint { 0xffffff } else { 0 },
-                            "cut {l},{t},{r},{b}, size {w},{h}, pixel {x},{y}");
+    let mut g = Gdi::default();
+    let mut out = Vec::new();
+    let op = |text: &str| Op { line: 1, tok: tokens(text) };
+    assert!(g.op(&op("dib 0 2 1 32"), &mut out).unwrap());
+    let old = Pen::Plain { style: 0, width: 1, color: 0xffffff };
+    let mut widths = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/extpen.txt").lines() {
+        let fields: Vec<_> = row.split_whitespace().map(|s| u32::from_str_radix(s, 16).unwrap()).collect();
+        let [width, cosmetic, round_square, flat] = fields[..] else { panic!("{row}") };
+        assert!(widths.insert(width));
+        for flags in 0i64..48 {
+            let (ty, cap, join) = (flags >> 4, flags & 3, (flags >> 2) & 3);
+            let mask = match (ty, cap, join) {
+                (2, _, _) | (_, 3, _) | (_, _, 3) => 0x20,
+                (0, _, _) => cosmetic,
+                (_, 2, _) => flat,
+                _ => round_square,
+            };
+            for kind in 0..16 {
+                let style = (ty << 16) | (join << 12) | (cap << 8) | kind;
+                let text = format!("extpen 0 {style} 0x{width:x} #123456");
+                g.slots[0].as_mut().unwrap().ext.pen = old.clone();
+                out.clear();
+                assert!(gdiline::op(&mut g, &op(&text), &mut out).unwrap());
+                let accepted = mask & (1u32 << kind) != 0;
+                let expected = if !accepted {
+                    assert_eq!(out, ["pen failed 87"], "{text}");
+                    old.clone()
+                } else {
+                    assert!(out.is_empty(), "{text}: {out:?}");
+                    if kind == 5 {
+                        Pen::Null
+                    } else {
+                        Pen::Ext { style, width: i64::from(width.cast_signed()).abs(), color: 0x123456 }
                     }
-                }
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().ext.pen, expected, "{text}");
             }
         }
     }
+    assert_eq!(widths.len(), 33);
 }
