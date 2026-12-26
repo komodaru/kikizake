@@ -177,6 +177,34 @@ NATIVE_API_TESTS = {
             Sleep SleepEx SwitchToThread
         """,
     },
+    "tests/windows_threading_process_api.rs": {
+        "current_process_thread_identity_priority_and_query_surfaces_execute": """
+            FlushProcessWriteBuffers GetCurrentProcess GetCurrentProcessId GetCurrentProcessToken
+            GetCurrentThread GetCurrentThreadEffectiveToken GetCurrentThreadId GetCurrentThreadToken
+            GetExitCodeProcess GetExitCodeThread GetGuiResources GetMachineTypeAttributes
+            GetPriorityClass GetProcessAffinityMask GetProcessDEPPolicy GetProcessDefaultCpuSets
+            GetProcessGroupAffinity GetProcessHandleCount GetProcessId GetProcessIdOfThread
+            GetProcessIoCounters GetProcessMitigationPolicy GetProcessPriorityBoost GetProcessShutdownParameters
+            GetProcessTimes GetProcessVersion GetProcessWorkingSetSize GetStartupInfoA
+            GetStartupInfoW GetSystemTimes GetThreadDescription GetThreadIOPendingFlag
+            GetThreadId GetThreadIdealProcessorEx GetThreadInformation GetThreadPriority
+            GetThreadPriorityBoost GetThreadSelectedCpuSets GetThreadTimes IsImmersiveProcess
+            IsProcessCritical IsProcessorFeaturePresent IsThreadAFiber IsWow64Process
+            OpenProcess OpenProcessToken OpenThread OpenThreadToken QueryFullProcessImageNameA
+            QueryFullProcessImageNameW QueryProcessAffinityUpdateMode SetPriorityClass SetProcessPriorityBoost
+            SetProcessShutdownParameters SetThreadDescription SetThreadPriority SetThreadPriorityBoost
+        """,
+        "processor_group_and_numa_query_surfaces_execute": """
+            GetActiveProcessorCount GetActiveProcessorGroupCount GetCurrentProcessorNumber GetCurrentProcessorNumberEx
+            GetMaximumProcessorCount GetMaximumProcessorGroupCount GetNumaAvailableMemoryNode GetNumaAvailableMemoryNodeEx
+            GetNumaHighestNodeNumber GetNumaNodeNumberFromHandle GetNumaNodeProcessorMask GetNumaProcessorNode
+            GetNumaProcessorNodeEx GetNumaProximityNode GetNumaProximityNodeEx
+        """,
+        "tls_and_fls_slots_roundtrip_values": """
+            FlsAlloc FlsFree FlsGetValue FlsGetValue2 FlsSetValue
+            TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
