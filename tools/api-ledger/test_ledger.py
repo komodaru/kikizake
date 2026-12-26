@@ -105,6 +105,43 @@ class Rules(unittest.TestCase):
         whole = ("rootread12", "read old hr 00000000 made", "D3D12CreateRootSignatureDeserializer", True)
         self.assertEqual(windows.unbound(root, {"d3d12root": [part, whole]}), {part})
 
+    def test_ole_x86_expression_order(self):
+        root = Path(__file__).parents[2]
+        rows = windows.ole_results.hresults(windows.probe_text(root, "ole"), windows.probe_output(root, "ole", "32"))
+        self.assertEqual(len(rows), 63)
+        self.assertEqual(len({api for api, *_ in rows}), 30)
+        self.assertIn("IStream_Read", {api for api, *_ in rows})
+        self.assertEqual([(line, ln, text[-8:]) for api, line, ln, text in rows if api == "SafeArrayPutElement"],
+                         [(145, 68, "00000000"), (147, 69, "8002000b"),
+                          (149, 70, "00000000"), (151, 71, "8002000b")])
+
+    def test_ole_printed_values_have_matching_sources(self):
+        root = Path(__file__).parents[2]
+        rows = windows.reviewed_x86(root, "ole")
+        calls = windows.probe_calls(root, "ole")
+        for api, source, _, _ in rows:
+            self.assertIn(source, calls[api.removeprefix("IStream_")])
+        self.assertEqual(len({api for api, *_ in rows}), 47)
+        self.assertEqual([(line, ln) for api, line, ln, _ in rows if api == "CoTaskMemAlloc"], [(132, 59)])
+        self.assertEqual(sum(api == "VarAdd" for api, *_ in rows), 8)
+        self.assertNotIn("SysFreeString", {api for api, *_ in rows})
+        output = windows.probe_output(root, "ole", "32")
+        source = windows.probe_text(root, "ole")
+        for invalid in (output + [output[90]], [(ln, v.replace("mul 3*5 ", "mul 3*8 ")) for ln, v in output]):
+            with self.assertRaises(ValueError):
+                windows.ole_results.bind(source, invalid)
+
+    def test_ole_rejects_missing_swapped_and_malformed_results(self):
+        root = Path(__file__).parents[2]
+        source = windows.probe_text(root, "ole")
+        output = windows.probe_output(root, "ole", "32")
+        self.assertIn(" = ", output[0][1])
+        for altered in (output[1:], output[1::-1] + output[2:], [(1, output[0][1][:-1])] + output[1:]):
+            with self.assertRaises(ValueError):
+                windows.ole_results.hresults(source, altered)
+        with self.assertRaises(ValueError):
+            windows.ole_results.hresults(source.replace("lpVtbl->Read(s,", "lpVtbl->Read(c,"), output)
+
     def test_every_probe_rule_binds_a_recorded_answer(self):
         root = Path(__file__).parents[2]
         self.assertEqual(windows.probe_unbound(root), set())
