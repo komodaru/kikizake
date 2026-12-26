@@ -242,9 +242,9 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let (x0, y0, x1, y1) = (b.0 as i64, b.1 as i64, b.2 as i64, b.3 as i64);
     // The em-height request compares pixel rows. A thin outline keeps one
     // row starting at its rounded lower edge, even across a signed descent.
-    let outside = if f.height <= -2 {
-        let bottom = ceil(z.q(y0) - 32, 64);
-        let top = (bottom + 1).max((z.q(y1) + 32).div_euclid(64));
+    let outside = if (-40..=-2).contains(&f.height) {
+        let bottom = ceil(z.q(y0).checked_sub(32)?, 64);
+        let top = bottom.checked_add(1)?.max(z.q(y1).checked_add(32)?.div_euclid(64));
         let (lo, hi) = clip_rows(&z);
         top <= lo || bottom >= hi
     } else {

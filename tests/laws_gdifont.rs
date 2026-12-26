@@ -102,7 +102,7 @@ fn want(f: &Font, height: i64, bold: bool) -> Want {
     };
     let h = if height == 0 { -16 } else { height };
     let (num, den) = if h < 0 { (-h, upm) } else { (h, cell) };
-    Want { em_rows: height <= -2, num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
+    Want { em_rows: (-40..=-2).contains(&height), num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
 }
 
 fn tm_line(f: &Font, w: &Want, italic: bool) -> String {
