@@ -240,8 +240,17 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let w = width(p, f, c)?;
     let (b, _) = p.glyphs.get(crate::ttf::glyph_of(p, c) as usize)?.as_ref()?;
     let (x0, y0, x1, y1) = (b.0 as i64, b.1 as i64, b.2 as i64, b.3 as i64);
-    // (MEASURED: a glyph wholly above the ascent or below the descent has no black box)
-    if y1 < -z.d || y0 > z.a {
+    // The em-height request compares pixel rows. A thin outline keeps one
+    // row starting at its rounded lower edge, even across a signed descent.
+    let outside = if f.height <= -2 {
+        let bottom = ceil(z.q(y0) - 32, 64);
+        let top = (bottom + 1).max((z.q(y1) + 32).div_euclid(64));
+        let (lo, hi) = clip_rows(&z);
+        top <= lo || bottom >= hi
+    } else {
+        y1 < -z.d || y0 > z.a
+    };
+    if outside {
         return Some(Abc { a: 0, b: 1, c: w - 1, black: Black::Outside });
     }
     // (MEASURED: the box on the rounded ppem, snapped to 1/64 pixel; its left edge rounded

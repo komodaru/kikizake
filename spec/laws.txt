@@ -78,6 +78,7 @@ tests/laws_gdiloose.rs::polygon_bound_is_loose_only_off_the_fast_figures exhaust
 tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.RGN.LOOSE | every pair of triangles from the set
 tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE | every triangle of 28.4 corners on the grid
 tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4
+tests/laws_gdifont.rs::abc_cell_rows native GDI.TEXT.ABC GDI.TEXT.ABCEMPTY
 tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT GDI.TEXT.FACE GDI.TEXT.TM GDI.TEXT.AVE GDI.TEXT.WIDTH GDI.TEXT.ABC GDI.TEXT.ABCEMPTY GDI.TEXT.EXTENT GDI.TEXT.EXTRAEXTENT | every font x height x weight x extra of the case lattice
 tests/laws.rs::d3d11_blend_validation_follows_the_target_rules exhaustive D3D11.BLEND.ALPHA D3D11.BLEND.BOOL D3D11.BLEND.DISABLED D3D11.BLEND.ENUM D3D11.BLEND.MASK D3D11.BLEND.SHARED D3D11.BLEND.SRC1 | boolean fields at 0/1/2/MAX, every write-mask byte 0..255 x both independence modes x every used target, blend and op enumerations over 0..=20 with the alpha and dual-source factor classes
 tests/laws.rs::d3d11_device_check_nodesc_and_dedup_follow_creation exhaustive D3D11.DEVICE D3D11.NODESC D3D11.CHECK D3D11.DEDUP | all four state-object kinds through the fixed scenario: nodesc rejection, check of a valid and an invalid descriptor, duplicate creation and identity

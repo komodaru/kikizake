@@ -61,6 +61,7 @@ fn fonts() -> Vec<Font> {
 
 /// the clauses' numbers for one font and request
 struct Want {
+    em_rows: bool,
     /// the scale num / den
     num: i64,
     den: i64,
@@ -101,7 +102,7 @@ fn want(f: &Font, height: i64, bold: bool) -> Want {
     };
     let h = if height == 0 { -16 } else { height };
     let (num, den) = if h < 0 { (-h, upm) } else { (h, cell) };
-    Want { num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
+    Want { em_rows: height <= -2, num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
 }
 
 fn tm_line(f: &Font, w: &Want, italic: bool) -> String {
@@ -154,7 +155,16 @@ fn width(f: &Font, w: &Want, c: u32) -> i64 {
 fn abc(f: &Font, w: &Want, c: u32) -> (i64, i64, i64) {
     let wd = width(f, w, c);
     let (x0, y0, x1, y1) = bbox(glyph_of(f, c)).unwrap();
-    if y1 < -w.d || y0 > w.a {
+    let outside = if w.em_rows {
+        let units = |v: i64| rnd(v * 64 * w.num, w.den);
+        let start = (units(y0) + 31).div_euclid(64);
+        let end = rnd(units(y1), 64).max(start + 1);
+        let cell = -rnd(w.d * w.num, w.den)..rnd(w.a * w.num, w.den);
+        !(start..end).any(|row| cell.contains(&row))
+    } else {
+        y1 < -w.d || y0 > w.a
+    };
+    if outside {
         return (0, 1, wd - 1);
     }
     let upm = i64::from(f.upm);
@@ -220,4 +230,46 @@ fn font_measures_are_the_clauses() {
         }
     }
     assert_eq!(cases, 18 * 6 * 2 * 4);
+}
+
+/// Windows x86, GetCharABCWidthsW at both cell edges, including signed descent -111.
+#[test]
+fn abc_cell_rows() {
+    use kikizake::model::gdifont::{abc, Slant, TextFont, Weight};
+    let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
+    let p = kikizake::ttf::parse(&file.bytes()).unwrap();
+    let f = TextFont { file: 0, height: -4, weight: Weight::Normal, slant: Slant::Upright };
+    let a = abc(&p, f, 33).unwrap();
+    assert_eq!((a.a, a.b, a.c), (1, 1, 1));
+    file.fixed_pitch = false;
+    file.vertical = false;
+    let mut hash = 0u32;
+    for (k, d) in [-111i16, 0, 111, 300].into_iter().enumerate() {
+        file.family = format!("KzClip{k}");
+        file.win = (675, u16::from_le_bytes(d.to_le_bytes()));
+        file.glyphs.truncate(1);
+        file.cmap.clear();
+        for i in 0i16..94 {
+            let mut glyph = file.glyphs.first().unwrap().clone();
+            let y = if i < 47 { -d + (i - 23) * 6 } else { 675 + (i - 70) * 6 };
+            glyph.rects = vec![if i < 47 { (370, y - 200, 760, y) } else { (370, y, 760, y + 200) }];
+            glyph.adv = 900;
+            file.glyphs.push(glyph);
+            file.cmap.push((33 + u32::try_from(i).unwrap(), 1 + u16::try_from(i).unwrap()));
+        }
+        let p = kikizake::ttf::parse(&file.bytes()).unwrap();
+        for em in 2..=40 {
+            for weight in [Weight::Normal, Weight::Bold] {
+                for c in 33..=126 {
+                    let a = abc(&p, TextFont { height: -em, weight, ..f }, c).unwrap();
+                    for v in [a.a, a.b, a.c] {
+                        let signed = i32::try_from(v).unwrap();
+                        hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(signed.to_le_bytes()));
+                    }
+                }
+            }
+        }
+    }
+    // Rolling hash of all three returned fields for 29,328 requests.
+    assert_eq!(hash, 0x25270c7e);
 }
