@@ -30,7 +30,7 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
-| dynamic | 171 | files that need dyld: `main` calling libSystem (below) |
+| dynamic | 191 | files that need dyld: `main` calling libSystem (below) |
 
 The specification gives macOS' answer to every line of the 19,584 cases.
 
@@ -63,6 +63,10 @@ the mode, the link count and the size. A run ends with `done`.
 
 `feed <text>` is what runner/pass.sh sends to the executor's standard input, a pipe: each some
 seconds after the one before, then it is closed. `take fd at size` is read into the region.
+
+In the suites of files that are executed (`dynamic`), `input <times> <hex>` before `run` makes the
+program's standard input a pipe that holds those bytes, so many times over, all there before it
+starts.
 
 `piped` makes standard output and standard error one pipe that another process reads; a case with
 it writes nothing to them.

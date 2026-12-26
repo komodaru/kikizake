@@ -78,10 +78,13 @@ enum Function {
     Ferror,
     Atexit,
     Qsort,
+    Stdin,
+    Getchar,
+    Ungetc,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 58] = [
+const FUNCTIONS: [(Function, &str); 61] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -140,11 +143,14 @@ const FUNCTIONS: [(Function, &str); 58] = [
     (Function::Ferror, "_ferror"),
     (Function::Atexit, "_atexit"),
     (Function::Qsort, "_qsort"),
+    (Function::Stdin, "___stdinp"),
+    (Function::Getchar, "_getchar"),
+    (Function::Ungetc, "_ungetc"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 58;
-const MISSING_SLOT: u32 = 59;
-const SLOT_COUNT: usize = 60;
+const TEXT_SLOT: u32 = 61;
+const MISSING_SLOT: u32 = 62;
+const SLOT_COUNT: usize = 63;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -311,6 +317,16 @@ enum Step {
     /// qsort of `count` elements of 8 bytes (a key, then the number of its first place) with a
     /// function that printfs the numbers of the two it compares; then printf of the numbers
     Sorted(u8, Keys),
+    /// the case's standard input: a pipe that holds the text, so many times over
+    Input(&'static str, u32),
+    /// r15 = stdin: the steps of a stream are on it
+    UseStdin,
+    /// printf("%ld;") of getchar()
+    Getchar,
+    /// printf("%ld;") of ungetc(value, the stream)
+    Unget(i32),
+    /// printf("%ld;") of read(0, a buffer, size) and then of its first 4 bytes
+    ReadInput(u32),
 }
 
 /// What a function given to atexit does after its puts.
@@ -361,7 +377,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 171] = [
+const CASES: [(&str, &[Step]); 191] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -533,6 +549,26 @@ const CASES: [(&str, &[Step]); 171] = [
     ("qsort_last_7", &[Step::Sorted(7, Keys::LastLeast)]),
     ("qsort_last_20", &[Step::Sorted(20, Keys::LastLeast)]),
     ("qsort_last_50", &[Step::Sorted(50, Keys::LastLeast)]),
+    ("stdin_getchar", &[Step::Input("ab\n", 1), Step::UseStdin, Step::Getchar, Step::Getchar, Step::Getchar, Step::Getchar, Step::AtEnd, Step::Failed]),
+    ("stdin_empty", &[Step::Input("", 1), Step::UseStdin, Step::Getchar, Step::AtEnd, Step::Getchar, Step::Line(64)]),
+    ("stdin_gets", &[Step::Input("one\ntwo\nthree", 1), Step::UseStdin, Step::Line(64), Step::Line(3), Step::Line(64), Step::Line(64), Step::AtEnd, Step::Line(64), Step::AtEnd]),
+    ("stdin_fread", &[Step::Input("0123456789", 1), Step::UseStdin, Step::Take(3, 5), Step::Take(1, 1), Step::AtEnd]),
+    ("stdin_read_after", &[Step::Input("abcdef", 1), Step::UseStdin, Step::Getchar, Step::ReadInput(8)]),
+    ("stdin_read_before", &[Step::Input("abcdef", 1), Step::UseStdin, Step::ReadInput(2), Step::Getchar]),
+    ("stdin_read_big", &[Step::Input("0123456789", 2000), Step::UseStdin, Step::Getchar, Step::ReadInput(8)]),
+    ("stdin_fread_big", &[Step::Input("0123456789", 2000), Step::UseStdin, Step::Take(1, 16000), Step::Take(1, 100), Step::ReadInput(8)]),
+    ("stdin_seek", &[Step::Input("abc", 1), Step::UseStdin, Step::Tell, Step::Errno, Step::Getchar, Step::Seek2(0, 1), Step::Errno, Step::Offset, Step::Tell, Step::Getchar]),
+    ("stdin_order", &[Step::Input("x", 1), Step::UseStdin, Step::Printf(5), Step::Getchar, Step::Write(1)]),
+    ("unget_stdin", &[Step::Input("ab", 1), Step::UseStdin, Step::Getchar, Step::Unget(122), Step::Getchar, Step::Getchar, Step::Getchar, Step::AtEnd, Step::Unget(113), Step::AtEnd, Step::Getchar, Step::Getchar]),
+    ("unget_none", &[Step::Input("a", 1), Step::UseStdin, Step::Unget(-1), Step::Getchar, Step::Unget(-1), Step::Getchar, Step::AtEnd]),
+    ("unget_fresh_stdin", &[Step::Input("a", 1), Step::UseStdin, Step::Unget(122), Step::Getchar, Step::Getchar]),
+    ("unget_file", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Unget(97), Step::Tell, Step::Offset, Step::Get, Step::Unget(122), Step::Tell, Step::Get, Step::Get]),
+    ("unget_file_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(122), Step::Tell, Step::Get, Step::Get, Step::Tell]),
+    ("unget_twice", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Get, Step::Unget(120), Step::Unget(121), Step::Tell, Step::Get, Step::Get, Step::Get]),
+    ("unget_seek", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Unget(122), Step::Seek2(0, 1), Step::Get]),
+    ("unget_line", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(10), Step::Line(64), Step::Line(64)]),
+    ("unget_write", &[Step::Fopen("w"), Step::BadWrite, Step::Unget(122), Step::Errno, Step::Failed]),
+    ("unget_wide", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(321), Step::Get, Step::Unget(-2), Step::Get]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1175,6 +1211,43 @@ impl Code {
                 self.show(b"%ld;");
             }
             Step::Later(name, after) => self.later(name, after),
+            // (no code, only bytes behind a jump: they tell the files of two inputs apart)
+            Step::Input(text, times) => {
+                self.put(&[0xE9]);
+                self.put(&u32::try_from(text.len().saturating_add(4)).unwrap_or(u32::MAX).to_le_bytes());
+                self.put(&times.to_le_bytes());
+                self.put(text.as_bytes());
+            }
+            Step::UseStdin => {
+                self.stream(0x3D, Function::Stdin);
+                self.put(&[0x49, 0x89, 0xFF]); // mov r15, rdi
+            }
+            Step::Getchar => {
+                self.call(Function::Getchar);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::Unget(value) => {
+                self.put(&[0xBF]); // mov edi, value
+                self.put(&value.to_le_bytes());
+                self.put(&[0x4C, 0x89, 0xFE]); // mov rsi, r15
+                self.call(Function::Ungetc);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::ReadInput(size) => {
+                self.put(&[0x48, 0x83, 0xEC, 0x40, 0xC7, 0x04, 0x24, b'.', b'.', b'.', b'.']); // sub rsp, 64; mov dword [rsp], "...."
+                self.put(&[0x31, 0xFF, 0x48, 0x89, 0xE6, 0xBA]); // xor edi, edi; mov rsi, rsp; mov edx
+                self.put(&size.to_le_bytes());
+                self.call(Function::Read);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%ld;");
+                self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+                self.text(0x3D, b"%.4s;");
+                self.put(&[0x31, 0xC0]);
+                self.call(Function::Printf);
+                self.put(&[0x48, 0x83, 0xC4, 0x40]); // add rsp, 64
+            }
             Step::Sorted(count, keys) => self.sorted(count, keys),
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
@@ -1368,7 +1441,29 @@ fn files() -> Vec<(String, Vec<u8>)> {
 
 /// The case file.
 pub fn cases() -> String {
-    described("dynamic", files())
+    // (an `input <times> <hex>` line before the run of a case that has standard input)
+    let mut out = String::new();
+    let mut input = None;
+    for line in described("dynamic", files()).lines() {
+        if let Some(name) = line.strip_prefix("case ") {
+            input = CASES.iter().find(|(known, _)| *known == name).and_then(|(_, steps)| {
+                steps.iter().find_map(|step| match step {
+                    Step::Input(text, times) => Some((*text, *times)),
+                    _ => None,
+                })
+            });
+        }
+        if line == "run"
+            && let Some((text, times)) = input
+        {
+            let hex: String = text.bytes().map(|byte| format!("{byte:02x}")).collect();
+            out.push_str(&format!("input {times} {hex}").trim_end());
+            out.push('\n');
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
 }
 
 /// What a program does: what reaches the pipe that is its standard output, and how it ends.
@@ -1390,6 +1485,9 @@ struct Run {
     /// the stream's file, when it is there, and the open stream
     disk: Option<Vec<u8>>,
     stream: Option<Stream>,
+    /// standard input, and how much of its pipe was read
+    input: Vec<u8>,
+    taken: usize,
 }
 
 /// An open stream other than stdout: where it writes, and what it holds back.
@@ -1417,6 +1515,7 @@ impl Stream {
 enum Target {
     File,
     Output,
+    Input,
 }
 
 /// What a stream on a file holds back (the st_blksize of the volume).
@@ -1548,7 +1647,16 @@ impl Run {
         }
         let mut out = Vec::new();
         while out.len() < wanted {
-            if stream.ahead.is_empty() {
+            if stream.ahead.is_empty() && stream.target == Target::Input {
+                let rest = self.input.get(self.taken..).unwrap_or_default();
+                if rest.is_empty() {
+                    stream.ended = true;
+                    break;
+                }
+                let got = rest.get(..BUFFER).unwrap_or(rest);
+                self.taken = self.taken.saturating_add(got.len());
+                stream.ahead = got.to_vec();
+            } else if stream.ahead.is_empty() {
                 let rest = disk.get(stream.offset..).unwrap_or_default();
                 if rest.is_empty() {
                     stream.ended = true;
@@ -1590,6 +1698,10 @@ impl Run {
     /// fseek: held bytes are written, what was read ahead is dropped.
     fn seek(&mut self, offset: i64, whence: u8) -> i32 {
         self.empty();
+        if self.stream.as_ref().is_some_and(|stream| stream.target == Target::Input) {
+            self.errno = ESPIPE;
+            return -1;
+        }
         let size = self.disk.as_ref().map_or(0, Vec::len);
         let Some(stream) = self.stream.as_mut() else {
             return -1;
@@ -1684,6 +1796,8 @@ impl Run {
                 stream.offset = end;
             }
             Target::Output => self.write(1, bytes),
+            // (a stream of standard input does not write)
+            Target::Input => {}
         }
     }
 
@@ -2002,10 +2116,20 @@ impl Run {
                 self.printed(&format!("{gave};"));
             }
             Step::Tell => {
+                if self.stream.as_ref().is_some_and(|stream| stream.target == Target::Input) {
+                    self.errno = ESPIPE;
+                    self.printed("-1;");
+                    return None;
+                }
                 let at = self.stream.as_ref().map_or(0, |stream| stream.offset.saturating_sub(stream.ahead.len()).saturating_add(stream.held.len()));
                 self.printed(&format!("{at};"));
             }
             Step::Offset => {
+                if self.stream.as_ref().is_some_and(|stream| stream.target == Target::Input) {
+                    self.errno = ESPIPE;
+                    self.printed("@-1;");
+                    return None;
+                }
                 let at = self.stream.as_ref().map_or(0, |stream| stream.offset);
                 self.printed(&format!("@{at};"));
             }
@@ -2018,6 +2142,33 @@ impl Run {
                 self.printed(&format!("{};", u8::from(failed)));
             }
             Step::Later(name, after) => self.later.push((name, after)),
+            Step::Input(text, times) => self.input = text.repeat(usize::try_from(times).unwrap_or(usize::MAX)).into_bytes(),
+            Step::UseStdin => self.stream = Some(Stream::new(Target::Input, false)),
+            Step::Getchar => {
+                let value = self.pull(1).first().map_or(-1, |byte| i64::from(*byte));
+                self.printed(&format!("{value};"));
+            }
+            Step::Unget(value) => {
+                let [byte, ..] = value.to_le_bytes();
+                let gave = match self.stream.as_mut() {
+                    Some(stream) if value != -1 && !stream.writes => {
+                        stream.ahead.insert(0, byte);
+                        stream.ended = false;
+                        i32::from(byte)
+                    }
+                    _ => -1,
+                };
+                self.printed(&format!("{gave};"));
+            }
+            Step::ReadInput(size) => {
+                let rest = self.input.get(self.taken..).unwrap_or_default();
+                let got = rest.get(..usize::try_from(size).unwrap_or(usize::MAX)).unwrap_or(rest).to_vec();
+                self.taken = self.taken.saturating_add(got.len());
+                self.printed(&format!("{};", got.len()));
+                let mut buffer = *b"....";
+                buffer.iter_mut().zip(&got).for_each(|(to, byte)| *to = *byte);
+                self.print(&[buffer.as_slice(), b";"].concat());
+            }
             Step::Sorted(count, keys) => self.sorted(count, keys),
             Step::Lookup(name) => {
                 let name = name.split('=').next().unwrap_or(name);
@@ -2254,7 +2405,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));

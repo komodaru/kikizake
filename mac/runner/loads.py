@@ -11,13 +11,23 @@ import sys
 DIRECTORY = "/private/tmp/kikizake-loads"
 
 
-def execute(path):
-    """The outcome of execve(path) in a new process, with nothing in its environment."""
+def execute(path, given):
+    """The outcome of execve(path) in a new process, with nothing in its environment. `given`,
+    when not None, is all that its standard input, a pipe, holds."""
+    if given is not None:
+        reads, fills = os.pipe()
+        os.set_blocking(fills, False)
+        # (all of it is there before the program starts, or the case is not the one described)
+        if given and os.write(fills, given) != len(given):
+            raise SystemExit("the input does not fit into a pipe")
+        os.close(fills)
     output, writes = os.pipe()
     refused, refuses = os.pipe()  # (closed by a successful execve)
     child = os.fork()
     if child == 0:
         os.dup2(writes, 1)
+        if given is not None:
+            os.dup2(reads, 0)
         signal.alarm(10)
         try:
             os.execve(path, [path], {})
@@ -26,6 +36,8 @@ def execute(path):
         os._exit(0)
     os.close(writes)
     os.close(refuses)
+    if given is not None:
+        os.close(reads)
     with os.fdopen(output, "rb") as pipe:
         shown = pipe.read()
     with os.fdopen(refused, "rb") as pipe:
@@ -39,12 +51,19 @@ def execute(path):
 
 def main():
     os.makedirs(DIRECTORY, exist_ok=True)
-    content, count = bytearray(), 0
+    content, count, given = bytearray(), 0, None
     with open(sys.argv[1]) as cases:
         for line in cases:
             match line.split():
-                case ["case", _] | ["end"]:
+                case ["case", _]:
+                    given = None
                     print(line, end="")
+                case ["end"]:
+                    print(line, end="")
+                case ["input", times]:
+                    given = b""
+                case ["input", times, data]:
+                    given = bytes.fromhex(data) * int(times)
                 case ["file", size]:
                     content = bytearray(int(size))
                 case ["at", at, data]:
@@ -57,7 +76,7 @@ def main():
                     with open(path, "wb") as file:
                         file.write(content)
                     os.chmod(path, 0o755)
-                    print("run", execute(path), flush=True)
+                    print("run", execute(path, given), flush=True)
                     os.unlink(path)
                 case [] | ["#", *_]:
                     pass
