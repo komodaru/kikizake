@@ -151,7 +151,12 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             return record_move(p, sl.ext.pos);
         }
         "lineto" | "polylineto" => {
-            start(p, sl.ext.pos);
+            // A Polyline leaves an open line but keeps the DC position. LineTo
+            // continues it only when the endpoint is at that position (#656).
+            let at = Pt::int(sl.ext.pos, Kind::Move);
+            if p.last().is_none_or(|l| l.close || (t0 == "lineto" && l.kind == Kind::Line && l.at() != at.at())) {
+                p.push(at);
+            }
             for &q in &pts {
                 p.push(Pt::int(q, Kind::Line));
             }
@@ -159,11 +164,13 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             out.push("ret 1".into());
         }
         "polyline" | "polygon" => {
+            hit(clause::GDI_PATH_POLYSHORT);
             if pts.len() < 2 {
-                // (as outside a path: fails, nothing recorded)
-                hit(clause::GDI_PATH_POLYSHORT);
                 out.push("ret 0".into());
                 return Ok(true);
+            }
+            if p.last().is_some_and(|l| l.kind == Kind::Move) {
+                p.pop();
             }
             p.push(Pt::int(pts[0], Kind::Move));
             for &q in &pts[1..] {

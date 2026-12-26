@@ -62,6 +62,7 @@ tests/laws_gdimap.rs::dp_to_lp_is_near_the_documented_inverse exhaustive GDI.MAP
 tests/laws_gdimap.rs::world_lp_to_dp_is_the_exact_f32_matrix exhaustive GDI.XFORM.WORLDPOINT GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points, to 28.4 halves
 tests/laws_gdimap.rs::world_dp_to_lp_is_the_f32_inverse exhaustive GDI.XFORM.WORLDINV GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points of the inverse lattice
 tests/laws_gdimap.rs::isotropic_points_take_the_extents_shrunk_once_more exhaustive GDI.MAP.ISOPOINTS | nonzero window extents -4..=4 x nonzero viewport extents -6..=6 in both axes, three origin pairs x five test points
+tests/laws_gdipath_grid.rs::short_poly_paths exhaustive GDI.PATH.POLYSHORT | Polyline and Polygon with the empty list, one point and two or three ending at or away from the current position, three prefixes, with and without a following LineTo (72 paths)
 tests/laws_gdibezier.rs::bezier_calls_record_as_the_clauses_say exhaustive GDI.PATH.BEZIER | every sequence of up to three of the calls
 tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_fine_grid exhaustive GDI.LINE.GIQ | every pair of ends in 0..24 in 28.4 units (a pixel and a half each way)
 tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_coarse_grid exhaustive GDI.LINE.GIQ | every pair of ends in -20..60 in steps of 4, lines up to five pixels long
