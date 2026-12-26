@@ -913,6 +913,13 @@ fn small_packed_reduce_to_8() {
     check_packed(PackedCase::VerticalTo8, 792, [0x527d317b, 0xac5f0967, 0x22f4952e, 0xc8aeddab]);
 }
 
+/// Both axes or either axis alone shrink. Fold the complete 16 bpp output.
+#[test]
+fn small_packed_reduce_to_16() {
+    check_packed(PackedCase::To555, 5940, [0x21da66c6, 0xb83e189d, 0xad787194, 0x59be26ba]);
+    check_packed(PackedCase::To565, 5940, [0x10fc8f70, 0x85a5bd3f, 0x62a782ce, 0xff9e46ff]);
+}
+
 #[derive(Clone, Copy)]
 enum PackedCase {
     Enlarge,
@@ -920,6 +927,8 @@ enum PackedCase {
     BothTo8,
     HorizontalTo8,
     VerticalTo8,
+    To555,
+    To565,
 }
 
 fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
@@ -940,10 +949,11 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
             let mut g = Gdi::new();
             let (bits, colors) = match case {
                 PackedCase::Enlarge | PackedCase::Reduce => (4, pal.clone()),
+                PackedCase::To555 | PackedCase::To565 => (16, Vec::new()),
                 _ if kind >= 2 => (8, (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()),
                 _ => (8, kikizake::model::gdi::default_palette(8)),
             };
-            let mut dst = Slot::new(Surf::new(16, 16, bits, false, true, colors));
+            let mut dst = Slot::new(Surf::new(16, 16, bits, matches!(case, PackedCase::To565), true, colors));
             dst.mode = 4;
             g.slots[0] = Some(dst);
             g.slots[1] = Some(Slot::new(Surf::new(16, 16, 4, false, true, pal)));
@@ -956,6 +966,7 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
                                 PackedCase::Reduce | PackedCase::BothTo8 => w < sw && h < sh,
                                 PackedCase::HorizontalTo8 => w < sw && h == sh,
                                 PackedCase::VerticalTo8 => w == sw && h < sh,
+                                PackedCase::To555 | PackedCase::To565 => w <= sw && h <= sh && (w, h) != (sw, sh),
                             };
                             if !selected {
                                 continue;

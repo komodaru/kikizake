@@ -1671,6 +1671,7 @@ impl Gdi {
                 4 => dest.s.pal.len() == 16
                     && ((w >= sw && h >= sh && (w > sw || h > sh)) || (w < sw && h < sh)),
                 8 => dest.s.pal.len() == 256 && w <= sw && h <= sh && (w < sw || h < sh),
+                16 => w <= sw && h <= sh && (w < sw || h < sh),
                 _ => false,
             };
         let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
