@@ -99,7 +99,7 @@ impl Axis {
     // Identity is a single tap. Only the measured range allocates weights.
     pub(super) fn new(source: i32, dest: i32) -> Option<Self> {
         let (sn, dn) = (i64::from(source), i64::from(dest));
-        if sn <= 0 || dn < sn || dn > sn.wrapping_mul(8) {
+        if sn <= 0 || dn < sn || dn > sn.wrapping_mul(32) {
             return None;
         }
         let reach = dn.wrapping_sub(1).checked_div(sn).unwrap_or_default();

@@ -703,3 +703,45 @@ fn large_packed_destinations() {
         assert_eq!(digest, expected, "{bits} {out} {green6}");
     }
 }
+
+/// Windows x86. Sample the two edges and the centre of each full expansion.
+#[test]
+fn large_beyond_eightfold() {
+    let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+    let mut state = 123u32;
+    for y in 0..48 {
+        for x in 0..64 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            src.set(x, y, state >> 8);
+        }
+    }
+    let mut g = Gdi::new();
+    g.slots[1] = Some(Slot::new(src));
+    for (w, h, expected) in [
+        (513i32, 48i32, 0xf504f66eu32),
+        (64, 385, 0x3ca80513),
+        (576, 432, 0x2b162411),
+        (225, 501, 0xf91635d5),
+        (897, 239, 0xd0b6265b),
+        (2048, 1536, 0x1d6babae),
+        (2047, 1535, 0x6de0a7c9),
+        (1025, 768, 0xf9a86cb6),
+        (2048, 48, 0xd15be34e),
+        (64, 1536, 0xd8dad6e2),
+    ] {
+        let mut hash = 0u32;
+        for (left, top) in [(0, 0), ((w - 19) / 2, (h - 17) / 2), (w - 19, h - 17)] {
+            let mut dst = Slot::new(Surf::new(19, 17, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, -left, -top, w, h, 1, 0, 0, 64, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            for y in 0..17 {
+                for x in 0..19 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+        }
+        assert_eq!(hash, expected, "{w}x{h}");
+    }
+}
