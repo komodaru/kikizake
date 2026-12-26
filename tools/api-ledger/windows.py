@@ -4,7 +4,7 @@ import hashlib
 import re
 from collections import Counter
 
-from d3d10_rules import RULES as D3D10_RULES
+from d3d10_rules import RULES as D3D10_RULES, readbacks as d3d10_readbacks
 from d3d11_rules import RULES as D3D11_RULES
 from d3d11_partial_rules import RULES as D3D11_PARTIAL_RULES
 from d3d12_rules import RULES as D3D12_RULES
@@ -1333,6 +1333,9 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "d3d10res" and arch == "32":
+                    for api, cmd, ln, result in d3d10_readbacks(case, inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 if suite == "blend" and arch == "32":
                     for api, cmd, ln, result in alpha_result(inputs[case][1], output):
                         add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
