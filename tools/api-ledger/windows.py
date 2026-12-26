@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import user_results
 import versions_results
 import smallapis_results
 import dinput_results
@@ -36,6 +37,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "user": (user_results.SOURCE, user_results.bind),
     "versions": (versions_results.SOURCE, versions_results.bind),
     "smallapis": (smallapis_results.SOURCE, smallapis_results.bind),
     "dinput": (dinput_results.SOURCE, dinput_results.bind),
