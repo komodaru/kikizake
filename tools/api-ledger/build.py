@@ -73,6 +73,43 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_memory_api.rs": {
+        "memory_file_mapping_view_flush_and_reopen_roundtrip": """
+            CreateFileMapping2 CreateFileMappingA CreateFileMappingFromApp CreateFileMappingNumaA
+            CreateFileMappingNumaW CreateFileMappingW FlushViewOfFile MapViewOfFile MapViewOfFile3
+            MapViewOfFile3FromApp MapViewOfFileEx MapViewOfFileExNuma MapViewOfFileFromApp
+            MapViewOfFileNuma2 OpenFileMappingA OpenFileMappingFromApp OpenFileMappingW
+            UnmapViewOfFile UnmapViewOfFile2 UnmapViewOfFileEx
+        """,
+        "memory_global_local_legacy_alloc_lock_roundtrip": """
+            AllocateUserPhysicalPages AllocateUserPhysicalPages2 AllocateUserPhysicalPagesNuma
+            FreeUserPhysicalPages GlobalAlloc GlobalFlags GlobalHandle GlobalLock GlobalReAlloc
+            GlobalSize GlobalUnlock IsBadCodePtr IsBadReadPtr IsBadStringPtrA IsBadStringPtrW
+            IsBadWritePtr LocalAlloc LocalFlags LocalHandle LocalLock LocalReAlloc LocalSize
+            LocalUnlock MapUserPhysicalPages MapUserPhysicalPagesScatter
+        """,
+        "memory_heap_create_alloc_walk_and_destroy_roundtrip": """
+            GetProcessHeap GetProcessHeaps HeapAlloc HeapCompact HeapCreate HeapDestroy HeapFree
+            HeapLock HeapQueryInformation HeapReAlloc HeapSetInformation HeapSize HeapSummary
+            HeapUnlock HeapValidate HeapWalk
+        """,
+        "memory_rtl_helpers_and_virtual_memory_advice_execute": """
+            AddSecureMemoryCacheCallback CreateMemoryResourceNotification DiscardVirtualMemory
+            GetLargePageMinimum GetMemoryErrorHandlingCapabilities GetProcessWorkingSetSizeEx
+            GetSystemFileCacheSize OfferVirtualMemory OpenDedicatedMemoryPartition
+            PrefetchVirtualMemory QueryMemoryResourceNotification QueryPartitionInformation
+            QueryVirtualMemoryInformation ReclaimVirtualMemory RegisterBadMemoryNotification
+            RemoveSecureMemoryCacheCallback RtlCompareMemory RtlCrc32 RtlCrc64 RtlIsZeroMemory
+            SetProcessValidCallTargets SetProcessValidCallTargetsForMappedView
+            SetProcessWorkingSetSizeEx SetSystemFileCacheSize UnregisterBadMemoryNotification
+            VirtualAlloc2 VirtualAlloc2FromApp VirtualAllocFromApp VirtualProtectFromApp
+        """,
+        "memory_virtual_alloc_protect_query_write_watch_roundtrip": """
+            GetWriteWatch ResetWriteWatch VirtualAlloc VirtualAllocEx VirtualAllocExNuma
+            VirtualFree VirtualFreeEx VirtualLock VirtualProtect VirtualProtectEx VirtualQuery
+            VirtualQueryEx VirtualUnlock VirtualUnlockEx
+        """,
+    },
     "tests/windows_opc_com_contracts_api.rs": {
         "opc_com_contract_vtables_dispatch_all_methods": """
             IOpcCertificateEnumerator_MoveNext IOpcCertificateEnumerator_MovePrevious IOpcCertificateEnumerator_GetCurrent IOpcCertificateEnumerator_Clone
