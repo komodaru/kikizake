@@ -278,7 +278,12 @@ RULES = {
             ("ellipse", "Ellipse"), ("pie", "Pie"), ("polygon", "Polygon"), ("closedcurve", "ClosedCurve2"),
         )),
     ],
+    "gdipluspaint": [
+        ("gpbrush 0 hatch", r"brush [0-9]+", "GdipCreateHatchBrush", True),
+    ],
     "gdipluspath": [
+        ("gpfillpath", "fillpath 0 0", "GdipFillPath", True),
+        ("gppathinfo", "pathpts 0 0", "GdipGetPathTypes GdipGetPathPoints", True),
         ("gppath", r"path [0-9]+", "GdipCreatePath", True),
         ("gpflat", r"flat [0-9]+", "GdipFlattenPath", True),
         ("gpwiden", r"widen [0-9]+", "GdipWidenPath", True),
@@ -903,6 +908,20 @@ def shape_calls(lines, output):
         yield f"gpshape {parts[2]} {parts[9]}", cmd, ln, reply
 
 
+def path_points(lines, output):
+    commands = [i for i, v in lines if v.startswith("gppathinfo ")]
+    info = [i for i, (_, v) in enumerate(output) if v.startswith(("pathinfo ", "gppathinfo "))]
+    if len(commands) != len(info):
+        return
+    for cmd, index in zip(commands, info):
+        count = re.fullmatch(r"pathinfo 0 ([0-9]+)", output[index][1])
+        if not count or not 1 <= int(count[1]) <= 4096 or index + 1 >= len(output):
+            continue
+        ln, points = output[index + 1]
+        if re.fullmatch(r"pathpts 0 0(?: [0-9a-f]{2} [0-9a-f]{8} [0-9a-f]{8}){" + count[1] + "}", points):
+            yield cmd, ln, points
+
+
 def bound(lines, output, rules):
     shapes = None
     pens = None
@@ -923,11 +942,17 @@ def bound(lines, output, rules):
                 if selector == prefix and reply == label:
                     yield symbols, cmd, ln, reply
             continue
-        if prefix.startswith("gpadd "):
+        if prefix == "gppathinfo" and label == "pathpts 0 0":
+            for cmd, ln, reply in path_points(lines, output):
+                for symbol in symbols.split():
+                    yield symbol, cmd, ln, reply
+            continue
+        if prefix.startswith("gpadd ") or prefix in ("gpbrush 0 hatch", "gpfillpath"):
             # A line, an arc and a close all print the same status label.
             # Pair the complete stream in order before filtering by operation.
-            commands = [(i, v) for i, v in lines if v.startswith("gpadd ")]
-            answers = [(i, v) for i, v in output if v.startswith(("add ", "gpadd "))]
+            command = prefix.split()[0] + " "
+            commands = [(i, v) for i, v in lines if v.startswith(command)]
+            answers = [(i, v) for i, v in output if v.startswith((command[2:], command))]
             if len(commands) == len(answers):
                 for (cmd, op), (ln, reply) in zip(commands, answers):
                     if (op == prefix or op.startswith(prefix + " ")) and re.fullmatch(label, reply):

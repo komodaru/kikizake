@@ -34,6 +34,25 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_points_follow_positive_count(self):
+        commands = [(1, "gppathinfo 0"), (2, "gppathinfo 0")]
+        row = "pathpts 0 0 00 00000000 3f800000"
+        replies = [(5, "pathinfo 0 0"), (6, "pathinfo 0 1"), (7, row)]
+        self.assertEqual(list(windows.path_points(commands, replies)), [(2, 7, row)])
+        for invalid in ("pathinfo 0 2", "pathinfo 0 4097", "pathinfo 2 1"):
+            replies[1] = (6, invalid)
+            self.assertEqual(list(windows.path_points(commands, replies)), [])
+
+    def test_gdiplus_fill_and_hatch_order(self):
+        cmds = [(1, "gpbrush 0 solid"), (2, "gpbrush 0 hatch")]
+        rows = [(3, "brush 0"), (4, "brush 2")]
+        self.assertEqual(list(windows.bound(cmds, rows, windows.RULES["gdipluspaint"])),
+                         [("GdipCreateHatchBrush", 2, 4, "brush 2")])
+        cmds = [(1, "gpfillpath 0"), (2, "gpfillpath 1"), (3, "gpfillpath 2")]
+        rows = [(4, "gpfillpath nopath"), (5, "fillpath 0 2"), (6, "fillpath 0 0")]
+        self.assertEqual(list(windows.bound(cmds, rows, windows.RULES["gdipluspath"])),
+                         [("GdipFillPath", 3, 6, "fillpath 0 0")])
+
     def test_pen_options_keep_their_status_slots(self):
         def names(options, response):
             command = "gppen 0 0xffff0000 2 " + options
