@@ -24,6 +24,7 @@ from test_wicconv_results import WicConversionResults
 from test_wicmeta_results import WicMetadataResults
 from test_ini_results import IniResults
 from test_reg_results import RegResults
+from test_gdipbrush_images import GdipbrushImages
 from test_gdipbrush_results import BrushResults
 from test_dshow_results import DirectShowResults
 from test_outptr_results import OutptrResults
