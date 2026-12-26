@@ -1636,6 +1636,62 @@ fn mixed_mono_halftone() {
     });
 }
 
+#[test]
+fn mono_region_reduction() {
+    let far = |id, _, _| (id % 12, id / 12 % 12);
+    let near = |id: i32, w: i32, h: i32| (-(id % w), -(id / 12 % h));
+    check_mono_region(12, far, false, 8, 29440, 0x99491905);
+    check_mono_region(12, far, true, 64, 43264, 0x7770586c);
+    check_mono_region(12, near, false, 8, 29440, 0x1f418518);
+    check_mono_region(12, near, true, 64, 43264, 0x9487ad25);
+    check_mono_region(5, |id, w, h| (4 - id % (w + 4), 4 - id / 12 % (h + 4)), true, 64, 43264, 0xae11ffe0);
+}
+
+fn check_mono_region(size: i32, origin: fn(i32, i32, i32) -> (i32, i32), mild: bool, rounds: usize, count: i32, expected: u32) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(size, size, 1, false, true, vec![0, 0xffffff]));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(Surf::new(16, 16, 1, false, true, vec![0, 0xffffff])));
+        let mut hash = 0u32;
+        let mut id = 0;
+        for _ in 0..rounds {
+            for sw in 2..=12 {
+                for sh in 2..=12 {
+                    for w in 1..sw {
+                        for h in 1..sh {
+                            if (2 * sw <= 3 * w + 1 && 2 * sh <= 3 * h + 1) != mild {
+                                continue;
+                            }
+                            id += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(id as u32);
+                            for b in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                *b = rng.next().to_le_bytes()[0];
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0x55);
+                            }
+                            let (x, y) = origin(id, w, h);
+                            assert!(g.stretch(0, x, y, w, h, 1, id % 4, id % 5, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for j in 0..size {
+                                for i in 0..size {
+                                    hash = hash.wrapping_mul(31).wrapping_add(image.get(i, j));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(id, count);
+        assert_eq!(hash, expected);
+    });
+}
+
 /// #655. All dimensions without opposite changes on the two axes, one transfer
 /// per tuple, indexed in logical row order.
 #[test]
@@ -2136,9 +2192,14 @@ fn color16_to_mono_halftone() {
     use kikizake::model::gdi::default_palette;
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        for (mixed, hashes) in [
-            (false, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
-            (true, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+        #[derive(Clone, Copy, Debug)]
+        enum Scale { Grow, Mixed, ReduceBoth, ReduceOne }
+        use Scale::*;
+        for (scale, count, hashes) in [
+            (Grow, 5940, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
+            (Mixed, 8712, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+            (ReduceBoth, 4356, [0x4aec6610, 0x276ec5c9, 0x2f70c1c2, 0xec800e8d]),
+            (ReduceOne, 1584, [0xe16ddc64, 0xbb344fec, 0x78e00296, 0xcec6de60]),
         ] {
             for (kind, want) in hashes.into_iter().enumerate() {
                 let green6 = kind >= 2;
@@ -2153,10 +2214,11 @@ fn color16_to_mono_halftone() {
                     for sh in 1..=12 {
                         for w in 1..=12 {
                             for h in 1..=12 {
-                                let selected = if mixed {
-                                    (w - sw) * (h - sh) < 0
-                                } else {
-                                    w >= sw && h >= sh && (w, h) != (sw, sh)
+                                let selected = match scale {
+                                    Grow => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                    Mixed => (w - sw) * (h - sh) < 0,
+                                    ReduceBoth => w < sw && h < sh,
+                                    ReduceOne => (w < sw && h == sh) || (w == sw && h < sh),
                                 };
                                 if !selected {
                                     continue;
@@ -2189,8 +2251,8 @@ fn color16_to_mono_halftone() {
                         }
                     }
                 }
-                assert_eq!(seed, if mixed { 8712 } else { 5940 });
-                assert_eq!(hash, want, "{mixed} {kind}");
+                assert_eq!(seed, count);
+                assert_eq!(hash, want, "{scale:?} {kind}");
             }
         }
     });

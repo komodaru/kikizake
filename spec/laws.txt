@@ -61,9 +61,10 @@ tests/laws_gdistretch.rs::rgb_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO
 tests/laws_gdistretch.rs::rgb16_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO16 | x86, all 14652 extent tuples in 1..12 with at least one growing axis for each of RGB555 and RGB565, one fixed-seed monochrome image and offset per tuple
 tests/laws_gdistretch.rs::reversed_rgb16_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO16FLIP | x86, negative destination width, height and both for each of 14652 growing extent tuples in 1..12 per RGB555/565 target, one fixed-seed monochrome image and offset per tuple
 tests/laws_gdistretch.rs::indexed8_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO8 | x86, all 14652 extent tuples in 1..12 with at least one growing axis, one fixed-seed monochrome image and offset per tuple, default 3:3:2 output
-tests/laws_gdistretch.rs::color16_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.RGB16MONO | x86, each of the 14652 extent tuples in 1..12 with at least one axis growing for RGB555 and RGB565, seeded random and checker inputs with offsets in 0..15
+tests/laws_gdistretch.rs::color16_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.RGB16MONO | x86, each of the 20592 extent tuples in 1..12 with at least one axis changing for RGB555 and RGB565, seeded random and checker inputs with offsets in 0..15
 tests/laws_gdistretch.rs::vga_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 16 solid colors and 256 checker pairs across 256 phases, all 65536 2x2 inputs to 4x6 and one fixed-seed image per growing extent tuple in 1..12
 tests/laws_gdistretch.rs::small_mono_halftone native GDI.STRETCH.HALFTONE.MONO
+tests/laws_gdistretch.rs::mono_region_reduction native GDI.STRETCH.HALFTONE.MONO
 tests/laws_gdistretch.rs::nonmixed_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO | x86, all 12024 nonmixed extent tuples in 1..12, one fixed-seed monochrome image and destination offset per tuple
 tests/laws_gdistretch.rs::small_16_reductions native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::small_16_to_32_reductions native GDI.STRETCH.HALFTONE
