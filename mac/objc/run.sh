@@ -10,12 +10,15 @@ for source in "$here"/*.m; do
   name=$(basename "$source" .m)
   arc=()
   case "$name" in *arc*) arc=(-fobjc-arc) ;; esac
-  clang -target x86_64-apple-macos13 -O1 ${arc[@]+"${arc[@]}"} "$source" -lobjc -o "objc-exe/$name"
+  # (with Foundation loaded, a selector no class has ends another way, so only those that need it)
+  frameworks=()
+  case "$name" in *string*) frameworks=(-framework Foundation -framework CoreFoundation) ;; esac
+  clang -target x86_64-apple-macos13 -O1 ${arc[@]+"${arc[@]}"} "$source" -lobjc ${frameworks[@]+"${frameworks[@]}"} -o "objc-exe/$name"
   st=0
   "objc-exe/$name" 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
   echo $st > "$out/$name.exit"
   echo "== $name: exit $st"
-  cat "$out/$name.stdout"
+  head -c 4000 "$out/$name.stdout"
   echo "-- stderr"
   cat "objc-exe/$name.stderr"
 done
