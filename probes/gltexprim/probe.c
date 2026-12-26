@@ -70,7 +70,7 @@ static void show(const char *name, int x0, int x1, int y, const char *expect) {
     glFinish();
     printf("%s (expect %s):", name, expect);
     for (x = x0; x < x1; x++) {
-        const unsigned char *p = bits + 4 * ((H - 1 - y) * W + x);
+        const unsigned char *p = bits + 4 * (y * W + x);
         printf(" %02x%02x%02x", p[2], p[1], p[0]);
     }
     printf("\n");
