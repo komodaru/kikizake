@@ -37,45 +37,47 @@ IMPORT void *WINAPI SelectObject(void *dc, void *object);
 static void number(const char *name, DWORD value) { say(name); say_hex(value); }
 
 IMPORT DWORD WINAPI GdipSetClipRectI(GPOBJ g, int x, int y, int w, int h, int combine);
-static void draw(DWORD size, const U16 *word, int wide, int mode) {
-    GPOBJ family = 0, font = 0, format = 0, image = new_bitmap(wide, 48, ARGB), g = 0, brush = 0;
+static void draw(const U16 *face, int size, int style, int hint, const U16 *word, REAL left, REAL top, int clip) {
+    GPOBJ family = 0, font = 0, format = 0, image = new_bitmap(64, 48, ARGB), g = 0, brush = 0;
     REAL rect[4] = {0, 0, 0, 0};
-    DWORD status, color = 0;
+    DWORD status, color = 0, hash = 2166136261u, count = 0;
     int x;
-    GdipCreateFontFamilyFromName(u"MS Gothic", 0, &family);
-    GdipCreateFont(family, size, 0, 2, &font);
+    rect[0] = left; rect[1] = top;
+    GdipCreateFontFamilyFromName(face, 0, &family);
+    GdipCreateFont(family, size == 12 ? 0x41400000 : size == 20 ? 0x41a00000 : 0x42100000, style, 2, &font);
     GdipStringFormatGetGenericTypographic(&format);
     GdipGetImageGraphicsContext(image, &g);
     GdipGraphicsClear(g, 0xc00000ff);
     GdipCreateSolidFill(0x80ff8040, &brush);
-    GdipSetTextRenderingHint(g, 1);
-    GdipSetCompositingMode(g, mode);
+    GdipSetTextRenderingHint(g, hint);
+    GdipSetCompositingMode(g, 1);
+    if (clip) GdipSetClipRectI(g, 3, 5, 20, 14, 0);
     status = GdipDrawString(g, word, -1, font, rect, format, brush);
-    number("t ", size); number(" ", (DWORD)wide); number(" ", (DWORD)mode); number(" ", status); end_line();
-    for (x = 0; x < wide * 48; x++) {
-        GdipBitmapGetPixel(image, x % wide, x / wide, &color);
-        say(color == 0xc00000ff ? "." : "#");
-        if (x % wide == wide - 1) end_line();
-    }
+    for (x = 0; x < 64 * 48; x++) { GdipBitmapGetPixel(image, x % 64, x / 64, &color); hash = (hash ^ color) * 16777619u; if (color != 0xc00000ff) count++; }
+    number(" ", status); number(" ", count); number(" ", hash); end_line();
     GdipDeleteGraphics(g);
 }
 
 static void texts(void) {
-    /* 10, 12, 14, 16, 18, 20, 24, 32, 40 px */
-    static const DWORD SIZES[9] = {0x41200000, 0x41400000, 0x41600000, 0x41800000, 0x41900000, 0x41a00000, 0x41c00000, 0x42000000, 0x42200000};
-    int s, mode;
-    for (s = 0; s < 9; s++)
-    for (mode = 1; mode >= 0; mode--) {
-        draw(SIZES[s], u"/", 64, mode);
-        draw(SIZES[s], u"\x25a0", 64, mode);
-        draw(SIZES[s], u"/", 100, mode);
+    static const U16 *const WORDS[3] = {u"Wy", u"a b", u"ab\ncd"};
+    static const int SIZES[3] = {12, 20, 36};
+    static const int STYLES[3] = {4, 8, 12};
+    int s, h, w, k;
+    for (s = 0; s < 3; s++)
+    for (k = 0; k < 3; k++)
+    for (h = 1; h <= 4; h++)
+    for (w = 0; w < 3; w++) {
+        number("u ", (DWORD)s); number(" ", (DWORD)k); number(" ", (DWORD)h); number(" ", (DWORD)w);
+        draw(u"MS Gothic", SIZES[s], STYLES[k], h, WORDS[w], 0, 0, 0);
+        number("e ", (DWORD)s); number(" ", (DWORD)k); number(" ", (DWORD)h); number(" ", (DWORD)w);
+        draw(u"MS Gothic", SIZES[s], STYLES[k], h, WORDS[w], 0x3f000000, 0x3fc00000, w == 1);
     }
 }
 
 void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    say("gdipmodew: start"); end_line();
+    say("gdipmodex: start"); end_line();
     token = gp_start();
     texts();
     GdiplusShutdown(token);
