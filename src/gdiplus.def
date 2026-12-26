@@ -287,4 +287,3 @@ GdipTranslateWorldTransform@16
 GdipScaleWorldTransform@16
 GdipRotateWorldTransform@12
 GdipResetWorldTransform@4
-GdipGraphicsClear@8

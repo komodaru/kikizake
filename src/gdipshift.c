@@ -1,0 +1,56 @@
+/*
+ * 移動だけのワールド変換の下の GdipDrawString の描く画素を測る。移動の量の端数、書体、文字の滑らかさ、
+ * 長さの単位と倍率ごとに、長方形の左上を動かした描画と同じかを見る。
+ */
+#include "gdiplus.h"
+#include "gdipshow.h"
+
+IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
+IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
+
+static GPOBJ typographic, plain;
+
+/* 1/32 単位の移動 (x, y) を足して描く。 */
+static void shifted(const char *name, DWORD n, int x, int y, GPOBJ font, GPOBJ format, int hint) {
+    static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
+    GdipResetWorldTransform(graphics);
+    GdipTranslateWorldTransform(graphics, part(x, 5), part(y, 5), 0);
+    one(name, n, (DWORD)x, u"Ag\u6f22", font, AT, format, hint);
+}
+
+static void moves(GPOBJ gothic, GPOBJ proportional) {
+    GPOBJ font = new_font(gothic, part(16, 0));
+    GPOBJ wide = new_font(proportional, part(23, 0));
+    static const int AT[][2] = {{0, 0}, {32, 64}, {16, 16}, {1, 3}, {7, 9}, {15, 17}, {31, 33}, {-48, -80}, {320, 160}};
+    DWORD i;
+    int hint;
+    for (i = 0; i < sizeof AT / sizeof AT[0]; i++) {
+        for (hint = 1; hint < HINTS; hint++) {
+            shifted("mono", i, AT[i][0], AT[i][1], font, plain, hint);
+            shifted("prop", i, AT[i][0], AT[i][1], wide, typographic, hint);
+        }
+    }
+    GdipDeleteFont(font);
+    GdipDeleteFont(wide);
+}
+
+void entry(void) {
+    DWORD token;
+    GPOBJ gothic, proportional;
+    out = GetStdHandle(STD_OUTPUT_HANDLE);
+    token = show_start();
+    gothic = named(u"MS Gothic");
+    proportional = named(u"MS PGothic");
+    typographic = new_format(TRUE, NO_CLIP | NO_WRAP);
+    plain = new_format(FALSE, 0);
+    view(112, 64);
+    moves(gothic, proportional);
+    /* 単位がポイントで倍率が 2 なら、移動の量も同じ単位と倍率で画素になる */
+    GdipSetPageUnit(graphics, 3);
+    GdipSetPageScale(graphics, 0x40000000);
+    view(WIDTH, HEIGHT);
+    moves(gothic, proportional);
+    GdiplusShutdown(token);
+    gp_flush();
+    ExitProcess(42);
+}
