@@ -273,42 +273,20 @@ fn software_triangle_walk_is_exhaustive_on_the_vertex_lattice() {
 /// https://github.com/komodaru/kikizake/actions/runs/50555013784/job/155992367959
 #[test]
 fn warp_line_masks_from_d3d7_hal_x86() {
-    let cases: [(&str, [(i64, i64); 2], usize, &[u64]); 7] = [
-        ("horizontal", [(64, 128), (256, 128)], 8, &[
-            0xfff0,
-        ]),
-        ("exact", [(341, -3), (572, 228)], 0, &[
-            0x40_0000, 0x80_0000, 0x100_0000, 0x300_0000, 0x600_0000,
-            0xc00_0000, 0x1000_0000, 0x2000_0000, 0x4000_0000, 0x8000_0000,
-            0x1_0000_0000, 0x3_0000_0000, 0x4_0000_0000, 0xc_0000_0000, 0x8_0000_0000,
-        ]),
-        ("lower", [(341, -3), (572, 227)], 0, &[
-            0x40_0000, 0x80_0000, 0x100_0000, 0x200_0000, 0x400_0000,
-            0x800_0000, 0x1000_0000, 0x2000_0000, 0x4000_0000, 0x8000_0000,
-            0x1_0000_0000, 0x2_0000_0000, 0x4_0000_0000, 0x8_0000_0000, 0x10_0000_0000,
-        ]),
-        ("upper", [(341, -3), (572, 229)], 0, &[
-            0x20_0000, 0x40_0000, 0x80_0000, 0x100_0000, 0x200_0000,
-            0x400_0000, 0x800_0000, 0x1000_0000, 0x2000_0000, 0x4000_0000,
-            0x8000_0000, 0x1_0000_0000, 0x2_0000_0000, 0x4_0000_0000, 0x8_0000_0000,
-        ]),
-        ("reverse", [(572, 228), (341, -3)], 0, &[
-            0x60_0000, 0xc0_0000, 0x180_0000, 0x300_0000, 0x600_0000,
-            0x800_0000, 0x1000_0000, 0x2000_0000, 0x6000_0000, 0x8000_0000,
-            0x1_8000_0000, 0x3_0000_0000, 0x4_0000_0000, 0x8_0000_0000, 0x10_0000_0000,
-        ]),
-        ("inside", [(341, 29), (572, 260)], 2, &[
-            0x40_0000, 0x80_0000, 0x100_0000, 0x300_0000, 0x600_0000,
-            0xc00_0000, 0x1000_0000, 0x2000_0000, 0x4000_0000, 0x8000_0000,
-            0x1_0000_0000, 0x3_0000_0000, 0x4_0000_0000, 0xc_0000_0000, 0x8_0000_0000,
-        ]),
-        ("inside_reverse", [(572, 260), (341, 29)], 2, &[
-            0x60_0000, 0xc0_0000, 0x180_0000, 0x300_0000, 0x600_0000,
-            0x800_0000, 0x1000_0000, 0x2000_0000, 0x6000_0000, 0x8000_0000,
-            0x1_8000_0000, 0x3_0000_0000, 0x4_0000_0000, 0x8_0000_0000, 0x10_0000_0000,
-        ]),
-    ];
-    for (name, endpoints, start_row, the_rows) in cases {
+    // Each record gives endpoints in sixteenths, first row and row masks (bit x at x).
+    let cases = include_str!("fixtures/d3d7_hal_lines.txt");
+    assert_eq!(cases.lines().count(), 7);
+    for case in cases.lines() {
+        let mut fields = case.split_whitespace();
+        let name = fields.next().unwrap();
+        let mut point = || {
+            let mut coordinate = || fields.next().unwrap().parse::<i64>().unwrap();
+            (coordinate(), coordinate())
+        };
+        let endpoints = [point(), point()];
+        let start_row = fields.next().unwrap().parse::<usize>().unwrap();
+        let the_rows: Vec<_> = fields.map(|s| u64::from_str_radix(s, 16).unwrap()).collect();
+        assert!(!the_rows.is_empty() && start_row + the_rows.len() <= 36);
         let cover = kikizake::model::warp::line(endpoints, 40, 36).unwrap();
         assert_eq!(cover.len(), 40 * 36, "{name}");
         for (y, row) in cover.chunks_exact(40).enumerate() {
