@@ -132,12 +132,21 @@ fn gray16(pixel: u32, green6: bool) -> Option<u8> {
     u8::try_from(r.wrapping_add(g).wrapping_add(b) / 1250).ok()
 }
 
-pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
+pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<(i32, Surf)> {
     // A solid 7 and a solid 14 light 180 positions each. A checker
     // with black distinguishes their gray bytes before filtering.
     const VGA_GRAY: [u8; 16] = [0, 29, 58, 87, 11, 40, 69, 178, 99, 76, 150, 226, 29, 105, 179, 255];
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
+    let reverse = w < 0;
+    let (x, w) = if reverse {
+        if !mono(src) || dest.bpp != 16 {
+            return None;
+        }
+        (x.checked_add(w)?.checked_add(1)?, w.checked_neg()?)
+    } else {
+        (x, w)
+    };
     let indexed = dest.bpp == 8 && dest.pal == super::default_palette(8);
     let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
@@ -201,7 +210,10 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             rows.get(pos).and_then(|r| r.get(col)).copied().unwrap_or(0)
         });
         for (v, value) in (0..dv).zip(values) {
+            // Reverse the filtered samples before applying the screen
+            // in destination coordinates, including after transposition.
             let (i, j) = orient(u, v);
+            let i = if reverse { w.wrapping_sub(1).wrapping_sub(i) } else { i };
             let pixel = if rgb {
                 super::halftone_destbytes(dest, [u8::try_from(value).ok()?; 3], x.wrapping_add(i), y.wrapping_add(j))
             } else {
@@ -210,7 +222,9 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             out.set(i, j, pixel);
         }
     }
-    if color16 {
+    if reverse {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO16FLIP);
+    } else if color16 {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_RGB16MONO);
     } else if vga {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_VGAMONO);
@@ -226,7 +240,7 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             super::hit(super::clause::GDI_STRETCH_HALFTONE_MONOMIX);
         }
     }
-    Some(out)
+    Some((x, out))
 }
 
 #[cfg(test)]
