@@ -1045,6 +1045,75 @@ fn indexed8_mono_halftone() {
     mono_to_rgb_grid((8, false), [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
 }
 
+fn vga_to_mono([sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
+    use kikizake::model::gdi::default_palette;
+    let mut g = Gdi::new();
+    let mut src = Surf::new(sw, sh, 4, false, i & 1 == 0, default_palette(4));
+    for y in 0..sh {
+        for x in 0..sw {
+            src.set(x, y, color(x, y));
+        }
+    }
+    g.slots[1] = Some(Slot::new(src));
+    let mut dst = Slot::new(Surf::new(w + dx, h + dy, 1, false, i & 2 == 0, default_palette(1)));
+    dst.mode = 4;
+    g.slots[0] = Some(dst);
+    assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    let out = &g.slots[0].as_ref().unwrap().s;
+    for y in dy..dy + h {
+        for x in dx..dx + w {
+            *hash = hash.wrapping_mul(31).wrapping_add(out.get(x, y));
+        }
+    }
+}
+
+/// #655. Four 8x8 transfers cover the 16x16 screen for each color
+/// and ordered checker pair. Keep the full 2x2 sweep independent.
+#[test]
+fn vga_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (size, colors, expected) in [(1, 16, 0x6e71a0a8), (2, 256, 0x76546dc4)] {
+            let mut hash = 0;
+            for pair in 0..colors {
+                for offset in [[0, 0], [8, 0], [0, 8], [8, 8]] {
+                    vga_to_mono([size, size, 8, 8], offset, pair, |x, y| {
+                        if x == y { pair & 15 } else { pair >> 4 }
+                    }, &mut hash);
+                }
+            }
+            assert_eq!(hash, expected);
+        }
+        let mut hash = 0;
+        for pattern in 0..=65535u32 {
+            vga_to_mono([2, 2, 4, 6], [0, 0], pattern, |x, y| {
+                (pattern >> (12 - 4 * (2 * y + x))) & 15
+            }, &mut hash);
+        }
+        assert_eq!(hash, 0x645124b1);
+        let mut hash = 0;
+        let mut next = mono_sequence();
+        let mut cases = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in sw..=12 {
+                    for h in sh..=12 {
+                        if (sw, sh) == (w, h) {
+                            continue;
+                        }
+                        cases += 1;
+                        let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
+                        vga_to_mono([sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 5940);
+        assert_eq!(hash, 0xf1ea4375);
+    });
+}
+
 /// #655. All opposite changes of axis lengths, one measured transfer
 /// per dimension tuple. Keep separate checks for each direction.
 #[test]

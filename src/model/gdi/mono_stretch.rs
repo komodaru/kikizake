@@ -1,4 +1,4 @@
-//! HALFTONE from small black-and-white DIBs (#655, x86).
+//! HALFTONE with a small black-and-white DIB (#655, x86).
 use super::{Surf, halftone_axis, halftone_despeckle, halftone_enlarge_axis};
 
 /// Each input bit of the coordinates contributes a base-four digit,
@@ -100,20 +100,30 @@ impl Pass {
 }
 
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
+    // A solid 7 and a solid 14 light 180 positions each. A checker
+    // with black distinguishes their gray bytes before filtering.
+    const VGA_GRAY: [u8; 16] = [0, 29, 58, 87, 11, 40, 69, 178, 99, 76, 150, 226, 29, 105, 179, 255];
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
     let indexed = dest.bpp == 8 && dest.pal == super::default_palette(8);
     let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
-    if !mono(src) || !(mono(dest) || rgb) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let vga = !src.ddb && src.bpp == 4 && src.pal == super::default_palette(4)
+        && mono(dest) && sw <= w && sh <= h && (sw, sh) != (w, h);
+    if !(vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
     {
         return None;
     }
-    let mut pixels: Vec<_> = (0..sh).flat_map(|j| {
-        (0..sw).map(move |i| [if src.get(i, j) == 0 { 0u8 } else { 255 }; 3])
-    }).collect();
+    let gray: &[u8] = if vga { &VGA_GRAY } else { &[0, 255] };
+    let mut pixels = Vec::new();
+    for j in 0..sh {
+        for i in 0..sw {
+            let index = usize::try_from(src.get(i, j)).ok()?;
+            pixels.push([*gray.get(index)?; 3]);
+        }
+    }
     let mild = sw.saturating_mul(2) <= w.saturating_mul(3).saturating_add(1)
         && sh.saturating_mul(2) <= h.saturating_mul(3).saturating_add(1);
     if mild {
@@ -161,7 +171,9 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             out.set(i, j, pixel);
         }
     }
-    if indexed {
+    if vga {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_VGAMONO);
+    } else if indexed {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO8);
     } else if dest.bpp == 16 {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO16);
