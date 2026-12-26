@@ -897,15 +897,27 @@ fn large_indexed_both() {
 /// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
 #[test]
 fn small_mixed_checks() {
+    check_mixed(false, 11176, [
+        (0x2735f769, 0xe6ef2df0), (0x32f07a57, 0x7e4b0000),
+        (0xc334329a, 0x715d63d3), (0x065dd581, 0xedb9edd4),
+    ]);
+}
+
+#[test]
+fn small_mixed_area() {
+    check_mixed(true, 16848, [
+        (0xa10809b1, 0x45ca1fb0), (0x18ddeda2, 0xadb70000),
+        (0xc4be7161, 0x9f10d8a0), (0x5b9def42, 0xc4fe909f),
+    ]);
+}
+
+fn check_mixed(area_decreases: bool, count: u32, hashes_by_pattern: [(u32, u32); 4]) {
     use kikizake::model::{Fitted, ModelContext};
     use kikizake::model::gdi::default_palette;
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         let mut seed = 0u32;
-        for (kind, hash4, hash32) in [
-            (0, 0x2735f769u32, 0xe6ef2df0u32), (1, 0x32f07a57, 0x7e4b0000),
-            (2, 0xc334329a, 0x715d63d3), (3, 0x065dd581, 0xedb9edd4),
-        ] {
+        for (kind, (hash4, hash32)) in hashes_by_pattern.into_iter().enumerate() {
             let mut pal = default_palette(4);
             if kind == 2 {
                 // Equal 4R+8G+B on opposite diagonals.
@@ -927,7 +939,10 @@ fn small_mixed_checks() {
                 for sh in 1..=12 {
                     for w in 1..=12 {
                         for h in 1..=12 {
-                            if (sw - w) * (sh - h) >= 0 || sw * sh > w * h || 2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2 {
+                            if (sw - w) * (sh - h) >= 0 || (sw * sh > w * h) != area_decreases {
+                                continue;
+                            }
+                            if !area_decreases && (2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2) {
                                 continue;
                             }
                             seed += 1;
@@ -958,7 +973,7 @@ fn small_mixed_checks() {
             }
             assert_eq!(hashes, [hash4, hash32, hash4, hash32], "{kind}");
         }
-        assert_eq!(seed, 11176);
+        assert_eq!(seed, count);
     });
 }
 

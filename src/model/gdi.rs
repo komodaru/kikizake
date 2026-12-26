@@ -1665,7 +1665,8 @@ impl Gdi {
         let small_mixed = super::arch() == 32 && mixed_format(src) && mixed_format(&dest.s)
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w))
-            && mixed_sampling(sw, sh, w, h) == MixedSampling::Point;
+            && (mixed_sampling(sw, sh, w, h) == MixedSampling::Point
+                || w.wrapping_mul(h) < sw.wrapping_mul(sh));
         let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
             && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
@@ -2351,7 +2352,11 @@ impl Gdi {
         // the despeckle is the small sources' first step: above 2,304 pixels the mild case
         // is the plain reduced engine instead (MEASURED, issue #655)
         if sampling == MixedSampling::FilterAfterDespeckle && swu.wrapping_mul(shu) <= 2304 {
-            halftone_despeckle(&mut rect, swu, shu);
+            if small_mixed {
+                despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+            } else {
+                halftone_despeckle(&mut rect, swu, shu);
+            }
         }
         // the reduction at Q^2 = 2^26 scale: each axis's shares sum to exactly 8192
         let mut frac = vec![vec![[0i64; 4]; swi]; shi];
