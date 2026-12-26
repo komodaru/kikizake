@@ -65,6 +65,21 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_pipes_api.rs": {
+        "anonymous_pipe_create_write_peek_and_read_roundtrip": """
+            CreatePipe PeekNamedPipe
+        """,
+        "named_pipe_connection_queries_state_ids_impersonation_and_transaction_execute": """
+            CreateNamedPipeW ConnectNamedPipe WaitNamedPipeA WaitNamedPipeW GetNamedPipeInfo
+            GetNamedPipeHandleStateW GetNamedPipeHandleStateA SetNamedPipeHandleState
+            GetNamedPipeClientProcessId GetNamedPipeServerProcessId GetNamedPipeClientSessionId
+            GetNamedPipeServerSessionId GetNamedPipeClientComputerNameA GetNamedPipeClientComputerNameW
+            ImpersonateNamedPipeClient PeekNamedPipe TransactNamedPipe DisconnectNamedPipe
+        """,
+        "call_named_pipe_wide_and_ascii_complete_message_transactions": """
+            CreateNamedPipeA ConnectNamedPipe DisconnectNamedPipe CallNamedPipeW CallNamedPipeA
+        """,
+    },
     "tests/windows_registry_api.rs": {
         "registry_create_write_read_enumerate_roundtrip": """
             RegCreateKeyExW RegCreateKeyW RegCreateKeyA RegCreateKeyExA RegSetValueExW RegSetValueExA
