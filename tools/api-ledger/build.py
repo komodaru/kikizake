@@ -129,6 +129,21 @@ NATIVE_API_TESTS = {
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
         """,
     },
+    "tests/windows_pipes_api.rs": {
+        "anonymous_pipe_peek_info_and_roundtrip_execute": """
+            CreatePipe PeekNamedPipe GetNamedPipeInfo
+        """,
+        "named_pipe_transact_state_identity_and_impersonation_execute": """
+            ConnectNamedPipe DisconnectNamedPipe SetNamedPipeHandleState TransactNamedPipe
+            CreateNamedPipeW WaitNamedPipeW GetNamedPipeClientComputerNameA
+            GetNamedPipeClientComputerNameW ImpersonateNamedPipeClient GetNamedPipeHandleStateA
+            GetNamedPipeHandleStateW GetNamedPipeClientProcessId GetNamedPipeClientSessionId
+            GetNamedPipeServerProcessId GetNamedPipeServerSessionId
+        """,
+        "named_pipe_call_and_wait_entry_points_roundtrip": """
+            CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
