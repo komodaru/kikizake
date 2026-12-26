@@ -590,10 +590,24 @@ fn record_move(p: &mut Vec<Pt>, at: (i32, i32)) -> Res<bool> {
     Ok(true)
 }
 
+fn append_contours(widened: &mut Vec<Pt>, contours: Vec<Vec<(i64, i64)>>) -> Res<()> {
+    for contour in contours {
+        for (i, &(x, y)) in contour.iter().enumerate() {
+            let kind = if i == 0 { Kind::Move } else { Kind::Line };
+            widened.push(Pt {
+                x: Fix(i32::try_from(x).map_err(|_| Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
+                y: Fix(i32::try_from(y).map_err(|_| Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
+                kind,
+                close: i.wrapping_add(1) == contour.len(),
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Restrict the tangent rule to one complete Ellipse and two flattened
 /// edges per quadrant. A pre-flattened path no longer has these tangents.
-fn widened_ellipse(p: &[Pt], flat: &[(i64, i64)], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
-    let &[_, m0, e0, m1, e1, m2, e2, m3, e3] = flat else { return None };
+fn widened_ellipse(p: &[Pt], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
     let [right, _, _, a, _, _, left, _, _, b, _, _, last] = p else { return None };
     if super::arch() != 32 || right.kind != Kind::Move || !last.close
         || p.iter().skip(1).any(|q| q.kind != Kind::Bezier)
@@ -605,6 +619,9 @@ fn widened_ellipse(p: &[Pt], flat: &[(i64, i64)], stroke: &super::gdiline::Pen) 
     let (top, bottom) = if cw { (b, a) } else { (a, b) };
     let canonical = ellipse_points(left.x.exact()?, top.y.exact()?,
         right.x.exact()?.checked_add(1)?, bottom.y.exact()?.checked_add(1)?, cw)?;
+    let vertices: Vec<_> = flatten(p).ok()?.iter().map(|q| (i64::from(q.x.0), i64::from(q.y.0))).collect();
+    let flat = vertices.as_slice();
+    let &[_, m0, e0, m1, e1, m2, e2, m3, e3] = flat else { return None };
     if !p.iter().map(Pt::at).eq(canonical)
         || !flat.iter().step_by(2).copied().eq(canonical.into_iter().step_by(3).map(|(x, y)| (i64::from(x), i64::from(y))))
     {
@@ -854,8 +871,16 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             true
         }
         PathOp::Widen => {
-            // A curve can retain its tangents even when its widening
-            // uses the same division points as FlattenPath (#656).
+            if let Path::Closed(p) = path
+                && let Some(contours) = widened_ellipse(p, &sl.ext.pen)
+            {
+                hit(clause::GDI_PATH_WIDENELLIPSE);
+                let mut widened = Vec::new();
+                append_contours(&mut widened, contours)?;
+                *p = widened;
+                out.push(format!("{t0} 1"));
+                return Ok(true);
+            }
             super::approx(open::GDI_PATH_WIDEN)?;
             let Path::Closed(p) = path else {
                 out.push(format!("{t0} {}", u8::from(false)));
@@ -911,25 +936,13 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let mut widened: Vec<Pt> = Vec::new();
             for (f, closed) in &figures {
                 let contours = if *closed {
-                    super::approx(open::GDI_PATH_WIDEN)?;
-                    widened_ellipse(p, f, &sl.ext.pen)
-                        .or_else(|| super::gdiwide::widen_closed_fixed(f, width, cap, join))
+                    super::gdiwide::widen_closed_fixed(f, width, cap, join)
                         .ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?
                 } else {
                     let Some(c) = super::gdiwide::widen_path_open(f, width, cap, join, sl.ext.miter) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
                 };
-                for contour in contours {
-                    for (i, &(x, y)) in contour.iter().enumerate() {
-                        let kind = if i == 0 { Kind::Move } else { Kind::Line };
-                        widened.push(Pt {
-                            x: Fix(i32::try_from(x).unwrap_or(i32::MAX)),
-                            y: Fix(i32::try_from(y).unwrap_or(i32::MAX)),
-                            kind,
-                            close: i.wrapping_add(1) == contour.len(),
-                        });
-                    }
-                }
+                append_contours(&mut widened, contours)?;
             }
             *p = widened;
             true

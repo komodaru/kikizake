@@ -11,6 +11,72 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// All boxes at the origin with sides 2..12, both directions and all
+/// eleven measured pens. The digests include every x, y and point type.
+#[test]
+fn ellipse_widening_box_sweep() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (style, width, expected) in [
+            (0, 1, 0xddcf4a2cu32), (0, 3, 0xdf5f7cfb),
+            (0x10000, 3, 0xdf5f7cfb), (0x10100, 4, 0x382d2db9),
+            (0x10200, 3, 0xae62396d), (0x11000, 5, 0xa32d2f08),
+            (0x12000, 5, 0xa32d2f08), (0x11000, 3, 0xae62396d),
+            (0x12000, 3, 0xae62396d), (0x10000, 5, 0x78bd19fb),
+            (0x10200, 5, 0xa32d2f08),
+        ] {
+            let op = if style == 0 { "pen" } else { "extpen" };
+            let mut hash = 0u32;
+            let mut count = 0;
+            for dir in 1..=2 {
+                for w in 2..=12 {
+                    for h in 2..=12 {
+                        let input = format!("case e\ndib 0 16 16 8\n{op} 0 {style:#x} {width} #ffffff\narcdir 0 {dir}\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\nwiden 0\ngetpath 0\nend\n");
+                        let result = run_case(&parse_cases(&input)[0]);
+                        if w <= 4 && h <= 2 + dir {
+                            assert!(matches!(result, Err(model::Fail::Unmodeled(_))), "{input}");
+                            continue;
+                        }
+                        count += 1;
+                        for line in result.unwrap_or_else(|e| panic!("{input} {e:?}")) {
+                            if let Some(point) = line.strip_prefix("pt ") {
+                                for field in point.split_whitespace() {
+                                    let v = field.parse::<i32>().unwrap();
+                                    hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(v.to_le_bytes()));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(count, 227);
+            assert_eq!(hash, expected, "{op} {style:#x} {width}");
+        }
+    });
+}
+
+#[test]
+fn direct_ellipse_widening() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        let cases = parse_cases(include_str!("../cases/path.txt"));
+        let expected = kikizake::case::parse_output(include_str!("../golden/path-32/stdout.txt"));
+        let mut checked = 0;
+        for (name, lines) in expected.cases {
+            if name.starts_with("widen-") && name.ends_with("-4") {
+                let case = cases.iter().find(|c| c.name == name).unwrap();
+                assert_eq!(run_case(case).unwrap(), lines, "{name}");
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 7);
+        for (w, h, before) in [(2, 2, ""), (2, 13, ""), (2, 21, ""), (2, 4, "flatten 0\n")] {
+            let text = format!("case e\ndib 0 16 16 8\npen 0 0 3 #ffffff\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\n{before}widen 0\ngetpath 0\nend\n");
+            assert!(matches!(run_case(&parse_cases(&text)[0]), Err(model::Fail::Unmodeled(_))));
+        }
+    });
+}
+
 #[test]
 fn widened_paths_match_recorded_x86_vertices() {
     let cases = parse_cases(include_str!("../cases/path.txt"));

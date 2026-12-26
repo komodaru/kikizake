@@ -23,6 +23,8 @@ tests/laws.rs::brush_origin_is_modular pbt GDI.BRUSH.ORIGIN GDI.BRUSH.DIBPATTERN
 tests/laws.rs::state_block_groups_partition exhaustive D3D9.SB.TYPES D3D9.SB.GROUPS | the complete D3D9 state table (every render state, texture-stage state and sampler state of all_states)
 tests/laws.rs::state_blocks_restore exhaustive D3D9.SB.CAPTURE D3D9.SB.APPLY D3D9.SETGET | 30 fixed pseudo-random scenarios (seed 5) of up to 20 pre-capture and 40 post-capture render-state sets, all 256 render states read back
 tests/laws.rs::inverse_table_cells_are_written_or_unmodeled_exactly exhaustive GDI.GRAD.HOLE | all 32,768 cells of the default 8 bpp inverse table: 31,603 written cells transfer byte-exact in one image, the 1,165 hole cells each refuse the transfer as unmodeled
+tests/laws_gdidraw.rs::ellipse_widening_box_sweep exhaustive GDI.PATH.WIDENELLIPSE | x86, all ellipse widths and heights 2..12, both directions, eleven pens, all GetPath vertices and types for two edges per quarter and rejection of the remaining boxes
+tests/laws_gdidraw.rs::direct_ellipse_widening native GDI.PATH.WIDENELLIPSE
 tests/laws_gdidraw.rs::widened_paths_match_recorded_x86_vertices native GDI.PATH.WIDEN
 tests/laws_gdidraw.rs::dib_creation_validation_follows_the_measured_table exhaustive GDI.DIB.PARAMS | every bit count 0..=33 x the zero, negative and past-boundary dimensions x the 565 mask on the paletted, 16, 24 and 32 depths x the byte-size bound stride x |height| against 2^31 and 2^32
 tests/laws_gdidraw.rs::transparency_key_is_the_exact_preconversion_color exhaustive GDI.TRANS.KEY | every color of the one-step cube key +/- 1 a channel (27 colors incl. the key) x omission-or-copy, in one 32 bpp transfer
