@@ -67,6 +67,7 @@ use crate::model::gdi::default_palette;
 /// every suite: its name (cases/<name>.txt) and its generator, one line each
 pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("gdi", gdi::gdi),
+    ("htlarge", gdi::htlarge),
     ("stretch", gdi::stretch),
     ("pixel", gdi::pixel),
     ("d3d8", d3d9::d3d8),
