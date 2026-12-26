@@ -28,6 +28,7 @@ import windowlife_results
 import dce_results
 import files_results
 import fmt_results
+import shell_results
 import pipes_results
 import mmio_results
 import sizes_results
@@ -67,6 +68,7 @@ X86_PROBES = {
     "dce": (dce_results.SOURCE, dce_results.bind),
     "files": (files_results.SOURCE, files_results.bind),
     "fmt": (fmt_results.SOURCE, fmt_results.bind),
+    "shell": (shell_results.SOURCE, shell_results.bind),
     "pipes": (pipes_results.SOURCE, pipes_results.bind),
     "mmio": (mmio_results.SOURCE, mmio_results.bind),
     "sizes": (sizes_results.SOURCE, sizes_results.bind),
