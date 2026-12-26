@@ -16,10 +16,12 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import res_results
 import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "res": (res_results.RECORD_SOURCE, res_results.bind),
     "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
     "ole": (ole_results.SOURCE, ole_results.bind),
     "sync": (sync_results.SOURCE, sync_results.bind),
