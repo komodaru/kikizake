@@ -2038,7 +2038,7 @@ fn insertion(array: &mut [Element], first: usize, count: usize, limit: usize, co
     let mut swaps = 0_usize;
     for at in first.saturating_add(1)..first.saturating_add(count) {
         let mut place = at;
-        while place > first && compare(array[place.saturating_sub(1)], array[place]) == Ordering::Greater {
+        while place > first && compare(item(array, place.saturating_sub(1)), item(array, place)) == Ordering::Greater {
             array.swap(place, place.saturating_sub(1));
             place = place.saturating_sub(1);
             swaps = swaps.saturating_add(1);
@@ -2051,26 +2051,40 @@ fn insertion(array: &mut [Element], first: usize, count: usize, limit: usize, co
 }
 
 fn median(array: &[Element], [a, b, c]: [usize; 3], compare: &mut dyn FnMut(Element, Element) -> Ordering) -> usize {
-    if compare(array[a], array[b]) == Ordering::Less {
-        if compare(array[b], array[c]) == Ordering::Less {
+    if compare(item(array, a), item(array, b)) == Ordering::Less {
+        if compare(item(array, b), item(array, c)) == Ordering::Less {
             b
-        } else if compare(array[a], array[c]) == Ordering::Less {
+        } else if compare(item(array, a), item(array, c)) == Ordering::Less {
             c
         } else {
             a
         }
-    } else if compare(array[b], array[c]) == Ordering::Greater {
+    } else if compare(item(array, b), item(array, c)) == Ordering::Greater {
         b
-    } else if compare(array[a], array[c]) == Ordering::Less {
+    } else if compare(item(array, a), item(array, c)) == Ordering::Less {
         a
     } else {
         c
     }
 }
 
+/// The element at `at`. The places are all in the array: one past it would show in the
+/// answers as 255.
+fn item(array: &[Element], at: usize) -> Element {
+    array.get(at).copied().unwrap_or((u32::MAX, u8::MAX))
+}
+
+/// Writes the element at `at`.
+fn set(array: &mut [Element], at: usize, element: Element) {
+    if let Some(slot) = array.get_mut(at) {
+        *slot = element;
+    }
+}
+
 /// The heapsort of Libc (Floyd's form: the hole goes to the bottom, then the kept element up).
 fn heap(array: &mut [Element], first: usize, count: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
     let Some(part) = array.get_mut(first..first.saturating_add(count)) else { return };
+    let under = |node: usize| node.saturating_sub(1);
     for root in (1..=count / 2).rev() {
         let mut parent = root;
         loop {
@@ -2078,36 +2092,36 @@ fn heap(array: &mut [Element], first: usize, count: usize, compare: &mut dyn FnM
             if child > count {
                 break;
             }
-            if child < count && compare(part[child - 1], part[child]) == Ordering::Less {
+            if child < count && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
                 child = child.saturating_add(1);
             }
-            if compare(part[child - 1], part[parent - 1]) != Ordering::Greater {
+            if compare(item(part, under(child)), item(part, under(parent))) != Ordering::Greater {
                 break;
             }
-            part.swap(parent - 1, child - 1);
+            part.swap(under(parent), under(child));
             parent = child;
         }
     }
     for size in (1..count).rev() {
-        let kept = part[size];
-        part[size] = part[0];
+        let kept = item(part, size);
+        set(part, size, item(part, 0));
         let mut hole = 1_usize;
         loop {
             let mut child = hole.saturating_mul(2);
             if child > size {
                 break;
             }
-            if child < size && compare(part[child - 1], part[child]) == Ordering::Less {
+            if child < size && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
                 child = child.saturating_add(1);
             }
-            part[hole - 1] = part[child - 1];
+            set(part, under(hole), item(part, under(child)));
             hole = child;
         }
-        while hole > 1 && compare(kept, part[hole / 2 - 1]) != Ordering::Less {
-            part[hole - 1] = part[hole / 2 - 1];
+        while hole > 1 && compare(kept, item(part, under(hole / 2))) != Ordering::Less {
+            set(part, under(hole), item(part, under(hole / 2)));
             hole /= 2;
         }
-        part[hole - 1] = kept;
+        set(part, under(hole), kept);
     }
 }
 
@@ -2141,7 +2155,7 @@ fn sort(array: &mut [Element], mut first: usize, mut count: usize, mut depth: u3
         let mut swapped = false;
         loop {
             while next <= last {
-                let order = compare(array[next], array[first]);
+                let order = compare(item(array, next), item(array, first));
                 if order == Ordering::Greater {
                     break;
                 }
@@ -2153,7 +2167,7 @@ fn sort(array: &mut [Element], mut first: usize, mut count: usize, mut depth: u3
                 next = next.saturating_add(1);
             }
             while next <= last {
-                let order = compare(array[last], array[first]);
+                let order = compare(item(array, last), item(array, first));
                 if order == Ordering::Less {
                     break;
                 }
