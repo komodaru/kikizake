@@ -1240,12 +1240,24 @@ impl Gdi {
             let sl = self.slot(op, 1)?;
             let pos = sl.ext.pos;
             let Some((d, _)) = super::gdixform::device_op(&mut sl.ext.map, pos, op)? else {
-                if t0 == "patblt" && n(op, 6)? == 0xf0_0021 && sl.ext.map.world != super::gdixform::IDENTITY {
-                    // MEASURED (draw-4, draw-37, draw-40): PatBlt through a rotating or shearing
-                    // world transform fills its parallelogram, corners in 28.4, as a path's fill
-                    // (GDI.PATH.FILLFIX; GDI.MAP.DRAWPTS)
-                    hit(clause::GDI_MAP_DRAWPTS);
+                if t0 == "patblt" && sl.ext.map.world != super::gdixform::IDENTITY {
                     let (x, y, w, h) = (n(op, 2)? as i32, n(op, 3)? as i32, n(op, 4)? as i32, n(op, 5)? as i32);
+                    // GDI.MAP.DRAW selects the measured branch by ROP and surface.
+                    hit(clause::GDI_MAP_DRAW);
+                    let Ok(rop) = u32::try_from(n(op, 6)?) else { return Err(Fail::Unmodeled(open::GDI_MAP_DRAW)) };
+                    let invert = match rop {
+                        0xf0_0021 => {
+                            hit(clause::GDI_MAP_DRAWPTS);
+                            None
+                        }
+                        rop @ (0x5a_0049 | 0x55_0009) if w > 0 && h > 0 && sl.s.bpp == 8 && matches!(sl.brush, Brush::Solid(_)) => {
+                            hit(clause::GDI_MAP_PATINVERT);
+                            Some(rop)
+                        }
+                        _ => return Err(Fail::Unmodeled(open::GDI_MAP_DRAW)),
+                    };
+                    // MEASURED (draw-4/37/40 and patrop-0..3): the 28.4 corners give the
+                    // same path fill spans for PATCOPY, PATINVERT and DSTINVERT.
                     let m = &sl.ext.map;
                     let mut q = Vec::new();
                     let (right, bottom) = (x.wrapping_add(w), y.wrapping_add(h));
@@ -1254,8 +1266,13 @@ impl Gdi {
                         q.push((f.0 as i32, f.1 as i32));
                     }
                     let r = super::rgn::fix_polygon_pixels(&[q], false);
-                    for b in r.rects() {
-                        sl.fill_shape(b.0, b.1, b.2, b.3)?;
+                    for (l, t, r, b) in r.rects() {
+                        if let Some(rop) = invert {
+                            // Each covered pixel sees the PatBlt ROP3 exactly once.
+                            Self::paint(sl, (l, t, r.saturating_sub(l), b.saturating_sub(t)), None, rop, true)?;
+                        } else {
+                            sl.fill_shape(l, t, r, b)?;
+                        }
                     }
                     out.push("ret 1".into());
                     return Ok(true);
