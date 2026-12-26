@@ -60,6 +60,16 @@ void entry(void) {
         GdipScaleWorldTransform(g, 0x3fc00000, 0x3f400000, 0);
         paint(n++, (const REAL *)RECTS[r]);
     }
+    /* 幅か高さが 0 や負の長方形 */
+    {
+        static const DWORD FLAT[5][4] = {{0, 0, 0, 0x41000000}, {0, 0, 0x41000000, 0}, {0x41000000, 0x41000000, 0xc0800000, 0xc0a00000}, {0, 0, 0xc0800000, 0x41000000}, {0, 0, 0, 0}};
+        for (r = 0; r < 5; r++) {
+            GdipResetWorldTransform(g);
+            GdipTranslateWorldTransform(g, 0x41600000, 0x41400000, 0);
+            GdipRotateWorldTransform(g, (REAL)ANGLES[3], 0);
+            paint(n++, (const REAL *)FLAT[r]);
+        }
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
