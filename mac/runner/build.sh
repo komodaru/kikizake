@@ -21,7 +21,7 @@ else
 fi
 for cases in "$here"/../cases/*.txt; do
   suite=$(basename "$cases" .txt)
-  if [ "$suite" = loads ]; then continue; fi # (runner/loads.py runs its files themselves)
+  case "$suite" in loads | dynamic) continue ;; esac # (runner/loads.py runs their files themselves)
   output=()
   if [ "$out" != --check ]; then output=(-o "$out/kikizake_$suite"); fi
   clang -target x86_64-apple-macos13 -std=c17 -O2 -Wall -Wextra -Werror -ffreestanding \

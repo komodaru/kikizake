@@ -1,0 +1,524 @@
+//! The suite `dynamic`: x86-64 Mach-O files that need dyld, whose `main` calls functions of
+//! libSystem. Each case is a program of [`Step`]s, from which both its file and what the
+//! specification says it does are made (README.md, "Dynamic linking").
+//!
+//! The file is what a linker makes: `__PAGEZERO`, `__TEXT`, `__DATA_CONST` with the slots that
+//! dyld fills (chained fixups), `__LINKEDIT`, `LC_MAIN`, `/usr/lib/dyld` and libSystem.
+
+use crate::macho::described;
+
+/// Where the file is put, before the slide.
+const BASE: u64 = 0x1_0000_0000;
+/// Where the code is in the file, and the slots, and `__LINKEDIT`.
+const CODE: u64 = 0x800;
+const SLOTS: u64 = 0x1000;
+const LINKEDIT: u64 = 0x2000;
+const PAGE: u64 = 0x1000;
+
+/// What the slot of a function that `main` calls holds: libSystem's address of the name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Function {
+    Write,
+    Error,
+    Close,
+    Open,
+    Lseek,
+    Exit,
+    ExitNow,
+    Dup,
+    Dup2,
+    Getuid,
+    Geteuid,
+    Getpid,
+    Getppid,
+    Abort,
+    StackFail,
+    Guard,
+}
+
+/// The functions in the order of their slots.
+const FUNCTIONS: [(Function, &str); 16] = [
+    (Function::Write, "_write"),
+    (Function::Error, "___error"),
+    (Function::Close, "_close"),
+    (Function::Open, "_open"),
+    (Function::Lseek, "_lseek"),
+    (Function::Exit, "_exit"),
+    (Function::ExitNow, "__exit"),
+    (Function::Dup, "_dup"),
+    (Function::Dup2, "_dup2"),
+    (Function::Getuid, "_getuid"),
+    (Function::Geteuid, "_geteuid"),
+    (Function::Getpid, "_getpid"),
+    (Function::Getppid, "_getppid"),
+    (Function::Abort, "_abort"),
+    (Function::StackFail, "___stack_chk_fail"),
+    (Function::Guard, "___stack_chk_guard"),
+];
+/// The slot of the address of the text that is written, and of a name that no file has.
+const TEXT_SLOT: u32 = 16;
+const MISSING_SLOT: u32 = 17;
+const SLOT_COUNT: usize = 18;
+
+const TEXT: &[u8] = b"hi\n";
+const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
+
+/// One thing that `main` does. What a step adds to is the status that `main` returns.
+#[derive(Clone, Copy, Debug)]
+enum Step {
+    /// write(fd, the text)
+    Write(u8),
+    /// add RSP & 15 as `main` was entered
+    Alignment,
+    /// add argc * 16
+    Arguments,
+    /// add 1 when the environment is empty
+    NoEnvironment,
+    /// write the first `n` bytes of argv[0]
+    Argument(u8),
+    /// write the first `n` bytes of apple[0]
+    Apple(u8),
+    /// add errno
+    Errno,
+    /// write(99, ..), and add 64 if it did not return -1
+    BadWrite,
+    /// lseek(1, 0, SEEK_CUR), and add 64 if it did not return -1
+    Seek,
+    /// open of a name that is not there, and add 64 if it did not return -1
+    OpenMissing,
+    /// add 1 when getuid and geteuid agree
+    SameUser,
+    /// add 1 when getpid and getppid differ
+    OwnProcess,
+    /// dup(1), and write the text to what it gave
+    Duplicate,
+    /// dup2(1, 9), and write the text to 9
+    DuplicateTo,
+    /// close(fd)
+    Close(u8),
+    /// exit(status) (`_exit`) or _exit(status) (`__exit`)
+    Exit(u8),
+    ExitNow(u8),
+    /// store a byte in the slot of `_write`
+    StoreSlot,
+    /// add 1 when the guard of the stack is not 0
+    Guard,
+    /// abort()
+    Abort,
+    /// __stack_chk_fail()
+    StackFail,
+    /// add a number
+    Add(u32),
+}
+
+/// The cases: a name and what `main` does.
+const CASES: [(&str, &[Step]); 17] = [
+    ("write", &[Step::Write(1), Step::Add(3)]),
+    ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
+    ("paths", &[Step::Argument(13), Step::Apple(29)]),
+    ("status", &[Step::Add(0x1234)]),
+    ("exit", &[Step::Write(1), Step::Exit(7), Step::Write(1)]),
+    ("exit_now", &[Step::ExitNow(8), Step::Write(1)]),
+    ("errno", &[Step::BadWrite, Step::Errno]),
+    ("errno_stays", &[Step::BadWrite, Step::Write(1), Step::Errno]),
+    ("seek_pipe", &[Step::Seek, Step::Errno]),
+    ("open_missing", &[Step::OpenMissing, Step::Errno]),
+    ("who", &[Step::SameUser, Step::OwnProcess]),
+    ("duplicates", &[Step::Duplicate, Step::DuplicateTo]),
+    ("closed", &[Step::Close(1), Step::Write(1), Step::Errno]),
+    ("sealed", &[Step::Write(1), Step::StoreSlot, Step::Write(1)]),
+    ("guard", &[Step::Guard]),
+    ("abort", &[Step::Write(1), Step::Abort, Step::Write(1)]),
+    ("stack_fail", &[Step::Write(1), Step::StackFail, Step::Write(1)]),
+];
+
+/// The code of a `main`, built at its place in the file.
+#[derive(Default)]
+struct Code(Vec<u8>);
+
+impl Code {
+    fn put(&mut self, bytes: &[u8]) {
+        self.0.extend_from_slice(bytes);
+    }
+
+    /// An instruction that names a slot relative to the next instruction: `before`, the
+    /// distance, `after`.
+    fn slot(&mut self, before: &[u8], slot: u32, after: &[u8]) {
+        self.put(before);
+        let next = CODE.saturating_add(long(self.0.len())).saturating_add(4).saturating_add(long(after.len()));
+        let target = SLOTS.saturating_add(u64::from(slot).saturating_mul(8));
+        let [a, b, c, d, ..] = target.saturating_sub(next).to_le_bytes();
+        self.put(&[a, b, c, d]);
+        self.put(after);
+    }
+
+    /// call [rip + the slot of a function]
+    fn call(&mut self, function: Function) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == function).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0xFF, 0x15], at, &[]);
+    }
+
+    /// mov edi, value
+    fn edi(&mut self, value: u8) {
+        self.put(&[0xBF, value, 0, 0, 0]);
+    }
+
+    /// write(edi, the text)
+    fn write_text(&mut self) {
+        self.slot(&[0x48, 0x8B, 0x35], TEXT_SLOT, &[]); // mov rsi, [the text's slot]
+        self.put(&[0xBA, 3, 0, 0, 0]); // mov edx, 3
+        self.call(Function::Write);
+    }
+
+    /// write(1, rax, count)
+    fn write_at_rax(&mut self, count: u8) {
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.edi(1);
+        self.put(&[0xBA, count, 0, 0, 0]);
+        self.call(Function::Write);
+    }
+
+    /// add 64 unless the ssize_t or off_t that came back is -1
+    fn expect_long_failure(&mut self) {
+        self.put(&[0x48, 0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp rax, -1; je +3; add ebx, 64
+    }
+
+    /// add 64 unless the int that came back is -1 (the upper half of rax is not said)
+    fn expect_int_failure(&mut self) {
+        self.put(&[0x83, 0xF8, 0xFF, 0x74, 0x03, 0x83, 0xC3, 0x40]); // cmp eax, -1; je +3; add ebx, 64
+    }
+
+    fn step(&mut self, step: Step) {
+        match step {
+            Step::Write(fd) => {
+                self.edi(fd);
+                self.write_text();
+            }
+            // lea rax, [rsp+56]; and eax, 15; add ebx, eax
+            Step::Alignment => self.put(&[0x48, 0x8D, 0x44, 0x24, 0x38, 0x83, 0xE0, 0x0F, 0x01, 0xC3]),
+            // mov eax, r12d; shl eax, 4; add ebx, eax
+            Step::Arguments => self.put(&[0x44, 0x89, 0xE0, 0xC1, 0xE0, 0x04, 0x01, 0xC3]),
+            // xor eax, eax; cmp qword [r14], 0; sete al; add ebx, eax
+            Step::NoEnvironment => self.put(&[0x31, 0xC0, 0x49, 0x83, 0x3E, 0x00, 0x0F, 0x94, 0xC0, 0x01, 0xC3]),
+            Step::Argument(count) => {
+                self.put(&[0x49, 0x8B, 0x45, 0x00]); // mov rax, [r13]
+                self.write_at_rax(count);
+            }
+            Step::Apple(count) => {
+                self.put(&[0x49, 0x8B, 0x07]); // mov rax, [r15]
+                self.write_at_rax(count);
+            }
+            Step::Errno => {
+                self.call(Function::Error);
+                self.put(&[0x03, 0x18]); // add ebx, [rax]
+            }
+            Step::BadWrite => {
+                self.edi(99);
+                self.put(&[0x31, 0xF6, 0x31, 0xD2]); // xor esi, esi; xor edx, edx
+                self.call(Function::Write);
+                self.expect_long_failure();
+            }
+            Step::Seek => {
+                self.edi(1);
+                self.put(&[0x31, 0xF6, 0xBA, 1, 0, 0, 0]); // xor esi, esi; mov edx, SEEK_CUR
+                self.call(Function::Lseek);
+                self.expect_long_failure();
+            }
+            Step::OpenMissing => {
+                self.slot(&[0x48, 0x8B, 0x3D], MISSING_SLOT, &[]); // mov rdi, [the name's slot]
+                self.put(&[0x31, 0xF6]);
+                self.call(Function::Open);
+                self.expect_int_failure();
+            }
+            Step::SameUser => self.compare(Function::Getuid, Function::Geteuid, 0x94),
+            Step::OwnProcess => self.compare(Function::Getpid, Function::Getppid, 0x95),
+            Step::Duplicate => {
+                self.edi(1);
+                self.call(Function::Dup);
+                self.put(&[0x89, 0xC7]); // mov edi, eax
+                self.write_text();
+            }
+            Step::DuplicateTo => {
+                self.edi(1);
+                self.put(&[0xBE, 9, 0, 0, 0]); // mov esi, 9
+                self.call(Function::Dup2);
+                self.edi(9);
+                self.write_text();
+            }
+            Step::Close(fd) => {
+                self.edi(fd);
+                self.call(Function::Close);
+            }
+            Step::Exit(status) => {
+                self.edi(status);
+                self.call(Function::Exit);
+            }
+            Step::ExitNow(status) => {
+                self.edi(status);
+                self.call(Function::ExitNow);
+            }
+            Step::StoreSlot => self.slot(&[0xC6, 0x05], 0, &[0]), // mov byte [slot 0], 0
+            Step::Guard => {
+                let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::Guard).map_or(MISSING_SLOT, |(at, _)| at);
+                self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the guard's slot]
+                // xor ecx, ecx; cmp qword [rax], 0; setne cl; add ebx, ecx
+                self.put(&[0x31, 0xC9, 0x48, 0x83, 0x38, 0x00, 0x0F, 0x95, 0xC1, 0x01, 0xCB]);
+            }
+            Step::Abort => self.call(Function::Abort),
+            Step::StackFail => self.call(Function::StackFail),
+            Step::Add(value) => {
+                self.put(&[0x81, 0xC3]); // add ebx, value
+                self.put(&value.to_le_bytes());
+            }
+        }
+    }
+
+    /// add 1 to ebx when `set` (0x94 equal, 0x95 differ) holds of what two calls gave
+    fn compare(&mut self, first: Function, second: Function, set: u8) {
+        self.call(first);
+        self.put(&[0x89, 0xC5]); // mov ebp, eax
+        self.call(second);
+        // cmp eax, ebp; mov eax, 0; sete/setne al; add ebx, eax
+        self.put(&[0x39, 0xE8, 0xB8, 0, 0, 0, 0, 0x0F, set, 0xC0, 0x01, 0xC3]);
+    }
+}
+
+fn long(length: usize) -> u64 {
+    u64::try_from(length).unwrap_or(u64::MAX)
+}
+
+/// The code of `main(argc, argv, envp, apple)`.
+fn main_of(steps: &[Step]) -> Vec<u8> {
+    let mut code = Code::default();
+    // push rbx, rbp, r12..r15; sub rsp, 8 (RSP is a multiple of 16 at every call)
+    code.put(&[0x53, 0x55, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x08]);
+    // mov r12, rdi; mov r13, rsi; mov r14, rdx; mov r15, rcx; xor ebx, ebx
+    code.put(&[0x49, 0x89, 0xFC, 0x49, 0x89, 0xF5, 0x49, 0x89, 0xD6, 0x49, 0x89, 0xCF, 0x31, 0xDB]);
+    for step in steps {
+        code.step(*step);
+    }
+    // mov eax, ebx; add rsp, 8; pop r15..r12, rbp, rbx; ret
+    code.put(&[0x89, 0xD8, 0x48, 0x83, 0xC4, 0x08, 0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D, 0x41, 0x5C, 0x5D, 0x5B, 0xC3]);
+    code.0
+}
+
+/// `bytes` at `at` of `file`, which grows to hold them.
+fn put_at(file: &mut Vec<u8>, at: u64, bytes: &[u8]) {
+    let at = usize::try_from(at).unwrap_or(usize::MAX);
+    let end = at.saturating_add(bytes.len());
+    if file.len() < end {
+        file.resize(end, 0);
+    }
+    file.iter_mut().skip(at).zip(bytes).for_each(|(to, byte)| *to = *byte);
+}
+
+fn words(out: &mut Vec<u8>, values: &[u32]) {
+    values.iter().for_each(|value| out.extend_from_slice(&value.to_le_bytes()));
+}
+
+fn longs(out: &mut Vec<u8>, values: &[u64]) {
+    values.iter().for_each(|value| out.extend_from_slice(&value.to_le_bytes()));
+}
+
+/// A load command: its number, its size (a multiple of 8) and `body`.
+fn command(id: u32, body: &[u8]) -> Vec<u8> {
+    let size = body.len().next_multiple_of(8).saturating_add(8);
+    let mut out = Vec::new();
+    words(&mut out, &[id, u32::try_from(size).unwrap_or(u32::MAX)]);
+    out.extend_from_slice(body);
+    out.resize(size, 0);
+    out
+}
+
+fn name16(name: &str) -> [u8; 16] {
+    let mut out = [0; 16];
+    out.iter_mut().zip(name.bytes()).for_each(|(to, byte)| *to = byte);
+    out
+}
+
+/// A section of a segment: names, address, size, offset in the file, flags.
+struct Section {
+    name: &'static str,
+    at: u64,
+    size: u64,
+    flags: u32,
+}
+
+/// LC_SEGMENT_64: name, [vmaddr, vmsize, fileoff, filesize], rights, flags, a section or none.
+fn segment(name: &str, place: [u64; 4], rights: u32, flags: u32, section: Option<Section>) -> Vec<u8> {
+    let mut body = name16(name).to_vec();
+    longs(&mut body, &place);
+    words(&mut body, &[rights, rights, u32::from(section.is_some()), flags]);
+    if let Some(section) = section {
+        body.extend_from_slice(&name16(section.name));
+        body.extend_from_slice(&name16(name));
+        longs(&mut body, &[BASE.saturating_add(section.at), section.size]);
+        let offset = u32::try_from(section.at).unwrap_or(u32::MAX);
+        words(&mut body, &[offset, 3, 0, 0, section.flags, 0, 0, 0]);
+    }
+    command(0x19, &body)
+}
+
+/// The slots, and the blob of `dyld_chained_fixups_header` that says what dyld writes in them.
+fn fixups(text: u64, missing: u64) -> (Vec<u8>, Vec<u8>) {
+    let mut names = vec![0];
+    let mut imports = Vec::new();
+    let mut slots = Vec::new();
+    let own = [text, missing];
+    let count = FUNCTIONS.len();
+    for (number, (_, name)) in (0_u32..).zip(FUNCTIONS) {
+        let at = u32::try_from(names.len()).unwrap_or(u32::MAX);
+        names.extend_from_slice(name.as_bytes());
+        names.push(0);
+        // (the first library)
+        words(&mut imports, &[1 | at << 9]);
+        // (a bind; the next slot is 2 words of 4 bytes further)
+        longs(&mut slots, &[1 << 63 | 2 << 51 | u64::from(number)]);
+    }
+    for (number, offset) in (count.saturating_add(1)..).zip(own) {
+        let next = if number == SLOT_COUNT { 0 } else { 2 << 51 };
+        longs(&mut slots, &[offset | next]);
+    }
+    // the header of 28 bytes, padded; the four segments' table; the one of the slots' segment
+    let (starts, table) = (32_u32, 24_u32);
+    let entries = starts.saturating_add(table).saturating_add(24);
+    let strings = entries.saturating_add(u32::try_from(imports.len()).unwrap_or(u32::MAX));
+    let mut blob = Vec::new();
+    words(&mut blob, &[0, starts, entries, strings, u32::try_from(count).unwrap_or(u32::MAX), 1, 0, 0]);
+    words(&mut blob, &[4, 0, 0, table, 0, 0]);
+    // size, page size 0x1000 and pointer format 6 (offsets), the segment's offset, no
+    // weak pointers, one page whose first slot is at its start
+    words(&mut blob, &[24, 0x0006_1000]);
+    longs(&mut blob, &[SLOTS]);
+    words(&mut blob, &[0, 1]);
+    blob.extend_from_slice(&imports);
+    blob.extend_from_slice(&names);
+    (slots, blob)
+}
+
+/// The file whose `main` is `code`.
+fn file(code: &[u8]) -> Vec<u8> {
+    let text = CODE.saturating_add(long(code.len()));
+    let missing = text.saturating_add(long(TEXT.len()));
+    let (slots, blob) = fixups(text, missing);
+    let symbols = LINKEDIT.saturating_add(long(blob.len()).next_multiple_of(8));
+    let strings = symbols;
+    let end = strings.saturating_add(8);
+    let linkedit_size = end.saturating_sub(LINKEDIT);
+    let number = |value: u64| u32::try_from(value).unwrap_or(u32::MAX);
+    let commands = [
+        segment("__PAGEZERO", [0, BASE, 0, 0], 0, 0, None),
+        segment("__TEXT", [BASE, PAGE, 0, PAGE], 5, 0, Some(Section { name: "__text", at: CODE, size: long(code.len()), flags: 0x8000_0400 })),
+        segment("__DATA_CONST", [BASE.saturating_add(SLOTS), PAGE, SLOTS, PAGE], 3, 0x10, Some(Section { name: "__got", at: SLOTS, size: long(slots.len()), flags: 0 })),
+        segment("__LINKEDIT", [BASE.saturating_add(LINKEDIT), PAGE, LINKEDIT, linkedit_size], 1, 0, None),
+        command(0x8000_0034, &[number(LINKEDIT), number(long(blob.len()))].map(u32::to_le_bytes).concat()),
+        // LC_SYMTAB: no symbols, an empty string table
+        command(2, &[number(symbols), 0, number(strings), 8].map(u32::to_le_bytes).concat()),
+        command(0xB, &[0; 72]),
+        command(0xE, b"\x0c\0\0\0/usr/lib/dyld\0"),
+        command(0x1B, b"kikizake-dynamic"),
+        // LC_BUILD_VERSION: macOS, at least 13.0, SDK 13.0, no tools
+        command(0x32, &[1, 0x000D_0000, 0x000D_0000, 0].map(u32::to_le_bytes).concat()),
+        command(0x8000_0028, &[CODE, 0].map(u64::to_le_bytes).concat()),
+        command(0xC, b"\x18\0\0\0\x02\0\0\0\0\0\x01\0\0\0\x01\0/usr/lib/libSystem.B.dylib\0"),
+    ];
+    let count = u32::try_from(commands.len()).unwrap_or(u32::MAX);
+    let commands = commands.concat();
+    let mut out = Vec::new();
+    // MH_EXECUTE; MH_NOUNDEFS, MH_DYLDLINK, MH_TWOLEVEL, MH_PIE
+    words(&mut out, &[0xFEED_FACF, 0x0100_0007, 3, 2, count, u32::try_from(commands.len()).unwrap_or(u32::MAX), 0x0020_0085, 0]);
+    out.extend_from_slice(&commands);
+    put_at(&mut out, CODE, code);
+    put_at(&mut out, text, TEXT);
+    put_at(&mut out, missing, MISSING);
+    put_at(&mut out, SLOTS, &slots);
+    put_at(&mut out, LINKEDIT, &blob);
+    put_at(&mut out, end.saturating_sub(1), &[0]);
+    out
+}
+
+fn files() -> Vec<(String, Vec<u8>)> {
+    CASES.iter().map(|(name, steps)| ((*name).to_owned(), file(&main_of(steps)))).collect()
+}
+
+/// The case file.
+pub fn cases() -> String {
+    described("dynamic", files())
+}
+
+/// What a program does: what reaches the pipe that is its standard output, and how it ends.
+struct Run {
+    shown: Vec<u8>,
+    status: u32,
+    errno: u32,
+    /// the descriptors that are the pipe
+    pipe: Vec<u8>,
+}
+
+const EBADF: u32 = 9;
+const ENOENT: u32 = 2;
+const ESPIPE: u32 = 29;
+/// The path that runner/loads.py executes begins so.
+const DIRECTORY: &[u8] = b"/private/tmp/kikizake-loads/";
+
+impl Run {
+    fn write(&mut self, fd: u8, bytes: &[u8]) {
+        if self.pipe.contains(&fd) {
+            self.shown.extend_from_slice(bytes);
+        } else {
+            self.errno = EBADF;
+        }
+    }
+
+    /// The step, and Some(how the process ended) if it did.
+    fn step(&mut self, step: Step) -> Option<String> {
+        match step {
+            Step::Write(fd) => self.write(fd, TEXT),
+            // (a function is entered 8 bytes below a multiple of 16)
+            Step::Alignment => self.status = self.status.wrapping_add(8),
+            // (argc is 1 and the environment is empty)
+            Step::Arguments => self.status = self.status.wrapping_add(16),
+            Step::NoEnvironment | Step::SameUser | Step::OwnProcess => self.status = self.status.wrapping_add(1),
+            Step::Argument(count) => self.write(1, DIRECTORY.get(..usize::from(count)).unwrap_or(DIRECTORY)),
+            Step::Apple(count) => {
+                let apple = [b"executable_path=".as_slice(), DIRECTORY].concat();
+                self.write(1, apple.get(..usize::from(count)).unwrap_or(&apple));
+            }
+            Step::Errno => self.status = self.status.wrapping_add(self.errno),
+            Step::BadWrite => self.errno = EBADF,
+            Step::Seek => self.errno = ESPIPE,
+            Step::OpenMissing => self.errno = ENOENT,
+            // (the lowest free descriptor is 3)
+            Step::Duplicate => {
+                self.pipe.push(3);
+                self.write(3, TEXT);
+            }
+            Step::DuplicateTo => {
+                self.pipe.push(9);
+                self.write(9, TEXT);
+            }
+            Step::Close(fd) => self.pipe.retain(|open| *open != fd),
+            Step::Exit(status) | Step::ExitNow(status) => return Some(format!("exit {status}")),
+            // (`__DATA_CONST` is read only once dyld has written it: SIGBUS)
+            Step::StoreSlot => return Some("signal 10".to_owned()),
+            Step::Add(value) => self.status = self.status.wrapping_add(value),
+            Step::Guard => self.status = self.status.wrapping_add(1),
+            // (SIGABRT)
+            Step::Abort | Step::StackFail => return Some("signal 6".to_owned()),
+        }
+        None
+    }
+}
+
+/// What runner/loads.py prints for execve of a file of this suite; None for any other file.
+pub fn answer(candidate: &[u8]) -> Option<String> {
+    let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1] };
+    let end = steps.iter().find_map(|step| run.step(*step));
+    let mut line = end.unwrap_or_else(|| format!("exit {}", run.status & 0xFF));
+    if !run.shown.is_empty() {
+        line.push(' ');
+        run.shown.iter().for_each(|byte| line.push_str(&format!("{byte:02x}")));
+    }
+    Some(line)
+}

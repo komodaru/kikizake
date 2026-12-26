@@ -20,8 +20,15 @@ pub trait Real: Copy + PartialOrd + Add<Output = Self> + Sub<Output = Self> + Mu
     const BELOW: Below;
     #[inline]
     fn half_step(self) -> Result<usize, Below> {
-        usize::try_from((self + Self::of(0.5)).store().trunc_i()).ok().ok_or(Self::BELOW)
+        rounded_half_step(self)
     }
+}
+
+/// The original stored-half-step conversion, shared by the general path and
+/// the X87 fallback so neither can diverge from the other's arithmetic.
+#[inline]
+fn rounded_half_step<F: Real>(dot: F) -> Result<usize, Below> {
+    usize::try_from((dot + F::of(0.5)).store().trunc_i()).ok().ok_or(F::BELOW)
 }
 
 /// OptimizeRGB's index `trunc(dot + 0.5)` below 0 (a dot at or below -1.5): it reads outside
@@ -174,7 +181,7 @@ impl Real for X87 {
         if self.0 >= -1.0 && self.0 <= 0.25 {
             return Ok(0);
         }
-        usize::try_from((self + Self::of(0.5)).store().trunc_i()).ok().ok_or(Self::BELOW)
+        rounded_half_step(self)
     }
 }
 
