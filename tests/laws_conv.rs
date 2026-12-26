@@ -685,6 +685,35 @@ fn depth_clears_clamp_unorm_and_keep_floats() {
     }
 }
 
+/// Keep exact depth-format thresholds and clause evidence observable per call.
+#[test]
+fn depth_clear_thresholds_preserve_values_and_evidence() {
+    use kikizake::spec::{clause, take};
+    let _ = take();
+    for (n, zero_limit) in [(16u32, 110u32 << 23), (24, 102 << 23)] {
+        let max = (1u64 << n) - 1;
+        for (bits, want, evidence) in [
+            (0, 0, None), (0x8000_0000, 0, None),
+            (1, 0, Some(clause::D3D12_CLEAR_DENORM)),
+            (0x807f_ffff, 0, Some(clause::D3D12_CLEAR_DENORM)),
+            (0x0080_0000, 0, None), (zero_limit - 1, 0, None),
+            (zero_limit, 0, None), (0x3f00_0000, 1u64 << (n - 1), None),
+            (0x3f80_0000, max, None), (0x3f80_0001, max, None),
+            (0x7f80_0000, max, None), (0xff80_0000, 0, None),
+            (0x7f80_0001, 0, Some(clause::D3D12_CLEARDSV_NAN)),
+            (0xffc0_0000, 0, Some(clause::D3D12_CLEARDSV_NAN)),
+        ] {
+            assert_eq!(unorm_depth(bits, n), want, "{bits:08x} {n}");
+            assert_eq!(take(), evidence.into_iter().map(|id| id.as_str()).collect(), "{bits:08x} {n}");
+            assert!(take().is_empty());
+        }
+        for bits in [zero_limit + 1, 0x3eff_ffff, 0x3f00_0001, 0x3f7f_ffff] {
+            assert_eq!(unorm_depth(bits, n), d3d12::to_unorm(f32::from_bits(bits), n), "{bits:08x} {n}");
+            assert!(take().is_empty());
+        }
+    }
+}
+
 /// Keep the complete previous rounding expression as an independent reference
 /// for bit widths beyond the formats covered by the exhaustive format laws.
 #[test]
