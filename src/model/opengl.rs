@@ -3893,8 +3893,7 @@ impl Ctx {
     /// `fill`, each pixel also with the plane of `stq` (one per vertex, (s, t, q) in clip
     /// space, cut with the polygon and divided by w) there and its change per pixel in x and y
     fn fill_with(&self, q: &[(Obj, [f32; 4])], colors: &[[f64; 4]], stq: Option<&[[f32; 3]]>, depth: Option<tri::DepthBits>) -> Res<Vec<(Filled, texdraw::Stq)>> {
-        // (GL_POLYGON_OFFSET_FILL with depths that vary: on 32 bits the units times 2^-23
-        // (raster-open-29, 31); on 16 bits not measured (raster-open-42))
+        // D32 interpolates window depth, D16 interpolates in buffer units.
         let offset = match (self.cap(POLYGON_OFFSET_FILL), depth) {
             (false, _) | (true, None) => tri::Offset::NONE,
             (true, Some(tri::DepthBits::D32)) => {
@@ -3903,7 +3902,7 @@ impl Ctx {
             }
             (true, Some(tri::DepthBits::D16)) => {
                 hit(clause::GL_POLYGON_OFFSET);
-                tri::Offset { factor: self.offset.0, units: self.offset.1 * (1.0 / 32767.0) }
+                tri::Offset { factor: self.offset.0, units: self.offset.1 }
             }
         };
         let [_, _, vw, vh] = self.viewport.map(|v| v as f64);
@@ -3938,7 +3937,6 @@ impl Ctx {
         let ndc: Vec<[f32; 3]> = poly.iter().map(|c| [c[0], c[1], c[2]].map(|v| v * (1.0 / c[3]))).collect();
         let v: Vec<tri::Vertex> = ndc.iter().map(|c| tri::Vertex { x: tri::Sub::snap(f64::from(c[0]), vw, center.0), y: tri::Sub::snap(f64::from(c[1]), vh, center.1) }).collect();
         let col: Vec<[f64; 4]> = poly.iter().map(|c| [c[4], c[5], c[6], c[7]].map(f64::from)).collect();
-        let zs: Vec<f32> = ndc.iter().map(|c| self.window_z(c[2])).collect();
         // (s, t and q times 1 / w, as the colors' planes: texture.md 4.7)
         let tq: Vec<[f64; 4]> = poly.iter().map(|&[_, _, _, w, _, _, _, _, s, t, q, ..]| [s, t, q, 0.0].map(|v| f64::from(v * (1.0 / w)))).collect();
         let (w, h) = (W as i64, H as i64);
@@ -3954,7 +3952,7 @@ impl Ctx {
                 None => out.extend(tri::pixels(&at, w, h).into_iter().map(|(x, y)| ((x, y, color(x, y), None), coords(x, y)))),
                 Some(bits) => {
                     let fixed = |z| FixedZ { bits: match bits { tri::DepthBits::D32 => 32, tri::DepthBits::D16 => 16 }, value: u64::from(bits.stored(z)) };
-                    out.extend(tri::depths_offset(at, [zs[0], zs[k], zs[k + 1]], w, h, bits, offset).into_iter().map(|(x, y, z)| ((x, y, color(x, y), Some(fixed(z))), coords(x, y))));
+                    out.extend(tri::projected_depths(at, [ndc[0][2], ndc[k][2], ndc[k + 1][2]], self.depth_range, w, h, bits, offset).into_iter().map(|(x, y, z)| ((x, y, color(x, y), Some(fixed(z))), coords(x, y))));
                 }
             }
         }
@@ -3985,8 +3983,7 @@ impl Ctx {
     }
 
     fn window_z(&self, z: f32) -> f32 {
-        let (n, f) = (self.depth_range[0] as f64, self.depth_range[1] as f64);
-        z * ((f - n) / 2.0) as f32 + ((n + f) / 2.0) as f32
+        tri::depth_transform(self.depth_range, 0.5)(z)
     }
 
     /// A filled polygon of one depth (GL.RASTER.TRIANGLE), its colors flat (the `provoking`
@@ -4640,7 +4637,7 @@ impl Ctx {
             None
         };
         // (one depth: the window depth of the first vertex, GL.DEPTH.FIXED; moved by an offset
-        // when flat; depths that vary: offset in tri::depths_offset)
+        // when flat; depths that vary: offset in tri::projected_depths)
 
         let (z0, offset_fixed) = self.offset_z(f64::from(zs[0]));
         // (MEASURED, golden opengl-32 persp-more-6, persp-more-7: with a corner at or behind
@@ -8499,7 +8496,11 @@ pub mod tri {
     /// x64 conversions give, the integer indefinite -2^31 (golden opengl-32 zinterp-9..15: thin
     /// triangles whose depth changes by more than the whole range per pixel).
     fn fixed(v: f32, bits: DepthBits) -> i32 {
-        let t = (f64::from(v) * bits.scale()).trunc();
+        fixed_scaled(v, bits.scale())
+    }
+
+    fn fixed_scaled(v: f32, scale: f64) -> i32 {
+        let t = (f64::from(v) * scale).trunc();
         if (-2_147_483_648.0..2_147_483_648.0).contains(&t) { t as i32 } else { i32::MIN }
     }
 
@@ -8515,13 +8516,14 @@ pub mod tri {
     ///   first pixel moved beyond t;
     /// - then the change across per pixel;
     ///
-    /// each float32 is fixed as `fixed`, the integers adding as 32-bit ones.
+    /// on D16 the window transform includes the factor 32767 and each
+    /// increment and start is multiplied by 65536 before truncation. The integers add as 32-bit ones.
     pub fn depths(v: [Vertex; 3], z: [f32; 3], w: i64, h: i64, bits: DepthBits) -> Vec<(i64, i64, Fixed)> {
         depths_offset(v, z, w, h, bits, Offset::NONE)
     }
 
-    /// A glPolygonOffset as a fill adds it: the factor, and the units already times the
-    /// buffer's r in window depth (2^-23 on 32 bits).
+    /// Offset in the same units as the slopes. A fill uses window depth on D32
+    /// (units times 2^-23) and depths already scaled by 32767 on D16 (units unchanged).
     #[derive(Clone, Copy, PartialEq, Debug)]
     pub struct Offset {
         pub factor: f32,
@@ -8609,6 +8611,28 @@ pub mod tri {
     /// each new left edge's start, as (a dx + z) + (b dy + offset), so every pixel moves alike
     /// but for the start's rounding.
     pub fn depths_offset(v: [Vertex; 3], z: [f32; 3], w: i64, h: i64, bits: DepthBits, offset: Offset) -> Vec<(i64, i64, Fixed)> {
+        // The input already contains window depths. Use the identity transform.
+        projected_depths(v, z, [-1.0, 1.0], w, h, bits, offset)
+    }
+
+    /// Window depth coefficients, each rounded once before applying it to a vertex.
+    pub(super) fn depth_transform(range: [f32; 2], half: f64) -> impl Fn(f32) -> f32 {
+        let [near, far] = range.map(f64::from);
+        let gain = ((far - near) * half) as f32;
+        let bias = ((near + far) * half) as f32;
+        move |d| d * gain + bias
+    }
+
+    /// Interpolate from normalized device depths. On GDI Generic D16 the window
+    /// transform's scale and bias each include 32767 before rounding to float32.
+    /// Rounding a window depth first, or scaling the slopes, changes boundary pixels.
+    pub fn projected_depths(v: [Vertex; 3], ndc: [f32; 3], range: [f32; 2], w: i64, h: i64, bits: DepthBits, offset: Offset) -> Vec<(i64, i64, Fixed)> {
+        let (half, scale) = match bits {
+            DepthBits::D16 => (16383.5, 65536.0),
+            DepthBits::D32 => (0.5, bits.scale()),
+        };
+        let z = ndc.map(depth_transform(range, half));
+        let to_fixed = |value| fixed_scaled(value, scale);
         let top = (0..3).max_by_key(|k| (v[*k].y, std::cmp::Reverse(*k))).unwrap_or(0);
         let bottom = (0..3).min_by_key(|k| (v[*k].y, *k)).unwrap_or(0);
         if top == bottom {
@@ -8616,13 +8640,13 @@ pub mod tri {
             return Vec::new();
         }
         let (a, b) = depth_slopes(v, z);
-        let gx = fixed(a, bits);
+        let gx = to_fixed(a);
         let off = offset.of(a, b);
         let start = |k: usize, col: i64, y: Sub| {
             let dx = (center(col).0 - v[k].x.0) as f32 / 256.0;
             let dy = (y.0 - v[k].y.0) as f32 / 256.0;
             // (no offset: b dy + 0 is b dy, the sum as before)
-            fixed((a * dx + z[k]) + (b * dy + off), bits)
+            to_fixed((a * dx + z[k]) + (b * dy + off))
         };
         let mut out = Vec::new();
         let mut prev: Option<(usize, i32, i64)> = None;
@@ -8631,7 +8655,7 @@ pub mod tri {
             let zr = match prev {
                 Some((from, zr, pfirst)) if from == s.left_from => {
                     let t = s.step.0 / (1 << 22);
-                    let outer = fixed(-b + a * t as f32, bits);
+                    let outer = to_fixed(-b + a * t as f32);
                     zr.wrapping_add(outer).wrapping_add(gx.wrapping_mul((first - pfirst - t) as i32))
                 }
                 _ => start(s.left_from, first, s.y),

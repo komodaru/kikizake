@@ -10,6 +10,34 @@ use kikizake::model::opengl::tri::{self, Sub, Vertex};
 use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, smooth_line_wu_blend, smooth_line_wu_weight, wu_product, Fog, FogMode, hex};
 use proptest::prelude::*;
 
+/// GL.POLYGON.OFFSET and GL.RASTER.INTERPOLATE.DEPTH, x86 GDI Generic.
+/// glOrtho(0,16,0,16,-1,1), the triangle of raster-open-42 with different
+/// vertex depths. Compare the high word of GL_DEPTH_COMPONENT / GL_UNSIGNED_INT.
+#[test]
+fn d16_rounds_the_vertices_before_the_depth_slopes() {
+    let snap = |v: f64| Sub::snap(v / 8.0 - 1.0, 16.0, Sub(2048));
+    let v = [(2.0, 2.0), (13.0, 4.0), (6.0, 13.0)].map(|(x, y)| Vertex { x: snap(x), y: snap(y) });
+    let bits = tri::DepthBits::D16;
+    for (obj, factor, units, x, y, expected) in [
+        ([-0.5f32, 0.25, 0.0], 0.25, 0.5, 6, 7, 0x8d84),
+        ([0.0, 0.0, 0.5], 0.0, 0.5, 5, 5, 0x6e2a),
+        ([0.71875, 0.5, -0.4375], -0.828125, 6.875, 5, 5, 0x483e),
+        ([-0.21875, -0.734375, 0.078125], 0.0, 0.0, 5, 7, 0x93a0),
+    ] {
+        let z = obj.map(|d| -d);
+        let rows = tri::projected_depths(v, z, [0.0, 1.0], 16, 16, bits, tri::Offset { factor, units });
+        let sample = rows.iter().find(|p| (p.0, p.1) == (x, y)).map(|p| bits.stored(p.2));
+        assert_eq!(sample, Some(expected), "{obj:?} at ({x},{y})");
+    }
+    // Keep the input bits exact to distinguish rounding the depth range sum early.
+    let z = [0xbf48a6bf, 0xbf082b5a, 0x3f0aa9db].map(f32::from_bits);
+    let range = [0x3e90c00d, 0x3f4f9ace].map(f32::from_bits);
+    let offset = tri::Offset { factor: f32::from_bits(0xbd8c3e4a), units: f32::from_bits(0x3cffac5b) };
+    let rows = tri::projected_depths(v, z, range, 16, 16, bits, offset);
+    let sample = rows.iter().find(|p| (p.0, p.1) == (6, 9)).map(|p| bits.stored(p.2));
+    assert_eq!(sample, Some(0x93ac));
+}
+
 fn fog(mode: FogMode, density: f32, start: f32, end: f32) -> Fog {
     Fog { mode, density, start, end, index: 0.0, color: [0.0; 4] }
 }
