@@ -542,7 +542,7 @@ impl Code {
         self.text(0x3D, b"size=%ld;");
         self.put(&[0x31, 0xC0]);
         self.call(Function::Printf);
-        self.put(&[0x31, 0xFF]); // xor edi, edi
+        self.stream(0x3D, Function::Stdout);
         self.call(Function::Fflush);
         self.put(&[0x8B, 0x3C, 0x24, 0x31, 0xF6, 0x31, 0xD2]); // mov edi, [rsp]; xor esi, esi; xor edx, edx
         self.call(Function::Lseek);
