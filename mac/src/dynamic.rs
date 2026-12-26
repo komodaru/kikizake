@@ -194,6 +194,12 @@ enum Step {
     FreeStack,
     /// fwrite(the block, 1, n, stdout)
     Fwritten(u32),
+    /// add what puts(the block) gave
+    PutsBlock,
+    /// add what fputs(the block, stdout) gave
+    FputsBlock,
+    /// add what printf("x%sy", the block) gave
+    PrintfBlock,
     /// add what snprintf(buffer of 8 '.', size, "n=%d", 12345) gave and write the 8 bytes
     Snprintf(u32),
     /// the same with sprintf
@@ -201,7 +207,7 @@ enum Step {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 66] = [
+const CASES: [(&str, &[Step]); 69] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -268,6 +274,9 @@ const CASES: [(&str, &[Step]); 66] = [
     ("snprintf_fits", &[Step::Snprintf(64)]),
     ("snprintf_nothing", &[Step::Snprintf(0)]),
     ("sprintf", &[Step::Sprintf]),
+    ("puts_long", &[Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PutsBlock, Step::Write(1)]),
+    ("fputs_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::FputsBlock, Step::Write(1)]),
+    ("printf_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PrintfBlock, Step::Write(1)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -594,6 +603,23 @@ impl Code {
                 self.put(&count.to_le_bytes());
                 self.call(Function::Fwrite);
             }
+            Step::PutsBlock => {
+                self.put(&[0x48, 0x89, 0xEF]); // mov rdi, rbp
+                self.call(Function::Puts);
+                self.take();
+            }
+            Step::FputsBlock => {
+                self.stream(0x35, Function::Stdout);
+                self.put(&[0x48, 0x89, 0xEF]);
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::PrintfBlock => {
+                self.text(0x3D, b"x%sy");
+                self.put(&[0x48, 0x89, 0xEE, 0x31, 0xC0]); // mov rsi, rbp; xor eax, eax
+                self.call(Function::Printf);
+                self.take();
+            }
             Step::Snprintf(size) => self.formatted(Some(size)),
             Step::Sprintf => self.formatted(None),
             Step::Abort => self.call(Function::Abort),
@@ -811,16 +837,30 @@ impl Run {
         }
     }
 
-    /// Bytes for stdout: it writes a full buffer when more comes, and holds what is left. The
-    /// buffer is made with fstat of the descriptor, which leaves EBADF when it is closed.
-    fn print(&mut self, bytes: &[u8]) {
+    /// One piece that stdio hands to stdout. A held buffer is filled and written when more
+    /// comes; with nothing held, whole buffers are written from the piece itself. The buffer is
+    /// made with fstat of the descriptor, which leaves EBADF when it is closed.
+    fn print(&mut self, mut bytes: &[u8]) {
         if !self.pipe.contains(&1) {
             self.errno = EBADF;
         }
-        self.held.extend_from_slice(bytes);
-        while self.held.len() > BUFFER {
-            let full: Vec<u8> = self.held.drain(..BUFFER).collect();
-            self.write(1, &full);
+        while !bytes.is_empty() {
+            let space = BUFFER.saturating_sub(self.held.len());
+            if !self.held.is_empty() && bytes.len() > space {
+                let (filling, rest) = bytes.split_at(space);
+                self.held.extend_from_slice(filling);
+                let full = std::mem::take(&mut self.held);
+                self.write(1, &full);
+                bytes = rest;
+            } else if self.held.is_empty() && bytes.len() >= BUFFER {
+                let whole = bytes.len().checked_div(BUFFER).map_or(0, |count| count.saturating_mul(BUFFER));
+                let (direct, rest) = bytes.split_at(whole);
+                self.write(1, direct);
+                bytes = rest;
+            } else {
+                self.held.extend_from_slice(bytes);
+                bytes = &[];
+            }
         }
     }
 
@@ -860,6 +900,11 @@ impl Run {
         }
         self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
         self.write(1, &buffer);
+    }
+
+    /// The block's bytes before its first 0.
+    fn text_of_block(&self) -> Vec<u8> {
+        self.block.iter().copied().take_while(|byte| *byte != 0).collect()
     }
 
     fn add(&mut self, value: u32) {
@@ -916,7 +961,7 @@ impl Run {
             }
             Step::Wide(width) => {
                 let text = format!("{:>width$}", 7, width = usize::try_from(width).unwrap_or(usize::MAX));
-                self.print(text.as_bytes());
+                text.as_bytes().chunks(16).for_each(|piece| self.print(piece));
             }
             Step::Fputs => {
                 self.print(b"put\n");
@@ -985,6 +1030,24 @@ impl Run {
                 let count = usize::try_from(count).unwrap_or(usize::MAX);
                 let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
                 self.print(&bytes);
+            }
+            Step::PutsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.print(b"\n");
+                self.add(10);
+            }
+            Step::FputsBlock => {
+                let text = self.text_of_block();
+                self.print(&text);
+                self.add(u32::try_from(text.len()).unwrap_or(u32::MAX));
+            }
+            Step::PrintfBlock => {
+                let text = self.text_of_block();
+                for piece in [b"x".as_slice(), &text, b"y"] {
+                    self.print(piece);
+                }
+                self.add(u32::try_from(text.len().saturating_add(2)).unwrap_or(u32::MAX));
             }
             Step::Snprintf(size) => self.format(usize::try_from(size).unwrap_or(usize::MAX)),
             Step::Sprintf => self.format(usize::MAX),
