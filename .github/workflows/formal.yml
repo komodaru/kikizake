@@ -16,9 +16,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; on main the running one finishes and only
+# the newest commit waits. Runs for superseded commits used to fill the runner slots that the
+# Windows measurements (windows.yml) wait for.
 concurrency:
-  group: formal-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: formal-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   kani:
@@ -38,14 +41,16 @@ jobs:
       - name: Kani proofs of the macOS specification
         run: |
           set -o pipefail
-          cargo kani -p kikizake-mac 2>&1 | tee mac.log
+          cargo kani -p kikizake-mac -j --output-format=terse 2>&1 | tee mac.log
           grep -E "^Complete - $(grep -r 'kani::proof' mac/src | wc -l) successfully verified harnesses, 0 failures" mac.log | tee -a "$GITHUB_STEP_SUMMARY"
+      # (-j proves the harnesses on every core; one after another they took 12 minutes. Each
+      # output line then names its thread first.)
       - name: Kani proofs
         # (a run that verified no harness, or whose summary is missing, is a failure, not a pass:
         # a setup that stopped early or a filter that selected nothing proves nothing)
         run: |
-          cargo kani 2>&1 | tee kani.log; s=${PIPESTATUS[0]}
-          grep -E "^Checking harness|VERIFICATION|Complete -" kani.log >> "$GITHUB_STEP_SUMMARY"
+          cargo kani -j --output-format=terse 2>&1 | tee kani.log; s=${PIPESTATUS[0]}
+          grep -E "^(Thread [0-9]+: )?Checking harness|VERIFICATION|Complete -" kani.log >> "$GITHUB_STEP_SUMMARY"
           [ "$s" -eq 0 ] || exit "$s"
           grep -qE "^Complete - [1-9][0-9]* successfully verified harnesses, 0 failures" kani.log || { echo "no harness verified" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
           {
@@ -53,7 +58,7 @@ jobs:
             # The comparator checks the test framework itself and has no Windows API clause.
             printf '%s\n' comparator_question_mark comparator_exact_alternatives comparator_report_structure comparator_report_lines
           } | sort -u > expected.txt
-          sed -nE 's/^Checking harness .*::([[:alnum:]_]+)\.\.\.$/\1/p' kani.log | sort -u > checked.txt
+          sed -nE 's/^(Thread [0-9]+: )?Checking harness .*::([[:alnum:]_]+)\.\.\.$/\2/p' kani.log | sort -u > checked.txt
           comm -23 expected.txt checked.txt > missing.txt
           if test -s missing.txt; then
             echo "Registered Kani harnesses missing from the run:"
@@ -79,6 +84,13 @@ jobs:
         with:
           path: ~/.elan
           key: elan-${{ hashFiles('spec/lean/lean-toolchain') }}
+      # Lake rebuilds by the hash of each source, so an older .lake only skips the files that did
+      # not change (a warning still fails: a module that warned was never stored as built).
+      - uses: actions/cache@v6.1.0
+        with:
+          path: spec/lean/.lake
+          key: lake-${{ hashFiles('spec/lean/lean-toolchain', 'spec/lean/lakefile.toml', 'spec/lean/**/*.lean') }}
+          restore-keys: lake-
       - run: |
           test -x ~/.elan/bin/lake || curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -131,23 +143,33 @@ jobs:
           key: tla2tools-1.8.0
       - run: test -f ~/tla2tools.jar || curl -fsSL -o ~/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
       - run: cargo build -q --release
+      # The configurations run four at a time (one after another they took 15 minutes): each gets
+      # its own TLC metadir, and the summary lists them in name order once every one has passed.
       - name: TLC and the replay
         run: |
           set -o pipefail
           cd spec/tla
-          n=0
-          for cfg in *.cfg; do
-            n=$((n + 1))
-            m=${cfg%.cfg}
-            java -XX:+UseParallelGC -cp ~/tla2tools.jar tlc2.TLC -workers auto -metadir "$RUNNER_TEMP/$m" -dump "$RUNNER_TEMP/$m.dump" -config "$cfg" "$m.tla" | tail -4
+          check() {
+            set -eo pipefail
+            m=${1%.cfg}
+            java -Xmx3g -XX:+UseParallelGC -cp ~/tla2tools.jar tlc2.TLC -workers 2 -metadir "$RUNNER_TEMP/$m" -dump "$RUNNER_TEMP/$m.dump" -config "$1" "$m.tla" | tail -4
             r=$(../../target/release/kikizake tla "$RUNNER_TEMP/$m.dump") || {
               printf '%s: %s\n' "$m" "$r" >&2
               exit 1
             }
-            echo "$m: $r" | tee -a "$GITHUB_STEP_SUMMARY"
-            case "$r" in *" 0 differ "*) ;; *) exit 1 ;; esac
+            case "$r" in *" 0 differ "*) ;; *) printf '%s: %s\n' "$m" "$r" >&2; exit 1 ;; esac
+            echo "$m: $r" | tee "$RUNNER_TEMP/$m.result"
+          }
+          export -f check
+          failed=0
+          printf '%s\n' *.cfg | xargs -P 4 -I{} bash -c 'check "$1"' _ {} || failed=1
+          n=0
+          for cfg in *.cfg; do
+            n=$((n + 1))
+            cat "$RUNNER_TEMP/${cfg%.cfg}.result" >> "$GITHUB_STEP_SUMMARY" || { echo "${cfg%.cfg}: no result" >&2; failed=1; }
           done
           [ "$n" -gt 0 ] || { echo "no TLA+ configuration" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          exit "$failed"
 
   # After the proof backends pass, run the ledger and the Windows recordings against the same
   # models. This is the consistency gate between the formal laws and golden/: a proof drift and a

@@ -65,7 +65,7 @@ fn reference(calls: &[Call]) -> Vec<String> {
                 pos = p;
             }
             Call::Close => {
-                if let Some(l) = path.last_mut().filter(|l| l.1 != 6) {
+                if let Some(l) = path.iter_mut().rfind(|l| l.1 != 6) {
                     l.2 = true;
                 }
             }
@@ -101,6 +101,17 @@ fn model(calls: &[Call]) -> Vec<String> {
     // (getpath's lines and the position getpos answers)
     let at = out.iter().rposition(|l| l.starts_with("path ")).unwrap();
     out[at..].to_vec()
+}
+
+// Windows #656: closing the preceding figure keeps the pending move for a
+// subsequent line. EndPath alone drops that move but preserves the position.
+#[test]
+fn close_after_consecutive_moves() {
+    use Call::{Close, Line, Move};
+    let mut calls = vec![Line((3, 3)), Move((1, 2)), Move((3, 0)), Close];
+    assert_eq!(model(&calls), ["path 2", "pt 0 0 6", "pt 3 3 3", "pos 3 0"]);
+    calls.push(Line((7, 7)));
+    assert_eq!(model(&calls), ["path 4", "pt 0 0 6", "pt 3 3 3", "pt 3 0 6", "pt 7 7 2", "pos 7 7"]);
 }
 
 /// GDI.PATH.BEZIER: every sequence of up to three of the calls

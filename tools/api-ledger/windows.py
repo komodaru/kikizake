@@ -16,14 +16,95 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import opengl_results
+import opengl_state
+import mfdxgi_results
+import mfengine_results
+import mfreader_results
+import mfwmv_results
+import security_results
+import icubrk_results
+import windowlife_results
+import dce_results
+import files_results
+import fmt_results
+import keymap_results
+import emptyname_results
+import msgwidth_results
+import d2d_results
+import cfgmgr_results
+import menubar_results
+import shell_results
+import pipes_results
+import mmio_results
+import sizes_results
+import time_results
+import d3d7state_results
+import d3d9sb_results
+import mfsession_results
+import mfvideo_results
+import user_results
+import versions_results
+import smallapis_results
+import dinput_results
+import gdip_results
+import collate_results
+import casemap_results
+import nls_results
+import wicconv_results
+import wicmeta_results
+import ini_results
+import reg_results
+import gdipbrush_images
+import gdipbrush_results
 import dshow_results
 import outptr_results
 import heap_results
 import res_results
 import msgwait_results
 import sync_results
+import gdi_images
+import gl_results
 
 X86_PROBES = {
+    "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
+    "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
+    "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
+    "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
+    "security": (security_results.SOURCE, security_results.bind),
+    "icubrk": (icubrk_results.SOURCE, icubrk_results.bind),
+    "windowlife": (windowlife_results.SOURCE, windowlife_results.bind),
+    "dce": (dce_results.SOURCE, dce_results.bind),
+    "files": (files_results.SOURCE, files_results.bind),
+    "fmt": (fmt_results.SOURCE, fmt_results.bind),
+    "cfgmgr": (cfgmgr_results.SOURCE, cfgmgr_results.bind),
+    "d2d": (d2d_results.SOURCE, d2d_results.bind),
+    "msgwidth": (msgwidth_results.SOURCE, msgwidth_results.bind),
+    "emptyname": (emptyname_results.SOURCE, emptyname_results.bind),
+    "keymap": (keymap_results.SOURCE, keymap_results.bind),
+    "menubar": (menubar_results.SOURCE, menubar_results.bind),
+    "shell": (shell_results.SOURCE, shell_results.bind),
+    "pipes": (pipes_results.SOURCE, pipes_results.bind),
+    "mmio": (mmio_results.SOURCE, mmio_results.bind),
+    "sizes": (sizes_results.SOURCE, sizes_results.bind),
+    "time": (time_results.SOURCE, time_results.bind),
+    "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
+    "d3d9sb": (d3d9sb_results.SOURCE, d3d9sb_results.bind),
+    "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
+    "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
+    "user": (user_results.SOURCE, user_results.bind),
+    "versions": (versions_results.SOURCE, versions_results.bind),
+    "smallapis": (smallapis_results.SOURCE, smallapis_results.bind),
+    "dinput": (dinput_results.SOURCE, dinput_results.bind),
+    "gdip": (gdip_results.SOURCE, gdip_results.bind),
+    "collate": (collate_results.SOURCE, collate_results.bind),
+    "casemap": (casemap_results.SOURCE, casemap_results.bind),
+    "nls": (nls_results.SOURCE, nls_results.bind),
+    "wicconv": (wicconv_results.SOURCE, wicconv_results.bind),
+    "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
+    "ini": (ini_results.SOURCE, ini_results.bind),
+    "reg": (reg_results.SOURCE, reg_results.bind),
+    "gdipbrush": (gdipbrush_results.SOURCE, gdipbrush_results.bind),
     "dshow": (dshow_results.SOURCE, dshow_results.bind),
     "outptr": (outptr_results.SOURCE, outptr_results.bind),
     "heap": (heap_results.SOURCE, heap_results.bind),
@@ -31,6 +112,8 @@ X86_PROBES = {
     "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
     "ole": (ole_results.SOURCE, ole_results.bind),
     "sync": (sync_results.SOURCE, sync_results.bind),
+    "gdi": (gdi_images.SOURCE, gdi_images.bind),
+    "gl": (gl_results.SOURCE, gl_results.bind),
 }
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
@@ -930,6 +1013,28 @@ def path_points(lines, output):
             yield cmd, ln, points
 
 
+def alpha_result(lines, output):
+    """Only one command in this blend sequence can produce the ret line."""
+    if len(lines) < 2 or not lines[-2][1].startswith("alphablend "):
+        return []
+    cmd, call = lines[-2]
+    args = call.split()
+    if len(args) != 13 or lines[-1][1].split() != ["dump", args[1]]:
+        return []
+    setup = [op.split()[0] for _, op in lines[:-2]]
+    if set(setup) - {"dib", "fill", "poke", "clip"}:
+        return []
+    pos = setup.count("clip")
+    if len(output) < pos + 2 or any(not s.startswith("clip ") for _, s in output[:pos]):
+        return []
+    ln, reply = output[pos]
+    if reply not in ("ret 0", "ret 1") or not output[pos + 1][1].startswith(f"px {args[1]} "):
+        return []
+    if sum(s.startswith("ret ") for _, s in output) != 1:
+        return []
+    return [("GdiAlphaBlend", cmd, ln, reply)]
+
+
 def bound(lines, output, rules):
     shapes = None
     pens = None
@@ -1069,7 +1174,12 @@ def reviewed_x86(root, probe):
     digest, bind = X86_PROBES[probe]
     if probe_src_hash(root, probe) != digest:
         raise ValueError(f"unreviewed x86 probe source: {probe}")
-    return bind(probe_text(root, probe), probe_output(root, probe, "32"))
+    source = probe_text(root, probe)
+    output = probe_output(root, probe, "32")
+    rows = bind(source, output)
+    if probe == "gdipbrush":
+        rows.extend(gdipbrush_images.bind(source, output))
+    return rows
 
 
 def probe_marker_calls(root, probe):
@@ -1223,6 +1333,14 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "blend" and arch == "32":
+                    for api, cmd, ln, result in alpha_result(inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+                if suite == "opengl" and arch == "32":
+                    gl_rows = opengl_results.bind(case, inputs[case][1], output)
+                    gl_rows.extend(opengl_state.bind(case, inputs[case][1], output))
+                    for api, cmd, ln, result in gl_rows:
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
     for probe, own in PROBE_RULES.items():
@@ -1249,6 +1367,13 @@ def collect(root, catalog):
                 if len(catalog.resolve(api)) != 1:
                     raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                golden = record
+                if probe == "gl" and result.startswith("image "):
+                    golden = gl_results.image_path(root, result)
+                elif probe == "gdi" and result.startswith("image "):
+                    golden = gdi_images.image_path(root, result)
+                elif probe == "gdipbrush" and result.startswith("image "):
+                    golden = gdipbrush_images.image_path(root, result)
                 store(
                     api,
                     "golden",
@@ -1257,7 +1382,7 @@ def collect(root, catalog):
                     probe,
                     f"probes/src/{probe}.c#L{source_line}",
                     record,
-                    record,
+                    golden,
                     result,
                     probe=True,
                 )

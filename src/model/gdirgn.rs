@@ -32,6 +32,29 @@ fn overlaps(g: &Rgn, q: (i32, i32, i32, i32)) -> bool {
     g.rects().iter().any(|x| l < x.2 && r > x.0 && t < x.3 && b > x.1)
 }
 
+/// A pixel survives in the interior only if its whole neighbourhood lies
+/// inside the box and misses every gap. A single missing pixel is enough.
+fn frame(r: &Rgn, w: u32, h: u32) -> Rgn {
+    let (l, t, right, b) = r.bounds();
+    let left = l.saturating_add_unsigned(w);
+    let top = t.saturating_add_unsigned(h);
+    let end = right.saturating_sub_unsigned(w);
+    let bottom = b.saturating_sub_unsigned(h);
+    if left >= end || top >= bottom {
+        return r.clone();
+    }
+    let mut inner = Rgn::rect(left, top, end, bottom);
+    let gaps = Rgn::rect(l, t, right, b).combine(r, SetOp::Diff);
+    for (x, y, u, v) in gaps.rects() {
+        let near = Rgn::rect(
+            x.saturating_sub_unsigned(w), y.saturating_sub_unsigned(h),
+            u.saturating_add_unsigned(w), v.saturating_add_unsigned(h),
+        );
+        inner = inner.combine(&near, SetOp::Diff);
+    }
+    r.combine(&inner, SetOp::Diff)
+}
+
 fn data(g: &Rgn) -> Vec<String> {
     let rs = g.rects();
     let b = g.bounds();
@@ -245,11 +268,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 "framergn" => {
                     let (w, h) = (n32(op, 3)?, n32(op, 4)?);
                     hit(clause::GDI_RGN_FRAME);
-                    let mut inner = r.clone();
-                    for (dx, dy) in [(-w, 0), (w, 0), (0, -h), (0, h)] {
-                        inner = inner.combine(&r.offset_by(dx, dy), SetOp::And);
+                    if w == 0 || h == 0 {
+                        out.push("ret 0".into());
+                        return Ok(true);
                     }
-                    r.combine(&inner, SetOp::Diff)
+                    frame(&r, w.unsigned_abs(), h.unsigned_abs())
                 }
                 _ => r,
             };
@@ -308,7 +331,7 @@ pub fn select_clip(sl: &mut super::gdi::Slot, arg: Option<Rgn>, m: i64) -> Optio
         }
         (Some(r), m) => {
             let Some(o) = SetOp::from_mode(m) else {
-                // (as CombineRgn: ERROR, the clip region as it was)
+                // MEASURED: ERROR preserves even off-bitmap spans and the absence of a clip.
                 hit(clause::GDI_CLIP_SELBADMODE);
                 return None;
             };

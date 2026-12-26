@@ -138,7 +138,7 @@ fn round_half_grid(num: i128, den: i128) -> i128 {
 /// whose tangent parallels the segment, parabola-interpolated between the draw vertex and
 /// its neighbors as a rational, onto the half-pixel grid: biased a half unit by direction for a
 /// Hobby pen; for a stretched one, `stretched_side`
-fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt {
+fn flat_vector(pen: &[(i32, i32)], stretched: bool, axis_path: bool, dx0: i128, dy0: i128) -> Pt {
     let flip = dx0 < 0 || (dx0 == 0 && dy0 < 0);
     let dx = if flip { neg(dx0) } else { dx0 };
     let dy = if flip { neg(dy0) } else { dy0 };
@@ -176,7 +176,12 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
         // (the coordinate times den)
         let between = |d: i128, b: i128| add(mul(d, den), mul(sub(b, d), wnum));
         let toward = |value: i128, sign: i128| round_half_grid(add(value, mul(sign, den / 2)), den);
-        (toward(between(draw.0, near.0), dy.signum()), toward(between(draw.1, near.1), dx.signum()))
+        // With dx normalized positive, an ascending axis-path side breaks
+        // a tie in its biased y coordinate toward the smaller grid point.
+        let y = between(draw.1, near.1);
+        let biased = add(y, mul(dx.signum(), den / 2));
+        let tie = i128::from(axis_path && dy < 0);
+        (toward(between(draw.0, near.0), dy.signum()), round_half_grid(sub(biased, tie), den))
     };
     if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
 }
@@ -291,15 +296,28 @@ fn round_ratio(num: i128, den: i128) -> i128 {
 #[derive(Clone, Copy)]
 struct PathLimit {
     radius_squared: f32,
-    rising: bool,
+    negative_turn: bool,
 }
 
 impl PathLimit {
+    // #656: the incoming axis parameter is rounded to FLOAT before
+    // multiplication by the length. The left rail is traversed backward.
+    fn axis_tip(self, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+        let (s, d, t, e) = if self.negative_turn { (sa, da, sb, db) } else { (sb, db, sa, da) };
+        let scalar = |v| i32::try_from(v).ok().map(|n| super::d2d::single(f64::from(n)));
+        let (dx, dy) = (scalar(d.0)?, scalar(d.1)?);
+        let (ex, ey) = (scalar(e.0)?, scalar(e.1)?);
+        let (wx, wy) = (scalar(sub(t.0, s.0))?, scalar(sub(t.1, s.1))?);
+        let ratio = (wx * ey - wy * ex) / (dx * ey - dy * ex);
+        let step = |v: f32| i128::from(super::gdiarc::trunc((v * ratio).round()));
+        Some((add(s.0, step(dx)), add(s.1, step(dy))))
+    }
+
     // MEASURED (#656): only the limit test uses whole pixels. Keep the tip
-    // itself in 28.4. For an eastbound first segment, round both coordinates
-    // down on a rising turn, up on a falling one.
+    // itself in 28.4. Round both coordinates down for a negative cross
+    // product in device coordinates, up for a positive one.
     fn accepts(self, tip: Pt) -> bool {
-        let bias = if self.rising { 0 } else { 15 };
+        let bias = if self.negative_turn { 0 } else { 15 };
         let x = floor_div(add(tip.0, bias), 16);
         let y = floor_div(add(tip.1, bias), 16);
         let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) else { return false };
@@ -313,6 +331,7 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, path_limit: Option<P
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
     let tip = (round_ratio(numx, den), round_ratio(numy, den));
     if let Some(limit) = path_limit {
+        let tip = if super::arch() == 32 { limit.axis_tip(sa, da, sb, db)? } else { tip };
         return limit.accepts(tip).then_some(tip);
     }
     let length2 = add(mul(numx, numx), mul(numy, numy));
@@ -359,7 +378,8 @@ fn small_float(value: i128) -> f64 {
 /// assembles the contour of an open polyline
 struct Outliner<'a> {
     width: i128,
-    path_limit: Option<PathLimit>,
+    path_radius_squared: Option<f32>,
+    four_point_join: bool,
     cap: Cap,
     join: Join,
     pen: &'a [(i32, i32)],
@@ -378,7 +398,8 @@ impl<'a> Outliner<'a> {
         let max_x = pen.iter().map(|&(x, _)| i128::from(x).saturating_abs()).max().unwrap_or(0);
         Outliner {
             width,
-            path_limit: None,
+            path_radius_squared: None,
+            four_point_join: false,
             cap,
             join,
             pen,
@@ -392,17 +413,28 @@ impl<'a> Outliner<'a> {
         }
     }
 
+    fn measured_path(&self) -> bool {
+        (self.four_point_join || self.path_radius_squared.is_some()) && super::arch() == 32
+    }
+
     fn seg(&self, a: Pt, b: Pt) -> Seg {
         let dx = sub(b.0, a.0);
         let dy = sub(b.1, a.1);
         let choose = if self.stretched.is_some() { stretched_draw_vertices } else { draw_vertices };
-        let (left, right) = choose(self.pen, dx, dy);
+        // At 45 degrees the one-pixel diamond takes the support
+        // further down instead of further right.
+        let (left, right) = if self.four_point_join && self.width == 16 && dx == neg(dy) {
+            let (l, r) = choose(self.pen, dy, dx);
+            (r, l)
+        } else {
+            choose(self.pen, dx, dy)
+        };
         Seg {
             dx,
             dy,
             left,
             right,
-            perpendicular: flat_vector(self.pen, self.stretched.is_some(), dx, dy),
+            perpendicular: flat_vector(self.pen, self.stretched.is_some(), self.measured_path(), dx, dy),
             extension: square_extension(self.width, dx, dy),
         }
     }
@@ -532,6 +564,39 @@ impl<'a> Outliner<'a> {
         }
     }
 
+    /// Compare the neighbors of the support along its outward normal.
+    fn include_first(&self, seg: &Seg, q: usize) -> bool {
+        let n = self.pen.len();
+        let height = |i| {
+            let (x, y) = vertex(self.pen, i);
+            sub(mul(seg.dy, x), mul(seg.dx, y))
+        };
+        let a = height(ring_step(q, n.wrapping_sub(1), n));
+        let b = height(ring_step(q, 1, n));
+        if q == seg.left { a >= b } else { a <= b }
+    }
+
+    /// Width 3, flat caps and round joins. The inner arc is traversed
+    /// between two copies of the side-center-side triple.
+    fn flat_arc(&mut self, p: Pt, from: &Seg, to: &Seg, right: bool, inner: bool) {
+        let support = |s: &Seg| if right { s.right } else { s.left };
+        let (a, b) = (support(from), support(to));
+        if a == b {
+            return;
+        }
+        let v = vertex(self.pen, b);
+        let repeat = v.0.saturating_abs() == self.max_x && mul(v.0, v.1) < 0;
+        // Adjacent supports leave no inner fan unless the outer
+        // reverse walk added the repeated support.
+        if inner && ring_step(a, 1, self.pen.len()) == b && !(right && repeat) {
+            return;
+        }
+        self.walk(p, a, b, self.include_first(from, a), !self.include_first(to, b));
+        if !right && repeat {
+            self.pen_at(p, b);
+        }
+    }
+
     /// the cap at p: at the start going around behind the segment, at the end ahead of it
     fn cap_at(&mut self, p: Pt, seg: &Seg, start: bool) {
         if self.cap == Cap::Round {
@@ -539,7 +604,17 @@ impl<'a> Outliner<'a> {
             let first = self.cap_side(seg, first_right);
             let second = self.cap_side(seg, !first_right);
             self.push(p, first);
-            if self.round_round {
+            if self.measured_path() && !self.round_round {
+                // #656: select the first vertex of the half ring before
+                // snapping the perpendicular to the half-pixel grid.
+                let n = self.pen.len();
+                let q = if start { seg.left } else { seg.right };
+                let skip = !self.include_first(seg, q);
+                let first = ring_step(q, usize::from(skip), n);
+                for i in 0..n / 2 {
+                    self.pen_at(p, ring_step(first, i, n));
+                }
+            } else if self.round_round {
                 let from = if start { seg.left } else { seg.right };
                 let to = if start { seg.right } else { seg.left };
                 self.walk(p, from, to, false, false);
@@ -577,7 +652,9 @@ impl<'a> Outliner<'a> {
         let sb = self.join_side(after, right);
         let da = if right { before.right } else { before.left };
         let db = if right { after.right } else { after.left };
-        if self.round_join_sides && da == db {
+        // Equal quantized sides share one point on each rail. Otherwise
+        // even a miter coincident with a neighboring vertex has its own entry.
+        if (self.measured_path() && sa == sb) || (self.round_join_sides && da == db) {
             self.push(p, sa);
             return;
         }
@@ -587,7 +664,8 @@ impl<'a> Outliner<'a> {
                 Join::Round => {
                     if self.round_join_sides {
                         let q = vertex(self.pen, db);
-                        let steep = after.dy.saturating_abs() > after.dx.saturating_abs();
+                        let (x, y) = (after.dx.saturating_abs(), after.dy.saturating_abs());
+                        let steep = y > x || (self.four_point_join && y == x);
                         let include = !right && steep && q.0.saturating_abs() == self.max_x && mul(q.0, q.1) <= 0;
                         if !right && self.closed {
                             // MEASURED (wclosed probes): the left contour of a closed figure
@@ -605,6 +683,8 @@ impl<'a> Outliner<'a> {
                         } else {
                             self.walk(p, da, db, false, include);
                         }
+                    } else if self.four_point_join {
+                        self.flat_arc(p, before, after, right, false);
                     } else {
                         let anti = sa.0 == neg(sb.0) && sa.1 == neg(sb.1);
                         self.wedge(p, sa, sb, !anti, !anti);
@@ -615,7 +695,13 @@ impl<'a> Outliner<'a> {
                     let (da, db) = ((before.dx, before.dy), (after.dx, after.dy));
                     let tip = match self.stretched {
                         Some(m) => miter_tip(m, sa, da, sb, db),
-                        None => miter_point(sa, da, sb, db, self.width, self.path_limit),
+                        None => {
+                            // The outer rail is the right one exactly on a negative turn.
+                            let limit = self.path_radius_squared.map(|radius_squared| PathLimit {
+                                radius_squared, negative_turn: right,
+                            });
+                            miter_point(sa, da, sb, db, self.width, limit)
+                        }
                     };
                     if let Some(miter) = tip {
                         self.push(p, miter);
@@ -623,7 +709,15 @@ impl<'a> Outliner<'a> {
                 }
             }
         } else {
-            if std::env::var("WIDEINNER").as_deref() == Ok("pure") {
+            if self.four_point_join {
+                self.points.push(p);
+                if self.cap == Cap::Flat {
+                    self.push(p, sb);
+                    self.flat_arc(p, after, before, right, true);
+                    self.push(p, sa);
+                    self.points.push(p);
+                }
+            } else if std::env::var("WIDEINNER").as_deref() == Ok("pure") {
                 // EXPERIMENT: the RE two-path architecture emits only the +/- draw vector
                 // endpoints at an inner join — no centre point, no fan
             } else {
@@ -652,9 +746,10 @@ impl<'a> Outliner<'a> {
     /// flush the gathered vertices as one closed figure
     fn flush(&mut self) {
         let mut figure: Vec<Pt> = Vec::new();
+        let keep_tip = self.measured_path();
         let mut last: Option<Pt> = None;
         for point in self.points.iter().copied() {
-            if last != Some(point) {
+            if keep_tip || last != Some(point) {
                 figure.push(point);
                 last = Some(point);
             }
@@ -755,15 +850,80 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
     widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
 }
 
+// Three-point paths with a measured axis-aligned entry.
+fn measured_entry(start: (i64, i64), bend: (i64, i64), end: (i64, i64)) -> bool {
+    let x86 = super::arch() == 32;
+    (start.1 == bend.1 && start.0 != bend.0 && end.1 != bend.1 && (start.0 < bend.0 || x86))
+        || (x86 && start.0 == bend.0 && start.1 != bend.1 && end.0 != bend.0)
+}
+
+fn check_open_four(points: [(i64, i64); 4], max_step: i128) -> Option<()> {
+    if super::arch() != 32 || points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
+        return None;
+    }
+    let [a, b, c, d] = points.map(|(x, y)| (i128::from(x), i128::from(y)));
+    let edge = |p: Pt, q: Pt| (sub(q.0, p.0), sub(q.1, p.1));
+    let (u, v, w) = (edge(a, b), edge(b, c), edge(c, d));
+    let parallel = |p: Pt, q: Pt| mul(p.0, q.1) == mul(p.1, q.0);
+    if a == d || parallel(u, v) || parallel(v, w) {
+        return None;
+    }
+    [u, v, w].iter().all(|&(x, y)| x.saturating_abs() <= max_step && y.saturating_abs() <= max_step).then_some(())
+}
+
+pub(super) fn open_join(
+    points: [(i64, i64); 4], stroke: &super::gdiline::Pen,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    check_open_four(points, 16 * 20)?;
+    let (width, cap, join) = match stroke {
+        Pen::Plain { style: 0, width: w @ (1 | 3), .. } => (*w, Cap::Round, Join::Round),
+        Pen::Ext { style: 0x10000, width: 3, .. } => (3, Cap::Round, Join::Round),
+        Pen::Ext { style: 0x10100, width: 4, .. } => (4, Cap::Square, Join::Round),
+        Pen::Ext { style: 0x10200, width: 3, .. } => (3, Cap::Flat, Join::Round),
+        Pen::Ext { style: 0x11000, width: 5, .. } => (5, Cap::Round, Join::Bevel),
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => return None,
+    };
+    let width = mul(16, i128::from(width));
+    let mut outliner = Outliner::new(width, cap, join, hobby_pen(width)?);
+    outliner.four_point_join = true;
+    outliner.round_join_sides = join == Join::Round && cap != Cap::Flat;
+    Some(outline_open(&points, outliner))
+}
+
+/// #656: one open figure, two noncollinear turns in device coordinates.
+pub(super) fn open_miter(
+    points: [(i64, i64); 4], stroke: &super::gdiline::Pen, limit: f32,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    let Pen::Ext { width: width @ 1..=6, style, .. } = stroke else { return None };
+    let cap = match *style {
+        0x12000 => Cap::Round,
+        0x12200 => Cap::Flat,
+        _ => return None,
+    };
+    if !matches!(limit, 2.0 | 10.0) {
+        return None;
+    }
+    // The larger sweep scaled the (-9,13) edge up to 512 times.
+    let max_step = if *width == 5 && limit.to_bits() == 10.0f32.to_bits() { 16 * 13 * 512 } else { 16 * 20 };
+    check_open_four(points, max_step)?;
+    let radius = limit * f32::from(i16::try_from(*width).ok()?) / 2.0;
+    let width = mul(16, i128::from(*width));
+    let mut outliner = Outliner::new(width, cap, Join::Miter, hobby_pen(width)?);
+    outliner.path_radius_squared = Some(radius * radius);
+    Some(outline_open(&points, outliner))
+}
+
 pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
     let width = i128::from(width);
     let mut outliner = Outliner::new(width, cap, join, hobby_pen(width)?);
     if let [start, bend, end] = points
-        && cap == Cap::Flat && join == Join::Miter
-        && start.0 < bend.0 && start.1 == bend.1 && end.1 != bend.1
+        && cap == Cap::Flat && (join == Join::Miter || (super::arch() == 32 && join == Join::Bevel))
+        && measured_entry(*start, *bend, *end)
     {
         let radius = limit * (f32::from(i16::try_from(width).ok()?) / 32.0);
-        outliner.path_limit = Some(PathLimit { radius_squared: radius * radius, rising: end.1 < bend.1 });
+        outliner.path_radius_squared = Some(radius * radius);
     }
     Some(outline_open(points, outliner))
 }
@@ -772,13 +932,19 @@ pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join:
 fn widen_flat_miter_boundary() {
     // Windows i686 (#656), GetPath with 16 logical units per pixel after
     // WidenPath. Each pair of adjacent FLOAT limits changes just one vertex.
-    for (width, end, below, at, index, tip) in [
-        (32, (0, 640), 0x3fb5_04f3, 0x3fb5_04f4, 8, (16, -16)),
-        (80, (0, -640), 0x3f90_d0c2, 0x3f90_d0c3, 3, (40, 40)),
-        (80, (0, 640), 0x3fb8_9aad, 0x3fb8_9aae, 8, (40, -40)),
-        (32, (-768, 160), 0x4120_cc4a, 0x4120_cc4b, 8, (154, -16)),
+    for (width, start, end, below, at, index, tip) in [
+        (32, (-960, 0), (0, 640), 0x3fb5_04f3, 0x3fb5_04f4, 8, (16, -16)),
+        (80, (-960, 0), (0, -640), 0x3f90_d0c2, 0x3f90_d0c3, 3, (40, 40)),
+        (80, (-960, 0), (0, 640), 0x3fb8_9aad, 0x3fb8_9aae, 8, (40, -40)),
+        (32, (-960, 0), (-768, 160), 0x4120_cc4a, 0x4120_cc4b, 8, (154, -16)),
+        (80, (960, 0), (0, 640), 0x3fd9_3924, 0x3fd9_3925, 3, (-40, -40)),
+        (32, (960, 0), (768, -160), 0x4110_e2db, 0x4110_e2dc, 8, (-154, 16)),
+        (80, (0, -960), (-640, 0), 0x3fd9_3924, 0x3fd9_3925, 8, (40, 40)),
+        (32, (0, -960), (160, -768), 0x4110_e2db, 0x4110_e2dc, 3, (-16, 154)),
+        (80, (0, 960), (-640, 0), 0x3fb8_9aad, 0x3fb8_9aae, 3, (40, -40)),
+        (32, (0, 960), (160, 768), 0x4110_e2db, 0x4110_e2dc, 8, (-16, -154)),
     ] {
-        let points = [(-960, 0), (0, 0), end];
+        let points = [start, (0, 0), end];
         let outline = |join, bits| widen_path_open(&points, width, Cap::Flat, join, f32::from_bits(bits)).unwrap();
         let mut bevel = outline(Join::Bevel, below);
         assert_eq!(outline(Join::Miter, below), bevel);
@@ -786,6 +952,30 @@ fn widen_flat_miter_boundary() {
         assert_eq!(contour.len(), 9);
         contour.insert(index, tip);
         assert_eq!(outline(Join::Miter, at), bevel);
+    }
+}
+
+#[test]
+fn widen_axis_join_vertices() {
+    // GetPath at 16 logical units per pixel, i686 (#656).
+    for (width, start, end, expected) in [
+        // Identical sides: no center excursion on the inner rail.
+        (16, (-128, 0), (144, -160), vec![(-128, -8), (-128, 8), (0, 8), (144, -152), (144, -168), (0, -8)]),
+        // Different sides: the tip may coincide with the preceding vertex.
+        (16, (0, -128), (48, 48), vec![(8, -128), (-8, -128), (-8, 0), (-8, 0), (0, 8), (48, 56), (48, 40), (0, -8), (0, 0), (8, 0)]),
+        // Side tie, negative half-unit tip, and parameter rounding.
+        (16, (-128, 0), (112, -128), vec![(-128, -8), (-128, 8), (0, 8), (1, 8), (8, 0), (120, -128), (104, -128), (-8, 0), (0, 0), (0, -8)]),
+        (16, (128, 0), (-16, 256), vec![(128, 8), (128, -8), (0, -8), (-8, -8), (-8, 0), (-24, 256), (-8, 256), (8, 0), (0, 0), (0, 8)]),
+        (32, (0, -416), (256, -112), vec![(16, -416), (-16, -416), (-16, 0), (-16, 26), (8, 16), (264, -96), (248, -128), (-8, -16), (0, 0), (16, 0)]),
+    ] {
+        let points = [start, (0, 0), end];
+        let outline = |join| widen_path_open(&points, width, Cap::Flat, join, 100.0).unwrap();
+        assert_eq!(outline(Join::Miter).as_slice(), std::slice::from_ref(&expected));
+        let mut bevel = expected;
+        if bevel.len() == 10 {
+            bevel.remove(3);
+        }
+        assert_eq!(outline(Join::Bevel), [bevel]);
     }
 }
 
@@ -809,9 +999,244 @@ fn outline_open(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, 
     outliner.figures()
 }
 
+/// A closed Ellipse whose four cubics each split once. The corners of
+/// the flattened octagon retain the original endpoint tangents (#656).
+pub(super) fn widen_ellipse(
+    quarters: [[(i64, i64); 2]; 4], clockwise: bool, stroke: &super::gdiline::Pen,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    let (width, perpendicular) = match stroke {
+        Pen::Plain { width: w @ (1 | 3), style: 0, .. }
+        | Pen::Ext { width: w @ (3 | 5), style: 0x10000, .. }
+        | Pen::Ext { width: w @ 4, style: 0x10100, .. } => (*w, false),
+        Pen::Ext { width: w @ (3 | 5), style: 0x10200 | 0x11000 | 0x12000, .. } => (*w, true),
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => return None,
+    };
+    let pen = hobby_pen(mul(i128::from(width), 16))?;
+    let step = if clockwise { pen.len().checked_sub(1)? } else { 1 };
+    let sign = if clockwise { 1 } else { -1 };
+    let normals = [(1, 0), (0, sign), (-1, 0), (0, neg(sign)), (1, 0)];
+    let extreme = |(x, y): Pt| {
+        let (left, right) = draw_vertices(pen, neg(mul(sign, y)), mul(sign, x));
+        if clockwise { left } else { right }
+    };
+    let mut outer = Vec::new();
+    let mut inner = Vec::new();
+    let opposite = |(x, y): Pt| (neg(x), neg(y));
+    let offset = |(x, y): (i64, i64), (u, v): Pt| {
+        (add(i128::from(x), u), add(i128::from(y), v))
+    };
+    for (i, ([mid, end], pair)) in quarters.into_iter().zip(normals.windows(2)).enumerate() {
+        let &[a, b] = pair else { return None };
+        let (start, finish) = (extreme(a), extreme(b));
+        let (first, last) = (vertex(pen, start), vertex(pen, finish));
+        let fan = |q| offset(mid, if mid.0 % 16 == 0 && mid.1 % 16 == 0 { inward(q) } else { q });
+        let across = [offset(mid, opposite(first)), offset(mid, (0, 0)), offset(mid, opposite(last))];
+        inner.extend(across);
+        outer.push(offset(mid, first));
+        // Clockwise arcs can include the initial pen vertex twice.
+        if clockwise && (i == 2 || (width == 1 && i == 0)) {
+            outer.push(fan(first));
+        }
+        let mut index = ring_step(start, step, pen.len());
+        while index != finish {
+            outer.push(fan(vertex(pen, index)));
+            index = ring_step(index, step, pen.len());
+        }
+        outer.push(offset(mid, last));
+        if perpendicular {
+            if !clockwise && i == 3 {
+                inner.push(fan(opposite(last)));
+            }
+            let back = pen.len().checked_sub(step)?;
+            let mut index = ring_step(finish, back, pen.len());
+            while index != start {
+                inner.push(fan(opposite(vertex(pen, index))));
+                index = ring_step(index, back, pen.len());
+            }
+            inner.extend(across);
+        }
+        // At a cubic boundary the two tangents coincide.
+        let radius = mul(8, i128::from(width));
+        let q = if perpendicular { (mul(radius, b.0), mul(radius, b.1)) } else { last };
+        outer.push(offset(end, q));
+        inner.push(offset(end, opposite(q)));
+    }
+    let [right, mut left] = if clockwise { [inner, outer] } else { [outer, inner] };
+    left.reverse();
+    [right, left].into_iter().map(|rail| {
+        rail.into_iter().map(|(x, y)| Some((i64::try_from(x).ok()?, i64::try_from(y).ok()?))).collect()
+    }).collect()
+}
+
+/// WidenPath on a single integer rectangle (#656). Keep the direction
+/// of traversal: it selects the outside rail and the miter rounding.
+pub(super) fn joined_rectangle(
+    points: [(i64, i64); 4], stroke: &super::gdiline::Pen, limit: f32,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    let (width, join) = match stroke {
+        Pen::Plain { style: 0, width: w @ (1 | 3), .. } => (*w, Join::Round),
+        Pen::Ext { style: 0x10000, width: 3, .. } => (3, Join::Round),
+        Pen::Ext { style: 0x10100, width: 4, .. } => (4, Join::Round),
+        Pen::Ext { style: 0x11000, width: 5, .. } => (5, Join::Bevel),
+        Pen::Ext { style: 0x12000, width: 5, .. } if limit.is_finite() && limit >= 1.0 => (5, Join::Miter),
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => return None,
+    };
+    if points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
+        return None;
+    }
+    let [a, b, c, d] = points.map(|(x, y)| (i128::from(x), i128::from(y)));
+    if a.0 == c.0 || a.1 == c.1
+        || !((b == (a.0, c.1) && d == (c.0, a.1)) || (b == (c.0, a.1) && d == (a.0, c.1)))
+    {
+        return None;
+    }
+    let fixed = mul(16, i128::from(width));
+    // Closed figures have no cap. Round and square caps give identical
+    // side points; flat caps follow the separate flat_round_rectangle rule.
+    let mut out = Outliner::new(fixed, Cap::Round, join, hobby_pen(fixed)?);
+    for right in [true, false] {
+        for (prev, p, next) in [(a, b, c), (b, c, d), (c, d, a), (d, a, b)] {
+            let before = out.seg(prev, p);
+            let after = out.seg(p, next);
+            let sa = out.join_side(&before, right);
+            let sb = out.join_side(&after, right);
+            let negative_turn = turn_sign(before.dx, before.dy, after.dx, after.dy) < 0;
+            out.push(p, sa);
+            if right != negative_turn {
+                out.points.push(p);
+            } else {
+                match join {
+                    Join::Round if right => out.walk(p, before.right, after.right, false, false),
+                    Join::Round => {
+                        // A vertical entry repeats the left support if
+                        // its coordinates have opposite signs or one is zero.
+                        let v = vertex(out.pen, before.left);
+                        let repeat = before.dx == 0 && mul(v.0, v.1) <= 0;
+                        out.walk_rev(p, before.left, after.left, repeat, false);
+                    }
+                    Join::Bevel => {}
+                    Join::Miter => {
+                        let radius = 2.5 * limit;
+                        let bound = PathLimit { radius_squared: radius * radius, negative_turn };
+                        let tip = (add(sa.0, sb.0), add(sa.1, sb.1));
+                        if bound.accepts(tip) {
+                            out.push(p, tip);
+                        }
+                    }
+                }
+            }
+            out.push(p, sb);
+        }
+        if !right {
+            out.points.reverse();
+        }
+        out.flush();
+    }
+    Some(out.figures())
+}
+
+// WidenPath, width 3 with flat caps and round joins (#656). The two
+// contours do not use the same arc at every corner, even on a square.
+pub(super) fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let &[a, b, c, d] = points else { return None };
+    if points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
+        return None;
+    }
+    let normal = |(x, y): (i64, i64), (u, v): (i64, i64)| {
+        match (y.saturating_sub(v).signum(), u.saturating_sub(x).signum()) {
+            n @ (0, -1 | 1) | n @ (-1 | 1, 0) => Some(n),
+            _ => None,
+        }
+    };
+    let mut contours = Vec::new();
+    for side in [1_i64, -1] {
+        let mut rail = Vec::new();
+        for (prev, p, next) in [(a, b, c), (b, c, d), (c, d, a), (d, a, b)] {
+            let (ax, ay) = normal(prev, p)?;
+            let (bx, by) = normal(p, next)?;
+            let turn = ax.wrapping_mul(by).wrapping_sub(ay.wrapping_mul(bx));
+            if turn == 0 {
+                return None;
+            }
+            let offset = |u: i64, v: i64| {
+                let along = |a, b| side.wrapping_mul(u.wrapping_mul(a).wrapping_add(v.wrapping_mul(b)));
+                (p.0.saturating_add(along(ax, bx)), p.1.saturating_add(along(ay, by)))
+            };
+            let quadrant = (ax.wrapping_add(bx), ay.wrapping_add(by));
+            let extra = side < 0 && quadrant == (1, 1);
+            if side != turn {
+                rail.push(offset(24, 0));
+                if extra {
+                    rail.push(offset(23, -7));
+                }
+                rail.extend([offset(23, 7), offset(7, 23), offset(0, 24)]);
+            } else {
+                let across = [offset(24, 0), p, offset(0, 24)];
+                rail.extend(across);
+                if quadrant != (-1, -1) {
+                    if extra {
+                        rail.push(offset(-7, 23));
+                    }
+                    rail.extend([offset(7, 23), offset(23, 7)]);
+                }
+                rail.extend(across);
+            }
+        }
+        if side < 0 {
+            rail.reverse();
+        }
+        contours.push(rail);
+    }
+    Some(contours)
+}
+
+#[test]
+fn widen_flat_round_rectangle() {
+    // Rectangle(0, 0, 2, 2), GetPath with 16 logical units per pixel.
+    let outline = |p: &[_]| widen_closed_fixed(p, 48, Cap::Flat, Join::Round).unwrap();
+    assert_eq!(outline(&[(16, 0), (0, 0), (0, 16), (16, 16)]), [
+        vec![
+            (0, -24), (-7, -23), (-23, -7), (-24, 0), (-24, 16), (-23, 23),
+            (-7, 39), (0, 40), (16, 40), (23, 39), (39, 23), (40, 16),
+            (40, 0), (39, -7), (23, -23), (16, -24),
+        ],
+        vec![
+            (16, 24), (16, 0), (-8, 0), (-7, 7), (9, 23), (16, 24),
+            (16, 0), (-8, 0), (-8, 16), (16, 16), (16, -8), (9, -7),
+            (-7, 9), (-7, 23), (-8, 16), (16, 16), (16, -8), (0, -8),
+            (0, 16), (24, 16), (23, 9), (7, -7), (0, -8), (0, 16),
+            (24, 16), (24, 0), (0, 0), (0, 24), (24, 0), (0, 0),
+            (0, 24),
+        ],
+    ]);
+    assert_eq!(outline(&[(16, 16), (0, 16), (0, 0), (16, 0)]), [
+        vec![
+            (0, -8), (0, 16), (24, 16), (23, 9), (7, -7), (0, -8),
+            (0, 16), (24, 16), (24, 0), (0, 0), (0, 24), (7, 23),
+            (23, 7), (24, 0), (0, 0), (0, 24), (16, 24), (16, 0),
+            (-8, 0), (-7, 7), (9, 23), (16, 24), (16, 0), (-8, 0),
+            (-8, 16), (16, 16), (16, -8), (-8, 16), (16, 16), (16, -8),
+        ],
+        vec![
+            (16, 40), (23, 39), (39, 23), (40, 16), (40, 0), (39, -7),
+            (23, -23), (16, -24), (0, -24), (-7, -23), (-23, -7), (-23, 7),
+            (-24, 0), (-24, 16), (-23, 23), (-7, 39), (0, 40),
+        ],
+    ]);
+    assert!(flat_round_rectangle(&[(0, 0), (16, 0), (32, 16), (16, 16)]).is_none());
+    assert!(flat_round_rectangle(&[(0, 0), (16, 0), (16, 0), (0, 0)]).is_none());
+}
+
 /// the contours of a closed figure under a wide pen: the right side walked forward as one
 /// closed loop and the left side as another, a join at every vertex and no caps
 pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
+    if super::arch() == 32 && width == 48 && cap == Cap::Flat && join == Join::Round
+        && let Some(contours) = flat_round_rectangle(points)
+    {
+        return Some(contours);
+    }
     let width = i128::from(width);
     Some(outline_closed(points, Outliner::new(width, cap, join, hobby_pen(width)?)))
 }

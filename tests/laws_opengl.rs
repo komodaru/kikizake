@@ -10,6 +10,34 @@ use kikizake::model::opengl::tri::{self, Sub, Vertex};
 use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, smooth_line_wu_blend, smooth_line_wu_weight, wu_product, Fog, FogMode, hex};
 use proptest::prelude::*;
 
+/// GL.POLYGON.OFFSET and GL.RASTER.INTERPOLATE.DEPTH, x86 GDI Generic.
+/// glOrtho(0,16,0,16,-1,1), the triangle of raster-open-42 with different
+/// vertex depths. Compare the high word of GL_DEPTH_COMPONENT / GL_UNSIGNED_INT.
+#[test]
+fn d16_rounds_the_vertices_before_the_depth_slopes() {
+    let snap = |v: f64| Sub::snap(v / 8.0 - 1.0, 16.0, Sub(2048));
+    let v = [(2.0, 2.0), (13.0, 4.0), (6.0, 13.0)].map(|(x, y)| Vertex { x: snap(x), y: snap(y) });
+    let bits = tri::DepthBits::D16;
+    for (obj, factor, units, x, y, expected) in [
+        ([-0.5f32, 0.25, 0.0], 0.25, 0.5, 6, 7, 0x8d84),
+        ([0.0, 0.0, 0.5], 0.0, 0.5, 5, 5, 0x6e2a),
+        ([0.71875, 0.5, -0.4375], -0.828125, 6.875, 5, 5, 0x483e),
+        ([-0.21875, -0.734375, 0.078125], 0.0, 0.0, 5, 7, 0x93a0),
+    ] {
+        let z = obj.map(|d| -d);
+        let rows = tri::projected_depths(v, z, [0.0, 1.0], 16, 16, bits, tri::Offset { factor, units });
+        let sample = rows.iter().find(|p| (p.0, p.1) == (x, y)).map(|p| bits.stored(p.2));
+        assert_eq!(sample, Some(expected), "{obj:?} at ({x},{y})");
+    }
+    // Keep the input bits exact to distinguish rounding the depth range sum early.
+    let z = [0xbf48a6bf, 0xbf082b5a, 0x3f0aa9db].map(f32::from_bits);
+    let range = [0x3e90c00d, 0x3f4f9ace].map(f32::from_bits);
+    let offset = tri::Offset { factor: f32::from_bits(0xbd8c3e4a), units: f32::from_bits(0x3cffac5b) };
+    let rows = tri::projected_depths(v, z, range, 16, 16, bits, offset);
+    let sample = rows.iter().find(|p| (p.0, p.1) == (6, 9)).map(|p| bits.stored(p.2));
+    assert_eq!(sample, Some(0x93ac));
+}
+
 fn fog(mode: FogMode, density: f32, start: f32, end: f32) -> Fog {
     Fog { mode, density, start, end, index: 0.0, color: [0.0; 4] }
 }
@@ -3647,6 +3675,148 @@ end
     }
 }
 
+/// All 2 * 3^3 choices. A new name before each image flushes any
+/// previous hit, so a spurious hit cannot hide under the raster name.
+#[test]
+fn selection_raster_command_grid() {
+    let pos = "gl glRasterPos3f 4 4 0.5";
+    let draw = "gldraw 2 2 0x1908 0x1401 5 16";
+    let copy = "gl glCopyPixels 0 0 2 2 0x1800";
+    let bitmap = "glp glBitmap iiffff 8 4 0 0 1 2 ub 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255";
+    let mut tested = 0;
+    for inside in [false, true] {
+        let (before, during) = if inside { ("", pos) } else { (pos, "") };
+        for a in ["", draw, "gl glCallList 11"] {
+            for b in ["", copy, "gl glCallList 12"] {
+                for c in ["", bitmap, "gl glCallList 13"] {
+                    let body = format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glNewList 11 0x1300
+{draw}
+gl glEndList
+gl glNewList 12 0x1300
+{copy}
+gl glEndList
+gl glNewList 13 0x1300
+{bitmap}
+gl glEndList
+{before}
+glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+{during}
+gl glLoadName 2
+{a}
+gl glLoadName 3
+{b}
+gl glLoadName 4
+{c}
+glr glRenderMode i i 0x1c00
+globuf u 5
+glget f 0xb07 4
+glerr");
+                    kikizake::spec::take();
+                    let out = gl_law_run(&body);
+                    let reached = kikizake::spec::take();
+                    assert_eq!(reached.contains(kikizake::spec::clause::GL_SELECT_RASTER.as_str()),
+                        inside || !a.is_empty() || !b.is_empty() || !c.is_empty(), "{body}");
+                    let (hits, record) = if inside {
+                        ("ret 1", "obuf 1 1073741248 1073741248 1 3435973836")
+                    } else {
+                        ("ret 0", "obuf 3435973836 3435973836 3435973836 3435973836 3435973836")
+                    };
+                    let raster = if c.is_empty() {
+                        "get b07 = 40800000 407fc000 3e800000 3f800000"
+                    } else {
+                        "get b07 = 40a00000 40bfe000 3e800000 3f800000"
+                    };
+                    assert_eq!(&out[1..], ["ret 0", hits, record, raster, "glerr 0"], "{body}");
+                    tested += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(tested, 54);
+}
+
+/// GL.SELECT.RASTER. In gap-select-11 and 12 the raster position and
+/// image share a name. Split them to distinguish the source of each hit.
+/// x86 GDI Generic, 16 by 16 DIB, 32-bit color and depth.
+#[test]
+fn selection_records_the_raster_position_and_skips_pixel_commands() {
+    let draw = "gldraw 2 2 0x1908 0x1401 5 16";
+    let copy = "gl glCopyPixels 0 0 2 2 0x1800";
+    let bitmap = "glp glBitmap iiffff 8 4 0 0 1 2 ub 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255";
+    let mut lists = String::new();
+    for (id, command) in [(11, draw), (12, copy), (13, bitmap)] {
+        lists.push_str(&format!("gl glNewList {id} 0x1300\n{command}\ngl glEndList\n"));
+    }
+    for (setup, image, pixels, bits) in [
+        ("", draw, copy, bitmap),
+        (lists.as_str(), "gl glCallList 11", "gl glCallList 12", "gl glCallList 13"),
+    ] {
+        let out = gl_law_run(&format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+{setup}glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+gl glRasterPos3f 4 4 0.5
+gl glLoadName 2
+{image}
+gl glLoadName 3
+{pixels}
+gl glLoadName 4
+{bits}
+gl glLoadName 5
+gl glBegin 0
+gl glVertex3f 4 4 -0.5
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 12
+glget f 0xb07 4
+glerr"));
+        assert_eq!(&out[1..], [
+            "ret 0", "ret 2",
+            "obuf 1 1073741248 1073741248 1 1 3221223680 3221223680 5 3435973836 3435973836 3435973836 3435973836",
+            "get b07 = 40a00000 40bfe000 3e800000 3f800000", "glerr 0",
+        ]);
+    }
+}
+
+#[test]
+fn selection_does_not_replay_a_raster_position_set_before_entry() {
+    for command in [
+        "gldraw 2 2 0x1908 0x1401 5 16",
+        "gl glCopyPixels 0 0 2 2 0x1800",
+        "glp glBitmap iiffff 2 2 0 0 0 0 ub 255 255 255 255 255 255 255 255",
+    ] {
+        let out = gl_law_run(&format!("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glRasterPos3f 8 8 0.5
+glp glSelectBuffer i 32 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 1
+gl glLoadName 2
+gl glPixelZoom 1 1
+{command}
+glr glRenderMode i i 0x1c00
+glerr"));
+        assert_eq!(&out[1..], ["ret 0", "ret 0", "glerr 0"], "{command}");
+    }
+}
+
 #[test]
 fn selection_reentry_clears_names_and_exit_preserves_depth() {
     let input = "case stack
@@ -3900,6 +4070,115 @@ end
         let output = kikizake::model::run_case(&cases[0]).unwrap();
         let [position, direction, integer_position, integer_direction] = expected;
         assert_eq!(&output[1..], [position, direction, integer_position, integer_direction, "glerr 0"]);
+    }
+}
+
+#[test]
+fn selection_array_and_list_native_cases() {
+    use kikizake::spec::{clause, take};
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    for (name, array, list) in [
+        ("gap-select-6", true, false),
+        ("gap-select-7", true, true),
+        ("gap-select-8", true, false),
+        ("gap-select-20", false, true),
+        ("gap-select-0", false, false),
+        ("gap-list-0", false, false),
+    ] {
+        let parsed = kikizake::case::parse_cases(input_case(cases, name));
+        take();
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        let hits = take();
+        assert_eq!(got, golden_case(&golden, name), "{name}");
+        assert_eq!(hits.contains(clause::GL_SELECT_ARRAY.as_str()), array, "{name}");
+        assert_eq!(hits.contains(clause::GL_SELECT_LIST.as_str()), list, "{name}");
+    }
+}
+
+/// Every permutation of one visible triangle through each array path in both modes.
+/// The identity matrices map the three coordinates to integer points of the 16x16 viewport.
+#[test]
+fn selection_array_orders() {
+    let vertices = ["-0.5 -0.5", "0.5 -0.5", "-0.5 0.5"];
+    let window = ["4 4", "12 4", "4 12"];
+    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+        let [i, j, k] = order;
+        let expected = order.map(|n| window[n]).join(" ");
+        for (array, draw) in [
+            (order.map(|n| vertices[n]), "gl glDrawArrays 4 0 3".to_string()),
+            (vertices, format!("glp glDrawElements iii 4 3 0x1401 ub {i} {j} {k}")),
+            (vertices, format!("gl glBegin 4\ngl glArrayElement {i}\ngl glArrayElement {j}\ngl glArrayElement {k}\ngl glEnd")),
+        ] {
+            let coords = array.join(" ");
+            let input = format!("case array-order
+glctx 32 choose 0x38 0 32 0 0 32 8
+glp glVertexPointer iii 2 0x1406 0 f {coords}
+gl glEnableClientState 0x8074
+glp glSelectBuffer i 4 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+{draw}
+glr glRenderMode i i 0x1c00
+globuf u 4
+glp glFeedbackBuffer ii 8 1536 obuf
+glr glRenderMode i i 0x1c01
+{draw}
+glr glRenderMode i i 0x1c00
+globuf f 8
+glerr
+end
+");
+            let cases = kikizake::case::parse_cases(&input);
+            let got = kikizake::model::run_case(&cases[0]).unwrap();
+            let polygon = format!("obuf 1795 3 {expected}");
+            assert_eq!(&got[1..], ["ret 0", "ret 1", "obuf 1 2147482496 2147482496 7",
+                "ret 0", "ret 8", &polygon, "glerr 0"], "{order:?} {draw}");
+        }
+    }
+}
+
+/// Each of the three calls uses either one list or one unsigned byte in glCallLists.
+/// Try both values of the pushed and replacement names, including equal names.
+#[test]
+fn selection_nested_list_names() {
+    for outer in ["gl glCallList 2", "glp glCallLists ii 1 0x1401 ub 2"] {
+        let calls = ["gl glCallList 1", "glp glCallLists ii 1 0x1401 ub 1"];
+        for nested in calls {
+            for last in calls {
+                for (a, b) in [(0, 0), (0, 9), (9, 0), (9, 9)] {
+                    let input = format!("case select-lists
+glctx 32 choose 0x38 0 32 0 0 32 8
+glp glVertexPointer iii 2 0x1406 0 f -0.5 -0.5 0.5 -0.5 -0.5 0.5
+gl glEnableClientState 0x8074
+gl glNewList 1 0x1300
+gl glDrawArrays 4 0 3
+gl glEndList
+gl glNewList 2 0x1300
+gl glPushName {a}
+{nested}
+gl glEndList
+glp glVertexPointer iii 2 0x1406 0 f 2 2 3 2 2 3
+glp glSelectBuffer i 10 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+{outer}
+gl glLoadName {b}
+{last}
+glr glRenderMode i i 0x1c00
+globuf u 10
+glerr
+end
+");
+                    let cases = kikizake::case::parse_cases(&input);
+                    let got = kikizake::model::run_case(&cases[0]).unwrap();
+                    let words = format!("obuf 2 2147482496 2147482496 7 {a} 2 2147482496 2147482496 7 {b}");
+                    assert_eq!(&got[1..], ["ret 0", "ret 2", &words, "glerr 0"], "{input}");
+                }
+            }
+        }
     }
 }
 
@@ -5008,9 +5287,14 @@ fn dib_channel_index_and_nibble_packing_are_exact() {
 
     let mut ctx = make(0, 16, [(5, 10), (5, 5), (5, 0), (0, 0)], 16);
     for i in 0..256 {
-        ctx.fb[i] = [i as u32 & 31, (i * 7) as u32 & 31, (31 - i as u32) & 31, 0];
+        let red = i as u32 & 31;
+        ctx.fb[i] = [red, (i * 7) as u32 & 31, 31 - red, 0];
     }
-    assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx));
+    let rows = ctx.dib().unwrap();
+    assert_eq!(rows, dib_reference(&ctx));
+    // GDI Generic x86, RGB555: pixels 31 and 32 straddle the first five-bit wrap.
+    assert!(rows[1].ends_with("207f"));
+    assert!(rows[2].starts_with("1f00"));
 
     let mut ctx = make(1, 8, [(8, 0), (0, 0), (0, 0), (0, 0)], 8);
     for i in 0..256 {

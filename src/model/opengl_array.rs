@@ -582,6 +582,10 @@ impl Ctx {
                 4 => "glVertex4f",
                 _ => return Err(Fail::Bad),
             };
+            let unlit_2d = self.feedback.is_some() && self.feedback_buffer.1 == 0x600 && !self.cap(super::e::LIGHTING);
+            if self.in_begin.is_some() && (self.selecting || unlit_2d) {
+                hit(clause::GL_SELECT_ARRAY);
+            }
             self.call(name, &f)?;
         }
         Ok(())
