@@ -1742,6 +1742,7 @@ tests/laws_d3d7_guard.rs::guard_lines_cover_the_expected_subpixel_lattice exhaus
 tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FMT.CLOSEST GDI.PIXEL.SETMONO GDI.BRUSH.SOLIDPAL | all 12-bit colors on the expanded nibble grid x both monochrome orderings x every duplicate palette position
 tests/laws_gdipalette.rs::mono24_bgrx_palette_order native GDI.FMT.MONO24
 tests/laws_gdipalette.rs::mono24_gray_phase exhaustive GDI.FMT.MONO24 | all 256 gray levels x 7x8, 8x7, 8x8, 8x9, 9x8 and 16x16 brushes x both operations on a 16x16 black bitmap
+tests/laws_gdipalette.rs::mono24_low_bits native GDI.FMT.MONO24
 tests/laws_gdipalette.rs::mono24_multicolor native GDI.FMT.MONO24
 tests/laws_gdipalette.rs::mono24_origin_and_bit_boundaries native GDI.FMT.MONO24
 tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO | every monochrome byte x each ordered pair of 3-bit RGB endpoints
