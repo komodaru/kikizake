@@ -2342,6 +2342,18 @@ impl Gdi {
             // a whole-byte v
             img = out.iter().map(|r| r.iter().map(|p| p.map(|b| i64::from(b).wrapping_mul(HALFTONE_Q.wrapping_mul(HALFTONE_Q)))).collect()).collect();
         }
+        // The fitted x86 4 bpp path keeps the edge for sharpening the
+        // last partial box. Entire boxes below it produce black before
+        // horizontal expansion (stretch-32 random-70, issue #655).
+        if super::arch() == 32 && src.bpp == 4 && dest.s.bpp == 4
+            && sh > h && (0..src.h).contains(&sy) && sy.saturating_add(sh) > src.h
+        {
+            for (row, taps) in img.iter_mut().zip(&yw) {
+                if taps.iter().all(|&(ry, weight)| weight == 0 || syq(ry) >= src.h) {
+                    row.fill([0; 4]);
+                }
+            }
+        }
         // enlarge: a single 2D sum over both axes' taps at Q^2 scale, rounded half up at the end
         // (a mirrored transfer reverses the output sequence — the taps, not the reads)
         let mut xt = halftone_enlarge_axis(sample_w, w);
