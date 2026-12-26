@@ -73,6 +73,33 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_information_api.rs": {
+        "system_info_version_time_and_memory_queries_execute": """
+            GetSystemInfo GetNativeSystemInfo GetSystemTime GetLocalTime GetSystemTimeAsFileTime
+            GetSystemTimePreciseAsFileTime GetTickCount GetTickCount64 GetVersion GetVersionExA GetVersionExW
+            GlobalMemoryStatus GlobalMemoryStatusEx GetProductInfo RtlGetProductInfo GetFirmwareType
+            GetPhysicallyInstalledSystemMemory GetSystemDEPPolicy GetSystemTimeAdjustment
+            GetSystemTimeAdjustmentPrecise IsUserCetAvailableInEnvironment IsWow64GuestMachineSupported
+            RtlOsDeploymentState RtlGetDeviceFamilyInfoEnum RtlConvertDeviceFamilyInfoToString
+        """,
+        "version_condition_masks_and_dynamic_ntdll_queries_execute": """
+            VerSetConditionMask VerifyVersionInfoA VerifyVersionInfoW RtlSwitchedVVI
+            RtlGetSystemGlobalData GetRuntimeAttestationReport GetSystemLeapSecondInformation
+        """,
+        "directories_computer_names_firmware_and_processor_topology_execute": """
+            GetSystemDirectoryA GetSystemDirectoryW GetWindowsDirectoryA GetWindowsDirectoryW
+            GetSystemWindowsDirectoryA GetSystemWindowsDirectoryW GetSystemWow64DirectoryA GetSystemWow64DirectoryW
+            GetSystemWow64Directory2A GetSystemWow64Directory2W GetComputerNameExA GetComputerNameExW
+            DnsHostnameToComputerNameExW EnumSystemFirmwareTables GetSystemFirmwareTable
+            GetLogicalProcessorInformation GetLogicalProcessorInformationEx GetProcessorSystemCycleTime
+            GetSystemCpuSetInformation GetOsManufacturingMode GetOsSafeBootMode GetDeveloperDriveEnablementState
+            GetIntegratedDisplaySize
+        """,
+        "machine_and_time_setters_fail_closed_or_restore_noop_values_execute": """
+            SetSystemTime SetLocalTime SetSystemTimeAdjustment SetSystemTimeAdjustmentPrecise
+            SetComputerNameA SetComputerNameW SetComputerNameExA SetComputerNameExW SetComputerNameEx2W
+        """,
+    },
     "tests/windows_memory_api.rs": {
         "memory_file_mapping_view_flush_and_reopen_roundtrip": """
             CreateFileMapping2 CreateFileMappingA CreateFileMappingFromApp CreateFileMappingNumaA
