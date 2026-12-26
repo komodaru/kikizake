@@ -10,7 +10,8 @@ use kikizake::rng::XorShift32;
 pub const SUITES: &[(&str, fn() -> String)] =
     &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs),
       ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory),
-      ("stdin", stdin), ("terminal", terminal), ("process", process)];
+      ("stdin", stdin), ("output", output), ("terminal", terminal), ("process", process),
+      ("dynamic", crate::dynamic::cases)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
@@ -30,6 +31,19 @@ fn stdin() -> String {
         // (what is there is given, though more was asked; the next read waits for the second part)
         "dup 0", "read 3 16", "read 3 16", "read 0 16", "read 0 16", "fstat 0",
         "isatty 0", "close 0", "isatty 0", "read 0 1", "read 3 1",
+    ]);
+    out.0
+}
+
+/// Standard output and standard error of a command: one pipe that another process reads (the
+/// `piped` line, runner/pass.sh). Nothing is written to them by the case: what the executor says
+/// is kept until the case has ended, so the pipe is empty while it is looked at.
+fn output() -> String {
+    let mut out = Out::new("output");
+    out.case("output", [
+        "piped",
+        "fstat 1", "fstat 2", "read 1 1", "read 2 1", "lseek 1 0 1", "pread 1 1 0", "fsync 1", "isatty 1", "isatty 2",
+        "fcntl 1 1 0", "fcntl 1 3 0", "fcntl 2 3 0", "dup 1", "fstat 3", "read 3 1",
     ]);
     out.0
 }

@@ -174,6 +174,9 @@ fn fill(file: &mut Vec<u8>, words: &[&str]) -> Option<()> {
 
 /// What runner/loads.py prints for execve of a file; None when its program is none of macho.rs'.
 pub fn execute(file: &[u8]) -> Option<String> {
+    if let Some(answer) = crate::dynamic::answer(file) {
+        return Some(answer);
+    }
     // (a program that can be anywhere is seen at one of the many places)
     let image = match load::load(file, 0x0123_4000) {
         Ok(image) => image,
@@ -210,6 +213,7 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
             }
             ["end"] => out.push_str("end\n"),
             ["feed", part] => system.feed(part.as_bytes()),
+            ["piped"] => system.piped(),
             // (a case looks at what it read before the moment ends, README.md)
             ["tick"] if system.is_unsettled() => return Err(BadLine(at)),
             ["tick"] => {

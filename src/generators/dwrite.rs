@@ -511,6 +511,30 @@ fn targeted(s: &mut String, r: &mut XorShift32) {
         }
         writeln!(s, "end");
     }
+    // newlines and tabs, in layouts without font fallback
+    let f = font(0x0fe4_0000);
+    writeln!(s, "case layout-breaks\n{}", font_line(&f));
+    for t in ["0xa", "0x41 0xa", "0xa 0x41", "0x41 0xd 0xa 0x42", "0x41 0xd 0x42", "0x41 0x20 0xa 0x20 0x42", "0x9", "0x41 0x9 0x42", "0x9 0x9 0x41", "0x41 0x20 0x9 0xa"] {
+        for (w, wrap) in [(800, 0), (800, 1), (60, 1)] {
+            writeln!(s, "dwlayoutnf 16 {w} {wrap} {t}");
+        }
+    }
+    // lines narrower than their first cluster
+    for t in ["0x2d 0xa0 0x61", "0x2d 0x9 0x61", "0x41 0xa 0x42", "0x41 0x20 0xd 0xa 0x20 0x42", "0x9 0x41"] {
+        writeln!(s, "dwlayoutnf 20 1 1 {t}");
+    }
+    writeln!(s, "end");
+    for i in 1..12u32 {
+        let f = font(0x0fe4_0000 | i);
+        writeln!(s, "case layout-breaks-{i}\n{}", font_line(&f));
+        let mut rl = XorShift32::new(0x1a72_0000 | i);
+        for _ in 0..6 {
+            let n = rl.range(1, 14);
+            let t: Vec<&str> = (0..n).map(|_| *rl.pick(&["0x41", "0x42", "0x61", "0x20", "0x20", "0x2d", "0x9", "0xa", "0xd 0xa"])).collect();
+            writeln!(s, "dwlayoutnf {} {} {} {}", rl.range(6, 48), rl.range(40, 800), rl.range(0, 1), t.join(" "));
+        }
+        writeln!(s, "end");
+    }
     // every pair of classes: a character of each line break class (the first the file lists)
     // before one of each, next to each other and with a space between; of each bidi class, in
     // both directions, alone and between strong characters, and after each explicit formatting

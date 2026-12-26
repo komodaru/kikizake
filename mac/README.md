@@ -30,8 +30,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
+| dynamic | 171 | files that need dyld: `main` calling libSystem (below) |
 
-The specification gives macOS' answer to every line of the 19,515 cases.
+The specification gives macOS' answer to every line of the 19,584 cases.
 
 ## The reference
 
@@ -62,6 +63,9 @@ the mode, the link count and the size. A run ends with `done`.
 
 `feed <text>` is what runner/pass.sh sends to the executor's standard input, a pipe: each some
 seconds after the one before, then it is closed. `take fd at size` is read into the region.
+
+`piped` makes standard output and standard error one pipe that another process reads; a case with
+it writes nothing to them.
 
 `tick` goes on to the next second. `times` and `ftimes` print the time of access, of modification,
 of change and of creation as the number of ticks before it; `old` is before the case, and `=` a time
@@ -147,3 +151,17 @@ of instruction, write and exit (`step` in `src/load.rs`).
   further on makes it part of the file, ftruncate to another size clears it.
 * mprotect takes bit 0x20 (sign as code) for a part of one mapping whose pages were all touched.
 * pwrite from memory that ends in the middle writes what came before, and is EFAULT.
+
+## Dynamic linking
+
+The suite `dynamic` runs files that `/usr/lib/dyld` starts: chained fixups, `LC_MAIN`, libSystem as
+the only library. `mac/src/dynamic.rs` builds each file from a list of steps and tells from the
+same steps what it does, so a wrong file and a wrong rule both show against the recorded answers:
+how `main` is entered (RSP, its four arguments), what its return value becomes, `errno`, the guard
+of the stack and `abort`, what `memcmp`, `strcmp`, `strncmp` and `strlen` return, and that `__DATA_CONST` cannot be written once dyld has written it.
+Standard output is a pipe, so stdio holds 16,384 bytes and writes them when more comes: `exit`, a
+return from `main` and `abort` write what is left, `_exit` and a fault do not, and `stderr` holds
+nothing back. A piece that does not fit fills the buffer, and whole buffers of a large piece are
+written from it directly. `malloc`, `calloc` and `realloc` give addresses that are multiples of 16
+(NULL and ENOMEM for sizes no machine has), `free` of what they did not give is an `abort`, and
+`snprintf` returns the length it would write.

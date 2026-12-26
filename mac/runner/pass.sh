@@ -15,6 +15,9 @@ for x in exe/*; do
     # starts when the first is there
     { wait_for=0; while read -r _ text; do sleep $wait_for; printf %s "$text"; wait_for=4; done < <(grep '^feed ' "mac/cases/$n.txt"); } |
       { sleep 1; exec "$x" > "$1/$n/stdout.txt"; } & pid=$!
+  elif grep -q '^piped$' "mac/cases/$n.txt"; then
+    # standard output and standard error are one pipe, which `cat` reads
+    ( set -o pipefail; "$x" 2>&1 | cat > "$1/$n/stdout.txt" ) & pid=$!
   else
     "$x" > "$1/$n/stdout.txt" & pid=$!
   fi
@@ -28,9 +31,11 @@ for x in exe/*; do
   echo $st > "$1/$n/exit"
   echo "$n: exit $st, $(wc -l < "$1/$n/stdout.txt") lines, $SECONDS s"
 done
-mkdir -p "$1/loads"
-st=0
-python3 mac/runner/loads.py mac/cases/loads.txt > "$1/loads/stdout.txt" || st=$?
-echo $st > "$1/loads/exit"
+for n in loads dynamic; do
+  mkdir -p "$1/$n"
+  st=0
+  python3 mac/runner/loads.py "mac/cases/$n.txt" > "$1/$n/stdout.txt" || st=$?
+  echo $st > "$1/$n/exit"
+done
 for n in $(ls "$1"); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "$1/$n/cases.sha256"; done
 [ -z "$stuck" ]

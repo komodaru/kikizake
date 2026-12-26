@@ -193659,6 +193659,594 @@ dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 48
 metrics hr 00000000 left 80000000 top 00000000 width 43fc6300 wtrail 43fc6300 height 428e4a00 lines 1 depth 1
 line 13 trail 0 nl 0 height 428e4a00 base 424c3000 trimmed 0
 clusters hr 00000000 n 13 41655000/1/00000 42334000/1/00000 42334000/1/00000 42334000/1/00000 41655000/1/00000 42071800/1/11000 42334000/1/00000 421c1800/1/00000 42334000/1/00000 42334000/1/00000 42334000/1/00000 42334000/1/00000 42334000/1/10000
+case layout-breaks
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 00000000 height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 00000000 height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 00000000 height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 4150418a/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 4150418a/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 4150418a/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 1 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 2 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 3 trail 2 nl 2 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 00000000/1/01000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 3 trail 2 nl 2 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 00000000/1/01000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 3 trail 2 nl 2 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 00000000/1/01000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 4150418a height 41e4dd2f lines 2 depth 1
+line 2 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 00000000/1/11100 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 41d0418a wtrail 41d0418a height 41e4dd2f lines 2 depth 1
+line 3 trail 2 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 2 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 5 4150418a/1/00000 4150418a/1/01000 00000000/1/11100 4150418a/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 41d0418a wtrail 41d0418a height 41e4dd2f lines 2 depth 1
+line 3 trail 2 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 2 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 5 4150418a/1/00000 4150418a/1/01000 00000000/1/11100 4150418a/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 4150418a wtrail 41d0418a height 422ba5e3 lines 3 depth 1
+line 3 trail 2 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 1 nl 0 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 5 4150418a/1/00000 4150418a/1/01000 00000000/1/11100 4150418a/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 4164dd2f lines 1 depth 1
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 42800000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 4164dd2f lines 1 depth 1
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 42800000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 4164dd2f lines 1 depth 1
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 1 42800000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 429a0831 wtrail 429a0831 height 4164dd2f lines 1 depth 1
+line 3 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 424bef9e/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 429a0831 wtrail 429a0831 height 4164dd2f lines 1 depth 1
+line 3 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 424bef9e/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 41e4dd2f lines 2 depth 1
+line 2 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 4150418a/1/00000 424bef9e/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 430d0419 wtrail 430d0419 height 4164dd2f lines 1 depth 1
+line 3 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 42800000/1/01000 42800000/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 430d0419 wtrail 430d0419 height 4164dd2f lines 1 depth 1
+line 3 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 42800000/1/01000 42800000/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 43000000 wtrail 43000000 height 41e4dd2f lines 2 depth 1
+line 2 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+line 1 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 3 42800000/1/01000 42800000/1/11000 4150418a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 41e4dd2f lines 2 depth 1
+line 4 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 4150418a/1/11000 4217df3b/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 41e4dd2f lines 2 depth 1
+line 4 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 4150418a/1/11000 4217df3b/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42800000 wtrail 42800000 height 41e4dd2f lines 2 depth 1
+line 4 trail 1 nl 1 height 4164dd2f base 4163b646 trimmed 0
+line 0 trail 0 nl 0 height 4164dd2f base 4163b646 trimmed 0
+clusters hr 00000000 n 4 4150418a/1/00000 4150418a/1/11000 4217df3b/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 418228f6 wtrail 418228f6 height 42568f5d lines 3 depth 1
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 1 nl 0 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+clusters hr 00000000 n 3 418228f6/1/10000 418228f6/1/01000 418228f6/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42a00000 wtrail 42a00000 height 420f0a3e lines 2 depth 1
+line 2 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+clusters hr 00000000 n 3 418228f6/1/00000 427eeb85/1/11000 418228f6/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 418228f6 wtrail 418228f6 height 420f0a3e lines 2 depth 1
+line 2 trail 1 nl 1 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+clusters hr 00000000 n 3 418228f6/1/00000 00000000/1/11100 418228f6/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 418228f6 wtrail 420228f6 height 42568f5d lines 3 depth 1
+line 4 trail 3 nl 2 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 1 nl 0 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+clusters hr 00000000 n 6 418228f6/1/00000 418228f6/1/01000 00000000/1/01000 00000000/1/11100 418228f6/1/11000 418228f6/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 48
+metrics hr 00000000 left 80000000 top 00000000 width 42a00000 wtrail 42a00000 height 420f0a3e lines 2 depth 1
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+line 1 trail 0 nl 0 height 418f0a3e base 418e51ec trimmed 0
+clusters hr 00000000 n 2 42a00000/1/11000 418228f6/1/10000
+case layout-breaks-1
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 432c0000 wtrail 4353a560 height 42bc570b lines 3 depth 1
+line 1 trail 1 nl 1 height 41fb1eb9 base 41d96873 trimmed 0
+line 3 trail 2 nl 2 height 41fb1eb9 base 41d96873 trimmed 0
+line 2 trail 1 nl 0 height 41fb1eb9 base 41d96873 trimmed 0
+clusters hr 00000000 n 6 00000000/1/11100 432c0000/1/01000 00000000/1/01000 00000000/1/11100 432c0000/1/01000 421e9581/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 425b4396 wtrail 425b4396 height 432f3334 lines 5 depth 1
+line 2 trail 2 nl 2 height 420c28f6 base 41f2b021 trimmed 0
+line 4 trail 2 nl 2 height 420c28f6 base 41f2b021 trimmed 0
+line 1 trail 1 nl 1 height 420c28f6 base 41f2b021 trimmed 0
+line 1 trail 1 nl 1 height 420c28f6 base 41f2b021 trimmed 0
+line 1 trail 0 nl 0 height 420c28f6 base 41f2b021 trimmed 0
+clusters hr 00000000 n 9 00000000/1/01000 00000000/1/11100 41e28f5c/1/00000 41d3f7cf/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/11100 00000000/1/11100 41dc6a7f/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 4233d0e6 wtrail 4233d0e6 height 4117d70a lines 1 depth 1
+line 5 trail 0 nl 0 height 4117d70a base 410374bc trimmed 0
+clusters hr 00000000 n 5 40e5a1cb/1/00000 413fc6a8/1/11000 40e5a1cb/1/00000 413fc6a8/1/11000 40d428f6/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 42edd917 wtrail 42edd917 height 42bdcccc lines 5 depth 1
+line 3 trail 3 nl 2 height 4197d70a base 418374bc trimmed 0
+line 3 trail 2 nl 1 height 4197d70a base 418374bc trimmed 0
+line 3 trail 1 nl 1 height 4197d70a base 418374bc trimmed 0
+line 3 trail 3 nl 2 height 4197d70a base 418374bc trimmed 0
+line 0 trail 0 nl 0 height 4197d70a base 418374bc trimmed 0
+clusters hr 00000000 n 12 41bfc6a8/1/01000 00000000/1/01000 00000000/1/11100 4165a1cb/1/00000 41bfc6a8/1/01000 00000000/1/11100 42d00000/1/01000 416ec8b5/1/00000 00000000/1/11100 41bfc6a8/1/01000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 43140000 wtrail 43140000 height 4258147b lines 2 depth 1
+line 3 trail 1 nl 1 height 41d8147b base 41bb126f trimmed 0
+line 0 trail 0 nl 0 height 41d8147b base 41bb126f trimmed 0
+clusters hr 00000000 n 3 420874bd/1/11000 42e3c5a2/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 49
+metrics hr 00000000 left 80000000 top 00000000 width 4165a1cb wtrail 41bfc6a8 height 4263c28f lines 3 depth 1
+line 1 trail 1 nl 1 height 4197d70a base 418374bc trimmed 0
+line 2 trail 2 nl 1 height 4197d70a base 418374bc trimmed 0
+line 1 trail 0 nl 0 height 4197d70a base 418374bc trimmed 0
+clusters hr 00000000 n 4 00000000/1/11100 41bfc6a8/1/01000 00000000/1/11100 4165a1cb/1/10000
+case layout-breaks-2
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 42d80000 wtrail 42d80000 height 414f0000 lines 1 depth 1
+line 10 trail 0 nl 0 height 414f0000 base 413d0000 trimmed 0
+clusters hr 00000000 n 10 41100000/1/00000 41100000/1/11000 41100000/1/00000 41100000/1/00000 41100000/1/11000 41100000/1/00000 41100000/1/00000 41100000/1/00000 41100000/1/00000 41d80000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 41d00000 wtrail 41d00000 height 41958000 lines 1 depth 1
+line 2 trail 0 nl 0 height 41958000 base 41888000 trimmed 0
+clusters hr 00000000 n 2 41500000/1/00000 41500000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 42400000 wtrail 42400000 height 418a0000 lines 1 depth 1
+line 4 trail 0 nl 0 height 418a0000 base 417c0000 trimmed 0
+clusters hr 00000000 n 4 41400000/1/10000 41400000/1/00000 41400000/1/11000 41400000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 42980000 wtrail 42e40000 height 425a8000 lines 2 depth 1
+line 2 trail 2 nl 2 height 41da8000 base 41c78000 trimmed 0
+line 3 trail 2 nl 0 height 41da8000 base 41c78000 trimmed 0
+clusters hr 00000000 n 5 00000000/1/01000 00000000/1/11100 42980000/1/01000 41980000/1/01000 41980000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 41300000 height 417d0000 lines 1 depth 1
+line 1 trail 1 nl 0 height 417d0000 base 41670000 trimmed 0
+clusters hr 00000000 n 1 41300000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 50
+metrics hr 00000000 left 80000000 top 00000000 width 431c0000 wtrail 431c0000 height 438c2800 lines 5 depth 1
+line 2 trail 0 nl 0 height 42604000 base 424cc000 trimmed 0
+line 2 trail 0 nl 0 height 42604000 base 424cc000 trimmed 0
+line 1 trail 0 nl 0 height 42604000 base 424cc000 trimmed 0
+line 2 trail 1 nl 0 height 42604000 base 424cc000 trimmed 0
+line 2 trail 0 nl 0 height 42604000 base 424cc000 trimmed 0
+clusters hr 00000000 n 9 421c0000/1/00000 42ea0000/1/11000 421c0000/1/00000 42ea0000/1/11000 421c0000/1/00000 421c0000/1/00000 421c0000/1/11000 421c0000/1/00000 42ea0000/1/11000
+case layout-breaks-3
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 41f7ba5f wtrail 41f7ba5f height 42a8f2b0 lines 3 depth 1
+line 3 trail 2 nl 2 height 41e14396 base 41ae4dd3 trimmed 0
+line 6 trail 2 nl 2 height 41e14396 base 41ae4dd3 trimmed 0
+line 0 trail 0 nl 0 height 41e14396 base 41ae4dd3 trimmed 0
+clusters hr 00000000 n 9 00000000/1/00000 00000000/1/01000 00000000/1/11100 415ba5e4/1/00000 40b7df3c/1/00000 40b7df3c/1/00000 40b7df3c/1/00000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 40872b02 wtrail 40872b02 height 4272978e lines 7 depth 1
+line 1 trail 1 nl 1 height 410a9fbe base 40d6872b trimmed 0
+line 3 trail 2 nl 2 height 410a9fbe base 40d6872b trimmed 0
+line 1 trail 1 nl 1 height 410a9fbe base 40d6872b trimmed 0
+line 5 trail 4 nl 1 height 410a9fbe base 40d6872b trimmed 0
+line 3 trail 2 nl 2 height 410a9fbe base 40d6872b trimmed 0
+line 3 trail 1 nl 1 height 410a9fbe base 40d6872b trimmed 0
+line 0 trail 0 nl 0 height 410a9fbe base 40d6872b trimmed 0
+clusters hr 00000000 n 16 00000000/1/11100 3fe24dd4/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/11100 00000000/1/00000 00000000/1/01000 00000000/1/01000 00000000/1/01000 00000000/1/11100 40872b02/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/11000 40872b02/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 42ddc290 wtrail 42ddc290 height 424fef9e lines 1 depth 1
+line 7 trail 0 nl 0 height 424fef9e base 4220e560 trimmed 0
+clusters hr 00000000 n 7 00000000/1/01000 00000000/1/11000 422b126f/1/00000 00000000/1/01000 00000000/1/11000 41cac083/1/00000 422b126f/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 42700000 wtrail 42700000 height 4181f5c2 lines 1 depth 1
+line 2 trail 1 nl 0 height 4181f5c2 base 41491eb8 trimmed 0
+clusters hr 00000000 n 2 42700000/1/01000 00000000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 41533333 wtrail 41533333 height 41d8999a lines 1 depth 1
+line 3 trail 0 nl 0 height 41d8999a base 41a7999a trimmed 0
+clusters hr 00000000 n 3 00000000/1/01000 00000000/1/11000 41533333/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 51
+metrics hr 00000000 left 80000000 top 00000000 width 43a20000 wtrail 43a20000 height 41e9ed91 lines 1 depth 1
+line 13 trail 0 nl 0 height 41e9ed91 base 41b5020c trimmed 0
+clusters hr 00000000 n 13 00000000/1/11000 40bef1aa/1/00000 40bef1aa/1/00000 40bef1aa/1/00000 00000000/1/11000 42b432b0/1/11000 41641894/1/00000 00000000/1/00000 42bb7cee/1/11000 40bef1aa/1/00000 41641894/1/00000 42af8dd4/1/11000 00000000/1/10000
+case layout-breaks-4
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 411a5e36 wtrail 411a5e36 height 4179db22 lines 1 depth 1
+line 2 trail 0 nl 0 height 4179db22 base 411ced91 trimmed 0
+clusters hr 00000000 n 2 4047ae15/1/10000 40d0e561/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 419e7cee wtrail 41e4020c height 41abc6a8 lines 2 depth 1
+line 1 trail 1 nl 1 height 412bc6a8 base 40d7c6a8 trimmed 0
+line 5 trail 1 nl 0 height 412bc6a8 base 40d7c6a8 trimmed 0
+clusters hr 00000000 n 6 00000000/1/11100 410b0a3d/1/11000 408f9db2/1/00000 408f9db2/1/00000 400947ae/1/00000 410b0a3d/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 4235f7d0 wtrail 42ac72b0 height 4325eb84 lines 5 depth 1
+line 2 trail 2 nl 2 height 4204bc6a base 41a6bc6a trimmed 0
+line 3 trail 1 nl 0 height 4204bc6a base 41a6bc6a trimmed 0
+line 4 trail 2 nl 0 height 4204bc6a base 41a6bc6a trimmed 0
+line 4 trail 1 nl 0 height 4204bc6a base 41a6bc6a trimmed 0
+line 1 trail 0 nl 0 height 4204bc6a base 41a6bc6a trimmed 0
+clusters hr 00000000 n 14 00000000/1/01000 00000000/1/11100 41d6e148/1/11000 41950e57/1/00000 41d6e148/1/11000 41950e57/1/00000 415df3b7/1/00000 41d6e148/1/01000 41d6e148/1/11000 415df3b7/1/00000 41d6e148/1/11000 00000000/1/00000 41d6e148/1/11000 415df3b7/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 419970a4 wtrail 423b51ec height 4288a3d7 lines 2 depth 1
+line 3 trail 2 nl 2 height 4208a3d7 base 41aba3d7 trimmed 0
+line 2 trail 1 nl 0 height 4208a3d7 base 41aba3d7 trimmed 0
+clusters hr 00000000 n 5 40da6666/1/00000 00000000/1/01000 00000000/1/11100 419970a4/1/00000 41dd3333/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 42649ba6 wtrail 42649ba6 height 42145a1d lines 1 depth 1
+line 3 trail 0 nl 0 height 42145a1d base 41ba5a1d trimmed 0
+clusters hr 00000000 n 3 41a6978d/1/00000 41a6978d/1/00000 41781062/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 52
+metrics hr 00000000 left 80000000 top 00000000 width 3fe0a3d6 wtrail 410dd70a height 410c8b44 lines 1 depth 1
+line 2 trail 1 nl 0 height 410c8b44 base 40b08b44 trimmed 0
+clusters hr 00000000 n 2 3fe0a3d6/1/00000 40e3851e/1/11000
+case layout-breaks-5
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 43487000 wtrail 43487000 height 43604000 lines 4 depth 1
+line 1 trail 1 nl 1 height 42604000 base 422bc000 trimmed 0
+line 3 trail 1 nl 1 height 42604000 base 422bc000 trimmed 0
+line 8 trail 2 nl 2 height 42604000 base 422bc000 trimmed 0
+line 2 trail 2 nl 0 height 42604000 base 422bc000 trimmed 0
+clusters hr 00000000 n 14 00000000/1/11100 41250000/1/00000 4222c000/1/00000 00000000/1/11100 41de0000/1/11000 4222c000/1/00000 41de0000/1/11000 42190000/1/00000 41de0000/1/11000 42190000/1/00000 00000000/1/01000 00000000/1/11100 41de0000/1/01000 41de0000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 41bf4000 wtrail 42502000 height 432f3200 lines 5 depth 1
+line 5 trail 5 nl 2 height 420c2800 base 41d6b000 trimmed 0
+line 4 trail 3 nl 2 height 420c2800 base 41d6b000 trimmed 0
+line 2 trail 2 nl 2 height 420c2800 base 41d6b000 trimmed 0
+line 3 trail 2 nl 1 height 420c2800 base 41d6b000 trimmed 0
+line 2 trail 1 nl 0 height 420c2800 base 41d6b000 trimmed 0
+clusters hr 00000000 n 16 418ac000/1/01000 418ac000/1/01000 418ac000/1/01000 00000000/1/01000 00000000/1/11100 41bf4000/1/00000 418ac000/1/01000 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 41bf4000/1/00000 418ac000/1/01000 00000000/1/11100 40ce4000/1/00000 418ac000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 42fa8000 wtrail 42fa8000 height 42158000 lines 2 depth 1
+line 4 trail 2 nl 2 height 41958000 base 41650000 trimmed 0
+line 8 trail 0 nl 0 height 41958000 base 41650000 trimmed 0
+clusters hr 00000000 n 12 414c0000/1/10000 40040000/1/00000 00000000/1/01000 00000000/1/11100 41590000/1/00000 4249c000/1/11000 41590000/1/00000 41590000/1/00000 41140000/1/01000 41140000/1/11000 41590000/1/00000 40040000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 43140000 wtrail 43140000 height 432cdc00 lines 4 depth 1
+line 2 trail 2 nl 2 height 422cdc00 base 42046400 trimmed 0
+line 2 trail 1 nl 1 height 422cdc00 base 42046400 trimmed 0
+line 2 trail 2 nl 1 height 422cdc00 base 42046400 trimmed 0
+line 2 trail 0 nl 0 height 422cdc00 base 42046400 trimmed 0
+clusters hr 00000000 n 8 00000000/1/01000 00000000/1/11100 43140000/1/01000 00000000/1/11100 41ab2000/1/01000 00000000/1/11100 41ab2000/1/11000 41fae800/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 41bc7000 wtrail 421ca800 height 42283000 lines 4 depth 1
+line 1 trail 1 nl 1 height 41283000 base 4100d000 trimmed 0
+line 4 trail 2 nl 2 height 41283000 base 4100d000 trimmed 0
+line 10 trail 5 nl 2 height 41283000 base 4100d000 trimmed 0
+line 1 trail 1 nl 0 height 41283000 base 4100d000 trimmed 0
+clusters hr 00000000 n 16 00000000/1/11100 40a68000/1/11000 3ff78000/1/00000 00000000/1/01000 00000000/1/11100 3ff78000/1/00000 3f948000/1/00000 40f42000/1/00000 40a68000/1/11000 40f42000/1/00000 40a68000/1/01000 40a68000/1/01000 40a68000/1/01000 00000000/1/01000 00000000/1/11100 40a68000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 53
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 41140000 height 41158000 lines 1 depth 1
+line 2 trail 2 nl 0 height 41158000 base 40e50000 trimmed 0
+clusters hr 00000000 n 2 40940000/1/01000 40940000/1/11000
+case layout-breaks-6
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 42452200 wtrail 42452200 height 4230cb80 lines 1 depth 1
+line 4 trail 0 nl 0 height 4230cb80 base 41db8700 trimmed 0
+clusters hr 00000000 n 4 41301c00/1/01000 41301c00/1/11000 00000000/1/00000 41da2800/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 42300000 wtrail 42300000 height 41c77600 lines 2 depth 1
+line 6 trail 2 nl 2 height 41477600 base 40f7ac00 trimmed 0
+line 0 trail 0 nl 0 height 41477600 base 40f7ac00 trimmed 0
+clusters hr 00000000 n 6 40b3f400/1/00000 4046b000/1/11000 00000000/1/00000 420d1680/1/01000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 432b6d40 wtrail 432b6d40 height 43013240 lines 3 depth 1
+line 3 trail 2 nl 2 height 422c4300 base 41d5e600 trimmed 0
+line 3 trail 2 nl 2 height 422c4300 base 41d5e600 trimmed 0
+line 2 trail 0 nl 0 height 422c4300 base 41d5e600 trimmed 0
+clusters hr 00000000 n 8 419b6a00/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/00000 00000000/1/01000 00000000/1/11100 43180000/1/01000 419b6a00/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 42fca100 wtrail 430e1e80 height 42be6500 lines 3 depth 1
+line 5 trail 3 nl 1 height 41fddc00 base 419d9c00 trimmed 0
+line 3 trail 2 nl 2 height 41fddc00 base 419d9c00 trimmed 0
+line 2 trail 1 nl 0 height 41fddc00 base 419d9c00 trimmed 0
+clusters hr 00000000 n 10 42e00000/1/01000 41650800/1/00000 40fce000/1/01000 40fce000/1/01000 00000000/1/11100 42e00000/1/01000 00000000/1/01000 00000000/1/11100 42e00000/1/01000 40fce000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 41a49f00 wtrail 41a49f00 height 42673180 lines 3 depth 1
+line 1 trail 1 nl 1 height 419a2100 base 413f6200 trimmed 0
+line 3 trail 1 nl 1 height 419a2100 base 413f6200 trimmed 0
+line 0 trail 0 nl 0 height 419a2100 base 413f6200 trimmed 0
+clusters hr 00000000 n 4 00000000/1/11100 410b0e00/1/10000 413e3000/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 54
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 00000000 height 41355400 lines 1 depth 1
+line 2 trail 0 nl 0 height 41355400 base 40e12800 trimmed 0
+clusters hr 00000000 n 2 00000000/1/00000 00000000/1/10000
+case layout-breaks-7
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 42036880 wtrail 42036880 height 42122480 lines 1 depth 1
+line 1 trail 0 nl 0 height 42122480 base 41c36400 trimmed 0
+clusters hr 00000000 n 1 42036880/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 42100000 wtrail 42100000 height 42206680 lines 5 depth 1
+line 2 trail 0 nl 0 height 41005200 base 40ab9000 trimmed 0
+line 2 trail 0 nl 0 height 41005200 base 40ab9000 trimmed 0
+line 2 trail 1 nl 1 height 41005200 base 40ab9000 trimmed 0
+line 2 trail 1 nl 1 height 41005200 base 40ab9000 trimmed 0
+line 0 trail 0 nl 0 height 41005200 base 40ab9000 trimmed 0
+clusters hr 00000000 n 8 41037c00/1/00000 41de4200/1/11000 40011800/1/00000 4207ee80/1/11000 41037c00/1/00000 00000000/1/11100 40011800/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 41c82800 wtrail 41c82800 height 41ab1800 lines 1 depth 1
+line 2 trail 0 nl 0 height 41ab1800 base 4164c000 trimmed 0
+clusters hr 00000000 n 2 4046c000/1/11000 41af5000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 43580000 wtrail 43580000 height 42905c40 lines 3 depth 1
+line 1 trail 1 nl 1 height 41c07b00 base 4180ac00 trimmed 0
+line 3 trail 1 nl 1 height 41c07b00 base 4180ac00 trimmed 0
+line 3 trail 0 nl 0 height 41c07b00 base 4180ac00 trimmed 0
+clusters hr 00000000 n 7 00000000/1/11100 40730000/1/00000 42d06800/1/01000 00000000/1/11100 42d80000/1/01000 40730000/1/00000 42d06800/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 41cb6100 wtrail 41d8d600 height 420b0380 lines 3 depth 1
+line 6 trail 3 nl 2 height 41395a00 base 40f7d000 trimmed 0
+line 2 trail 2 nl 2 height 41395a00 base 40f7d000 trimmed 0
+line 0 trail 0 nl 0 height 41395a00 base 40f7d000 trimmed 0
+clusters hr 00000000 n 8 413dec00/1/00000 3fd75000/1/11000 413dec00/1/00000 3fd75000/1/01000 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 55
+metrics hr 00000000 left 80000000 top 00000000 width 417a3200 wtrail 418ca000 height 41d5de00 lines 2 depth 1
+line 4 trail 2 nl 1 height 4155de00 base 410ef800 trimmed 0
+line 0 trail 0 nl 0 height 4155de00 base 410ef800 trimmed 0
+clusters hr 00000000 n 4 3ff87000/1/11000 415b2400/1/00000 3ff87000/1/01000 00000000/1/11100
+case layout-breaks-8
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 41ad6000 wtrail 41ad6000 height 42ecf180 lines 5 depth 1
+line 1 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 6 trail 2 nl 2 height 41bd8e00 base 4174ec00 trimmed 0
+line 1 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 2 trail 2 nl 2 height 41bd8e00 base 4174ec00 trimmed 0
+line 0 trail 0 nl 0 height 41bd8e00 base 4174ec00 trimmed 0
+clusters hr 00000000 n 10 00000000/1/11100 40ad6000/1/00000 40ad6000/1/00000 40ad6000/1/00000 40ad6000/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/11100 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 41ad6000 wtrail 41ad6000 height 42bd8e00 lines 4 depth 1
+line 5 trail 2 nl 2 height 41bd8e00 base 4174ec00 trimmed 0
+line 4 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 5 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 1 trail 0 nl 0 height 41bd8e00 base 4174ec00 trimmed 0
+clusters hr 00000000 n 15 40ad6000/1/01000 40ad6000/1/11000 40ad6000/1/00000 00000000/1/01000 00000000/1/11100 40ad6000/1/11000 40ad6000/1/00000 40ad6000/1/00000 00000000/1/11100 40ad6000/1/00000 40ad6000/1/00000 40ad6000/1/11000 40ad6000/1/00000 00000000/1/11100 40ad6000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 42980000 wtrail 42980000 height 430e2a80 lines 6 depth 1
+line 2 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 1 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 2 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 3 trail 2 nl 2 height 41bd8e00 base 4174ec00 trimmed 0
+line 2 trail 1 nl 1 height 41bd8e00 base 4174ec00 trimmed 0
+line 3 trail 0 nl 0 height 41bd8e00 base 4174ec00 trimmed 0
+clusters hr 00000000 n 13 40ad6000/1/00000 00000000/1/11100 00000000/1/11100 40ad6000/1/00000 00000000/1/11100 42980000/1/01000 00000000/1/01000 00000000/1/11100 40ad6000/1/00000 00000000/1/11100 40ad6000/1/01000 40ad6000/1/11000 40ad6000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 42d90400 wtrail 42d90400 height 41bd8e00 lines 1 depth 1
+line 12 trail 0 nl 0 height 41bd8e00 base 4174ec00 trimmed 0
+clusters hr 00000000 n 12 40ad6000/1/00000 40ad6000/1/10000 40ad6000/1/00000 40ad6000/1/10000 40ad6000/1/00000 4243a400/1/01000 40ad6000/1/10000 40ad6000/1/00000 40ad6000/1/11000 40ad6000/1/00000 40ad6000/1/00000 40ad6000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 42700000 wtrail 42700000 height 42bb0f80 lines 5 depth 1
+line 1 trail 1 nl 1 height 4195a600 base 41415c00 trimmed 0
+line 6 trail 2 nl 2 height 4195a600 base 41415c00 trimmed 0
+line 2 trail 2 nl 2 height 4195a600 base 41415c00 trimmed 0
+line 4 trail 2 nl 2 height 4195a600 base 41415c00 trimmed 0
+line 0 trail 0 nl 0 height 4195a600 base 41415c00 trimmed 0
+clusters hr 00000000 n 13 00000000/1/11100 4088e000/1/00000 4088e000/1/00000 4088e000/1/11000 4088e000/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 4088e000/1/11000 425ee400/1/01000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 56
+metrics hr 00000000 left 80000000 top 00000000 width 42400000 wtrail 42400000 height 41ef7000 lines 4 depth 1
+line 2 trail 1 nl 1 height 40ef7000 base 409ab000 trimmed 0
+line 4 trail 2 nl 2 height 40ef7000 base 409ab000 trimmed 0
+line 9 trail 1 nl 1 height 40ef7000 base 409ab000 trimmed 0
+line 0 trail 0 nl 0 height 40ef7000 base 409ab000 trimmed 0
+clusters hr 00000000 n 15 3fdb0000/1/00000 00000000/1/11100 3fdb0000/1/00000 41b25000/1/01000 00000000/1/01000 00000000/1/11100 3fdb0000/1/11000 41b25000/1/11000 3fdb0000/1/00000 3fdb0000/1/00000 3fdb0000/1/00000 3fdb0000/1/00000 3fdb0000/1/00000 41772000/1/01000 00000000/1/11100
+case layout-breaks-9
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 00000000 height 43109800 lines 4 depth 1
+line 2 trail 1 nl 1 height 42109800 base 41c6ca00 trimmed 0
+line 1 trail 1 nl 1 height 42109800 base 41c6ca00 trimmed 0
+line 2 trail 1 nl 1 height 42109800 base 41c6ca00 trimmed 0
+line 0 trail 0 nl 0 height 42109800 base 41c6ca00 trimmed 0
+clusters hr 00000000 n 5 00000000/1/00000 00000000/1/11100 00000000/1/11100 00000000/1/00000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 43000000 wtrail 431b4000 height 43254000 lines 4 depth 1
+line 3 trail 2 nl 2 height 42254000 base 41e33000 trimmed 0
+line 2 trail 1 nl 0 height 42254000 base 41e33000 trimmed 0
+line 3 trail 1 nl 1 height 42254000 base 41e33000 trimmed 0
+line 1 trail 1 nl 0 height 42254000 base 41e33000 trimmed 0
+clusters hr 00000000 n 9 43000000/1/01000 00000000/1/01000 00000000/1/11100 43000000/1/01000 41da0000/1/11000 4103a000/1/10000 40fa8000/1/00000 00000000/1/11100 41da0000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 43040000 wtrail 43201a00 height 432a6a00 lines 4 depth 1
+line 3 trail 3 nl 2 height 422a6a00 base 41ea4980 trimmed 0
+line 7 trail 2 nl 2 height 422a6a00 base 41ea4980 trimmed 0
+line 2 trail 2 nl 1 height 422a6a00 base 41ea4980 trimmed 0
+line 2 trail 1 nl 0 height 422a6a00 base 41ea4980 trimmed 0
+clusters hr 00000000 n 14 41e0d000/1/01000 00000000/1/01000 00000000/1/11100 41e0d000/1/11000 414fab00/1/00000 41e0d000/1/11000 00000000/1/00000 414fab00/1/00000 00000000/1/01000 00000000/1/11100 41e0d000/1/01000 00000000/1/11100 43040000/1/01000 41e0d000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 432539f0 wtrail 4344bbf0 height 423f1200 lines 1 depth 1
+line 12 trail 1 nl 0 height 423f1200 base 420357c0 trimmed 0
+clusters hr 00000000 n 12 41183100/1/00000 41183100/1/00000 41183100/1/10000 4110d200/1/00000 4168d700/1/00000 41fc1000/1/11000 4110d200/1/00000 41183100/1/00000 41fc1000/1/01000 41fc1000/1/11000 00000000/1/00000 41fc1000/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 40a46400 wtrail 42239c80 height 4258e400 lines 2 depth 1
+line 5 trail 4 nl 2 height 41d8e400 base 41951780 trimmed 0
+line 0 trail 0 nl 0 height 41d8e400 base 41951780 trimmed 0
+clusters hr 00000000 n 5 40a46400/1/00000 418f1000/1/01000 418f1000/1/01000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 57
+metrics hr 00000000 left 80000000 top 00000000 width 428d2280 wtrail 428d2280 height 4339e800 lines 4 depth 1
+line 2 trail 2 nl 2 height 4239e800 base 41ff9600 trimmed 0
+line 3 trail 3 nl 2 height 4239e800 base 41ff9600 trimmed 0
+line 2 trail 1 nl 1 height 4239e800 base 41ff9600 trimmed 0
+line 4 trail 0 nl 0 height 4239e800 base 41ff9600 trimmed 0
+clusters hr 00000000 n 11 00000000/1/01000 00000000/1/11100 41f54000/1/01000 00000000/1/01000 00000000/1/11100 41628c00/1/00000 00000000/1/11100 41f54000/1/01000 41f54000/1/11000 41141400/1/10000 00000000/1/10000
+case layout-breaks-10
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 4348bc6a wtrail 4348bc6a height 42cb322c lines 2 depth 1
+line 9 trail 2 nl 2 height 424b322c base 42190312 trimmed 0
+line 2 trail 1 nl 0 height 424b322c base 42190312 trimmed 0
+clusters hr 00000000 n 11 41fddf3c/1/01000 41fddf3c/1/01000 41fddf3c/1/11000 41587ae2/1/00000 425d126e/1/11000 4192f1aa/1/00000 4192f1aa/1/00000 00000000/1/01000 00000000/1/11100 41587ae2/1/00000 41fddf3c/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 417e4dd2 wtrail 417e4dd2 height 4205cfdf lines 3 depth 1
+line 6 trail 2 nl 2 height 41326a7f base 41065a1d trimmed 0
+line 4 trail 4 nl 2 height 41326a7f base 41065a1d trimmed 0
+line 1 trail 1 nl 0 height 41326a7f base 41065a1d trimmed 0
+clusters hr 00000000 n 11 407a8f5b/1/00000 407a8f5b/1/10000 40810624/1/00000 40810624/1/00000 00000000/1/01000 00000000/1/11100 40dee978/1/01000 40dee978/1/01000 00000000/1/01000 00000000/1/11100 40dee978/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 415eb853 wtrail 421ac084 height 421e978e lines 1 depth 1
+line 2 trail 1 nl 0 height 421e978e base 41eed917 trimmed 0
+clusters hr 00000000 n 2 415eb853/1/00000 41c624de/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 41bbeb84 wtrail 41bbeb84 height 42b26a7f lines 4 depth 1
+line 2 trail 2 nl 2 height 41b26a7f base 41865a1d trimmed 0
+line 4 trail 1 nl 1 height 41b26a7f base 41865a1d trimmed 0
+line 4 trail 3 nl 2 height 41b26a7f base 41865a1d trimmed 0
+line 2 trail 0 nl 0 height 41b26a7f base 41865a1d trimmed 0
+clusters hr 00000000 n 12 00000000/1/01000 00000000/1/11100 40fa8f5b/1/00000 40fa8f5b/1/00000 40fa8f5b/1/00000 00000000/1/11100 40fa8f5b/1/00000 415ee978/1/01000 00000000/1/01000 00000000/1/11100 40fa8f5b/1/10000 40be147a/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 42b347ad wtrail 42b347ad height 4305cfdf lines 3 depth 1
+line 4 trail 4 nl 2 height 42326a7f base 42065a1d trimmed 0
+line 6 trail 2 nl 2 height 42326a7f base 42065a1d trimmed 0
+line 0 trail 0 nl 0 height 42326a7f base 42065a1d trimmed 0
+clusters hr 00000000 n 10 41dee978/1/01000 41dee978/1/01000 00000000/1/01000 00000000/1/11100 41dee978/1/01000 41dee978/1/11000 41920418/1/00000 417a8f5b/1/00000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 97
+metrics hr 00000000 left 80000000 top 00000000 width 00000000 wtrail 420e6a7f height 4263f9db lines 1 depth 1
+line 1 trail 1 nl 0 height 4263f9db base 422bac08 trimmed 0
+clusters hr 00000000 n 1 420e6a7f/1/11000
+case layout-breaks-11
+dwfont analyze hr 00000000 supported 1 file 2 face 1 faces 1
+dwfont face hr 00000000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 40d68000 wtrail 40d68000 height 413e2000 lines 3 depth 1
+line 3 trail 1 nl 1 height 407d8000 base 40508000 trimmed 0
+line 1 trail 1 nl 1 height 407d8000 base 40508000 trimmed 0
+line 3 trail 0 nl 0 height 407d8000 base 40508000 trimmed 0
+clusters hr 00000000 n 7 4096c000/1/00000 3fde0000/1/00000 00000000/1/11100 00000000/1/11100 401f0000/1/00000 401f0000/1/00000 3fde0000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 43300000 wtrail 43300000 height 42e86000 lines 4 depth 1
+line 2 trail 2 nl 2 height 41e86000 base 41bf2000 trimmed 0
+line 4 trail 3 nl 2 height 41e86000 base 41bf2000 trimmed 0
+line 2 trail 2 nl 2 height 41e86000 base 41bf2000 trimmed 0
+line 4 trail 0 nl 0 height 41e86000 base 41bf2000 trimmed 0
+clusters hr 00000000 n 12 00000000/1/01000 00000000/1/11100 420a3000/1/00000 4204b000/1/01000 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 414b8000/1/00000 414b8000/1/00000 414b8000/1/00000 4309d800/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 432bea00 wtrail 432bea00 height 4255e400 lines 3 depth 1
+line 2 trail 2 nl 2 height 418e9800 base 416a9000 trimmed 0
+line 1 trail 1 nl 1 height 418e9800 base 416a9000 trimmed 0
+line 6 trail 0 nl 0 height 418e9800 base 416a9000 trimmed 0
+clusters hr 00000000 n 9 00000000/1/01000 00000000/1/11100 00000000/1/11100 41a99800/1/00000 42ad9a00/1/11000 4132e000/1/00000 41a2d800/1/11000 41a99800/1/00000 4132e000/1/10000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 430c0000 wtrail 430c0000 height 41b8d800 lines 1 depth 1
+line 3 trail 0 nl 0 height 41b8d800 base 41980800 trimmed 0
+clusters hr 00000000 n 3 41dbd800/1/00000 4167e000/1/00000 42c40e00/1/11000
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 424e4000 wtrail 42af8000 height 433e2000 lines 6 depth 1
+line 4 trail 2 nl 1 height 41fd8000 base 41d08000 trimmed 0
+line 5 trail 2 nl 2 height 41fd8000 base 41d08000 trimmed 0
+line 2 trail 2 nl 2 height 41fd8000 base 41d08000 trimmed 0
+line 2 trail 2 nl 2 height 41fd8000 base 41d08000 trimmed 0
+line 4 trail 2 nl 2 height 41fd8000 base 41d08000 trimmed 0
+line 0 trail 0 nl 0 height 41fd8000 base 41d08000 trimmed 0
+clusters hr 00000000 n 17 4216c000/1/00000 415e0000/1/00000 4210c000/1/01000 00000000/1/11100 00000000/1/00000 4210c000/1/11000 00000000/1/00000 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 4210c000/1/11000 00000000/1/00000 00000000/1/01000 00000000/1/11100
+dwlayout families 1 hr 00000000 name 75 105 107 105 122 97 107 101 32 102 101 52 48 48 48 98
+metrics hr 00000000 left 80000000 top 00000000 width 42900000 wtrail 42900000 height 423e2000 lines 4 depth 1
+line 2 trail 2 nl 2 height 413e2000 base 411c6000 trimmed 0
+line 2 trail 2 nl 2 height 413e2000 base 411c6000 trimmed 0
+line 3 trail 2 nl 2 height 413e2000 base 411c6000 trimmed 0
+line 4 trail 0 nl 0 height 413e2000 base 411c6000 trimmed 0
+clusters hr 00000000 n 11 00000000/1/01000 00000000/1/11100 00000000/1/01000 00000000/1/11100 42900000/1/01000 00000000/1/01000 00000000/1/11100 41592000/1/11000 00000000/1/10000 40a68000/1/00000 40ee8000/1/10000
 case breakpair-0
 dwbreak hr 00000000
 breaks 2200 2100
