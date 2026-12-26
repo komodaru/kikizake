@@ -5,6 +5,8 @@
 //! The file is what a linker makes: `__PAGEZERO`, `__TEXT`, `__DATA_CONST` with the slots that
 //! dyld fills (chained fixups), `__LINKEDIT`, `LC_MAIN`, `/usr/lib/dyld` and libSystem.
 
+use std::cmp::Ordering;
+
 use crate::macho::described;
 
 /// Where the file is put, before the slide.
@@ -75,10 +77,11 @@ enum Function {
     Feof,
     Ferror,
     Atexit,
+    Qsort,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 57] = [
+const FUNCTIONS: [(Function, &str); 58] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -136,11 +139,12 @@ const FUNCTIONS: [(Function, &str); 57] = [
     (Function::Feof, "_feof"),
     (Function::Ferror, "_ferror"),
     (Function::Atexit, "_atexit"),
+    (Function::Qsort, "_qsort"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 57;
-const MISSING_SLOT: u32 = 58;
-const SLOT_COUNT: usize = 59;
+const TEXT_SLOT: u32 = 58;
+const MISSING_SLOT: u32 = 59;
+const SLOT_COUNT: usize = 60;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -304,6 +308,9 @@ enum Step {
     Failed,
     /// add what atexit(a function that puts the name, then does `after`) gave
     Later(&'static str, After),
+    /// qsort of `count` elements of 8 bytes (a key, then the number of its first place) with a
+    /// function that printfs the numbers of the two it compares; then printf of the numbers
+    Sorted(u8, Keys),
 }
 
 /// What a function given to atexit does after its puts.
@@ -318,8 +325,43 @@ enum After {
     Register,
 }
 
+/// The keys of the elements that are sorted.
+#[derive(Clone, Copy, Debug)]
+enum Keys {
+    Rising,
+    Falling,
+    Same,
+    /// (i * 37 + 11) modulo the number
+    Mixed(u8),
+    /// rising to the middle, then falling
+    Hill,
+    /// rising, but the last one is the least
+    LastLeast,
+}
+
+impl Keys {
+    fn key(self, at: u8, count: u8) -> u32 {
+        let at = u32::from(at);
+        let count = u32::from(count);
+        match self {
+            Self::Rising => at,
+            Self::Falling => count.saturating_sub(at),
+            Self::Same => 5,
+            Self::Mixed(modulus) => at.saturating_mul(37).saturating_add(11).checked_rem(u32::from(modulus)).unwrap_or(0),
+            Self::Hill => at.min(count.saturating_sub(at)),
+            Self::LastLeast => {
+                if at.saturating_add(1) == count {
+                    0
+                } else {
+                    at.saturating_add(1)
+                }
+            }
+        }
+    }
+}
+
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 143] = [
+const CASES: [(&str, &[Step]); 171] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -463,6 +505,34 @@ const CASES: [(&str, &[Step]); 143] = [
     ("atexit_nested", &[Step::Later("one", After::Return), Step::Later("two", After::Register)]),
     ("atexit_status", &[Step::Later("one", After::Return), Step::Add(5)]),
     ("atexit_stream", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Later("one", After::Return)]),
+    ("qsort_mixed_0", &[Step::Sorted(0, Keys::Mixed(101))]),
+    ("qsort_mixed_1", &[Step::Sorted(1, Keys::Mixed(101))]),
+    ("qsort_mixed_2", &[Step::Sorted(2, Keys::Mixed(101))]),
+    ("qsort_mixed_3", &[Step::Sorted(3, Keys::Mixed(101))]),
+    ("qsort_mixed_7", &[Step::Sorted(7, Keys::Mixed(101))]),
+    ("qsort_mixed_8", &[Step::Sorted(8, Keys::Mixed(101))]),
+    ("qsort_mixed_13", &[Step::Sorted(13, Keys::Mixed(101))]),
+    ("qsort_mixed_40", &[Step::Sorted(40, Keys::Mixed(101))]),
+    ("qsort_mixed_41", &[Step::Sorted(41, Keys::Mixed(101))]),
+    ("qsort_mixed_64", &[Step::Sorted(64, Keys::Mixed(101))]),
+    ("qsort_rising_7", &[Step::Sorted(7, Keys::Rising)]),
+    ("qsort_rising_20", &[Step::Sorted(20, Keys::Rising)]),
+    ("qsort_rising_50", &[Step::Sorted(50, Keys::Rising)]),
+    ("qsort_falling_7", &[Step::Sorted(7, Keys::Falling)]),
+    ("qsort_falling_20", &[Step::Sorted(20, Keys::Falling)]),
+    ("qsort_falling_50", &[Step::Sorted(50, Keys::Falling)]),
+    ("qsort_same_7", &[Step::Sorted(7, Keys::Same)]),
+    ("qsort_same_20", &[Step::Sorted(20, Keys::Same)]),
+    ("qsort_same_50", &[Step::Sorted(50, Keys::Same)]),
+    ("qsort_few_7", &[Step::Sorted(7, Keys::Mixed(3))]),
+    ("qsort_few_20", &[Step::Sorted(20, Keys::Mixed(3))]),
+    ("qsort_few_50", &[Step::Sorted(50, Keys::Mixed(3))]),
+    ("qsort_hill_7", &[Step::Sorted(7, Keys::Hill)]),
+    ("qsort_hill_20", &[Step::Sorted(20, Keys::Hill)]),
+    ("qsort_hill_50", &[Step::Sorted(50, Keys::Hill)]),
+    ("qsort_last_7", &[Step::Sorted(7, Keys::LastLeast)]),
+    ("qsort_last_20", &[Step::Sorted(20, Keys::LastLeast)]),
+    ("qsort_last_50", &[Step::Sorted(50, Keys::LastLeast)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -631,6 +701,59 @@ impl Code {
         self.put(&back.wrapping_neg().to_le_bytes());
         self.call(Function::Atexit);
         self.take();
+    }
+
+    /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
+    /// over it, and printfs the numbers in their order.
+    fn sorted(&mut self, count: u8, keys: Keys) {
+        let room = u32::from(count).saturating_mul(8).saturating_add(15) & !15;
+        self.put(&[0x48, 0x81, 0xEC]); // sub rsp, room
+        self.put(&room.to_le_bytes());
+        // the elements lie behind a jump over them, and are copied onto the stack
+        let elements: Vec<u8> = (0..count).flat_map(|at| (u64::from(at) << 32 | u64::from(keys.key(at, count))).to_le_bytes()).collect();
+        self.put(&[0xE9]);
+        self.put(&u32::try_from(elements.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&elements);
+        self.put(&[0x48, 0x8D, 0x35]); // lea rsi, [rip - the elements and this instruction]
+        let back = u32::try_from(elements.len().saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.put(&[0x48, 0x89, 0xE7, 0xB9, count, 0, 0, 0, 0xFC, 0xF3, 0x48, 0xA5]); // mov rdi, rsp; mov ecx; cld; rep movsq
+        // the function, whose slots are right for where it will lie
+        let start = self.0.len().saturating_add(5);
+        let mut body = Code(vec![0; start]);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.put(&[0x8B, 0x56, 0x04, 0x8B, 0x07, 0x2B, 0x06]); // mov edx, [rsi+4]; mov eax, [rdi]; sub eax, [rsi]
+        body.put(&[0x89, 0x04, 0x24, 0x8B, 0x77, 0x04]); // mov [rsp], eax; mov esi, [rdi+4]
+        body.show(b"%d,%d;");
+        body.put(&[0x8B, 0x04, 0x24, 0x48, 0x83, 0xC4, 0x08, 0xC3]); // mov eax, [rsp]; add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&function);
+        self.put(&[0x48, 0x89, 0xE7, 0xBE, count, 0, 0, 0, 0xBA, 8, 0, 0, 0]); // mov rdi, rsp; mov esi; mov edx, 8
+        // lea rcx, [rip - the function and the instructions since it]
+        self.put(&[0x48, 0x8D, 0x0D]);
+        let back = u32::try_from(function.len().saturating_add(13).saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.call(Function::Qsort);
+        self.put(&[0x45, 0x31, 0xE4]); // xor r12d, r12d
+        let top = self.0.len();
+        self.put(&[0x41, 0x83, 0xFC, count, 0x73, 0]); // cmp r12d, count; jae past the loop
+        let body = self.0.len();
+        self.put(&[0x42, 0x8B, 0x74, 0xE4, 0x04]); // mov esi, [rsp + r12 * 8 + 4]
+        self.show(b"%d ");
+        self.put(&[0x41, 0xFF, 0xC4, 0xEB, 0]); // inc r12d; jmp to the top
+        let end = self.0.len();
+        let [forward, ..] = end.saturating_sub(body).to_le_bytes();
+        let [again, ..] = end.saturating_sub(top).to_le_bytes();
+        if let Some(jump) = self.0.get_mut(body.saturating_sub(1)) {
+            *jump = forward;
+        }
+        if let Some(jump) = self.0.last_mut() {
+            *jump = again.wrapping_neg();
+        }
+        self.put(&[0x48, 0x81, 0xC4]); // add rsp, room
+        self.put(&room.to_le_bytes());
     }
 
     /// mov rdi, r15: the stream
@@ -1052,6 +1175,7 @@ impl Code {
                 self.show(b"%ld;");
             }
             Step::Later(name, after) => self.later(name, after),
+            Step::Sorted(count, keys) => self.sorted(count, keys),
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
@@ -1225,6 +1349,19 @@ fn file(code: &[u8]) -> Vec<u8> {
     out
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{CASES, CODE, SLOTS, long, main_of};
+
+    /// The code of a `main` ends before the slots, or dyld's writes would land in it.
+    #[test]
+    fn the_code_of_every_case_fits() {
+        for (name, steps) in CASES {
+            assert!(CODE.saturating_add(long(main_of(steps).len())).saturating_add(64) <= SLOTS, "{name}");
+        }
+    }
+}
+
 fn files() -> Vec<(String, Vec<u8>)> {
     CASES.iter().map(|(name, steps)| ((*name).to_owned(), file(&main_of(steps)))).collect()
 }
@@ -1380,6 +1517,21 @@ impl Run {
     /// One printf, whose arguments stdio takes as one piece per part.
     fn printed(&mut self, text: &str) {
         self.print(text.as_bytes());
+    }
+
+    fn sorted(&mut self, count: u8, keys: Keys) {
+        let mut array: Vec<(u32, u8)> = (0..count).map(|at| (keys.key(at, count), at)).collect();
+        let mut shown = Vec::new();
+        sort(&mut array, 0, usize::from(count), 2_u32.saturating_mul(u32::from(count).checked_ilog2().unwrap_or(0)), &mut |left: (u32, u8), right: (u32, u8)| {
+            shown.push(format!("{},{};", left.1, right.1));
+            left.0.cmp(&right.0)
+        });
+        for text in shown {
+            self.printed(&text);
+        }
+        for (_, at) in array {
+            self.printed(&format!("{at} "));
+        }
     }
 
     /// Up to `wanted` bytes of the stream, reading a block at a time; a read that finds
@@ -1866,6 +2018,7 @@ impl Run {
                 self.printed(&format!("{};", u8::from(failed)));
             }
             Step::Later(name, after) => self.later.push((name, after)),
+            Step::Sorted(count, keys) => self.sorted(count, keys),
             Step::Lookup(name) => {
                 let name = name.split('=').next().unwrap_or(name);
                 let found = self.environment.and_then(|entry| {
@@ -1876,6 +2029,186 @@ impl Run {
             }
         }
         None
+    }
+}
+
+type Element = (u32, u8);
+
+fn insertion(array: &mut [Element], first: usize, count: usize, limit: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) -> bool {
+    let mut swaps = 0_usize;
+    for at in first.saturating_add(1)..first.saturating_add(count) {
+        let mut place = at;
+        while place > first && compare(item(array, place.saturating_sub(1)), item(array, place)) == Ordering::Greater {
+            array.swap(place, place.saturating_sub(1));
+            place = place.saturating_sub(1);
+            swaps = swaps.saturating_add(1);
+            if swaps > limit {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+fn median(array: &[Element], [a, b, c]: [usize; 3], compare: &mut dyn FnMut(Element, Element) -> Ordering) -> usize {
+    if compare(item(array, a), item(array, b)) == Ordering::Less {
+        if compare(item(array, b), item(array, c)) == Ordering::Less {
+            b
+        } else if compare(item(array, a), item(array, c)) == Ordering::Less {
+            c
+        } else {
+            a
+        }
+    } else if compare(item(array, b), item(array, c)) == Ordering::Greater {
+        b
+    } else if compare(item(array, a), item(array, c)) == Ordering::Less {
+        a
+    } else {
+        c
+    }
+}
+
+/// The element at `at`. The places are all in the array: one past it would show in the
+/// answers as 255.
+fn item(array: &[Element], at: usize) -> Element {
+    array.get(at).copied().unwrap_or((u32::MAX, u8::MAX))
+}
+
+/// Writes the element at `at`.
+fn set(array: &mut [Element], at: usize, element: Element) {
+    if let Some(slot) = array.get_mut(at) {
+        *slot = element;
+    }
+}
+
+/// The heapsort of Libc (Floyd's form: the hole goes to the bottom, then the kept element up).
+fn heap(array: &mut [Element], first: usize, count: usize, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+    let Some(part) = array.get_mut(first..first.saturating_add(count)) else { return };
+    let under = |node: usize| node.saturating_sub(1);
+    for root in (1..=count / 2).rev() {
+        let mut parent = root;
+        loop {
+            let mut child = parent.saturating_mul(2);
+            if child > count {
+                break;
+            }
+            if child < count && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            if compare(item(part, under(child)), item(part, under(parent))) != Ordering::Greater {
+                break;
+            }
+            part.swap(under(parent), under(child));
+            parent = child;
+        }
+    }
+    for size in (1..count).rev() {
+        let kept = item(part, size);
+        set(part, size, item(part, 0));
+        let mut hole = 1_usize;
+        loop {
+            let mut child = hole.saturating_mul(2);
+            if child > size {
+                break;
+            }
+            if child < size && compare(item(part, under(child)), item(part, child)) == Ordering::Less {
+                child = child.saturating_add(1);
+            }
+            set(part, under(hole), item(part, under(child)));
+            hole = child;
+        }
+        while hole > 1 && compare(kept, item(part, under(hole / 2))) != Ordering::Less {
+            set(part, under(hole), item(part, under(hole / 2)));
+            hole /= 2;
+        }
+        set(part, under(hole), kept);
+    }
+}
+
+/// qsort as the BSD libraries have it (Bentley and McIlroy, "Engineering a Sort Function"):
+/// insertion sort up to 7, the median of 3 (of 9 above 40) as the pivot, the elements equal
+/// to it kept at both ends, insertion sort when nothing was swapped, the smaller side first, heapsort below twice the binary logarithm of the whole count.
+fn sort(array: &mut [Element], mut first: usize, mut count: usize, mut depth: u32, compare: &mut dyn FnMut(Element, Element) -> Ordering) {
+    loop {
+        let Some(deeper) = depth.checked_sub(1) else {
+            heap(array, first, count, compare);
+            return;
+        };
+        depth = deeper;
+        if count <= 7 {
+            insertion(array, first, count, usize::MAX, compare);
+            return;
+        }
+        let mut middle = first.saturating_add(count / 2);
+        let mut low = first;
+        let mut high = first.saturating_add(count.saturating_sub(1));
+        if count > 40 {
+            let step = count / 8;
+            low = median(array, [low, low.saturating_add(step), low.saturating_add(step.saturating_mul(2))], compare);
+            middle = median(array, [middle.saturating_sub(step), middle, middle.saturating_add(step)], compare);
+            high = median(array, [high.saturating_sub(step.saturating_mul(2)), high.saturating_sub(step), high], compare);
+        }
+        middle = median(array, [low, middle, high], compare);
+        array.swap(first, middle);
+        let (mut equal_low, mut next) = (first.saturating_add(1), first.saturating_add(1));
+        let (mut last, mut equal_high) = (first.saturating_add(count.saturating_sub(1)), first.saturating_add(count.saturating_sub(1)));
+        let mut swapped = false;
+        loop {
+            while next <= last {
+                let order = compare(item(array, next), item(array, first));
+                if order == Ordering::Greater {
+                    break;
+                }
+                if order == Ordering::Equal {
+                    swapped = true;
+                    array.swap(equal_low, next);
+                    equal_low = equal_low.saturating_add(1);
+                }
+                next = next.saturating_add(1);
+            }
+            while next <= last {
+                let order = compare(item(array, last), item(array, first));
+                if order == Ordering::Less {
+                    break;
+                }
+                if order == Ordering::Equal {
+                    swapped = true;
+                    array.swap(last, equal_high);
+                    equal_high = equal_high.saturating_sub(1);
+                }
+                last = last.saturating_sub(1);
+            }
+            if next > last {
+                break;
+            }
+            array.swap(next, last);
+            swapped = true;
+            next = next.saturating_add(1);
+            last = last.saturating_sub(1);
+        }
+        let end = first.saturating_add(count);
+        let run = equal_low.saturating_sub(first).min(next.saturating_sub(equal_low));
+        for at in 0..run {
+            array.swap(first.saturating_add(at), next.saturating_sub(run).saturating_add(at));
+        }
+        let run = equal_high.saturating_sub(last).min(end.saturating_sub(equal_high).saturating_sub(1));
+        for at in 0..run {
+            array.swap(next.saturating_add(at), end.saturating_sub(run).saturating_add(at));
+        }
+        if !swapped && insertion(array, first, count, 1_usize.saturating_add(count / 4), compare) {
+            return;
+        }
+        let left = next.saturating_sub(equal_low);
+        let right = equal_high.saturating_sub(last);
+        let (below, above) = ((first, left), (end.saturating_sub(right), right));
+        let (sooner, rest) = if left <= right { (below, above) } else { (above, below) };
+        if sooner.1 > 1 {
+            sort(array, sooner.0, sooner.1, depth, compare);
+        }
+        if rest.1 <= 1 {
+            return;
+        }
+        (first, count) = rest;
     }
 }
 
@@ -1931,3 +2264,4 @@ pub fn answer(candidate: &[u8]) -> Option<String> {
     }
     Some(line)
 }
+
