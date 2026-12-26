@@ -385,6 +385,9 @@ enum Net {
     RecvFrom(u8, u8, u8),
     Shutdown(u8, u8),
     Close(u8),
+    /// write(the descriptor, the first bytes of the text) and read into the buffer
+    Write(u8, u8),
+    Read(u8, u8),
     /// setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
     Reuse(u8),
     /// getsockopt(SOL_SOCKET, name), printing the value
@@ -476,7 +479,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 220] = [
+const CASES: [(&str, &[Step]); 221] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -694,6 +697,7 @@ const CASES: [(&str, &[Step]); 220] = [
     ("socket_unconnected", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Name(0), Net::Peer(0), Net::Send(0, 3), Net::Recv(0, 4, 0), Net::Shutdown(0, 2), Net::Accept(0, 1), Net::Address(Place::Elsewhere), Net::Bind(0), Net::Listen(0, 1), Net::Name(0)])]),
     ("socket_options", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Option(0, SO_TYPE), Net::Option(0, SO_ERROR), Net::Open(1, SOCK_DGRAM), Net::Option(1, SO_TYPE), Net::Close(0), Net::Close(0), Net::Listen(0, 1), Net::Open(2, SOCK_STREAM)])]),
     ("socket_any", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Any), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Peer(1), Net::Accept(0, 2)])]),
+    ("socket_tcp_read_write", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Write(1, 6), Net::Read(2, 4), Net::Read(2, 16), Net::Write(2, 2), Net::Read(1, 16), Net::Close(2), Net::Read(1, 16), Net::Read(2, 16)])]),
     ("socket_udp", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 4), Net::RecvFrom(0, 16, 0), Net::SendTo(0, 3), Net::RecvFrom(1, 16, 0), Net::Name(1)])]),
     ("socket_udp_short", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 8), Net::SendTo(1, 2), Net::Recv(0, 3, 0), Net::Recv(0, 16, 0), Net::Recv(0, 16, DONTWAIT)])]),
     ("socket_udp_connected", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::Send(1, 3), Net::Connect(1), Net::Peer(1), Net::Send(1, 3), Net::Recv(0, 16, 0), Net::Listen(1, 1), Net::Accept(1, 2)])]),
@@ -1099,6 +1103,20 @@ impl Code {
                 self.descriptor(at);
                 self.put(&[0xBE, how, 0, 0, 0]);
                 self.done(Function::Shutdown, report);
+            }
+            Net::Write(at, size) => {
+                self.descriptor(at);
+                self.text(0x35, PAYLOAD);
+                self.put(&[0xBA, size, 0, 0, 0]);
+                self.done(Function::Write, report);
+            }
+            Net::Read(at, size) => {
+                self.clear_buffer();
+                self.descriptor(at);
+                self.framed(0x48, 0x74, BUFFER_AT);
+                self.put(&[0xBA, size, 0, 0, 0]);
+                self.done(Function::Read, report);
+                self.show_buffer();
             }
             Net::Close(at) => {
                 self.descriptor(at);
@@ -2666,6 +2684,11 @@ impl Sockets {
             }
             Net::Shutdown(at, how) => shown(self.shutdown(at, how)),
             Net::Close(at) => shown(self.close(at)),
+            Net::Write(at, size) => shown(self.send(at, size, None)),
+            Net::Read(at, size) => {
+                let (result, data) = self.receive(at, size, 0);
+                shown(result.map(|(count, _)| count)) + &format!("[{data}];")
+            }
             Net::Reuse(at) => shown(self.socket(at).map(|_| 0)),
             Net::Option(at, name) => {
                 let result = self.socket(at).and_then(|index| self.sockets.get(index).map(|socket| socket.datagram).ok_or(EBADF));
