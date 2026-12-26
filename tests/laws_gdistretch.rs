@@ -1033,3 +1033,49 @@ fn small_enlargements(bits: u32, hashes: [u32; 4]) {
         assert_eq!(seed, 23760);
     });
 }
+
+#[test]
+fn small_16_checker() {
+    small_checker(16, 1025, 0x19e63551);
+}
+
+#[test]
+fn small_8_checker() {
+    small_checker(8, 1, 0x8a945c39);
+}
+
+fn small_checker(bits: u32, first: u32, expected: u32) {
+    let surface = || Surf::new(32, 32, bits, false, true, kikizake::model::gdi::default_palette(bits));
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut hash = 0u32;
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(surface());
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        for seed in first..first + 1024 {
+            let mut src = surface();
+            let mut rng = kikizake::rng::XorShift32::new(seed);
+            for row in &mut src.rows {
+                for byte in row {
+                    *byte = rng.next().to_le_bytes()[0];
+                }
+            }
+            for y in 3..5 {
+                for x in 3..5 {
+                    src.set(x, y, seed * if (x + y) % 2 == 1 { 113 } else { 391 });
+                }
+            }
+            g.slots[1] = Some(Slot::new(src));
+            assert!(g.stretch(0, 0, 0, 12, 12, 1, 0, 0, 8, 8, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            for row in image.rows.iter().take(12) {
+                for &value in row.iter().take(12 * usize::try_from(bits / 8).unwrap()) {
+                    hash = hash.wrapping_mul(31).wrapping_add(u32::from(value));
+                }
+            }
+        }
+        assert_eq!(hash, expected);
+    });
+}

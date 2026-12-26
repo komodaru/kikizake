@@ -191,6 +191,10 @@ pub fn halftone_enlarge_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
 /// unmodified image while the pixel itself carries earlier updates. `px` is sw x sh channel
 /// triples in memory order, changed in place.
 pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
+    despeckle_channels(px, sw, sh, [4, 8, 1]);
+}
+
+fn despeckle_channels(px: &mut [[u8; 3]], sw: usize, sh: usize, weights: [i32; 3]) {
     if sw < 2 || sh < 2 {
         return;
     }
@@ -246,7 +250,7 @@ pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
                 continue;
             }
             let mut br = 0i32;
-            for (c, wmul) in [(0usize, 4i32), (1, 8), (2, 1)] {
+            for (c, wmul) in weights.into_iter().enumerate() {
                 let a = i32::from(src.get(ia).and_then(|t| t.get(c)).copied().unwrap_or(0));
                 let b = i32::from(src.get(ib).and_then(|t| t.get(c)).copied().unwrap_or(0));
                 br = br.wrapping_add(wmul.wrapping_mul(a.wrapping_sub(b)));
@@ -1872,19 +1876,11 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
-        // The palette checker compares 4R + 8G + B, while the scaling
-        // buffers keep DIB byte order.
-        let rgb_checker = small && src.bpp == 8;
-        if rgb_checker {
-            for pixel in &mut rect {
-                pixel.reverse();
-            }
-        }
-        halftone_despeckle(&mut rect, swu, shu);
-        if rgb_checker {
-            for pixel in &mut rect {
-                pixel.reverse();
-            }
+        if small {
+            // This buffer is BGR. Select the diagonal by 4R + 8G + B.
+            despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+        } else {
+            halftone_despeckle(&mut rect, swu, shu);
         }
         // MEASURED (vprobe/hoprobe corpora — 159/160 train, 99/100 holdout exact): a
         // mono-to-mono 1:1 transfer quantizes the despeckled bytes straight into bits.
