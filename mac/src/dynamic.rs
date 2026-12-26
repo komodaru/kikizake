@@ -303,7 +303,7 @@ enum Step {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 131] = [
+const CASES: [(&str, &[Step]); 133] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -435,6 +435,8 @@ const CASES: [(&str, &[Step]); 131] = [
     ("seek_bad", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(-100, 0), Step::Errno, Step::Tell, Step::Seek2(0, 7), Step::Errno, Step::Get]),
     ("seek_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Tell, Step::Offset, Step::Seek2(1, 0), Step::Offset, Step::Sent("z"), Step::Tell, Step::Fclose, Step::Peek]),
     ("read_write_only", &[Step::Unlink, Step::Fopen("w"), Step::Get, Step::Errno, Step::Failed, Step::AtEnd, Step::Line(64), Step::Take(1, 4)]),
+    ("seek_past", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(4095, 0), Step::Offset, Step::Seek2(4096, 0), Step::Offset, Step::Seek2(10_000, 0), Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(20_000, 0), Step::Offset, Step::Tell, Step::AtEnd, Step::Get, Step::AtEnd]),
+    ("append_tell", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Tell, Step::Offset, Step::Sent("de"), Step::Tell, Step::Offset, Step::Seek2(0, 0), Step::Tell, Step::Sent("fg"), Step::Tell, Step::Fclose, Step::Peek]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1198,13 +1200,16 @@ struct Stream {
     offset: usize,
     appends: bool,
     ahead: Vec<u8>,
+    /// how much the last read brought, and whether there was one
+    read: usize,
+    buffered: bool,
     ended: bool,
     failed: bool,
 }
 
 impl Stream {
     fn new(target: Target, writes: bool) -> Self {
-        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), ended: false, failed: false }
+        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, buffered: false, ended: false, failed: false }
     }
 }
 
@@ -1327,6 +1332,7 @@ impl Run {
             return Vec::new();
         }
         let mut out = Vec::new();
+        stream.buffered = true;
         while out.len() < wanted {
             if stream.ahead.is_empty() {
                 let rest = disk.get(stream.offset..).unwrap_or_default();
@@ -1336,6 +1342,7 @@ impl Run {
                 }
                 let got = rest.get(..BLOCK).unwrap_or(rest);
                 stream.offset = stream.offset.saturating_add(got.len());
+                stream.read = got.len();
                 stream.ahead = got.to_vec();
             }
             let count = stream.ahead.len().min(wanted.saturating_sub(out.len()));
@@ -1384,9 +1391,38 @@ impl Run {
             self.errno = EINVAL;
             return -1;
         };
-        stream.offset = target;
-        stream.ahead.clear();
         stream.ended = false;
+        // (a stream that writes, or one without a buffer yet, moves the descriptor)
+        if stream.writes || !stream.buffered {
+            stream.offset = target;
+            stream.ahead.clear();
+            return 0;
+        }
+        // (within what was read, only the place in it moves)
+        let start = stream.offset.saturating_sub(stream.read);
+        if target >= start && target < stream.offset {
+            let disk = self.disk.clone().unwrap_or_default();
+            stream.ahead = disk.get(target..stream.offset).unwrap_or_default().to_vec();
+            return 0;
+        }
+        // (else the block that holds the target is read, up to the target)
+        let block = target.checked_rem(BLOCK).map_or(0, |rest| target.saturating_sub(rest));
+        let disk = self.disk.clone().unwrap_or_default();
+        let got = disk.get(block..).unwrap_or_default();
+        let got = got.get(..BLOCK).unwrap_or(got);
+        let skip = target.saturating_sub(block);
+        stream.offset = block;
+        stream.ahead.clear();
+        stream.read = 0;
+        if skip > 0 {
+            if got.len() < skip {
+                stream.offset = target;
+            } else {
+                stream.offset = block.saturating_add(got.len());
+                stream.read = got.len();
+                stream.ahead = got.get(skip..).unwrap_or_default().to_vec();
+            }
+        }
         0
     }
 
