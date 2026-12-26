@@ -377,7 +377,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 191] = [
+const CASES: [(&str, &[Step]); 209] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -569,6 +569,24 @@ const CASES: [(&str, &[Step]); 191] = [
     ("unget_line", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(10), Step::Line(64), Step::Line(64)]),
     ("unget_write", &[Step::Fopen("w"), Step::BadWrite, Step::Unget(122), Step::Errno, Step::Failed]),
     ("unget_wide", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(321), Step::Get, Step::Unget(-2), Step::Get]),
+    ("plus_missing", &[Step::Unlink, Step::Fopen("r+"), Step::Opened, Step::Errno]),
+    ("plus_read_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Offset, Step::Tell, Step::Fputc(88), Step::Offset, Step::Tell, Step::Fclose, Step::Peek]),
+    ("plus_seek_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Seek2(1, 0), Step::Sent("XY"), Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
+    ("plus_write_read", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Sent("XY"), Step::Offset, Step::Tell, Step::Get, Step::Offset, Step::Tell, Step::Fclose, Step::Peek]),
+    ("plus_new", &[Step::Unlink, Step::Fopen("w+"), Step::Sent("abc"), Step::Peek, Step::Seek2(0, 0), Step::Peek, Step::Line(64), Step::AtEnd, Step::Fclose, Step::Peek]),
+    ("plus_new_read", &[Step::Unlink, Step::Fopen("w+"), Step::Sent("abc"), Step::Get, Step::AtEnd, Step::Failed, Step::Tell, Step::Peek, Step::Fclose]),
+    ("plus_after_end", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Take(1, 100), Step::AtEnd, Step::Get, Step::AtEnd, Step::Sent("Z"), Step::AtEnd, Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
+    ("plus_truncates", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("w+"), Step::Get, Step::AtEnd, Step::Tell, Step::Fclose, Step::Peek]),
+    ("plus_append", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("a+"), Step::Tell, Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(0, 0), Step::Get, Step::Tell, Step::Sent("z"), Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
+    ("plus_append_read_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("a+"), Step::Seek2(0, 0), Step::Get, Step::Sent("z"), Step::Get, Step::AtEnd, Step::Tell, Step::Fclose, Step::Peek]),
+    ("plus_append_missing", &[Step::Unlink, Step::Fopen("a+"), Step::Tell, Step::Sent("q"), Step::Tell, Step::Seek2(0, 0), Step::Get, Step::Fclose, Step::Peek]),
+    ("plus_exclusive", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("w+x"), Step::Opened, Step::Errno, Step::Unlink, Step::Fopen("w+x"), Step::Opened, Step::Sent("e"), Step::Fclose, Step::Peek]),
+    ("plus_binary", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("rb+"), Step::Get, Step::Fclose, Step::Fopen("r+b"), Step::Get, Step::Fclose]),
+    ("plus_flush_read", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Emptied, Step::Offset, Step::Tell, Step::Get, Step::Flush(false), Step::Offset, Step::Get, Step::Fclose]),
+    ("plus_seek_current", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Get, Step::Seek2(1, 1), Step::Tell, Step::Offset, Step::Get, Step::Seek2(-2, 2), Step::Get, Step::Offset]),
+    ("plus_unget_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Unget(113), Step::Tell, Step::Sent("Z"), Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
+    ("plus_unget_after_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Sent("XY"), Step::Unget(113), Step::Offset, Step::Get, Step::Get, Step::Fclose, Step::Peek]),
+    ("plus_long", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Fputc(88), Step::Tell, Step::Offset, Step::Fputc(89), Step::Get, Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1491,6 +1509,7 @@ struct Run {
 struct Stream {
     target: Target,
     writes: bool,
+    reads: bool,
     held: Vec<u8>,
     /// where the descriptor is, what was read and not yet taken, and the flags
     offset: usize,
@@ -1504,7 +1523,7 @@ struct Stream {
 
 impl Stream {
     fn new(target: Target, writes: bool) -> Self {
-        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, ended: false, failed: false }
+        Self { target, writes, reads: !writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, ended: false, failed: false }
     }
 }
 
@@ -1638,12 +1657,22 @@ impl Run {
         let Some(stream) = self.stream.as_mut() else {
             return Vec::new();
         };
-        if stream.writes {
+        if !stream.reads {
             stream.failed = true;
             self.errno = EBADF;
             return Vec::new();
         }
+        // (a stream for both writes what it holds before it reads)
+        let held = std::mem::take(&mut stream.held);
         let mut out = Vec::new();
+        if !held.is_empty() {
+            let Some(mut taken) = self.stream.take() else {
+                return out;
+            };
+            self.deliver(&mut taken, &held);
+            self.stream = Some(taken);
+            return self.pull(wanted);
+        }
         while out.len() < wanted {
             if stream.ahead.is_empty() && stream.target == Target::Input {
                 let rest = self.input.get(self.taken..).unwrap_or_default();
@@ -1755,10 +1784,12 @@ impl Run {
 
     /// fopen: "r", "w", "a", "wx"; anything else is EINVAL.
     fn open_stream(&mut self, mode: &str) {
+        let update = mode.contains('+');
         let (writes, fresh) = match mode {
             "r" | "rb" => (false, false),
-            "w" | "wx" | "wb" => (true, true),
-            "a" => (true, false),
+            "r+" | "rb+" | "r+b" => (true, false),
+            "w" | "wx" | "wb" | "w+" | "w+x" => (true, true),
+            "a" | "a+" => (true, false),
             _ => {
                 self.stream = None;
                 self.errno = EINVAL;
@@ -1766,8 +1797,8 @@ impl Run {
             }
         };
         let refused = match (&self.disk, mode) {
-            (None, "r" | "rb") => Some(ENOENT),
-            (Some(_), "wx") => Some(EEXIST),
+            (None, "r" | "rb" | "r+" | "rb+" | "r+b") => Some(ENOENT),
+            (Some(_), "wx" | "w+x") => Some(EEXIST),
             _ => None,
         };
         if let Some(error) = refused {
@@ -1779,8 +1810,9 @@ impl Run {
             self.disk = Some(Vec::new());
         }
         // (a stream that appends starts at the end)
-        let offset = if mode == "a" { self.disk.as_ref().map_or(0, Vec::len) } else { 0 };
-        self.stream = Some(Stream { appends: mode == "a", offset, ..Stream::new(Target::File, writes) });
+        let appends = mode.starts_with('a');
+        let offset = if appends { self.disk.as_ref().map_or(0, Vec::len) } else { 0 };
+        self.stream = Some(Stream { appends, offset, reads: update || !writes, ..Stream::new(Target::File, writes) });
     }
 
     /// Writes to where the stream writes.
@@ -1812,6 +1844,11 @@ impl Run {
             self.errno = EBADF;
             self.stream = Some(stream);
             return u32::MAX;
+        }
+        // (writing drops what was read ahead: the descriptor stays past it)
+        if stream.reads {
+            stream.ahead.clear();
+            stream.ended = false;
         }
         // (a pipe's buffer is 16384, a file's the block of its volume)
         let size = if stream.target == Target::File { BLOCK } else { BUFFER };
@@ -2157,8 +2194,11 @@ impl Run {
             }
             Step::Unget(value) => {
                 let [byte, ..] = value.to_le_bytes();
+                if value != -1 && self.stream.as_ref().is_some_and(|stream| stream.reads) {
+                    self.empty();
+                }
                 let gave = match self.stream.as_mut() {
-                    Some(stream) if value != -1 && !stream.writes => {
+                    Some(stream) if value != -1 && stream.reads => {
                         stream.ahead.insert(0, byte);
                         stream.ended = false;
                         i32::from(byte)
