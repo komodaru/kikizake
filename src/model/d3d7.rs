@@ -2269,7 +2269,7 @@ mod span_address_proofs {
             assert_eq!(x * bytes, row_delta * pitch + column * bytes + i64::from(*offset));
         }
         if (0..w).contains(&x) {
-            assert!(matches!(answer, Walked::In { k, offset: 0, fog: None } if i64::try_from(k).unwrap() == y * w + x));
+            assert!(matches!(answer, Walked::In { k, offset: 0 } if i64::try_from(k).unwrap() == y * w + x));
         } else if pad >= bytes {
             assert!(matches!(answer, Walked::Padding));
         } else if x == -1 {
