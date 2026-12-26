@@ -32,13 +32,13 @@ static void rect_of(GPOBJ g, int visible) {
 }
 
 static void set(GPOBJ g, int s) {
-    if (s == 1) GdipSetClipRect(g, 3.3f, 2.6f, 10.2f, 7.7f, 0);
-    if (s == 2) GdipSetClipRect(g, 200.f, 200.f, 5.f, 5.f, 0);
+    if (s == 1) GdipSetClipRect(g, 0x40533333, 0x40266666, 0x41233333, 0x40f66666, 0);
+    if (s == 2) GdipSetClipRect(g, 0x43480000, 0x43480000, 0x40a00000, 0x40a00000, 0);
     if (s == 3) GdipSetPageUnit(g, 4);
-    if (s == 4) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 3.f); }
-    if (s == 5) GdipTranslateWorldTransform(g, 2.25f, 1.5f, 0);
-    if (s == 6) GdipScaleWorldTransform(g, 2.f, 4.f, 0);
-    if (s == 7) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, .7f); GdipSetClipRect(g, -3.f, 5.5f, 1000.f, 7.f, 0); }
+    if (s == 4) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x40400000); }
+    if (s == 5) GdipTranslateWorldTransform(g, 0x40100000, 0x3fc00000, 0);
+    if (s == 6) GdipScaleWorldTransform(g, 0x40000000, 0x40800000, 0);
+    if (s == 7) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x3f333333); GdipSetClipRect(g, 0xc0400000, 0x40b00000, 0x447a0000, 0x40e00000, 0); }
     if (s == 8) { GdipSetPageUnit(g, 6); }
 }
 
