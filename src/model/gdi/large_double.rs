@@ -1,4 +1,4 @@
-//! GDI.STRETCH.HALFTONE — the large 2x BGRX transfer (issue #655).
+//! GDI.STRETCH.HALFTONE — the large 2x through 5x BGRX transfer (issue #655).
 use super::Surf;
 use std::collections::BTreeSet;
 
@@ -8,6 +8,65 @@ pub(super) struct Source<'a> {
     pub(super) y: i32,
     pub(super) width: i32,
     pub(super) height: i32,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Scale {
+    Twice,
+    Three,
+    Four,
+    Five,
+}
+
+impl Scale {
+    pub(super) fn new(src: i32, dst: i32) -> Option<Self> {
+        if src.checked_mul(2) == Some(dst) {
+            Some(Self::Twice)
+        } else if src.checked_mul(3) == Some(dst) {
+            Some(Self::Three)
+        } else if src.checked_mul(4) == Some(dst) {
+            Some(Self::Four)
+        } else if src.checked_mul(5) == Some(dst) {
+            Some(Self::Five)
+        } else {
+            None
+        }
+    }
+
+    fn sample(self, pos: i32, read: impl Fn(i32) -> i32) -> i32 {
+        // The three taps sum to 32. Round only after all taps of this
+        // axis: two rounded passes change the intermediate bytes.
+        let (i, left, middle, right) = match self {
+            Self::Twice if pos & 1 == 0 => (pos / 2, 8, 24, 0),
+            Self::Twice => (pos / 2, 0, 24, 8),
+            Self::Three => match pos % 3 {
+                0 => (pos / 3, 12, 20, 0),
+                1 => (pos / 3, 2, 28, 2),
+                _ => (pos / 3, 0, 20, 12),
+            },
+            Self::Four => match pos & 3 {
+                0 => (pos / 4, 12, 20, 0),
+                1 => (pos / 4, 6, 24, 2),
+                2 => (pos / 4, 2, 24, 6),
+                _ => (pos / 4, 0, 20, 12),
+            },
+            Self::Five => match pos % 5 {
+                0 => (pos / 5, 13, 19, 0),
+                1 => (pos / 5, 6, 25, 1),
+                2 => (pos / 5, 3, 26, 3),
+                3 => (pos / 5, 1, 25, 6),
+                _ => (pos / 5, 0, 19, 13),
+            },
+        };
+        let mut sum = read(i).wrapping_mul(middle).wrapping_add(16);
+        if left != 0 {
+            sum = sum.wrapping_add(read(i.wrapping_sub(1)).wrapping_mul(left));
+        }
+        if right != 0 {
+            sum = sum.wrapping_add(read(i.wrapping_add(1)).wrapping_mul(right));
+        }
+        sum >> 5
+    }
 }
 
 impl Source<'_> {
@@ -56,13 +115,9 @@ impl Source<'_> {
         true
     }
 
-    pub(super) fn pixel(&self, x: i32, y: i32) -> u32 {
+    pub(super) fn pixel(&self, x: i32, y: i32, (horizontal, vertical): (Scale, Scale)) -> u32 {
         let right = self.width.wrapping_sub(1);
         let bottom = self.height.wrapping_sub(1);
-        let i = x / 2;
-        let j = y / 2;
-        let adjacent = |pos: i32| (pos / 2).wrapping_add(if pos & 1 == 0 { -1 } else { 1 });
-        let mix = |a: i32, b: i32| a.wrapping_mul(3).wrapping_add(b).wrapping_add(2) >> 2;
         let channel = |shift: u32| {
             let read = |u: i32, v: i32| {
                 i32::try_from((self.rgb(u.clamp(0, right), v.clamp(0, bottom)) >> shift) & 255).unwrap_or_default()
@@ -78,8 +133,8 @@ impl Source<'_> {
             };
             // Vertical edge rows are extended before sharpening. Horizontally
             // the already sharpened column is repeated at each edge.
-            let vertical = |u| mix(sharpen(u, j), sharpen(u, adjacent(y)));
-            mix(vertical(i), vertical(adjacent(x).clamp(0, right))).unsigned_abs().wrapping_shl(shift)
+            horizontal.sample(x, |u| vertical.sample(y, |v| sharpen(u.clamp(0, right), v)))
+                .unsigned_abs().wrapping_shl(shift)
         };
         channel(0) | channel(8) | channel(16)
     }

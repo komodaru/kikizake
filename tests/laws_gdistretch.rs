@@ -185,13 +185,17 @@ fn halftone_enlarge_shares_sum_to_the_quantum() {
 }
 
 fn doubled(src: Surf, w: i32, h: i32) -> Surf {
+    scaled(src, w, h, 2, 2)
+}
+
+fn scaled(src: Surf, w: i32, h: i32, ax: i32, ay: i32) -> Surf {
     let mut g = Gdi::new();
     let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
     dst.mode = 4;
     let (sw, sh) = (src.w, src.h);
     g.slots[0] = Some(dst);
     g.slots[1] = Some(Slot::new(src));
-    assert!(g.stretch(0, 0, 0, 2 * sw, 2 * sh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    assert!(g.stretch(0, 0, 0, ax * sw, ay * sh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
     g.slots[0].take().unwrap().s
 }
 
@@ -289,6 +293,35 @@ fn large_double_sixth_row() {
                 let blue = if count == 20 && row % 6 == 0 { 64 } else { 0 };
                 assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {row} {count}");
             }
+        }
+    }
+}
+
+/// Windows x86: the first few phases distinguish a single rounding per
+/// axis from two consecutive rounded 2x passes.
+#[test]
+fn large_integer_pixels() {
+    for (ax, ay, pixels) in [
+        (2, 4, [0x41b0ff, 0x5297f1, 0x7366d4, 0x637a94, 0x21d331, 0x43aaf8, 0x6861b6, 0x5e6267, 0x815c34, 0xc6facb]),
+        (3, 5, [0x41b0ff, 0x45aafb, 0x5a8be9, 0x6b72da, 0x785ebb, 0x41aefb, 0x5985dd, 0x636bbf, 0x5c5679, 0xc6facb]),
+        (4, 2, [0x40b1ff, 0x44abfc, 0x4d9ef5, 0x5a8cea, 0x6b73dc, 0x4b95e1, 0x5a5690, 0x54685b, 0x53c379, 0xc5fccb]),
+        (4, 4, [0x41b0ff, 0x45aafb, 0x4e9df4, 0x5a8be9, 0x6b72db, 0x43aaf8, 0x508ddc, 0x5671b3, 0x4e5774, 0xc6facb]),
+        (5, 3, [0x41b0ff, 0x43adfd, 0x47a7fa, 0x4e9df4, 0x5c88e7, 0x42acf8, 0x5181ca, 0x5862a2, 0x50505c, 0xc6facb]),
+        (5, 5, [0x41b0ff, 0x43adfd, 0x47a7f9, 0x4e9df4, 0x5c88e7, 0x41aefb, 0x499fee, 0x508ddc, 0x566dac, 0xc6facb]),
+    ] {
+        let mut state = 123u32;
+        let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+        for y in 0..48 {
+            for x in 0..64 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, state >> 8);
+            }
+        }
+        let (w, h) = (64 * ax, 48 * ay);
+        let dst = scaled(src, w, h, ax, ay);
+        for (index, pixel) in pixels.into_iter().enumerate() {
+            let i = [0, 1, 2, 3, 4, w, w * 2 + 2, w * 3 + 3, w * 4 + 4, w * h - 1][index];
+            assert_eq!(dst.get(i % w, i / w), pixel, "{ax}x{ay} index {i}");
         }
     }
 }

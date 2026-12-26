@@ -1646,8 +1646,9 @@ impl Gdi {
         let sxq = |i: i32| sx.wrapping_add(i);
         let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
+        let scales = large_double::Scale::new(sw, w).zip(large_double::Scale::new(sh, h));
         let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
-            && sw.checked_mul(2) == Some(w) && sh.checked_mul(2) == Some(h)
+            && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && src.bpp == 32 && dest.s.bpp == 32 && !src.f565 && !dest.s.f565
             && sx >= 0 && sy >= 0 && sx.saturating_add(sw) <= src.w && sy.saturating_add(sh) <= src.h;
@@ -1666,7 +1667,7 @@ impl Gdi {
             }
             let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
             let filter = large.then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
-                .filter(large_double::Source::interpolates);
+                .filter(large_double::Source::interpolates).zip(scales);
             let mut tmp = Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone());
             for py in vis_y..y1 {
                 for px in vis_x..x1 {
@@ -1680,8 +1681,8 @@ impl Gdi {
                     }
                     let qx = sx.wrapping_add(sample(ti, sw, w));
                     let qy = sy.wrapping_add(sample(tj, sh, h));
-                    let v = if let Some(source) = &filter {
-                        source.pixel(ti, tj)
+                    let v = if let Some((source, axes)) = &filter {
+                        source.pixel(ti, tj, *axes)
                     } else if large {
                         src.get(qx, qy) & 0xffffff
                     } else if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h {
