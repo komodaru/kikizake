@@ -12,6 +12,7 @@ from test_heap_results import HeapResults
 from test_res_results import ResourceResults
 from test_msgwait_results import MsgWaitResults
 from test_sync_results import SyncResults
+from test_gl_results import GlResults
 from catalog import Catalog, tokens
 
 

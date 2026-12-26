@@ -22,6 +22,7 @@ import heap_results
 import res_results
 import msgwait_results
 import sync_results
+import gl_results
 
 X86_PROBES = {
     "dshow": (dshow_results.SOURCE, dshow_results.bind),
@@ -31,6 +32,7 @@ X86_PROBES = {
     "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
     "ole": (ole_results.SOURCE, ole_results.bind),
     "sync": (sync_results.SOURCE, sync_results.bind),
+    "gl": (gl_results.SOURCE, gl_results.bind),
 }
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
