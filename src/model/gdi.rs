@@ -1210,14 +1210,15 @@ impl Gdi {
                     let (x, y, w, h) = (n(op, 2)? as i32, n(op, 3)? as i32, n(op, 4)? as i32, n(op, 5)? as i32);
                     // GDI.MAP.DRAW selects the measured branch by ROP and surface.
                     hit(clause::GDI_MAP_DRAW);
-                    let invert = match n(op, 6)? {
+                    let Ok(rop) = u32::try_from(n(op, 6)?) else { return Err(Fail::Unmodeled(open::GDI_MAP_DRAW)) };
+                    let invert = match rop {
                         0xf0_0021 => {
                             hit(clause::GDI_MAP_DRAWPTS);
                             None
                         }
                         rop @ (0x5a_0049 | 0x55_0009) if w > 0 && h > 0 && sl.s.bpp == 8 && matches!(sl.brush, Brush::Solid(_)) => {
                             hit(clause::GDI_MAP_PATINVERT);
-                            Some(rop as u32)
+                            Some(rop)
                         }
                         _ => return Err(Fail::Unmodeled(open::GDI_MAP_DRAW)),
                     };
@@ -1234,7 +1235,7 @@ impl Gdi {
                     for (l, t, r, b) in r.rects() {
                         if let Some(rop) = invert {
                             // Each covered pixel sees the PatBlt ROP3 exactly once.
-                            Self::paint(sl, (l, t, r - l, b - t), None, rop, true)?;
+                            Self::paint(sl, (l, t, r.saturating_sub(l), b.saturating_sub(t)), None, rop, true)?;
                         } else {
                             sl.fill_shape(l, t, r, b)?;
                         }
