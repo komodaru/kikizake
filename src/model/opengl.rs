@@ -4347,6 +4347,9 @@ impl Ctx {
         if self.selecting {
             let clip: Vec<_> = q.iter().map(|v| self.clip_coords(v.0)).collect();
             let (cut, _) = self.clip_polygon(q, &clip);
+            if q.len() == 3 {
+                hit(clause::GL_SELECT_TRIANGLE);
+            }
             if cut.len() < 3 { return Ok(()); }
             if self.cap(CULL_FACE) {
                 let window: Vec<_> = cut.iter().map(|&[x, y, _, w]| [f64::from(x / w), f64::from(y / w)]).collect();
