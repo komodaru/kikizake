@@ -19,15 +19,24 @@ static void measured(const char *n, DWORD key, const U16 *t, GPOBJ font, const R
     for (i = 0; i < 4; i++) { say(" "); say_hex(box[i]); }
     say(" "); say_hex(fitted); say(" "); say_hex(lines); end_line();
 }
+#if FIRST_SCALE < 4
+static const float EMS[2] = {12, 17};
+#endif
+#if FIRST_SCALE < 4
+static const float BOXES[4][2] = {{0, 0}, {40, 40}, {100, 14}, {30, 100}};
+#endif
+#if FIRST_SCALE < 4
+static const float SHIFTS[3][2] = {{0, 0}, {2, 4}, {-2, -4}};
+#endif
 void entry(void) {
     static const float SCALES[4] = {2.0f, 3.0f, 1.5f, 0.5f};
-    static const float EMS[2] = {12, 17};
-    static const float BOXES[4][2] = {{0, 0}, {40, 40}, {100, 14}, {30, 100}};
-    static const float SHIFTS[3][2] = {{0, 0}, {2, 4}, {-2, -4}};
-    DWORD token; GPOBJ fam[3]; int s, f, e, b, al, t, fmt;
+    DWORD token; GPOBJ fam[3]; int s, f, e, fmt;
+#if FIRST_SCALE < 4
+    int b, al, t;
+#endif
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = show_start();
-    fam[0] = named(u"MS Gothic"); fam[1] = named(u"MS PGothic"); fam[2] = named(u"Arial");
+    fam[0] = named(u"MS Gothic"); fam[1] = named(u"MS PGothic"); fam[2] = named(u"MS UI Gothic");
     view(128, 96);
 #if FIRST_SCALE < 4
     for (s = FIRST_SCALE; s < FIRST_SCALE + 1; s++) for (f = 0; f < 3; f++) for (e = 0; e < 2; e++) for (b = 0; b < 4; b++) for (al = 0; al < 3; al++) for (fmt = 0; fmt < 2; fmt++) {
