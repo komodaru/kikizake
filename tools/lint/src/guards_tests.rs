@@ -128,11 +128,13 @@ fn unconfined_uses_are_found() {
     let r = rust("src/model/d3d9draw.rs", "pub fn point_covers(c: f32, s: f32, k: i16) -> bool { c - half <= k && k < c + half }\nfn line(&mut self) { let a = (c - half).ceil(); }\n");
     assert!(r.len() == 1 && r[0].contains("in line"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn encode_x(&self) { ch.iter().filter(|c| c.c != b'x' || x_alpha); }").is_empty());
-    // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in transform_xyz,
-    // xyz_vertex)
+    // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in to_screen,
+    // xyz_vertex; the cut in depth only in clip_depth)
     let r = rust("src/model/d3d9draw.rs", "fn rhw_attrs(at: A) -> A { at[k] * at[11] }\nfn triangle(&mut self) { at[k] *= at[11]; }\n");
     assert!(r.len() == 1 && r[0].contains("in triangle"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn triangle(&mut self) { let rhw = 1.0 / q[3]; }").is_empty());
+    assert!(!rust("src/model/d3d9draw.rs", "fn transform_xyz(c: C) -> R { let rhw = 1.0 / c[3]; }").is_empty());
+    assert!(!rust("src/model/d3d9draw.rs", "fn triangle(&mut self) { hit(clause::D3D9_DRAW_XYZ_DEPTH); }").is_empty());
     // (the footprint's root only in aniso_footprint, the sphere map only in tex_gen)
     let r = rust("src/model/d3d9draw.rs", "fn aniso_footprint(a: A) -> f32 { m2.sqrt() }\nfn sample(&self) { let m = m2.sqrt(); }\n");
     assert!(r.len() == 1 && r[0].contains("in sample"), "{r:?}");
@@ -757,4 +759,25 @@ fn mip_shifts_and_lod_checks_stay_with_their_proofs() {
     let hit = "hit(clause::D3D11_SAMPLER_BIASNAN);";
     assert!(!rust("src/model/d3d11.rs", &format!("fn normalize() {{ {hit} }}")).is_empty());
     assert!(rust("src/model/d3d11.rs", &format!("fn validate_lod() {{ {hit} }}")).is_empty());
+}
+
+#[test]
+fn a_model_choosing_its_rule_by_the_environment_is_found() {
+    // (the knobs that chose between the rules for a stretched pen, src/model/gdiline.rs)
+    let file = "src/model/gdiline.rs";
+    for read in ["std::env::var(\"WIDEVR\").is_err()", "env::var_os(\"WIDEDBG\").is_some()", "std :: env :: vars().count() > 0", "option_env!(\"WIDEVR\").is_some()"] {
+        let r = rust(file, &format!("fn f() -> bool {{ {read} }}"));
+        assert!(r.iter().any(|b| b.contains("model-reads-env")), "{read} {r:?}");
+    }
+    assert!(!rust(file, "use std::env::{var, var_os};").is_empty());
+    assert!(rust(file, "fn f() { let _ = \"std::env::var\"; } // env::var").is_empty());
+    // (outside the models, a command may read it)
+    assert!(rust("src/main.rs", "fn f() { std::env::var(\"KIKIZAKE_ARCH\"); }").is_empty());
+    // (a counted file: one more is found, and one fewer lowers its count)
+    let &(known, n) = MODEL_ENV.first().unwrap();
+    let body = |n: usize| format!("fn f() {{ {} }}", "std::env::var(K);".repeat(n));
+    assert!(rust(known, &body(n)).is_empty());
+    assert!(rust(known, &body(n + 1))[0].contains("allowed"));
+    assert!(model_env_slack(known, &body(n)).is_none());
+    assert!(model_env_slack(known, &body(n - 1)).unwrap().contains("lower it"));
 }

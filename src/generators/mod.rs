@@ -6,8 +6,10 @@
 //! GENERATORS pairs each suite with its generator in src/generators/. SUITES derives the names.
 
 mod d2d;
+mod d2dmatrix;
 mod d3d11;
 pub mod d3d12;
+mod d3d12root;
 pub mod d3ddraw;
 mod d3dres;
 mod d3dsync;
@@ -17,6 +19,9 @@ mod d3d9;
 mod d3d9draw;
 mod d3dx9;
 mod ddraw;
+mod dcomp;
+mod xaudio2;
+mod dsound;
 mod gdi;
 mod gdiplus;
 mod opengl;
@@ -32,6 +37,7 @@ mod gdiddb;
 mod ntstr;
 mod ntcase;
 mod wicimage;
+mod wicapi;
 pub use wicimage::{bmp as wicimage_bmp, gif as wicimage_gif, png as wicimage_png, png_filter as wicimage_png_filter, png_channels as wicimage_png_channels, ico as wicimage_ico, tiff as wicimage_tiff, TiffImage as WicTiffImage, GifFrame as WicGifFrame, ADAM7 as WICIMAGE_ADAM7};
 
 pub use d3d11::{d3d11_base, d3d11_floats};
@@ -72,8 +78,12 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d11", d3d11::d3d11),
     ("wic", wic::wic),
     ("ddraw", ddraw::ddraw),
+    ("dcomp", dcomp::dcomp),
+    ("xaudio2", xaudio2::xaudio2),
+    ("dsound", dsound::dsound),
     ("d2d", d2d::d2d),
     ("d2dlimits", d2d::d2dlimits),
+    ("d2dmatrix", d2dmatrix::d2dmatrix),
     ("d2dhugecurve", d2d::d2dhugecurve),
     ("d2doutlinehollow", d2d::d2doutlinehollow),
     ("d2dgradientmap", d2d::d2dgradientmap),
@@ -93,14 +103,18 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d12", d3d12::d3d12),
     ("dxgi", d3d12::dxgi),
     ("d3d12rm", d3d12::d3d12rm),
+    ("d3d12root", d3d12root::d3d12root),
     ("d3d10res", d3dres::d3d10res),
     ("d3d11res", d3dres::d3d11res),
     ("lines", gdiline::lines),
     ("region", gdirgn::region),
     ("xform", gdixform::xform),
+    ("penline", gdixform::penline),
+    ("penrect", gdixform::penrect),
     ("path", gdipath::path),
     ("text", gditext::text),
     ("blend", gdiblend::blend),
+    ("plgformat", gdiblend::plgformat),
     ("ddb", gdiddb::ddb),
     ("wicpalette", wicimage::wicpalette),
     ("wicscale", wicimage::wicscale),
@@ -108,6 +122,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("wiccolor", wicimage::wiccolor),
     ("wicdecode", wicimage::wicdecode),
     ("wicencode", wicimage::wicencode),
+    ("wicapi", wicapi::wicapi),
     ("opengl", opengl::opengl),
     ("glstipple", opengl::glstipple),
     ("ntstr", ntstr::ntstr),

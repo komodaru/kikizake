@@ -3,7 +3,7 @@
 use kikizake::model::dxtenc::{step_index, Below, Real, X87};
 
 mod every;
-use every::all_u32;
+use every::all_u32_with;
 
 /// D3DX9.LOAD.NEGFAULT: for every f32 dot and both step counts, x64 (f32) and x86 (the x87
 /// rounding toward zero, as in OptimizeRGB's loop): a dot not below the steps' count (or NaN)
@@ -12,15 +12,14 @@ use every::all_u32;
 /// rounds, one of the table's
 #[test]
 fn the_step_of_every_dot() {
+    // The x64 path never consults X87 rounding, and each worker has its own RC.
     for n in [3usize, 4] {
         let fs = if n == 3 { 2.0f32 } else { 3.0 };
-        assert_eq!(all_u32(|w| {
+        assert_eq!(all_u32_with(|| X87::chop(true), |w| {
             let dot = f32::from_bits(w);
             let low = f64::from(dot) <= -1.5;
             let x64 = step_index(dot, fs, n);
-            X87::chop(true);
             let x86 = step_index(X87::of(dot), X87::of(fs), n);
-            X87::chop(false);
             if !(fs > dot) {
                 return x64 == Ok(n - 1) && x86 == Ok(n - 1);
             }
@@ -34,4 +33,41 @@ fn the_step_of_every_dot() {
             ok(x64, f64::from(near)) && ok(x86, chop)
         }), None, "{n}");
     }
+}
+
+/// The X87 shortcut is only an alternate evaluation of the original stored
+/// sum and signed conversion, including the Below outcome and both RC modes.
+/// In particular, an extended-precision value adjacent to -1.5 may round
+/// differently from its binary32 neighbor, so it stays on the original path.
+#[test]
+fn x87_half_step_bounds_preserve_the_original_rounded_sum() {
+    let mut dots = vec![
+        f64::NEG_INFINITY, f64::INFINITY, f64::MIN, f64::MAX,
+        f64::from_bits(1), f64::from_bits((1u64 << 63) | 1),
+        -0.0, 0.0, f64::NAN, -f64::NAN,
+        f64::from_bits(0x7ff0_0000_0000_0001),
+        f64::from_bits(0xfff0_0000_0000_0001),
+    ];
+    for x in [-2147483648.5f64, -2147483648.0, -2.0, -1.5, -1.0, -0.5,
+        0.0, 0.25, 0.5, 1.0, 2.0, 3.0, 2147483647.0, 2147483648.0, f64::from(f32::MAX)] {
+        dots.extend([x.next_down(), x, x.next_up()]);
+    }
+    for chop in [false, true] {
+        X87::chop(chop);
+        for &d in &dots {
+            for &f in &dots {
+                for n in [0usize, 1, 2, 3, 4, usize::MAX] {
+                    let (dot, fsteps) = (X87(d), X87(f));
+                    let expected = if !(fsteps > dot) {
+                        Ok(n.saturating_sub(1))
+                    } else {
+                        usize::try_from((dot + X87::of(0.5)).store().trunc_i()).ok().ok_or(Below::Unknown)
+                    };
+                    assert_eq!(step_index(dot, fsteps, n), expected,
+                        "chop {chop}, dot {:016x}, fsteps {:016x}, n {n}", d.to_bits(), f.to_bits());
+                }
+            }
+        }
+    }
+    X87::chop(false);
 }

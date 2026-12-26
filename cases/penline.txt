@@ -1,0 +1,4321 @@
+# kikizake suite penline: lines a transform's stretched GDI pen draws (SPEC.md). Made by `kikizake gen penline`.
+case stretch-0
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 -0.75 3.5 2.5 10.75 10.25
+moveto 0 4 0
+lineto 0 0 1
+dump 0
+lineto 0 -4 -1
+dump 0
+end
+case stretch-1
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 -2
+vporg 0 12 12
+moveto 0 3 2
+lineto 0 6 3
+dump 0
+lineto 0 0 -3
+dump 0
+end
+case stretch-2
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1 -2.5 -2.75 1.25 10.25 14
+moveto 0 -2 2
+lineto 0 0 -1
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-3
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 -1
+vporg 0 12 12
+moveto 0 2 6
+lineto 0 2 -9
+dump 0
+lineto 0 2 -16
+dump 0
+end
+case stretch-4
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 -2.5 -1 1.75 13.25 11.75
+moveto 0 -2 1
+lineto 0 0 1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-5
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -3 -76
+lineto 0 3 85
+dump 0
+lineto 0 0 -51
+dump 0
+end
+case stretch-6
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -1 -3.5 -2.75 10.75 11
+moveto 0 -1 0
+lineto 0 1 -1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-7
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 -2
+vporg 0 12 12
+moveto 0 5 -7
+lineto 0 -5 -4
+dump 0
+lineto 0 0 -7
+dump 0
+end
+case stretch-8
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 -1.25 -2 3.5 11 11
+moveto 0 -3 0
+lineto 0 -3 -1
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-9
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 1
+vporg 0 12 12
+moveto 0 2 -8
+lineto 0 2 10
+dump 0
+lineto 0 -1 3
+dump 0
+end
+case stretch-10
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -0.25 -1 -2 12.5 11.25
+moveto 0 -3 3
+lineto 0 8 -2
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-11
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 -6 3
+lineto 0 -4 5
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-12
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -1.75 -2.5 0.5 12.75 13.5
+moveto 0 -1 0
+lineto 0 -1 2
+dump 0
+lineto 0 -1 1
+dump 0
+end
+case stretch-13
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 3 -1
+lineto 0 3 -3
+dump 0
+lineto 0 -3 3
+dump 0
+end
+case stretch-14
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -1.75 -1.75 2.5 11 13.75
+moveto 0 3 2
+lineto 0 0 -1
+dump 0
+lineto 0 -1 1
+dump 0
+end
+case stretch-15
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 -3 -5
+lineto 0 -2 4
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-16
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.25 0 -2.75 1.25 10.5 12.5
+moveto 0 0 2
+lineto 0 1 -1
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-17
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 5 3
+vporg 0 12 12
+moveto 0 -4 2
+lineto 0 -2 1
+dump 0
+lineto 0 5 0
+dump 0
+end
+case stretch-18
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 -1 1.75 -1.5 13.25 11.25
+moveto 0 4 3
+lineto 0 1 -1
+dump 0
+lineto 0 3 3
+dump 0
+end
+case stretch-19
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 -3 -14
+lineto 0 -5 -85
+dump 0
+lineto 0 -4 -31
+dump 0
+end
+case stretch-20
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 2.75 2 -3 13.5 11.25
+moveto 0 1 2
+lineto 0 -1 1
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-21
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -3 -3
+vporg 0 12 12
+moveto 0 -4 -5
+lineto 0 6 -2
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-22
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 2 0.25 1.25 12.75 11.5
+moveto 0 0 4
+lineto 0 -1 -3
+dump 0
+lineto 0 3 1
+dump 0
+end
+case stretch-23
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 5 2
+vporg 0 12 12
+moveto 0 -4 -15
+lineto 0 -5 -12
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-24
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -3 2.5 -0.75 13.25 10.5
+moveto 0 0 0
+lineto 0 -1 -2
+dump 0
+lineto 0 -1 2
+dump 0
+end
+case stretch-25
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 3
+vporg 0 12 12
+moveto 0 -7 -2
+lineto 0 -3 -3
+dump 0
+lineto 0 6 3
+dump 0
+end
+case stretch-26
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -1.25 -2.5 0.25 12.75 11
+moveto 0 3 -1
+lineto 0 3 1
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-27
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 -3 -11
+lineto 0 -5 12
+dump 0
+lineto 0 2 14
+dump 0
+end
+case stretch-28
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 -1 2.25 3.5 10.5 12.5
+moveto 0 3 0
+lineto 0 -2 0
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-29
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -2 -2
+vporg 0 12 12
+moveto 0 -4 -1
+lineto 0 0 8
+dump 0
+lineto 0 -2 6
+dump 0
+end
+case stretch-30
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 1.5 -0.25 -0.5 12.5 10
+moveto 0 2 0
+lineto 0 -3 -5
+dump 0
+lineto 0 1 8
+dump 0
+end
+case stretch-31
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -2 -18
+lineto 0 0 16
+dump 0
+lineto 0 -3 -11
+dump 0
+end
+case stretch-32
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1 2.75 0.25 -3.5 12.5 11.25
+moveto 0 -2 1
+lineto 0 0 0
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-33
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 2
+vporg 0 12 12
+moveto 0 -5 16
+lineto 0 4 0
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-34
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 2.75 -1.5 3 13.5 10.75
+moveto 0 -1 2
+lineto 0 -2 -2
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-35
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -6 22
+lineto 0 5 15
+dump 0
+lineto 0 0 5
+dump 0
+end
+case stretch-36
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 -0.75 -3.5 -2.5 12.5 13
+moveto 0 -4 0
+lineto 0 4 1
+dump 0
+lineto 0 -3 1
+dump 0
+end
+case stretch-37
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 -5 -4
+lineto 0 -3 -9
+dump 0
+lineto 0 1 -12
+dump 0
+end
+case stretch-38
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -1.5 2.75 0.5 10 14
+moveto 0 3 2
+lineto 0 -1 0
+dump 0
+lineto 0 -2 -2
+dump 0
+end
+case stretch-39
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 3 1
+vporg 0 12 12
+moveto 0 0 -72
+lineto 0 5 58
+dump 0
+lineto 0 -1 -15
+dump 0
+end
+case stretch-40
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 -0.5 -2 2 12.25 13.25
+moveto 0 0 -2
+lineto 0 3 1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-41
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 -2 -16
+lineto 0 1 -13
+dump 0
+lineto 0 4 15
+dump 0
+end
+case stretch-42
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -1.5 -1 -3.5 11 13.25
+moveto 0 2 -1
+lineto 0 2 -1
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-43
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 4
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -6 -15
+lineto 0 -4 -38
+dump 0
+lineto 0 1 24
+dump 0
+end
+case stretch-44
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 1 -3 0.5 13.5 13
+moveto 0 0 1
+lineto 0 2 0
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-45
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 7 -1
+vporg 0 12 12
+moveto 0 -3 11
+lineto 0 2 6
+dump 0
+lineto 0 1 -6
+dump 0
+end
+case stretch-46
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 2.5 -0.75 1.75 14 12
+moveto 0 1 3
+lineto 0 0 1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-47
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 -7 -18
+lineto 0 0 -11
+dump 0
+lineto 0 1 -19
+dump 0
+end
+case stretch-48
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 -0.75 0.25 2.75 10.25 13
+moveto 0 -2 -2
+lineto 0 -2 -1
+dump 0
+lineto 0 -4 2
+dump 0
+end
+case stretch-49
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 4 0
+lineto 0 -1 1
+dump 0
+lineto 0 2 3
+dump 0
+end
+case stretch-50
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.25 3 -2.75 0.25 11 13.75
+moveto 0 -1 1
+lineto 0 0 -1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-51
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 -5
+vporg 0 12 12
+moveto 0 -1 7
+lineto 0 -2 2
+dump 0
+lineto 0 -1 3
+dump 0
+end
+case stretch-52
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 1 3.25 2.5 11.75 10
+moveto 0 -1 -1
+lineto 0 1 1
+dump 0
+lineto 0 -1 1
+dump 0
+end
+case stretch-53
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -3 -3
+vporg 0 12 12
+moveto 0 0 -6
+lineto 0 0 0
+dump 0
+lineto 0 -6 -1
+dump 0
+end
+case stretch-54
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 3 0.75 -2.75 11.25 13
+moveto 0 2 -1
+lineto 0 2 1
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-55
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 3
+vporg 0 12 12
+moveto 0 3 -1
+lineto 0 -4 -1
+dump 0
+lineto 0 2 -2
+dump 0
+end
+case stretch-56
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1 3.25 1.5 -0.5 12 12
+moveto 0 1 1
+lineto 0 -1 0
+dump 0
+lineto 0 1 -4
+dump 0
+end
+case stretch-57
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 -5 25
+lineto 0 -4 -1
+dump 0
+lineto 0 -5 -28
+dump 0
+end
+case stretch-58
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -1.5 0 1.5 11.25 11.25
+moveto 0 4 1
+lineto 0 2 -3
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-59
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 2 0
+lineto 0 4 3
+dump 0
+lineto 0 3 -1
+dump 0
+end
+case stretch-60
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 -1.5 2.25 -2.5 11.25 13.25
+moveto 0 2 -1
+lineto 0 4 0
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-61
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -1 1
+lineto 0 7 14
+dump 0
+lineto 0 6 -11
+dump 0
+end
+case stretch-62
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 1.5 0.25 3.5 14 10.25
+moveto 0 -1 0
+lineto 0 4 0
+dump 0
+lineto 0 -4 0
+dump 0
+end
+case stretch-63
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 -2 4
+lineto 0 1 -4
+dump 0
+lineto 0 0 -4
+dump 0
+end
+case stretch-64
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.25 2.5 3 2.75 10.25 11.5
+moveto 0 1 1
+lineto 0 1 0
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-65
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 4 13
+lineto 0 -4 15
+dump 0
+lineto 0 -6 0
+dump 0
+end
+case stretch-66
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 2.5 -1 3 11 12.75
+moveto 0 2 0
+lineto 0 -2 0
+dump 0
+lineto 0 2 -2
+dump 0
+end
+case stretch-67
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 2 6
+lineto 0 3 1
+dump 0
+lineto 0 2 30
+dump 0
+end
+case stretch-68
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 2.25 -2 -0.5 12.5 11.75
+moveto 0 -1 2
+lineto 0 0 -1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-69
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 1 6
+lineto 0 5 -26
+dump 0
+lineto 0 -4 13
+dump 0
+end
+case stretch-70
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 2.75 -1.75 1.5 11 12.75
+moveto 0 1 2
+lineto 0 -2 2
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-71
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 4 -1
+vporg 0 12 12
+moveto 0 -2 21
+lineto 0 -1 -3
+dump 0
+lineto 0 0 -19
+dump 0
+end
+case stretch-72
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 0.5 -0.5 -3 13.25 11.5
+moveto 0 -2 2
+lineto 0 0 1
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-73
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 4 2
+vporg 0 12 12
+moveto 0 -1 -8
+lineto 0 1 10
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-74
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 2.75 -2.25 -2 13.75 12.25
+moveto 0 -1 1
+lineto 0 -2 2
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-75
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 -4 1
+lineto 0 -4 -20
+dump 0
+lineto 0 1 30
+dump 0
+end
+case stretch-76
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 -1.5 -3.25 1.25 10 13.25
+moveto 0 -2 1
+lineto 0 -2 -1
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-77
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -5 3
+vporg 0 12 12
+moveto 0 -1 -6
+lineto 0 -2 -7
+dump 0
+lineto 0 2 5
+dump 0
+end
+case stretch-78
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1 3.5 2.25 -2 13.5 13
+moveto 0 0 -2
+lineto 0 -1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-79
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 2 10
+lineto 0 0 -4
+dump 0
+lineto 0 0 8
+dump 0
+end
+case stretch-80
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 -1.5 3.25 1.75 11.5 11.25
+moveto 0 0 0
+lineto 0 2 0
+dump 0
+lineto 0 3 0
+dump 0
+end
+case stretch-81
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 4 1
+vporg 0 12 12
+moveto 0 -2 15
+lineto 0 -2 18
+dump 0
+lineto 0 2 20
+dump 0
+end
+case stretch-82
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1 -2 2.5 -1.5 11.5 12.25
+moveto 0 0 1
+lineto 0 0 2
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-83
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 -3
+vporg 0 12 12
+moveto 0 -1 1
+lineto 0 -3 5
+dump 0
+lineto 0 3 6
+dump 0
+end
+case stretch-84
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 3.5 3 1.25 11 12
+moveto 0 0 -1
+lineto 0 1 -2
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-85
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 -1 -45
+lineto 0 0 5
+dump 0
+lineto 0 -2 19
+dump 0
+end
+case stretch-86
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -2.5 0 -0.75 14 13
+moveto 0 0 7
+lineto 0 0 -6
+dump 0
+lineto 0 2 2
+dump 0
+end
+case stretch-87
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 2 -9
+lineto 0 2 -4
+dump 0
+lineto 0 1 -14
+dump 0
+end
+case stretch-88
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 3.25 -2 2.75 13.5 12
+moveto 0 0 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-89
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 -1 -2
+lineto 0 1 -2
+dump 0
+lineto 0 0 3
+dump 0
+end
+case stretch-90
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 0.25 -1 2.75 11.75 12
+moveto 0 -1 -2
+lineto 0 1 1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-91
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 1 -16
+lineto 0 -3 -7
+dump 0
+lineto 0 -3 -23
+dump 0
+end
+case stretch-92
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.75 -3.25 -0.75 -2.75 13.75 13.5
+moveto 0 -1 0
+lineto 0 1 0
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-93
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 3
+vporg 0 12 12
+moveto 0 0 0
+lineto 0 1 5
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-94
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 0.75 -0.75 -0.75 12.5 12.75
+moveto 0 0 3
+lineto 0 -3 5
+dump 0
+lineto 0 -2 3
+dump 0
+end
+case stretch-95
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -3 1
+lineto 0 -2 9
+dump 0
+lineto 0 -6 -7
+dump 0
+end
+case stretch-96
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 -0.25 -2 1.5 12 12
+moveto 0 -1 0
+lineto 0 1 -2
+dump 0
+lineto 0 2 2
+dump 0
+end
+case stretch-97
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 1 -3
+lineto 0 0 1
+dump 0
+lineto 0 2 -2
+dump 0
+end
+case stretch-98
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3 3.5 -2 2 10.5 10.25
+moveto 0 0 2
+lineto 0 1 0
+dump 0
+lineto 0 1 -3
+dump 0
+end
+case stretch-99
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 -3 -51
+lineto 0 7 -21
+dump 0
+lineto 0 -7 30
+dump 0
+end
+case stretch-100
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 2.75 1.75 0.75 10 12.25
+moveto 0 -1 -3
+lineto 0 0 -3
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-101
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -3 -5
+vporg 0 12 12
+moveto 0 -1 -1
+lineto 0 1 8
+dump 0
+lineto 0 0 -3
+dump 0
+end
+case stretch-102
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 1 -0.5 2.5 12 11.5
+moveto 0 0 -1
+lineto 0 1 -2
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-103
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 -5 3
+lineto 0 -3 -30
+dump 0
+lineto 0 5 -67
+dump 0
+end
+case stretch-104
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 -1.75 2 -1.75 11 10.75
+moveto 0 -3 3
+lineto 0 1 -2
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-105
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 7 1
+vporg 0 12 12
+moveto 0 1 36
+lineto 0 1 -14
+dump 0
+lineto 0 -2 40
+dump 0
+end
+case stretch-106
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 -0.5 3.25 -2.75 12 10
+moveto 0 -2 0
+lineto 0 -2 -1
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-107
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 1
+vporg 0 12 12
+moveto 0 -2 6
+lineto 0 -1 -25
+dump 0
+lineto 0 1 21
+dump 0
+end
+case stretch-108
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 -1.75 1 -0.75 14 11.75
+moveto 0 3 -2
+lineto 0 -2 4
+dump 0
+lineto 0 1 6
+dump 0
+end
+case stretch-109
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 2
+vporg 0 12 12
+moveto 0 -5 -2
+lineto 0 -1 2
+dump 0
+lineto 0 -6 4
+dump 0
+end
+case stretch-110
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -1.75 0 2 12.5 12.5
+moveto 0 2 -2
+lineto 0 -1 -1
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-111
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -3 5
+vporg 0 12 12
+moveto 0 -7 8
+lineto 0 -2 -6
+dump 0
+lineto 0 7 -2
+dump 0
+end
+case stretch-112
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 3.25 -1 3.25 13 10
+moveto 0 1 1
+lineto 0 -1 -1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-113
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 1 2
+lineto 0 -4 3
+dump 0
+lineto 0 0 5
+dump 0
+end
+case stretch-114
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 2 -2 3.25 13.25 13.75
+moveto 0 0 1
+lineto 0 -1 0
+dump 0
+lineto 0 2 0
+dump 0
+end
+case stretch-115
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 2 3
+vporg 0 12 12
+moveto 0 -2 -1
+lineto 0 3 5
+dump 0
+lineto 0 5 2
+dump 0
+end
+case stretch-116
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 1.75 1.25 0.25 12.5 13.5
+moveto 0 -1 1
+lineto 0 -3 -3
+dump 0
+lineto 0 2 4
+dump 0
+end
+case stretch-117
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 -1
+vporg 0 12 12
+moveto 0 2 7
+lineto 0 -2 1
+dump 0
+lineto 0 -2 -12
+dump 0
+end
+case stretch-118
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -3 1.25 1.25 13.5 12.5
+moveto 0 2 1
+lineto 0 -1 -3
+dump 0
+lineto 0 -1 -3
+dump 0
+end
+case stretch-119
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 5 2
+vporg 0 12 12
+moveto 0 1 -4
+lineto 0 4 -3
+dump 0
+lineto 0 -4 -5
+dump 0
+end
+case stretch-120
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 3 1.75 1.75 12.75 12
+moveto 0 1 -1
+lineto 0 0 2
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-121
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 2 0
+lineto 0 1 7
+dump 0
+lineto 0 1 5
+dump 0
+end
+case stretch-122
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 2 0.25 0.5 10 13.25
+moveto 0 -2 5
+lineto 0 -2 2
+dump 0
+lineto 0 3 -8
+dump 0
+end
+case stretch-123
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 0 14
+lineto 0 -3 -7
+dump 0
+lineto 0 -3 -17
+dump 0
+end
+case stretch-124
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -0.25 -0.75 0.75 13.25 10
+moveto 0 -1 5
+lineto 0 -1 3
+dump 0
+lineto 0 0 4
+dump 0
+end
+case stretch-125
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 -3 58
+lineto 0 -2 83
+dump 0
+lineto 0 1 -26
+dump 0
+end
+case stretch-126
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -0.5 2.5 2.25 12.75 10.75
+moveto 0 2 -1
+lineto 0 3 0
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-127
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 6 -20
+lineto 0 2 -3
+dump 0
+lineto 0 -6 12
+dump 0
+end
+case stretch-128
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 0 0.25 2.25 11.5 12.75
+moveto 0 -1 -1
+lineto 0 3 0
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-129
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 4 0
+lineto 0 -5 5
+dump 0
+lineto 0 2 4
+dump 0
+end
+case stretch-130
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 2.5 2.75 -0.5 10 13
+moveto 0 -2 2
+lineto 0 -1 0
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-131
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 3 1
+vporg 0 12 12
+moveto 0 0 0
+lineto 0 3 -27
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-132
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -3 -3.25 -3.5 13.5 10
+moveto 0 -1 0
+lineto 0 0 -1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-133
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 -3 -13
+lineto 0 -3 3
+dump 0
+lineto 0 -2 -13
+dump 0
+end
+case stretch-134
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 1.5 2.75 -1.5 13.5 12.25
+moveto 0 1 0
+lineto 0 3 -2
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-135
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 0 -8
+lineto 0 1 1
+dump 0
+lineto 0 7 -4
+dump 0
+end
+case stretch-136
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -2.5 1.75 -2.5 14 10.5
+moveto 0 -1 -2
+lineto 0 1 -2
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-137
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -5 23
+lineto 0 1 10
+dump 0
+lineto 0 5 -2
+dump 0
+end
+case stretch-138
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 -1.75 2.25 3.5 14 11.75
+moveto 0 2 0
+lineto 0 -2 1
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-139
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 0 10
+lineto 0 3 6
+dump 0
+lineto 0 0 14
+dump 0
+end
+case stretch-140
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 -3.5 1.5 1.5 11 14
+moveto 0 -1 2
+lineto 0 0 -4
+dump 0
+lineto 0 0 -4
+dump 0
+end
+case stretch-141
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 -3 4
+lineto 0 -3 6
+dump 0
+lineto 0 -4 -11
+dump 0
+end
+case stretch-142
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -0.5 -1.25 -1.75 12.75 12.5
+moveto 0 -3 0
+lineto 0 -2 -2
+dump 0
+lineto 0 2 -1
+dump 0
+end
+case stretch-143
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -7 -5
+vporg 0 12 12
+moveto 0 2 4
+lineto 0 3 3
+dump 0
+lineto 0 3 2
+dump 0
+end
+case stretch-144
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -2 -0.5 -1.75 13.5 13.5
+moveto 0 3 1
+lineto 0 1 0
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-145
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 7 -3
+vporg 0 12 12
+moveto 0 3 -3
+lineto 0 3 3
+dump 0
+lineto 0 -1 2
+dump 0
+end
+case stretch-146
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 -2.5 0.75 -1 13.75 11.25
+moveto 0 1 1
+lineto 0 2 3
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-147
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 1 1
+lineto 0 -1 -2
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-148
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -3 1.25 -0.25 12 13.5
+moveto 0 1 -3
+lineto 0 -1 -2
+dump 0
+lineto 0 -2 3
+dump 0
+end
+case stretch-149
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -5 -2
+vporg 0 12 12
+moveto 0 1 14
+lineto 0 4 13
+dump 0
+lineto 0 -2 -8
+dump 0
+end
+case stretch-150
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 2.5 -2.5 2 11.25 12.25
+moveto 0 2 0
+lineto 0 2 -1
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-151
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -4 -5
+vporg 0 12 12
+moveto 0 -1 4
+lineto 0 1 4
+dump 0
+lineto 0 2 7
+dump 0
+end
+case stretch-152
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -3.5 -3 -0.25 13.5 12.25
+moveto 0 0 -2
+lineto 0 0 2
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-153
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -2 3
+vporg 0 12 12
+moveto 0 -2 0
+lineto 0 -4 -3
+dump 0
+lineto 0 -4 -2
+dump 0
+end
+case stretch-154
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 2.25 3.5 2.75 10.25 10
+moveto 0 2 -1
+lineto 0 -1 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-155
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -7 -1
+vporg 0 12 12
+moveto 0 3 68
+lineto 0 0 -69
+dump 0
+lineto 0 3 35
+dump 0
+end
+case stretch-156
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 1.75 2 0 14 11
+moveto 0 0 -3
+lineto 0 -2 0
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-157
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 0 5
+lineto 0 -3 -2
+dump 0
+lineto 0 -2 5
+dump 0
+end
+case stretch-158
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.75 -1 -2.75 0.5 11 13.5
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-159
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -4 -5
+vporg 0 12 12
+moveto 0 0 -4
+lineto 0 -2 5
+dump 0
+lineto 0 2 -8
+dump 0
+end
+case stretch-160
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 3.25 2 -3.25 10 12.5
+moveto 0 -1 -1
+lineto 0 1 0
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-161
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 -2 14
+lineto 0 -1 10
+dump 0
+lineto 0 0 5
+dump 0
+end
+case stretch-162
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -2.25 -0.75 -0.25 14 13.5
+moveto 0 2 6
+lineto 0 2 8
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-163
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -5 23
+lineto 0 4 -13
+dump 0
+lineto 0 1 26
+dump 0
+end
+case stretch-164
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 2.25 2.5 -0.25 13.5 12
+moveto 0 -2 -1
+lineto 0 -1 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-165
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -4 -1
+vporg 0 12 12
+moveto 0 -2 -3
+lineto 0 0 -46
+dump 0
+lineto 0 -2 -49
+dump 0
+end
+case stretch-166
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1 -2.5 0 2.25 12 10.75
+moveto 0 0 2
+lineto 0 2 -2
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-167
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 6 -5
+lineto 0 6 1
+dump 0
+lineto 0 3 3
+dump 0
+end
+case stretch-168
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 0 3.25 1 11.5 11.75
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-169
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 8
+vpext 0 5 -1
+vporg 0 12 12
+moveto 0 2 -47
+lineto 0 3 3
+dump 0
+lineto 0 1 18
+dump 0
+end
+case stretch-170
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 0.25 2.25 1.25 13.5 13.5
+moveto 0 0 -1
+lineto 0 -2 2
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-171
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 6 14
+lineto 0 -4 18
+dump 0
+lineto 0 -6 -21
+dump 0
+end
+case stretch-172
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 -0.5 -2 2.25 10.5 10
+moveto 0 3 -1
+lineto 0 1 0
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-173
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -3 -3
+vporg 0 12 12
+moveto 0 -1 -4
+lineto 0 -2 -3
+dump 0
+lineto 0 -2 6
+dump 0
+end
+case stretch-174
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -1.75 -3.25 -0.75 13.75 12
+moveto 0 -2 0
+lineto 0 2 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-175
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 -1 -28
+lineto 0 -1 22
+dump 0
+lineto 0 -3 -5
+dump 0
+end
+case stretch-176
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 -0.25 -2 -1.5 13 12.5
+moveto 0 -1 0
+lineto 0 -1 0
+dump 0
+lineto 0 0 3
+dump 0
+end
+case stretch-177
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 3 -11
+lineto 0 0 -5
+dump 0
+lineto 0 1 7
+dump 0
+end
+case stretch-178
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -3.5 0.75 -2.75 12.25 14
+moveto 0 -1 0
+lineto 0 0 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-179
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 0 -9
+lineto 0 0 14
+dump 0
+lineto 0 -1 7
+dump 0
+end
+case stretch-180
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -3 -3.25 -0.75 13.25 11.25
+moveto 0 1 0
+lineto 0 -1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-181
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -3 3
+vporg 0 12 12
+moveto 0 2 2
+lineto 0 -1 2
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-182
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 2 -0.75 -2.25 14 10
+moveto 0 -1 1
+lineto 0 -3 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-183
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -7 -1
+vporg 0 12 12
+moveto 0 -2 32
+lineto 0 3 8
+dump 0
+lineto 0 -3 4
+dump 0
+end
+case stretch-184
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 -1.5 0.25 3.5 13.75 13.75
+moveto 0 1 0
+lineto 0 1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-185
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 5 3
+vporg 0 12 12
+moveto 0 3 -2
+lineto 0 6 3
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-186
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -3.25 -1.75 -1 11.25 10.25
+moveto 0 0 -2
+lineto 0 1 -2
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-187
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 1 -4
+lineto 0 -3 -9
+dump 0
+lineto 0 -7 -1
+dump 0
+end
+case stretch-188
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -2.25 -2.25 3 10 13
+moveto 0 -1 0
+lineto 0 1 1
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-189
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 5 12
+lineto 0 2 -15
+dump 0
+lineto 0 4 -20
+dump 0
+end
+case stretch-190
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 3.25 -1.75 0.5 10.25 14
+moveto 0 -1 -3
+lineto 0 1 -3
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-191
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 -1
+vporg 0 12 12
+moveto 0 1 36
+lineto 0 0 -10
+dump 0
+lineto 0 1 -11
+dump 0
+end
+case stretch-192
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.25 -0.75 -3 -2.25 12.5 12.25
+moveto 0 4 0
+lineto 0 4 1
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-193
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -3
+vporg 0 12 12
+moveto 0 0 0
+lineto 0 0 3
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-194
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 2.5 2.25 -2 10.75 11
+moveto 0 -2 2
+lineto 0 0 -2
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-195
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 -5 -73
+lineto 0 1 -77
+dump 0
+lineto 0 -4 -30
+dump 0
+end
+case stretch-196
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -0.5 3.5 -0.25 11.5 14
+moveto 0 6 0
+lineto 0 -5 1
+dump 0
+lineto 0 8 0
+dump 0
+end
+case stretch-197
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 -1 7
+lineto 0 -4 -33
+dump 0
+lineto 0 3 25
+dump 0
+end
+case stretch-198
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 1.75 -1.5 -1 11.25 13.5
+moveto 0 2 3
+lineto 0 2 4
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-199
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 5 2
+vporg 0 12 12
+moveto 0 0 -16
+lineto 0 -4 6
+dump 0
+lineto 0 0 3
+dump 0
+end
+case stretch-200
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -2.25 0 -3.25 11.75 13
+moveto 0 -2 0
+lineto 0 2 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-201
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 3 -5
+vporg 0 12 12
+moveto 0 3 -1
+lineto 0 -3 4
+dump 0
+lineto 0 -3 8
+dump 0
+end
+case stretch-202
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -2.75 -0.5 0.5 10.5 10.25
+moveto 0 -2 -4
+lineto 0 -2 4
+dump 0
+lineto 0 1 -3
+dump 0
+end
+case stretch-203
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 5 1
+vporg 0 12 12
+moveto 0 -2 18
+lineto 0 -2 -19
+dump 0
+lineto 0 -5 18
+dump 0
+end
+case stretch-204
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 0.25 1.75 -2 12.25 13.5
+moveto 0 -2 -3
+lineto 0 3 0
+dump 0
+lineto 0 3 -2
+dump 0
+end
+case stretch-205
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 5
+vporg 0 12 12
+moveto 0 2 5
+lineto 0 -1 -1
+dump 0
+lineto 0 1 -8
+dump 0
+end
+case stretch-206
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 3 0.75 2.25 10.5 11.75
+moveto 0 0 2
+lineto 0 2 0
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-207
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 3 2
+vporg 0 12 12
+moveto 0 7 -8
+lineto 0 -3 5
+dump 0
+lineto 0 6 12
+dump 0
+end
+case stretch-208
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 1.75 1 -0.5 10.75 12.25
+moveto 0 1 -3
+lineto 0 -1 2
+dump 0
+lineto 0 0 -5
+dump 0
+end
+case stretch-209
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 6 0
+lineto 0 7 9
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-210
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -0.75 -2 -1.5 13.5 12.75
+moveto 0 1 1
+lineto 0 -1 0
+dump 0
+lineto 0 6 -3
+dump 0
+end
+case stretch-211
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 5 -5
+vporg 0 12 12
+moveto 0 -4 -6
+lineto 0 0 -8
+dump 0
+lineto 0 -3 4
+dump 0
+end
+case stretch-212
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 3.5 -1.5 2.5 12 13.5
+moveto 0 -1 0
+lineto 0 0 -2
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-213
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 7 -2
+vporg 0 12 12
+moveto 0 0 14
+lineto 0 0 -2
+dump 0
+lineto 0 3 -4
+dump 0
+end
+case stretch-214
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -0.5 1 -1.5 11 12
+moveto 0 0 3
+lineto 0 -1 3
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-215
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 -3 23
+lineto 0 0 -9
+dump 0
+lineto 0 3 79
+dump 0
+end
+case stretch-216
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -3.5 1.75 3.5 13.25 11.75
+moveto 0 1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-217
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 3
+vporg 0 12 12
+moveto 0 -2 3
+lineto 0 0 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-218
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 2.75 -1 -3.5 12.5 10.75
+moveto 0 2 1
+lineto 0 1 -1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-219
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 6 3
+lineto 0 -3 -5
+dump 0
+lineto 0 4 -11
+dump 0
+end
+case stretch-220
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 3.25 -2.25 2.75 13.5 10.5
+moveto 0 1 -2
+lineto 0 -1 0
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-221
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -4 -3
+vporg 0 12 12
+moveto 0 -1 0
+lineto 0 -2 -3
+dump 0
+lineto 0 1 -6
+dump 0
+end
+case stretch-222
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 2.75 -3 3 10.5 10.25
+moveto 0 -1 1
+lineto 0 1 1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-223
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 -1 -15
+lineto 0 -4 14
+dump 0
+lineto 0 5 -14
+dump 0
+end
+case stretch-224
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.25 0.5 0.5 -1.5 13 11.75
+moveto 0 2 0
+lineto 0 2 -3
+dump 0
+lineto 0 2 0
+dump 0
+end
+case stretch-225
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -2 2
+vporg 0 12 12
+moveto 0 -3 14
+lineto 0 -4 7
+dump 0
+lineto 0 -4 -10
+dump 0
+end
+case stretch-226
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 2.25 0 -3.25 10.25 12.5
+moveto 0 0 0
+lineto 0 -2 1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-227
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 3 -3
+vporg 0 12 12
+moveto 0 -1 -7
+lineto 0 -3 7
+dump 0
+lineto 0 2 -6
+dump 0
+end
+case stretch-228
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 -3.25 0 -0.75 10.5 10.75
+moveto 0 1 -3
+lineto 0 -1 4
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-229
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 1 -4
+lineto 0 2 17
+dump 0
+lineto 0 3 -16
+dump 0
+end
+case stretch-230
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 0 -0.25 -1.25 12.5 12.75
+moveto 0 2 3
+lineto 0 0 1
+dump 0
+lineto 0 1 3
+dump 0
+end
+case stretch-231
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 4 1
+vporg 0 12 12
+moveto 0 1 -80
+lineto 0 -2 81
+dump 0
+lineto 0 1 56
+dump 0
+end
+case stretch-232
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.25 2 2.5 0.25 10 11.5
+moveto 0 -1 -1
+lineto 0 0 -1
+dump 0
+lineto 0 1 2
+dump 0
+end
+case stretch-233
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 4 -2
+vporg 0 12 12
+moveto 0 0 13
+lineto 0 0 -10
+dump 0
+lineto 0 1 -13
+dump 0
+end
+case stretch-234
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2 -1 -0.25 -3.5 12.75 13.75
+moveto 0 0 -1
+lineto 0 1 1
+dump 0
+lineto 0 3 1
+dump 0
+end
+case stretch-235
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 1 -28
+lineto 0 2 -20
+dump 0
+lineto 0 6 -8
+dump 0
+end
+case stretch-236
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -1.25 -3.5 -1 10.25 13
+moveto 0 0 1
+lineto 0 4 -1
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-237
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 5 -3
+vporg 0 12 12
+moveto 0 2 -4
+lineto 0 1 -2
+dump 0
+lineto 0 -1 4
+dump 0
+end
+case stretch-238
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 3 -0.75 0.5 13.25 11.25
+moveto 0 0 -3
+lineto 0 0 -8
+dump 0
+lineto 0 -1 -5
+dump 0
+end
+case stretch-239
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 2 -2
+vporg 0 12 12
+moveto 0 -1 0
+lineto 0 3 2
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-240
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.5 -3 -0.5 -1.5 13 13.5
+moveto 0 -2 4
+lineto 0 1 0
+dump 0
+lineto 0 0 -3
+dump 0
+end
+case stretch-241
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 4 -2
+vporg 0 12 12
+moveto 0 1 3
+lineto 0 -2 -2
+dump 0
+lineto 0 0 -5
+dump 0
+end
+case stretch-242
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.25 0 1.5 -2.5 12.25 13
+moveto 0 -2 2
+lineto 0 -2 1
+dump 0
+lineto 0 -1 2
+dump 0
+end
+case stretch-243
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -4 -1
+vporg 0 12 12
+moveto 0 -1 -68
+lineto 0 -1 44
+dump 0
+lineto 0 -2 -10
+dump 0
+end
+case stretch-244
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3 0 -2.75 2.25 10.5 12.25
+moveto 0 0 -2
+lineto 0 0 2
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-245
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -4 -3
+vporg 0 12 12
+moveto 0 -2 -4
+lineto 0 1 4
+dump 0
+lineto 0 1 -6
+dump 0
+end
+case stretch-246
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 2 -2.75 -0.5 12.5 11.25
+moveto 0 0 -2
+lineto 0 -1 -1
+dump 0
+lineto 0 -3 -2
+dump 0
+end
+case stretch-247
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -4 3
+vporg 0 12 12
+moveto 0 2 -2
+lineto 0 -2 3
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-248
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 1.5 -1 -3 10.75 12.75
+moveto 0 3 2
+lineto 0 0 0
+dump 0
+lineto 0 -4 -1
+dump 0
+end
+case stretch-249
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -2 1
+vporg 0 12 12
+moveto 0 -3 52
+lineto 0 3 59
+dump 0
+lineto 0 -3 21
+dump 0
+end
+case stretch-250
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 -1.75 0.25 1.75 13.25 12.5
+moveto 0 -1 0
+lineto 0 1 1
+dump 0
+lineto 0 -1 3
+dump 0
+end
+case stretch-251
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 7 -3
+vporg 0 12 12
+moveto 0 -1 -3
+lineto 0 2 2
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-252
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 -0.5 -3.5 1.25 10.5 14
+moveto 0 -3 1
+lineto 0 2 -1
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-253
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 -2 -7
+lineto 0 1 -9
+dump 0
+lineto 0 -1 4
+dump 0
+end
+case stretch-254
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.5 -0.25 2.25 -2.5 10 13.5
+moveto 0 -1 2
+lineto 0 1 -2
+dump 0
+lineto 0 -1 2
+dump 0
+end
+case stretch-255
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 -2 10
+lineto 0 0 12
+dump 0
+lineto 0 3 -19
+dump 0
+end
+case stretch-256
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 -0.25 -1.75 -1.5 12 12
+moveto 0 2 -1
+lineto 0 -1 2
+dump 0
+lineto 0 2 2
+dump 0
+end
+case stretch-257
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 5 3
+vporg 0 12 12
+moveto 0 -4 6
+lineto 0 -5 -4
+dump 0
+lineto 0 5 -4
+dump 0
+end
+case stretch-258
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 1.5 3 2.5 14 11.5
+moveto 0 0 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-259
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 2
+vpext 0 -5 3
+vporg 0 12 12
+moveto 0 -2 0
+lineto 0 -4 6
+dump 0
+lineto 0 5 -4
+dump 0
+end
+case stretch-260
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 0.25 0.5 -0.5 14 12
+moveto 0 3 -6
+lineto 0 0 0
+dump 0
+lineto 0 -2 4
+dump 0
+end
+case stretch-261
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 -2 -15
+lineto 0 -3 -2
+dump 0
+lineto 0 -3 11
+dump 0
+end
+case stretch-262
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -1.5 0.25 -1.5 12.75 10.75
+moveto 0 0 -2
+lineto 0 -3 4
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-263
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 4 -1
+vporg 0 12 12
+moveto 0 2 -77
+lineto 0 -1 -32
+dump 0
+lineto 0 0 -59
+dump 0
+end
+case stretch-264
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 0.25 1 -1.25 13 10.25
+moveto 0 -2 -1
+lineto 0 0 -3
+dump 0
+lineto 0 -3 4
+dump 0
+end
+case stretch-265
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 3 11
+lineto 0 5 -25
+dump 0
+lineto 0 1 -9
+dump 0
+end
+case stretch-266
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1 0 -1.5 -1.75 12 14
+moveto 0 -4 3
+lineto 0 2 -1
+dump 0
+lineto 0 -5 -2
+dump 0
+end
+case stretch-267
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 5 -1
+vporg 0 12 12
+moveto 0 1 20
+lineto 0 -2 6
+dump 0
+lineto 0 0 20
+dump 0
+end
+case stretch-268
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.5 -2.25 2.5 -0.25 10.25 10.75
+moveto 0 0 0
+lineto 0 -2 1
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-269
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 2 -1
+vporg 0 12 12
+moveto 0 4 11
+lineto 0 -4 -5
+dump 0
+lineto 0 5 10
+dump 0
+end
+case stretch-270
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 -3 -0.75 -1.25 13.5 11.25
+moveto 0 -2 -4
+lineto 0 2 -3
+dump 0
+lineto 0 2 0
+dump 0
+end
+case stretch-271
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 -3 7
+lineto 0 2 0
+dump 0
+lineto 0 -5 5
+dump 0
+end
+case stretch-272
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 1.75 -3 -2.5 11.5 13.25
+moveto 0 -1 -1
+lineto 0 1 -1
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-273
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 2 22
+lineto 0 3 -2
+dump 0
+lineto 0 1 -4
+dump 0
+end
+case stretch-274
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.25 1.25 2.5 1.5 10.25 12.75
+moveto 0 -1 2
+lineto 0 0 -2
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-275
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 2 -5
+vporg 0 12 12
+moveto 0 -2 1
+lineto 0 -2 2
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-276
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 2 2.5 3.25 11.5 12.75
+moveto 0 0 -1
+lineto 0 -1 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-277
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -3 -1
+vporg 0 12 12
+moveto 0 -1 10
+lineto 0 1 4
+dump 0
+lineto 0 -2 8
+dump 0
+end
+case stretch-278
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 -1.5 -0.25 -3.25 12.25 13.5
+moveto 0 1 1
+lineto 0 3 -1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-279
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 -5 -13
+lineto 0 -2 11
+dump 0
+lineto 0 5 -16
+dump 0
+end
+case stretch-280
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.25 3 -1 -2.75 13 13.25
+moveto 0 0 2
+lineto 0 -2 -1
+dump 0
+lineto 0 -2 -1
+dump 0
+end
+case stretch-281
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 4
+vpext 0 5 1
+vporg 0 12 12
+moveto 0 4 -22
+lineto 0 -6 -34
+dump 0
+lineto 0 3 26
+dump 0
+end
+case stretch-282
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 -1.5 0 0.25 11.25 12.25
+moveto 0 2 -4
+lineto 0 -2 -5
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-283
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -5 3
+vporg 0 12 12
+moveto 0 1 3
+lineto 0 1 -2
+dump 0
+lineto 0 -2 3
+dump 0
+end
+case stretch-284
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 0 2.5 0.5 13.25 12
+moveto 0 -1 -2
+lineto 0 0 -2
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-285
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 4
+vpext 0 -5 1
+vporg 0 12 12
+moveto 0 3 11
+lineto 0 0 -34
+dump 0
+lineto 0 1 -29
+dump 0
+end
+case stretch-286
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.25 -1.75 -1.5 2.5 13 10.75
+moveto 0 3 2
+lineto 0 3 0
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-287
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 3 3
+vporg 0 12 12
+moveto 0 -1 -2
+lineto 0 -3 3
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-288
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.75 3 -0.75 -0.25 12 10
+moveto 0 2 -3
+lineto 0 1 -3
+dump 0
+lineto 0 1 5
+dump 0
+end
+case stretch-289
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -2 -3
+vporg 0 12 12
+moveto 0 2 2
+lineto 0 1 -1
+dump 0
+lineto 0 4 2
+dump 0
+end
+case stretch-290
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 0 1.5 -0.75 10.75 11.5
+moveto 0 0 -4
+lineto 0 -2 -3
+dump 0
+lineto 0 2 1
+dump 0
+end
+case stretch-291
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 1
+vpext 0 -5 -2
+vporg 0 12 12
+moveto 0 -2 -2
+lineto 0 3 2
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-292
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 -1.5 -1.75 -0.5 11.75 12.75
+moveto 0 4 2
+lineto 0 3 3
+dump 0
+lineto 0 -1 1
+dump 0
+end
+case stretch-293
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 -7 1
+vporg 0 12 12
+moveto 0 -2 21
+lineto 0 0 9
+dump 0
+lineto 0 -2 17
+dump 0
+end
+case stretch-294
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.5 0.75 -0.75 0.5 12 13.25
+moveto 0 -1 -5
+lineto 0 -1 -7
+dump 0
+lineto 0 0 -6
+dump 0
+end
+case stretch-295
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 5 -1
+vporg 0 12 12
+moveto 0 1 3
+lineto 0 1 -16
+dump 0
+lineto 0 -1 -5
+dump 0
+end
+case stretch-296
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2 3 2.75 3.5 10.5 13
+moveto 0 2 1
+lineto 0 0 1
+dump 0
+lineto 0 1 -1
+dump 0
+end
+case stretch-297
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 2 1
+vporg 0 12 12
+moveto 0 -5 16
+lineto 0 -5 7
+dump 0
+lineto 0 -4 -5
+dump 0
+end
+case stretch-298
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 3.25 1 -1.25 13.75 12.25
+moveto 0 1 2
+lineto 0 -1 0
+dump 0
+lineto 0 1 -4
+dump 0
+end
+case stretch-299
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -4 1
+vporg 0 12 12
+moveto 0 2 -2
+lineto 0 2 6
+dump 0
+lineto 0 -2 -5
+dump 0
+end
+case stretch-300
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 0.75 1.75 0.75 12 10.5
+moveto 0 5 -3
+lineto 0 1 0
+dump 0
+lineto 0 6 -3
+dump 0
+end
+case stretch-301
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 -1 -14
+lineto 0 1 -15
+dump 0
+lineto 0 1 -10
+dump 0
+end
+case stretch-302
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1 0.75 -2.25 3.5 13.25 12
+moveto 0 1 1
+lineto 0 5 1
+dump 0
+lineto 0 5 0
+dump 0
+end
+case stretch-303
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 4 -1
+vporg 0 12 12
+moveto 0 0 -19
+lineto 0 -2 14
+dump 0
+lineto 0 1 -27
+dump 0
+end
+case stretch-304
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -3.25 0.25 0.5 13.5 13.75
+moveto 0 1 2
+lineto 0 0 -5
+dump 0
+lineto 0 1 7
+dump 0
+end
+case stretch-305
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 -5 5
+lineto 0 -3 5
+dump 0
+lineto 0 2 -2
+dump 0
+end
+case stretch-306
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.25 -2.25 -2.75 2.5 13 13.75
+moveto 0 1 0
+lineto 0 1 2
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-307
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 5 1
+vporg 0 12 12
+moveto 0 -4 -10
+lineto 0 0 0
+dump 0
+lineto 0 2 -4
+dump 0
+end
+case stretch-308
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 3.5 2.5 0.25 10.25 11.75
+moveto 0 1 -2
+lineto 0 0 -1
+dump 0
+lineto 0 0 -2
+dump 0
+end
+case stretch-309
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 2 -3
+vporg 0 12 12
+moveto 0 2 6
+lineto 0 0 7
+dump 0
+lineto 0 4 1
+dump 0
+end
+case stretch-310
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 -2.5 -0.75 0.75 12.75 13
+moveto 0 2 3
+lineto 0 0 -3
+dump 0
+lineto 0 -1 5
+dump 0
+end
+case stretch-311
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 1 -16
+lineto 0 -3 -10
+dump 0
+lineto 0 3 -4
+dump 0
+end
+case stretch-312
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 0 2.75 -2.5 14 12
+moveto 0 -4 -2
+lineto 0 -4 1
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-313
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 1
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 -2 0
+lineto 0 -1 3
+dump 0
+lineto 0 3 -1
+dump 0
+end
+case stretch-314
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.75 -0.25 1 -1.25 12 12.25
+moveto 0 2 -4
+lineto 0 1 -4
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-315
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 5 2
+vporg 0 12 12
+moveto 0 2 -1
+lineto 0 -5 -3
+dump 0
+lineto 0 1 -13
+dump 0
+end
+case stretch-316
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -3.25 -2.5 -0.5 13.75 10.5
+moveto 0 -1 -1
+lineto 0 0 2
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-317
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 3 64
+lineto 0 0 -70
+dump 0
+lineto 0 4 -10
+dump 0
+end
+case stretch-318
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -1.5 1.5 2 13.25 10.75
+moveto 0 -4 -2
+lineto 0 3 -2
+dump 0
+lineto 0 -3 2
+dump 0
+end
+case stretch-319
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 3 2
+vporg 0 12 12
+moveto 0 6 11
+lineto 0 0 -12
+dump 0
+lineto 0 -6 -2
+dump 0
+end
+case stretch-320
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.75 -0.75 -1.75 3.5 12.25 13.25
+moveto 0 -8 -1
+lineto 0 -6 -1
+dump 0
+lineto 0 5 0
+dump 0
+end
+case stretch-321
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 7 3
+vporg 0 12 12
+moveto 0 2 2
+lineto 0 2 -7
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-322
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 -3.25 -1.5 -2.5 11.25 11.5
+moveto 0 -1 2
+lineto 0 0 -2
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-323
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 -7 3
+vporg 0 12 12
+moveto 0 2 0
+lineto 0 0 -3
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-324
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 1 -1.5 -0.25 10.25 10.75
+moveto 0 1 4
+lineto 0 0 0
+dump 0
+lineto 0 0 0
+dump 0
+end
+case stretch-325
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 3 -5
+vporg 0 12 12
+moveto 0 7 -8
+lineto 0 2 -7
+dump 0
+lineto 0 7 -6
+dump 0
+end
+case stretch-326
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.5 0 2.25 -2.75 11.75 13.75
+moveto 0 1 -1
+lineto 0 1 2
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-327
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 8
+vpext 0 5 1
+vporg 0 12 12
+moveto 0 3 -67
+lineto 0 1 18
+dump 0
+lineto 0 -4 -55
+dump 0
+end
+case stretch-328
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3 1.5 -3.25 -1.25 11.25 13
+moveto 0 2 -1
+lineto 0 -2 1
+dump 0
+lineto 0 -1 0
+dump 0
+end
+case stretch-329
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 8
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 4 63
+lineto 0 -4 40
+dump 0
+lineto 0 2 -71
+dump 0
+end
+case stretch-330
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.75 2.75 -1.25 -1.25 11.5 12.5
+moveto 0 2 -4
+lineto 0 0 -2
+dump 0
+lineto 0 1 -2
+dump 0
+end
+case stretch-331
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 3 3
+vpext 0 -5 -1
+vporg 0 12 12
+moveto 0 2 19
+lineto 0 4 -22
+dump 0
+lineto 0 5 19
+dump 0
+end
+case stretch-332
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -0.5 -1.25 3 0.25 14 12.5
+moveto 0 4 2
+lineto 0 -1 2
+dump 0
+lineto 0 4 1
+dump 0
+end
+case stretch-333
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 5 -2
+vporg 0 12 12
+moveto 0 -3 -4
+lineto 0 -1 4
+dump 0
+lineto 0 0 12
+dump 0
+end
+case stretch-334
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 2.25 3.5 -1.75 12.75 13.25
+moveto 0 2 -1
+lineto 0 -1 0
+dump 0
+lineto 0 1 1
+dump 0
+end
+case stretch-335
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -2 -1
+vporg 0 12 12
+moveto 0 -5 -35
+lineto 0 -3 -50
+dump 0
+lineto 0 -3 -81
+dump 0
+end
+case stretch-336
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3 2.75 -2.5 1.25 10.5 14
+moveto 0 -1 2
+lineto 0 2 2
+dump 0
+lineto 0 -2 1
+dump 0
+end
+case stretch-337
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 3
+vpext 0 -4 2
+vporg 0 12 12
+moveto 0 -2 15
+lineto 0 -1 -11
+dump 0
+lineto 0 -2 -3
+dump 0
+end
+case stretch-338
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.25 -0.75 2 0 11 13
+moveto 0 2 2
+lineto 0 -1 1
+dump 0
+lineto 0 -2 0
+dump 0
+end
+case stretch-339
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 7 1
+vporg 0 12 12
+moveto 0 2 42
+lineto 0 -3 -5
+dump 0
+lineto 0 2 22
+dump 0
+end
+case stretch-340
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0.25 0.5 -3.25 -1.5 10.25 13.75
+moveto 0 -4 0
+lineto 0 3 -1
+dump 0
+lineto 0 0 -1
+dump 0
+end
+case stretch-341
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 4
+vpext 0 5 5
+vporg 0 12 12
+moveto 0 4 -7
+lineto 0 1 -5
+dump 0
+lineto 0 2 -3
+dump 0
+end
+case stretch-342
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 3.25 -1 -3 11.5 10.5
+moveto 0 0 0
+lineto 0 -1 0
+dump 0
+lineto 0 -1 -1
+dump 0
+end
+case stretch-343
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 4 1
+vporg 0 12 12
+moveto 0 -1 -26
+lineto 0 -2 20
+dump 0
+lineto 0 2 20
+dump 0
+end
+case stretch-344
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 1.75 -1.75 1.5 0 12.25 13.25
+moveto 0 -2 -2
+lineto 0 -1 1
+dump 0
+lineto 0 2 4
+dump 0
+end
+case stretch-345
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 -3 2
+vporg 0 12 12
+moveto 0 -5 15
+lineto 0 1 -2
+dump 0
+lineto 0 7 -8
+dump 0
+end
+case stretch-346
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 -3.25 1.5 -0.5 13 12.25
+moveto 0 0 -1
+lineto 0 0 1
+dump 0
+lineto 0 1 0
+dump 0
+end
+case stretch-347
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 1
+vpext 0 -3 -2
+vporg 0 12 12
+moveto 0 -6 1
+lineto 0 1 -5
+dump 0
+lineto 0 -1 -5
+dump 0
+end
+case stretch-348
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 3.25 1 -0.75 0.25 13.75 10.75
+moveto 0 -1 -2
+lineto 0 0 -6
+dump 0
+lineto 0 1 -3
+dump 0
+end
+case stretch-349
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 1 14
+lineto 0 -1 3
+dump 0
+lineto 0 -2 -22
+dump 0
+end
+case stretch-350
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -2.75 0.25 -0.75 0.75 14 10.25
+moveto 0 2 0
+lineto 0 0 6
+dump 0
+lineto 0 -1 6
+dump 0
+end
+case stretch-351
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 8
+vpext 0 -3 1
+vporg 0 12 12
+moveto 0 1 12
+lineto 0 -3 -39
+dump 0
+lineto 0 3 13
+dump 0
+end
+case stretch-352
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 0 0.25 2.5 1 11 12.5
+moveto 0 3 -1
+lineto 0 -5 0
+dump 0
+lineto 0 6 0
+dump 0
+end
+case stretch-353
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 2
+vpext 0 -4 -3
+vporg 0 12 12
+moveto 0 -2 4
+lineto 0 -2 3
+dump 0
+lineto 0 0 -7
+dump 0
+end
+case stretch-354
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 2.5 2.25 -0.25 2 11.25 11.5
+moveto 0 -2 0
+lineto 0 2 2
+dump 0
+lineto 0 -1 -2
+dump 0
+end
+case stretch-355
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 2
+vpext 0 3 -1
+vporg 0 12 12
+moveto 0 0 22
+lineto 0 0 -7
+dump 0
+lineto 0 2 -19
+dump 0
+end
+case stretch-356
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -1.25 -2.75 0 -1.25 10.5 10.25
+moveto 0 2 -1
+lineto 0 1 1
+dump 0
+lineto 0 0 2
+dump 0
+end
+case stretch-357
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 2 3
+vpext 0 3 1
+vporg 0 12 12
+moveto 0 0 1
+lineto 0 -3 -3
+dump 0
+lineto 0 5 7
+dump 0
+end
+case stretch-358
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+gmode 0 2
+setxform 0 -3.5 -3 0.5 2.25 10 12.75
+moveto 0 -1 2
+lineto 0 0 1
+dump 0
+lineto 0 0 1
+dump 0
+end
+case stretch-359
+dib 0 24 24 4
+pen 0 0 1 #ffffff
+mapmode 0 8
+winext 0 1 4
+vpext 0 -4 1
+vporg 0 12 12
+moveto 0 -2 1
+lineto 0 2 20
+dump 0
+lineto 0 2 27
+dump 0
+end

@@ -161,7 +161,10 @@ impl Resource {
         r.subs = (0..r.nsubs())
             .map(|s| {
                 let (rb, rows, sl) = r.layout(s)?;
-                Ok(Some(vec![0; rb * rows * sl]))
+                // (a texture past the level's sizes can be gigabytes: keep the description
+                // but not a zeroed copy of its bytes. Reading, drawing with or otherwise
+                // using the unknown contents stops as D3DRES.READ.UNKNOWN, an excluded clause)
+                Ok(if rb.saturating_mul(rows).saturating_mul(sl) > 64 << 20 { None } else { Some(vec![0; rb * rows * sl]) })
             })
             .collect::<Res<_>>()?;
         Ok(r)
@@ -545,14 +548,9 @@ impl D3dres {
             out.push(format!("{kind} hr {S_FALSE:08x}"));
             return Ok(());
         };
-        if let Some(hr) = create_refused(dev, &g) {
+        if let Some(hr) = create_refused(dev, &g).or_else(|| allocation_refused(dev, &g)) {
             out.push(format!("{kind} hr {hr:08x}"));
             return Ok(());
-        }
-        // (MEASURED: past the level's sizes it is made as checked, up to 1 GiB, big-make;
-        // past that, big-make-huge)
-        if !buf && super::d3dres_check::past_level_size(dev, &g) && Resource::zeroed_bytes(&g)? > 1 << 30 {
-            return Err(Fail::Unmodeled(open::D3DRES_DESC_BIGBYTES));
         }
         let words = desc_words(dev, &g);
         out.push(format!("{kind} = {}", words.iter().map(|w| format!("{w:x}")).collect::<Vec<_>>().join(" ")));

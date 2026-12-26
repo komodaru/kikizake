@@ -1,4 +1,4 @@
-kikizake calls xform-64 cases 907ca250a9776895 src 3adebe99dd3e7a3f82765577c5358a461a47b2ca7191c3d5070e0b52e3f7f0dc shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 182376 other 0
+kikizake calls xform-64 cases e6fb30b263d20797 src 34cf0ad96c68df6a3244e900e02775891b921dd31b502736079f4a0216cf9a21 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 183032 other 0
 case defaults
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -13309,3 +13309,67 @@ SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
 DeleteObject(h4) = 1
+case patrop-0
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GdiFlush() = 1
+CreateSolidBrush(255) = h4
+SelectObject(h1,h4) = h5
+SetGraphicsMode(h1,2) = 1
+SetWorldTransform(h1,p) = 1
+PatBlt(h1,1,1,7,6,0x5a0049) = 1
+GdiFlush() = 1
+SelectObject(h1,h5) = h4
+DeleteObject(h4) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case patrop-1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GdiFlush() = 1
+CreateSolidBrush(255) = h4
+SelectObject(h1,h4) = h5
+SetGraphicsMode(h1,2) = 1
+SetWorldTransform(h1,p) = 1
+PatBlt(h1,1,1,7,6,0x550009) = 1
+GdiFlush() = 1
+SelectObject(h1,h5) = h4
+DeleteObject(h4) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case patrop-2
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GdiFlush() = 1
+CreateSolidBrush(255) = h4
+SelectObject(h1,h4) = h5
+SetGraphicsMode(h1,2) = 1
+SetWorldTransform(h1,p) = 1
+PatBlt(h1,1,1,7,6,0x5a0049) = 1
+GdiFlush() = 1
+SelectObject(h1,h5) = h4
+DeleteObject(h4) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case patrop-3
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GdiFlush() = 1
+CreateSolidBrush(255) = h4
+SelectObject(h1,h4) = h5
+SetGraphicsMode(h1,2) = 1
+SetWorldTransform(h1,p) = 1
+PatBlt(h1,1,1,7,6,0x550009) = 1
+GdiFlush() = 1
+SelectObject(h1,h5) = h4
+DeleteObject(h4) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1

@@ -37,6 +37,9 @@ jobs:
           fi
           python3 -B tools/api-ledger/build.py --metadata target/win32.tsv $base
           python3 -B tools/api-ledger/test_ledger.py
+          python3 -B tools/api-ledger/test_issue_dashboard.py
+          python3 -B tools/api-ledger/test_publish_issue_dashboard.py
+          python3 -B tools/api-ledger/issue_dashboard.py target/api-ledger --run-id "$GITHUB_RUN_ID"
           cat target/api-ledger/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -44,9 +47,39 @@ jobs:
           path: target/api-ledger/
           if-no-files-found: error
 
+  # Only a trusted main run can write the existing public dashboard. The
+  # PR ledger stays read-only and no extra product build is performed here.
+  api-dashboard-publish:
+    if: github.repository == 'komodaru/kikizake' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [api-ledger, msvc, test, d3d12-wait]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    concurrency:
+      group: api-dashboard-publish-main
+      cancel-in-progress: false
+      # A slower older CI run must not evict a queued current-main report.
+      queue: max
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/api-ledger/publish_issue_dashboard.py
+          sparse-checkout-cone-mode: false
+      - name: Publish verified current ledger to Issue 676
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name windows-api-ledger --dir "$RUNNER_TEMP/issue-ledger"
+          python3 -B tools/api-ledger/publish_issue_dashboard.py "$RUNNER_TEMP/issue-ledger"
+
   msvc:
     env:
-      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple
+      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat
     runs-on: windows-2025
     timeout-minutes: 15
     strategy:
@@ -72,6 +105,13 @@ jobs:
           call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
           if errorlevel 1 exit /b 1
           python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Fo:out\png48.obj /Fe:out\png48.exe tests\windows_png48.cpp gdiplus.lib ole32.lib shlwapi.lib windowscodecs.lib uuid.lib
+      - name: Measure 48-bit PNG with native WIC and GDI+
+        shell: pwsh
+        run: |
+          & .\out\png48.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
@@ -127,6 +167,8 @@ jobs:
       - run: python3 -B tests/golden.py
       - name: Compile both fuzz targets against the model
         run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+      - name: The macOS specification against macOS, its laws
+        run: cargo test --locked --release -p kikizake-mac
       - name: Laws, case files, clauses, models against Windows
         run: cargo test --locked --release --no-fail-fast -- --nocapture 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
       - name: Compare Direct3D 7 software viewports with Windows recordings
@@ -153,11 +195,22 @@ jobs:
         run: |
           grep -E '^kikizake_|test result' test.log >> "$GITHUB_STEP_SUMMARY" || true
           set -o pipefail
-          cargo run -q --release -- spec | tail -1 >> "$GITHUB_STEP_SUMMARY"
-          # (each clause's evidence: cases against Windows, laws; and the gaps per API)
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          cargo run -q --release -- trace | grep '^#' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          # Reuse the already verified empty-recording coverage scan. If the
+          # test did not produce exactly one row, retain the original CLI scan.
+          if [ "$(grep -c '^spec-summary: ' test.log || true)" = 1 ]; then
+            sed -n 's/^spec-summary: //p' test.log >> "$GITHUB_STEP_SUMMARY"
+          else
+            cargo run -q --release -- spec | tail -1 >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # (the coverage dashboard: the models against Windows per suite, the clauses per API,
+          # the open and assumed wells — one scan, the one `kikizake trace` makes)
+          cargo run -q --release -- coverage | tee coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: coverage.md
+          if-no-files-found: ignore
       # (only the registry crates' builds are worth keeping)
       - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         run: rm -rf target/debug/incremental target/debug/deps/*kikizake* target/debug/.fingerprint/kikizake-*

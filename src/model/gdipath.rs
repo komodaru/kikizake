@@ -102,7 +102,7 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     let t0 = op.tok[0].as_str();
     if t0 == "anglearc" {
         let (x, y, r, st, sw) = angle_args(op)?;
-        if (r as i32) < 0 {
+        if i32::try_from(r).is_err() {
             // (the radius read signed: zero or negative fails — golden path anglearc-neg)
             hit(clause::GDI_PATH_RECORD);
             hit(clause::GDI_PATH_ANGLEARC);
@@ -208,10 +208,10 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "rectangle" | "roundrect" if t0 == "rectangle" || (pts.len() == 3 && (pts[2].0 == 0 || pts[2].1 == 0)) => {
             // (RoundRect with a corner 0 wide or high is Rectangle: MEASURED, arcpath-25/48/90)
             hit(if t0 == "rectangle" { clause::GDI_PATH_RECT } else { clause::GDI_PATH_ROUNDFLAT });
-            let (l, r) = (pts[0].0.min(pts[1].0), pts[0].0.max(pts[1].0));
-            let (t, b) = (pts[0].1.min(pts[1].1), pts[0].1.max(pts[1].1));
+            let [a, b, ..] = pts[..] else { return Err(Fail::Bad) };
             // (GM_COMPATIBLE: the right and bottom edges excluded)
-            let (r, b) = (r - 1, b - 1);
+            let (l, r) = (a.0.min(b.0), a.0.max(b.0).wrapping_sub(1));
+            let (t, b) = (a.1.min(b.1), a.1.max(b.1).wrapping_sub(1));
             let c = if sl.ext.arcdir == 2 { [(r, b), (l, b), (l, t), (r, t)] } else { [(r, t), (l, t), (l, b), (r, b)] };
             for (i, q) in c.iter().enumerate() {
                 p.push(Pt::int(*q, if i == 0 { Kind::Move } else { Kind::Line }));
@@ -263,7 +263,9 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "arc" | "arcto" | "pie" | "chord" => {
             let [mut a, mut b, mut rs, mut re] = pts[..] else { return Err(Fail::Bad) };
             if sl.ext.map.path_sixteenths() {
-                hit(clause::GDI_PATH_ARCMAP);
+                // MEASURED (golden path arcfix-*, all 96 byte-exact): GM_COMPATIBLE rounds the
+                // box and the radials to whole device pixels, halves up, before the integer
+                // arc construction — not an approximation but the mode's integer precision
                 for q in [&mut a, &mut b, &mut rs, &mut re] {
                     *q = (sixteenths_to_pixel(q.0), sixteenths_to_pixel(q.1));
                 }
@@ -460,16 +462,19 @@ fn draw_shape(sl: &mut Slot, p: &[Pt], filled: bool) -> Res<()> {
 /// v (7 - 4 sqrt 2) / q rounded down (v >= 0, q > 0): the inset of a Bézier's control point,
 /// 1 - 4/3 (sqrt 2 - 1) = (7 - 4 sqrt 2) / 3 of a radius, exactly (MEASURED, GDI.PATH.ELLIPSE:
 /// the irrational's floor at every size, path ellipsebig-* ellipsebigpx-*, where a decimal
-/// 0.5522847498 floors apart from 82800 pixels on). With s = sqrt(32 v^2), irrational for v > 0,
-/// and N = 7 v - isqrt(32 v^2): 7 v - s lies in (N - 1, N), which holds no multiple of q, so its
-/// floor over q is (N - 1)'s.
+/// 0.5522847498 floors apart from 82800 pixels on).
+/// K = floor(2^68 (7 - sqrt(32))) is a fixed-point lower bound.
+/// For C = 7 - sqrt(32), m = floor(C v), d = 7 v - m and v > 0, the integer d^2 - 32 v^2
+/// is at least 1. Therefore C v - m > 1/(14 v), which exceeds v/2^68 for every positive i32.
+/// The lower bound K v / 2^68 cannot cross an integer, so it gives exactly m; dividing m by
+/// the positive integer q then gives floor(C v / q). The product fits u128 and m fits u64.
 pub fn inset_floor(v: i32, q: i32) -> i32 {
     if v <= 0 || q <= 0 {
         return 0;
     }
-    let v = i128::from(v);
-    let n = v.saturating_mul(7).saturating_sub(v.saturating_mul(v).saturating_mul(32).isqrt());
-    i32::try_from(n.saturating_sub(1).div_euclid(i128::from(q))).unwrap_or(i32::MAX)
+    const FACTOR: u128 = 0x157d86660310cdbdd3;
+    let floor = u64::try_from(u128::from(v.unsigned_abs()).saturating_mul(FACTOR) >> 68).unwrap_or(u64::MAX);
+    i32::try_from(floor.div_euclid(u64::from(q.unsigned_abs()))).unwrap_or(i32::MAX)
 }
 
 /// rounded up: the floor plus one (the value irrational) but at 0
@@ -587,26 +592,26 @@ fn flatten(p: &[Pt]) -> Res<Vec<Pt>> {
         let q = p[i];
         if q.kind != Kind::Bezier {
             o.push(q);
-            i += 1;
+            i = i.wrapping_add(1);
             continue;
         }
         // (from the Bézier's own start point, not the flattened one before)
-        let (Some(from), Some(c)) = (i.checked_sub(1).and_then(|j| p.get(j)), p.get(i..i + 3)) else { return Err(Fail::Bad) };
-        if c.iter().any(|q| q.kind != Kind::Bezier) {
+        let (Some(from), Some(&[c1, c2, c3])) = (i.checked_sub(1).and_then(|j| p.get(j)), p.get(i..i.wrapping_add(3))) else { return Err(Fail::Bad) };
+        if [c1, c2, c3].iter().any(|q| q.kind != Kind::Bezier) {
             return Err(Fail::Bad);
         }
         hit(clause::GDI_PATH_FLATTENHFD);
-        let Some(line) = super::bezier::flatten([from.at(), c[0].at(), c[1].at(), c[2].at()]) else {
+        let Some(line) = super::bezier::flatten([from.at(), c1.at(), c2.at(), c3.at()]) else {
             // (a curve too large for the 32 bit flattener: GDI's 64 bit one, open)
             return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
         };
         let n = line.len();
         for (j, at) in line.into_iter().enumerate() {
             let mut q = Pt::fix(at, Kind::Line);
-            q.close = j + 1 == n && c[2].close;
+            q.close = j.wrapping_add(1) == n && c3.close;
             o.push(q);
         }
-        i += 3;
+        i = i.wrapping_add(3);
     }
     Ok(o)
 }
@@ -822,9 +827,9 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // MEASURED: the path becomes its widened outline under the current pen — win32k's
             // Hobby pen machinery (GDI.PEN.WIDE), the Béziers flattened first; open figures so
             // far, closed ones open
-            hit(clause::GDI_PATH_WIDEN);
+            super::approx(open::GDI_PATH_WIDEN)?;
             let Path::Closed(p) = path else {
-                out.push(format!("{t0} {}", false as u8));
+                out.push(format!("{t0} {}", u8::from(false)));
                 return Ok(true);
             };
             let (width, cap, join) = match super::gdiline::wide_params(&sl.ext.pen) {
@@ -832,10 +837,13 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 None => match &sl.ext.pen {
                     super::gdiline::Pen::Plain { width, .. } if *width <= 1 => (16, super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
                     super::gdiline::Pen::Plain { width, .. } => (width.saturating_mul(16), super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
-                    _ => return Err(Fail::Unmodeled(open::GDI_PATH_WIDENCLOSED)),
+                    super::gdiline::Pen::Ext { .. } | super::gdiline::Pen::Null => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
                 },
             };
-            let flat = flatten(p)?;
+            // EXPERIMENT: the widener may flatten curves at a different tolerance than
+            // FlattenPath — scale the HFD32 error test while flattening for widening
+            let beztol: i64 = std::env::var("KIKIZAKE_BEZTOL").ok().and_then(|v| v.parse().ok()).unwrap_or_else(|| if let Ok(v) = std::env::var("WIDEZTOL") { width.saturating_mul(v.parse().unwrap_or(100)) / 16 } else { 100 });
+            let flat = super::bezier::with_test_scale(beztol, || flatten(p))?;
             // split into figures at the moves, the close flag on a figure's last point
             let mut figures: Vec<(Vec<(i64, i64)>, bool)> = Vec::new();
             for q in &flat {
@@ -848,14 +856,40 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     *cl = true;
                 }
             }
+            // EXPERIMENT: win32k's widener appears to merge joints whose segments are short
+            // against the pen width (dense flattening vertices on tight curves emit one fan)
+            let merge16: i64 = std::env::var("WIDEMERGE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            let figures: Vec<(Vec<(i64, i64)>, bool)> = figures
+                .into_iter()
+                .map(|(f, cl)| {
+                    if merge16 <= 0 || f.len() < 3 {
+                        return (f, cl);
+                    }
+                    let thresh = width.saturating_mul(merge16) / 16;
+                    let mut out_f: Vec<(i64, i64)> = vec![f[0]];
+                    for i in 1..f.len() {
+                        let prev = out_f[out_f.len() - 1];
+                        let dx = f[i].0 - prev.0;
+                        let dy = f[i].1 - prev.1;
+                        let last = i == f.len() - 1;
+                        if dx * dx + dy * dy >= thresh * thresh || last {
+                            out_f.push(f[i]);
+                        }
+                    }
+                    (out_f, cl)
+                })
+                .collect();
             let mut widened: Vec<Pt> = Vec::new();
             for (f, closed) in &figures {
                 let contours = if *closed {
-                    hit(clause::GDI_PATH_WIDENCLOSED);
-                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    super::approx(open::GDI_PATH_WIDEN)?;
+                    // The two-pipe experiment is not yet verified for closed
+                    // figures. Keep the checked model on its measured rule;
+                    // research can call widen_closed_pipes directly.
+                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
                 } else {
-                    let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
                 };
                 for contour in contours {
@@ -865,7 +899,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             x: Fix(i32::try_from(x).unwrap_or(i32::MAX)),
                             y: Fix(i32::try_from(y).unwrap_or(i32::MAX)),
                             kind,
-                            close: i + 1 == contour.len(),
+                            close: i.wrapping_add(1) == contour.len(),
                         });
                     }
                 }

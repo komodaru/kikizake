@@ -26,7 +26,19 @@ pub fn to_unorm(v: f32, n: u32) -> u32 {
     }
     // (MEASURED: the product in single precision, then to nearest even; clear-11-*)
     let max = ((1u64 << n) - 1) as f32;
-    rne((v.clamp(0.0, 1.0) * max) as f64) as u32
+    // Wider fields can exceed i32 and retain the previous u64 rounding
+    // and truncation behavior. All supported DXGI formats fit below it.
+    if n > 30 {
+        return rne(f64::from(v.clamp(0.0, 1.0) * max)) as u32;
+    }
+    if v <= 0.0 {
+        return 0;
+    }
+    // The product is rounded to f32 first. Its nearest integer is
+    // exactly representable in f32 (above 2^23 the product is already
+    // integral), so the previous widened floor/ties-even is unnecessary.
+    let rounded = if v >= 1.0 { max } else { (v * max).round_ties_even() };
+    (rounded as i32).cast_unsigned()
 }
 
 pub fn to_snorm(v: f32, n: u32) -> u32 {
@@ -61,7 +73,16 @@ impl Unorm12 {
 /// of a step) and clear-srgb-curve: the value first to 12-bit UNORM, then the exact curve of that
 /// code, rounded: so a step lands up to 0.4 of a code off the exact curve near black)
 pub fn srgb8(v: f32) -> u8 {
-    let q = f64::from(Unorm12::of(v).get()) / f64::from(Unorm12::MAX);
+    // The curve has only 4096 possible inputs. Evaluate each once, rather than
+    // repeating powf for every float that quantizes to the same 12-bit code.
+    static TABLE: std::sync::LazyLock<[u8; 4096]> = std::sync::LazyLock::new(|| {
+        std::array::from_fn(|k| srgb_code(u16::try_from(k).unwrap_or(Unorm12::MAX)))
+    });
+    TABLE.get(usize::from(Unorm12::of(v).get())).copied().unwrap_or(u8::MAX)
+}
+
+fn srgb_code(code: u16) -> u8 {
+    let q = f64::from(code) / f64::from(Unorm12::MAX);
     let c = if q <= 0.003_130_8 { q * 12.92 } else { 1.055 * q.powf(1.0 / 2.4) - 0.055 };
     // (no code of the 4096 lands within 4e-4 of a half step: the rounding is not in doubt)
     let k = (c * 255.0 + 0.5).floor().clamp(0.0, 255.0);
@@ -202,7 +223,28 @@ pub fn from_rgb9e5(b: u32) -> [f32; 3] {
     [(b & 511) as f64 * scale, (b >> 9 & 511) as f64 * scale, (b >> 18 & 511) as f64 * scale].map(|v| v as f32)
 }
 
+/// A complete little-endian byte range for a whole-byte field.
+fn byte_range(at: u32, n: u32) -> Option<std::ops::Range<usize>> {
+    if !at.is_multiple_of(8) || !n.is_multiple_of(8) || n > 64 {
+        return None;
+    }
+    let start = usize::try_from(at / 8).ok()?;
+    let width = usize::try_from(n / 8).ok()?;
+    Some(start..start.checked_add(width)?)
+}
+
 fn put(out: &mut [u8], at: u32, n: u32, v: u64) {
+    if let Some(range) = byte_range(at, n) {
+        if range.is_empty() {
+            return;
+        }
+        let bytes = v.to_le_bytes();
+        let width = range.len();
+        if let (Some(dst), Some(src)) = (out.get_mut(range), bytes.get(..width)) {
+            dst.copy_from_slice(src);
+            return;
+        }
+    }
     for i in 0..n {
         let bit = at + i;
         let byte = (bit / 8) as usize;
@@ -215,6 +257,17 @@ fn put(out: &mut [u8], at: u32, n: u32, v: u64) {
 }
 
 fn get(b: &[u8], at: u32, n: u32) -> u64 {
+    if let Some(range) = byte_range(at, n) {
+        if range.is_empty() {
+            return 0;
+        }
+        let mut bytes = [0; 8];
+        let width = range.len();
+        if let (Some(dst), Some(src)) = (bytes.get_mut(..width), b.get(range)) {
+            dst.copy_from_slice(src);
+            return u64::from_le_bytes(bytes);
+        }
+    }
     (0..n).fold(0, |v, i| v | ((b[((at + i) / 8) as usize] >> ((at + i) % 8) & 1) as u64) << i)
 }
 
@@ -228,11 +281,31 @@ pub fn f32_store(v: f32) -> u32 {
 
 /// a float clear of an n-bit UINT or SINT component, as its n bits (MEASURED: toward zero,
 /// clamped to the type, NaN 0; clear-3-*, 4, 30, 32)
+#[inline]
 pub fn int_clear(v: f32, n: u32, signed: bool) -> u64 {
     hit(clause::CONV_INTCLEAR);
-    let t = if v.is_nan() { 0.0 } else { (v as f64).trunc() };
+    // Rust's float-to-integer cast already truncates toward zero, maps NaN
+    // to zero, and saturates at the 32-bit bounds. Narrowing those bounds
+    // implements the same rule for every supported integer component width.
+    if (1..=32).contains(&n) {
+        return int_clear_32(v, n, signed);
+    }
+    // Keep the existing behavior for widths outside the supported formats.
+    let t = if v.is_nan() { 0.0 } else { f64::from(v).trunc() };
     let (lo, hi) = if signed { (-((1u64 << (n - 1)) as f64), ((1u64 << (n - 1)) - 1) as f64) } else { (0.0, ((1u64 << n) - 1) as f64) };
-    (t.clamp(lo, hi) as i64 as u64) & ((1u64 << n) - 1)
+    (t.clamp(lo, hi) as i64).cast_unsigned() & ((1u64 << n) - 1)
+}
+
+/// Truncated and clamped integer component, for a validated width of 1..=32.
+/// No clause hit here: callers record their own API-specific evidence.
+#[inline]
+pub(super) fn int_clear_32(v: f32, n: u32, signed: bool) -> u64 {
+    let mask = u32::MAX.wrapping_shr(32u32.wrapping_sub(n));
+    if signed {
+        let hi = (mask >> 1).cast_signed();
+        return u64::from((v as i32).clamp(!hi, hi).cast_unsigned() & mask);
+    }
+    u64::from((v as u32).min(mask))
 }
 
 /// one element of `f` holding the color (r, g, b, a) as a render target write or a clear
@@ -310,19 +383,19 @@ pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
     match f.id {
         26 => {
             hit(clause::CONV_F11);
-            let w = get(b, 0, 32) as u32;
+            let w = u32::from_le_bytes(*b.first_chunk().ok_or(Fail::Bad)?);
             v[0] = from_small_float(w & 0x7ff, 5, 6, false).to_bits();
             v[1] = from_small_float(w >> 11 & 0x7ff, 5, 6, false).to_bits();
             v[2] = from_small_float(w >> 22, 5, 5, false).to_bits();
         }
         67 => {
             hit(clause::CONV_RGB9E5);
-            let c = from_rgb9e5(get(b, 0, 32) as u32);
+            let c = from_rgb9e5(u32::from_le_bytes(*b.first_chunk().ok_or(Fail::Bad)?));
             v[..3].copy_from_slice(&c.map(f32::to_bits));
         }
         41 | 21 => {
             hit(clause::CONV_F32);
-            v[0] = get(b, 0, 32) as u32;
+            v[0] = u32::from_le_bytes(*b.first_chunk().ok_or(Fail::Bad)?);
         }
         46 => {
             v[0] = (get(b, 0, 24) as f32 / 16_777_215.0).to_bits();
@@ -330,7 +403,7 @@ pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
         }
         47 => {
             hit(clause::CONV_STENCIL);
-            v = [0, get(b, 24, 8) as u32, 0, 1];
+            v = [0, u32::from(*b.get(3).ok_or(Fail::Bad)?), 0, 1];
         }
         88 | 93 => {
             // (the X byte reads as an alpha of 1)
@@ -384,6 +457,7 @@ pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
 /// None: the black, transparent texel of the three colour mode (MEASURED, WARP, ld-71, 74, 77:
 /// the endpoints widened to 8 bits by repeating their top bits, the thirds (171 a + 85 b) >> 8,
 /// the half (a + b) >> 1)
+#[inline]
 pub fn bc1_codes(c0: u32, c1: u32, idx: u32, four: bool) -> Option<[u32; 3]> {
     let rep = |v: u32, n: u32| v << (8 - n) | v >> (2 * n - 8);
     let e = |v: u32| [rep(v >> 11, 5), rep(v >> 5 & 63, 6), rep(v & 31, 5)];
@@ -533,6 +607,74 @@ pub fn decode_f(f: &Format, b: &[u8]) -> Res<[f32; 4]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn fields_match_bitwise_reference() {
+        let samples = [
+            [0; 16], [255; 16],
+            std::array::from_fn(|i| u8::try_from(i).unwrap().wrapping_mul(17)),
+            std::array::from_fn(|i| 255u8.wrapping_sub(u8::try_from(i).unwrap().wrapping_mul(13))),
+        ];
+        for before in samples {
+            for at in 0..=128u32 {
+                for width in 0..=64u32.min(128u32.wrapping_sub(at)) {
+                    let expected = (0..width).fold(0, |v, i| {
+                        let bit = at.wrapping_add(i);
+                        let byte = before.get(usize::try_from(bit / 8).unwrap()).unwrap();
+                        v | u64::from(byte.wrapping_shr(bit % 8) & 1).wrapping_shl(i)
+                    });
+                    assert_eq!(get(&before, at, width), expected);
+                    for value in [0u64, u64::MAX, 0x1357_9bdf_2468_ace0] {
+                        let mut reference = before;
+                        for i in 0..width {
+                            let bit = at.wrapping_add(i);
+                            let byte = reference.get_mut(usize::try_from(bit / 8).unwrap()).unwrap();
+                            let mask = 1u8.wrapping_shl(bit % 8);
+                            let v = u8::try_from(value.wrapping_shr(i) & 1).unwrap();
+                            *byte = (*byte & !mask) | v.wrapping_shl(bit % 8);
+                        }
+                        let mut actual = before;
+                        put(&mut actual, at, width, value);
+                        assert_eq!(actual, reference);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn packed_32_bit_formats_reject_truncated_elements() {
+        for id in [26, 67, 41, 21] {
+            let format = super::super::dxgifmt::format(id).unwrap();
+            for len in 0..4 {
+                let bytes = [0; 4];
+                assert_eq!(decode(format, bytes.get(..len).unwrap()), Err(Fail::Bad));
+            }
+        }
+    }
+
+    #[test]
+    fn int_clear_matches_original_at_every_width_boundary() {
+        for n in 1..64u32 {
+            for signed in [false, true] {
+                let bits = i32::try_from(n.wrapping_sub(u32::from(signed))).unwrap();
+                let bound = 2f64.powi(bits);
+                // The original i64 conversion used the f64-rounded integer bound.
+                let (lo, hi) = (if signed { -bound } else { 0.0 }, bound - 1.0);
+                let check = |v: f32| {
+                    let t = if v.is_nan() { 0.0 } else { f64::from(v).trunc() };
+                    let want = (t.clamp(lo, hi) as i64).cast_unsigned() & ((1u64 << n) - 1);
+                    assert_eq!(int_clear(v, n, signed), want, "{n} {signed} {:08x}", v.to_bits());
+                };
+                for base in [0.0f32, -0.0, -1.0, 1.0, if signed { -2f32.powi(bits) } else { 0.0 }, 2f32.powi(bits) - 1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN, -f32::NAN] {
+                    for delta in 0..16u32 {
+                        check(f32::from_bits(base.to_bits().wrapping_add(delta)));
+                        check(f32::from_bits(base.to_bits().wrapping_sub(delta)));
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn half_floats() {
         let h = |v: f32| to_small_float(v, 5, 10, true);

@@ -1,0 +1,36 @@
+case cw5
+dib 0 32 32 8
+extpen 0 0x10000 5 #ffffff
+beginpath 0
+polygon 0 6 6 22 6 6 18
+endpath 0
+widen 0
+getpath 0
+end
+case ccw5
+dib 0 32 32 8
+extpen 0 0x10000 5 #ffffff
+beginpath 0
+polygon 0 6 6 6 18 22 6
+endpath 0
+widen 0
+getpath 0
+end
+case cw3
+dib 0 32 32 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+polygon 0 6 6 22 6 6 18
+endpath 0
+widen 0
+getpath 0
+end
+case oct3
+dib 0 32 32 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+polygon 0 10 4 7 3 3 4 2 6 3 7 7 8 10 7 11 6
+endpath 0
+widen 0
+getpath 0
+end

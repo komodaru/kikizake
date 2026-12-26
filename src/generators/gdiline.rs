@@ -268,5 +268,16 @@ lineto 0 38 10
 dump 0
 end");
     }
+    // pens past the six Hobby pens (GDI.PEN.WIDE), and dashed geometric ones (GDI.PEN.EXT)
+    for w in [7, 8, 12] {
+        writeln!(s, "case broad-{w}");
+        canvas(&mut s, 0, 32, 32);
+        writeln!(s, "pen 0 0 {w} #ffffff\npolyline 0 8 8 23 10 9 24\ndump 0\nend");
+    }
+    for st in [0x10001u32, 0x10102, 0x10203] {
+        writeln!(s, "case geodash-{st:x}");
+        canvas(&mut s, 0, 40, 12);
+        writeln!(s, "extpen 0 {st:#x} 3 #ffffff\nmoveto 0 3 5\nlineto 0 36 5\ndump 0\nend");
+    }
     s
 }

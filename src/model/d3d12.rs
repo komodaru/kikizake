@@ -16,7 +16,7 @@
 //! "IDXGIFactory::MakeWindowAssociation".
 
 use crate::spec::clause;
-use super::dxgi_format::{block, channels, dims, planar_depth, Chan, Enc, FLIP};
+use super::dxgi_format::{block, channel_array, dims, planar_depth, Chan, Enc, FLIP};
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::resource_desc::Desc;
@@ -362,8 +362,14 @@ pub fn to_unorm(c: f32, n: u32) -> u64 {
         return 0;
     }
     let m = ((1u64 << n) - 1) as f32;
+    // At the clamped endpoints the product is exactly zero or the
+    // integer-valued f32 scale. Only interior inputs need the rounding.
+    if c <= 0.0 {
+        return 0;
+    }
     // (MEASURED: the product rounded to nearest even, not plus 0.5 truncated)
-    (c.clamp(0.0, 1.0) * m).round_ties_even() as u64
+    let rounded = if c >= 1.0 { m } else { (c * m).round_ties_even() };
+    rounded as u64
 }
 
 /// FLOAT to SNORM n (two's complement, n bits)
@@ -372,8 +378,18 @@ pub fn to_snorm(c: f32, n: u32) -> u64 {
         return 0;
     }
     let m = ((1u64 << (n - 1)) - 1) as f32;
-    let c = c.clamp(-1.0, 1.0) * m;
-    let v = if c >= 0.0 { (c + 0.5) as i64 } else { (c - 0.5) as i64 };
+    // At either clamp endpoint the product is exactly the signed scale.
+    // Retain the original f32 addition/subtraction and cast even when the
+    // scale is wider than the set of exactly represented integer values.
+    let adjusted = if c >= 1.0 {
+        m + 0.5
+    } else if c <= -1.0 {
+        -m - 0.5
+    } else {
+        let p = c * m;
+        if p >= 0.0 { p + 0.5 } else { p - 0.5 }
+    };
+    let v = adjusted as i64;
     (v as u64) & ((1u64 << n) - 1)
 }
 
@@ -382,14 +398,60 @@ pub fn to_srgb(c: f32, n: u32) -> u64 {
     if c.is_nan() {
         return 0;
     }
-    let c = c.clamp(0.0, 1.0);
+    // For positive c at or below 2^(-n-5), the curve is linear. The
+    // product with (2^n - 1) is below 12.92 / 32 < 0.404,
+    // safely below the first rounding boundary even in f32.
+    if (4..=16).contains(&n) && c <= f32::from_bits(122u32.saturating_sub(n) << 23) {
+        return 0;
+    }
+    // Clamped endpoints have known curve values, regardless of how far
+    // the input lies outside [0, 1]. Keep the original f32 arithmetic at 1.
+    if c <= 0.0 {
+        return to_unorm(0.0, n);
+    }
+    if c >= 1.0 {
+        return to_unorm(1.055f32 - 0.055, n);
+    }
     let s = if c <= 0.0031308 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
     to_unorm(s, n)
 }
 
 /// FLOAT to a smaller float of `e` exponent and `m` mantissa bits, signed or not: round to zero,
 /// too large to the largest finite, infinities kept, NaN to a NaN
+#[inline]
 pub fn to_small_float(v: u32, e: u32, m: u32, signed: bool) -> u64 {
+    // The unsigned 10/11-bit formats have a fixed exponent field. Use the
+    // raw binary32 thresholds rather than reconstructing the exponent/bias
+    // on every conversion. The generic path also retains other widths.
+    // First nonzero binary32 exponent: 127 - 15 + 1 - m. The normal
+    // bias offset is 112, and the denormal shift is 136 - m - exp.
+    let layout = match (e, m, signed) {
+        (5, 5, false) => Some((108 << 23, 18, 131, 0x3ff, 0x3e0, 0x3df)),
+        (5, 6, false) => Some((107 << 23, 17, 130, 0x7ff, 0x7c0, 0x7bf)),
+        _ => None,
+    };
+    if let Some((first_nonzero, normal_shift, denormal_base, nan, infinity, maximum)) = layout {
+        let magnitude = v & 0x7fff_ffff;
+        if magnitude > 0x7f80_0000 {
+            return nan;
+        }
+        if v >= 0x8000_0000 || v < first_nonzero {
+            return 0;
+        }
+        if v == 0x7f80_0000 {
+            return infinity;
+        }
+        if v >= 143 << 23 {
+            return maximum;
+        }
+        let exp = v >> 23;
+        if exp > 112 {
+            // The threshold above ensures subtraction cannot underflow.
+            return u64::from(v.wrapping_sub(112 << 23) >> normal_shift);
+        }
+        // The first-nonzero threshold and exp <= 112 bound this shift.
+        return u64::from((v & 0x7f_ffff | 0x80_0000) >> u32::wrapping_sub(denormal_base, exp));
+    }
     let sign = (v >> 31) as u64;
     let exp = (v >> 23 & 0xff) as i32;
     let man = v & 0x7f_ffff;
@@ -432,7 +494,11 @@ pub fn to_small_float(v: u32, e: u32, m: u32, signed: bool) -> u64 {
 }
 
 /// FLOAT to a UINT or SINT of n bits: NaN 0, round to nearest even, clamped
+#[inline]
 pub fn to_int(c: f32, n: u32, signed: bool) -> u64 {
+    if (1..=32).contains(&n) {
+        return super::dxgiconv::int_clear_32(c, n, signed);
+    }
     if c.is_nan() {
         return 0;
     }
@@ -498,16 +564,42 @@ pub fn clear_input(v: u32) -> u32 {
     v
 }
 
-/// the bytes of a texel of format f cleared to `rgba` (float bits)
+/// A cleared texel, at most sixteen bytes, kept inline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClearTexel {
+    bytes: [u8; 16],
+    len: usize,
+}
+
+impl ClearTexel {
+    /// The format's exact bytes, without the unused suffix.
+    pub fn as_slice(&self) -> &[u8] {
+        &self.bytes[..self.len]
+    }
+}
+
+/// The bytes of a texel of format f cleared to `rgba` (float bits).
 pub fn clear_texel(f: u32, rgba: [u32; 4]) -> Option<Vec<u8>> {
-    let chans = channels(f)?;
+    clear_texel_bytes(f, rgba).map(|texel| texel.as_slice().to_vec())
+}
+
+/// The same model output without heap allocation for the fixed-size texel.
+pub fn clear_texel_bytes(f: u32, rgba: [u32; 4]) -> Option<ClearTexel> {
+    // R32_FLOAT is a single full-width channel. Preserve denormal and
+    // clause handling, without constructing a generic channel layout.
+    if f == 41 {
+        let value = clear_input(rgba[0]);
+        hit(clause::D3D12_CLEAR_FLOAT32);
+        return Some(ClearTexel { bytes: u128::from(value).to_le_bytes(), len: 4 });
+    }
+    let chans = channel_array(f)?;
     let (bytes, _, _) = block(f)?;
     let mut t = 0u128;
-    for ch in &chans {
+    for ch in chans.iter().flatten() {
         let v = chan_value(ch, clear_input(rgba[ch.src]));
         t |= (v as u128) << ch.at;
     }
-    Some(t.to_le_bytes()[..bytes as usize].to_vec())
+    Some(ClearTexel { bytes: t.to_le_bytes(), len: bytes as usize })
 }
 
 /// the planes of a depth stencil texel cleared to `depth` (float bits) and `stencil`
@@ -526,13 +618,41 @@ pub fn clear_depth(f: u32, depth: u32, stencil: u32) -> Option<Vec<Vec<u8>>> {
 }
 
 /// a UNORM depth plane's n-bit code of a clear's depth (float bits): clamped to 0..1, a NaN 0
+#[inline]
 pub fn unorm_depth(depth: u32, n: u32) -> u64 {
+    // The actual depth layouts have fixed exact f32 scales. At and below
+    // 2^(-n-1) the scaled value cannot round above zero (ties to even).
+    let fixed = match n {
+        16 => Some((65_535u64, 110u32 << 23)),
+        24 => Some((16_777_215u64, 102u32 << 23)),
+        _ => None,
+    };
+    if let Some((maximum, zero_limit)) = fixed {
+        let magnitude = depth & 0x7fff_ffff;
+        if magnitude < 0x0080_0000 {
+            if magnitude != 0 {
+                hit(clause::D3D12_CLEAR_DENORM);
+            }
+            return 0;
+        }
+        if magnitude > 0x7f80_0000 {
+            hit(clause::D3D12_CLEARDSV_NAN);
+            return 0;
+        }
+        if depth >= 0x8000_0000 || depth <= zero_limit {
+            return 0;
+        }
+        if depth >= 0x3f80_0000 {
+            return maximum;
+        }
+        return to_unorm(f32::from_bits(depth), n);
+    }
     let raw = f32of(clear_input(depth));
     let d = if raw.is_nan() {
         hit(clause::D3D12_CLEARDSV_NAN);
         0.0
     } else {
-        raw.clamp(0.0, 1.0)
+        raw
     };
     to_unorm(d, n)
 }
@@ -605,7 +725,8 @@ impl D3d12 {
                 self.rs_more.extend(t[1..].iter().cloned());
             }
             "rootsig12" => {
-                use super::rootsig::{checksum, cost, dxbc, parse, rts0, valid, Version, MAXTOK};
+                use super::rootcheck::verify;
+                use super::rootsig::{checksum, cost, dxbc, parse, rts0, Version, MAXTOK};
                 // (the executor reads the first MAXTOK tokens of a line)
                 let t = &t[..t.len().min(MAXTOK)];
                 let more = std::mem::take(&mut self.rs_more);
@@ -620,9 +741,8 @@ impl D3d12 {
                     return Err(Fail::Bad);
                 }
                 let (ps, ss) = parse(&rest).ok_or(Fail::Empty)?;
-                hit(clause::D3D12_ROOTSIG_VALID);
                 let ver = match Version::of(w[0]) {
-                    Some(v) if valid(v, w[1], &ps, &ss) => v,
+                    Some(v) if verify(v, w[1], &ps, &ss).is_ok() => v,
                     Some(_) | None => {
                         out.push(format!("rs hr {E_INVALIDARG:08x}"));
                         return Ok(true);
@@ -681,8 +801,8 @@ impl D3d12 {
                     out.push(format!("clear12 hr {DXGI_ERROR_DEVICE_REMOVED:08x}"));
                     return Ok(true);
                 }
-                match clear_texel(w[0], [w[1], w[2], w[3], w[4]]) {
-                    Some(b) => out.push(format!("clear12 {}", hex(&b))),
+                match clear_texel_bytes(w[0], [w[1], w[2], w[3], w[4]]) {
+                    Some(b) => out.push(format!("clear12 {}", hex(b.as_slice()))),
                     None => {
                         hit(clause::D3D12_CLEAR_FORMAT);
                         out.push(format!("clear12 hr {E_INVALIDARG:08x}"));

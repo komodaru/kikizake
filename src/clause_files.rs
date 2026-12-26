@@ -15,6 +15,9 @@ pub const FILES: &[(&str, &str)] = &[
     file!("d3d11"),
     file!("wic"),
     file!("ddraw"),
+    file!("dsound"),
+    file!("dcomp"),
+    file!("xaudio2"),
     file!("opengl"),
     file!("d3d7"),
     file!("gdiplus"),
@@ -32,6 +35,7 @@ pub const FILES: &[(&str, &str)] = &[
     file!("gdiddb"),
     file!("d2d"),
     file!("wicimage"),
+    file!("wicapi"),
     file!("ntstr"),
     file!("ntcase"),
 ];

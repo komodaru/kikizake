@@ -1,0 +1,88 @@
+"""D3D11 bindings from completed prefixes of crash-tail Windows goldens.
+
+Validate d3d11draw only before probe-topology-33 and d3d11res only before
+x86-usageff-0; neither tail case is evidence.
+"""
+
+RULES = {
+    "d3d11draw": [
+        ("device11", "device11 failed", "D3D11CreateDevice"),
+        ("device11", "rtv =", "D3D11CreateDevice"),
+        ("buf", "buf hr", "ID3D11Device_CreateBuffer"),
+        ("buf", "buf =", "ID3D11Device_CreateBuffer ID3D11Buffer_GetDesc"),
+        ("srv", "srv hr", "ID3D11Device_CreateShaderResourceView"),
+        ("srv", "srv =", "ID3D11Device_CreateShaderResourceView ID3D11ShaderResourceView_GetDesc"),
+        ("rtv", "rtv hr", "ID3D11Device_CreateRenderTargetView"),
+        ("rtv", "rtv =", "ID3D11Device_CreateRenderTargetView ID3D11RenderTargetView_GetDesc"),
+        ("dsv", "dsv hr", "ID3D11Device_CreateDepthStencilView"),
+        ("dsv", "dsv =", "ID3D11Device_CreateDepthStencilView ID3D11DepthStencilView_GetDesc"),
+        ("uav", "uav hr", "ID3D11Device_CreateUnorderedAccessView"),
+        ("uav", "uav =", "ID3D11Device_CreateUnorderedAccessView ID3D11UnorderedAccessView_GetDesc"),
+        ("layout", "layout hr", "ID3D11Device_CreateInputLayout"),
+        ("draw", "draw hr", "ID3D11Device_CreateBuffer"),
+        (
+            "read",
+            "read",
+            "ID3D11DeviceChild_GetDevice ID3D11Device_GetImmediateContext "
+            "ID3D11DeviceContext_CopySubresourceRegion ID3D11DeviceContext_Map ID3D11DeviceContext_Unmap",
+        ),
+        ("tex 0 1", r"tex =(?: [0-9a-f]+){8}", "ID3D11Device_CreateTexture1D ID3D11Texture1D_GetDesc", True),
+        ("tex 0 3", r"tex =(?: [0-9a-f]+){9}", "ID3D11Device_CreateTexture3D ID3D11Texture3D_GetDesc", True),
+        ("clear", "read", "ID3D11DeviceContext_ClearRenderTargetView"),
+        ("cleards", "read", "ID3D11DeviceContext_ClearDepthStencilView"),
+        ("update", "read", "ID3D11DeviceContext_UpdateSubresource"),
+        ("copy", "read", "ID3D11DeviceContext_CopyResource"),
+        ("resolve", "read", "ID3D11DeviceContext_ResolveSubresource"),
+        ("target", "read", "ID3D11DeviceContext_OMSetRenderTargets"),
+        ("viewport", "read", "ID3D11DeviceContext_RSSetViewports"),
+        ("scissor", "read", "ID3D11DeviceContext_RSSetScissorRects"),
+        ("shader 0 vs", "read", "ID3D11Device_CreateVertexShader ID3D11DeviceContext_VSSetShader"),
+        ("shader 1 ps", "read", "ID3D11Device_CreatePixelShader ID3D11DeviceContext_PSSetShader"),
+        ("layout", "read", "ID3D11DeviceContext_IASetInputLayout"),
+        ("draw 4 3 32", "read", "ID3D11DeviceContext_IASetVertexBuffers ID3D11DeviceContext_IASetPrimitiveTopology ID3D11DeviceContext_Draw"),
+        ("draw 4 3 16 3", "read", "ID3D11DeviceContext_IASetVertexBuffers ID3D11DeviceContext_IASetPrimitiveTopology ID3D11DeviceContext_DrawInstanced"),
+        ("blend1", "read", "ID3D11DeviceContext_OMSetBlendState"),
+        ("depthst", "read", "ID3D11DeviceContext_OMSetDepthStencilState"),
+        ("tsrv", "read", "ID3D11DeviceContext_PSSetShaderResources"),
+        ("samp", "read", "ID3D11DeviceContext_PSSetSamplers"),
+        ("cbuf", "read", "ID3D11DeviceContext_VSSetConstantBuffers ID3D11DeviceContext_PSSetConstantBuffers"),
+    ],
+    "d3d11res": [
+        ("device11", "device11 failed", "D3D11CreateDevice"),
+        (
+            "device11",
+            r"fmt \d+ [0-9a-fA-F]+ [0-9a-fA-F]+ [0-9a-fA-F]+ [0-9a-fA-F]+ ms",
+            "D3D11CreateDevice",
+        ),
+        (
+            "fmt",
+            r"fmt \d+ [0-9a-fA-F]+ [0-9a-fA-F]+ [0-9a-fA-F]+ [0-9a-fA-F]+ ms",
+            "ID3D11Device_CheckFormatSupport ID3D11Device_CheckFeatureSupport ID3D11Device_CheckMultisampleQualityLevels",
+        ),
+        ("buf", "buf hr", "ID3D11Device_CreateBuffer"),
+        ("buf", "buf =", "ID3D11Device_CreateBuffer ID3D11Buffer_GetDesc"),
+        ("srv", "srv hr", "ID3D11Device_CreateShaderResourceView"),
+        ("srv", "srv =", "ID3D11Device_CreateShaderResourceView ID3D11ShaderResourceView_GetDesc"),
+        ("rtv", "rtv hr", "ID3D11Device_CreateRenderTargetView"),
+        ("rtv", "rtv =", "ID3D11Device_CreateRenderTargetView ID3D11RenderTargetView_GetDesc"),
+        ("dsv", "dsv hr", "ID3D11Device_CreateDepthStencilView"),
+        ("dsv", "dsv =", "ID3D11Device_CreateDepthStencilView ID3D11DepthStencilView_GetDesc"),
+        ("uav", "uav hr", "ID3D11Device_CreateUnorderedAccessView"),
+        ("uav", "uav =", "ID3D11Device_CreateUnorderedAccessView ID3D11UnorderedAccessView_GetDesc"),
+        (
+            "read",
+            "read",
+            "ID3D11DeviceChild_GetDevice ID3D11Device_GetImmediateContext "
+            "ID3D11DeviceContext_CopySubresourceRegion ID3D11DeviceContext_Map ID3D11DeviceContext_Unmap",
+        ),
+        ("tex 0 1", r"tex =(?: [0-9a-f]+){8}", "ID3D11Device_CreateTexture1D ID3D11Texture1D_GetDesc", True),
+        ("tex 0 3", r"tex =(?: [0-9a-f]+){9}", "ID3D11Device_CreateTexture3D ID3D11Texture3D_GetDesc", True),
+        ("clear", "read", "ID3D11DeviceContext_ClearRenderTargetView"),
+        ("cleards", "read", "ID3D11DeviceContext_ClearDepthStencilView"),
+        ("clearuav 0 u", "read", "ID3D11DeviceContext_ClearUnorderedAccessViewUint"),
+        ("clearuav 0 f", "read", "ID3D11DeviceContext_ClearUnorderedAccessViewFloat"),
+        ("update", "read", "ID3D11DeviceContext_UpdateSubresource"),
+        ("copy", "read", "ID3D11DeviceContext_CopyResource"),
+        ("resolve", "read", "ID3D11DeviceContext_ResolveSubresource"),
+    ],
+}

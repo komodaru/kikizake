@@ -1,4 +1,4 @@
-kikizake calls lines-64 cases a68232592171b00a src c78ed191e6a87cd4d0a84d19b301f3d89d870c889e749da8b93bcb10b0d05f54 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 65842 other 0
+kikizake calls lines-64 cases 63bad970cdf28724 src 1963538d8e9ced4b5b7d080d1100172c66568edebff7de2289e9132dde005ccd shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 66040 other 0
 case line-out-0
 out truncated
 CreateCompatibleDC(h0) = h1
@@ -28998,6 +28998,81 @@ SetBkColor(h1,65280) = 0xffffff
 SetBkMode(h1,2) = 2
 MoveToEx(h1,2,10,p) = 1
 LineTo(h1,38,10) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case broad-7
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(0,7,0xffffff) = h4
+SelectObject(h1,h4) = h5
+Polyline(h1,p,3) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case broad-8
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(0,8,0xffffff) = h4
+SelectObject(h1,h4) = h5
+Polyline(h1,p,3) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case broad-12
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(0,12,0xffffff) = h4
+SelectObject(h1,h4) = h5
+Polyline(h1,p,3) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case geodash-10001
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+ExtCreatePen(0x10001,3,p,0,h0) = h4
+SelectObject(h1,h4) = h5
+MoveToEx(h1,3,5,p) = 1
+LineTo(h1,36,5) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case geodash-10102
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+ExtCreatePen(0x10102,3,p,0,h0) = h4
+SelectObject(h1,h4) = h5
+MoveToEx(h1,3,5,p) = 1
+LineTo(h1,36,5) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case geodash-10203
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+ExtCreatePen(0x10203,3,p,0,h0) = h4
+SelectObject(h1,h4) = h5
+MoveToEx(h1,3,5,p) = 1
+LineTo(h1,36,5) = 1
 GdiFlush() = 1
 SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1

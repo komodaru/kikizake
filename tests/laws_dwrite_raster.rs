@@ -147,6 +147,7 @@ enum Count {
 fn mode(m: &str) -> (Grid, Count) {
     let g = |nx, ny, qx, qy| Grid { nx, ny, qx, qy };
     match m {
+        "aliased" | "ctaliased" => (g(1, 1, 1, 1), Count::Gray),
         "gray" => (g(4, 4, 0, 0), Count::Gray),
         "natural" => (g(8, 1, 0, 1), Count::Gray),
         "gdi" | "gdinatural" => (g(8, 1, 1, 1), Count::Gray),
@@ -193,10 +194,14 @@ fn count(lit: &BTreeSet<(i64, i64)>, g: Grid, c: Count) -> BTreeMap<(i64, i64), 
 /// texture only up to 32 pixels an em (DW.RUN.DROPOUT.SIZE) and in the bounds at every size;
 /// GDI modes with grid fit disabled scaled by fixed16 (DW.RUN.FIT.GDI)
 fn want(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y4: i64, gid: u16) -> Vec<String> {
+    want_run(p, m, nofit, em, x4, y4, &[(gid, 40)])
+}
+
+fn want_run(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y4: i64, run: &[(u16, i64)]) -> Vec<String> {
     let (g, c) = mode(m);
     let scale = if nofit { Scale::Fixed16 } else { Scale::Direct };
     let (mut tex, mut bnd) = (BTreeSet::new(), BTreeSet::new());
-    for r in rects(p, em, g, scale, x4, y4, &[(gid, 40)]) {
+    for r in rects(p, em, g, scale, x4, y4, run) {
         tex.extend(aliased(&r, if em <= 32 { Dropout::On } else { Dropout::Off }).unwrap());
         bnd.extend(aliased(&r, Dropout::On).unwrap());
     }
@@ -290,4 +295,59 @@ fn dropout_control_ends_above_32_pixels_an_em() {
     }
     // (above 32 pixels an em some of these textures are empty where their bounds are not)
     assert!(empty > 0);
+}
+
+
+/// Render empty, thin and overlapping multi-glyph runs on both sides of the
+/// dropout boundary. The independent reference still draws texture and bounds
+/// separately, and clause evidence must not disappear when they are shared.
+#[test]
+fn shared_texture_bounds_keep_pixels_and_dropout_evidence() {
+    use kikizake::model::dwrite::raster::{run as texture, Mode};
+    use kikizake::spec::{clause, take};
+    let stem = vec![(100, -200), (101, -200), (101, 1400), (100, 1400)];
+    let bar = vec![(-200, 300), (1400, 300), (1400, 301), (-200, 301)];
+    let box_ = vec![(0, 0), (1024, 0), (1024, 1024), (0, 1024)];
+    let p = kikizake::ttf::Parsed {
+        upm: 2048,
+        num_glyphs: 4,
+        glyphs: vec![
+            None,
+            Some(((0, 0, 0, 0), vec![stem.clone()])),
+            Some(((0, 0, 0, 0), vec![stem, bar])),
+            Some(((0, 0, 0, 0), vec![box_])),
+        ],
+        ..Default::default()
+    };
+    let mut dropout_seen = [false; 2];
+    for m in ["aliased", "ctaliased", "gray", "natural", "gdi", "gdinatural", "cleartype", "ctnatural", "ctgdi", "ctgdinatural"] {
+        for nofit in [false, true].into_iter().filter(|&n| !n || m.contains("gdi")) {
+            let token = if nofit { format!("{m}.nofit") } else { m.to_string() };
+            let (mode, fit) = Mode::parse(&token).unwrap();
+            for em in [31, 32, 33, 34] {
+                for q in 0..4i64 {
+                    let (x4, y4) = (q - 2, (4 - q) % 4);
+                    for glyphs in [&[(0, 40), (0, 40)][..], &[(1, 0), (2, 8)][..], &[(3, -4), (2, 40)][..]] {
+                        let _ = take();
+                        let got = texture(&p, mode, fit, em, x4, y4, glyphs).unwrap();
+                        let actual = take();
+                        let want = want_run(&p, m, nofit, em, x4, y4, glyphs);
+                        let expected = take();
+                        assert_eq!(got, want[1..], "{m} {em} {q} {glyphs:?}");
+                        for id in [clause::DW_RUN_DROPOUT, clause::DW_RUN_DROPOUT_SIZE] {
+                            assert_eq!(actual.contains(id.as_str()), expected.contains(id.as_str()), "{m} {em} {q}");
+                        }
+                        assert!(actual.contains(clause::DW_RUN_PEN.as_str()));
+                        if actual.contains(clause::DW_RUN_DROPOUT.as_str()) {
+                            dropout_seen[usize::from(em > 32)] = true;
+                        }
+                        if em <= 32 {
+                            assert!(!actual.contains(clause::DW_RUN_DROPOUT_SIZE.as_str()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(dropout_seen, [true, true]);
 }

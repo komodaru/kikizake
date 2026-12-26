@@ -18,6 +18,37 @@ const TEST: i128 = TEST_INITIAL << ADDITIONAL_SHIFT;
 /// box's corner takes GDI's 64 bit one (clean-room note; region edge-5 differs with this one)
 const MAX_SIZE: i128 = 0x4000 + 16;
 
+thread_local! {
+    /// EXPERIMENT: widen-internal flatten tolerance scaling (KIKIZAKE_BEZTOL,
+    /// percent of TEST; 100 is the measured FlattenPath tolerance).
+    static TEST_SCALE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
+}
+
+/// Change the experimental tolerance in the current evaluator only.
+pub fn set_test_scale(v: i64) {
+    TEST_SCALE.with(|c| c.set(v));
+}
+
+/// An experimental tolerance applies only to the current evaluation and is
+/// restored even on an early return or panic, independent of other workers.
+pub fn with_test_scale<T>(v: i64, f: impl FnOnce() -> T) -> T {
+    struct Restore(i64);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            set_test_scale(self.0);
+        }
+    }
+    let previous = TEST_SCALE.with(|c| c.replace(v));
+    let _restore = Restore(previous);
+    f()
+}
+fn test_initial() -> i128 {
+    TEST_INITIAL * i128::from(TEST_SCALE.with(std::cell::Cell::get)) / 100
+}
+fn test_scaled() -> i128 {
+    TEST * i128::from(TEST_SCALE.with(std::cell::Cell::get)) / 100
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Basis {
     e0: i128,
@@ -92,7 +123,7 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
     let mut y = Basis::new(py);
     let mut steps: u128 = 1;
     let mut shift = 0;
-    while x.error() > TEST_INITIAL << shift || y.error() > TEST_INITIAL << shift {
+    while x.error() > test_initial() << shift || y.error() > test_initial() << shift {
         shift += 2;
         x.lazy_halve(shift);
         y.lazy_halve(shift);
@@ -102,7 +133,7 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
     y.steady(shift);
     x.step();
     y.step();
-    steps -= 1;
+    steps = steps.wrapping_sub(1);
     let mut out = Vec::new();
     loop {
         let at = |v: i128, o: i128| i32::try_from(v + o).unwrap_or(i32::MAX);
@@ -110,17 +141,17 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
         if steps == 0 {
             return out;
         }
-        if x.error().max(y.error()) > TEST {
+        if x.error().max(y.error()) > test_scaled() {
             x.halve();
             y.halve();
             steps <<= 1;
         }
-        while steps & 1 == 0 && x.parent_error_by4() <= TEST >> 2 && y.parent_error_by4() <= TEST >> 2 {
+        while steps & 1 == 0 && x.parent_error_by4() <= test_scaled() >> 2 && y.parent_error_by4() <= test_scaled() >> 2 {
             x.double();
             y.double();
             steps >>= 1;
         }
-        steps -= 1;
+        steps = steps.wrapping_sub(1);
         x.step();
         y.step();
     }
@@ -158,4 +189,25 @@ fn flatten_large(p: [(i32, i32); 4]) -> Vec<(i32, i32)> {
     let mut out = Vec::new();
     visit(p.map(|(x,y)| [i128::from(x) << 28, i128::from(y) << 28]), true, &mut out);
     out
+}
+
+#[cfg(test)]
+mod tolerance_tests {
+    use super::*;
+    #[test]
+    fn tolerance_is_scoped_and_thread_local() {
+        let before = test_scaled();
+        with_test_scale(200, || {
+            assert_eq!(test_scaled(), before.wrapping_mul(2));
+            let other = std::thread::spawn(test_scaled).join().unwrap();
+            assert_eq!(other, before);
+            let result = with_test_scale(50, || -> Result<(), ()> {
+                assert_eq!(test_scaled(), before / 2);
+                Err(())
+            });
+            assert_eq!(result, Err(()));
+            assert_eq!(test_scaled(), before.wrapping_mul(2));
+        });
+        assert_eq!(test_scaled(), before);
+    }
 }
