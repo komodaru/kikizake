@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import gdip_results
 import collate_results
 import casemap_results
 import nls_results
@@ -32,6 +33,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "gdip": (gdip_results.SOURCE, gdip_results.bind),
     "collate": (collate_results.SOURCE, collate_results.bind),
     "casemap": (casemap_results.SOURCE, casemap_results.bind),
     "nls": (nls_results.SOURCE, nls_results.bind),
