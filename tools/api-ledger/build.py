@@ -71,6 +71,14 @@ NATIVE_API_TESTS = {
             FDICopy FDICreate FDIDestroy FDIIsCabinet FDITruncateCabinet
         """,
     },
+    "tests/windows_websocket_api.rs": {
+        "websocket_handshake_messages_actions_abort_and_delete_execute": """
+            WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
+            WebSocketCompleteAction WebSocketCreateClientHandle WebSocketCreateServerHandle
+            WebSocketDeleteHandle WebSocketEndClientHandshake WebSocketEndServerHandshake
+            WebSocketGetAction WebSocketGetGlobalProperty WebSocketReceive WebSocketSend
+        """,
+    },
     "tests/windows_process_snapshotting_api.rs": {
         "snapshot_capture_query_walk_duplicate_and_free_execute": """
             PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
