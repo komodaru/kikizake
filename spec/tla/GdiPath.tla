@@ -42,7 +42,10 @@ Abort == bracket' = "none" /\ path' = <<>> /\ UNCHANGED pos /\ Call("abortpath 0
 
 \* GDI.PATH.CLOSE, CLOSEEMPTY
 Close == IF bracket = "open"
-         THEN /\ path' = IF path # <<>> /\ Last[3] = PT_LINETO THEN [path EXCEPT ![Len(path)][3] = PT_LINETO + PT_CLOSEFIGURE] ELSE path
+         THEN /\ path' = LET i == IF path # <<>> /\ Last[3] = PT_MOVETO THEN Len(path) - 1 ELSE Len(path)
+                         IN IF i > 0 /\ path[i][3] = PT_LINETO
+                            THEN [path EXCEPT ![i][3] = PT_LINETO + PT_CLOSEFIGURE]
+                            ELSE path
               /\ UNCHANGED <<bracket, pos>> /\ Call("closefig 0", <<"closefig 1">>)
          ELSE UNCHANGED <<bracket, path, pos>> /\ Call("closefig 0", <<"closefig 0">>)
 
