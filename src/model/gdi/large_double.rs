@@ -15,7 +15,23 @@ impl Source<'_> {
         self.image.get(self.x.wrapping_add(x), self.y.wrapping_add(y)) & 0xffffff
     }
 
+    fn key(&self, x: i32, y: i32) -> u32 {
+        let c = self.rgb(x, y);
+        if c >> 16 == c & 255 { c & 0xfcfcfc } else { c }
+    }
+
     pub(super) fn interpolates(&self) -> bool {
+        if i64::from(self.width).wrapping_mul(i64::from(self.height)) > 16384 {
+            let mut colors = BTreeSet::new();
+            for y in (0..self.height).step_by(6) {
+                for x in 0..self.width {
+                    if colors.insert(self.key(x, y)) && colors.len() == 20 {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
         let rows = 2304i32.checked_div(self.width).unwrap_or_default().wrapping_add(1);
         let mut spare = self.height.wrapping_sub(rows);
         let area = self.width.unsigned_abs().wrapping_mul(rows.unsigned_abs());
@@ -25,9 +41,7 @@ impl Source<'_> {
         for y in 0..self.height {
             let before = colors.len();
             for x in 0..self.width {
-                let c = self.rgb(x, y);
-                let key = if c >> 16 == c & 255 { c & 0xfcfcfc } else { c };
-                if colors.insert(key) && colors.len() > limit {
+                if colors.insert(self.key(x, y)) && colors.len() > limit {
                     // The overflowing color does not count as an addition to this row.
                     return spare > 0 || before < limit;
                 }

@@ -272,3 +272,23 @@ fn large_double_minimum_height() {
         assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {height} {count}");
     }
 }
+
+/// The 20th key at each of the 451 row positions of the x86 sweep.
+#[test]
+fn large_double_sixth_row() {
+    for (width, height) in [(64, 257), (128, 129), (256, 65)] {
+        for row in 0..height {
+            for count in [19i32, 20] {
+                let mut s = Surf::new(width, height, 32, false, true, Vec::new());
+                s.set(1, 0, 255);
+                s.set(0, 1, 0xff00);
+                s.set(1, 1, 0xff0000);
+                for i in 2..count {
+                    s.set(i, row, 0x304001 + 4 * i.unsigned_abs());
+                }
+                let blue = if count == 20 && row % 6 == 0 { 64 } else { 0 };
+                assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {row} {count}");
+            }
+        }
+    }
+}
