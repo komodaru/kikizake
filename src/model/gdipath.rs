@@ -246,11 +246,10 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "roundrect" => {
             let [a, b, wh] = pts[..] else { return Err(Fail::Bad) };
-            if wh.0 < 0 || wh.1 < 0 {
-                // (a corner of negative size: not measured)
-                return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
-            }
             hit(clause::GDI_PATH_ROUNDRECT);
+            // MEASURED (rrneg-*): a corner of negative size rounds as its absolute
+            // value — (-4, 6) and (-4, -6) record the byte-identical path
+            let wh = (wh.0.wrapping_abs(), wh.1.wrapping_abs());
             let (l, r) = (a.0.min(b.0), a.0.max(b.0));
             let (t, bt) = (a.1.min(b.1), a.1.max(b.1));
             let c = round_rect_points((l, t, r, bt), wh, sl.ext.arcdir == 2);
