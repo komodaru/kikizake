@@ -983,6 +983,11 @@ fn small_8_reduction_checker() {
     small_reductions(8, true, [0x3a6798d8, 0xfa1c92f3, 0xbe85c9ac, 0xb8364162]);
 }
 
+#[test]
+fn small_16_reduction_checker() {
+    small_reductions(16, true, [0xe9e0d1f8, 0x4c11ca84, 0xc6bda86a, 0x9e2e29c4]);
+}
+
 fn small_reductions(bits: u32, checked: bool, hashes: [u32; 4]) {
     let bytes = usize::try_from(bits / 8).unwrap();
     let palette = |custom| match bits {
@@ -1016,10 +1021,18 @@ fn small_reductions(bits: u32, checked: bool, hashes: [u32; 4]) {
                                 let src = &mut g.slots[1].as_mut().unwrap().s;
                                 let x = (sw - 2) / 2;
                                 let y = (sh - 2) / 2;
-                                src.set(x, y, 193);
-                                src.set(x + 1, y + 1, 193);
-                                src.set(x + 1, y, 225);
-                                src.set(x, y + 1, 225);
+                                for j in y..y + 2 {
+                                    for i in x..x + 2 {
+                                        let value = match (bits, (i + j) % 2) {
+                                            (8, _) if i - x == j - y => 193,
+                                            (8, _) => 225,
+                                            (16, 0) => (seed * 391) & 65535,
+                                            (16, _) => (seed * 113) & 65535,
+                                            _ => panic!("unexpected depth"),
+                                        };
+                                        src.set(i, j, value);
+                                    }
+                                }
                             }
                             for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                 row.fill(0);

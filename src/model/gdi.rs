@@ -1875,7 +1875,7 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
-        if small_reduction && src.bpp == 8 {
+        if small_reduction {
             let mild = |s: i32, d: i32| s.wrapping_mul(2) < d.wrapping_mul(3).wrapping_add(2);
             if mild(sw, w) && mild(sh, h) {
                 despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
