@@ -73,6 +73,12 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_cabinets_api.rs": {
+        "fci_fdi_create_copy_and_truncate_roundtrip": """
+            FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
+            FDICopy FDICreate FDIDestroy FDIIsCabinet FDITruncateCabinet
+        """,
+    },
     "tests/windows_registry_api.rs": {
         "registry_create_write_read_enumerate_roundtrip": """
             RegCreateKeyExW RegCreateKeyW RegCreateKeyA RegCreateKeyExA RegSetValueExW RegSetValueExA
