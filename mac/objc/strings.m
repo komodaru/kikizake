@@ -39,6 +39,34 @@ static void show(const char *name, NSString *string) {
     printf("\n");
 }
 
+// What the capital sigma becomes around a code point: bit 0, final after `c` alone (`cΣ`); bit 1,
+// final after a capital and `c` (`ΑcΣ`); bit 2, final before `c` and a capital (`ΑΣcΑ`).
+static int final_sigma(NSString *string, NSUInteger at) { return [[string lowercaseString] characterAtIndex:at] == 0x03c2; }
+
+static int context(const unichar *one, NSUInteger length) {
+    unichar text[6];
+    int answer = 0;
+    NSUInteger n = 0;
+    for (NSUInteger i = 0; i < length; i++) text[n++] = one[i];
+    text[n++] = 0x03a3;
+    NSString *alone = [[NSString alloc] initWithCharacters:text length:n];
+    answer |= final_sigma(alone, [alone length] - 1);
+    n = 0;
+    text[n++] = 0x0391;
+    for (NSUInteger i = 0; i < length; i++) text[n++] = one[i];
+    text[n++] = 0x03a3;
+    NSString *between = [[NSString alloc] initWithCharacters:text length:n];
+    answer |= final_sigma(between, [between length] - 1) << 1;
+    n = 0;
+    text[n++] = 0x0391;
+    text[n++] = 0x03a3;
+    for (NSUInteger i = 0; i < length; i++) text[n++] = one[i];
+    text[n++] = 0x0391;
+    NSString *before = [[NSString alloc] initWithCharacters:text length:n];
+    answer |= final_sigma(before, 1) << 2;
+    return answer;
+}
+
 int main(void) {
     @autoreleasepool {
         NSString *ascii = @"Hello, World";
@@ -88,6 +116,33 @@ int main(void) {
             }
         }
     }
+    // runs of code points with the same answers: `S first last bits`
+    unsigned first = 0, last = 0;
+    int current = -1;
+    for (unsigned block = 0; block < 0x1100; block++) {
+        @autoreleasepool {
+            for (unsigned c = block * 256; c < block * 256 + 256; c++) {
+                if (c >= 0xd800 && c < 0xe000) continue;
+                unichar pair[2];
+                NSUInteger length = 1;
+                if (c < 0x10000) {
+                    pair[0] = c;
+                } else {
+                    pair[0] = 0xd800 + ((c - 0x10000) >> 10);
+                    pair[1] = 0xdc00 + ((c - 0x10000) & 0x3ff);
+                    length = 2;
+                }
+                int bits = context(pair, length);
+                if (bits != current) {
+                    if (current >= 0) printf("S %x %x %d\n", first, last, current);
+                    first = c;
+                    current = bits;
+                }
+                last = c;
+            }
+        }
+    }
+    printf("S %x %x %d\n", first, last, current);
     printf("done\n");
     return 0;
 }
