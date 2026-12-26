@@ -33,41 +33,51 @@ IMPORT void *WINAPI CreateCompatibleDC(void *dc);
 IMPORT void *WINAPI CreateDIBSection(void *dc, const void *info, DWORD usage, void **bits, void *section, DWORD offset);
 IMPORT void *WINAPI SelectObject(void *dc, void *object);
 
-static const DWORD KINDS[8] = {ARGB, PARGB, RGB32, 0x00021808, 0x00021006, 0x00021005, 0x00061007, 0x00030803};
 
 static void number(const char *name, DWORD value) { say(name); say_hex(value); }
 
-static void texts(void) {
-    static const REAL RECTS[2][4] = {{0, 0, 0, 0}, {0x40000000, 0x40400000, 0, 0}};
-    static const U16 *const WORDS[4] = {u"Ag", u"l", u"A A", u"jf"};
-    static const int HINTS[3] = {1, 2, 4};
-    GPOBJ family = 0, font = 0, format = 0, under = 0;
-    int h, w, x, mode;
-    GdipCreateFontFamilyFromName(u"MS Gothic", 0, &family);
-    GdipCreateFont(family, 0x41400000, 0, 2, &font);
+IMPORT DWORD WINAPI GdipSetClipRectI(GPOBJ g, int x, int y, int w, int h, int combine);
+static void draw(const U16 *face, int size, int style, int hint, const U16 *word, REAL left, REAL top, int clip) {
+    GPOBJ family = 0, font = 0, format = 0, image = new_bitmap(64, 48, ARGB), g = 0, brush = 0;
+    REAL rect[4] = {0, 0, 0, 0};
+    DWORD status, color = 0, hash = 2166136261u, count = 0;
+    int x;
+    rect[0] = left; rect[1] = top;
+    GdipCreateFontFamilyFromName(face, 0, &family);
+    GdipCreateFont(family, size == 12 ? 0x41400000 : size == 20 ? 0x41a00000 : 0x42100000, style, 2, &font);
     GdipStringFormatGetGenericTypographic(&format);
-    for (h = 0; h < 3; h++)
-    for (w = 0; w < 4; w++)
-    for (mode = 1; mode >= 0; mode--) {
-        GPOBJ image = new_bitmap(24, 20, ARGB), g = 0, brush = 0;
-        DWORD status, color = 0;
-        if (mode == 0 && w) continue;
-        GdipGetImageGraphicsContext(image, &g);
-        GdipGraphicsClear(g, 0xc00000ff);
-        GdipCreateSolidFill(0x80ff8040, &brush);
-        GdipSetTextRenderingHint(g, HINTS[h]);
-        GdipSetCompositingMode(g, mode);
-        status = GdipDrawString(g, WORDS[w], -1, font, RECTS[w & 1], format, brush);
-        number("t ", (DWORD)HINTS[h]); number(" ", (DWORD)w); number(" ", (DWORD)mode); number(" ", status); end_line();
-        for (x = 0; x < 24 * 20; x++) { GdipBitmapGetPixel(image, x % 24, x / 24, &color); number(" ", color); if (x % 24 == 23) end_line(); }
-        GdipDeleteGraphics(g);
+    GdipGetImageGraphicsContext(image, &g);
+    GdipGraphicsClear(g, 0xc00000ff);
+    GdipCreateSolidFill(0x80ff8040, &brush);
+    GdipSetTextRenderingHint(g, hint);
+    GdipSetCompositingMode(g, 1);
+    if (clip) GdipSetClipRectI(g, 3, 5, 20, 14, 0);
+    status = GdipDrawString(g, word, -1, font, rect, format, brush);
+    for (x = 0; x < 64 * 48; x++) { GdipBitmapGetPixel(image, x % 64, x / 64, &color); hash = (hash ^ color) * 16777619u; if (color != 0xc00000ff) count++; }
+    number(" ", status); number(" ", count); number(" ", hash); end_line();
+    GdipDeleteGraphics(g);
+}
+
+static void texts(void) {
+    static const U16 *const FACES[4] = {u"MS Gothic", u"Arial", u"Tahoma", u"Times New Roman"};
+    static const U16 *const WORDS[5] = {u"Wy", u"AVATA", u"ab\ncd", u"a b.", u"fjfj"};
+    static const int SIZES[3] = {12, 20, 36};
+    int f, s, h, w;
+    for (f = 0; f < 4; f++)
+    for (s = 0; s < 3; s++)
+    for (h = 1; h <= 4; h++)
+    for (w = 0; w < 5; w++) {
+        number("u ", (DWORD)f); number(" ", (DWORD)s); number(" ", (DWORD)h); number(" ", (DWORD)w);
+        draw(FACES[f], SIZES[s], 0, h, WORDS[w], 0, 0, 0);
+        number("e ", (DWORD)f); number(" ", (DWORD)s); number(" ", (DWORD)h); number(" ", (DWORD)w);
+        draw(FACES[f], SIZES[s], w == 1 ? 1 : w == 3 ? 2 : 0, h, WORDS[w], 0xc0400000, 0x42200000, w == 2);
     }
 }
 
 void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    say("gdipmodet: start"); end_line();
+    say("gdipmodeu: start"); end_line();
     token = gp_start();
     texts();
     GdiplusShutdown(token);
