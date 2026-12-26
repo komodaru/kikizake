@@ -36,6 +36,7 @@ tests/laws_gdistretch.rs::halftone_weights_are_the_bresenham_shares exhaustive G
 tests/laws_gdistretch.rs::halftone_uniform_input_is_exact exhaustive GDI.STRETCH.HALFTONE | every square reduction 2..=12 to 1..11 x six uniform values 0/1/127/128/254/255, both axes shrunk together through the separable pipeline, every output pixel compared
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
+tests/laws_gdidraw.rs::frame_checks_the_whole_neighbourhood exhaustive GDI.RGN.FRAME | all 8 cuts of [4,28)^2 in issue 656 x both dimensions in {0,+/-1,+/-2,+/-3,+/-6,+/-16} x every pixel of the 32 by 32 DIB
 tests/laws_gdidraw.rs::offset_and_box pbt GDI.RGN.OFFSET GDI.RGN.BOX
 tests/laws_gdidraw.rs::alpha_bounds pbt GDI.ALPHA.CONSTANT GDI.ALPHA.PERPIXEL GDI.ALPHA.OPAQUE
 tests/laws_gdidraw.rs::identity_combines pbt GDI.XFORM.COMBINE

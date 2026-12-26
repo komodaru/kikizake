@@ -1040,3 +1040,41 @@ fn plgblt_is_the_forward_texel_scan() {
     }
     assert!(checked > 10_000, "{checked} parallelograms");
 }
+
+#[test]
+fn frame_checks_the_whole_neighbourhood() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::gdi::{Gdi, Slot, Surf};
+
+    let sizes = [-16i32, -6, -3, -2, -1, 0, 1, 2, 3, 6, 16];
+    for (l, t, r, b) in [
+        (0, 0, 0, 0), (12, 12, 20, 20), (15, 15, 16, 16), (15, 10, 16, 21),
+        (9, 15, 23, 16), (9, 8, 13, 14), (15, 0, 17, 17), (0, 0, 32, 32),
+    ] {
+        let region = Rgn::rect(4, 4, 28, 28).combine(&Rgn::rect(l, t, r, b), SetOp::Diff);
+        let inside = |x, y| (4..28).contains(&x) && (4..28).contains(&y)
+            && !((l..r).contains(&x) && (t..b).contains(&y));
+        for w in sizes {
+            for h in sizes {
+                let mut g = Gdi::new();
+                g.rgns[0] = Some(region.clone());
+                g.slots[0] = Some(Slot::new(Surf::new(32, 32, 32, false, true, Vec::new())));
+                let op = Op { line: 1, tok: tokens(&format!("framergn 0 0 {w} {h}")) };
+                let mut out = Vec::new();
+                assert!(model::gdirgn::op(&mut g, &op, &mut out).expect("FrameRgn"));
+                let ok = w != 0 && h != 0;
+                assert_eq!(out, [if ok { "ret 1" } else { "ret 0" }]);
+                let surface = &g.slots[0].as_ref().expect("DIB").s;
+                for y in 0..32 {
+                    for x in 0..32 {
+                        let paint = ok && inside(x, y) && (-h.abs()..=h.abs()).any(|dy| {
+                            (-w.abs()..=w.abs()).any(|dx| !inside(x + dx, y + dy))
+                        });
+                        assert_eq!(surface.get(x, y), if paint { 0xffffff } else { 0 },
+                            "cut {l},{t},{r},{b}, size {w},{h}, pixel {x},{y}");
+                    }
+                }
+            }
+        }
+    }
+}
