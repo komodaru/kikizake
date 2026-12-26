@@ -208,6 +208,33 @@ pub fn dash_pattern(style: i64) -> Option<&'static [u32]> {
         _ => None,
     }
 }
+/// Solid LOGBRUSH, no style array. The two signed products describe the observed
+/// acceptance bands, including the second band after a DWORD wrap (#656).
+fn ext_pen(style: i32, width: i32, color: u32) -> Option<Pen> {
+    let kind = style & 15;
+    if kind == 5 {
+        return Some(Pen::Null);
+    }
+    let w = width.checked_abs()?;
+    let cap = (style >> 8) & 3;
+    if cap == 3 || (style >> 12) & 3 == 3 {
+        return None;
+    }
+    match (style >> 16, kind) {
+        (0, 0..=4 | 8) if w == 1 => {}
+        (1, 0 | 6) => {}
+        (1, 1..=4) => {
+            let cycle = match kind { 1 => 4, 2 => 2, 3 => 6, _ => 8 };
+            let factor = if cap == 2 && kind != 2 { 3 } else { 2 };
+            if w.wrapping_mul(cycle) <= 0 || w.wrapping_mul(factor) < 0 {
+                return None;
+            }
+        }
+        _ => return None,
+    }
+    Some(Pen::Ext { style: i64::from(style), width: i64::from(w), color })
+}
+
 /// the dash cycle of a cosmetic ExtCreatePen pen: the low four bits are the style, the type
 /// bits (0x10000) clear; PS_ALTERNATE alternates single pixels (MEASURED: golden style-7-*)
 /// — but unlike CreatePen's pens the gaps stay unpainted even in OPAQUE mode (golden style-8-2)
@@ -596,7 +623,17 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "extpen" => {
             let (style, width, color) = (n(op, 2)?, n(op, 3)?, c(op, 4)?);
-            sl.ext.pen = Pen::Ext { style, width, color };
+            if op.tok.len() == 5 && style & !0x3_330f == 0 && style >> 16 <= 2 {
+                hit(clause::GDI_PEN_EXTCREATE);
+                let width = op.tok.get(3).and_then(|s| crate::case::windows_long(s)).ok_or(Fail::Bad)?;
+                if let Some(pen) = ext_pen(low32(style), width, color) {
+                    sl.ext.pen = pen;
+                } else {
+                    out.push("pen failed 87".to_string());
+                }
+            } else {
+                sl.ext.pen = Pen::Ext { style, width, color };
+            }
         }
         "rop2" | "polyfill" | "arcdir" => {
             let m = n(op, 2)?;
