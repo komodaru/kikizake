@@ -1014,7 +1014,7 @@ impl D3d7 {
 /// the fog factor (255: the vertex's own colour) FOGVERTEXMODE gives a vertex at view depth z:
 /// D3DFOG_EXP (1), D3DFOG_EXP2 (2) or D3DFOG_LINEAR (3), rounded to the nearest of 255 steps with
 /// ties to even; linear compares with the start first, so a start past the end holds too
-fn vertex_fog(mode: u32, [start, end, density]: [f32; 3], z: f32) -> Res<u8> {
+pub fn vertex_fog(mode: u32, [start, end, density]: [f32; 3], z: f32) -> Res<u8> {
     let part = match mode {
         1 => (-density * z).exp(),
         2 => (-(density * z) * (density * z)).exp(),
