@@ -1,6 +1,7 @@
 //! GDI.STRETCH.HALFTONE — the large 2x through 8x BGRX transfer (issue #655).
 use super::{Surf, halftone_enlarge_axis};
 use std::collections::BTreeSet;
+use std::num::NonZeroI32;
 
 pub(super) struct Source<'a> {
     pub(super) image: &'a Surf,
@@ -20,7 +21,7 @@ impl Filter {
         let factor = |src: i32, dst: i32| (2..=8).find(|&n| src.checked_mul(n) == Some(dst));
         let (x, y) = (factor(sw, w)?, factor(sh, h)?);
         if x.max(y) >= 6 {
-            Some(Self::HorizontalFirst(Axis::new(x), Axis::new(y)))
+            Some(Self::HorizontalFirst(Axis::new(NonZeroI32::new(x)?), Axis::new(NonZeroI32::new(y)?)))
         } else {
             Some(Self::VerticalFirst(Scale::new(x)?, Scale::new(y)?))
         }
@@ -28,22 +29,22 @@ impl Filter {
 }
 
 pub(super) struct Axis {
-    scale: i32,
+    scale: NonZeroI32,
     phases: Vec<Vec<(i32, i64)>>,
 }
 
 impl Axis {
-    fn new(scale: i32) -> Self {
+    fn new(scale: NonZeroI32) -> Self {
         // Integer ratios repeat the middle source pixel's taps. Compute
         // at most 24 rows even for a transfer clipped to a tiny window.
-        let rows = halftone_enlarge_axis(3, scale.wrapping_mul(3));
-        let n = usize::try_from(scale).unwrap_or_default();
+        let rows = halftone_enlarge_axis(3, scale.get().wrapping_mul(3));
+        let n = usize::try_from(scale.get()).unwrap_or_default();
         Self { scale, phases: rows.into_iter().skip(n).take(n).collect() }
     }
 
     fn sample(&self, pos: i32, read: impl Fn(i32) -> i32) -> i32 {
-        let i = pos.wrapping_div(self.scale).wrapping_sub(1);
-        let phase = usize::try_from(pos.wrapping_rem(self.scale)).unwrap_or_default();
+        let i = pos.checked_div(self.scale.get()).unwrap_or_default().wrapping_sub(1);
+        let phase = usize::try_from(pos.checked_rem(self.scale.get()).unwrap_or_default()).unwrap_or_default();
         let mut sum = 4096i64;
         for &(offset, weight) in self.phases.get(phase).into_iter().flatten() {
             sum = sum.wrapping_add(i64::from(read(i.wrapping_add(offset))).wrapping_mul(weight));
