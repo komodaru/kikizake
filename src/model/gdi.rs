@@ -1639,6 +1639,8 @@ impl Gdi {
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && match src.bpp {
+                1 => src.pal.len() == 2 && dest.s.bpp == 32,
+                4 => src.pal.len() == 16 && dest.s.bpp == 32,
                 8 => src.pal.len() == 256,
                 16 => true,
                 24 | 32 => !src.f565,
@@ -1661,13 +1663,34 @@ impl Gdi {
                 let center = i64::from(i).wrapping_mul(2).wrapping_add(1).wrapping_mul(i64::from(sn));
                 i32::try_from(center.wrapping_sub(i64::from(large)).checked_div(i64::from(dn).wrapping_mul(2)).unwrap_or_default()).unwrap_or(0)
             };
-            let (vis_x, vis_y) = (x.max(0), y.max(0));
-            let (x1, y1) = (x.saturating_add(w).min(dest.s.w), y.saturating_add(h).min(dest.s.h));
+            let packed = large && matches!(src.bpp, 1 | 4);
+            let screen = (0, 0, dest.s.w, dest.s.h);
+            let (left, top, right, bottom) = if packed {
+                dest.clip.as_ref().map_or(screen, Rgn::bounds)
+            } else {
+                screen
+            };
+            let (vis_x, vis_y) = (x.max(0).max(left), y.max(0).max(top));
+            let x1 = x.saturating_add(w).min(dest.s.w).min(right);
+            let y1 = y.saturating_add(h).min(dest.s.h).min(bottom);
             if vis_x >= x1 || vis_y >= y1 {
                 return Ok(true);
             }
             let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
-            let filter = large.then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
+            let checks = packed.then(|| {
+                // Reflect at the sampled bounds of the visible output, even after clipping.
+                let span = |lo: i32, count: i32, flip: bool, sn: i32, dn: i32| {
+                    let first = if flip { dn.wrapping_sub(lo).wrapping_sub(count) } else { lo };
+                    let last = first.wrapping_add(count).wrapping_sub(1);
+                    let start = sample(first, sn, dn);
+                    let end = sample(last, sn, dn).saturating_add(1);
+                    (start, end)
+                };
+                let (l, r) = span(vis_x.wrapping_sub(x), vw, flipx, sw, w);
+                let (t, b) = span(vis_y.wrapping_sub(y), vh, flipy, sh, h);
+                large_double::Checkers::new(src, sx.wrapping_add(l)..sx.wrapping_add(r), sy.wrapping_add(t)..sy.wrapping_add(b))
+            });
+            let filter = (large && !packed).then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
                 .filter(large_double::Source::interpolates).zip(scales);
             // Quantize once, after filtering, at the absolute destination coordinate.
             let mut tmp = if large {
@@ -1689,6 +1712,8 @@ impl Gdi {
                     let qy = sy.wrapping_add(sample(tj, sh, h));
                     let v = if let Some((source, axes)) = &filter {
                         source.pixel(ti, tj, axes)
+                    } else if let Some(rect) = &checks {
+                        rect.pixel(qx, qy).ok_or(Fail::Bad)?
                     } else if large {
                         large_double::color(src, qx, qy)
                     } else if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h {

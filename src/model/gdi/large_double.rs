@@ -1,4 +1,4 @@
-//! GDI.STRETCH.HALFTONE — large true-color enlargements (issue #655).
+//! GDI.STRETCH.HALFTONE — large bitmap enlargements (issue #655).
 use super::Surf;
 use std::collections::BTreeSet;
 mod axis;
@@ -171,5 +171,39 @@ impl Source<'_> {
             value.unsigned_abs().wrapping_shl(shift)
         };
         channel(0) | channel(8) | channel(16)
+    }
+}
+
+/// The packed 1- and 4-bit sources compare palette colors in RGB order.
+/// This keeps the 4:8:1 diagonal selection independent of DIB byte order.
+pub(super) struct Checkers {
+    pixels: Vec<[u8; 3]>,
+    origin: (i32, i32),
+    width: usize,
+}
+
+impl Checkers {
+    pub(super) fn new(image: &Surf, xs: std::ops::Range<i32>, ys: std::ops::Range<i32>) -> Self {
+        let origin = (xs.start, ys.start);
+        let (width, height) = (xs.len(), ys.len());
+        let mut pixels = Vec::new();
+        for y in ys {
+            for x in xs.clone() {
+                let [b, g, r] = super::halftone_srcbytes(image, x, y);
+                pixels.push([r, g, b]);
+            }
+        }
+        super::halftone_despeckle(&mut pixels, width, height);
+        Self { pixels, origin, width }
+    }
+
+    pub(super) fn pixel(&self, x: i32, y: i32) -> Option<u32> {
+        let i = usize::try_from(x.checked_sub(self.origin.0)?).ok()?;
+        let j = usize::try_from(y.checked_sub(self.origin.1)?).ok()?;
+        if i >= self.width {
+            return None;
+        }
+        let &[r, g, b] = self.pixels.get(j.checked_mul(self.width)?.checked_add(i)?)?;
+        Some(u32::from_le_bytes([b, g, r, 0]))
     }
 }

@@ -590,3 +590,65 @@ fn large_palette_input() {
         assert_eq!(hash, expected, "{indices} {colors} {bits} {green6}");
     }
 }
+
+/// 65x48 DIBs with identical RGB tables for the common indices.
+/// A one-pixel destination leaves no complete checker to correct.
+#[test]
+fn large_packed_checks() {
+    for (bits, indices, w, h, expected) in [
+        (1, 2, 130, 96, 0xcef69300u32),
+        (1, 2, 129, 97, 0xa96edc60),
+        (1, 2, 355, 289, 0x716b5b9c),
+        (4, 2, 130, 96, 0xcef69300),
+        (4, 5, 130, 96, 0x69582080),
+        (4, 7, 130, 96, 0x322c2000),
+        (4, 16, 130, 96, 0xbfd2bf00),
+    ] {
+        let palette = (0u32..(1 << bits)).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+        let mut src = Surf::new(65, 48, bits, false, true, palette);
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, (state >> 8) % indices);
+            }
+        }
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        let mut render = |dx, dy, width, height| {
+            let mut dst = Slot::new(Surf::new(width, height, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            g.slots[0].take().unwrap().s
+        };
+        let image = render(0, 0, w, h);
+        let mut hash = 0u32;
+        for y in 0..h {
+            for x in 0..w {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{bits} {indices} {w}");
+        if bits == 4 && indices == 2 {
+            assert_eq!(image.get(0, 0), 0x0a3d59);
+            assert_eq!(render(0, 0, 1, 1).get(0, 0), 0x1379b1);
+            let clip = render(-15, -9, 4, 4);
+            let mut clipped = 0u32;
+            for y in 0..4 {
+                for x in 0..4 {
+                    clipped = clipped.wrapping_mul(31).wrapping_add(clip.get(x, y));
+                }
+            }
+            assert_eq!(clipped, 0x21d05aee);
+            let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            dst.clip = Some(kikizake::model::rgn::Rgn::rect(0, 0, 1, 1));
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let target = &g.slots[0].as_ref().unwrap().s;
+            assert_eq!(target.get(0, 0), 0x1379b1);
+            assert_eq!(target.get(1, 0), 0);
+        }
+    }
+}
