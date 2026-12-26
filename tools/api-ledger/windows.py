@@ -24,6 +24,7 @@ import mfreader_results
 import mfwmv_results
 import security_results
 import icubrk_results
+import mmio_results
 import sizes_results
 import time_results
 import d3d7state_results
@@ -57,6 +58,7 @@ X86_PROBES = {
     "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
     "security": (security_results.SOURCE, security_results.bind),
     "icubrk": (icubrk_results.SOURCE, icubrk_results.bind),
+    "mmio": (mmio_results.SOURCE, mmio_results.bind),
     "sizes": (sizes_results.SOURCE, sizes_results.bind),
     "time": (time_results.SOURCE, time_results.bind),
     "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
