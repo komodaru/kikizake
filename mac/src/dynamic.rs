@@ -303,7 +303,7 @@ enum Step {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 133] = [
+const CASES: [(&str, &[Step]); 134] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -437,6 +437,7 @@ const CASES: [(&str, &[Step]); 133] = [
     ("read_write_only", &[Step::Unlink, Step::Fopen("w"), Step::Get, Step::Errno, Step::Failed, Step::AtEnd, Step::Line(64), Step::Take(1, 4)]),
     ("seek_past", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(4095, 0), Step::Offset, Step::Seek2(4096, 0), Step::Offset, Step::Seek2(10_000, 0), Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(20_000, 0), Step::Offset, Step::Tell, Step::AtEnd, Step::Get, Step::AtEnd]),
     ("append_tell", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Tell, Step::Offset, Step::Sent("de"), Step::Tell, Step::Offset, Step::Seek2(0, 0), Step::Tell, Step::Sent("fg"), Step::Tell, Step::Fclose, Step::Peek]),
+    ("seek_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Seek2(5000, 0), Step::Offset, Step::Tell, Step::Get, Step::Offset]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1200,16 +1201,15 @@ struct Stream {
     offset: usize,
     appends: bool,
     ahead: Vec<u8>,
-    /// how much the last read brought, and whether there was one
+    /// how much the last read brought
     read: usize,
-    buffered: bool,
     ended: bool,
     failed: bool,
 }
 
 impl Stream {
     fn new(target: Target, writes: bool) -> Self {
-        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, buffered: false, ended: false, failed: false }
+        Self { target, writes, held: Vec::new(), offset: 0, appends: false, ahead: Vec::new(), read: 0, ended: false, failed: false }
     }
 }
 
@@ -1332,7 +1332,6 @@ impl Run {
             return Vec::new();
         }
         let mut out = Vec::new();
-        stream.buffered = true;
         while out.len() < wanted {
             if stream.ahead.is_empty() {
                 let rest = disk.get(stream.offset..).unwrap_or_default();
@@ -1392,8 +1391,8 @@ impl Run {
             return -1;
         };
         stream.ended = false;
-        // (a stream that writes, or one without a buffer yet, moves the descriptor)
-        if stream.writes || !stream.buffered {
+        // (a stream that writes moves the descriptor)
+        if stream.writes {
             stream.offset = target;
             stream.ahead.clear();
             return 0;
