@@ -11360,6 +11360,28 @@ d2target 8 4
 d2state restore
 d2info
 end
+case textaa-0
+d2target 8 4
+d2textaa get
+d2textaa 1
+d2textaa 2
+d2textaa 3
+d2textaa 0
+end
+case textaa-1
+d2target 8 4
+d2textaa 2
+d2state save
+d2textaa 3
+d2state restore
+d2textaa get
+end
+case textaa-2
+d2target 8 4
+d2textaa 1
+d2state restore
+d2textaa get
+end
 case clip-0
 d2target 16 4
 d2clear 118 246 144 255
