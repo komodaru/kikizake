@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_ini_results import IniResults
 from test_reg_results import RegResults
 from test_gdipbrush_results import BrushResults
 from test_dshow_results import DirectShowResults
