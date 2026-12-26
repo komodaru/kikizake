@@ -710,6 +710,15 @@ static void op_tags(void) {
     if (bad || ntok != 3) { bad = 1; return; }
     if (have_rt()) ID2D1RenderTarget_SetTags(rt, (D2D1_TAG)a, (D2D1_TAG)b);
 }
+/* d2textaa get|<mode>: GetTextAntialiasMode, after SetTextAntialiasMode when a mode is given */
+static void op_textaa(void) {
+    int get = is(1, "get");
+    long mode = get ? 0 : num(1);
+    if (bad || ntok != 2) { bad = 1; return; }
+    if (!have_rt()) return;
+    if (!get) ID2D1RenderTarget_SetTextAntialiasMode(rt, (D2D1_TEXT_ANTIALIAS_MODE)mode);
+    out("textaa %d\n", (int)ID2D1RenderTarget_GetTextAntialiasMode(rt));
+}
 static void op_flush(void) {
     if (ntok != 1) { bad = 1; return; }
     if (!have_rt()) return;
@@ -1276,7 +1285,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2combine", op_simp }, { "d2tess", op_simp },
     { "d2target", op_target }, { "d2aa", op_aa }, { "d2xform", op_xform }, { "d2clear", op_clear },
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
-    { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
+    { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush }, { "d2textaa", op_textaa },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible }, { "d2compatbegin", op_compatible }, { "d2compatend", op_compatible_end },
     { "d2fillell", op_fillprimitive }, { "d2fillrrect", op_fillprimitive },
