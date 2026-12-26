@@ -257,6 +257,18 @@ RULES = {
     ],
     # The gradient and texture commands use slot 0. The texture case also
     # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdiplusline": [
+        ("gppen", r"pen [0-9]+(?: [0-9]+)*", "GdipCreatePen1", True),
+        ("gpshape matrix", "shape 0 0", "GdipSetWorldTransform", True),
+        *((f"gpshape pen {shape}", "shape 0 0", "GdipDraw" + method, True) for shape, method in (
+            ("line", "Line"), ("rect", "Rectangle"), ("ellipse", "Ellipse"), ("bezier", "Bezier"),
+            ("arc", "Arc"), ("pie", "Pie"), ("lines", "Lines"), ("polygon", "Polygon"),
+            ("curve", "Curve2"), ("closedcurve", "ClosedCurve2"),
+        )),
+        *((f"gpshape brush {shape}", "shape 0 0", "GdipFill" + method, True) for shape, method in (
+            ("ellipse", "Ellipse"), ("pie", "Pie"), ("polygon", "Polygon"), ("closedcurve", "ClosedCurve2"),
+        )),
+    ],
     "gdipluspath": [
         ("gppath", r"path [0-9]+", "GdipCreatePath", True),
         ("gpflat", r"flat [0-9]+", "GdipFlattenPath", True),
@@ -822,9 +834,32 @@ def trace_rows(lines):
     return [(name, line, value, quality) for name, line, value in events]
 
 
+def shape_calls(lines, output):
+    # Each reply covers setup and the drawing call together. Only a final
+    # success proves that execution reached the selected shape.
+    commands = [(i, v.split()) for i, v in lines if v.startswith("gpshape ")]
+    answers = [(i, v) for i, v in output if v.startswith(("shape ", "gpshape "))]
+    if len(commands) != len(answers):
+        return
+    for (cmd, parts), (ln, reply) in zip(commands, answers):
+        if len(parts) < 10 or reply != "shape 0 0":
+            continue
+        if parts[4].isdecimal():
+            yield "gpshape matrix", cmd, ln, reply
+        yield f"gpshape {parts[2]} {parts[9]}", cmd, ln, reply
+
+
 def bound(lines, output, rules):
+    shapes = None
     for rule in rules:
         prefix, label, symbols = rule[:3]
+        if prefix.startswith("gpshape "):
+            if shapes is None:
+                shapes = list(shape_calls(lines, output))
+            for selector, cmd, ln, reply in shapes:
+                if selector == prefix and reply == label:
+                    yield symbols, cmd, ln, reply
+            continue
         if prefix.startswith("gpadd "):
             # A line, an arc and a close all print the same status label.
             # Pair the complete stream in order before filtering by operation.
