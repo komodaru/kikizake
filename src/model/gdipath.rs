@@ -595,8 +595,8 @@ fn append_contours(widened: &mut Vec<Pt>, contours: Vec<Vec<(i64, i64)>>) -> Res
         for (i, &(x, y)) in contour.iter().enumerate() {
             let kind = if i == 0 { Kind::Move } else { Kind::Line };
             widened.push(Pt {
-                x: Fix(i32::try_from(x).map_err(|_| Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
-                y: Fix(i32::try_from(y).map_err(|_| Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
+                x: Fix(i32::try_from(x).ok().ok_or(Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
+                y: Fix(i32::try_from(y).ok().ok_or(Fail::Unmodeled(open::GDI_PATH_WIDEN))?),
                 kind,
                 close: i.wrapping_add(1) == contour.len(),
             });
