@@ -159,7 +159,23 @@ fn sized(p: &Parsed, f: TextFont) -> Option<Sized> {
     }
     // (MEASURED: lfHeight 0 is -16; below 0 it is the em in pixels, above 0 the cell)
     let h = if f.height == 0 { -16 } else { f.height };
-    let scale = if h < 0 { Scale { num: -h, den: upm } } else { Scale { num: h, den: cell } };
+    // (italic only shears the outline afterwards: it is measured at the same scale, GDI.TEXT.TM)
+    let scale = if (1..=60).contains(&h) {
+        // Measure advances and vertical metrics at the fractional em.
+        let fixed = rnd(h.checked_mul(65536)?, cell);
+        if fixed.checked_mul(upm)? < 98304 {
+            Scale { num: 2, den: upm }
+        } else {
+            Scale { num: fixed, den: 65536 }
+        }
+    } else if (-60..=-1).contains(&f.height) {
+        let pixels = h.checked_neg()?.max(2);
+        Scale { num: rnd(pixels.checked_mul(65536)?, upm), den: 65536 }
+    } else if h < 0 {
+        Scale { num: -h, den: upm }
+    } else {
+        Scale { num: h, den: cell }
+    };
     Some(Sized { scale, ppem: rnd(scale.num * upm, scale.den), upm, a, d, bold: f.weight, slant: f.slant })
 }
 
@@ -208,11 +224,12 @@ pub fn cell_height(p: &Parsed, f: TextFont) -> Option<(i64, i64)> {
 }
 
 /// GetCharWidth32 of a code point (GDI.TEXT.WIDTH): the advance scaled, the bold pixel added
-/// where the advance is not 0
+/// where the rounded advance is not 0
 pub fn width(p: &Parsed, f: TextFont, c: u32) -> Option<i64> {
     let z = sized(p, f)?;
     let adv = p.hmtx.get(crate::ttf::glyph_of(p, c) as usize)?.0 as i64;
-    Some(z.scale.px(adv) + if adv > 0 { z.bold.extra() } else { 0 })
+    let advance = z.scale.px(adv);
+    Some(advance + if advance > 0 { z.bold.extra() } else { 0 })
 }
 
 /// GetCharABCWidths' answer for a character
@@ -242,20 +259,28 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let (x0, y0, x1, y1) = (b.0 as i64, b.1 as i64, b.2 as i64, b.3 as i64);
     // The em-height request compares pixel rows. A thin outline keeps one
     // row starting at its rounded lower edge, even across a signed descent.
-    let large_upright = z.slant == Slant::Upright && (-200..=-41).contains(&f.height);
-    // The outline loses a pixel at 51, 101 and 151 ppem. The cell,
+    let cell_request = z.slant == Slant::Upright && (f.height == -1 || (1..=60).contains(&f.height));
+    let large_upright = z.slant == Slant::Upright && ((-200..=-41).contains(&f.height) || (cell_request && z.ppem <= 251));
+    let large_italic = z.slant == Slant::Italic && ((-200..=-41).contains(&f.height) || ((1..=60).contains(&f.height) && z.ppem <= 251));
+    // MEASURED: the sheared box stops one pixel left of the font's box.
+    let font_left = match z.slant {
+        Slant::Upright => None,
+        Slant::Italic => Some(i64::from(p.head_box.0).checked_mul(z.scale.num)?.div_euclid(z.scale.den).checked_sub(1)?),
+    };
+    // The outline loses a pixel at 51 ppem and every 50 ppem after that. The cell,
     // advance and font-wide bound keep the original scale.
-    let grow = if large_upright && z.bold == Weight::Bold {
+    let grow = if (large_upright || large_italic) && z.bold == Weight::Bold {
         z.ppem.checked_sub(1)? / 50
     } else {
         0
     };
-    let font_right = if grow > 0 {
-        let xmax = i64::from(p.head_box.2).checked_mul(z.ppem)?.checked_mul(16)?;
-        Some(ceil(rnd(xmax, z.upm), 16).checked_add(1)?)
+    let font_right = if (large_upright && grow > 0) || (cell_request && z.bold == Weight::Bold) {
+        let xmax = i64::from(p.head_box.2).checked_mul(z.scale.num)?.checked_mul(16)?;
+        Some(ceil(rnd(xmax, z.scale.den), 16).checked_add(1)?)
     } else {
         None
     };
+    let full = z;
     let z = Sized { ppem: z.ppem.checked_sub(grow)?, ..z };
     let outside = if large_upright || (-40..=-2).contains(&f.height) {
         let bottom = ceil(z.q(y0).checked_sub(32)?, 64);
@@ -274,11 +299,13 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
         Slant::Upright => (z.q(x0), z.q(x1)),
         Slant::Italic => {
             let (_, contours) = p.glyphs.get(crate::ttf::glyph_of(p, c) as usize)?.as_ref()?;
-            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.point(x as i64, y as i64).0).collect();
+            // MEASURED: a large bold italic loses the pixel across only; the shear uses the full height.
+            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.q(i64::from(x)) + shear(full.q(i64::from(y)))).collect();
             (*xs.iter().min()?, *xs.iter().max()?)
         }
     };
     let a = ceil(l - 32, 64);
+    let a = font_left.map_or(a, |limit| a.max(limit));
     let right = (r + 32).div_euclid(64);
     let b = (right - a).max(1).checked_add(z.bold.extra())?.checked_add(grow)?;
     let b = match font_right {

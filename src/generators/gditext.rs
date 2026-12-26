@@ -142,5 +142,21 @@ end", mem_font(0x7e47_3006, *h, *wt, *it));
         }
         writeln!(s, "end");
     }
+    // the em's 16.16 rounding, upright beside italic: the same font and request but for
+    // lfItalic, at cell heights 1..60 and em heights -1..-60
+    let heights = [-1, -2, -3, -5, -7, -9, -11, -13, -17, -23, -31, -47, -59, -60, 1, 2, 3, 5, 7, 11, 17, 23, 37, 59, 60];
+    for (i, h) in heights.iter().enumerate() {
+        for wt in [400, 700] {
+            for it in [0, 1] {
+                writeln!(s, "case emit-{i}-{wt}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 32 98\nabc 0 48 69\nextent 0 ABab01\nend", mem_font(0x7e47_4000 + i as u32 % 5, *h, wt, it));
+            }
+        }
+    }
+    // large italics: where the box stops at the font's left side and a bold one loses a pixel
+    for (i, h) in [-41, -50, -51, -52, -57, -61, -75, -99, -101, -130, -151, -200, 41, 51, 52, 53, 55, 56, 58, 60].iter().enumerate() {
+        for wt in [400, 700] {
+            writeln!(s, "case lean-{i}-{wt}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 32 98\nabc 0 48 69\nextent 0 ABab01\nend", mem_font(0x7e47_5000 + i as u32, *h, wt, 1));
+        }
+    }
     s
 }

@@ -7,7 +7,7 @@ on a grid k times finer (k 1 for GGO_BITMAP, 2, 4, 8 for the gray formats), the 
 the synthesized italic's shear and bold, the rows top down, each a whole number of DWORDs.
 
 The font is the suite's with OS/2 and a negative lfHeight: the ppem is -lfHeight, the scale
--lfHeight / upm, the ascent A and descent D usWinAscent and the signed usWinDescent. -/
+-lfHeight / upm rounded to 16.16, the ascent A and descent D usWinAscent and the signed usWinDescent. -/
 namespace Kikizake.Gdi.Glyph
 
 /-- n / d rounded half up, n / d rounded up (d > 0) -/
@@ -23,8 +23,9 @@ structure Font where
   bold : Bool
   italic : Bool
 
-/-- font units to pixels at the TEXTMETRIC scale, halves up -/
-def Font.px (f : Font) (v : Int) : Int := rnd (v * f.ppem) f.upm
+/-- font units to pixels at the TEXTMETRIC scale (the em of -lfHeight pixels, at least 2, over
+upm rounded to 16.16, GDI.TEXT.TM; lfHeight -60..-1), halves up -/
+def Font.px (f : Font) (v : Int) : Int := rnd (v * rnd (max 2 f.ppem * 65536) f.upm) 65536
 /-- a font unit on the rounded ppem in 1/64 pixel -/
 def Font.q (f : Font) (v : Int) : Int := rnd (v * f.ppem * 64) f.upm
 
@@ -211,8 +212,10 @@ def raster (f : Font) (r : List Rect) (fmt : Int) : Option Raster := do
 def pixels (f : Font) (r : List Rect) (fmt : Int) : Option (List ((Int × Int) × Int)) :=
   (raster f r fmt).map Raster.list
 
-/-- GDI.TEXT.WIDTH: the advance scaled, the bold pixel where it is not 0 -/
-def width (f : Font) (adv : Int) : Int := f.px adv + (if f.bold && adv > 0 then 1 else 0)
+/-- GDI.TEXT.WIDTH: the advance scaled, the bold pixel where that is not 0 -/
+def width (f : Font) (adv : Int) : Int :=
+  let a := f.px adv
+  a + (if f.bold && a > 0 then 1 else 0)
 
 /-- the rows of the black box and of what TextOut draws: from the descent below the baseline
 to the ascent -/
@@ -363,7 +366,7 @@ theorem italic_dropout_and_clipping :
     glyph ⟨64, 5, 51, 16, false, true⟩ [(11, 0, 16, 30)] 64 1 =
       some [8, 1, 2, 1, 2, 5, 128, 0, 0, 0, 128, 0, 0, 0] ∧
     glyph ⟨64, 1, 64, 0, false, true⟩ [(0, -64, 128, 0)] 64 1 =
-      some [4, 1, 1, 0, 0, 1, 192, 0, 0, 0] := by
+      some [4, 1, 1, 0, 0, 2, 192, 0, 0, 0] := by
   decide +kernel
 
 theorem italic_width (adv : Int) (b : Bool) (u : Font) :
