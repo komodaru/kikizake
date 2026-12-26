@@ -372,4 +372,32 @@ fn mono24_bgrx_palette_order() {
     }
 }
 
+/// Raw x86 rows from two tiles where replicating high bits changes both ROPs.
+#[test]
+fn mono24_low_bits() {
+    for (is565, base, copy, invert) in [
+        (false, 0u32, 0x15aa05ea00aa01bfu64, 0xb00fa04fa58fa41au64),
+        (true, 256, 0x446a119b40a254aa, 0xe1cfb43ee507f10f),
+    ] {
+        let mut tile = Surf::new(8, 8, 16, is565, true, default_palette(16));
+        for n in 0..64i32 {
+            let word = (base + n.unsigned_abs()).wrapping_mul(0x9e37);
+            tile.set(n % 8, n / 8, word & if is565 { 0xffff } else { 0x7fff });
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(dib(8, 8, 1));
+        dst.brush = Brush::Pattern(tile);
+        g.slots[0] = Some(dst);
+        for (rop, bg, raw) in [(0xf00021, 0, copy), (0x5a0049, 0xa5, invert)] {
+            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                row[0] = bg;
+            }
+            assert!(g.blt(0, 0, 0, 8, 8, None, rop, true).unwrap());
+            for (row, byte) in pairs::zip_eq(&g.slots[0].as_ref().unwrap().s.rows, raw.to_be_bytes()) {
+                assert_eq!(row[0], byte, "565={is565} {rop:x}");
+            }
+        }
+    }
+}
+
 mod pairs;

@@ -2473,18 +2473,25 @@ impl Gdi {
                         let ty = py.wrapping_sub(d.org.1).rem_euclid(p.h);
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
-                            let lit = if pat && matches!(idx, 0xf0 | 0x5a)
-                                && (p.bpp == 24 || (p.bpp == 32 && !p.f565))
-                                && matches!(d.s.pal.as_slice(), [0, 0xffffff] | [0xffffff, 0])
-                            {
+                            let rgb = p.to_rgb(v);
+                            let sample = match (p.bpp, p.f565, d.s.pal.as_slice()) {
+                                // The brush converter leaves the low bits zero. Keep
+                                // the replicated bits of ordinary transfers separate.
+                                (16, false, [0, 0xffffff]) => Some(rgb & 0xf8f8f8),
+                                (16, true, [0, 0xffffff]) => Some(rgb & 0xf8fcf8),
+                                (24, _, [0, 0xffffff] | [0xffffff, 0])
+                                | (32, false, [0, 0xffffff] | [0xffffff, 0]) => Some(rgb),
+                                _ => None,
+                            };
+                            let lit = if let Some(color) = sample.filter(|_| pat && matches!(idx, 0xf0 | 0x5a)) {
                                 hit(clause::GDI_FMT_MONO24);
                                 let phase = match (idx, p.w, p.h) {
                                     (0xf0, 8, 8) => mono24::Phase::Copy8,
                                     _ => mono24::Phase::Normal,
                                 };
-                                phase.lit(p.to_rgb(v), tx, ty)
+                                phase.lit(color, tx, ty)
                             } else {
-                                mono_dither_lit_conv(p.to_rgb(v), tx, ty, idx == 0xf0)
+                                mono_dither_lit_conv(rgb, tx, ty, idx == 0xf0)
                             };
                             if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
                         } else {
