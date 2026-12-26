@@ -7,6 +7,8 @@
 //! Where the documentation says nothing, the rule chosen is marked `MEASURED` once Windows'
 //! answers confirmed it, or the case is left `unmodeled` (only checked against Windows).
 
+mod large_double;
+
 use crate::spec::{clause, open};
 use super::{filled, filled_mut, Fail, Res};
 use crate::case::{color, num, Op};
@@ -1597,7 +1599,7 @@ impl Gdi {
     /// an unsharp correction of (box - neighbor) >> 2 per adjacent output pixel (>> 3 when both
     /// axes shrink), all in units of 1/8192 per axis. Weights are a Bresenham split of exactly
     /// 8192 over the window by cumulative coverage, so uniform input reproduces exactly.
-    /// Expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
+    /// Except for the large 2x filter, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
     #[allow(clippy::too_many_arguments)]
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
@@ -1644,7 +1646,12 @@ impl Gdi {
         let sxq = |i: i32| sx.wrapping_add(i);
         let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
-        if rop.to_le_bytes()[2] != 0xcc {
+        let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
+            && sw.checked_mul(2) == Some(w) && sh.checked_mul(2) == Some(h)
+            && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
+            && src.bpp == 32 && dest.s.bpp == 32 && !src.f565 && !dest.s.f565
+            && sx >= 0 && sy >= 0 && sx.saturating_add(sw) <= src.w && sy.saturating_add(sh) <= src.h;
+        if large || rop.to_le_bytes()[2] != 0xcc {
             // MEASURED (ropmatrix probes): truth tables other than SRCCOPY's 0xcc bypass the
             // halftone filter entirely — each output pixel point-samples the source at the
             // output center floor((2i + 1) * sn / (2dn)) per axis, memory inside the bitmap
@@ -1658,6 +1665,8 @@ impl Gdi {
                 return Ok(true);
             }
             let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
+            let filter = large.then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
+                .filter(large_double::Source::interpolates);
             let mut tmp = Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone());
             for py in vis_y..y1 {
                 for px in vis_x..x1 {
@@ -1671,7 +1680,15 @@ impl Gdi {
                     }
                     let qx = sx.wrapping_add(sample(ti, sw, w));
                     let qy = sy.wrapping_add(sample(tj, sh, h));
-                    let v = if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h { src.get(qx, qy) } else { 0 };
+                    let v = if let Some(source) = &filter {
+                        source.pixel(ti, tj)
+                    } else if large {
+                        src.get(qx, qy) & 0xffffff
+                    } else if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h {
+                        src.get(qx, qy)
+                    } else {
+                        0
+                    };
                     tmp.set(px.wrapping_sub(vis_x), py.wrapping_sub(vis_y), v);
                 }
             }

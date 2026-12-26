@@ -183,3 +183,92 @@ fn halftone_enlarge_shares_sum_to_the_quantum() {
         }
     }
 }
+
+fn doubled(src: Surf, w: i32, h: i32) -> Surf {
+    let mut g = Gdi::new();
+    let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+    dst.mode = 4;
+    let (sw, sh) = (src.w, src.h);
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    assert!(g.stretch(0, 0, 0, 2 * sw, 2 * sh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    g.slots[0].take().unwrap().s
+}
+
+/// Windows x86, halfrows and halfposition: number of productive rows,
+/// order of the overflow, and the special RGB key for red equal to blue.
+#[test]
+fn large_double_branch() {
+    for (rows, packed, y, extra, blue) in [
+        (36, 0, 0, 0, 0), (37, 0, 0, 0, 64), (36, 0, 47, 1, 64), (36, 0, 35, 1, 0),
+        (0, 144, 13, 1, 64), (0, 144, 14, 1, 0), (0, 143, 14, 2, 64), (0, 143, 15, 2, 0),
+        (0, 144, 14, 2, 0), (0, 143, 14, 1, 0),
+    ] {
+        let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        for j in 2i32..rows {
+            s.set(2, j, 0x400001 + j.unsigned_abs() * 4);
+        }
+        for j in 0i32..packed {
+            let i = j + if j >= 62 { 4 } else { 2 };
+            s.set(i % 64, i / 64, 0x300001 + j.unsigned_abs() * 4);
+        }
+        for j in 0i32..extra {
+            s.set(8 + j, y, 0x500001 + j.unsigned_abs() * 4);
+        }
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{rows} {packed} {y} {extra}");
+    }
+    for (color, blue) in [(0x010000, 64), (0x010001, 0), (0x020002, 0), (0x030303, 0), (0x040404, 64)] {
+        let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+        for i in 2i32..148 {
+            s.set(i % 64, i / 64, 0x10000 + i.unsigned_abs());
+        }
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        s.set(20, 2, color);
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{color:x}");
+    }
+}
+
+/// First random image of the x86 sweep. Include both outer rows and columns.
+#[test]
+fn large_double_pixels() {
+    let mut state = 123u32;
+    let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+    for y in 0..48 {
+        for x in 0..64 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            s.set(x, y, state >> 8);
+        }
+    }
+    let dst = doubled(s, 128, 96);
+    for (i, pixel) in [
+        (0, 0x40b1ff), (1, 0x5198f1), (2, 0x7466d5), (3, 0x647a95),
+        (126, 0x790218), (127, 0xa10205), (128, 0x4b95e1), (129, 0x5383cf),
+        (5000, 0x93d4ae), (6144, 0x440eaa), (6879, 0xbe5c5a), (12033, 0x283b13),
+        (12160, 0x111f0b), (12287, 0xc5fccb),
+    ] {
+        assert_eq!(dst.get(i % 128, i / 128), pixel, "index {i}");
+    }
+}
+
+/// First height over 2304 pixels vs. one more row, same color sequence.
+#[test]
+fn large_double_minimum_height() {
+    for (width, height, count, blue) in [
+        (49, 48, 500, 0), (49, 49, 147, 0), (49, 49, 148, 64),
+        (64, 37, 296, 0), (64, 37, 297, 64), (64, 38, 148, 0), (64, 38, 149, 64),
+    ] {
+        let mut s = Surf::new(width, height, 32, false, true, Vec::new());
+        for i in 2i32..count {
+            s.set(i % width, i / width, 0x304001 + 4 * i.unsigned_abs());
+        }
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {height} {count}");
+    }
+}
