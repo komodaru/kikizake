@@ -1206,6 +1206,8 @@ spec/lean/Kikizake/D3d11/Copy.lean::word_round_tie lean D3DRES.RESOLVE.MEAN.WORD
 spec/lean/Kikizake/D3d11/Copy.lean::word_mean_range lean D3DRES.RESOLVE.MEAN.WORD
 tests/laws_opengl.rs::debug_entry_preserves_each_gl_error_inside_and_outside_primitives exhaustive WGL.DEBUG.ENTRY | the setup/error pairs x inside and outside primitives
 src/proofs.rs::layer_palette_rejects_every_nonzero_plane kani WGL.LAYER.PALETTE
+tests/laws_gl_eval_selection.rs::native_evaluator_hits_and_point_tokens native GL.EVAL.SELECT
+tests/laws_gl_eval_selection.rs::every_point_mesh_interval exhaustive GL.EVAL.SELECT | all 15 nonempty intervals of grid 0..4 on a linear x=-0.5..0.5 curve at y=z=0, in selection after a named line and GL_2D feedback with an explicit midpoint, with and without a standalone EvalPoint1
 tests/laws_opengl.rs::invalid_evaluator_grid_keeps_both_axes pbt GL.EVAL GL.EVAL.GRID
 spec/lean/Kikizake/OpenGL/Evaluator.lean::gridFits lean GL.EVAL
 tests/laws_opengl.rs::evaluator_map_orders_round_trip_for_every_target exhaustive GL.EVAL | both dimensions x every target width combination x f and d types
