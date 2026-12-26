@@ -947,6 +947,74 @@ pub(super) fn widen_ellipse(
     }).collect()
 }
 
+/// WidenPath on a single integer rectangle (#656). Keep the direction
+/// of traversal: it selects the outside rail and the miter rounding.
+pub(super) fn joined_rectangle(
+    points: [(i64, i64); 4], stroke: &super::gdiline::Pen, limit: f32,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    let (width, join) = match stroke {
+        Pen::Plain { style: 0, width: w @ (1 | 3), .. } => (*w, Join::Round),
+        Pen::Ext { style: 0x10000, width: 3, .. } => (3, Join::Round),
+        Pen::Ext { style: 0x10100, width: 4, .. } => (4, Join::Round),
+        Pen::Ext { style: 0x11000, width: 5, .. } => (5, Join::Bevel),
+        Pen::Ext { style: 0x12000, width: 5, .. } if limit.is_finite() && limit >= 1.0 => (5, Join::Miter),
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => return None,
+    };
+    if points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
+        return None;
+    }
+    let [a, b, c, d] = points.map(|(x, y)| (i128::from(x), i128::from(y)));
+    if a.0 == c.0 || a.1 == c.1
+        || !((b == (a.0, c.1) && d == (c.0, a.1)) || (b == (c.0, a.1) && d == (a.0, c.1)))
+    {
+        return None;
+    }
+    let fixed = mul(16, i128::from(width));
+    // Closed figures have no cap. Round and square caps give identical
+    // side points; flat caps follow the separate flat_round_rectangle rule.
+    let mut out = Outliner::new(fixed, Cap::Round, join, hobby_pen(fixed)?);
+    for right in [true, false] {
+        for (prev, p, next) in [(a, b, c), (b, c, d), (c, d, a), (d, a, b)] {
+            let before = out.seg(prev, p);
+            let after = out.seg(p, next);
+            let sa = out.join_side(&before, right);
+            let sb = out.join_side(&after, right);
+            let negative_turn = turn_sign(before.dx, before.dy, after.dx, after.dy) < 0;
+            out.push(p, sa);
+            if right != negative_turn {
+                out.points.push(p);
+            } else {
+                match join {
+                    Join::Round if right => out.walk(p, before.right, after.right, false, false),
+                    Join::Round => {
+                        // A vertical entry repeats the left support if
+                        // its coordinates have opposite signs or one is zero.
+                        let v = vertex(out.pen, before.left);
+                        let repeat = before.dx == 0 && mul(v.0, v.1) <= 0;
+                        out.walk_rev(p, before.left, after.left, repeat, false);
+                    }
+                    Join::Bevel => {}
+                    Join::Miter => {
+                        let radius = 2.5 * limit;
+                        let bound = PathLimit { radius_squared: radius * radius, negative_turn };
+                        let tip = (add(sa.0, sb.0), add(sa.1, sb.1));
+                        if bound.accepts(tip) {
+                            out.push(p, tip);
+                        }
+                    }
+                }
+            }
+            out.push(p, sb);
+        }
+        if !right {
+            out.points.reverse();
+        }
+        out.flush();
+    }
+    Some(out.figures())
+}
+
 // WidenPath, width 3 with flat caps and round joins (#656). The two
 // contours do not use the same arc at every corner, even on a square.
 pub(super) fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {

@@ -605,8 +605,8 @@ fn append_contours(widened: &mut Vec<Pt>, contours: Vec<Vec<(i64, i64)>>) -> Res
     Ok(())
 }
 
-fn widened_rectangle(p: &[Pt], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
-    if super::arch() != 32 || !matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
+fn widened_rectangle(p: &[Pt], stroke: &super::gdiline::Pen, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
+    if super::arch() != 32 {
         return None;
     }
     let [a, b, c, d] = p else { return None };
@@ -616,7 +616,15 @@ fn widened_rectangle(p: &[Pt], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(
         return None;
     }
     let points = [a, b, c, d].map(|q| (i64::from(q.x.0), i64::from(q.y.0)));
-    super::gdiwide::flat_round_rectangle(&points)
+    if matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
+        let contours = super::gdiwide::flat_round_rectangle(&points)?;
+        hit(clause::GDI_PATH_WIDENRECT);
+        Some(contours)
+    } else {
+        let contours = super::gdiwide::joined_rectangle(points, stroke, limit)?;
+        hit(clause::GDI_PATH_WIDENRECTJOIN);
+        Some(contours)
+    }
 }
 
 /// Restrict the tangent rule to one complete Ellipse and two flattened
@@ -886,9 +894,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         PathOp::Widen => {
             if let Path::Closed(p) = path
-                && let Some(contours) = widened_rectangle(p, &sl.ext.pen)
+                && let Some(contours) = widened_rectangle(p, &sl.ext.pen, sl.ext.miter)
             {
-                hit(clause::GDI_PATH_WIDENRECT);
                 let mut widened = Vec::new();
                 append_contours(&mut widened, contours)?;
                 *p = widened;

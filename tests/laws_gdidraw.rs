@@ -1250,6 +1250,23 @@ fn extpen_creation_grid() {
     assert_eq!(widths.len(), 33);
 }
 
+fn rectangle_commands(poly: usize, dir: i32, w: i32, h: i32) -> String {
+    if poly == 0 {
+        format!("rectangle 0 2 3 {} {}\n", w + 2, h + 3)
+    } else {
+        let corners = [(w + 1, 3), (2, 3), (2, h + 2), (w + 1, h + 2)];
+        let step = if dir == 1 { 1 } else { 3 };
+        let mut shape = String::new();
+        for i in 0..4 {
+            let (x, y) = corners[(poly - 1 + step * i) % 4];
+            let op = if i == 0 { "moveto" } else { "lineto" };
+            shape.push_str(&format!("{op} 0 {x} {y}\n"));
+        }
+        shape.push_str("closefig 0\n");
+        shape
+    }
+}
+
 /// Windows x86 #656. Fold each GetPath count followed by all (x, y, type)
 /// triples, in direction, width and height order, separately for each start.
 #[test]
@@ -1261,20 +1278,7 @@ fn rectangle_widening_box_sweep() {
             for dir in 1..=2 {
                 for w in 2..=12 {
                     for h in 2..=12 {
-                        let shape = if poly == 0 {
-                            format!("rectangle 0 2 3 {} {}\n", w + 2, h + 3)
-                        } else {
-                            let corners = [(w + 1, 3), (2, 3), (2, h + 2), (w + 1, h + 2)];
-                            let step = if dir == 1 { 1 } else { 3 };
-                            let mut shape = String::new();
-                            for i in 0..4 {
-                                let (x, y) = corners[(poly - 1 + step * i) % 4];
-                                let op = if i == 0 { "moveto" } else { "lineto" };
-                                shape.push_str(&format!("{op} 0 {x} {y}\n"));
-                            }
-                            shape.push_str("closefig 0\n");
-                            shape
-                        };
+                        let shape = rectangle_commands(poly, dir, w, h);
                         let input = format!("case r\ndib 0 16 16 8\nextpen 0 0x10200 3 #ffffff\narcdir 0 {dir}\nbeginpath 0\n{shape}endpath 0\nwiden 0\ngetpath 0\nend\n");
                         let result = run_case(&parse_cases(&input)[0]).unwrap_or_else(|e| panic!("{input} {e:?}"));
                         let points: Vec<_> = result.iter().filter_map(|line| line.strip_prefix("pt ")).collect();
@@ -1287,6 +1291,68 @@ fn rectangle_widening_box_sweep() {
                 }
             }
             assert_eq!(hash, expected, "poly {poly}");
+        }
+    });
+}
+
+/// At 1/16 pixel resolution, compare every coordinate and PT_* byte,
+/// including the extra support vertex of a clockwise round join.
+fn widened_rect_hash(mut hash: u32, pen: &str, dir: i32, shape: &str) -> u32 {
+    let input = format!("case r\ndib 0 16 16 8\n{pen}\narcdir 0 {dir}\nbeginpath 0\n{shape}endpath 0\nwiden 0\nmapmode 0 8\nwinext 0 16 16\nvpext 0 1 1\ngetpath 0\nend\n");
+    let lines = run_case(&parse_cases(&input)[0]).unwrap_or_else(|e| panic!("{input} {e:?}"));
+    assert!(lines.iter().any(|s| s == "widen 1"));
+    for line in lines {
+        if let Some(fields) = line.strip_prefix("path ").or_else(|| line.strip_prefix("pt ")) {
+            for n in fields.split_whitespace() {
+                let bits = n.parse::<i32>().unwrap().to_le_bytes();
+                hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(bits));
+            }
+        }
+    }
+    hash
+}
+
+#[test]
+fn rectangle_widening_join_grid() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (pen, expected) in [
+            ("pen 0 0 1 #ffffff", 0xdeab2c70u32), ("pen 0 0 3 #ffffff", 0x1bfb8625),
+            ("extpen 0 0x10000 3 #ffffff", 0x1bfb8625), ("extpen 0 0x10100 4 #ffffff", 0x84d419f5),
+            ("extpen 0 0x11000 5 #ffffff", 0x4f25d340), ("extpen 0 0x12000 5 #ffffff", 0xb7dae340),
+        ] {
+            let mut hash = 0;
+            for dir in 1..=2 {
+                for poly in 0..=4 {
+                    for w in 2..=12 {
+                        for h in 2..=12 {
+                            hash = widened_rect_hash(hash, pen, dir, &rectangle_commands(poly, dir, w, h));
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{pen}");
+        }
+    });
+}
+
+#[test]
+fn rectangle_widening_miter_limits() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        let shape = "rectangle 0 2 3 12 9\n";
+        for (dir, stages) in [
+            (1, [0x7ba2060e, 0xbf83e24f, 0x5a1bfb4d, 0x7b431392]),
+            (2, [0xb2ab698e, 0x774226d5, 0xdba59e13, 0xab1c2b92]),
+        ] {
+            // Adjacent FLOAT limits leave 0, 1, 3 and 4 tips respectively.
+            for (i, at) in [0x3f90d0c3, 0x3fb89aae, 0x3fd93925].into_iter().enumerate() {
+                for (bits, expected) in [(at - 1, stages[i]), (at, stages[i + 1])] {
+                    let pen = |style| format!("extpen 0 {style:#x} 5 #ffffff\nmiter 0 {}", f32::from_bits(bits));
+                    assert_eq!(widened_rect_hash(0, &pen(0x11000), dir, shape), stages[0]);
+                    assert_eq!(widened_rect_hash(0, &pen(0x12000), dir, shape), expected);
+                }
+            }
         }
     });
 }
