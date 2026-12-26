@@ -8,7 +8,31 @@
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 
+IMPORT DWORD WINAPI GdipMeasureString(GPOBJ g, const U16 *text, int length, GPOBJ font, const REAL *rect, GPOBJ format, REAL *out_rect, int *fitted, int *lines);
+
 static GPOBJ typographic, plain;
+
+/* 移動の下で測った長方形と字の数と行の数。 */
+static void measured(int x, int y, GPOBJ font) {
+    static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
+    REAL box[4] = {0, 0, 0, 0};
+    int fitted = 0, lines = 0, i;
+    DWORD status;
+    GdipResetWorldTransform(graphics);
+    GdipTranslateWorldTransform(graphics, part(x, 5), part(y, 5), 0);
+    status = GdipMeasureString(graphics, u"Ag\u6f22", -1, font, AT, plain, box, &fitted, &lines);
+    say("measured ");
+    say_status(status);
+    for (i = 0; i < 4; i++) {
+        say(" ");
+        say_hex(box[i]);
+    }
+    say(" ");
+    say_dec((DWORD)fitted);
+    say(" ");
+    say_dec((DWORD)lines);
+    end_line();
+}
 
 /* 1/32 単位の移動 (x, y) を足して描く。 */
 static void shifted(const char *name, DWORD n, int x, int y, GPOBJ font, GPOBJ format, int hint) {
@@ -29,6 +53,9 @@ static void moves(GPOBJ gothic, GPOBJ proportional) {
             shifted("mono", i, AT[i][0], AT[i][1], font, plain, hint);
             shifted("prop", i, AT[i][0], AT[i][1], wide, typographic, hint);
         }
+    }
+    for (i = 0; i < sizeof AT / sizeof AT[0]; i++) {
+        measured(AT[i][0], AT[i][1], font);
     }
     GdipDeleteFont(font);
     GdipDeleteFont(wide);
