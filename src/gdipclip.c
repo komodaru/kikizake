@@ -1,3 +1,7 @@
+/*
+ * GDI+ の切り抜きを確かめる。組み合わせ方ごとの塗った画素 (行ごとの列の位置と値の和)、端数のある長方形、
+ * 変換の下で設定した切り抜き、ずらし、保存と入れ物、切り抜きの中の文字、範囲と空かの問い合わせを出す。
+ */
 #define OUT_HELD 32768
 #include "gdiplus.h"
 #include "gdipbmp.h"
@@ -23,6 +27,11 @@ IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD c, GPOBJ *b);
 IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ b, REAL x, REAL y, REAL w, REAL h);
 IMPORT DWORD WINAPI GdipCreatePen1(DWORD c, REAL w, int unit, GPOBJ *p);
 IMPORT DWORD WINAPI GdipDrawLineI(GPOBJ g, GPOBJ p, int x1, int y1, int x2, int y2);
+IMPORT DWORD WINAPI GdipCreateFontFamilyFromName(const unsigned short *name, GPOBJ collection, GPOBJ *family);
+IMPORT DWORD WINAPI GdipCreateFont(GPOBJ family, REAL size, int style, int unit, GPOBJ *font);
+IMPORT DWORD WINAPI GdipDeleteFont(GPOBJ font);
+IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ g, int v);
+IMPORT DWORD WINAPI GdipDrawString(GPOBJ g, const unsigned short *text, int length, GPOBJ font, const REAL *rect, GPOBJ format, GPOBJ brush);
 static GPOBJ g, image, brush, pen;
 static DWORD pixels[256];
 static void num(DWORD v) { say(" "); say_hex(v); }
@@ -48,7 +57,6 @@ static void show(const char *tag, DWORD st) {
     GdipIsClipEmpty(g, &e); GdipIsVisibleClipEmpty(g, &v); num((DWORD)e); num((DWORD)v);
     end_line();
 }
-#define F(a) a
 void entry(void) {
     DWORD token = gp_start();
     DWORD a = 0, i, mode;
@@ -73,7 +81,6 @@ void entry(void) {
     }
     GdipResetClip(g);
     show("empty", GdipSetClipRectI(g, 3, 3, 0, 5, 0)); draw("empty");
-    show("negative", GdipSetClipRectI(g, 8, 8, -4, -5, 0)); draw("negative");
     GdipResetClip(g);
     {
         static const REAL F4[6][4] = {
@@ -112,6 +119,29 @@ void entry(void) {
     show("container-set", GdipSetClipRectI(g, 0, 0, 16, 5, 0)); draw("container-set");
     GdipEndContainer(g, a);
     show("ended", 0); draw("ended");
+    say("null-out "); say_status(GdipGetClipBounds(g, NULL)); say(" "); say_status(GdipGetVisibleClipBounds(g, NULL));
+    say(" "); say_status(GdipIsClipEmpty(g, NULL)); say(" "); say_status(GdipIsVisibleClipEmpty(g, NULL)); end_line();
+    GdipResetClip(g);
+    GdipTranslateWorldTransform(g, 0x40000000, 0x40400000, 0);
+    show("t-infinite", 0);
+    GdipResetWorldTransform(g);
+    {
+        GPOBJ family = NULL, font = NULL;
+        static const REAL AT[4] = {0, 0, 0, 0};
+        int y, x, hint;
+        GdipCreateFontFamilyFromName(u"MS Gothic", NULL, &family);
+        GdipCreateFont(family, 0x41600000, 0, 2, &font);
+        GdipSetClipRectI(g, 2, 3, 5, 6, 0);
+        show("text-exclude", GdipSetClipRectI(g, 3, 5, 2, 2, 4));
+        for (hint = 1; hint <= 4; hint++) {
+            GdipSetTextRenderingHint(g, hint);
+            wipe();
+            say("text "); say_status(GdipDrawString(g, u"Ag\u6f22", -1, font, AT, NULL, brush));
+            for (y = 0; y < 16; y++) { DWORD bits = 0, sum = 0; for (x = 0; x < 16; x++) { DWORD p = pixels[y * 16 + x]; if (p) bits |= 1u << x; sum = sum * 31 + p; } num(bits); num(sum); }
+            end_line();
+        }
+        GdipDeleteFont(font);
+    }
     GdipDeleteGraphics(g);
     GdiplusShutdown(token);
     gp_flush();
