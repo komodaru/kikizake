@@ -205,6 +205,20 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_affinity_api.rs": {
+        "affinity_masks_groups_and_ideal_processors_round_trip": """
+            GetProcessAffinityMask SetThreadAffinityMask SetThreadIdealProcessor GetThreadIdealProcessorEx
+            SetThreadIdealProcessorEx GetThreadGroupAffinity SetThreadGroupAffinity GetProcessGroupAffinity
+        """,
+        "default_and_selected_cpu_sets_clear_and_query_empty_selections": """
+            SetProcessDefaultCpuSets SetProcessDefaultCpuSetMasks SetThreadSelectedCpuSets
+            SetThreadSelectedCpuSetMasks GetProcessDefaultCpuSets GetProcessDefaultCpuSetMasks
+            GetThreadSelectedCpuSets GetThreadSelectedCpuSetMasks
+        """,
+        "thread_descriptions_round_trip_and_startup_info_is_populated": """
+            SetThreadDescription GetThreadDescription GetStartupInfoW
+        """,
+    },
     "tests/windows_threading_lifetime_api.rs": {
         "fibers_round_trip_through_normal_and_extended_creation": """
             ConvertFiberToThread ConvertThreadToFiber ConvertThreadToFiberEx CreateFiber
