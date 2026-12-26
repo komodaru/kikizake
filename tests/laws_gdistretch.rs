@@ -1311,9 +1311,14 @@ fn color16_to_mono_halftone() {
     use kikizake::model::gdi::default_palette;
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        for (mixed, hashes) in [
-            (false, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
-            (true, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+        #[derive(Clone, Copy, Debug)]
+        enum Scale { Grow, Mixed, ReduceBoth, ReduceOne }
+        use Scale::*;
+        for (scale, count, hashes) in [
+            (Grow, 5940, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
+            (Mixed, 8712, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+            (ReduceBoth, 4356, [0x4aec6610, 0x276ec5c9, 0x2f70c1c2, 0xec800e8d]),
+            (ReduceOne, 1584, [0xe16ddc64, 0xbb344fec, 0x78e00296, 0xcec6de60]),
         ] {
             for (kind, want) in hashes.into_iter().enumerate() {
                 let green6 = kind >= 2;
@@ -1328,10 +1333,11 @@ fn color16_to_mono_halftone() {
                     for sh in 1..=12 {
                         for w in 1..=12 {
                             for h in 1..=12 {
-                                let selected = if mixed {
-                                    (w - sw) * (h - sh) < 0
-                                } else {
-                                    w >= sw && h >= sh && (w, h) != (sw, sh)
+                                let selected = match scale {
+                                    Grow => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                    Mixed => (w - sw) * (h - sh) < 0,
+                                    ReduceBoth => w < sw && h < sh,
+                                    ReduceOne => (w < sw && h == sh) || (w == sw && h < sh),
                                 };
                                 if !selected {
                                     continue;
@@ -1364,8 +1370,8 @@ fn color16_to_mono_halftone() {
                         }
                     }
                 }
-                assert_eq!(seed, if mixed { 8712 } else { 5940 });
-                assert_eq!(hash, want, "{mixed} {kind}");
+                assert_eq!(seed, count);
+                assert_eq!(hash, want, "{scale:?} {kind}");
             }
         }
     });
