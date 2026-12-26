@@ -22,6 +22,7 @@ import heap_results
 import res_results
 import msgwait_results
 import sync_results
+import gdi_images
 import gl_results
 
 X86_PROBES = {
@@ -32,6 +33,7 @@ X86_PROBES = {
     "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
     "ole": (ole_results.SOURCE, ole_results.bind),
     "sync": (sync_results.SOURCE, sync_results.bind),
+    "gdi": (gdi_images.SOURCE, gdi_images.bind),
     "gl": (gl_results.SOURCE, gl_results.bind),
 }
 
@@ -1254,6 +1256,8 @@ def collect(root, catalog):
                 golden = record
                 if probe == "gl" and result.startswith("image "):
                     golden = gl_results.image_path(root, result)
+                elif probe == "gdi" and result.startswith("image "):
+                    golden = gdi_images.image_path(root, result)
                 store(
                     api,
                     "golden",
