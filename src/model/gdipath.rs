@@ -605,18 +605,22 @@ fn append_contours(widened: &mut Vec<Pt>, contours: Vec<Vec<(i64, i64)>>) -> Res
     Ok(())
 }
 
-fn widened_rectangle(p: &[Pt], stroke: &super::gdiline::Pen, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
+fn widened_four_points(p: &[Pt], stroke: &super::gdiline::Pen, limit: f32) -> Option<Vec<Vec<(i64, i64)>>> {
     if super::arch() != 32 {
         return None;
     }
     let [a, b, c, d] = p else { return None };
     if a.kind != Kind::Move || [b, c, d].iter().any(|q| q.kind != Kind::Line)
-        || a.close || b.close || c.close || !d.close
+        || a.close || b.close || c.close
     {
         return None;
     }
     let points = [a, b, c, d].map(|q| (i64::from(q.x.0), i64::from(q.y.0)));
-    if matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
+    if !d.close {
+        let contours = super::gdiwide::open_miter(points, stroke, limit)?;
+        hit(clause::GDI_PATH_WIDENMITER);
+        Some(contours)
+    } else if matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
         let contours = super::gdiwide::flat_round_rectangle(&points)?;
         hit(clause::GDI_PATH_WIDENRECT);
         Some(contours)
@@ -894,7 +898,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         PathOp::Widen => {
             if let Path::Closed(p) = path
-                && let Some(contours) = widened_rectangle(p, &sl.ext.pen, sl.ext.miter)
+                && let Some(contours) = widened_four_points(p, &sl.ext.pen, sl.ext.miter)
             {
                 let mut widened = Vec::new();
                 append_contours(&mut widened, contours)?;
