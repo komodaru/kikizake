@@ -32,6 +32,20 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_matrix_results(self):
+        def bound(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusmat"])}
+
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 0 2"), {"GdipIsMatrixInvertible", "GdipInvertMatrix"})
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 1"), set())
+        self.assertEqual(bound("gpmatinv 0", "gpmatinv nomatrix"), set())
+        self.assertEqual(bound("gpmatmul 0 1 0", "matinv 0 1 0"), set())
+        self.assertEqual(bound("gpmatrix 0", "matrix 0"), {"GdipCreateMatrix2"})
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 5), set())
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 6), {"GdipGetMatrixElements"})
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000"), set())
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000 00000000"), {"GdipTransformMatrixPoints"})
+
     def test_every_rule_binds_a_recorded_answer(self):
         root = Path(__file__).parents[2]
         self.assertEqual({rule[:2] for rule in windows.unbound(root, windows.RULES)}, UNBOUND)
