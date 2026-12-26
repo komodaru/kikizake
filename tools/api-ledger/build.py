@@ -124,6 +124,104 @@ NATIVE_API_TESTS = {
             CancelIo CancelIoEx CancelSynchronousIo
         """,
     },
+    "tests/windows_library_loader_api.rs": {
+        "module_handles_filenames_proc_addresses_and_legacy_surfaces_execute": """
+            DisableThreadLibraryCalls FreeLibraryAndExitThread GetModuleFileNameA GetModuleFileNameW
+            GetModuleHandleA GetModuleHandleW GetModuleHandleExA GetModuleHandleExW GetProcAddress
+            LoadLibraryA LoadLibraryW LoadLibraryExA LoadLibraryExW LoadPackagedLibrary
+            QueryOptionalDelayLoadedAPI LoadModule
+        """,
+        "dll_directory_paths_can_be_set_added_and_removed": """
+            AddDllDirectory RemoveDllDirectory SetDefaultDllDirectories
+            GetDllDirectoryA GetDllDirectoryW SetDllDirectoryA SetDllDirectoryW
+        """,
+        "system_dll_resources_enumerate_find_load_and_lock": """
+            EnumResourceLanguagesA EnumResourceLanguagesW EnumResourceNamesA EnumResourceNamesW
+            EnumResourceTypesA EnumResourceTypesW EnumResourceLanguagesExA EnumResourceLanguagesExW
+            EnumResourceNamesExA EnumResourceNamesExW EnumResourceTypesExA EnumResourceTypesExW
+            FindResourceA FindResourceW FindResourceExA FindResourceExW
+            LoadResource LockResource SizeofResource FreeResource
+        """,
+        "updating_resources_round_trips_custom_payloads": """
+            BeginUpdateResourceA BeginUpdateResourceW UpdateResourceA UpdateResourceW
+            EndUpdateResourceA EndUpdateResourceW
+        """,
+    },
+    "tests/windows_stations_desktops_api.rs": {
+        "window_stations_enumerate_open_query_and_reassign_execute": """
+            CreateWindowStationA CreateWindowStationW OpenWindowStationA OpenWindowStationW
+            EnumWindowStationsA EnumWindowStationsW CloseWindowStation SetProcessWindowStation
+            GetProcessWindowStation GetUserObjectInformationA GetUserObjectInformationW
+            SetUserObjectInformationA SetUserObjectInformationW
+        """,
+        "desktops_create_open_enumerate_and_thread_assignment_execute": """
+            CreateDesktopA CreateDesktopW CreateDesktopExA CreateDesktopExW
+            OpenDesktopA OpenDesktopW OpenInputDesktop EnumDesktopsA EnumDesktopsW
+            EnumDesktopWindows SwitchDesktop SetThreadDesktop CloseDesktop GetThreadDesktop
+        """,
+        "broadcast_system_message_zero_recipient_surface_execute": """
+            BroadcastSystemMessageA BroadcastSystemMessageW BroadcastSystemMessageExA BroadcastSystemMessageExW
+        """,
+    },
+    "tests/windows_environment_api.rs": {
+        "environment_variables_strings_and_blocks_roundtrip": """
+            SetEnvironmentStringsW GetCommandLineA GetCommandLineW GetEnvironmentStrings
+            GetEnvironmentStringsW FreeEnvironmentStringsA FreeEnvironmentStringsW
+            GetEnvironmentVariableA GetEnvironmentVariableW SetEnvironmentVariableA SetEnvironmentVariableW
+            ExpandEnvironmentStringsA ExpandEnvironmentStringsW CreateEnvironmentBlock
+            DestroyEnvironmentBlock ExpandEnvironmentStringsForUserA ExpandEnvironmentStringsForUserW
+        """,
+        "current_directory_queries_and_noop_setters_execute": """
+            SetCurrentDirectoryA SetCurrentDirectoryW GetCurrentDirectoryA GetCurrentDirectoryW
+            NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW
+        """,
+        "enclave_creation_surfaces_validate_invalid_handles": """
+            IsEnclaveTypeSupported CreateEnclave LoadEnclaveData InitializeEnclave
+            LoadEnclaveImageA LoadEnclaveImageW CallEnclave TerminateEnclave DeleteEnclave
+        """,
+        "enclave_data_and_attestation_surfaces_validate_invalid_inputs": """
+            EnclaveGetAttestationReport EnclaveVerifyAttestationReport EnclaveSealData
+            EnclaveUnsealData EnclaveEncryptDataForTrustlet EnclaveGetEnclaveInformation
+            EnclaveUsesAttestedKeys EnclaveRestrictContainingProcessAccess
+            EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
+        """,
+    },
+    "tests/windows_system_misc_api.rs": {
+        "netbios_lana_enumeration_executes": """
+            Netbios
+        """,
+        "application_verifier_heap_enumeration_visits_current_process": """
+            VerifierEnumerateResource
+        """,
+        "mapi_free_buffer_accepts_null": """
+            MAPIFreeBuffer
+        """,
+        "rtl_image_file_machines_identifies_the_current_executable": """
+            RtlGetImageFileMachines
+        """,
+    },
+    "tests/windows_process_status_api.rs": {
+        "process_and_module_query_surfaces_execute": """
+            EnumProcesses EnumProcessModules EnumProcessModulesEx
+            GetModuleBaseNameA GetModuleBaseNameW GetModuleFileNameExA GetModuleFileNameExW
+            GetModuleInformation GetMappedFileNameA GetMappedFileNameW
+            GetProcessImageFileNameA GetProcessImageFileNameW
+            K32EnumProcesses K32EnumProcessModules K32EnumProcessModulesEx
+            K32GetModuleBaseNameA K32GetModuleBaseNameW K32GetModuleFileNameExA K32GetModuleFileNameExW
+            K32GetModuleInformation K32GetMappedFileNameA K32GetMappedFileNameW
+            K32GetProcessImageFileNameA K32GetProcessImageFileNameW
+        """,
+        "memory_system_status_and_driver_query_surfaces_execute": """
+            EmptyWorkingSet InitializeProcessForWsWatch GetWsChanges GetWsChangesEx
+            QueryWorkingSet QueryWorkingSetEx GetProcessMemoryInfo GetPerformanceInfo
+            EnumPageFilesA EnumPageFilesW EnumDeviceDrivers
+            GetDeviceDriverBaseNameA GetDeviceDriverBaseNameW GetDeviceDriverFileNameA GetDeviceDriverFileNameW
+            K32EmptyWorkingSet K32InitializeProcessForWsWatch K32GetWsChanges K32GetWsChangesEx
+            K32QueryWorkingSet K32QueryWorkingSetEx K32GetProcessMemoryInfo K32GetPerformanceInfo
+            K32EnumPageFilesA K32EnumPageFilesW K32EnumDeviceDrivers
+            K32GetDeviceDriverBaseNameA K32GetDeviceDriverBaseNameW K32GetDeviceDriverFileNameA K32GetDeviceDriverFileNameW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
