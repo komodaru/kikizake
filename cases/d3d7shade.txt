@@ -42880,3 +42880,187 @@ d3dclear 0xff482241
 d3dtri 0xff467ad3/0xff381eef/0xff930d88 51 -36 -29 240 217 154
 d3ddump
 end
+case clip-order-white-012
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 133 111 151 32 68 -9
+d3ddump
+end
+case clip-order-white-021
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 133 111 68 -9 151 32
+d3ddump
+end
+case clip-order-white-102
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 151 32 133 111 68 -9
+d3ddump
+end
+case clip-order-white-120
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 151 32 68 -9 133 111
+d3ddump
+end
+case clip-order-white-201
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 68 -9 133 111 151 32
+d3ddump
+end
+case clip-order-white-210
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff/0xffffffff/0xffffffff 68 -9 151 32 133 111
+d3ddump
+end
+case clip-order-mixed-012
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff816bdd/0xff0a7309/0xffcb4a12 133 111 151 32 68 -9
+d3ddump
+end
+case clip-order-mixed-021
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff816bdd/0xffcb4a12/0xff0a7309 133 111 68 -9 151 32
+d3ddump
+end
+case clip-order-mixed-102
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0a7309/0xff816bdd/0xffcb4a12 151 32 133 111 68 -9
+d3ddump
+end
+case clip-order-mixed-120
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0a7309/0xffcb4a12/0xff816bdd 151 32 68 -9 133 111
+d3ddump
+end
+case clip-order-mixed-201
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffcb4a12/0xff816bdd/0xff0a7309 68 -9 133 111 151 32
+d3ddump
+end
+case clip-order-mixed-210
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffcb4a12/0xff0a7309/0xff816bdd 68 -9 151 32 133 111
+d3ddump
+end
+case clip-order-basis-012
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 133 111 151 32 68 -9
+d3ddump
+end
+case clip-order-basis-021
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff0000ff/0xff00ff00 133 111 68 -9 151 32
+d3ddump
+end
+case clip-order-basis-102
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff00ff00/0xffff0000/0xff0000ff 151 32 133 111 68 -9
+d3ddump
+end
+case clip-order-basis-120
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff00ff00/0xff0000ff/0xffff0000 151 32 68 -9 133 111
+d3ddump
+end
+case clip-order-basis-201
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0000ff/0xffff0000/0xff00ff00 68 -9 133 111 151 32
+d3ddump
+end
+case clip-order-basis-210
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0000ff/0xff00ff00/0xffff0000 68 -9 151 32 133 111
+d3ddump
+end
+case clip-order-fz21
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffcc2020/0xffa2e939/0xff806ef0 307 241 99 166 136 96
+d3ddump
+end
+case clip-order-fz27
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7e8120/0xffe4dc80/0xffe0e805 157 211 16 -40 301 277
+d3ddump
+end
+case clip-order-fz75
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8c8a7e/0xffd24b42/0xff8363d0 212 256 161 89 -13 53
+d3ddump
+end
+case clip-order-fz153
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8b5c0e/0xff1f2175/0xffe4a3e2 186 135 84 114 24 242
+d3ddump
+end
+case clip-order-fz196
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8fb484/0xffc5ceee/0xff8e2d5c 200 212 69 35 139 -60
+d3ddump
+end
