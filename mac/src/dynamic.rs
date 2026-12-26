@@ -1214,8 +1214,8 @@ impl Code {
         for (at, (descriptor, events)) in places.clone().zip(watched) {
             match *descriptor {
                 Watched::Place(place) => self.put(&[0x8B, 0x44, 0x24, place.saturating_mul(4)]), // mov eax, [descriptor]
-                other => {
-                    let [a, b, c, d] = other.number().unwrap_or(-1).to_le_bytes();
+                Watched::Skipped | Watched::Input | Watched::Output | Watched::Unopened => {
+                    let [a, b, c, d] = descriptor.number().unwrap_or(-1).to_le_bytes();
                     self.put(&[0xB8, a, b, c, d]); // mov eax, number
                 }
             }
