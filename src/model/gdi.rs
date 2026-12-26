@@ -1638,10 +1638,15 @@ impl Gdi {
         let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
-            && (src.bpp == 16 || (matches!(src.bpp, 24 | 32) && !src.f565))
+            && match src.bpp {
+                8 => src.pal.len() == 256,
+                16 => true,
+                24 | 32 => !src.f565,
+                _ => false,
+            }
             && (dest.s.bpp == 16 || (matches!(dest.s.bpp, 24 | 32) && !dest.s.f565))
             && !outside;
-        // The 16-bit expansion is verified here only for in-bounds large enlargements.
+        // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
         if outside || (!large && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }

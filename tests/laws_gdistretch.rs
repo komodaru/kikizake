@@ -549,3 +549,44 @@ fn large_dest_16() {
         }
     }
 }
+
+/// Windows x86. Folding the full index range onto five colors changes
+/// the selected filter. The palette entries are BGR quads with no flags.
+#[test]
+fn large_palette_input() {
+    for (indices, colors, bits, green6, expected) in [
+        (2, 256, 32, false, 0xbdb33b40u32),
+        (146, 256, 32, false, 0xe610c140),
+        (147, 256, 32, false, 0xcccd7ea6),
+        (256, 256, 32, false, 0x1f76a7b3),
+        (256, 5, 32, false, 0x80366980),
+        (147, 5, 32, false, 0x2ea024c0),
+        (200, 256, 24, false, 0xd8e0bf89),
+        (256, 256, 16, false, 0x62401309),
+        (256, 256, 16, true, 0x9071c9a9),
+    ] {
+        let palette = (0u32..256).map(|i| ((i % colors) * 0x1379b1) & 0xffffff).collect();
+        let mut src = Surf::new(65, 48, 8, false, true, palette);
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, (state >> 8) % indices);
+            }
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(130, 96, bits, green6, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in 0..96 {
+            for x in 0..130 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{indices} {colors} {bits} {green6}");
+    }
+}
