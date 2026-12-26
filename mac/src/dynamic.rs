@@ -627,7 +627,7 @@ impl Code {
         self.put(&function);
         // lea rdi, [rip - the function and this instruction]
         self.put(&[0x48, 0x8D, 0x3D]);
-        let back = u32::try_from(function.len().saturating_add(4)).unwrap_or(u32::MAX);
+        let back = u32::try_from(function.len().saturating_add(7)).unwrap_or(u32::MAX);
         self.put(&back.wrapping_neg().to_le_bytes());
         self.call(Function::Atexit);
         self.take();
