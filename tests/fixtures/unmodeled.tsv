@@ -195,7 +195,6 @@ plgformat	32	plgblt-cross-bpp24
 plgformat	64	plgblt-cross-bpp24
 stretch	32	ht-random-10
 stretch	32	ht-random-13
-stretch	32	ht-random-14
 stretch	32	ht-random-17
 stretch	32	ht-random-18
 stretch	32	ht-random-2
@@ -228,10 +227,8 @@ stretch	32	ht-random-60
 stretch	32	ht-random-62
 stretch	32	ht-random-63
 stretch	32	ht-random-64
-stretch	32	ht-random-65
 stretch	32	ht-random-66
 stretch	32	ht-random-68
-stretch	32	ht-random-69
 stretch	32	ht-random-70
 stretch	32	ht-random-75
 stretch	32	ht-random-76

@@ -1161,3 +1161,70 @@ fn small_16_checker() {
         assert_eq!(hash, 0x19e63551);
     });
 }
+
+/// Windows x86 #655. Top-down DIBs, 32-byte stride, complete palettes.
+/// Hash the active indices in row order over every mixed extent through 12.
+#[test]
+fn small_mixed_index8() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    let palette = |custom| if custom {
+        (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+    } else {
+        kikizake::model::gdi::default_palette(8)
+    };
+    ctx.evaluate(|| {
+        for (checked, hashes) in [
+            (false, [0x505639fcu32, 0xb1667d99, 0x4cd15773, 0xbf278fbe]),
+            (true, [0x0815a2b5, 0x9a992d5f, 0x932df195, 0x21ba8bbd]),
+        ] {
+            let mut seed = 0u32;
+            let pairs = [(false, false), (false, true), (true, false), (true, true)];
+            for ((source, dest), expected) in zip_eq(pairs, hashes) {
+                let mut hash = 0u32;
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(32, 32, 8, false, true, palette(dest)));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(Surf::new(32, 32, 8, false, true, palette(source))));
+                for sw in 1..=12 {
+                    for sh in 1..=12 {
+                        for w in 1..=12 {
+                            for h in 1..=12 {
+                                if (w - sw) * (h - sh) >= 0 {
+                                    continue;
+                                }
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                for byte in src.rows.iter_mut().flatten() {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                                if checked && sw >= 2 && sh >= 2 {
+                                    let x = (sw - 2) / 2;
+                                    let y = (sh - 2) / 2;
+                                    src.set(x, y, 193);
+                                    src.set(x + 1, y + 1, 193);
+                                    src.set(x + 1, y, 225);
+                                    src.set(x, y + 1, 225);
+                                }
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0);
+                                }
+                                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[0].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(hash, expected, "{source} {dest} {checked}");
+            }
+            assert_eq!(seed, 34848);
+        }
+    });
+}
