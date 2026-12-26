@@ -617,9 +617,14 @@ fn widened_four_points(p: &[Pt], stroke: &super::gdiline::Pen, limit: f32) -> Op
     }
     let points = [a, b, c, d].map(|q| (i64::from(q.x.0), i64::from(q.y.0)));
     if !d.close {
-        let contours = super::gdiwide::open_miter(points, stroke, limit)?;
-        hit(clause::GDI_PATH_WIDENMITER);
-        Some(contours)
+        if let Some(contours) = super::gdiwide::open_miter(points, stroke, limit) {
+            hit(clause::GDI_PATH_WIDENMITER);
+            Some(contours)
+        } else {
+            let contours = super::gdiwide::open_join(points, stroke)?;
+            hit(clause::GDI_PATH_WIDENJOIN);
+            Some(contours)
+        }
     } else if matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
         let contours = super::gdiwide::flat_round_rectangle(&points)?;
         hit(clause::GDI_PATH_WIDENRECT);

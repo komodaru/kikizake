@@ -1410,3 +1410,67 @@ fn open_miter_scope() {
         }
     });
 }
+
+#[test]
+fn open_join_grid() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (pen, grid, random) in [
+            ("pen 0 0 1 #ffffff", 0x2d541f40, 0x648c79bc),
+            ("pen 0 0 3 #ffffff", 0x57a443c0, 0x0c84274e),
+            ("extpen 0 0x10000 3 #ffffff", 0x57a443c0, 0x0c84274e),
+            ("extpen 0 0x10100 4 #ffffff", 0xa8e04ad0, 0x384da6f9),
+            ("extpen 0 0x10200 3 #ffffff", 0x0ddae680, 0x75ee3f31),
+            ("extpen 0 0x11000 5 #ffffff", 0x1c2fde80, 0x1aac4304),
+        ] {
+            let check = |hash, [x, y, a, b, c, d]: [i32; 6]| {
+                let (u, v) = (x + a, y + b);
+                let shape = format!("polyline 0 0 0 {x} {y} {u} {v} {} {}\n", u + c, v + d);
+                widened_path_hash(hash, pen, 1, &shape)
+            };
+            let mut hash = 0;
+            for x in 4..=10 {
+                for a in 2..=8 {
+                    for c in 5..=12 {
+                        for b in 5..=9 {
+                            hash = check(hash, [x, 1, -a, b, c, 3]);
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, grid, "{pen} near widen-*-11");
+            let mut seed = 883747u32;
+            let mut hash = 0;
+            let mut count = 0;
+            for _ in 0..10_000 {
+                let edges @ [x, y, a, b, c, d] = std::array::from_fn(|_| {
+                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                    i32::try_from((seed >> 12) % 41).unwrap() - 20
+                });
+                if x*b == y*a || a*d == b*c || (x+a+c == 0 && y+b+d == 0) {
+                    continue;
+                }
+                hash = check(hash, edges);
+                count += 1;
+            }
+            assert_eq!(count, 9894);
+            assert_eq!(hash, random, "{pen} all directions");
+        }
+    });
+}
+
+#[test]
+fn open_join_scope() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (width, points) in [
+            (3, "0 0 1 1 2 2 3 2"),
+            (3, "0 0 1 1 2 1 0 0"),
+            (3, "0 0 8 1 -13 14 -4 17"),
+            (4, "0 0 8 1 -1 14 8 17"),
+        ] {
+            let input = format!("case p\ndib 0 16 16 8\nextpen 0 0x10200 {width} #ffffff\nbeginpath 0\npolyline 0 {points}\nendpath 0\nwiden 0\nend\n");
+            assert!(matches!(run_case(&parse_cases(&input)[0]), Err(model::Fail::Unmodeled(_))));
+        }
+    });
+}
