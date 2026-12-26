@@ -842,6 +842,107 @@ fn ramp_clip_triangles() -> impl Strategy<Value = (i64, i64, [i32; 6])> {
     })
 }
 
+/// Windows x86 RGB: the flat-top triangle clipped at the right edge has one pixel
+/// in three of six call orders, and none in the other three (native run 51279408855).
+#[test]
+fn equal_top_vertex_order_matches_native_edge_rounding() {
+    let x = [74, 171, 0];
+    let y = [50, 50, 64];
+    let base = "d3d 7\nd3ddev rgb 32 10 8\nd3drs set 22 1\nd3dclear 0xff000000\n";
+    for (o, draws) in [
+        ([0, 1, 2], false), ([0, 2, 1], false), ([1, 0, 2], true),
+        ([1, 2, 0], true), ([2, 0, 1], true), ([2, 1, 0], false),
+    ] {
+        let tri = format!("d3dtri 0xff000001 {} {} {} {} {} {}\n", x[o[0]], y[o[0]], x[o[1]], y[o[1]], x[o[2]], y[o[2]]);
+        let out = run(&format!("{base}{tri}d3ddump\n"));
+        let image: Vec<u32> = rows(&out, "dd rt").iter().flat_map(|row| {
+            (0..row.len()).step_by(8).map(move |at| u32::from_str_radix(&row[at..at+8], 16).unwrap())
+        }).collect();
+        let mut expected = vec![0u32; 80];
+        if draws { expected[40] = 0x0100_0000; }
+        assert_eq!(image, expected, "{o:?}");
+    }
+}
+
+/// Keep screen geometry separate from the physical address of a span. A 32-bit
+/// 12-wide surface has no row padding, so a neighboring column may land in
+/// another row. The geometric bound applies before that address translation.
+fn check_walk_geometry_and_pitch(x: [i64; 3], y: [i64; 3], dev: &str) -> Result<bool, String> {
+    use kikizake::model::d3dim::{raster, raster_as, Attrs, Clip, Vert};
+    use kikizake::model::ramp::{clip, Tl};
+    const W: i64 = 12;
+    const H: i64 = 11;
+    let base = format!("d3d 2\nd3ddev {dev} 32 12 11\nd3drs set 22 1\nd3dclear 0xff000000\n");
+    let out = try_run(&format!("{base}d3dtri 0xffffffff {} {} {} {} {} {}\nd3ddump\n", x[0], y[0], x[1], y[1], x[2], y[2]));
+    let area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+    let (Ok(out), true) = (out, area != 0) else { return Ok(false) };
+    let distance = |px: i64, py: i64| {
+        (0..3).map(|i| {
+            let (ax, ay, bx, by) = (x[i], y[i], x[(i + 1) % 3], y[(i + 1) % 3]);
+            let e = (bx - ax) * (py * 16 - ay) - (by - ay) * (px * 16 - ax);
+            (area.signum() * e) as f64 / (((bx - ax).pow(2) + (by - ay).pow(2)) as f64).sqrt() / 16.0
+        }).fold(f64::INFINITY, f64::min)
+    };
+    let viewport = Clip { l: 0, t: 0, r: W, b: H };
+    let vert = |i: usize| Vert { x: x[i] as f32 / 16.0, y: y[i] as f32 / 16.0, c: [255; 4] };
+    let mut raw = Vec::new();
+    if dev == "ramp" {
+        let tl = |i| Tl { sx: vert(i).x, sy: vert(i).y, sz: 0.5, rhw: 1.0, c: 0xff00_0000 };
+        for triangle in clip([0, 1, 2].map(tl), W as f32, H as f32) {
+            let raster = raster_as(triangle.map(|v| Vert { x: v.sx, y: v.sy, c: v.c.to_le_bytes() }), viewport, true, Attrs::Ramp)
+                .map_err(|e| format!("ramp walker: {x:?} {y:?}: {e:?}"))?;
+            if let Some(r) = raster {
+                raw.extend(r.px.into_iter().map(|p| (p.x, p.y)));
+            }
+        }
+    } else if let Some(r) = raster([0, 1, 2].map(vert), viewport, true).map_err(|e| format!("{dev} walker: {x:?} {y:?}: {e:?}"))? {
+        raw.extend(r.px.into_iter().map(|p| (p.x, p.y)));
+    }
+    let pitch = W * 4;
+    let mut raw_visible = [false; 132];
+    let mut mapped = [false; 132];
+    for (px, py) in raw {
+        let left = if py == 0 { 0 } else { -1 };
+        if !(left..=W).contains(&px) || !(0..H).contains(&py) || distance(px, py) < -1.5 {
+            return Err(format!("{dev} illegal raw span ({px},{py}), d={}: {x:?} {y:?}", distance(px, py)));
+        }
+        // Linear byte address independently, not the model's walked() function.
+        let at = py * pitch + px * 4;
+        if at < 0 || at % 4 != 0 {
+            return Err(format!("{dev} invalid byte address {at}: ({px},{py})"));
+        }
+        if at < H * pitch {
+            mapped[usize::try_from(at / 4).unwrap()] = true;
+        }
+        if (0..W).contains(&px) {
+            raw_visible[usize::try_from(py * W + px).unwrap()] = true;
+        }
+    }
+    let r = rows(&out, "dd rt");
+    if r.len() != H as usize || r.iter().any(|row| row.len() != (W * 8) as usize) {
+        return Err(format!("{dev} unexpected dump dimensions: {x:?} {y:?}"));
+    }
+    for (py, row) in r.iter().enumerate() {
+        for px in 0..W as usize {
+            let k = py * W as usize + px;
+            let on = &row[8 * px..8 * px + 8] != "00000000";
+            let d = distance(px as i64, py as i64);
+            if d > 1.5 && (!raw_visible[k] || !on) {
+                return Err(format!("{dev} missing interior ({px},{py}), d={d}: {x:?} {y:?}"));
+            }
+            if on != mapped[k] {
+                return Err(format!("{dev} mismatched pitched ({px},{py}): drawn={on}, expected={}: {x:?} {y:?}", mapped[k]));
+            }
+        }
+    }
+    Ok(true)
+}
+
+#[test]
+fn ramp_right_span_lands_in_the_following_row() {
+    assert!(check_walk_geometry_and_pitch([189, -40, 175], [26, 4, -2], "ramp").unwrap());
+}
+
 proptest! {
     #![proptest_config(ProptestConfig { cases: 128, ..ProptestConfig::default() })]
 
@@ -856,8 +957,9 @@ proptest! {
         }
     }
 
-    /// with culling off a triangle's vertex order does not matter, and two triangles of one color
-    /// drawn twice change nothing more
+    /// With culling off, orders that give the same Y-sorted vertices have the same coverage.
+    /// Tied tops can swap the long and short edges and round differently, as measured on Windows.
+    /// Drawing the same flat-colored triangle twice is idempotent for every order, including ties.
     #[test]
     fn vertex_order_and_redraw(x: [i64; 3], y: [i64; 3], c in 0u32..0x100_0000) {
         let x = x.map(|v| v.rem_euclid(200) - 20);
@@ -866,10 +968,23 @@ proptest! {
         let base = "d3d 7\nd3ddev rgb 32 10 8\nd3drs set 22 1\nd3dclear 0xff000000\n";
         let a = try_run(&format!("{base}{}d3ddump\n", t([0, 1, 2])));
         if let Ok(a) = a {
-            for o in [[0, 2, 1], [1, 2, 0], [2, 1, 0]] {
-                prop_assert_eq!(&a, &run(&format!("{base}{}d3ddump\n", t(o))));
+            let mut groups = std::collections::BTreeMap::new();
+            for o in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+                // Y ties keep call order except when the two later vertices are
+                // both higher than the first, in which case the last comes first.
+                let mut key = o;
+                key.sort_by_key(|i| y[*i]);
+                if y[o[1]] == y[o[2]] && y[o[1]] < y[o[0]] {
+                    key.swap(0, 1);
+                }
+                let actual = if o == [0, 1, 2] { a.clone() } else { run(&format!("{base}{}d3ddump\n", t(o))) };
+                if let Some(expected) = groups.get(&key) {
+                    prop_assert_eq!(&actual, expected);
+                } else {
+                    groups.insert(key, actual.clone());
+                }
+                prop_assert_eq!(&actual, &run(&format!("{base}{}{}d3ddump\n", t(o), t(o))));
             }
-            prop_assert_eq!(&a, &run(&format!("{base}{}{}d3ddump\n", t([0, 1, 2]), t([0, 1, 2]))));
         }
     }
 
@@ -1355,36 +1470,16 @@ proptest! {
         }
     }
 
-    /// the software rasterizers' walk of a triangle inside or across the target: every pixel more than
-    /// 1.5 px inside its three edges is drawn, and none more than 1.5 px outside one (the walk's
-    /// shifts and ties move edges by at most a pixel; a pixel past the right side spills into
-    /// the next row, so the target is as wide as the triangle can reach)
+    /// The software rasterizers' triangle walk stays within 1.5 px of its edges.
+    /// Compare raw coordinates and independently pitched visible storage separately.
     #[test]
     fn walk_stays_by_the_edges(x: [i64; 3], y: [i64; 3], dev in prop::sample::select(vec!["rgb", "mmx", "ramp"])) {
-        // (inside the target, or crossing it: walked, cut at its sides)
         let x = x.map(|v| v.rem_euclid(241) - 40);
         let y = y.map(|v| v.rem_euclid(241) - 40);
         let inside = x.iter().all(|&v| (0..=160).contains(&v)) && y.iter().all(|&v| (0..=176).contains(&v));
         prop_assume!(inside || x.iter().any(|&v| !(0..=192).contains(&v)) || y.iter().any(|&v| !(0..=176).contains(&v)));
-        let base = format!("d3d 2\nd3ddev {dev} 32 12 11\nd3drs set 22 1\nd3dclear 0xff000000\n");
-        let out = try_run(&format!("{base}d3dtri 0xffffffff {} {} {} {} {} {}\nd3ddump\n", x[0], y[0], x[1], y[1], x[2], y[2]));
-        let area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
-        if let (Ok(out), true) = (out, area != 0) {
-            let r = rows(&out, "dd rt");
-            let s = area.signum();
-            for (py, row) in r.iter().enumerate() {
-                for px in 0..12 {
-                    let on = &row[8 * px..8 * px + 8] != "00000000";
-                    // the least signed distance to an edge, in pixels, inside positive
-                    let d = (0..3).map(|i| {
-                        let (ax, ay, bx, by) = (x[i], y[i], x[(i + 1) % 3], y[(i + 1) % 3]);
-                        let e = (bx - ax) * (py as i64 * 16 - ay) - (by - ay) * (px as i64 * 16 - ax);
-                        (s * e) as f64 / (((bx - ax).pow(2) + (by - ay).pow(2)) as f64).sqrt() / 16.0
-                    }).fold(f64::INFINITY, f64::min);
-                    prop_assert!(!(d > 1.5 && !on) && !(d < -1.5 && on), "({px},{py}) d {d} on {on}");
-                }
-            }
-        }
+        let checked = check_walk_geometry_and_pitch(x, y, dev);
+        prop_assert!(checked.is_ok(), "{checked:?}");
     }
 
     /// blending: alpha 255 gives the source's colors, alpha 0 the destination's, each scaled by 255/256

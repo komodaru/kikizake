@@ -150,28 +150,14 @@ fn put_bits(row: &mut [u8], x: u32, bits: u32, v: u32) {
     *b = (*b & !m) | ((v << shift) as u8 & m);
 }
 
-fn srgb_to_linear(c: u8) -> f64 {
-    let c = c as f64 / 255.0;
-    if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
-}
-
-fn linear_to_srgb(l: f64) -> f64 {
-    if l <= 0.003_130_8 { 12.92 * l } else { 1.055 * l.powf(1.0 / 2.4) - 0.055 }
-}
-
-/// MEASURED (golden wicencode encbw-*: 378 single colors, every one as this, 15 of them a level
-/// off from rounding the luminance to 8 bits directly): the 8-bit gray of a color is its Rec. 709
-/// luminance of the linear light back to sRGB rounded to 16 bits, then 16bppGray's measured
-/// 8-bit levels
+/// MEASURED (windows-2025: the 8bppGray of every one of the 2^24 BGR colors, by its FNV-1a hash,
+/// `gray8_of_every_color_is_windows_own`; golden wicencode encbw-*: 378 single colors): each
+/// channel's linear float, the luma in f32, then the byte the float path's table gives; the same
+/// light as 16bppGray's, without a stop at 16 bits
 pub fn gray8(b: u8, g: u8, r: u8) -> u8 {
-    let v16 = luminance(b, g, r, 65535.0).floor();
-    u8::try_from(GRAY16_TO_8.partition_point(|&t| f64::from(t) <= v16)).unwrap_or(u8::MAX)
-}
-
-/// Rec. 709 luminance of the linear light, back to sRGB, at `max` levels (ASSUMED)
-fn luminance(b: u8, g: u8, r: u8, max: f64) -> f64 {
-    let y = 0.2126 * srgb_to_linear(r) + 0.7152 * srgb_to_linear(g) + 0.0722 * srgb_to_linear(b);
-    (linear_to_srgb(y) * max + 0.5).clamp(0.0, max)
+    use super::wicimage::{float_byte, gray_luma, linear16};
+    let l = |c: u8| linear16(u16::from(c) * 257);
+    float_byte(gray_luma(l(r), l(g), l(b)))
 }
 
 /// MEASURED: the first 16bppGray level of each 8-bit gray 1..=255 (wicconv golden, every level)

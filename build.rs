@@ -19,13 +19,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return Err(format!("{f}: clause id {id:?}").into());
             }
             let ident = id.replace('.', "_");
+            let slot = seen.len();
             if let Some(other) = seen.insert(ident.clone(), id.to_string()) {
                 return Err(format!("{f}: clause {id} and {other} make the same name {ident}").into());
             }
-            all.push_str(&format!("    /// spec/{name}.txt ({status})\n    pub const {ident}: ClauseId = ClauseId(\"{id}\");\n"));
+            all.push_str(&format!("    /// spec/{name}.txt ({status})\n    pub const {ident}: ClauseId = ClauseId(\"{id}\", {slot});\n"));
             every.push_str(&format!("{ident}, "));
             if status == "open" || status == "excluded" {
-                open.push_str(&format!("    pub const {ident}: OpenId = OpenId(\"{id}\");\n"));
+                open.push_str(&format!("    pub const {ident}: OpenId = OpenId(\"{id}\", {slot});\n"));
             }
         }
     }

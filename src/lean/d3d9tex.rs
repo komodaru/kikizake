@@ -11,6 +11,16 @@ const BLEND: &str = "spec/lean/Kikizake/D3d9/Blend.lean";
 const FILTER: &str = "spec/lean/Kikizake/D3d9/Filter.lean";
 const COORD: &str = "spec/lean/Kikizake/D3d9/Coord.lean";
 
+/// eight stages' keys (three words each), then their COLOROPs
+fn keyed(a: &[i64]) -> ([SetKey; 8], [u32; 8]) {
+    let word = |k: usize| arg::<u32>(a, k).unwrap_or(0);
+    let key = |i: usize| {
+        let [tci, flags, st] = [0, 1, 2].map(|j| word(i.saturating_mul(3).saturating_add(j)));
+        SetKey { tci, xform: (flags != 0).then_some((flags, st)) }
+    };
+    (std::array::from_fn(key), std::array::from_fn(|i| word(i.saturating_add(24))))
+}
+
 /// texel coordinates as the samplers make them: u of k / 4096 in -2..2 times widths 1 .. 256,
 /// the points 1/128 and 1/64 apart either side of, and on, by 0 .. 2 ulps each way, and
 /// 100,000 binary64s of any bits
@@ -436,15 +446,52 @@ pub static MIRRORS: &[Mirror] = &[
             }
         },
         model: |a| {
-            let keys: [SetKey; 8] = std::array::from_fn(|i| {
-                let g = |j: usize| i.checked_mul(3).and_then(|b| b.checked_add(j)).and_then(|k| arg::<u32>(a, k)).unwrap_or(0);
-                SetKey { tci: g(0), xform: match g(1) { 0 => None, t => Some((t, g(2))) } }
-            });
-            let cops: [u32; 8] = std::array::from_fn(|i| arg(a, i.saturating_add(24)).unwrap_or(0));
+            let (keys, cops) = keyed(a);
             Some(d3d9draw::tci_slots(keys, cops).map_or(vec![], |s| s.iter().flat_map(|k| {
                 let (t, st) = k.xform.unwrap_or((0, 0));
                 [i64::from(k.tci), i64::from(t), i64::from(st)]
             }).collect()))
+        },
+    },
+    Mirror {
+        name: "d3d9.placedtci",
+        lean: COORD,
+        domain: Domain::Every("TEXCOORDINDEX modes 0..5 of sets 0..9 and 0xffff, stages 0..7, 0..8 sets"),
+        inputs: |each| {
+            every(&[(0, 5), (0, 10), (0, 7), (0, 8)], &mut |v| {
+                if let [mode, set, st, count] = *v {
+                    each(&[mode << 16 | if set == 10 { 0xffff } else { set }, st, count]);
+                }
+            });
+        },
+        model: |a| Some(vec![i64::from(d3d9draw::placed_tci(arg(a, 0)?, arg(a, 1)?, arg(a, 2)?))]),
+    },
+    Mirror {
+        name: "d3d9.stray",
+        lean: COORD,
+        domain: Domain::Sampled("400,000 samples of eight stages' TEXCOORDINDEX (0, 1, 2, 0x10000, 0x20001, 0x40000), TEXTURETRANSFORMFLAGS (0, 0, 2, 0x103) and COLOROP (DISABLE, MODULATE, SELECTARG1, 24), of vertices of 0..3 sets; 0 zero, 1 the first set, 2 + i stage i's"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x5e75_d010);
+            let pick = |rng: &mut crate::rng::Sample64, v: [i64; 4]| v.into_iter().nth(usize::try_from(rng.range(0, 3)).unwrap_or(0)).unwrap_or(0);
+            for i in 0..400_000 {
+                let mut w = vec![];
+                for st in 0..8 {
+                    let t = pick(&mut rng, if i % 2 == 0 { [0, 0, 2, 0x103] } else { [0; 4] });
+                    let tcis = if i % 3 == 0 { [0, 1, 0x20001, 0x40000] } else { [0, 1, 2, 0x10000] };
+                    w.extend([pick(&mut rng, tcis), t, if t == 0 { 0 } else { st }]);
+                }
+                w.extend((0..8).map(|_| pick(&mut rng, [1, 4, 2, 24])));
+                w.push(rng.range(0, 3));
+                each(&w);
+            }
+        },
+        model: |a| {
+            let (keys, cops) = keyed(a);
+            Some(vec![match d3d9draw::stray(keys, cops, arg(a, 32)?) {
+                d3d9draw::Stray::Zero => 0,
+                d3d9draw::Stray::First => 1,
+                d3d9draw::Stray::Made(at, _) => i64::try_from(at).ok()? + 2,
+            }])
         },
     },
     Mirror {

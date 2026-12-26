@@ -1,0 +1,61 @@
+# kikizake suite wicapi: WIC API-surface smoke operations. runner/wicapi.c says what each line does.
+case wapifactory
+wapifactory
+end
+case wapiexports
+wapiexports
+end
+case wapibitmap
+wapibitmap
+end
+case wapipalette
+wapipalette
+end
+case wapistream
+wapistream
+end
+case wapicolor
+wapicolor
+end
+case wapicomponent
+wapicomponent
+end
+case wapiformatinfo
+wapiformatinfo
+end
+case wapimetainfo
+wapimetainfo
+end
+case wapimetadata
+wapimetadata
+end
+case wapimetablock
+wapimetablock
+end
+case wapimetaquery
+wapimetaquery
+end
+case wapidecoder
+wapidecoder
+end
+case wapiencoder
+wapiencoder
+end
+case wapitransform
+wapitransform
+end
+case wapidds
+wapidds
+end
+case wapijpeg
+wapijpeg
+end
+case wapifastpersist
+wapifastpersist
+end
+case wapitoneplanar
+wapitoneplanar
+end
+case wapidisplay
+wapidisplay
+end

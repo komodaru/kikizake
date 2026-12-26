@@ -11,7 +11,10 @@ from d3d12_rules import RULES as D3D12_RULES
 from d3d12_more_rules import RULES as D3D12_MORE_RULES
 from d3d9_more_rules import RULES as D3D9_MORE_RULES
 from d3dx9_rules import RULES as D3DX9_RULES
+from dcomp_rules import RULES as DCOMP_RULES
+from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
+from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -129,11 +132,115 @@ D2D_RULES = [
     ("d2drawrrect", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawRoundedRectangle"),
 ]
 D2D_SUITES = (
-    "d2d d2dgradientmap d2dhugecurve d2dlimits d2doutlinehollow d2droundturn "
+    "d2d d2dgradientmap d2dhugecurve d2dlimits d2dmatrix d2doutlinehollow d2droundturn "
     "d2dwidendash d2dwidendashcurve d2dwidenstyle d2dwidenworld"
 ).split()
+DDRAW_HRESULT = r"[0-9a-f]{8}"
+DDRAW_SURFACE_DUMP = r"dd \d+ \d+ \d+ \d+"
+DDRAW_BASE_RULES = [
+    ("dd", r"dd ok", "DirectDrawCreateEx IDirectDraw7_SetCooperativeLevel", True),
+    ("ddsurf", rf"ddsurf failed {DDRAW_HRESULT}", "IDirectDraw7_CreateSurface", True),
+    ("ddsurf", DDRAW_SURFACE_DUMP, "IDirectDraw7_CreateSurface", True),
+    ("dddump", DDRAW_SURFACE_DUMP, "IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock", True),
+    ("ddblt", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_Blt", True),
+    ("ddcolor", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_Blt", True),
+    ("ddfast", rf"ret {DDRAW_HRESULT}", "IDirectDrawSurface7_BltFast", True),
+    ("ddkey", rf"ddkey hr {DDRAW_HRESULT}", "IDirectDrawSurface7_SetColorKey", True),
+]
+DDRAW_CLIP_RULES = [
+    (
+        "ddclip 0 2 1 9 6 4 5 14 11",
+        r"cliplist",
+        "IDirectDraw7_CreateClipper IDirectDrawClipper_SetClipList IDirectDrawSurface7_SetClipper",
+    ),
+    ("ddcliplist", r"cliplist", "IDirectDrawSurface7_GetClipper IDirectDrawClipper_GetClipList"),
+    ("ddcliplist", rf"cliplist clipper hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetClipper", True),
+    ("ddcliplist", rf"cliplist hr {DDRAW_HRESULT}", "IDirectDrawClipper_GetClipList", True),
+]
+DDRAW_PALETTE_RULES = [
+    ("ddpal", rf"ddpal hr {DDRAW_HRESULT}", "IDirectDraw7_CreatePalette", True),
+    ("ddpal", rf"palcaps {DDRAW_HRESULT}", "IDirectDraw7_CreatePalette", True),
+    ("ddpalcaps", rf"palcaps {DDRAW_HRESULT}", "IDirectDrawPalette_GetCaps", True),
+    ("ddpalget", r"pal [0-9a-f]+", "IDirectDrawPalette_GetEntries", True),
+    ("ddpalget", rf"palget hr {DDRAW_HRESULT}", "IDirectDrawPalette_GetEntries", True),
+    ("ddpalset", rf"palset hr {DDRAW_HRESULT}", "IDirectDrawPalette_SetEntries", True),
+    ("ddsetpal", rf"setpal hr {DDRAW_HRESULT}", "IDirectDrawSurface7_SetPalette", True),
+    ("ddgetpal", r"getpal \d+", "IDirectDrawSurface7_GetPalette", True),
+    ("ddgetpal", rf"getpal hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetPalette", True),
+]
+DDRAW_DC_RULES = [
+    ("ddgetdc", rf"getdc hr {DDRAW_HRESULT}", "IDirectDrawSurface7_GetDC", True),
+    ("ddgetdc", r"dcbpp \d+ -?\d+ -?\d+ -?\d+", "IDirectDrawSurface7_GetDC", True),
+    ("ddgetdc", r"pixel [0-9a-f]{6}", "IDirectDrawSurface7_GetDC", True),
+    ("ddreldc", rf"reldc hr {DDRAW_HRESULT}", "IDirectDrawSurface7_ReleaseDC", True),
+]
+DDRAW_LOCK_RULES = [
+    ("ddlock", r"lock -?\d+ -?\d+", "IDirectDrawSurface7_Lock", True),
+    ("ddlock", rf"lock hr {DDRAW_HRESULT}", "IDirectDrawSurface7_Lock", True),
+    ("ddunlock", rf"unlock {DDRAW_HRESULT}", "IDirectDrawSurface7_Unlock", True),
+    (
+        "dddesc",
+        r"desc [0-9a-f]{8} \d+ \d+ -?\d+ [0-9a-f]{8} [0-9a-f]{8} \d+ "
+        r"[0-9a-f]{8} [0-9a-f]{8} [0-9a-f]{8} [0-9a-f]{8}",
+        "IDirectDrawSurface7_GetSurfaceDesc",
+        True,
+    ),
+]
+DDRAW_FLIP_RULES = [
+    ("ddcoop", rf"coop {DDRAW_HRESULT}", "IDirectDraw7_SetCooperativeLevel", True),
+    ("ddchain", rf"chain hr {DDRAW_HRESULT}", "IDirectDraw7_CreateSurface", True),
+    ("ddchain", r"chain [1-8]", "IDirectDraw7_CreateSurface", True),
+    ("ddchain 0 1", r"chain [1-8]", "IDirectDrawSurface7_GetAttachedSurface", True),
+    ("ddflip", rf"flip {DDRAW_HRESULT}", "IDirectDrawSurface7_Flip", True),
+]
+D3D7_BOOT_RESULT = r"d3d (?:ok|qi [0-9a-f]{8})"
+D3D7_DEV_RESULT = r"d3ddev(?: ok| (?:surface |z |attach |viewport )?hr [0-9a-f]{8})"
+D3D7_RT_DUMP = r"dd rt \d+ \d+ \d+"
+D3D7_Z_DUMP = r"dd z \d+ \d+ \d+"
+D3D7_RULES = [
+    ("d3d 1", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 2", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 3", D3D7_BOOT_RESULT, "DirectDrawCreate IDirectDraw_SetCooperativeLevel", True),
+    ("d3d 1", D3D7_DEV_RESULT, "IDirectDraw_CreateSurface", True),
+    ("d3d 2", D3D7_DEV_RESULT, "IDirectDraw_CreateSurface", True),
+    ("d3d 3", D3D7_DEV_RESULT, "IDirectDraw4_CreateSurface", True),
+    ("d3d 7", D3D7_DEV_RESULT, "IDirectDraw7_CreateSurface", True),
+    ("d3d 1", D3D7_RT_DUMP, "IDirectDrawSurface_Lock IDirectDrawSurface_Unlock", True),
+    ("d3d 2", D3D7_RT_DUMP, "IDirectDrawSurface_Lock IDirectDrawSurface_Unlock", True),
+    ("d3d 3", D3D7_RT_DUMP, "IDirectDrawSurface4_Lock IDirectDrawSurface4_Unlock", True),
+    ("d3d 7", D3D7_RT_DUMP, "IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock", True),
+    (
+        "d3d 3",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface4_AddAttachedSurface IDirectDrawSurface4_Lock IDirectDrawSurface4_Unlock",
+        True,
+    ),
+    (
+        "d3d 7",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface7_AddAttachedSurface IDirectDrawSurface7_Lock IDirectDrawSurface7_Unlock",
+        True,
+    ),
+]
+D3D7_DEV_RULES = [
+    (
+        "d3d 2",
+        D3D7_Z_DUMP,
+        "IDirectDrawSurface_AddAttachedSurface IDirectDrawSurface_Lock IDirectDrawSurface_Unlock",
+        True,
+    ),
+]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    "ddraw": DDRAW_BASE_RULES,
+    "ddclip": DDRAW_BASE_RULES + DDRAW_CLIP_RULES,
+    "ddpal": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES,
+    "dddc": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES + DDRAW_DC_RULES + DDRAW_LOCK_RULES,
+    "ddlock": DDRAW_BASE_RULES + DDRAW_LOCK_RULES,
+    "ddflip": DDRAW_BASE_RULES + DDRAW_LOCK_RULES + DDRAW_FLIP_RULES,
+    "dd8": DDRAW_BASE_RULES + DDRAW_CLIP_RULES + DDRAW_PALETTE_RULES + DDRAW_DC_RULES + DDRAW_LOCK_RULES,
+    "d3d7": D3D7_RULES,
+    "d3d7dev": D3D7_DEV_RULES,
     "ntstr": [
         (op, op, api)
         for op, api in zip(
@@ -144,6 +251,126 @@ RULES = {
     "ntcase": [
         ("tab up", "tab up", "RtlUpcaseUnicodeChar"),
         ("tab down", "tab down", "RtlDowncaseUnicodeChar"),
+    ],
+    "dsound": [
+        ("ds", "ds", "DirectSoundCreate"),
+        ("ds8", "ds", "DirectSoundCreate8"),
+        ("dscoop 2", "coop", "IDirectSound_SetCooperativeLevel"),
+        ("dscaps", "caps", "IDirectSound_GetCaps"),
+        ("dscompact", "compact", "IDirectSound_Compact"),
+        ("dsspeaker", "speaker", "IDirectSound_GetSpeakerConfig"),
+        ("dsspeakerset 4", "speakerset", "IDirectSound_SetSpeakerConfig"),
+        ("dsinit", "dsinit", "IDirectSound_Initialize"),
+        ("dsverify", "verify", "IDirectSound8_VerifyCertification"),
+        ("dsdeviceid playback", "deviceid", "Windows.Win32.Media.Audio.DirectSound.GetDeviceID"),
+        ("dsbuf 0 1000 pcm16s44 freq pan vol", "dsbuf 0", "IDirectSound_CreateSoundBuffer"),
+        ("dsbdup 1 0", "bdup", "IDirectSound_DuplicateSoundBuffer"),
+        ("dsbcaps 0", "bcaps", "IDirectSoundBuffer_GetCaps"),
+        ("dsbfmt 0", "bfmt", "IDirectSoundBuffer_GetFormat"),
+        ("dsbget 0 freq", "bget freq", "IDirectSoundBuffer_GetFrequency"),
+        ("dsbget 0 pan", "bget pan", "IDirectSoundBuffer_GetPan"),
+        ("dsbget 0 vol", "bget vol", "IDirectSoundBuffer_GetVolume"),
+        ("dsbget 0 status", "bget status", "IDirectSoundBuffer_GetStatus"),
+        ("dsbget 0 pos", "bget pos", "IDirectSoundBuffer_GetCurrentPosition"),
+        ("dsbset 0 freq 44100", "bset freq", "IDirectSoundBuffer_SetFrequency"),
+        ("dsbset 0 pan 0", "bset pan", "IDirectSoundBuffer_SetPan"),
+        ("dsbset 0 vol 0", "bset vol", "IDirectSoundBuffer_SetVolume"),
+        ("dsbset 0 pos 0", "bset pos", "IDirectSoundBuffer_SetCurrentPosition"),
+        ("dsbplay 0 0", "bplay", "IDirectSoundBuffer_Play"),
+        ("dsbstop 0", "bstop", "IDirectSoundBuffer_Stop"),
+        ("dsbrestore 0", "brestore", "IDirectSoundBuffer_Restore"),
+        ("dsbinit 0", "binit", "IDirectSoundBuffer_Initialize"),
+        ("dsbsetfmt 0 pcm16s44", "bsetfmt", "IDirectSoundBuffer_SetFormat"),
+        ("dsblock 0 0 32 0", "block", "IDirectSoundBuffer_Lock"),
+        ("dsbunlock 0", "bunlock", "IDirectSoundBuffer_Unlock"),
+        ("dsbnotify 0 1 0", "bnotify", "IDirectSoundNotify_SetNotificationPositions"),
+        ("dsbfx 0 echo distortion compressor parameq waves", "bfx", "IDirectSoundBuffer8_SetFX"),
+        ("dsbacquire 0 0 5", "bacquire", "IDirectSoundBuffer8_AcquireResources"),
+        ("dsbfxobj 0 0 echo", "bfxobj", "IDirectSoundBuffer8_GetObjectInPath"),
+        ("dsenum", "enum", "DirectSoundEnumerateA"),
+        ("dsenumw", "enum", "DirectSoundEnumerateW"),
+        ("dscenum", "cenum", "DirectSoundCaptureEnumerateA"),
+        ("dscenumw", "cenum", "DirectSoundCaptureEnumerateW"),
+        ("ds3lget 0 all", "l3get all", "IDirectSound3DListener_GetAllParameters"),
+        ("ds3lget 0 pos", "l3get pos", "IDirectSound3DListener_GetPosition"),
+        ("ds3lset 0 pos", "l3set pos", "IDirectSound3DListener_SetPosition"),
+        ("ds3lget 0 vel", "l3get vel", "IDirectSound3DListener_GetVelocity"),
+        ("ds3lset 0 vel", "l3set vel", "IDirectSound3DListener_SetVelocity"),
+        ("ds3lget 0 orient", "l3get orient", "IDirectSound3DListener_GetOrientation"),
+        ("ds3lset 0 orient", "l3set orient", "IDirectSound3DListener_SetOrientation"),
+        ("ds3lget 0 distance", "l3get distance", "IDirectSound3DListener_GetDistanceFactor"),
+        ("ds3lset 0 distance", "l3set distance", "IDirectSound3DListener_SetDistanceFactor"),
+        ("ds3lget 0 doppler", "l3get doppler", "IDirectSound3DListener_GetDopplerFactor"),
+        ("ds3lset 0 doppler", "l3set doppler", "IDirectSound3DListener_SetDopplerFactor"),
+        ("ds3lget 0 rolloff", "l3get rolloff", "IDirectSound3DListener_GetRolloffFactor"),
+        ("ds3lset 0 rolloff", "l3set rolloff", "IDirectSound3DListener_SetRolloffFactor"),
+        ("ds3lall 0", "l3all", "IDirectSound3DListener_SetAllParameters"),
+        ("ds3lcommit 0", "l3commit", "IDirectSound3DListener_CommitDeferredSettings"),
+        ("ds3bget 0 all", "b3get all", "IDirectSound3DBuffer_GetAllParameters"),
+        ("ds3bget 0 pos", "b3get pos", "IDirectSound3DBuffer_GetPosition"),
+        ("ds3bset 0 pos", "b3set pos", "IDirectSound3DBuffer_SetPosition"),
+        ("ds3bget 0 vel", "b3get vel", "IDirectSound3DBuffer_GetVelocity"),
+        ("ds3bset 0 vel", "b3set vel", "IDirectSound3DBuffer_SetVelocity"),
+        ("ds3bget 0 coneorient", "b3get coneorient", "IDirectSound3DBuffer_GetConeOrientation"),
+        ("ds3bset 0 coneorient", "b3set coneorient", "IDirectSound3DBuffer_SetConeOrientation"),
+        ("ds3bget 0 coneangles", "b3get coneangles", "IDirectSound3DBuffer_GetConeAngles"),
+        ("ds3bset 0 coneangles", "b3set coneangles", "IDirectSound3DBuffer_SetConeAngles"),
+        ("ds3bget 0 conevol", "b3get conevol", "IDirectSound3DBuffer_GetConeOutsideVolume"),
+        ("ds3bset 0 conevol", "b3set conevol", "IDirectSound3DBuffer_SetConeOutsideVolume"),
+        ("ds3bget 0 maxdist", "b3get maxdist", "IDirectSound3DBuffer_GetMaxDistance"),
+        ("ds3bset 0 maxdist", "b3set maxdist", "IDirectSound3DBuffer_SetMaxDistance"),
+        ("ds3bget 0 mindist", "b3get mindist", "IDirectSound3DBuffer_GetMinDistance"),
+        ("ds3bset 0 mindist", "b3set mindist", "IDirectSound3DBuffer_SetMinDistance"),
+        ("ds3bget 0 mode", "b3get mode", "IDirectSound3DBuffer_GetMode"),
+        ("ds3bset 0 mode", "b3set mode", "IDirectSound3DBuffer_SetMode"),
+        ("ds3ball 1", "b3all", "IDirectSound3DBuffer_SetAllParameters"),
+        ("dsbfxget 0 gargle", "bfxget", "IDirectSoundFXGargle_GetAllParameters"),
+        ("dsbfxset 0 gargle", "bfxset", "IDirectSoundFXGargle_SetAllParameters"),
+        ("dsbfxget 0 chorus", "bfxget", "IDirectSoundFXChorus_GetAllParameters"),
+        ("dsbfxset 0 chorus", "bfxset", "IDirectSoundFXChorus_SetAllParameters"),
+        ("dsbfxget 0 flanger", "bfxget", "IDirectSoundFXFlanger_GetAllParameters"),
+        ("dsbfxset 0 flanger", "bfxset", "IDirectSoundFXFlanger_SetAllParameters"),
+        ("dsbfxget 0 echo", "bfxget", "IDirectSoundFXEcho_GetAllParameters"),
+        ("dsbfxset 0 echo", "bfxset", "IDirectSoundFXEcho_SetAllParameters"),
+        ("dsbfxget 0 distortion", "bfxget", "IDirectSoundFXDistortion_GetAllParameters"),
+        ("dsbfxset 0 distortion", "bfxset", "IDirectSoundFXDistortion_SetAllParameters"),
+        ("dsbfxget 0 compressor", "bfxget", "IDirectSoundFXCompressor_GetAllParameters"),
+        ("dsbfxset 0 compressor", "bfxset", "IDirectSoundFXCompressor_SetAllParameters"),
+        ("dsbfxget 0 parameq", "bfxget", "IDirectSoundFXParamEq_GetAllParameters"),
+        ("dsbfxset 0 parameq", "bfxset", "IDirectSoundFXParamEq_SetAllParameters"),
+        ("dsbfxget 0 waves", "bfxget", "IDirectSoundFXWavesReverb_GetAllParameters"),
+        ("dsbfxset 0 waves", "bfxset", "IDirectSoundFXWavesReverb_SetAllParameters"),
+        ("dsbfxget 0 i3dl2", "bfxget obj", "IDirectSoundFXI3DL2Reverb_GetAllParameters"),
+        ("dsbfxset 0 i3dl2", "bfxset obj", "IDirectSoundFXI3DL2Reverb_SetAllParameters"),
+        ("dsbfxpreset 0 0", "bfxpreset obj", "IDirectSoundFXI3DL2Reverb_SetPreset"),
+        ("dsbfxgetpreset 0", "bfxgetpreset obj", "IDirectSoundFXI3DL2Reverb_GetPreset"),
+        ("dsbfxquality 0 0", "bfxquality obj", "IDirectSoundFXI3DL2Reverb_SetQuality"),
+        ("dsbfxgetquality 0", "bfxgetquality obj", "IDirectSoundFXI3DL2Reverb_GetQuality"),
+        ("dscap", "cap", "DirectSoundCaptureCreate"),
+        ("dscap8", "cap", "DirectSoundCaptureCreate8"),
+        ("dscapinit", "capinit", "IDirectSoundCapture_Initialize"),
+        ("dscapcaps", "capcaps", "IDirectSoundCapture_GetCaps"),
+        ("capbuf 1 4096 pcm16s44", "capbuf 1", "IDirectSoundCapture_CreateCaptureBuffer"),
+        ("capbcaps 1", "capbcaps", "IDirectSoundCaptureBuffer_GetCaps"),
+        ("capbfmt 1", "capbfmt", "IDirectSoundCaptureBuffer_GetFormat"),
+        ("capbget 0 status", "capbget status", "IDirectSoundCaptureBuffer_GetStatus"),
+        ("capbget 0 pos", "capbget pos", "IDirectSoundCaptureBuffer_GetCurrentPosition"),
+        ("capbinit 0", "capbinit", "IDirectSoundCaptureBuffer_Initialize"),
+        ("capblock 0 0 16 0", "capblock", "IDirectSoundCaptureBuffer_Lock"),
+        ("capbunlock 0", "capbunlock", "IDirectSoundCaptureBuffer_Unlock"),
+        ("capbstart 0 0", "capbstart", "IDirectSoundCaptureBuffer_Start"),
+        ("capbstop 0", "capbstop", "IDirectSoundCaptureBuffer_Stop"),
+        ("capbfxstatus 0 2", "capbfxstatus", "IDirectSoundCaptureBuffer8_GetFXStatus"),
+        ("capbfxobj 0 0 aec", "capbfxobj", "IDirectSoundCaptureBuffer8_GetObjectInPath"),
+        ("capbfxget 0 aec", "capbfxget obj", "IDirectSoundCaptureFXAec_GetAllParameters"),
+        ("capbfxset 0 aec", "capbfxset obj", "IDirectSoundCaptureFXAec_SetAllParameters"),
+        ("capbfxreset 0 aec", "capbfxreset obj", "IDirectSoundCaptureFXAec_Reset"),
+        ("capbfxaecstatus 0", "capbfxaecstatus obj", "IDirectSoundCaptureFXAec_GetStatus"),
+        ("capbfxget 0 ns", "capbfxget obj", "IDirectSoundCaptureFXNoiseSuppress_GetAllParameters"),
+        ("capbfxset 0 ns", "capbfxset obj", "IDirectSoundCaptureFXNoiseSuppress_SetAllParameters"),
+        ("capbfxreset 0 ns", "capbfxreset obj", "IDirectSoundCaptureFXNoiseSuppress_Reset"),
+        ("dsfd", "fd", "DirectSoundFullDuplexCreate"),
+        ("dsfd", "fdinit", "IDirectSoundFullDuplex_Initialize"),
     ],
     "opengl": [
         ("glpf", r"glpf \d+ n", "DescribePixelFormat"),
@@ -264,8 +491,80 @@ RULES = {
         (
             "convert",
             r"conv \d+ \d+ can",
+            "IWICImagingFactory_CreatePalette IWICPalette_InitializeCustom "
+            "IWICImagingFactory_CreateBitmapFromMemory IWICImagingFactory_CreateFormatConverter "
             "IWICFormatConverter_CanConvert IWICFormatConverter_Initialize IWICFormatConverter_CopyPixels",
-        )
+        ),
+        ("convert idx1", r"conv \d+ \d+ can", "IWICBitmap_SetPalette"),
+    ],
+    "wicscale": [
+        ("wscale", r"wscale(?= 00000000)", "IWICImagingFactory_CreateBitmapScaler IWICBitmapScaler_Initialize"),
+        ("winfo", r"winfo(?= 00000000)", "IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution"),
+    ],
+    "wictransform": [
+        ("wflip", r"wflip(?= 00000000)", "IWICImagingFactory_CreateBitmapFlipRotator IWICBitmapFlipRotator_Initialize"),
+        ("wclip", r"wclip(?= 00000000)", "IWICImagingFactory_CreateBitmapClipper IWICBitmapClipper_Initialize"),
+        ("wconv", r"wconv(?= 00000000)", "IWICImagingFactory_CreateFormatConverter IWICFormatConverter_Initialize"),
+    ],
+    "wiccolor": [
+        (
+            "wcolor",
+            r"wcolor(?= 00000000 00000000 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICImagingFactory_CreateColorTransformer IWICColorTransform_Initialize",
+        ),
+        (
+            "wctx",
+            r"wctx(?= 00000000)",
+            "IWICImagingFactory_CreateColorContext IWICColorContext_InitializeFromExifColorSpace "
+            "IWICColorContext_GetType IWICColorContext_GetExifColorSpace",
+        ),
+    ],
+    "wicdecode": [
+        (
+            "wdecode",
+            r"wdecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
+        ("wframe", r"wframe(?= 00000000)", "IWICBitmapDecoder_GetFrame"),
+    ],
+    "wicencode": [
+        (
+            "wencode",
+            r"wencode(?= 00000000 [a-z0-9]+ ok)",
+            "IWICImagingFactory_CreateEncoder IWICBitmapEncoder_Initialize IWICBitmapEncoder_CreateNewFrame "
+            "IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetPixelFormat "
+            "IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapEncoder_Commit",
+        ),
+        (
+            "wredecode",
+            r"wredecode(?= 00000000)",
+            "IWICImagingFactory_CreateStream IWICStream_InitializeFromMemory "
+            "IWICImagingFactory_CreateDecoderFromStream IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetFrameCount",
+        ),
+    ],
+    "wicapi": [
+        ("wapifactory", r"wapifactory", "IWICImagingFactory_CreateDecoderFromFilename IWICImagingFactory_CreateDecoderFromStream IWICImagingFactory_CreateDecoderFromFileHandle IWICImagingFactory_CreateComponentInfo IWICImagingFactory_CreateDecoder IWICImagingFactory_CreateEncoder IWICImagingFactory_CreatePalette IWICImagingFactory_CreateFormatConverter IWICImagingFactory_CreateBitmapScaler IWICImagingFactory_CreateBitmapClipper IWICImagingFactory_CreateBitmapFlipRotator IWICImagingFactory_CreateStream IWICImagingFactory_CreateColorContext IWICImagingFactory_CreateColorTransformer IWICImagingFactory_CreateBitmap IWICImagingFactory_CreateBitmapFromSource IWICImagingFactory_CreateBitmapFromSourceRect IWICImagingFactory_CreateBitmapFromMemory IWICImagingFactory_CreateBitmapFromHBITMAP IWICImagingFactory_CreateBitmapFromHICON IWICImagingFactory_CreateComponentEnumerator IWICImagingFactory_CreateFastMetadataEncoderFromDecoder IWICImagingFactory_CreateFastMetadataEncoderFromFrameDecode IWICImagingFactory_CreateQueryWriter IWICImagingFactory_CreateQueryWriterFromReader"),
+        ("wapiexports", r"wapiexports", "WICConvertBitmapSource WICCreateBitmapFromSection WICCreateBitmapFromSectionEx WICMapGuidToShortName WICMapShortNameToGuid WICMapSchemaToName"),
+        ("wapibitmap", r"wapibitmap", "IWICBitmap_SetPalette IWICBitmap_SetResolution IWICBitmap_Lock IWICBitmapLock_GetSize IWICBitmapLock_GetStride IWICBitmapLock_GetDataPointer IWICBitmapLock_GetPixelFormat IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution IWICBitmapSource_CopyPalette IWICBitmapSource_CopyPixels"),
+        ("wapipalette", r"wapipalette", "IWICImagingFactory_CreatePalette IWICPalette_InitializePredefined IWICPalette_InitializeCustom IWICPalette_InitializeFromBitmap IWICPalette_InitializeFromPalette IWICPalette_GetType IWICPalette_GetColorCount IWICPalette_GetColors IWICPalette_IsBlackWhite IWICPalette_IsGrayscale IWICPalette_HasAlpha"),
+        ("wapistream", r"wapistream", "IWICImagingFactory_CreateStream IWICStream_InitializeFromIStream IWICStream_InitializeFromFilename IWICStream_InitializeFromMemory IWICStream_InitializeFromIStreamRegion"),
+        ("wapicolor", r"wapicolor", "IWICImagingFactory_CreateColorContext IWICImagingFactory_CreateColorTransformer IWICColorContext_InitializeFromFilename IWICColorContext_InitializeFromMemory IWICColorContext_InitializeFromExifColorSpace IWICColorContext_GetType IWICColorContext_GetProfileBytes IWICColorContext_GetExifColorSpace IWICColorTransform_Initialize"),
+        ("wapicomponent", r"wapicomponent", "IWICComponentInfo_GetComponentType IWICComponentInfo_GetCLSID IWICComponentInfo_GetSigningStatus IWICComponentInfo_GetAuthor IWICComponentInfo_GetVendorGUID IWICComponentInfo_GetVersion IWICComponentInfo_GetSpecVersion IWICComponentInfo_GetFriendlyName IWICBitmapCodecInfo_GetContainerFormat IWICBitmapCodecInfo_GetPixelFormats IWICBitmapCodecInfo_GetColorManagementVersion IWICBitmapCodecInfo_GetDeviceManufacturer IWICBitmapCodecInfo_GetDeviceModels IWICBitmapCodecInfo_GetMimeTypes IWICBitmapCodecInfo_GetFileExtensions IWICBitmapCodecInfo_DoesSupportAnimation IWICBitmapCodecInfo_DoesSupportChromakey IWICBitmapCodecInfo_DoesSupportLossless IWICBitmapCodecInfo_DoesSupportMultiframe IWICBitmapCodecInfo_MatchesMimeType IWICBitmapDecoderInfo_GetPatterns IWICBitmapDecoderInfo_MatchesPattern IWICBitmapDecoderInfo_CreateInstance IWICBitmapEncoderInfo_CreateInstance"),
+        ("wapiformatinfo", r"wapiformatinfo", "IWICFormatConverterInfo_GetPixelFormats IWICFormatConverterInfo_CreateInstance IWICPixelFormatInfo_GetFormatGUID IWICPixelFormatInfo_GetColorContext IWICPixelFormatInfo_GetBitsPerPixel IWICPixelFormatInfo_GetChannelCount IWICPixelFormatInfo_GetChannelMask IWICPixelFormatInfo2_SupportsTransparency IWICPixelFormatInfo2_GetNumericRepresentation"),
+        ("wapimetainfo", r"wapimetainfo", "IWICMetadataHandlerInfo_GetMetadataFormat IWICMetadataHandlerInfo_GetContainerFormats IWICMetadataHandlerInfo_GetDeviceManufacturer IWICMetadataHandlerInfo_GetDeviceModels IWICMetadataHandlerInfo_DoesRequireFullStream IWICMetadataHandlerInfo_DoesSupportPadding IWICMetadataHandlerInfo_DoesRequireFixedSize IWICMetadataReaderInfo_GetPatterns IWICMetadataReaderInfo_MatchesPattern IWICMetadataReaderInfo_CreateInstance IWICMetadataWriterInfo_GetHeader IWICMetadataWriterInfo_CreateInstance"),
+        ("wapimetadata", r"wapimetadata", "IWICComponentFactory_CreateMetadataReader IWICComponentFactory_CreateMetadataWriter IWICComponentFactory_CreateMetadataWriterFromReader IWICComponentFactory_CreateMetadataReaderFromContainer IWICComponentFactory_CreateEncoderPropertyBag IWICMetadataReader_GetMetadataFormat IWICMetadataReader_GetMetadataHandlerInfo IWICMetadataReader_GetCount IWICMetadataReader_GetValueByIndex IWICMetadataReader_GetValue IWICMetadataReader_GetEnumerator IWICMetadataWriter_SetValue IWICMetadataWriter_SetValueByIndex IWICMetadataWriter_RemoveValue IWICMetadataWriter_RemoveValueByIndex IWICEnumMetadataItem_Next IWICEnumMetadataItem_Skip IWICEnumMetadataItem_Reset IWICEnumMetadataItem_Clone WICMatchMetadataContent WICSerializeMetadataContent WICGetMetadataContentSize"),
+        ("wapimetablock", r"wapimetablock", "IWICMetadataBlockReader_GetContainerFormat IWICMetadataBlockReader_GetCount IWICMetadataBlockReader_GetReaderByIndex IWICMetadataBlockReader_GetEnumerator IWICMetadataBlockWriter_InitializeFromBlockReader IWICMetadataBlockWriter_GetWriterByIndex IWICMetadataBlockWriter_AddWriter IWICMetadataBlockWriter_SetWriterByIndex IWICMetadataBlockWriter_RemoveWriterByIndex"),
+        ("wapimetaquery", r"wapimetaquery", "IWICMetadataQueryReader_GetContainerFormat IWICMetadataQueryReader_GetLocation IWICMetadataQueryReader_GetMetadataByName IWICMetadataQueryReader_GetEnumerator IWICMetadataQueryWriter_SetMetadataByName IWICMetadataQueryWriter_RemoveMetadataByName IWICComponentFactory_CreateQueryReaderFromBlockReader IWICComponentFactory_CreateQueryWriterFromBlockWriter"),
+        ("wapidecoder", r"wapidecoder", "IWICBitmapDecoder_QueryCapability IWICBitmapDecoder_Initialize IWICBitmapDecoder_GetContainerFormat IWICBitmapDecoder_GetDecoderInfo IWICBitmapDecoder_CopyPalette IWICBitmapDecoder_GetMetadataQueryReader IWICBitmapDecoder_GetPreview IWICBitmapDecoder_GetColorContexts IWICBitmapDecoder_GetThumbnail IWICBitmapDecoder_GetFrameCount IWICBitmapDecoder_GetFrame IWICBitmapFrameDecode_GetMetadataQueryReader IWICBitmapFrameDecode_GetColorContexts IWICBitmapFrameDecode_GetThumbnail"),
+        ("wapiencoder", r"wapiencoder", "IWICBitmapEncoder_Initialize IWICBitmapEncoder_GetContainerFormat IWICBitmapEncoder_GetEncoderInfo IWICBitmapEncoder_SetColorContexts IWICBitmapEncoder_SetPalette IWICBitmapEncoder_SetThumbnail IWICBitmapEncoder_SetPreview IWICBitmapEncoder_CreateNewFrame IWICBitmapEncoder_Commit IWICBitmapEncoder_GetMetadataQueryWriter IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetResolution IWICBitmapFrameEncode_SetPixelFormat IWICBitmapFrameEncode_SetColorContexts IWICBitmapFrameEncode_SetPalette IWICBitmapFrameEncode_SetThumbnail IWICBitmapFrameEncode_WritePixels IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapFrameEncode_GetMetadataQueryWriter"),
+        ("wapitransform", r"wapitransform", "IWICBitmapSourceTransform_CopyPixels IWICBitmapSourceTransform_GetClosestSize IWICBitmapSourceTransform_GetClosestPixelFormat IWICBitmapSourceTransform_DoesSupportTransform IWICProgressiveLevelControl_GetLevelCount IWICProgressiveLevelControl_GetCurrentLevel IWICProgressiveLevelControl_SetCurrentLevel IWICStreamProvider_GetStream IWICStreamProvider_GetPersistOptions IWICStreamProvider_GetPreferredVendorGUID IWICStreamProvider_RefreshStream"),
+        ("wapidds", r"wapidds", "IWICDdsDecoder_GetParameters IWICDdsDecoder_GetFrame IWICDdsFrameDecode_GetSizeInBlocks IWICDdsFrameDecode_GetFormatInfo IWICDdsFrameDecode_CopyBlocks IWICDdsEncoder_SetParameters IWICDdsEncoder_GetParameters IWICDdsEncoder_CreateNewFrame"),
+        ("wapijpeg", r"wapijpeg", "IWICJpegFrameDecode_DoesSupportIndexing IWICJpegFrameDecode_SetIndexing IWICJpegFrameDecode_ClearIndexing IWICJpegFrameDecode_GetAcHuffmanTable IWICJpegFrameDecode_GetDcHuffmanTable IWICJpegFrameDecode_GetQuantizationTable IWICJpegFrameDecode_GetFrameHeader IWICJpegFrameDecode_GetScanHeader IWICJpegFrameDecode_CopyScan IWICJpegFrameDecode_CopyMinimalStream IWICPlanarBitmapSourceTransform_DoesSupportTransform IWICPlanarBitmapSourceTransform_CopyPixels IWICJpegFrameEncode_GetAcHuffmanTable IWICJpegFrameEncode_GetDcHuffmanTable IWICJpegFrameEncode_GetQuantizationTable IWICJpegFrameEncode_WriteScan IWICPlanarBitmapFrameEncode_WritePixels IWICPlanarBitmapFrameEncode_WriteSource"),
+        ("wapifastpersist", r"wapifastpersist", "IWICFastMetadataEncoder_Commit IWICFastMetadataEncoder_GetMetadataQueryWriter IWICPersistStream_LoadEx IWICPersistStream_SaveEx"),
+        ("wapitoneplanar", r"wapitoneplanar", "IWICImagingFactory3_CreateBitmapToneMapper IWICBitmapToneMapper_InitializeForHdrTarget IWICBitmapToneMapper_InitializeForSdrTarget IWICPlanarFormatConverter_Initialize IWICPlanarFormatConverter_CanConvert"),
+        ("wapidisplay", r"wapidisplay", "IWICBitmapSourceTransform2_GetColorContextsForPixelFormat IWICDisplayAdaptationControl_DoesSupportChangingMaxLuminance IWICDisplayAdaptationControl_SetDisplayMaxLuminance IWICDisplayAdaptationControl_GetDisplayMaxLuminance"),
     ],
     "wicpalette": [
         (
@@ -296,6 +595,8 @@ extend_rules(D3D11_PARTIAL_RULES)
 extend_rules(D3D12_RULES)
 extend_rules(D3D12_MORE_RULES)
 extend_rules(DXGI_RULES)
+extend_rules(DCOMP_RULES)
+extend_rules(XAUDIO2_RULES)
 extend_rules(D3DX9_RULES)
 
 
@@ -305,37 +606,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "93386a436da861421dfabe255fbff29bbf9b34b1dd570249270780d9f8d74f02",
+        "30c82842e448750465e47a8f07ccc1483321b887c7085f1a3693a0262688c68d",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "670c7ec7fdeb5c55b54f20b1f9d2a4a827a9251491a48d0756118a1f6034c066",
+        "2b003c8f99d4e696edfa6aaa9efe1acb948a69833aca3545bbfe12e42286f132",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -343,7 +644,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "c2919dc9232c895cdfba52655acce1a99d2cbda8d8e4a19facfdcb03541b840e",
+        "7667c70ebaef673f5bd9a0ecd536e2dfb80a9d06f0c5548838cba1409a0beefb",
         (),
     ),
 }
@@ -481,6 +782,124 @@ def bound(lines, output, rules):
                 yield symbol, command, *result
 
 
+def unbound(root, rules):
+    """The rules no recorded answer satisfies: a label that cannot match gives no evidence and no error."""
+    live = {rule: False for suite in rules.values() for rule in suite}
+    for suite, own in rules.items():
+        data = (root / "cases" / (suite + ".txt")).read_text(encoding="utf8")
+        inputs = cases(data)
+        for arch in architectures(data):
+            gold = cases((root / "golden" / f"{suite}-{arch}" / "stdout.txt").read_text(encoding="utf8"))
+            for case, (_, output) in gold.items():
+                for rule in own:
+                    live[rule] = live[rule] or any(bound(inputs[case][1], output, [rule]))
+    return {rule for rule, used in live.items() if not used}
+
+
+PROBE_COMMON = ("probe.h", "fpu53.c", "ja.manifest", "ja.rc", "build.sh")
+
+
+def probe_sources(root, probe):
+    base = re.sub(r"-(32|64)$", "", probe)
+    directory = root / "probes"
+    own = [directory / "src" / (base + ".c")]
+    own += [p for x in ("_data.h", ".rc") if (p := directory / "src" / (base + x)).exists()]
+    return own + [directory / x for x in PROBE_COMMON]
+
+
+def probe_src_hash(root, probe):
+    h = hashlib.sha256()
+    for path in probe_sources(root, probe):
+        h.update(path.name.encode() + b"\0" + path.read_bytes())
+    return h.hexdigest()
+
+
+def probe_text(root, probe):
+    return (root / "probes" / "src" / (probe + ".c")).read_text(encoding="utf8")
+
+
+def probe_arches(root, probe):
+    if re.search(r"^ \* arch: 32\b", probe_text(root, probe), re.M):
+        return ("32",)
+    return ("32", "64")
+
+
+def probe_calls(root, probe):
+    import catalog as catalog_module
+
+    calls = {}
+    for symbol, _, line in catalog_module.tokens(probe_text(root, probe)):
+        calls.setdefault(symbol, []).append(line)
+    return calls
+
+
+def probe_output(root, probe, arch):
+    path = root / "golden" / "probes" / f"{probe}-{arch}"
+    if not path.is_dir():
+        raise ValueError(f"missing Windows probe recording {probe}-{arch}")
+    if (path / "src").read_text().strip() != probe_src_hash(root, probe):
+        raise ValueError(f"missing or stale Windows probe recording {probe}-{arch}")
+    if (path / "exit").read_text().strip() != "0":
+        raise ValueError(f"incomplete Windows probe recording {probe}-{arch}")
+    text = (path / "stdout.txt").read_text(encoding="latin-1")
+    return list(enumerate(text.splitlines(), 1))
+
+
+def probe_bound(root, probe, rule, arch):
+    label, symbols = rule
+    calls = probe_calls(root, probe)
+    for symbol in symbols.split():
+        if symbol not in calls:
+            raise ValueError(f"probe/{probe} does not call {symbol}")
+    output = probe_output(root, probe, arch)
+    result = next(((i, v) for i, v in output if re.fullmatch(label, v)), None)
+    if not result:
+        return []
+    return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
+
+
+def probe_marker_calls(root, probe):
+    """MEASURE(symbol, call) invocations in which the measured call names the same symbol."""
+    calls = {}
+    for ln, line in enumerate(probe_text(root, probe).splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.search(r"\bMEASURE\(\s*([A-Za-z_]\w*)\s*,\s*(.*)\)\s*;", line)
+        if not match:
+            continue
+        symbol, expression = match.groups()
+        if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(symbol)}\s*\(", expression):
+            raise ValueError(f"probe/{probe} measurement line {ln} does not call {symbol}")
+        calls.setdefault(symbol, []).append(ln)
+    return calls
+
+
+def probe_marker_bound(root, probe, arch):
+    """API-marker output lines in a completed recording, with their source call lines."""
+    calls = probe_marker_calls(root, probe)
+    found = []
+    for ln, line in probe_output(root, probe, arch):
+        if not line.startswith("api "):
+            continue
+        match = re.fullmatch(r"api ([A-Za-z_]\w*) ([0-9a-f]{8})", line)
+        if not match:
+            raise ValueError(f"malformed API marker in probe/{probe}-{arch}: {line}")
+        symbol = match[1]
+        if symbol not in calls:
+            raise ValueError(f"probe/{probe} reports {symbol} without calling it")
+        found.append((symbol, calls[symbol][0], ln, line))
+    return found
+
+
+def probe_unbound(root, rules=PROBE_RULES):
+    live = {rule: False for own in rules.values() for rule in own}
+    for probe, own in rules.items():
+        for arch in probe_arches(root, probe):
+            for rule in own:
+                live[rule] = live[rule] or bool(probe_bound(root, probe, rule, arch))
+    return {rule for rule, used in live.items() if not used}
+
+
 def collect(root, catalog):
     recorded = [
         s
@@ -492,7 +911,7 @@ def collect(root, catalog):
     stats = Counter()
     checks = []
 
-    def add(symbol, mode, sample, result, source_line=""):
+    def store(symbol, mode, arch, suite, case, input_loc, sample, gold_loc, result, probe=False):
         keys = catalog.resolve(symbol)
         if len(keys) != 1:
             catalog.extra.setdefault(symbol, ("unmapped", sample))
@@ -501,22 +920,26 @@ def collect(root, catalog):
             key = next(iter(keys))
             # COM methods are dispatched through vtables, so their names do not occur
             # in runner source for the static import/lookup scanner to discover.
-            if mode == "golden" and key[1] == "" and key not in catalog.source:
+            if mode == "golden" and key[1] == "" and key not in catalog.source and not probe:
                 raise ValueError(f"unbound source {symbol}")
         identity = key, arch, mode
         if identity not in evidence:
-            evidence[identity] = [
-                0,
-                suite,
-                case,
-                source_line or f"{casepath}#L{inputs[case][0]}",
-                sample,
-                f"{goldpath}/stdout.txt#L{gold[case][0]}",
-                result[:180],
-                set(),
-            ]
+            evidence[identity] = [0, suite, case, input_loc, sample, gold_loc, result[:180], set()]
         evidence[identity][0] += 1
         evidence[identity][7].add((suite, case))
+
+    def add(symbol, mode, sample, result, source_line=""):
+        store(
+            symbol,
+            mode,
+            arch,
+            suite,
+            case,
+            source_line or f"{casepath}#L{inputs[case][0]}",
+            sample,
+            f"{goldpath}/stdout.txt#L{gold[case][0]}",
+            result,
+        )
 
     crash_suites = {suite for suite, _ in EXPECTED_CRASHES}
     for suite in sorted(set(recorded) | set(RULES) | crash_suites):
@@ -588,4 +1011,39 @@ def collect(root, catalog):
                         add(api, quality, f"{path}#L{ln}", result)
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+    for probe, own in PROBE_RULES.items():
+        for arch in probe_arches(root, probe):
+            for rule in own:
+                for api, source_line, ln, result in probe_bound(root, probe, rule, arch):
+                    record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                    store(
+                        api,
+                        "golden",
+                        arch,
+                        f"probe/{probe}",
+                        probe,
+                        f"probes/src/{probe}.c#L{source_line}",
+                        record,
+                        record,
+                        result,
+                        probe=True,
+                    )
+    for probe in MARKER_PROBES:
+        for arch in probe_arches(root, probe):
+            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+                if len(catalog.resolve(api)) != 1:
+                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                store(
+                    api,
+                    "golden",
+                    arch,
+                    f"probe/{probe}",
+                    probe,
+                    f"probes/src/{probe}.c#L{source_line}",
+                    record,
+                    record,
+                    result,
+                    probe=True,
+                )
     return evidence, checks, stats

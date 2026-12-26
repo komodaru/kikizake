@@ -7986,3 +7986,39 @@ moveto 0 -5 1
 lineto 0 -4 6
 dump 0
 end
+case patrop-0
+dib 0 24 24 8
+fill 0 7
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 0.5 0 1 6 4
+patblt 0 1 1 7 6 0x5a0049
+dump 0
+end
+case patrop-1
+dib 0 24 24 8
+fill 0 7
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 0.5 0 1 6 4
+patblt 0 1 1 7 6 0x550009
+dump 0
+end
+case patrop-2
+dib 0 24 24 8
+fill 0 7
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1 -1 1 12 2
+patblt 0 1 1 7 6 0x5a0049
+dump 0
+end
+case patrop-3
+dib 0 24 24 8
+fill 0 7
+brush 0 solid #ff0000
+gmode 0 2
+setxform 0 1 1 -1 1 12 2
+patblt 0 1 1 7 6 0x550009
+dump 0
+end

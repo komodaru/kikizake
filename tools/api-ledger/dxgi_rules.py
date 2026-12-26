@@ -1,6 +1,32 @@
-"""DXGI bindings backed by the existing d3d11dxgi Windows cases."""
+"""DXGI bindings backed by the existing dxgi and d3d11dxgi Windows cases."""
 
 RULES = {
+    "dxgi": [
+        ("dxgifactory", "warp vendor", "CreateDXGIFactory2"),
+        ("dxgiwarp", "warp vendor", "IDXGIFactory4_EnumWarpAdapter IDXGIAdapter1_GetDesc1"),
+        ("dxgiassoc", "assoc hr", "IDXGIFactory_MakeWindowAssociation"),
+        (
+            "swapchain",
+            r"swapchain =",
+            "IDXGIFactory2_CreateSwapChainForHwnd IDXGISwapChain1_GetDesc1 IDXGISwapChain3_GetCurrentBackBufferIndex",
+        ),
+        ("scresize", r"resize =", "IDXGISwapChain_ResizeBuffers IDXGISwapChain1_GetDesc1"),
+        ("scbuffer", "buffer hr", "IDXGISwapChain_GetBuffer"),
+        ("scpresent", "present hr", "IDXGISwapChain_Present IDXGISwapChain3_GetCurrentBackBufferIndex"),
+        (
+            "sclatency",
+            "latency hr",
+            "IDXGISwapChain2_SetMaximumFrameLatency IDXGISwapChain2_GetMaximumFrameLatency",
+        ),
+        ("dxgitearing", "tearing", "IDXGIFactory5_CheckFeatureSupport"),
+        ("dxgiadapters", "adapters", "IDXGIFactory1_EnumAdapters1 IDXGIAdapter1_GetDesc1"),
+        ("sccolor", "color", "IDXGISwapChain3_CheckColorSpaceSupport IDXGISwapChain3_SetColorSpace1"),
+        ("scpresent1", "present1 hr", "IDXGISwapChain1_Present1 IDXGISwapChain3_GetCurrentBackBufferIndex"),
+        ("schdr", "hdr hr", "IDXGISwapChain4_SetHDRMetaData"),
+        ("scwait", "wait handle", "IDXGISwapChain2_GetFrameLatencyWaitableObject", True),
+        ("dxgifeat", "feat hr", "IDXGIFactory5_CheckFeatureSupport"),
+        ("dxgipref", "pref hr", "IDXGIFactory6_EnumAdapterByGpuPreference IDXGIAdapter1_GetDesc1"),
+    ],
     "d3d11dxgi": [
         ("sc11", r"sc11 =", "IDXGIFactory2_CreateSwapChainForHwnd IDXGISwapChain1_GetDesc1"),
         ("sc11", r"sc11 hr", "IDXGIFactory2_CreateSwapChainForHwnd"),
@@ -22,6 +48,21 @@ RULES = {
         ("sc11target", "target hr", "IDXGISwapChain1_ResizeTarget"),
         ("modes", r"modes(?: hr)?", "IDXGIOutput_GetDisplayModeList"),
         ("closest", r"closest (?:=|hr)", "IDXGIOutput_FindClosestMatchingMode"),
+        (
+            "modes",
+            r"output adapter dev",
+            "IDXGIDevice_GetAdapter IDXGIObject_GetParent IDXGIAdapter_EnumOutputs",
+            True,
+        ),
+        (
+            "closest",
+            r"output adapter dev",
+            "IDXGIDevice_GetAdapter IDXGIObject_GetParent IDXGIAdapter_EnumOutputs",
+            True,
+        ),
+        ("share 0 kmt", r"share (?:ok|null|hr [0-9a-f]{8})", "IDXGIResource_GetSharedHandle", True),
+        ("share 1 kmt", r"share (?:ok|null|hr [0-9a-f]{8})", "IDXGIResource_GetSharedHandle", True),
+        ("share 0 nt", r"share (?:ok|null|hr [0-9a-f]{8})", "IDXGIResource1_CreateSharedHandle", True),
         ("km 0 acquire", "km hr", "IDXGIKeyedMutex_AcquireSync"),
         ("km 1 acquire", "km hr", "IDXGIKeyedMutex_AcquireSync"),
         ("km 0 release", "km hr", "IDXGIKeyedMutex_ReleaseSync"),

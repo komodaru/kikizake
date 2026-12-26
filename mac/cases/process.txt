@@ -1,0 +1,5 @@
+# kikizake-mac suite process (mac/README.md). Made by `kikizake-mac gen process`.
+case who
+who
+who
+end

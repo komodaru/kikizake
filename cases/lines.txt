@@ -13078,3 +13078,42 @@ moveto 0 2 10
 lineto 0 38 10
 dump 0
 end
+case broad-7
+dib 0 32 32 8
+pen 0 0 7 #ffffff
+polyline 0 8 8 23 10 9 24
+dump 0
+end
+case broad-8
+dib 0 32 32 8
+pen 0 0 8 #ffffff
+polyline 0 8 8 23 10 9 24
+dump 0
+end
+case broad-12
+dib 0 32 32 8
+pen 0 0 12 #ffffff
+polyline 0 8 8 23 10 9 24
+dump 0
+end
+case geodash-10001
+dib 0 40 12 8
+extpen 0 0x10001 3 #ffffff
+moveto 0 3 5
+lineto 0 36 5
+dump 0
+end
+case geodash-10102
+dib 0 40 12 8
+extpen 0 0x10102 3 #ffffff
+moveto 0 3 5
+lineto 0 36 5
+dump 0
+end
+case geodash-10203
+dib 0 40 12 8
+extpen 0 0x10203 3 #ffffff
+moveto 0 3 5
+lineto 0 36 5
+dump 0
+end

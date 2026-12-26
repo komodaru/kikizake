@@ -23,47 +23,47 @@ fn slot(g: &Gdi, op: &Op, i: usize) -> Res<Slot> {
     super::gdi::get(&g.slots, n(op, i)?).cloned()
 }
 
-/// exact rational arithmetic for PlgBlt's forward texel scan conversion
+/// exact rational arithmetic for PlgBlt's forward texel scan conversion (None where an i128
+/// would overflow: past that the pair is no longer the rational)
 #[derive(Clone, Copy)]
 struct PlgRat(i128, i128);
 
 impl PlgRat {
-    fn new(n: i128, d: i128) -> Self {
+    fn new(n: i128, d: i128) -> Option<Self> {
         fn gcd(mut a: u128, mut b: u128) -> u128 {
-            while b != 0 {
-                let r = a % b;
+            while let Some(r) = a.checked_rem(b) {
                 a = b;
                 b = r;
             }
             a.max(1)
         }
-        let (n, d) = if d < 0 { (-n, -d) } else { (n, d) };
-        let g = gcd(n.unsigned_abs(), d as u128) as i128;
-        Self(n / g, d / g)
+        let (n, d) = if d < 0 { (n.checked_neg()?, d.checked_neg()?) } else { (n, d) };
+        let g = i128::try_from(gcd(n.unsigned_abs(), d.unsigned_abs())).ok()?;
+        Some(Self(n.checked_div(g)?, d.checked_div(g)?))
     }
     fn int(n: i64) -> Self {
-        Self(n as i128, 1)
+        Self(i128::from(n), 1)
     }
-    fn ceil(self) -> i128 {
-        -((-self.0).div_euclid(self.1))
+    fn ceil(self) -> Option<i128> {
+        self.0.checked_neg()?.checked_div_euclid(self.1)?.checked_neg()
     }
-    fn add(self, o: Self) -> Self {
-        Self::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+    fn add(self, o: Self) -> Option<Self> {
+        Self::new(self.0.checked_mul(o.1)?.checked_add(o.0.checked_mul(self.1)?)?, self.1.checked_mul(o.1)?)
     }
-    fn sub(self, o: Self) -> Self {
-        Self::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
+    fn sub(self, o: Self) -> Option<Self> {
+        Self::new(self.0.checked_mul(o.1)?.checked_sub(o.0.checked_mul(self.1)?)?, self.1.checked_mul(o.1)?)
     }
-    fn mul(self, o: Self) -> Self {
-        Self::new(self.0 * o.0, self.1 * o.1)
+    fn mul(self, o: Self) -> Option<Self> {
+        Self::new(self.0.checked_mul(o.0)?, self.1.checked_mul(o.1)?)
     }
-    fn div(self, o: Self) -> Self {
-        Self::new(self.0 * o.1, self.1 * o.0)
+    fn div(self, o: Self) -> Option<Self> {
+        Self::new(self.0.checked_mul(o.1)?, self.1.checked_mul(o.0)?)
     }
-    fn scale(self, k: i64) -> Self {
-        Self(self.0 * k as i128, self.1)
+    fn scale(self, k: i64) -> Option<Self> {
+        Some(Self(self.0.checked_mul(i128::from(k))?, self.1))
     }
-    fn lt(self, o: Self) -> bool {
-        self.0 * o.1 < o.0 * self.1
+    fn lt(self, o: Self) -> Option<bool> {
+        Some(self.0.checked_mul(o.1)? < o.0.checked_mul(self.1)?)
     }
 }
 
@@ -76,7 +76,8 @@ struct PlgCorner {
 /// Rasterize one source texel's destination footprint. The ordering is deliberately taken on
 /// the unscaled destination parallelogram and then applied to the scaled texel parallelogram:
 /// win32k classifies before dividing the edge vectors, and the nonmonotonic order that can
-/// produce is part of the measured output.
+/// produce is part of the measured output. (None where the exact arithmetic overflows: the
+/// texel writes nothing.)
 fn plg_texel_spans(
     pts: [(i64, i64); 3],
     order: [usize; 4],
@@ -84,86 +85,83 @@ fn plg_texel_spans(
     h: i64,
     i: i64,
     j: i64,
-) -> Vec<(i64, i64, i64)> {
-    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
-    let (ux, uy) = (PlgRat::new((x1 - x0) as i128, w as i128), PlgRat::new((y1 - y0) as i128, w as i128));
-    let (vx, vy) = (PlgRat::new((x2 - x0) as i128, h as i128), PlgRat::new((y2 - y0) as i128, h as i128));
-    let corner = |k: usize| -> PlgCorner {
-        let (di, dj) = match k {
-            0 => (0, 0),
-            1 => (1, 0),
-            2 => (1, 1),
-            _ => (0, 1),
-        };
-        let (ii, jj) = (i + di, j + dj);
-        PlgCorner {
-            x: PlgRat::int(x0).add(ux.scale(ii)).add(vx.scale(jj)),
-            y: PlgRat::int(y0).add(uy.scale(ii)).add(vy.scale(jj)),
-        }
+) -> Option<Vec<(i64, i64, i64)>> {
+    let [(x0, y0), (x1, y1), (x2, y2)] = pts;
+    let edge = |to: i64, from: i64, d: i64| PlgRat::new(i128::from(to).checked_sub(i128::from(from))?, i128::from(d));
+    let (ux, uy) = (edge(x1, x0, w)?, edge(y1, y0, w)?);
+    let (vx, vy) = (edge(x2, x0, h)?, edge(y2, y0, h)?);
+    let corner = |di: i64, dj: i64| -> Option<PlgCorner> {
+        let (ii, jj) = (i.checked_add(di)?, j.checked_add(dj)?);
+        Some(PlgCorner {
+            x: PlgRat::int(x0).add(ux.scale(ii)?)?.add(vx.scale(jj)?)?,
+            y: PlgRat::int(y0).add(uy.scale(ii)?)?.add(vy.scale(jj)?)?,
+        })
     };
-    let q = [corner(0), corner(1), corner(2), corner(3)];
+    let q = [corner(0, 0)?, corner(1, 0)?, corner(1, 1)?, corner(0, 1)?];
     let slope_of = |a: usize, b: usize| -> Option<PlgRat> {
         let uedge = matches!((a, b), (0, 1) | (1, 0) | (2, 3) | (3, 2));
         let vedge = matches!((a, b), (0, 3) | (3, 0) | (1, 2) | (2, 1));
         if uedge {
-            Some(if uy.0 != 0 { ux.div(uy) } else { PlgRat::int(0) })
+            if uy.0 != 0 { ux.div(uy) } else { Some(PlgRat::int(0)) }
         } else if vedge {
-            Some(if vy.0 != 0 { vx.div(vy) } else { PlgRat::int(0) })
+            if vy.0 != 0 { vx.div(vy) } else { Some(PlgRat::int(0)) }
         } else {
             None
         }
     };
     let [s0, s1, s2, s3] = order;
-    let yb = [q[s0].y.ceil(), q[s1].y.ceil(), q[s2].y.ceil(), q[s3].y.ceil()];
-    let eval = |a: usize, _b: usize, scan: i128, slope: PlgRat| -> PlgRat {
-        q[a].x.add(PlgRat(scan, 1).sub(q[a].y).mul(slope))
+    let at = |k: usize| q.get(k).copied();
+    let (q0, q1, q2, q3) = (at(s0)?, at(s1)?, at(s2)?, at(s3)?);
+    let yb = [q0.y.ceil()?, q1.y.ceil()?, q2.y.ceil()?, q3.y.ceil()?];
+    let eval = |from: PlgCorner, scan: i128, slope: PlgRat| -> Option<PlgRat> {
+        from.x.add(PlgRat(scan, 1).sub(from.y)?.mul(slope)?)
     };
-    let (Some(e01), Some(e02), Some(e13), Some(e23)) = (slope_of(s0, s1), slope_of(s0, s2), slope_of(s1, s3), slope_of(s2, s3)) else {
-        return Vec::new();
+    let (e01, e02, e13, e23) = (slope_of(s0, s1)?, slope_of(s0, s2)?, slope_of(s1, s3)?, slope_of(s2, s3)?);
+    let [yb0, yb1, yb2, yb3] = yb;
+    let (mut x0, mut x1) = (eval(q0, yb0, e01)?, eval(q0, yb0, e02)?);
+    let (mut x2, mut x3) = (eval(q1, yb1, e13)?, eval(q2, yb2, e23)?);
+    // (the span between two edge positions: its row, its first column and its width)
+    let span = |y: i128, a: PlgRat, b: PlgRat| -> Option<(i128, i128, i128)> {
+        let (lo, hi) = if a.lt(b)? { (a, b) } else { (b, a) };
+        let lo = lo.ceil()?;
+        Some((y, lo, hi.ceil()?.checked_sub(lo)?))
     };
-    let (mut x0, mut x1) = (eval(s0, s1, yb[0], e01), eval(s0, s2, yb[0], e02));
-    let (mut x2, mut x3) = (eval(s1, s3, yb[1], e13), eval(s2, s3, yb[2], e23));
     let mut spans = Vec::new();
-    let mut y = yb[0];
-    while y < yb[1] {
-        let (lo, hi) = if x0.lt(x1) { (x0, x1) } else { (x1, x0) };
-        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
-        x0 = x0.add(e01);
-        x1 = x1.add(e02);
-        y += 1;
+    let mut y = yb0;
+    while y < yb1 {
+        spans.push(span(y, x0, x1)?);
+        x0 = x0.add(e01)?;
+        x1 = x1.add(e02)?;
+        y = y.checked_add(1)?;
     }
-    while y < yb[2] {
-        let (lo, hi) = if x2.lt(x1) { (x2, x1) } else { (x1, x2) };
-        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
-        x2 = x2.add(e13);
-        x1 = x1.add(e02);
-        y += 1;
+    while y < yb2 {
+        spans.push(span(y, x2, x1)?);
+        x2 = x2.add(e13)?;
+        x1 = x1.add(e02)?;
+        y = y.checked_add(1)?;
     }
-    while y < yb[3] {
-        let (lo, hi) = if x2.lt(x3) { (x2, x3) } else { (x3, x2) };
-        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
-        x2 = x2.add(e13);
-        x3 = x3.add(e23);
-        y += 1;
+    while y < yb3 {
+        spans.push(span(y, x2, x3)?);
+        x2 = x2.add(e13)?;
+        x3 = x3.add(e23)?;
+        y = y.checked_add(1)?;
     }
-    spans.into_iter().filter_map(|(y, x, width)| {
+    Some(spans.into_iter().filter_map(|(y, x, width)| {
         let (y, x, width) = (i64::try_from(y).ok()?, i64::try_from(x).ok()?, i64::try_from(width).ok()?);
         (width > 0).then_some((y, x, width))
-    }).collect()
+    }).collect())
 }
 
-/// win32k's vBound for the parallelogram: the bounding box of the four corners, taken by
-/// opposite-corner pairs — the pair index is the xor of two orientation comparisons, so the
-/// box need not be the geometric min/max box for every winding (MEASURED: the clip sweeps
-/// transition exactly at this box inflated by one pixel on the right and bottom)
-fn plg_vbound(pts: [(i64, i64); 3]) -> (i64, i64, i64, i64) {
-    let (a, b, c) = (pts[0], pts[1], pts[2]);
-    let d = (c.0 - a.0 + b.0, c.1 - a.1 + b.1);
-    let p = [a, b, c, d];
-    let fx = usize::from((b.0 <= d.0) != (b.0 > a.0));
-    let fy = usize::from((b.1 <= d.1) != (b.1 > a.1));
-    let (mut l, mut r) = (p[fx].0, p[fx ^ 3].0);
-    let (mut t, mut bot) = (p[fy].1, p[fy ^ 3].1);
+/// win32k's vBound for the parallelogram a b c d (d opposite a): the bounding box of the four
+/// corners, taken by opposite-corner pairs — the pair index is the xor of two orientation
+/// comparisons (pair 0 is a and d, pair 1 is b and c), so the box need not be the geometric
+/// min/max box for every winding (MEASURED: the clip sweeps transition exactly at this box
+/// inflated by one pixel on the right and bottom)
+fn plg_vbound([a, b, c, d]: [(i64, i64); 4]) -> (i64, i64, i64, i64) {
+    let fx = (b.0 <= d.0) != (b.0 > a.0);
+    let fy = (b.1 <= d.1) != (b.1 > a.1);
+    let (mut l, mut r) = if fx { (b.0, c.0) } else { (a.0, d.0) };
+    let (mut t, mut bot) = if fy { (b.1, c.1) } else { (a.1, d.1) };
     if l > r {
         (l, r) = (r, l);
     }
@@ -184,6 +182,7 @@ fn plg_vbound(pts: [(i64, i64); 3]) -> (i64, i64, i64, i64) {
 /// grows to cover the inflated box). The surface is a single scan here. And the write loop
 /// abandons the rest of a span at the first pixel landing outside the bitmap's memory rather
 /// than skipping it, so a span starting left of the first row loses its in-bounds tail too.
+/// (None where the coordinates' arithmetic overflows: nothing more is written.)
 fn plg_forward(
     pts: [(i64, i64); 3],
     sx: i64,
@@ -195,33 +194,37 @@ fn plg_forward(
     dstw: i64,
     dsth: i64,
     mut put: impl FnMut(i64, i64, i64, i64),
-) {
-    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
-    if (x1 - x0) * (y2 - y0) == (y1 - y0) * (x2 - x0) {
-        return;
+) -> Option<()> {
+    let [(x0, y0), (x1, y1), (x2, y2)] = pts;
+    let (ux, uy, vx, vy) = (x1.checked_sub(x0)?, y1.checked_sub(y0)?, x2.checked_sub(x0)?, y2.checked_sub(y0)?);
+    if ux.checked_mul(vy)? == uy.checked_mul(vx)? {
+        return Some(());
     }
-    let full = [(x0, y0), (x1, y1), (x1 + x2 - x0, y1 + y2 - y0), (x2, y2)];
+    let far = (x1.checked_add(vx)?, y1.checked_add(vy)?);
+    let full = [(x0, y0), (x1, y1), far, (x2, y2)];
     let mut order = [0usize, 1, 2, 3];
-    order.sort_by_key(|&k| (full[k].1, full[k].0));
+    order.sort_by_key(|&k| full.get(k).map(|&(x, y)| (y, x)));
     let (l, t) = (sx.max(0), sy.max(0));
-    let (r, b) = ((sx + w).min(srcw), (sy + h).min(srch));
-    let (bl, bt, br, bb) = plg_vbound(pts);
-    let cover = 0 <= bl && dstw >= br + 1 && 0 <= bt && dsth >= bb + 1;
+    let (r, b) = (sx.checked_add(w)?.min(srcw), sy.checked_add(h)?.min(srch));
+    let (bl, bt, br, bb) = plg_vbound([(x0, y0), (x1, y1), (x2, y2), far]);
+    let (br1, bb1) = (br.checked_add(1)?, bb.checked_add(1)?);
+    let cover = 0 <= bl && dstw >= br1 && 0 <= bt && dsth >= bb1;
     let (xw0, xw1, yw0, yw1) = if cover {
         (0, dstw, 0, dsth)
     } else {
-        (bl.max(0), (br + 1).min(dstw), bt.max(0), (bb + 1).min(dsth))
+        (bl.max(0), br1.min(dstw), bt.max(0), bb1.min(dsth))
     };
+    let size = dstw.checked_mul(dsth)?;
     for syabs in t..b {
         for sxabs in l..r {
-            let (i, j) = (sxabs - sx, syabs - sy);
-            for (y, x, width) in plg_texel_spans(pts, order, w, h, i, j) {
+            let (i, j) = (sxabs.checked_sub(sx)?, syabs.checked_sub(sy)?);
+            for (y, x, width) in plg_texel_spans(pts, order, w, h, i, j).unwrap_or_default() {
                 if y < yw0 || y >= yw1 {
                     continue;
                 }
-                for xx in x..x + width {
-                    let mem = y * dstw + xx;
-                    if !(0..dstw * dsth).contains(&mem) {
+                for xx in x..x.checked_add(width)? {
+                    let mem = y.checked_mul(dstw)?.checked_add(xx)?;
+                    if !(0..size).contains(&mem) {
                         break;
                     }
                     if xx >= xw0 && xx < xw1 {
@@ -231,6 +234,7 @@ fn plg_forward(
             }
         }
     }
+    Some(())
 }
 
 /// s * a / 255 + d * (255 - a) / 255 for one 8 bit channel
@@ -378,28 +382,26 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         // the destination bit at its own position of the current byte (the
                         // conversion runs on a composite of non-key source over the existing
                         // destination); the byte read there always predates this scan's writes
-                        bits.push(if sv == keyq {
-                            dsl.s.get(xx, py) as u8
-                        } else {
-                            (dsl.s.from_rgb(s.s.to_rgb(sv)) & 1) as u8
-                        });
+                        // (only the low bit reaches bit 7 of the accumulator)
+                        bits.push(u8::from((if sv == keyq { dsl.s.get(xx, py) } else { dsl.s.from_rgb(s.s.to_rgb(sv)) }) & 1 != 0));
                     }
-                    let row = &mut dsl.s.rows[py as usize];
-                    let mut xx = xlo;
-                    let mut acc: u8 = row[(xx / 8) as usize] & MASK[(xx % 8) as usize];
+                    let row = dsl.s.rows.get_mut(usize::try_from(py).ok().ok_or(Fail::Bad)?).ok_or(Fail::Bad)?;
+                    let mask = |xx: usize| MASK.get(xx % 8).copied().ok_or(Fail::Bad);
+                    let mut xx = usize::try_from(xlo).ok().ok_or(Fail::Bad)?;
+                    let mut acc: u8 = row.get(xx / 8).ok_or(Fail::Bad)? & mask(xx)?;
                     for bit in bits {
                         acc |= bit << 7;
                         if xx % 8 == 7 {
-                            row[(xx / 8) as usize] = acc;
+                            *row.get_mut(xx / 8).ok_or(Fail::Bad)? = acc;
                             acc = 0;
                         } else {
                             acc >>= 1;
                         }
-                        xx += 1;
+                        xx = xx.wrapping_add(1);
                     }
                     if xx % 8 != 0 {
-                        let m = MASK[(xx % 8) as usize];
-                        let byte = &mut row[(xx / 8) as usize];
+                        let m = mask(xx)?;
+                        let byte = row.get_mut(xx / 8).ok_or(Fail::Bad)?;
                         *byte = acc & m | *byte & !m;
                     }
                 }
@@ -508,7 +510,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                     let idx = if m.s.get(mx + i, my + j) == 1 { fore } else { back };
                     let dv = dsl.s.get(px, py);
-                    dsl.s.set(px, py, rop3(idx, pv, tr.pixel_hole_zero(&s.s, &dsl.s, s.s.get(sx + i, sy + j))?, dv) & mask);
+                    dsl.s.set(px, py, rop3(idx, pv, tr.pixel(&s.s, &dsl.s, s.s.get(sx + i, sy + j))?, dv) & mask);
                 }
             }
             out.push("ret 1".into());
@@ -537,12 +539,13 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "plgblt" => {
             let p: Vec<i64> = (2..8).map(|i| n(op, i)).collect::<Res<_>>()?;
+            let [p0, p1, p2, p3, p4, p5] = <[i64; 6]>::try_from(p).ok().ok_or(Fail::Bad)?;
             let s = slot(g, op, 8)?;
             let (sx, sy, w, h) = (n(op, 9)?, n(op, 10)?, n(op, 11)?, n(op, 12)?);
             if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
                 return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
             }
-            let ((x0, y0), (ax, ay), (bx, by)) = ((p[0], p[1]), (p[2] - p[0], p[3] - p[1]), (p[4] - p[0], p[5] - p[1]));
+            let ((x0, y0), (ax, ay), (bx, by)) = ((p0, p1), (p2.wrapping_sub(p0), p3.wrapping_sub(p1)), (p4.wrapping_sub(p0), p5.wrapping_sub(p1)));
             let dsl = filled_mut(&mut g.slots, k)?;
             let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
             // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
@@ -550,9 +553,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
                 let (x, y) = (x as i32, y as i32);
-                let (su, sv) = (sx + u, sy + v);
-                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < s.s.w as i64 && sv < s.s.h as i64 {
-                    dsl.s.set(x, y, s.s.get(su as i32, sv as i32));
+                let (Some(su), Some(sv)) = (sx.checked_add(u), sy.checked_add(v)) else { return };
+                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < i64::from(s.s.w) && sv < i64::from(s.s.h) {
+                    // (in the source bitmap, so in i32)
+                    if let (Ok(su), Ok(sv)) = (i32::try_from(su), i32::try_from(sv)) {
+                        dsl.s.set(x, y, s.s.get(su, sv));
+                    }
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
@@ -567,11 +573,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // source pixel under its center
                 hit(clause::GDI_PLG_TURN);
                 let dd = ax * by - ay * bx;
+                let twice = 2 * dd;
                 for y in (y0 - h - 1)..=(y0 + w + 1) {
                     for x in (x0 - h - 1)..=(x0 + w + 1) {
                         let (dx, dy) = (2 * (x - x0) + 1, 2 * (y - y0) + 1);
-                        let u = (w * (dx * by - dy * bx)).div_euclid(2 * dd);
-                        let v = (h * (ax * dy - ay * dx)).div_euclid(2 * dd);
+                        let u = (w * (dx * by - dy * bx)).div_euclid(twice);
+                        let v = (h * (ax * dy - ay * dx)).div_euclid(twice);
                         if (0..w).contains(&u) && (0..h).contains(&v) {
                             put(x, y, u, v);
                         }
@@ -582,8 +589,9 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // texel is its own small parallelogram, rasterized in destination space in
                 // row-major source order; overlaps are overwritten by the later texel
                 hit(clause::GDI_PLG_FORWARD);
-                plg_forward(
-                    [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by)],
+                // (an overflow of the parallelogram's arithmetic writes no more)
+                let _ = plg_forward(
+                    [(x0, y0), (p2, p3), (p4, p5)],
                     sx,
                     sy,
                     w,
@@ -671,11 +679,14 @@ fn grad_pixel(s: &super::gdi::Surf, inv: Option<(&Table, bool)>, num: impl Fn(us
             // (each channel to a 5 bit cell of GDI's inverse color table)
             let cell = |i: usize| -> u8 { cell5(s.bpp == 1, six, i64::from(c(i)), d) };
             // (a cell GDI's table builder never writes: Windows reads what that memory held.
-            // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones are
-            // not yet explained, plausibly leftover memory of the table's allocation)
+            // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones, which
+            // differ between the x86 and x86-64 executors, are recycled pool memory)
             let v = match inv.get(Cell::of(cell(0), cell(1), cell(2))) {
                 Some(v) => v,
-                None => 0,
+                None => {
+                    super::approx(open::GDI_GRAD_HOLE)?;
+                    0
+                }
             };
             Ok(u32::from(v))
         }

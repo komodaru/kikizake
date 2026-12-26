@@ -499,19 +499,19 @@ pub fn dxt_colour(c0: u16, c1: u16, idx: u32) -> [f32; 3] {
         f32::from(c & m) * (1.0 / f32::from(m))
     };
     let ex = |c: u16| [unit(c >> 11, 5), unit(c >> 5, 6), unit(c, 5)];
-    let (e0, e1) = (ex(c0), ex(c1));
-    let four = c0 > c1;
-    std::array::from_fn(|k| {
-        let (a, b) = (e0[k], e1[k]);
-        match (idx, four) {
-            (0, _) => a,
-            (1, _) => b,
-            (2, true) => a + (b - a) * (1.0 / 3.0),
-            (3, true) => a + (b - a) * (2.0 / 3.0),
-            (2, false) => a + (b - a) * 0.5,
-            (_, false) | (_, true) => 0.0,
-        }
-    })
+    // Choose the palette entry before expanding the endpoints. Endpoints
+    // and the transparent entry do not require the other endpoint at all.
+    let factor = match (idx, c0 > c1) {
+        (0, _) => return ex(c0),
+        (1, _) => return ex(c1),
+        (2, true) => 1.0 / 3.0,
+        (3, true) => 2.0 / 3.0,
+        (2, false) => 0.5,
+        _ => return [0.0; 3],
+    };
+    let [a0, a1, a2] = ex(c0);
+    let [b0, b1, b2] = ex(c1);
+    [(a0, b0), (a1, b1), (a2, b2)].map(|(a, b)| a + (b - a) * factor)
 }
 
 /// DXT3's alpha of 4 bits a4 as D3DX reads it: a4 * (1/15) in f32 (D3DX9.LOAD.DXT)
@@ -603,16 +603,26 @@ pub fn snorm_read(raw: u64, bits: u32) -> f32 {
 /// times 2^n - 1; on x86 at more than f32's precision rounded to nearest, on x64 the f32
 /// product plus 1/2 truncated
 pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
-    use super::d3d9draw::round_even;
+    // At v <= 2^(-bits-1), the clamped positive product is at most
+    // 0.5 - 2^(-bits-1), exactly representable for these widths. Both
+    // the x86 ties-even and x64 f32-plus-half rules produce zero.
+    if (1..=16).contains(&bits) && v <= f32::from_bits(126u32.saturating_sub(bits) << 23) {
+        return 0;
+    }
     let v = if v.is_nan() { 1.0 } else { v.clamp(0.0, 1.0) };
     let m = ((1u64 << bits) - 1) as f32;
-    if x64 { (v * m + 0.5) as u64 } else { round_even(v as f64 * m as f64) as u64 }
+    if x64 { (v * m + 0.5) as u64 } else { (f64::from(v) * f64::from(m)).round_ties_even() as u64 }
 }
 
 /// a value into an n-bit signed channel (D3DX9.LOAD.SIGNED, MEASURED load-*-signed): clamped
 /// to -1..1 (a NaN 1, as into unorm channels: load-R32F-signed), times 2^(n-1) - 1 plus 1/2
 /// truncated toward 0, the channel's two's complement
 pub fn snorm_write(v: f32, bits: u32) -> u64 {
+    // |v| <= 2^-bits bounds the exact f32 product by 0.5 - 2^-bits;
+    // adding 0.5 stays in [0, 1) and truncates to zero.
+    if (1..=16).contains(&bits) && v.to_bits() & 0x7fff_ffff <= 127u32.saturating_sub(bits) << 23 {
+        return 0;
+    }
     let half = 1i64 << (bits - 1);
     let v = if v.is_nan() { 1.0 } else { v.clamp(-1.0, 1.0) };
     let q = (v * (half - 1) as f32 + 0.5) as i64;
@@ -834,7 +844,7 @@ impl F16Array {
 /// half losing the round; a NaN's rest conversion unmeasured, the clean-room notes say
 /// -131008)
 pub fn f16_x64_tail(x: u32) -> u16 {
-    let s = (x >> 16 & 0x8000) as u16;
+    let s = low16(x >> 16 & 0x8000);
     let i = x & 0x7fff_ffff;
     if x & 0x7fff_ffff > 0x7f80_0000 {
         return 0xffff;
@@ -844,7 +854,7 @@ pub fn f16_x64_tail(x: u32) -> u16 {
     }
     let rounded = i.wrapping_add(0xfff).wrapping_add((i >> 13) & 1) & !0x1fff;
     let b = half_bits(rounded);
-    s | (b >> 13) as u16
+    s | low16(b >> 13)
 }
 
 /// a float as a half the way x64's amdx64 D3DXFloat32To16Array does 4 at a time: exponent 31
@@ -852,6 +862,9 @@ pub fn f16_x64_tail(x: u32) -> u16 {
 /// with the quiet bit set (MEASURED: d3dx9 f16-*; the clean-room notes: clamped by minps and
 /// maxps, times 2^-112, rounded at bit 13)
 pub fn f16_x64(x: u32) -> u16 {
+    // Below 2^-26 even the intermediate f32 rounding stays below the half's first midpoint
+    // (2^-25). Preserve the input sign without doing a floating-point conversion.
+    if x & 0x7fff_ffff < 0x3280_0000 { return low16(x >> 16 & 0x8000); }
     let (lo, hi) = (-131008f32, 131008f32);
     // (minps and maxps: a NaN goes through)
     let v = f32::from_bits(x);

@@ -34,6 +34,14 @@ class Catalog:
             raise ValueError("empty metadata")
 
     def resolve(self, symbol):
+        # Plain function names can collide across namespaces. A fully qualified
+        # namespace.name spelling selects that namespace without changing the
+        # historical interface_method spelling used for COM methods.
+        if "." in symbol:
+            ns, _, leaf = symbol.rpartition(".")
+            qualified = {(ens, typ, name) for (ens, typ, name) in self.entries if ens == ns and name == leaf}
+            if qualified:
+                return qualified
         typ, sep, name = symbol.partition("_")
         if typ == "ID3D10Blob":
             typ = "ID3DBlob"

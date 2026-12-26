@@ -7,5 +7,8 @@ runner/*.c text eol=lf
 runner/*.h text eol=lf
 runner/build.sh text eol=lf
 
+# macOS case bytes are hashed literally and fed to the macOS executor; keep them LF on Windows checkouts.
+mac/cases/*.txt text eol=lf
+
 # The GDI Blend trial runs in Bash from Windows worktrees.
 tools/aeneas/check-blend.sh text eol=lf

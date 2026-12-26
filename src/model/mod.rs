@@ -27,6 +27,7 @@ pub(crate) use words;
 
 
 pub mod d2d;
+pub mod d2dmatrix;
 pub mod d2dtess;
 pub mod wide;
 pub mod d2dbool;
@@ -34,8 +35,11 @@ pub mod d2dwiden;
 pub mod d3d11;
 pub mod objects;
 pub mod d3d12;
+pub mod rootcheck;
+pub mod rootread;
 pub mod rootsig;
 pub mod d3d12_features;
+pub mod d3d12root;
 pub mod dxgi_format;
 pub mod d3draster;
 pub mod d3drules;
@@ -48,6 +52,9 @@ pub mod d3dfmt_table;
 pub mod dxgiconv;
 pub mod dxgifmt;
 pub mod ddraw;
+pub mod dcomp;
+pub mod dsound;
+pub mod xaudio2;
 pub mod d3d7;
 pub mod d3dim;
 pub mod warp;
@@ -68,6 +75,7 @@ pub mod gpwiden;
 pub mod gdifont;
 pub mod gdiline;
 pub mod gdiwide;
+pub mod gdipenxf;
 pub mod gdiinside;
 pub mod rgn;
 pub mod gdirgn;
@@ -86,6 +94,7 @@ pub mod opengl;
 pub mod wic;
 pub mod dwrite;
 pub mod wicimage;
+pub mod wicapi;
 pub mod bc;
 pub mod jpeg;
 pub mod jxr;
@@ -300,6 +309,11 @@ impl Api for wicimage::WicImage {
         wicimage::WicImage::op(self, op, out)
     }
 }
+impl Api for wicapi::WicApi {
+    fn op(&mut self, op: &crate::case::Op, out: &mut Vec<String>) -> Res<bool> {
+        wicapi::WicApi::op(self, op, out)
+    }
+}
 impl Api for opengl::Gl {
     fn op(&mut self, op: &crate::case::Op, out: &mut Vec<String>) -> Res<bool> {
         opengl::Gl::op(self, op, out)
@@ -348,12 +362,17 @@ fn apis(gl: opengl::Gl) -> Vec<Box<dyn Api>> {
         Box::new(d3dres::D3dres::default()),
         Box::new(Wic),
         Box::new(ddraw::Ddraw::default()),
+        Box::new(dcomp::Dcomp),
+        Box::new(dsound::Dsound::default()),
+        Box::new(xaudio2::Xaudio2::default()),
         Box::new(d3d7::D3d7::default()),
         Box::new(gdiplus::Gdiplus::default()),
         Box::new(dwrite::Dwrite::default()),
         Box::new(d3d12::D3d12::default()),
+        Box::new(d3d12root::D3d12root),
         Box::new(d2d::D2d::default()),
         Box::new(wicimage::WicImage::default()),
+        Box::new(wicapi::WicApi::default()),
         Box::new(d3dx9::D3dx9),
         Box::new(gl),
         Box::new(ntstr::Ntstr),

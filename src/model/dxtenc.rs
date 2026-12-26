@@ -18,6 +18,17 @@ pub trait Real: Copy + PartialOrd + Add<Output = Self> + Sub<Output = Self> + Mu
     /// what the build's OptimizeRGB does with an index below 0 (neither build tests the dot
     /// below 0, the clean-room notes); no default, each build states its own
     const BELOW: Below;
+    #[inline]
+    fn half_step(self) -> Result<usize, Below> {
+        rounded_half_step(self)
+    }
+}
+
+/// The original stored-half-step conversion, shared by the general path and
+/// the X87 fallback so neither can diverge from the other's arithmetic.
+#[inline]
+fn rounded_half_step<F: Real>(dot: F) -> Result<usize, Below> {
+    usize::try_from((dot + F::of(0.5)).store().trunc_i()).ok().ok_or(F::BELOW)
 }
 
 /// OptimizeRGB's index `trunc(dot + 0.5)` below 0 (a dot at or below -1.5): it reads outside
@@ -158,6 +169,20 @@ impl Real for X87 {
         RC.with(|c| c.set(if on { Rc::Chop } else { Rc::Nearest }));
     }
     const BELOW: Below = Below::Unknown;
+    #[inline]
+    fn half_step(self) -> Result<usize, Below> {
+        // In this region the stored sum cannot be greater than -1 (even
+        // with chop), so the original cast reports the below-table outcome.
+        if self.0 <= -1.5 {
+            return Err(Self::BELOW);
+        }
+        // The sum lies in [-0.5, 0.75] with either rounding control.
+        // No store/rounding can bring it to a nonzero integer.
+        if self.0 >= -1.0 && self.0 <= 0.25 {
+            return Ok(0);
+        }
+        rounded_half_step(self)
+    }
 }
 
 type C3<F> = [F; 3];
@@ -217,7 +242,7 @@ pub fn step_index<F: Real>(dot: F, fsteps: F, n: usize) -> Result<usize, Below> 
     if !(fsteps > dot) {
         return Ok(n.saturating_sub(1));
     }
-    usize::try_from((dot + F::of(0.5)).store().trunc_i()).ok().ok_or(F::BELOW)
+    dot.half_step()
 }
 
 /// the endpoints of the block's points (luminance-weighted colours)

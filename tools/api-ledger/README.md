@@ -5,6 +5,22 @@ artifact for each tested revision. Extract it and open `index.html` in a browser
 Search by API, DLL or interface. Click a name for links to the exact revision's case,
 Windows output and runner code. The index works offline. Evidence links open GitHub.
 
+`issue-dashboard.html` is the compact, static view for Issue Artifacts. It validates
+catalog and observed counts against the generated CSV and summary, then shows
+separate Windows observation and test-source presence for every catalog family
+and namespace. It links to the same CI run for the full offline ledger. This
+file is generated in the existing read-only api-ledger job. After the test
+workflow's ledger, Windows, model-test and D3D12 barrier jobs succeed, the small
+`api-dashboard-publish` job on trusted `main` updates
+[Issue #676 artifact 1](https://github.com/komodaru/kikizake/issues/676/artifacts/1)
+with the compact report from that same run. PRs cannot publish; no additional
+native build runs. Pending publishers queue rather than replacing each other, so
+an older run that finishes testing late cannot evict the newest pending report.
+The publisher checks the latest main SHA and the existing
+artifact's identity before writing, skips stale/identical reports, and verifies
+the response and readback. It uses job-local `issues: write` and never creates or
+deletes artifacts; a publication failure does not fabricate an updated report.
+
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
 
@@ -67,6 +83,17 @@ retained in the CSV as unresolved entries and are not counted as catalog API nam
    case and contain no `done`; that case is excluded in full from golden bindings and
    call evidence. Unrun suffix cases are never evidence. Any unlisted crash or
    mismatch fails validation.
+* `golden/probes` can back reviewed probe bindings in [probe_rules.py](probe_rules.py).
+  A probe recording is evidence only when its source hash matches the probe inputs and
+  the probe exits 0. Every bound symbol must occur as a call in the probe source, and
+  its output label is a whole-line match. A probe has no case structure, so it is one
+  behavioral case in the depth count even when it measures several operations.
+  Marker probes listed there print lines of the form `api <symbol> <hresult>` beside
+  the measured call. Each marker must resolve to one catalog API, and its `MEASURE`
+  line must both name and call the same symbol; malformed or uncalled markers fail
+  validation. Architecture
+  differences are still recordings: a marker absent from one architecture simply has
+  no evidence there.
 
 ## Regenerate and extend
 

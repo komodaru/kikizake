@@ -41,17 +41,48 @@ fn unorm_is_the_nearest_level_for_every_float() {
     }
 }
 
+/// Check every adjacent pair in order. Each lane starts with its predecessor,
+/// so a decrease at a lane boundary is tested too, and the lowest failure wins.
+fn first_decrease(last: u32, f: impl Fn(u32) -> u64 + Sync) -> Option<u32> {
+    let n = u64::try_from(std::thread::available_parallelism().map_or(4, |n| n.get()).min(16)).unwrap();
+    let count = u64::from(last);
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n).map(|k| {
+            let f = &f;
+            let lo = k.wrapping_mul(count).checked_div(n).unwrap();
+            let hi = k.wrapping_add(1).wrapping_mul(count).checked_div(n).unwrap();
+            s.spawn(move || {
+                if lo == hi { return None; }
+                let mut prev = f(u32::try_from(lo).unwrap());
+                for v in lo.wrapping_add(1)..=hi {
+                    let v = u32::try_from(v).unwrap();
+                    let now = f(v);
+                    if now < prev { return Some(v); }
+                    prev = now;
+                }
+                None
+            })
+        }).collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
+#[test]
+fn monotonic_lanes_check_every_boundary_and_return_the_first_decrease() {
+    assert_eq!(first_decrease(0, u64::from), None);
+    assert_eq!(first_decrease(31, u64::from), None);
+    for broken in 2..=31 {
+        assert_eq!(first_decrease(31, |v| if v == broken { 0 } else { u64::from(v) }), Some(broken));
+    }
+}
+
 /// D3D12.CLEAR.UNORM: the conversion never decreases: over the floats 0..1 in order (their bit
 /// patterns are in order)
 #[test]
 fn unorm_never_decreases() {
     for n in [8u32, 16] {
-        let mut last = 0;
-        for v in 0..=1.0f32.to_bits() {
-            let r = to_unorm(f32::from_bits(v), n);
-            assert!(r >= last, "n {n} {v:#x}");
-            last = r;
-        }
+        assert_eq!(to_unorm(0.0, n), 0);
+        assert_eq!(first_decrease(1.0f32.to_bits(), |v| to_unorm(f32::from_bits(v), n)), None, "n {n}");
     }
 }
 
@@ -74,6 +105,25 @@ fn snorm_is_the_nearest_for_every_float() {
     }
 }
 
+/// The exact original f32 clamp/adjust/cast rule at both endpoints, including
+/// widths above f32's integer precision where adding 0.5 may itself round.
+#[test]
+fn snorm_endpoint_casts_preserve_precise_f32_rule() {
+    for n in 1..=63u32 {
+        for c in [f32::NEG_INFINITY, -f32::MAX, -1.0, -0.99999994, -0.5, -0.0, 0.0, 0.5, 0.99999994, 1.0, f32::MAX, f32::INFINITY, f32::NAN] {
+            let expected = if c.is_nan() {
+                0
+            } else {
+                let m = ((1u64 << (n - 1)) - 1) as f32;
+                let p = c.clamp(-1.0, 1.0) * m;
+                let q = if p >= 0.0 { (p + 0.5) as i64 } else { (p - 0.5) as i64 };
+                (q as u64) & ((1u64 << n) - 1)
+            };
+            assert_eq!(to_snorm(c, n), expected, "width {n} input bits {:08x}", c.to_bits());
+        }
+    }
+}
+
 /// D3D12.CLEAR.SRGB: for every float: NaN 0, clamped to 0..1, the documented curve (12.92c up to
 /// 0.0031308, else 1.055c^(1/2.4) - 0.055, here in f64) then as UNORM: the level within half a step
 /// of it (and 1/1000 of a step for the f32 power the conversion takes)
@@ -84,21 +134,45 @@ fn srgb_is_the_curve_for_every_float() {
         let r = to_srgb(c, 8);
         if c.is_nan() { return r == 0; }
         let x = f64::from(c.clamp(0.0, 1.0));
-        let s = if x <= 0.0031308 { 12.92 * x } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
+        // At the clamped upper endpoint the power is exactly 1; every float
+        // still goes through the independent reference and comparison.
+        let s = if x <= 0.0031308 { 12.92 * x } else if x == 1.0 { 1.055 - 0.055 } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
         r <= 255 && (r as f64 - s * 255.0).abs() <= 0.501
     }), None);
+}
+
+/// Verify both sides of the early-zero boundary and the original expression
+/// for widths outside the optimized interval. The exhaustive sRGB law above
+/// retains its independent f64 curve over every binary32 word.
+#[test]
+fn srgb_tiny_cutoff_preserves_original_rounding() {
+    for n in 0..64u32 {
+        let old = |c: f32| {
+            if c.is_nan() { return 0; }
+            if c <= 0.0 { return to_unorm(0.0, n); }
+            if c >= 1.0 { return to_unorm(1.055f32 - 0.055, n); }
+            let s = if c <= 0.0031308 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
+            to_unorm(s, n)
+        };
+        let edge = f32::from_bits(122u32.saturating_sub(n) << 23);
+        for c in [edge.next_down(), edge, edge.next_up(), f32::MIN_POSITIVE, 0.0, -0.0, -edge, 0.0031308, 1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            assert_eq!(to_srgb(c, n), old(c), "width {n} bits {:08x}", c.to_bits());
+        }
+    }
 }
 
 /// D3D12.CLEAR.SRGB: never decreasing over 0..1, 0 at 0, the top at 1
 #[test]
 fn srgb_never_decreases() {
-    let mut last = 0;
-    for v in 0..=1.0f32.to_bits() {
-        let r = to_srgb(f32::from_bits(v), 8);
-        assert!(r >= last, "{v:#x}");
-        last = r;
-    }
+    assert_eq!(first_decrease(1.0f32.to_bits(), |v| to_srgb(f32::from_bits(v), 8)), None);
     assert_eq!((to_srgb(0.0, 8), to_srgb(1.0, 8)), (0, 255));
+}
+
+/// Every possible encoded value has the same reference value regardless of
+/// which input produced it. Tabulate that independent arithmetic once, not
+/// billions of times in the exhaustive input walk.
+fn small_values(e: u32, m: u32, signed: bool) -> Vec<f64> {
+    (0..(1u64 << (e + m + u32::from(signed)))).map(|h| small_value(h, e, m, signed).abs()).collect()
 }
 
 /// D3D12.CLEAR.FLOAT16: for every float: round to zero (the result's value at most the input's,
@@ -106,6 +180,7 @@ fn srgb_never_decreases() {
 /// kept, NaN a quiet NaN
 #[test]
 fn float16_rounds_to_zero_for_every_float() {
+    let values = small_values(5, 10, true);
     assert_eq!(all_u32(|v| {
         let c = f32::from_bits(v);
         let h = to_small_float(v, 5, 10, true);
@@ -113,8 +188,8 @@ fn float16_rounds_to_zero_for_every_float() {
         if c.is_nan() { return h & 0x7c00 == 0x7c00 && h & 0x3ff != 0; }
         if c.is_infinite() { return h & 0x7fff == 0x7c00 && (h >> 15 == 1) == (c < 0.0); }
         if h & 0x7c00 == 0x7c00 { return false; }
-        let (x, val) = (f64::from(c).abs(), small_value(h, 5, 10, true).abs());
-        let next_past = h & 0x7fff == 0x7bff || small_value(h + 1, 5, 10, true).abs() > x;
+        let (x, val) = (f64::from(c).abs(), values[usize::try_from(h).unwrap()]);
+        let next_past = h & 0x7fff == 0x7bff || values[usize::try_from(h + 1).unwrap()] > x;
         // (the sign kept, a zero's too)
         val <= x && next_past && ((h >> 15 == 1) == c.is_sign_negative())
     }), None);
@@ -128,6 +203,7 @@ fn small_floats_round_to_zero_for_every_float() {
         let ones = (1u64 << (e + m)) - 1;
         let inf = 31u64 << m;
         let top = (30u64 << m) | ((1 << m) - 1);
+        let values = small_values(e, m, false);
         assert_eq!(all_u32(|v| {
             let c = f32::from_bits(v);
             let h = to_small_float(v, e, m, false);
@@ -135,9 +211,87 @@ fn small_floats_round_to_zero_for_every_float() {
             if c.is_sign_negative() || c == 0.0 { return h == 0; }
             if c.is_infinite() { return h == inf; }
             if h > top { return false; }
-            let (x, val) = (f64::from(c), small_value(h, e, m, false));
-            val <= x && (h == top || small_value(h + 1, e, m, false) > x)
+            let (x, val) = (f64::from(c), values[usize::try_from(h).unwrap()]);
+            val <= x && (h == top || values[usize::try_from(h + 1).unwrap()] > x)
         }), None, "{e} {m}");
+    }
+}
+
+/// The unsigned small-format boundaries are exact binary32 bit patterns.
+#[test]
+fn unsigned_small_float_bit_boundaries() {
+    for (m, first) in [(5u32, 108u32 << 23), (6, 107 << 23)] {
+        let normal = 113u32 << 23;
+        let saturated = 143u32 << 23;
+        let maximum = (31u64 << m) - 1;
+        let infinity = 31u64 << m;
+        let nan = (32u64 << m) - 1;
+        for (bits, want) in [
+            (0, 0), (0x8000_0000, 0), (first - 1, 0), (first, 1),
+            (first + 1, 1), (normal - 1, (1 << m) - 1),
+            (normal, 1 << m), (normal + 1, 1 << m),
+            (saturated - 1, maximum), (saturated, maximum),
+            (saturated + 1, maximum), (0x7f7f_ffff, maximum),
+            (0x7f80_0000, infinity), (0xff80_0000, 0),
+            (0x7f80_0001, nan), (0xff80_0001, nan),
+            (0x7fc0_0000, nan), (0xffff_ffff, nan),
+        ] {
+            assert_eq!(to_small_float(bits, 5, m, false), want, "{bits:08x} {m}");
+            if bits < 0x7f80_0000 {
+                assert_eq!(to_small_float(bits | 0x8000_0000, 5, m, false), 0, "{bits:08x} {m}");
+            }
+        }
+    }
+}
+
+// Decode the binary32 exponent and significand rather than using the host
+// floating-point conversion. The sentinel 2^32 is larger than all channels
+// tested below; larger magnitudes can be saturated before shifting.
+fn integer_magnitude(bits: u32) -> Option<u64> {
+    let exponent = bits >> 23 & 255;
+    let fraction = bits & 0x7f_ffff;
+    if exponent == 255 && fraction != 0 { return None; }
+    if exponent < 127 { return Some(0); }
+    if exponent >= 159 { return Some(1u64 << 32); }
+    let significand = u64::from(fraction | 0x80_0000);
+    Some(if exponent >= 150 { significand << (exponent - 150) } else { significand >> (150 - exponent) })
+}
+
+fn int_reference(bits: u32, n: u32) -> (u64, u64) {
+    let Some(mag) = integer_magnitude(bits) else { return (0, 0); };
+    let mask = (1u64 << n) - 1;
+    let half = 1u64 << (n - 1);
+    if bits >> 31 == 1 {
+        (0, mag.min(half).wrapping_neg() & mask)
+    } else {
+        (mag.min(mask), mag.min(half - 1))
+    }
+}
+
+#[test]
+fn integer_bit_reference_matches_widened_truncation() {
+    for n in [8u32, 16, 32] {
+        let mask = (1u64 << n) - 1;
+        let half = 1u64 << (n - 1);
+        let old = |bits: u32| {
+            let c = f32::from_bits(bits);
+            if c.is_nan() { return (0, 0); }
+            let t = f64::from(c).trunc();
+            (t.clamp(0.0, mask as f64) as u64, (t.clamp(-(half as f64), (half - 1) as f64) as i64 as u64) & mask)
+        };
+        for sign in [0, 0x8000_0000] {
+            for exponent in 0..=255u32 {
+                for fraction in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                    let bits = sign | exponent << 23 | fraction;
+                    assert_eq!(int_reference(bits, n), old(bits), "{bits:08x} {n}");
+                }
+            }
+        }
+        for value in [0.0, -0.0, 1.0, -1.0, half as f32, -(half as f32), mask as f32, -(mask as f32)] {
+            for x in [value.next_down(), value, value.next_up()] {
+                assert_eq!(int_reference(x.to_bits(), n), old(x.to_bits()));
+            }
+        }
     }
 }
 
@@ -147,13 +301,7 @@ fn ints_truncate_and_clamp_for_every_float() {
     for n in [8u32, 16, 32] {
         assert_eq!(all_u32(|v| {
             let c = f32::from_bits(v);
-            let (u, s) = (to_int(c, n, false), to_int(c, n, true));
-            if c.is_nan() { return u == 0 && s == 0; }
-            let t = f64::from(c).trunc();
-            let umax = ((1u64 << n) - 1) as f64;
-            let (smin, smax) = (-((1i64 << (n - 1)) as f64), ((1i64 << (n - 1)) - 1) as f64);
-            let sv = if s >> (n - 1) & 1 == 1 { s as i64 - (1i64 << n) } else { s as i64 };
-            u as f64 == t.clamp(0.0, umax) && sv as f64 == t.clamp(smin, smax)
+            (to_int(c, n, false), to_int(c, n, true)) == int_reference(v, n)
         }), None, "n {n}");
     }
 }
@@ -162,6 +310,6 @@ fn ints_truncate_and_clamp_for_every_float() {
 #[test]
 fn float32_holds_every_float() {
     assert_eq!(all_u32(|v| {
-        kikizake::model::d3d12::clear_texel(41, [v, 0, 0, 0]).is_some_and(|t| t == clear_input(v).to_le_bytes())
+        std::hint::black_box(kikizake::model::d3d12::clear_texel_bytes(41, [std::hint::black_box(v), 0, 0, 0])).is_some_and(|t| t.as_slice() == std::hint::black_box(clear_input(v).to_le_bytes()))
     }), None);
 }

@@ -27,17 +27,77 @@ fn fmt(id: u32) -> &'static Format {
     format(id).unwrap()
 }
 
-/// a float's value truncated toward zero, exactly, from its bits (None: NaN or an infinity)
-fn trunc_exact(v: u32) -> Option<i128> {
-    let (sign, ex, man) = (v >> 31, (v >> 23 & 0xff) as i32, i128::from(v & 0x7f_ffff));
+/// A float's value truncated toward zero, from its bits, bounded to
+/// +/-2^32 (None: NaN or infinity). All tested integer ranges are
+/// strictly inside these endpoints, so clamping the exact value or this
+/// bounded value to any tested range gives the same integer.
+fn trunc_for_clamp(v: u32) -> Option<i64> {
+    let (sign, ex, man) = (v >> 31, (v >> 23 & 0xff) as i32, i64::from(v & 0x7f_ffff));
     if ex == 255 {
         return None;
     }
-    // (value = m 2^(e - 150), m with the hidden bit)
+    // value = m * 2^e; a normal mantissa has at least 23 bits.
     let (m, e) = if ex == 0 { (man, -149) } else { (man | 1 << 23, ex - 150) };
-    // (past 2^80 every type clamps: the shift stops there)
-    let t = if e >= 0 { m << e.min(56) } else if e <= -25 { 0 } else { m >> -e };
+    let t = if e >= 9 { 1 << 32 } else if e >= 0 { m << e } else if e <= -25 { 0 } else { m >> -e };
     Some(if sign == 1 { -t } else { t })
+}
+
+
+// Check the reference's bounded representation against the previous wide
+// arithmetic at both signs and every exponent, including mantissa edges.
+#[test]
+fn bounded_integer_reference_preserves_clamping() {
+    for sign in 0..2u32 {
+        for exp in 0..256u32 {
+            for man in [0, 1, 0x3f_ffff, 0x40_0000, 0x7f_ffff] {
+                let bits = sign << 31 | exp << 23 | man;
+                let want = if exp == 255 {
+                    None
+                } else {
+                    let (m, e) = if exp == 0 { (i128::from(man), -149) } else { (i128::from(man | 1 << 23), i32::try_from(exp).unwrap() - 150) };
+                    let wide = if e >= 0 { m << e.min(56) } else if e <= -25 { 0 } else { m >> -e };
+                    Some(i64::try_from((if sign == 1 { -wide } else { wide }).clamp(-(1i128 << 32), 1i128 << 32)).unwrap())
+                };
+                assert_eq!(trunc_for_clamp(bits), want, "{bits:08x}");
+            }
+        }
+    }
+}
+
+/// Convert the non-finite cases to the same bounded integer domain as
+/// finite values: NaN is zero; the signed 2^32 sentinel lies outside
+/// every tested channel range.
+fn normalized_trunc_for_clamp(v: u32) -> i64 {
+    trunc_for_clamp(v).unwrap_or_else(|| {
+        if v & 0x7f_ffff != 0 { 0 } else if v >> 31 == 1 { -(1i64 << 32) } else { 1i64 << 32 }
+    })
+}
+
+/// The non-finite sentinels produce exactly the previous per-channel
+/// oracle after clamping, including signed and unsigned endpoint codes.
+#[test]
+fn normalized_integer_reference_matches_previous_oracle() {
+    for sign in [0, 0x8000_0000] {
+        for exponent in 0..=255u32 {
+            for fraction in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                let v = sign | exponent << 23 | fraction;
+                let f = f32::from_bits(v);
+                let t = trunc_for_clamp(v);
+                let normalized = normalized_trunc_for_clamp(v);
+                for n in [8u32, 16, 32] {
+                    for signed in [false, true] {
+                        let (lo, hi) = if signed { (-(1i64 << (n - 1)), (1i64 << (n - 1)) - 1) } else { (0, (1i64 << n) - 1) };
+                        let old = match t {
+                            _ if f.is_nan() => 0,
+                            None => if f > 0.0 { hi } else { lo },
+                            Some(t) => t.clamp(lo, hi),
+                        };
+                        assert_eq!(normalized.clamp(lo, hi), old, "{v:08x} {n} {signed}");
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// the exact sRGB curve of a linear value in 0..1
@@ -232,15 +292,11 @@ fn stencil_reads_as_green() {
 fn int_clears_truncate_and_clamp() {
     assert_eq!(all_u32(|v| {
         let f = f32::from_bits(v);
-        let t = trunc_exact(v);
+        let t = normalized_trunc_for_clamp(v);
         [8u32, 16, 32].iter().all(|&n| {
             [false, true].iter().all(|&signed| {
-                let (lo, hi) = if signed { (-(1i128 << (n - 1)), (1i128 << (n - 1)) - 1) } else { (0, (1i128 << n) - 1) };
-                let want = match t {
-                    _ if f.is_nan() => 0,
-                    None => if f > 0.0 { hi } else { lo },
-                    Some(t) => t.clamp(lo, hi),
-                };
+                let (lo, hi) = if signed { (-(1i64 << (n - 1)), (1i64 << (n - 1)) - 1) } else { (0, (1i64 << n) - 1) };
+                let want = t.clamp(lo, hi);
                 int_clear(f, n, signed) == (want as u64) & ((1u64 << n) - 1)
             })
         })
@@ -625,6 +681,69 @@ fn depth_clears_clamp_unorm_and_keep_floats() {
     for f in [0u32, 1, 2, 41, 44, 46, 56, 0xffff] {
         if ![40, 55, 45, 20].contains(&f) {
             assert_eq!(clear_depth(f, 0, 0), None);
+        }
+    }
+}
+
+/// Keep the complete previous rounding expression as an independent reference
+/// for bit widths beyond the formats covered by the exhaustive format laws.
+#[test]
+fn unorm_endpoints_match_clamping_for_all_bit_widths() {
+    for n in 0..64 {
+        let scale = ((1u64 << n) - 1) as f32;
+        for bits in [
+            0, 1, 0x007f_ffff, 0x0080_0000, 0x3eff_ffff, 0x3f00_0000,
+            0x3f00_0001, 0x3f7f_ffff, 0x3f80_0000, 0x3f80_0001,
+            0x7f7f_ffff, 0x7f80_0000, 0x7f80_0001, 0x7fc0_0000,
+            0x8000_0000, 0x8000_0001, 0xbf80_0000, 0xff7f_ffff,
+            0xff80_0000, 0xff80_0001, 0xffc0_0000,
+        ] {
+            let input = f32::from_bits(bits);
+            let expected = if input.is_nan() { 0 } else { (input.clamp(0.0, 1.0) * scale).round_ties_even() as u64 };
+            assert_eq!(d3d12::to_unorm(input, n), expected, "{bits:08x} {n}");
+        }
+    }
+}
+
+/// The DXGI conversion previously rounded the exact widened f32 product.
+/// Preserve that rule, including its truncation through u64 for wide fields.
+#[test]
+fn dxgi_unorm_matches_previous_widened_rounding() {
+    use kikizake::model::dxgiconv::to_unorm;
+    for n in 0..64u32 {
+        let mask = (1u64 << n) - 1;
+        let scale = mask as f32;
+        let check = |v: f32| {
+            let want = if v.is_nan() {
+                0
+            } else {
+                let p = f64::from(v.clamp(0.0, 1.0) * scale);
+                let floor = p.floor();
+                let d = p - floor;
+                let code = floor as u64;
+                (if d > 0.5 || d == 0.5 && code % 2 == 1 { code + 1 } else { code }) as u32
+            };
+            assert_eq!(to_unorm(v, n), want, "{n} {:08x}", v.to_bits());
+        };
+        for sign in [0, 0x8000_0000] {
+            for exponent in 0..=255u32 {
+                for mantissa in [0, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                    check(f32::from_bits(sign | exponent << 23 | mantissa));
+                }
+            }
+        }
+        for v in [0.0, -0.0, 0.5, -0.5, 1.0, -1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            for x in [v.next_down(), v, v.next_up()] {
+                check(x);
+            }
+        }
+        if n != 0 {
+            for code in [0, 1, 2, 3, mask / 2, mask.saturating_sub(1), mask] {
+                let v = ((code as f64 + 0.5) / f64::from(scale)) as f32;
+                for x in [v.next_down(), v, v.next_up()] {
+                    check(x);
+                }
+            }
         }
     }
 }

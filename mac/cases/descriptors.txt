@@ -1,0 +1,7154 @@
+# kikizake-mac suite descriptors (mac/README.md). Made by `kikizake-mac gen descriptors`.
+case closed-0
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-1
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-2
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-3
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-4
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-5
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-6
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-7
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-8
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-9
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-10
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-11
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-12
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-13
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-14
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-15
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-16
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-17
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-18
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-19
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-20
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-21
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-22
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-23
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-24
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-25
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-26
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-27
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-28
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-29
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-30
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-31
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-32
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-33
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-34
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-35
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-36
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-37
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-38
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-39
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-40
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-41
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-42
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-43
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-44
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-45
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-46
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-47
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-48
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-49
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-50
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case closed-51
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-0
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-1
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-2
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-3
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-4
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-5
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-6
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-7
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-8
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-9
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-10
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-11
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-12
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-13
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-14
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-15
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-16
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-17
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-18
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-19
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-20
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-21
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-22
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-23
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-24
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-25
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-26
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-27
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-28
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-29
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-30
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-31
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-32
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-33
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-34
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-35
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-36
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-37
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-38
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-39
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-40
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-41
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-42
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-43
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-44
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-45
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-46
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-47
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-48
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-49
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-50
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-only-51
+open a 0x201 0644
+write 3 hello
+close 3
+open a 0 0
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-0
+open a 0x201 0644
+write 3 hello
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-1
+open a 0x201 0644
+write 3 hello
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-2
+open a 0x201 0644
+write 3 hello
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-3
+open a 0x201 0644
+write 3 hello
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-4
+open a 0x201 0644
+write 3 hello
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-5
+open a 0x201 0644
+write 3 hello
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-6
+open a 0x201 0644
+write 3 hello
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-7
+open a 0x201 0644
+write 3 hello
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-8
+open a 0x201 0644
+write 3 hello
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-9
+open a 0x201 0644
+write 3 hello
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-10
+open a 0x201 0644
+write 3 hello
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-11
+open a 0x201 0644
+write 3 hello
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-12
+open a 0x201 0644
+write 3 hello
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-13
+open a 0x201 0644
+write 3 hello
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-14
+open a 0x201 0644
+write 3 hello
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-15
+open a 0x201 0644
+write 3 hello
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-16
+open a 0x201 0644
+write 3 hello
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-17
+open a 0x201 0644
+write 3 hello
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-18
+open a 0x201 0644
+write 3 hello
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-19
+open a 0x201 0644
+write 3 hello
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-20
+open a 0x201 0644
+write 3 hello
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-21
+open a 0x201 0644
+write 3 hello
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-22
+open a 0x201 0644
+write 3 hello
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-23
+open a 0x201 0644
+write 3 hello
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-24
+open a 0x201 0644
+write 3 hello
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-25
+open a 0x201 0644
+write 3 hello
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-26
+open a 0x201 0644
+write 3 hello
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-27
+open a 0x201 0644
+write 3 hello
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-28
+open a 0x201 0644
+write 3 hello
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-29
+open a 0x201 0644
+write 3 hello
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-30
+open a 0x201 0644
+write 3 hello
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-31
+open a 0x201 0644
+write 3 hello
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-32
+open a 0x201 0644
+write 3 hello
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-33
+open a 0x201 0644
+write 3 hello
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-34
+open a 0x201 0644
+write 3 hello
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-35
+open a 0x201 0644
+write 3 hello
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-36
+open a 0x201 0644
+write 3 hello
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-37
+open a 0x201 0644
+write 3 hello
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-38
+open a 0x201 0644
+write 3 hello
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-39
+open a 0x201 0644
+write 3 hello
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-40
+open a 0x201 0644
+write 3 hello
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-41
+open a 0x201 0644
+write 3 hello
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-42
+open a 0x201 0644
+write 3 hello
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-43
+open a 0x201 0644
+write 3 hello
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-44
+open a 0x201 0644
+write 3 hello
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-45
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-46
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-47
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-48
+open a 0x201 0644
+write 3 hello
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-49
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-50
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case write-only-51
+open a 0x201 0644
+write 3 hello
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-0
+open a 0x202 0644
+write 3 hello
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-1
+open a 0x202 0644
+write 3 hello
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-2
+open a 0x202 0644
+write 3 hello
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-3
+open a 0x202 0644
+write 3 hello
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-4
+open a 0x202 0644
+write 3 hello
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-5
+open a 0x202 0644
+write 3 hello
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-6
+open a 0x202 0644
+write 3 hello
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-7
+open a 0x202 0644
+write 3 hello
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-8
+open a 0x202 0644
+write 3 hello
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-9
+open a 0x202 0644
+write 3 hello
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-10
+open a 0x202 0644
+write 3 hello
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-11
+open a 0x202 0644
+write 3 hello
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-12
+open a 0x202 0644
+write 3 hello
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-13
+open a 0x202 0644
+write 3 hello
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-14
+open a 0x202 0644
+write 3 hello
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-15
+open a 0x202 0644
+write 3 hello
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-16
+open a 0x202 0644
+write 3 hello
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-17
+open a 0x202 0644
+write 3 hello
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-18
+open a 0x202 0644
+write 3 hello
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-19
+open a 0x202 0644
+write 3 hello
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-20
+open a 0x202 0644
+write 3 hello
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-21
+open a 0x202 0644
+write 3 hello
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-22
+open a 0x202 0644
+write 3 hello
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-23
+open a 0x202 0644
+write 3 hello
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-24
+open a 0x202 0644
+write 3 hello
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-25
+open a 0x202 0644
+write 3 hello
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-26
+open a 0x202 0644
+write 3 hello
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-27
+open a 0x202 0644
+write 3 hello
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-28
+open a 0x202 0644
+write 3 hello
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-29
+open a 0x202 0644
+write 3 hello
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-30
+open a 0x202 0644
+write 3 hello
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-31
+open a 0x202 0644
+write 3 hello
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-32
+open a 0x202 0644
+write 3 hello
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-33
+open a 0x202 0644
+write 3 hello
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-34
+open a 0x202 0644
+write 3 hello
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-35
+open a 0x202 0644
+write 3 hello
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-36
+open a 0x202 0644
+write 3 hello
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-37
+open a 0x202 0644
+write 3 hello
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-38
+open a 0x202 0644
+write 3 hello
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-39
+open a 0x202 0644
+write 3 hello
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-40
+open a 0x202 0644
+write 3 hello
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-41
+open a 0x202 0644
+write 3 hello
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-42
+open a 0x202 0644
+write 3 hello
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-43
+open a 0x202 0644
+write 3 hello
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-44
+open a 0x202 0644
+write 3 hello
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-45
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-46
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-47
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-48
+open a 0x202 0644
+write 3 hello
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-49
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-50
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case read-write-51
+open a 0x202 0644
+write 3 hello
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-0
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-1
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-2
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-3
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-4
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-5
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-6
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-7
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-8
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-9
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-10
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-11
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-12
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-13
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-14
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-15
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-16
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-17
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-18
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-19
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-20
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-21
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-22
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-23
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-24
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-25
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-26
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-27
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-28
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-29
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-30
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-31
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-32
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-33
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-34
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-35
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-36
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-37
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-38
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-39
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-40
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-41
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-42
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-43
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-44
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-45
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-46
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-47
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-48
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-49
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-50
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case append-51
+open a 0x20a 0644
+write 3 hello
+lseek 3 1 0
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-0
+mkdir a 0755
+open a 0 0
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-1
+mkdir a 0755
+open a 0 0
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-2
+mkdir a 0755
+open a 0 0
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-3
+mkdir a 0755
+open a 0 0
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-4
+mkdir a 0755
+open a 0 0
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-5
+mkdir a 0755
+open a 0 0
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-6
+mkdir a 0755
+open a 0 0
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-7
+mkdir a 0755
+open a 0 0
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-8
+mkdir a 0755
+open a 0 0
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-9
+mkdir a 0755
+open a 0 0
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-10
+mkdir a 0755
+open a 0 0
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-11
+mkdir a 0755
+open a 0 0
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-12
+mkdir a 0755
+open a 0 0
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-13
+mkdir a 0755
+open a 0 0
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-14
+mkdir a 0755
+open a 0 0
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-15
+mkdir a 0755
+open a 0 0
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-16
+mkdir a 0755
+open a 0 0
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-17
+mkdir a 0755
+open a 0 0
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-18
+mkdir a 0755
+open a 0 0
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-19
+mkdir a 0755
+open a 0 0
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-20
+mkdir a 0755
+open a 0 0
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-21
+mkdir a 0755
+open a 0 0
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-22
+mkdir a 0755
+open a 0 0
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-23
+mkdir a 0755
+open a 0 0
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-24
+mkdir a 0755
+open a 0 0
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-25
+mkdir a 0755
+open a 0 0
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-26
+mkdir a 0755
+open a 0 0
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-27
+mkdir a 0755
+open a 0 0
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-28
+mkdir a 0755
+open a 0 0
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-29
+mkdir a 0755
+open a 0 0
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-30
+mkdir a 0755
+open a 0 0
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-31
+mkdir a 0755
+open a 0 0
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-32
+mkdir a 0755
+open a 0 0
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-33
+mkdir a 0755
+open a 0 0
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-34
+mkdir a 0755
+open a 0 0
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-35
+mkdir a 0755
+open a 0 0
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-36
+mkdir a 0755
+open a 0 0
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-37
+mkdir a 0755
+open a 0 0
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-38
+mkdir a 0755
+open a 0 0
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-39
+mkdir a 0755
+open a 0 0
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-40
+mkdir a 0755
+open a 0 0
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-41
+mkdir a 0755
+open a 0 0
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-42
+mkdir a 0755
+open a 0 0
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-43
+mkdir a 0755
+open a 0 0
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-44
+mkdir a 0755
+open a 0 0
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-45
+mkdir a 0755
+open a 0 0
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-46
+mkdir a 0755
+open a 0 0
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-47
+mkdir a 0755
+open a 0 0
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-48
+mkdir a 0755
+open a 0 0
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-49
+mkdir a 0755
+open a 0 0
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-50
+mkdir a 0755
+open a 0 0
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case directory-51
+mkdir a 0755
+open a 0 0
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-0
+pipe
+fcntl 3 4 4
+write 4 hello
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-1
+pipe
+fcntl 3 4 4
+write 4 hello
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-2
+pipe
+fcntl 3 4 4
+write 4 hello
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-3
+pipe
+fcntl 3 4 4
+write 4 hello
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-4
+pipe
+fcntl 3 4 4
+write 4 hello
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-5
+pipe
+fcntl 3 4 4
+write 4 hello
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-6
+pipe
+fcntl 3 4 4
+write 4 hello
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-7
+pipe
+fcntl 3 4 4
+write 4 hello
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-8
+pipe
+fcntl 3 4 4
+write 4 hello
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-9
+pipe
+fcntl 3 4 4
+write 4 hello
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-10
+pipe
+fcntl 3 4 4
+write 4 hello
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-11
+pipe
+fcntl 3 4 4
+write 4 hello
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-12
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-13
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-14
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-15
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-16
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-17
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-18
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-19
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-20
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-21
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-22
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-23
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-24
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-25
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-26
+pipe
+fcntl 3 4 4
+write 4 hello
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-27
+pipe
+fcntl 3 4 4
+write 4 hello
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-28
+pipe
+fcntl 3 4 4
+write 4 hello
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-29
+pipe
+fcntl 3 4 4
+write 4 hello
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-30
+pipe
+fcntl 3 4 4
+write 4 hello
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-31
+pipe
+fcntl 3 4 4
+write 4 hello
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-32
+pipe
+fcntl 3 4 4
+write 4 hello
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-33
+pipe
+fcntl 3 4 4
+write 4 hello
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-34
+pipe
+fcntl 3 4 4
+write 4 hello
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-35
+pipe
+fcntl 3 4 4
+write 4 hello
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-36
+pipe
+fcntl 3 4 4
+write 4 hello
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-37
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-38
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-39
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-40
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-41
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-42
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-43
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-44
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-45
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-46
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-47
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-48
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-49
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-50
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-read-51
+pipe
+fcntl 3 4 4
+write 4 hello
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-0
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-1
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-2
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-3
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-4
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-5
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-6
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-7
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-8
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-9
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-10
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-11
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-12
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-13
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-14
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-15
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-16
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-17
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-18
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-19
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-20
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-21
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-22
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-23
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-24
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-25
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-26
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-27
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-28
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-29
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-30
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-31
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-32
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-33
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-34
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-35
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-36
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-37
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-38
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-39
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-40
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-41
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-42
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-43
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-44
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-45
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-46
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-47
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-48
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-49
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-50
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-write-51
+pipe
+dup2 4 5
+dup2 3 4
+dup2 5 3
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-0
+pipe
+write 4 hello
+close 4
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-1
+pipe
+write 4 hello
+close 4
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-2
+pipe
+write 4 hello
+close 4
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-3
+pipe
+write 4 hello
+close 4
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-4
+pipe
+write 4 hello
+close 4
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-5
+pipe
+write 4 hello
+close 4
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-6
+pipe
+write 4 hello
+close 4
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-7
+pipe
+write 4 hello
+close 4
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-8
+pipe
+write 4 hello
+close 4
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-9
+pipe
+write 4 hello
+close 4
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-10
+pipe
+write 4 hello
+close 4
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-11
+pipe
+write 4 hello
+close 4
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-12
+pipe
+write 4 hello
+close 4
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-13
+pipe
+write 4 hello
+close 4
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-14
+pipe
+write 4 hello
+close 4
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-15
+pipe
+write 4 hello
+close 4
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-16
+pipe
+write 4 hello
+close 4
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-17
+pipe
+write 4 hello
+close 4
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-18
+pipe
+write 4 hello
+close 4
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-19
+pipe
+write 4 hello
+close 4
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-20
+pipe
+write 4 hello
+close 4
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-21
+pipe
+write 4 hello
+close 4
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-22
+pipe
+write 4 hello
+close 4
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-23
+pipe
+write 4 hello
+close 4
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-24
+pipe
+write 4 hello
+close 4
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-25
+pipe
+write 4 hello
+close 4
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-26
+pipe
+write 4 hello
+close 4
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-27
+pipe
+write 4 hello
+close 4
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-28
+pipe
+write 4 hello
+close 4
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-29
+pipe
+write 4 hello
+close 4
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-30
+pipe
+write 4 hello
+close 4
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-31
+pipe
+write 4 hello
+close 4
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-32
+pipe
+write 4 hello
+close 4
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-33
+pipe
+write 4 hello
+close 4
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-34
+pipe
+write 4 hello
+close 4
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-35
+pipe
+write 4 hello
+close 4
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-36
+pipe
+write 4 hello
+close 4
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-37
+pipe
+write 4 hello
+close 4
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-38
+pipe
+write 4 hello
+close 4
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-39
+pipe
+write 4 hello
+close 4
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-40
+pipe
+write 4 hello
+close 4
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-41
+pipe
+write 4 hello
+close 4
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-42
+pipe
+write 4 hello
+close 4
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-43
+pipe
+write 4 hello
+close 4
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-44
+pipe
+write 4 hello
+close 4
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-45
+pipe
+write 4 hello
+close 4
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-46
+pipe
+write 4 hello
+close 4
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-47
+pipe
+write 4 hello
+close 4
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-48
+pipe
+write 4 hello
+close 4
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-49
+pipe
+write 4 hello
+close 4
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-50
+pipe
+write 4 hello
+close 4
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-ended-51
+pipe
+write 4 hello
+close 4
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-0
+pipe
+fcntl 3 4 4
+read 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-1
+pipe
+fcntl 3 4 4
+read 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-2
+pipe
+fcntl 3 4 4
+read 3 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-3
+pipe
+fcntl 3 4 4
+write 3 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-4
+pipe
+fcntl 3 4 4
+write 3 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-5
+pipe
+fcntl 3 4 4
+pread 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-6
+pipe
+fcntl 3 4 4
+pread 3 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-7
+pipe
+fcntl 3 4 4
+pread 3 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-8
+pipe
+fcntl 3 4 4
+pread 3 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-9
+pipe
+fcntl 3 4 4
+pwrite 3 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-10
+pipe
+fcntl 3 4 4
+pwrite 3 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-11
+pipe
+fcntl 3 4 4
+pwrite 3 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-12
+pipe
+fcntl 3 4 4
+lseek 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-13
+pipe
+fcntl 3 4 4
+lseek 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-14
+pipe
+fcntl 3 4 4
+lseek 3 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-15
+pipe
+fcntl 3 4 4
+lseek 3 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-16
+pipe
+fcntl 3 4 4
+lseek 3 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-17
+pipe
+fcntl 3 4 4
+lseek 3 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-18
+pipe
+fcntl 3 4 4
+lseek 3 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-19
+pipe
+fcntl 3 4 4
+lseek 3 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-20
+pipe
+fcntl 3 4 4
+lseek 3 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-21
+pipe
+fcntl 3 4 4
+lseek 3 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-22
+pipe
+fcntl 3 4 4
+lseek 3 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-23
+pipe
+fcntl 3 4 4
+lseek 3 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-24
+pipe
+fcntl 3 4 4
+lseek 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-25
+pipe
+fcntl 3 4 4
+lseek 3 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-26
+pipe
+fcntl 3 4 4
+lseek 3 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-27
+pipe
+fcntl 3 4 4
+ftruncate 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-28
+pipe
+fcntl 3 4 4
+ftruncate 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-29
+pipe
+fcntl 3 4 4
+ftruncate 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-30
+pipe
+fcntl 3 4 4
+fstat 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-31
+pipe
+fcntl 3 4 4
+dup 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-32
+pipe
+fcntl 3 4 4
+dup2 3 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-33
+pipe
+fcntl 3 4 4
+dup2 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-34
+pipe
+fcntl 3 4 4
+dup2 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-35
+pipe
+fcntl 3 4 4
+dup2 3 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-36
+pipe
+fcntl 3 4 4
+close 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-37
+pipe
+fcntl 3 4 4
+fcntl 3 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-38
+pipe
+fcntl 3 4 4
+fcntl 3 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-39
+pipe
+fcntl 3 4 4
+fcntl 3 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-40
+pipe
+fcntl 3 4 4
+fcntl 3 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-41
+pipe
+fcntl 3 4 4
+fcntl 3 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-42
+pipe
+fcntl 3 4 4
+fcntl 3 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-43
+pipe
+fcntl 3 4 4
+fcntl 3 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-44
+pipe
+fcntl 3 4 4
+fcntl 3 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-45
+pipe
+fcntl 3 4 4
+fcntl 3 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-46
+pipe
+fcntl 3 4 4
+fcntl 3 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-47
+pipe
+fcntl 3 4 4
+fcntl 3 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-48
+pipe
+fcntl 3 4 4
+fcntl 3 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-49
+pipe
+fcntl 3 4 4
+fcntl 3 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-50
+pipe
+fcntl 3 4 4
+fcntl 3 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case pipe-empty-51
+pipe
+fcntl 3 4 4
+fcntl 3 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-0
+read -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-1
+read -1 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-2
+read -1 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-3
+write -1 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-4
+write -1 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-5
+pread -1 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-6
+pread -1 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-7
+pread -1 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-8
+pread -1 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-9
+pwrite -1 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-10
+pwrite -1 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-11
+pwrite -1 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-12
+lseek -1 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-13
+lseek -1 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-14
+lseek -1 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-15
+lseek -1 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-16
+lseek -1 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-17
+lseek -1 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-18
+lseek -1 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-19
+lseek -1 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-20
+lseek -1 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-21
+lseek -1 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-22
+lseek -1 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-23
+lseek -1 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-24
+lseek -1 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-25
+lseek -1 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-26
+lseek -1 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-27
+ftruncate -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-28
+ftruncate -1 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-29
+ftruncate -1 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-30
+fstat -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-31
+dup -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-32
+dup2 -1 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-33
+dup2 -1 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-34
+dup2 -1 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-35
+dup2 -1 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-36
+close -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-37
+fcntl -1 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-38
+fcntl -1 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-39
+fcntl -1 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-40
+fcntl -1 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-41
+fcntl -1 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-42
+fcntl -1 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-43
+fcntl -1 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-44
+fcntl -1 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-45
+fcntl -1 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-46
+fcntl -1 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-47
+fcntl -1 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-48
+fcntl -1 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-49
+fcntl -1 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-50
+fcntl -1 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case negative-51
+fcntl -1 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-0
+read 100000 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-1
+read 100000 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-2
+read 100000 64
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-3
+write 100000 ''
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-4
+write 100000 wxyz
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-5
+pread 100000 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-6
+pread 100000 3 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-7
+pread 100000 3 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-8
+pread 100000 3 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-9
+pwrite 100000 xy 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-10
+pwrite 100000 xy 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-11
+pwrite 100000 xy -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-12
+lseek 100000 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-13
+lseek 100000 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-14
+lseek 100000 -2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-15
+lseek 100000 -9 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-16
+lseek 100000 0 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-17
+lseek 100000 7 2
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-18
+lseek 100000 -1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-19
+lseek 100000 0 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-20
+lseek 100000 0 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-21
+lseek 100000 9 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-22
+lseek 100000 9 4
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-23
+lseek 100000 0 5
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-24
+lseek 100000 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-25
+lseek 100000 0x7fffffffffffffff 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-26
+lseek 100000 0x7fffffffffffffff 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-27
+ftruncate 100000 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-28
+ftruncate 100000 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-29
+ftruncate 100000 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-30
+fstat 100000
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-31
+dup 100000
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-32
+dup2 100000 100000
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-33
+dup2 100000 9
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-34
+dup2 100000 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-35
+dup2 100000 0x7fffffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-36
+close 100000
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-37
+fcntl 100000 0 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-38
+fcntl 100000 0 7
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-39
+fcntl 100000 0 -1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-40
+fcntl 100000 67 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-41
+fcntl 100000 1 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-42
+fcntl 100000 2 1
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-43
+fcntl 100000 2 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-44
+fcntl 100000 3 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-45
+fcntl 100000 4 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-46
+fcntl 100000 4 8
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-47
+fcntl 100000 4 0xffff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-48
+fcntl 100000 999 0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-49
+fcntl 100000 4 3
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-50
+fcntl 100000 4 0x4000ff
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case large-51
+fcntl 100000 4 0xc0
+lseek 3 0 1
+fcntl 3 1 0
+fcntl 3 3 0
+fstat 3
+fcntl 4 1 0
+fcntl 9 1 0
+end
+case lowest-number
+open a 0x202 0644
+open b 0x202 0644
+open c 0x202 0644
+close 4
+dup 3
+close 3
+close 5
+pipe
+dup 4
+end
+case dup-shares-offset
+open a 0x202 0644
+write 3 abcdef
+dup 3
+lseek 4 1 0
+read 3 2
+read 4 2
+lseek 3 0 1
+end
+case dup-shares-flags
+open a 0x202 0644
+dup 3
+fcntl 4 4 8
+fcntl 3 3 0
+fcntl 4 2 1
+fcntl 3 1 0
+fcntl 4 1 0
+end
+case two-opens-own-offsets
+open a 0x202 0644
+write 3 abcdef
+open a 0 0
+read 4 2
+lseek 3 0 1
+lseek 4 0 1
+end
+case dup-clears-cloexec
+open a 0x1000202 0644
+fcntl 3 1 0
+dup 3
+fcntl 4 1 0
+fcntl 3 67 0
+fcntl 5 1 0
+dup2 3 6
+fcntl 6 1 0
+dup2 3 3
+fcntl 3 1 0
+end
+case dup2-replaces
+open a 0x202 0644
+write 3 abc
+open b 0x202 0644
+dup2 3 4
+fstat 4
+close 3
+fstat 4
+lseek 4 0 1
+end
+case append-moves-offset
+open a 0x202 0644
+write 3 abcdef
+fcntl 3 4 8
+lseek 3 1 0
+write 3 XY
+lseek 3 0 1
+pread 3 64 0
+end
+case append-pwrite
+open a 0x20a 0644
+write 3 abcdef
+pwrite 3 XY 1
+pread 3 64 0
+lseek 3 0 1
+end
+case hole-reads-zero
+open a 0x202 0644
+lseek 3 5 0
+write 3 x
+pread 3 64 0
+ftruncate 3 2
+ftruncate 3 8
+pread 3 64 0
+end
+case truncate-keeps-offset
+open a 0x202 0644
+write 3 abcdef
+ftruncate 3 2
+lseek 3 0 1
+write 3 z
+pread 3 64 0
+end
+case pipe-order
+pipe
+write 4 abc
+write 4 def
+read 3 2
+read 3 9
+close 4
+read 3 1
+end
+case pipe-two-writers
+pipe
+dup 4
+write 4 a
+close 4
+write 5 b
+fcntl 3 4 4
+read 3 9
+read 3 9
+close 5
+read 3 9
+end
+case pipe-wrong-ends
+pipe
+read 4 1
+write 3 x
+lseek 3 0 0
+pread 3 1 0
+pwrite 4 x 0
+ftruncate 4 0
+end
+case pipe-stat
+pipe
+fstat 3
+write 4 abc
+fstat 3
+fstat 4
+close 4
+fstat 3
+end
+case open-nonblock
+open a 0x206 0644
+fcntl 3 3 0
+fcntl 3 4 0
+fcntl 3 3 0
+end
+case table-full
+open a 0x202 0644
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+dup 3
+fcntl 3 0 62
+close 62
+fcntl 3 0 63
+fcntl 3 0 63
+fcntl 3 0 64
+dup2 3 63
+dup2 3 64
+dup2 3 62
+close 62
+pipe
+fstat 62
+dup 9
+pipe
+dup 3
+dup 64
+dup 100
+fcntl 3 0 0
+fcntl 3 0 64
+fcntl 3 67 0
+dup2 3 5
+open a 0 0
+open b 0 0
+open b 0x201 0644
+open b 3 0
+open b 0x100200 0
+open '' 0 0
+lstat b
+close 40
+open b 0x201 0644
+fstat 40
+end
+case close-on-exec
+open a 0x1000202 0644
+fcntl 3 2 2
+fcntl 3 1 0
+fcntl 3 2 3
+fcntl 3 1 0
+fcntl 3 2 0
+fcntl 3 1 0
+end
