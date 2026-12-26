@@ -3,7 +3,38 @@
 use kikizake::model::gdi::{Gdi, Slot, Surf};
 use pairs::zip_eq;
 
+mod casefile;
 mod pairs;
+
+/// #655. Compare the model with the existing x86 record. The in-bounds
+/// control repeats the last visible row to complete the second box.
+#[test]
+fn fitted_mixed_packed_last_box() {
+    use kikizake::model::{Fitted, ModelContext, gdi::default_palette, run_case};
+    let generated = kikizake::generators::suite("stretch").unwrap();
+    let case = kikizake::case::parse_cases(casefile::input_case(&generated, "random-70"));
+    let recorded = include_str!("../golden/stretch-32/stdout.txt").replace("\r\n", "\n");
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Answered };
+    ctx.evaluate(|| {
+        let actual = run_case(case.first().unwrap()).unwrap();
+        assert_eq!(actual, casefile::golden_case(&recorded, "random-70"));
+
+        let mut g = Gdi::new();
+        let mut src = Surf::new(2, 4, 4, false, false, default_palette(4));
+        for (y, [a, b]) in zip_eq(0..4, [[1, 6], [5, 11], [12, 6], [12, 6]]) {
+            src.set(0, y, a);
+            src.set(1, y, b);
+        }
+        let mut dst = Slot::new(Surf::new(12, 5, 4, false, true, default_palette(4)));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 5, 3, 7, 2, 1, 1, 0, -2, 4, 0xcc0020).unwrap());
+        let out = &g.slots[0].as_ref().unwrap().s;
+        assert_eq!((5..12).map(|x| out.get(x, 3)).collect::<Vec<_>>(), [11, 10, 11, 10, 9, 0, 9]);
+        assert_eq!((5..12).map(|x| out.get(x, 4)).collect::<Vec<_>>(), [0, 0, 12, 12, 12, 12, 12]);
+    });
+}
 
 fn row() -> Gdi {
     let mut g = Gdi::new();
