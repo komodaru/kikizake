@@ -15,6 +15,7 @@ import subprocess
 REPO = "komodaru/kikizake"
 ISSUE_ARTIFACT = f"repos/{REPO}/issues/676/artifacts/1"
 MAIN = f"repos/{REPO}/git/ref/heads/main"
+COMPARE = f"repos/{REPO}/compare/"
 ARTIFACT_ID = 841413
 API_VERSION = "2026-03-10"
 # Local publication budget, not a claimed GitHub API limit.
@@ -61,28 +62,41 @@ def artifact(response):
     return item
 
 
+def dashboard_sha(html):
+    match = re.search(rf"https://github\.com/{REPO}/commit/([0-9a-f]{{40}})", html)
+    return match[1] if match else None
+
+
+def is_ancestor(request, ancestor, descendant):
+    if ancestor == descendant:
+        return True
+    comparison = request("GET", f"{COMPARE}{ancestor}...{descendant}")
+    return comparison.get("status") == "ahead"
+
+
 def publish(directory, sha, run_id, request=github):
     html = read_body(directory, sha, run_id)
+    main_sha = request("GET", MAIN)["object"]["sha"]
+    if not is_ancestor(request, sha, main_sha):
+        return "run is not inside current main: no issue write"
 
-    def current():
-        return request("GET", MAIN)["object"]["sha"] == sha
-
-    if not current():
-        return "stale main run: no issue write"
     before = artifact(request("GET", ISSUE_ARTIFACT))
     if before["body"] == html:
         return "dashboard already current: no issue write"
-    # Main may advance while a previous run is downloading its report.
-    # The publishing job is also serialized to prevent old runs overwriting newer ones.
-    if not current():
-        return "main advanced before publication: no issue write"
+    published_sha = dashboard_sha(before["body"])
+    if published_sha is None:
+        return "published dashboard lacks a verified revision: no issue write"
+    if not is_ancestor(request, published_sha, sha):
+        return "published dashboard is newer: no issue write"
+
     response = request("PATCH", ISSUE_ARTIFACT, {"body": html})
     if (response["id"] != ARTIFACT_ID or response["number"] != 1
             or response["type"] != "embedded_html" or response["body"] != html):
         raise ValueError("GitHub did not confirm the exact dashboard revision")
     if artifact(request("GET", ISSUE_ARTIFACT))["body"] != html:
         raise ValueError("published dashboard readback differs")
-    return f"published and verified {sha[:12]} in Issue #676 artifact 1"
+    currency = "current main" if sha == main_sha else f"newest verified main, main is {main_sha[:12]}"
+    return f"published and verified {sha[:12]} in Issue #676 artifact 1 ({currency})"
 
 
 def main():

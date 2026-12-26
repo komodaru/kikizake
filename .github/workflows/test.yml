@@ -85,7 +85,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: /tools/api-ledger/publish_issue_dashboard.py
           sparse-checkout-cone-mode: false
-      - name: Publish verified current ledger to Issue 676
+      - name: Publish the newest verified ledger to Issue 676
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
