@@ -1636,11 +1636,11 @@ impl Gdi {
         }
         if super::arch() == 32 && k != ks && rop == 0xcc0020
             && (sx, sy, sw, sh) == (0, 0, src.w, src.h)
-            && let Some((left, image)) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
+            && let Some((left, top, image)) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
         {
-            let width = image.w;
+            let area = (left, top, image.w, image.h);
             let temp = Slot::new(image);
-            return Self::paint(filled_mut(&mut self.slots, k)?, (left, y, width, h), Some((&temp, 0, 0)), rop, false);
+            return Self::paint(filled_mut(&mut self.slots, k)?, area, Some((&temp, 0, 0)), rop, false);
         }
         let small_16_reduction = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
             && rop.to_le_bytes()[2] == 0xcc

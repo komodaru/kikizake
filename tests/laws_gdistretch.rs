@@ -974,8 +974,8 @@ fn mono_sequence() -> impl FnMut() -> u32 {
     }
 }
 
-fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh, width, h]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
-    let w = width.abs();
+fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh, width, height]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
+    let (w, h) = (width.abs(), height.abs());
     let dx = i32::try_from(next() % 16).unwrap();
     let dy = i32::try_from(next() % 16).unwrap();
     let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
@@ -990,8 +990,9 @@ fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh
     dst.mode = 4;
     g.slots[0] = Some(dst);
     g.slots[1] = Some(Slot::new(src));
-    let start = if width < 0 { dx + w - 1 } else { dx };
-    assert!(g.stretch(0, start, dy, width, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    let x0 = if width < 0 { dx + w - 1 } else { dx };
+    let y0 = if height < 0 { dy + h - 1 } else { dy };
+    assert!(g.stretch(0, x0, y0, width, height, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
     let out = &g.slots[0].as_ref().unwrap().s;
     for y in 0..h {
         for x in 0..w {
@@ -1002,7 +1003,7 @@ fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh
 }
 
 /// #655. One transfer per tuple with at least one growing axis.
-fn mono_to_rgb_grid(format: (u32, bool), reverse: bool, expected: [u32; 3]) {
+fn mono_to_rgb_grid(format: (u32, bool), [sign_x, sign_y]: [i32; 2], expected: [u32; 3]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
@@ -1020,7 +1021,7 @@ fn mono_to_rgb_grid(format: (u32, bool), reverse: bool, expected: [u32; 3]) {
                         cases += 1;
                         let direction = if sw > w { 1 } else if sh > h { 2 } else { 0 };
                         let hash = &mut hashes[direction];
-                        mono_case(format, &mut next, [sw, sh, if reverse { -w } else { w }, h], cases, hash, &mut count);
+                        mono_case(format, &mut next, [sw, sh, sign_x * w, sign_y * h], cases, hash, &mut count);
                     }
                 }
             }
@@ -1033,24 +1034,28 @@ fn mono_to_rgb_grid(format: (u32, bool), reverse: bool, expected: [u32; 3]) {
 
 #[test]
 fn rgb_mono_halftone() {
-    mono_to_rgb_grid((32, false), false, [0x27833df0, 0xba58eb3c, 0xaf3a1410]);
+    mono_to_rgb_grid((32, false), [1, 1], [0x27833df0, 0xba58eb3c, 0xaf3a1410]);
 }
 
 #[test]
 fn rgb16_mono_halftone() {
-    mono_to_rgb_grid((16, false), false, [0x253ece2e, 0xd833f919, 0xde7d5b33]);
-    mono_to_rgb_grid((16, true), false, [0x7b1e424e, 0x3eecd059, 0xeaa617b3]);
+    mono_to_rgb_grid((16, false), [1, 1], [0x253ece2e, 0xd833f919, 0xde7d5b33]);
+    mono_to_rgb_grid((16, true), [1, 1], [0x7b1e424e, 0x3eecd059, 0xeaa617b3]);
 }
 
 #[test]
 fn reversed_rgb16_mono_halftone() {
-    mono_to_rgb_grid((16, false), true, [0xf621b664, 0x3960f9d0, 0x1049b451]);
-    mono_to_rgb_grid((16, true), true, [0x245f8724, 0xb2f0a9f0, 0xbc1c1771]);
+    mono_to_rgb_grid((16, false), [-1, 1], [0xf621b664, 0x3960f9d0, 0x1049b451]);
+    mono_to_rgb_grid((16, true), [-1, 1], [0x245f8724, 0xb2f0a9f0, 0xbc1c1771]);
+    mono_to_rgb_grid((16, false), [1, -1], [0xdc052b7c, 0xd2cd51d0, 0x4ed27df0]);
+    mono_to_rgb_grid((16, true), [1, -1], [0x6d89f63c, 0xe7656b30, 0xf09c3670]);
+    mono_to_rgb_grid((16, false), [-1, -1], [0x18999ce2, 0x5939899b, 0x1529238f]);
+    mono_to_rgb_grid((16, true), [-1, -1], [0x184bb942, 0x855df25b, 0xaf2feb2f]);
 }
 
 #[test]
 fn indexed8_mono_halftone() {
-    mono_to_rgb_grid((8, false), false, [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
+    mono_to_rgb_grid((8, false), [1, 1], [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
 }
 
 fn vga_to_mono([sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
