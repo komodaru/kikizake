@@ -29,6 +29,12 @@ class Golden(unittest.TestCase):
             self.assertIsNone(golden.reference_error(directory, digest))
             (directory / "stdout.txt").write_bytes(b"kikizake gdi\ncase one\n")
             self.assertIn("without terminal done", golden.reference_error(directory, digest))
+            for bad in (b"done\n", b"kikizake \ndone\n", b"case one\ndone\n"):
+                (directory / "stdout.txt").write_bytes(bad)
+                self.assertIn("without suite header", golden.reference_error(directory, digest))
+            for bad in (b"undone\n", b"done", b"done\ncase two\n", b"done\r"):
+                (directory / "stdout.txt").write_bytes(b"kikizake gdi\n" + bad)
+                self.assertIn("without terminal done", golden.reference_error(directory, digest))
             (directory / "exit").write_text("139")
             self.assertIsNone(golden.reference_error(directory, digest))
             (directory / "exit").write_text("0")

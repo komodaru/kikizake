@@ -55,10 +55,11 @@ def measurement_error(directory):
     if int(status) == 0:
         ending = (b"\ndone\n", b"\ndone\r\n")
         with open(stdout, "rb") as output:
+            header = output.readline()
+            if not re.fullmatch(rb"kikizake \S+\r?\n", header):
+                return "incomplete measurement (exit 0 without suite header)"
             output.seek(max(0, size - len(ending[1])))
             tail = output.read()
-        if size <= len(ending[1]):
-            tail = b"\n" + tail
         if not tail.endswith(ending):
             return "incomplete measurement (exit 0 without terminal done)"
     return None
