@@ -144,6 +144,39 @@ NATIVE_API_TESTS = {
             CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
         """,
     },
+    "tests/windows_threading_sync_api.rs": {
+        "critical_sections_srw_locks_condition_variables_init_once_and_slists_execute": """
+            AcquireSRWLockExclusive AcquireSRWLockShared DeleteCriticalSection EnterCriticalSection
+            InitOnceBeginInitialize InitOnceComplete InitOnceExecuteOnce InitOnceInitialize
+            InitializeConditionVariable InitializeCriticalSection InitializeCriticalSectionAndSpinCount InitializeCriticalSectionEx
+            InitializeSListHead InitializeSRWLock InterlockedFlushSList InterlockedPopEntrySList
+            InterlockedPushEntrySList InterlockedPushListSListEx LeaveCriticalSection QueryDepthSList
+            ReleaseSRWLockExclusive ReleaseSRWLockShared SetCriticalSectionSpinCount SleepConditionVariableCS
+            SleepConditionVariableSRW TryAcquireSRWLockExclusive TryAcquireSRWLockShared TryEnterCriticalSection
+            WakeAllConditionVariable WakeConditionVariable
+        """,
+        "events_mutexes_semaphores_and_wait_functions_execute": """
+            CreateEventA CreateEventExA CreateEventExW CreateEventW
+            CreateMutexA CreateMutexExA CreateMutexExW CreateMutexW
+            CreateSemaphoreA CreateSemaphoreExA CreateSemaphoreExW CreateSemaphoreW
+            OpenEventA OpenEventW OpenMutexW OpenSemaphoreW PulseEvent
+            ReleaseMutex ReleaseSemaphore ResetEvent SetEvent SignalObjectAndWait
+            WaitForMultipleObjects WaitForMultipleObjectsEx WaitForSingleObject WaitForSingleObjectEx
+        """,
+        "waitable_timers_execute": """
+            CancelWaitableTimer CreateWaitableTimerA CreateWaitableTimerExA CreateWaitableTimerExW
+            CreateWaitableTimerW OpenWaitableTimerA OpenWaitableTimerW SetWaitableTimer SetWaitableTimerEx
+        """,
+        "timer_queues_execute_and_clean_up_callbacks": """
+            CancelTimerQueueTimer ChangeTimerQueueTimer CreateTimerQueue CreateTimerQueueTimer
+            DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer SetTimerQueueTimer
+        """,
+        "address_waits_apcs_work_items_and_registered_waits_execute": """
+            QueueUserAPC QueueUserAPC2 QueueUserWorkItem RegisterWaitForSingleObject
+            UnregisterWait UnregisterWaitEx WaitOnAddress WakeByAddressAll WakeByAddressSingle
+            Sleep SleepEx SwitchToThread
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
