@@ -6,6 +6,7 @@
 //! dyld fills (chained fixups), `__LINKEDIT`, `LC_MAIN`, `/usr/lib/dyld` and libSystem.
 
 use std::cmp::Ordering;
+use std::collections::VecDeque;
 
 use crate::macho::described;
 
@@ -81,10 +82,24 @@ enum Function {
     Stdin,
     Getchar,
     Ungetc,
+    Socket,
+    Bind,
+    Listen,
+    Accept,
+    Connect,
+    Send,
+    Recv,
+    SendTo,
+    RecvFrom,
+    SetSockOpt,
+    GetSockOpt,
+    GetSockName,
+    GetPeerName,
+    Shutdown,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 61] = [
+const FUNCTIONS: [(Function, &str); 75] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -146,11 +161,25 @@ const FUNCTIONS: [(Function, &str); 61] = [
     (Function::Stdin, "___stdinp"),
     (Function::Getchar, "_getchar"),
     (Function::Ungetc, "_ungetc"),
+    (Function::Socket, "_socket"),
+    (Function::Bind, "_bind"),
+    (Function::Listen, "_listen"),
+    (Function::Accept, "_accept"),
+    (Function::Connect, "_connect"),
+    (Function::Send, "_send"),
+    (Function::Recv, "_recv"),
+    (Function::SendTo, "_sendto"),
+    (Function::RecvFrom, "_recvfrom"),
+    (Function::SetSockOpt, "_setsockopt"),
+    (Function::GetSockOpt, "_getsockopt"),
+    (Function::GetSockName, "_getsockname"),
+    (Function::GetPeerName, "_getpeername"),
+    (Function::Shutdown, "_shutdown"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 61;
-const MISSING_SLOT: u32 = 62;
-const SLOT_COUNT: usize = 63;
+const TEXT_SLOT: u32 = 75;
+const MISSING_SLOT: u32 = 76;
+const SLOT_COUNT: usize = 77;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -327,7 +356,77 @@ enum Step {
     Unget(i32),
     /// printf("%ld;") of read(0, a buffer, size) and then of its first 4 bytes
     ReadInput(u32),
+    /// calls of the socket functions, each printed with what it returned and errno
+    Net(&'static [Net]),
 }
+
+/// One thing done with the sockets of a program: it keeps four descriptors, one address
+/// (`struct sockaddr_in`) and a buffer. The first number of an operation says which
+/// descriptor it is on.
+#[derive(Clone, Copy, Debug)]
+enum Net {
+    /// socket(AF_INET, type, 0)
+    Open(u8, u8),
+    /// write an address into the one that bind, connect and sendto take
+    Address(Place),
+    Bind(u8),
+    Listen(u8, u8),
+    /// getsockname and getpeername into the address, which is printed too
+    Name(u8),
+    Peer(u8),
+    Connect(u8),
+    /// accept, keeping what it returns as the second descriptor; the peer's address is kept
+    Accept(u8, u8),
+    /// send the first bytes of the text "abcdefgh"
+    Send(u8, u8),
+    /// recv with a size and flags, printing what came
+    Recv(u8, u8, u8),
+    SendTo(u8, u8),
+    RecvFrom(u8, u8, u8),
+    Shutdown(u8, u8),
+    Close(u8),
+    /// setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+    Reuse(u8),
+    /// getsockopt(SOL_SOCKET, name), printing the value
+    Option(u8, u16),
+}
+
+/// An address with port 0, or the one that the address already holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Place {
+    /// 0.0.0.0
+    Any,
+    /// 127.0.0.1
+    Loopback,
+    /// 192.0.2.1, which no machine has
+    Elsewhere,
+}
+
+impl Place {
+    fn address(self) -> [u8; 4] {
+        match self {
+            Self::Any => [0; 4],
+            Self::Loopback => [127, 0, 0, 1],
+            Self::Elsewhere => [192, 0, 2, 1],
+        }
+    }
+}
+
+/// Where the parts of the frame of [`Step::Net`] are.
+const ADDRESS: u8 = 16;
+const LENGTH: u8 = 32;
+const VALUE: u8 = 36;
+const BUFFER_AT: u8 = 40;
+const RESULT: u8 = 64;
+const FRAME: u8 = 96;
+/// What a socket program sends.
+const PAYLOAD: &[u8] = b"abcdefgh";
+/// What MSG_DONTWAIT and the two names of getsockopt are.
+const DONTWAIT: u8 = 0x80;
+const SO_ERROR: u16 = 0x1007;
+const SO_TYPE: u16 = 0x1008;
+const SOCK_STREAM: u8 = 1;
+const SOCK_DGRAM: u8 = 2;
 
 /// What a function given to atexit does after its puts.
 #[derive(Clone, Copy, Debug)]
@@ -377,7 +476,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 209] = [
+const CASES: [(&str, &[Step]); 220] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -587,6 +686,17 @@ const CASES: [(&str, &[Step]); 209] = [
     ("plus_unget_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Unget(113), Step::Tell, Step::Sent("Z"), Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
     ("plus_unget_after_write", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Fopen("r+"), Step::Sent("XY"), Step::Unget(113), Step::Offset, Step::Get, Step::Get, Step::Fclose, Step::Peek]),
     ("plus_long", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r+"), Step::Get, Step::Fputc(88), Step::Tell, Step::Offset, Step::Fputc(89), Step::Get, Step::Tell, Step::Offset, Step::Fclose, Step::Peek]),
+    ("socket_tcp", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Peer(2), Net::Name(1), Net::Send(1, 5), Net::Recv(2, 16, 0), Net::Send(2, 3), Net::Recv(1, 2, 0), Net::Recv(1, 16, 0), Net::Close(1), Net::Recv(2, 16, 0)])]),
+    ("socket_tcp_shutdown", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Recv(2, 16, 0), Net::Send(2, 3), Net::Recv(1, 16, 0), Net::Shutdown(2, 3), Net::Shutdown(2, 2), Net::Recv(1, 16, 0)])]),
+    ("socket_tcp_dontwait", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Recv(2, 16, DONTWAIT), Net::Send(1, 8), Net::Recv(2, 3, DONTWAIT), Net::Recv(2, 16, DONTWAIT), Net::Recv(2, 16, DONTWAIT), Net::Connect(1), Net::Accept(1, 3)])]),
+    ("socket_refused", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Close(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Connect(1), Net::Option(1, SO_ERROR)])]),
+    ("socket_in_use", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Bind(1), Net::Open(2, SOCK_STREAM), Net::Reuse(2), Net::Bind(2), Net::Bind(0)])]),
+    ("socket_unconnected", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Name(0), Net::Peer(0), Net::Send(0, 3), Net::Recv(0, 4, 0), Net::Shutdown(0, 2), Net::Accept(0, 1), Net::Address(Place::Elsewhere), Net::Bind(0), Net::Listen(0, 1), Net::Name(0)])]),
+    ("socket_options", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Option(0, SO_TYPE), Net::Option(0, SO_ERROR), Net::Open(1, SOCK_DGRAM), Net::Option(1, SO_TYPE), Net::Close(0), Net::Close(0), Net::Listen(0, 1), Net::Open(2, SOCK_STREAM)])]),
+    ("socket_any", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Any), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Peer(1), Net::Accept(0, 2)])]),
+    ("socket_udp", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 4), Net::RecvFrom(0, 16, 0), Net::SendTo(0, 3), Net::RecvFrom(1, 16, 0), Net::Name(1)])]),
+    ("socket_udp_short", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::SendTo(1, 8), Net::SendTo(1, 2), Net::Recv(0, 3, 0), Net::Recv(0, 16, 0), Net::Recv(0, 16, DONTWAIT)])]),
+    ("socket_udp_connected", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Open(1, SOCK_DGRAM), Net::Send(1, 3), Net::Connect(1), Net::Peer(1), Net::Send(1, 3), Net::Recv(0, 16, 0), Net::Listen(1, 1), Net::Accept(1, 2)])]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -811,6 +921,212 @@ impl Code {
     }
 
     /// mov rdi, r15: the stream
+    /// call rel32 to a place in this code
+    fn near(&mut self, target: usize) {
+        let next = self.0.len().saturating_add(5);
+        let [a, b, c, d, ..] = long(target).wrapping_sub(long(next)).to_le_bytes();
+        self.put(&[0xE8, a, b, c, d]);
+    }
+
+    /// mov edi, [the descriptor]
+    fn descriptor(&mut self, at: u8) {
+        self.put(&[0x8B, 0x7C, 0x24, at.saturating_mul(4)]);
+    }
+
+    /// lea of a register (ModRM of `lea r64, [rsp+disp8]`) at a place in the frame
+    fn framed(&mut self, rex: u8, register: u8, at: u8) {
+        self.put(&[rex, 0x8D, register, 0x24, at]);
+    }
+
+    /// The two subroutines of the socket operations, and where they are: errno = 0, and
+    /// printf("%d,%d;") of eax and errno.
+    fn subroutines(&mut self) -> (usize, usize) {
+        let mut body = Vec::new();
+        std::mem::swap(&mut body, &mut self.0);
+        let start = body.len();
+        // jmp rel32 over them
+        body.extend_from_slice(&[0xE9, 0, 0, 0, 0]);
+        self.0 = body;
+        let clear = self.0.len();
+        self.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0, 0x48, 0x83, 0xC4, 0x08, 0xC3]); // mov dword [rax], 0; add rsp, 8; ret
+        let report = self.0.len();
+        self.put(&[0x48, 0x83, 0xEC, 0x08, 0x89, 0x04, 0x24]); // sub rsp, 8; mov [rsp], eax
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x10, 0x8B, 0x34, 0x24]); // mov edx, [rax]; mov esi, [rsp]
+        self.show(b"%d,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
+        let [a, b, c, d, ..] = long(self.0.len().saturating_sub(start).saturating_sub(5)).to_le_bytes();
+        for (at, byte) in (start.saturating_add(1)..).zip([a, b, c, d]) {
+            if let Some(place) = self.0.get_mut(at) {
+                *place = byte;
+            }
+        }
+        (clear, report)
+    }
+
+    /// printf of the address: the length that came back, sin_len, sin_family, sin_addr and
+    /// whether there is a port.
+    fn show_address(&mut self) {
+        self.put(&[0x8B, 0x74, 0x24, LENGTH]); // mov esi, [length]
+        self.put(&[0x0F, 0xB6, 0x54, 0x24, ADDRESS]); // movzx edx, byte sin_len
+        self.put(&[0x0F, 0xB6, 0x4C, 0x24, ADDRESS.saturating_add(1)]); // movzx ecx, byte sin_family
+        self.put(&[0x44, 0x8B, 0x44, 0x24, ADDRESS.saturating_add(4)]); // mov r8d, sin_addr
+        self.put(&[0x45, 0x31, 0xC9, 0x66, 0x83, 0x7C, 0x24, ADDRESS.saturating_add(2), 0, 0x41, 0x0F, 0x95, 0xC1]); // xor r9d; cmp word sin_port, 0; setne r9b
+        self.show(b"<%d,%d,%d,%x,%d>;");
+    }
+
+    /// printf of the buffer as text
+    fn show_buffer(&mut self) {
+        self.framed(0x48, 0x74, BUFFER_AT); // lea rsi, [buffer]
+        self.show(b"[%s];");
+    }
+
+    fn clear_buffer(&mut self) {
+        // mov qword [buffer + 0, 8, 16], 0
+        for at in [BUFFER_AT, BUFFER_AT.saturating_add(8), BUFFER_AT.saturating_add(16)] {
+            self.put(&[0x48, 0xC7, 0x44, 0x24, at, 0, 0, 0, 0]);
+        }
+    }
+
+    fn length_of_address(&mut self) {
+        self.put(&[0xC7, 0x44, 0x24, LENGTH, 16, 0, 0, 0]); // mov dword [length], 16
+    }
+
+    fn net(&mut self, operations: &[Net]) {
+        let (clear, report) = self.subroutines();
+        self.put(&[0x48, 0x83, 0xEC, FRAME]); // sub rsp, FRAME
+        // mov qword [rsp + 0, 8, 16, 24], 0
+        for at in [0, 8, ADDRESS, ADDRESS.saturating_add(8)] {
+            self.put(&[0x48, 0xC7, 0x44, 0x24, at, 0, 0, 0, 0]);
+        }
+        for operation in operations {
+            self.operation(*operation, clear, report);
+        }
+        self.put(&[0x48, 0x83, 0xC4, FRAME]); // add rsp, FRAME
+    }
+
+    /// The call of a socket function after its arguments, and what it printed.
+    fn done(&mut self, function: Function, report: usize) {
+        self.call(function);
+        self.put(&[0x89, 0x44, 0x24, RESULT]); // mov [result], eax
+        self.near(report);
+    }
+
+    fn operation(&mut self, operation: Net, clear: usize, report: usize) {
+        if let Net::Address(place) = operation {
+            let [a, b, c, d] = place.address();
+            self.put(&[0x48, 0xB8, 16, 2, 0, 0, a, b, c, d]); // mov rax, sin_len, sin_family, 0 port, address
+            self.put(&[0x48, 0x89, 0x44, 0x24, ADDRESS]);
+            return;
+        }
+        self.near(clear);
+        match operation {
+            Net::Address(_) => {}
+            Net::Open(at, kind) => {
+                self.put(&[0xBF, 2, 0, 0, 0, 0xBE, kind, 0, 0, 0, 0x31, 0xD2]); // mov edi, AF_INET; mov esi, type; xor edx, edx
+                self.call(Function::Socket);
+                self.put(&[0x89, 0x44, 0x24, at.saturating_mul(4)]); // mov [descriptor], eax
+                self.near(report);
+            }
+            Net::Bind(at) | Net::Connect(at) => {
+                self.descriptor(at);
+                self.framed(0x48, 0x74, ADDRESS); // lea rsi, [address]
+                self.put(&[0xBA, 16, 0, 0, 0]);
+                let function = if matches!(operation, Net::Bind(_)) { Function::Bind } else { Function::Connect };
+                self.done(function, report);
+            }
+            Net::Listen(at, backlog) => {
+                self.descriptor(at);
+                self.put(&[0xBE, backlog, 0, 0, 0]);
+                self.done(Function::Listen, report);
+            }
+            Net::Name(at) | Net::Peer(at) => {
+                self.length_of_address();
+                self.descriptor(at);
+                self.framed(0x48, 0x74, ADDRESS);
+                self.framed(0x48, 0x54, LENGTH); // lea rdx, [length]
+                let function = if matches!(operation, Net::Name(_)) { Function::GetSockName } else { Function::GetPeerName };
+                self.done(function, report);
+                self.show_address();
+            }
+            Net::Accept(at, to) => {
+                self.length_of_address();
+                self.descriptor(at);
+                self.framed(0x48, 0x74, ADDRESS);
+                self.framed(0x48, 0x54, LENGTH);
+                self.call(Function::Accept);
+                self.put(&[0x89, 0x44, 0x24, to.saturating_mul(4)]);
+                self.near(report);
+                self.show_address();
+            }
+            Net::Send(at, size) => {
+                self.descriptor(at);
+                self.text(0x35, PAYLOAD); // lea rsi
+                self.put(&[0xBA, size, 0, 0, 0, 0x31, 0xC9]); // mov edx, size; xor ecx, ecx
+                self.done(Function::Send, report);
+            }
+            Net::Recv(at, size, flags) => {
+                self.clear_buffer();
+                self.descriptor(at);
+                self.framed(0x48, 0x74, BUFFER_AT);
+                self.put(&[0xBA, size, 0, 0, 0, 0xB9, flags, 0, 0, 0]); // mov edx, size; mov ecx, flags
+                self.done(Function::Recv, report);
+                self.show_buffer();
+            }
+            Net::SendTo(at, size) => {
+                self.descriptor(at);
+                self.text(0x35, PAYLOAD);
+                self.put(&[0xBA, size, 0, 0, 0, 0x31, 0xC9]);
+                self.framed(0x4C, 0x44, ADDRESS); // lea r8, [address]
+                self.put(&[0x41, 0xB9, 16, 0, 0, 0]); // mov r9d, 16
+                self.done(Function::SendTo, report);
+            }
+            Net::RecvFrom(at, size, flags) => {
+                self.clear_buffer();
+                self.length_of_address();
+                self.descriptor(at);
+                self.framed(0x48, 0x74, BUFFER_AT);
+                self.put(&[0xBA, size, 0, 0, 0, 0xB9, flags, 0, 0, 0]);
+                self.framed(0x4C, 0x44, ADDRESS); // lea r8, [address]
+                self.framed(0x4C, 0x4C, LENGTH); // lea r9, [length]
+                self.done(Function::RecvFrom, report);
+                self.show_buffer();
+                self.show_address();
+            }
+            Net::Shutdown(at, how) => {
+                self.descriptor(at);
+                self.put(&[0xBE, how, 0, 0, 0]);
+                self.done(Function::Shutdown, report);
+            }
+            Net::Close(at) => {
+                self.descriptor(at);
+                self.done(Function::Close, report);
+            }
+            Net::Reuse(at) => {
+                self.put(&[0xC7, 0x44, 0x24, VALUE, 1, 0, 0, 0]); // mov dword [value], 1
+                self.descriptor(at);
+                self.put(&[0xBE, 0xFF, 0xFF, 0, 0, 0xBA, 4, 0, 0, 0]); // mov esi, SOL_SOCKET; mov edx, SO_REUSEADDR
+                self.framed(0x48, 0x4C, VALUE); // lea rcx, [value]
+                self.put(&[0x41, 0xB8, 4, 0, 0, 0]); // mov r8d, 4
+                self.done(Function::SetSockOpt, report);
+            }
+            Net::Option(at, name) => {
+                let [low, high] = name.to_le_bytes();
+                self.put(&[0xC7, 0x44, 0x24, VALUE, 0, 0, 0, 0]);
+                self.put(&[0xC7, 0x44, 0x24, LENGTH, 4, 0, 0, 0]);
+                self.descriptor(at);
+                self.put(&[0xBE, 0xFF, 0xFF, 0, 0, 0xBA, low, high, 0, 0]);
+                self.framed(0x48, 0x4C, VALUE);
+                self.framed(0x4C, 0x44, LENGTH); // lea r8, [length]
+                self.done(Function::GetSockOpt, report);
+                self.put(&[0x8B, 0x74, 0x24, VALUE]); // mov esi, [value]
+                self.show(b"{%d};");
+            }
+        }
+    }
+
     fn stream_in(&mut self) {
         self.put(&[0x4C, 0x89, 0xFF]);
     }
@@ -1253,6 +1569,7 @@ impl Code {
                 self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
                 self.show(b"%ld;");
             }
+            Step::Net(operations) => self.net(operations),
             Step::ReadInput(size) => {
                 self.put(&[0x48, 0x83, 0xEC, 0x40, 0xC7, 0x04, 0x24, b'.', b'.', b'.', b'.']); // sub rsp, 64; mov dword [rsp], "...."
                 self.put(&[0x31, 0xFF, 0x48, 0x89, 0xE6, 0xBA]); // xor edi, edi; mov rsi, rsp; mov edx
@@ -2223,6 +2540,13 @@ impl Run {
                 };
                 self.printed(&format!("{gave};"));
             }
+            Step::Net(operations) => {
+                let mut sockets = Sockets::default();
+                for operation in operations {
+                    let text = sockets.answer(*operation);
+                    self.printed(&text);
+                }
+            }
             Step::ReadInput(size) => {
                 let rest = self.input.get(self.taken..).unwrap_or_default();
                 let got = rest.get(..usize::try_from(size).unwrap_or(usize::MAX)).unwrap_or(rest).to_vec();
@@ -2243,6 +2567,341 @@ impl Run {
             }
         }
         None
+    }
+}
+
+/// What a socket program holds: its descriptors, the sockets behind them and its address.
+#[derive(Default)]
+struct Sockets {
+    /// what the four places of the program hold
+    places: [i32; 4],
+    /// the descriptors from 3 on, and the socket each one is
+    table: Vec<Option<usize>>,
+    sockets: Vec<Socket>,
+    address: Address,
+    /// the last port that was given out: a port is only told apart from 0
+    ports: u32,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Address {
+    length: u8,
+    family: u8,
+    host: [u8; 4],
+    port: u32,
+}
+
+#[derive(Default)]
+struct Socket {
+    datagram: bool,
+    local: Address,
+    listening: bool,
+    waiting: VecDeque<usize>,
+    peer: Option<usize>,
+    refused: bool,
+    closed: bool,
+    input_shut: bool,
+    output_shut: bool,
+    bytes: Vec<u8>,
+    datagrams: VecDeque<(Vec<u8>, Address)>,
+}
+
+const LOOPBACK: [u8; 4] = [127, 0, 0, 1];
+const EPIPE: u32 = 32;
+const EAGAIN: u32 = 35;
+const EDESTADDRREQ: u32 = 39;
+const EADDRINUSE: u32 = 48;
+const EADDRNOTAVAIL: u32 = 49;
+const EISCONN: u32 = 56;
+const ENOTCONN: u32 = 57;
+const ECONNREFUSED: u32 = 61;
+const EOPNOTSUPP: u32 = 102;
+
+impl Sockets {
+    /// What the operation prints.
+    fn answer(&mut self, operation: Net) -> String {
+        let shown = |result: Result<i32, u32>| match result {
+            Ok(value) => format!("{value},0;"),
+            Err(error) => format!("-1,{error};"),
+        };
+        match operation {
+            Net::Address(place) => {
+                self.address = Address { length: 16, family: 2, host: place.address(), port: 0 };
+                String::new()
+            }
+            Net::Open(at, kind) => {
+                let made = self.make(Socket { datagram: kind == SOCK_DGRAM, local: Address { length: 16, family: 2, host: [0; 4], port: 0 }, ..Socket::default() });
+                self.keep(at, made);
+                shown(Ok(made))
+            }
+            Net::Bind(at) => shown(self.bind(at)),
+            Net::Listen(at, _) => shown(self.listen(at)),
+            Net::Name(at) => {
+                let result = self.socket(at).map(|index| self.local(index));
+                let result = result.map(|local| self.address = local);
+                shown(result.map(|()| 0)) + &self.show_address()
+            }
+            Net::Peer(at) => {
+                let result = self.peer(at).map(|peer| self.address = self.local(peer));
+                shown(result.map(|()| 0)) + &self.show_address()
+            }
+            Net::Connect(at) => shown(self.connect(at)),
+            Net::Accept(at, to) => {
+                let result = self.accept(at);
+                self.keep(to, result.unwrap_or(-1));
+                shown(result) + &self.show_address()
+            }
+            Net::Send(at, size) => shown(self.send(at, size, None)),
+            Net::SendTo(at, size) => shown(self.send(at, size, Some(self.address))),
+            Net::Recv(at, size, flags) => {
+                let (result, data) = self.receive(at, size, flags);
+                shown(result.map(|(count, _)| count)) + &format!("[{data}];")
+            }
+            Net::RecvFrom(at, size, flags) => {
+                let (result, data) = self.receive(at, size, flags);
+                if let Ok((_, from)) = result {
+                    self.address = from;
+                }
+                shown(result.map(|(count, _)| count)) + &format!("[{data}];") + &self.show_address()
+            }
+            Net::Shutdown(at, how) => shown(self.shutdown(at, how)),
+            Net::Close(at) => shown(self.close(at)),
+            Net::Reuse(at) => shown(self.socket(at).map(|_| 0)),
+            Net::Option(at, name) => {
+                let result = self.socket(at).and_then(|index| self.sockets.get(index).map(|socket| socket.datagram).ok_or(EBADF));
+                let value = match result {
+                    Ok(datagram) if name == SO_TYPE => u32::from(if datagram { SOCK_DGRAM } else { SOCK_STREAM }),
+                    Ok(_) | Err(_) => 0,
+                };
+                shown(result.map(|_| 0)) + &format!("{{{value}}};")
+            }
+        }
+    }
+
+    fn show_address(&self) -> String {
+        let a = self.address;
+        format!("<16,{},{},{:x},{}>;", a.length, a.family, u32::from_le_bytes(a.host), u8::from(a.port != 0))
+    }
+
+    fn descriptor(&self, at: u8) -> i32 {
+        self.places.get(usize::from(at)).copied().unwrap_or(-1)
+    }
+
+    fn keep(&mut self, at: u8, descriptor: i32) {
+        if let Some(place) = self.places.get_mut(usize::from(at)) {
+            *place = descriptor;
+        }
+    }
+
+    fn make(&mut self, socket: Socket) -> i32 {
+        let index = self.sockets.len();
+        self.sockets.push(socket);
+        let free = self.table.iter().position(Option::is_none).unwrap_or(self.table.len());
+        if free == self.table.len() {
+            self.table.push(Some(index));
+        } else if let Some(entry) = self.table.get_mut(free) {
+            *entry = Some(index);
+        }
+        i32::try_from(free.saturating_add(3)).unwrap_or(i32::MAX)
+    }
+
+    fn slot(&self, at: u8) -> Option<usize> {
+        usize::try_from(self.descriptor(at)).ok()?.checked_sub(3)
+    }
+
+    fn socket(&self, at: u8) -> Result<usize, u32> {
+        self.slot(at).and_then(|slot| self.table.get(slot).copied().flatten()).ok_or(EBADF)
+    }
+
+    fn at(&mut self, index: usize) -> Result<&mut Socket, u32> {
+        self.sockets.get_mut(index).ok_or(EBADF)
+    }
+
+    fn local(&self, index: usize) -> Address {
+        self.sockets.get(index).map(|socket| socket.local).unwrap_or_default()
+    }
+
+    fn fresh(&mut self) -> u32 {
+        self.ports = self.ports.saturating_add(1);
+        self.ports
+    }
+
+    /// The open socket that a port belongs to.
+    fn holder(&self, port: u32, datagram: bool) -> Option<usize> {
+        self.sockets.iter().position(|socket| !socket.closed && socket.datagram == datagram && socket.local.port == port && port != 0)
+    }
+
+    fn bind(&mut self, at: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        let wanted = self.address;
+        let datagram = self.at(index)?.datagram;
+        if self.at(index)?.local.port != 0 {
+            return Err(EINVAL);
+        }
+        if wanted.host != [0; 4] && wanted.host != LOOPBACK {
+            return Err(EADDRNOTAVAIL);
+        }
+        if self.holder(wanted.port, datagram).is_some() {
+            return Err(EADDRINUSE);
+        }
+        let port = if wanted.port == 0 { self.fresh() } else { wanted.port };
+        self.at(index)?.local = Address { port, ..wanted };
+        Ok(0)
+    }
+
+    /// A socket without a port is given one.
+    fn settle(&mut self, index: usize, host: [u8; 4]) -> Result<(), u32> {
+        if self.at(index)?.local.port == 0 {
+            let port = self.fresh();
+            self.at(index)?.local = Address { length: 16, family: 2, host, port };
+        }
+        Ok(())
+    }
+
+    fn listen(&mut self, at: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        if self.at(index)?.datagram {
+            return Err(EOPNOTSUPP);
+        }
+        if self.at(index)?.peer.is_some() {
+            return Err(EINVAL);
+        }
+        self.settle(index, [0; 4])?;
+        self.at(index)?.listening = true;
+        Ok(0)
+    }
+
+    fn connect(&mut self, at: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        let to = self.address;
+        if self.at(index)?.datagram {
+            self.settle(index, LOOPBACK)?;
+            let peer = self.holder(to.port, true);
+            self.at(index)?.peer = peer;
+            return Ok(0);
+        }
+        if self.at(index)?.peer.is_some() {
+            return Err(EISCONN);
+        }
+        if self.at(index)?.refused {
+            return Err(EINVAL);
+        }
+        let Some(listener) = self.holder(to.port, false).filter(|found| self.sockets.get(*found).is_some_and(|socket| socket.listening)) else {
+            self.at(index)?.refused = true;
+            return Err(ECONNREFUSED);
+        };
+        self.settle(index, LOOPBACK)?;
+        self.at(index)?.local.host = LOOPBACK;
+        let other = self.sockets.len();
+        let local = Address { host: LOOPBACK, ..self.local(listener) };
+        self.sockets.push(Socket { local, peer: Some(index), closed: true, ..Socket::default() });
+        self.at(index)?.peer = Some(other);
+        self.at(listener)?.waiting.push_back(other);
+        Ok(0)
+    }
+
+    fn accept(&mut self, at: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        if self.at(index)?.datagram {
+            return Err(EOPNOTSUPP);
+        }
+        if !self.at(index)?.listening {
+            return Err(EINVAL);
+        }
+        let other = self.at(index)?.waiting.pop_front().ok_or(EAGAIN)?;
+        let free = self.table.iter().position(Option::is_none).unwrap_or(self.table.len());
+        if free == self.table.len() {
+            self.table.push(Some(other));
+        } else if let Some(entry) = self.table.get_mut(free) {
+            *entry = Some(other);
+        }
+        let peer = self.at(other)?.peer.ok_or(ENOTCONN)?;
+        self.address = self.local(peer);
+        Ok(i32::try_from(free.saturating_add(3)).unwrap_or(i32::MAX))
+    }
+
+    fn peer(&mut self, at: u8) -> Result<usize, u32> {
+        let index = self.socket(at)?;
+        self.at(index)?.peer.ok_or(ENOTCONN)
+    }
+
+    fn send(&mut self, at: u8, size: u8, to: Option<Address>) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        let data = PAYLOAD.iter().copied().take(usize::from(size)).collect::<Vec<u8>>();
+        if self.at(index)?.datagram {
+            let peer = match to {
+                Some(address) => {
+                    self.settle(index, [0; 4])?;
+                    self.holder(address.port, true)
+                }
+                None => Some(self.at(index)?.peer.ok_or(EDESTADDRREQ)?),
+            };
+            let from = Address { host: LOOPBACK, ..self.local(index) };
+            if let Some(peer) = peer {
+                self.at(peer)?.datagrams.push_back((data, from));
+            }
+            return Ok(i32::from(size));
+        }
+        if self.at(index)?.output_shut {
+            return Err(EPIPE);
+        }
+        let peer = self.at(index)?.peer.ok_or(ENOTCONN)?;
+        self.at(peer)?.bytes.extend(data);
+        Ok(i32::from(size))
+    }
+
+    /// What came, the count with the address it is from, and the bytes as text.
+    fn receive(&mut self, at: u8, size: u8, flags: u8) -> (Result<(i32, Address), u32>, String) {
+        let mut data = Vec::new();
+        let result = self.take_in(at, usize::from(size), flags, &mut data);
+        (result, String::from_utf8_lossy(&data).into_owned())
+    }
+
+    fn take_in(&mut self, at: u8, size: usize, flags: u8, data: &mut Vec<u8>) -> Result<(i32, Address), u32> {
+        let index = self.socket(at)?;
+        let count = |data: &[u8]| i32::try_from(data.len()).unwrap_or(i32::MAX);
+        if self.at(index)?.datagram {
+            let (mut bytes, from) = self.at(index)?.datagrams.pop_front().ok_or(EAGAIN)?;
+            bytes.truncate(size);
+            data.extend(bytes);
+            return Ok((count(data), from));
+        }
+        let peer = self.at(index)?.peer.ok_or(ENOTCONN)?;
+        let socket = self.at(index)?;
+        let taken = socket.bytes.len().min(size);
+        data.extend(socket.bytes.drain(..taken));
+        let shut = socket.input_shut;
+        let over = self.at(peer)?.output_shut;
+        if data.is_empty() && !shut && !over && flags == DONTWAIT {
+            return Err(EAGAIN);
+        }
+        Ok((count(data), Address::default()))
+    }
+
+    fn shutdown(&mut self, at: u8, how: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        if how > 2 {
+            return Err(EINVAL);
+        }
+        let socket = self.at(index)?;
+        if socket.peer.is_none() {
+            return Err(ENOTCONN);
+        }
+        socket.input_shut |= how != 1;
+        socket.output_shut |= how != 0;
+        Ok(0)
+    }
+
+    fn close(&mut self, at: u8) -> Result<i32, u32> {
+        let index = self.socket(at)?;
+        if let Some(entry) = self.slot(at).and_then(|slot| self.table.get_mut(slot)) {
+            *entry = None;
+        }
+        let socket = self.at(index)?;
+        socket.closed = true;
+        socket.output_shut = true;
+        socket.input_shut = true;
+        Ok(0)
     }
 }
 

@@ -30,7 +30,7 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
-| dynamic | 209 | files that need dyld: `main` calling libSystem (below) |
+| dynamic | 220 | files that need dyld: `main` calling libSystem (below) |
 
 The specification gives macOS' answer to every line of the 19,584 cases.
 
@@ -169,3 +169,7 @@ nothing back. A piece that does not fit fills the buffer, and whole buffers of a
 written from it directly. `malloc`, `calloc` and `realloc` give addresses that are multiples of 16
 (NULL and ENOMEM for sizes no machine has), `free` of what they did not give is an `abort`, and
 `snprintf` returns the length it would write.
+A case can also drive sockets: loopback TCP and UDP through `socket`, `bind`, `listen`, `connect`,
+`accept`, `send`, `recv`, `sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`,
+`getpeername` and `shutdown`, each printed with what it returned and `errno`. No case connects to
+another machine, and port numbers are only printed as zero or not.
