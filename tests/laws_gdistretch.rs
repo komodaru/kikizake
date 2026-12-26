@@ -966,24 +966,38 @@ fn large_packed_to_indexed() {
     }
 }
 
-/// Windows x86 #655. Fold the two bytes of each output pixel in DIB order.
-/// Each size tuple advances the seed once, including across format pairs.
 #[test]
 fn small_16_enlargements() {
+    small_enlargements(16, [0xfedbb7e8, 0xb311821d, 0xda2dc400, 0xe23582a5]);
+}
+
+#[test]
+fn small_8_enlargements() {
+    small_enlargements(8, [0x519787cd, 0x96d3c540, 0x9a09fa5c, 0x3ced7aab]);
+}
+
+/// Windows x86 #655. Fold active bytes in DIB order, with a new seed
+/// per size tuple. Source format varies more slowly than destination.
+fn small_enlargements(bits: u32, hashes: [u32; 4]) {
+    let bytes = usize::try_from(bits / 8).unwrap();
+    let palette = |custom| match bits {
+        16 => Vec::new(),
+        8 if custom => (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        8 => kikizake::model::gdi::default_palette(8),
+        _ => panic!("unexpected depth"),
+    };
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         let mut seed = 0u32;
-        for (src565, dst565, expected) in [
-            (false, false, 0xfedbb7e8u32), (false, true, 0xb311821d),
-            (true, false, 0xda2dc400), (true, true, 0xe23582a5),
-        ] {
+        let formats = [(false, false), (false, true), (true, false), (true, true)];
+        for ((source, dest), expected) in zip_eq(formats, hashes) {
             let mut hash = 0u32;
             let mut g = Gdi::new();
-            let mut dst = Slot::new(Surf::new(32, 32, 16, dst565, true, Vec::new()));
+            let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, palette(dest)));
             dst.mode = 4;
             g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, src565, true, Vec::new())));
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, bits, bits == 16 && source, true, palette(source))));
             for sw in 1..=12 {
                 for sh in 1..=12 {
                     for w in sw..=12 {
@@ -1005,7 +1019,7 @@ fn small_16_enlargements() {
                             let image = &g.slots[0].as_ref().unwrap().s;
                             for y in 0..h {
                                 for x in 0..w {
-                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(2) {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(bytes) {
                                         hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
                                     }
                                 }
@@ -1014,7 +1028,7 @@ fn small_16_enlargements() {
                     }
                 }
             }
-            assert_eq!(hash, expected, "{src565} {dst565}");
+            assert_eq!(hash, expected, "{bits} {source} {dest}");
         }
         assert_eq!(seed, 23760);
     });

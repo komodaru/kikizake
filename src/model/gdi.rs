@@ -1636,7 +1636,12 @@ impl Gdi {
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
-        let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
+        let small_pair = match (src.bpp, dest.s.bpp) {
+            (16, 16) => true,
+            (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
+            _ => false,
+        };
+        let small = super::arch() == 32 && small_pair
             && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
         let (flipx, flipy) = ((w < 0) != (sw < 0), (h < 0) != (sh < 0));
@@ -1673,7 +1678,7 @@ impl Gdi {
             }
             && !outside;
         // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !small_16 && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1867,7 +1872,20 @@ impl Gdi {
             }
         }
         let pre_despeckle = rect.clone();
+        // The palette checker compares 4R + 8G + B, while the scaling
+        // buffers keep DIB byte order.
+        let rgb_checker = small && src.bpp == 8;
+        if rgb_checker {
+            for pixel in &mut rect {
+                pixel.reverse();
+            }
+        }
         halftone_despeckle(&mut rect, swu, shu);
+        if rgb_checker {
+            for pixel in &mut rect {
+                pixel.reverse();
+            }
+        }
         // MEASURED (vprobe/hoprobe corpora — 159/160 train, 99/100 holdout exact): a
         // mono-to-mono 1:1 transfer quantizes the despeckled bytes straight into bits.
         // Positions the despeckle left alone compare the plain luminance sum; positions
