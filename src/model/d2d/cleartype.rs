@@ -18,18 +18,22 @@ impl Ink {
     }
 
     pub fn over(self, under: [u8; 3], coverage: [u8; 3]) -> [u8; 3] {
-        std::array::from_fn(|i| {
-            let a = f64::from(coverage[i]) / 255.0;
+        let [red, green, blue] = self.color;
+        let [r, g, b] = under;
+        let [ar, ag, ab] = coverage;
+        let channel = |ink: f32, background: u8, mask: u8| {
+            let a = f64::from(mask) / 255.0;
             let x = (255.0 * (1.0 + self.contrast) * a / (1.0 + self.contrast * a)).round() / 255.0;
             let w = x * (1.0 - x);
             let p = (255.0 * x - 256.0 * w * (0.8911 * x + 0.3234)).round();
             let q = (65536.0 / 255.0 * w * (0.1469 * x + 1.4644)).round();
             // The correction and the final interpolation use different midpoint rules.
-            let f = self.color[i] * 255.0;
+            let f = ink * 255.0;
             let v = p + (q * f64::from(f.round()) / 256.0).floor();
             let n = f64::from((super::single(v) * self.opacity).round());
-            let b = f64::from(under[i]);
+            let b = f64::from(background);
             super::rnd_up(super::single(b + (f64::from(f.round_ties_even()) - b) * n / 255.0))
-        })
+        };
+        [channel(red, r, ar), channel(green, g, ag), channel(blue, b, ab)]
     }
 }
