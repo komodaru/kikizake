@@ -542,10 +542,25 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let [p0, p1, p2, p3, p4, p5] = <[i64; 6]>::try_from(p).ok().ok_or(Fail::Bad)?;
             let s = slot(g, op, 8)?;
             let (sx, sy, w, h) = (n(op, 9)?, n(op, 10)?, n(op, 11)?, n(op, 12)?);
-            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
+            if op.tok.len() > 13 || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
                 return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p0, p1), (p2.wrapping_sub(p0), p3.wrapping_sub(p1)), (p4.wrapping_sub(p0), p5.wrapping_sub(p1)));
+            if !s.s.same_format(&d.s) {
+                hit(clause::GDI_PLG_MAP);
+                let bgr = matches!((s.s.bpp, d.s.bpp), (24, 32) | (32, 24))
+                    && !s.s.ddb && !d.s.ddb && !s.s.f565 && !d.s.f565
+                    && d.mode == 1 && !s.ext.mapped()
+                    && sx.saturating_add(w) <= i64::from(s.s.w)
+                    && sy.saturating_add(h) <= i64::from(s.s.h)
+                    && i128::from(ax).wrapping_mul(i128::from(by)) != i128::from(ay).wrapping_mul(i128::from(bx));
+                if !bgr {
+                    return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                }
+                // Surf reads 24-bit pixels with a zero high byte and writes
+                // only their three BGR bytes. The footprint stays the same.
+                hit(clause::GDI_PLG_BGR);
+            }
             let dsl = filled_mut(&mut g.slots, k)?;
             let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
             // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no

@@ -90,3 +90,89 @@ fn triangle_half_steps() {
         }
     }
 }
+
+/// Native x86 PlgBlt. Each letter is a source texel in row order from A.
+/// The 2x2 subrectangle at (1,1) is GH/LM. Dots and padding retain 0xbd.
+#[test]
+fn plg_bgr() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiblend};
+
+    for (points, pixels) in [
+        ("2 2 5 2 1 5", "....... ....... ..GGH.. ..GGH.. ..LMM.. ......."),
+        ("4 2 4 4 2 2", "....... ....... ..LG... ..MH... ....... ......."),
+        ("1 1 5 1 1 5", "....... .GGHH.. .GGHH.. .LLMM.. .LLMM.. ......."),
+        ("0 1 4 0 2 5", "....... GGGHH.. .GGHH.. .LLLMM. ..LLMM. ......."),
+    ] {
+        for (sb, db) in [(24, 32), (32, 24)] {
+            for (st, dt) in [(false, false), (false, true), (true, false), (true, true)] {
+                let mut src = Surf::new(5, 4, sb, false, st, Vec::new());
+                for y in 0..4 {
+                    for x in 0..5 {
+                        src.set(x, y, 0x80000000 | (1 + x + 5 * y).unsigned_abs() * 0x080503);
+                    }
+                }
+                let mut dst = Surf::new(7, 6, db, false, dt, Vec::new());
+                for row in &mut dst.rows {
+                    row.fill(0xbd);
+                }
+                let mut g = Gdi::default();
+                g.slots[0] = Some(Slot::new(dst));
+                g.slots[1] = Some(Slot::new(src));
+                let op = Op { line: 1, tok: tokens(&format!("plgblt 0 {points} 1 1 1 2 2")) };
+                let mut out = Vec::new();
+                assert!(gdiblend::op(&mut g, &op, &mut out).unwrap());
+                assert_eq!(out, ["ret 1"]);
+                let expected: Vec<Vec<u8>> = pixels.split_whitespace().map(|line| {
+                    let mut row = Vec::new();
+                    for c in line.bytes() {
+                        let color = if c == b'.' { 0xbdbdbdbd } else { u32::from(c - b'A' + 1) * 0x080503 };
+                        row.extend(color.to_le_bytes().into_iter().take(if db == 24 { 3 } else { 4 }));
+                    }
+                    if db == 24 {
+                        row.extend([0xbd; 3]);
+                    }
+                    row
+                }).collect();
+                assert_eq!(g.slots[0].as_ref().unwrap().s.rows, expected, "{points} {sb} {st} {dt}");
+            }
+        }
+    }
+}
+
+/// Turn a 2x1 strip clockwise onto column 0. Vary one byte at a time,
+/// keeping three unequal color components and a nonzero high byte.
+#[test]
+fn plg_bgr_byte_lanes() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiblend};
+
+    let op = Op { line: 1, tok: tokens("plgblt 0 1 0 1 2 0 0 1 0 0 2 1") };
+    for (sb, db) in [(24, 32), (32, 24)] {
+        for lane in 0..sb / 8 {
+            for value in 0..=255u32 {
+                let shift = 8 * lane;
+                let color = (0xab563412 & !(255 << shift)) | (value << shift);
+                let mut src = Surf::new(2, 1, sb, false, true, Vec::new());
+                src.set(0, 0, color);
+                src.set(1, 0, !color);
+                let mut dst = Surf::new(2, 2, db, false, true, Vec::new());
+                for row in &mut dst.rows {
+                    row.fill(0xff);
+                }
+                let mut g = Gdi::default();
+                g.slots[0] = Some(Slot::new(dst));
+                g.slots[1] = Some(Slot::new(src));
+                let mut out = Vec::new();
+                assert!(gdiblend::op(&mut g, &op, &mut out).unwrap());
+                assert_eq!(out, ["ret 1"]);
+                let dst = &g.slots[0].as_ref().unwrap().s;
+                assert_eq!(dst.get(0, 0), color & 0xffffff);
+                assert_eq!(dst.get(0, 1), !color & 0xffffff);
+                for y in 0..2 {
+                    assert_eq!(dst.get(1, y), if db == 24 { 0xffffff } else { 0xffffffff });
+                }
+            }
+        }
+    }
+}
