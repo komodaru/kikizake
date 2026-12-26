@@ -286,6 +286,44 @@ fn rop2_is_the_truth_table() {
     }
 }
 
+/// A signed distance check independent of the incremental error. Long
+/// diagonals straddle the i32 limit of twice the product of two distances.
+#[test]
+fn cosmetic_line_uses_nearest_minor_coordinate() {
+    let check = |a: (i32, i32), b: (i32, i32)| {
+        let dx = i64::from(b.0) - i64::from(a.0);
+        let dy = i64::from(b.1) - i64::from(a.1);
+        let length = dx.abs().max(dy.abs());
+        let pixels = line_pixels(a, b);
+        assert_eq!(pixels.len() as i64, length);
+        for (i, (x, y)) in pixels.into_iter().enumerate() {
+            let (u, v) = (i64::from(x) - i64::from(a.0), i64::from(y) - i64::from(a.1));
+            let (p, q, major, minor) = if dx.abs() >= dy.abs() { (u, v, dx, dy) } else { (v, u, dy, dx) };
+            assert_eq!(p, i as i64 * major.signum());
+            let twice = 2 * (i as i64 * minor - length * q);
+            assert!(-length < twice && twice <= length, "{a:?} to {b:?}, step {i}: {x},{y}");
+        }
+    };
+    for ax in -6..=6 {
+        for ay in -6..=6 {
+            for bx in -6..=6 {
+                for by in -6..=6 {
+                    check((ax, ay), (bx, by));
+                }
+            }
+        }
+    }
+    for h in 32767..=32770 {
+        for d in -2..=2 {
+            for sign in [-1, 1] {
+                let a = (4 - h, 4 + sign * (h + d));
+                check(a, (4, 4));
+                check((4, 4), a);
+            }
+        }
+    }
+}
+
 /// a line lights one pixel per step of its major axis, 8-connected, starting at its start,
 /// ending next to its end; drawn the other way it lights the same pixels but for the two ends
 /// (the halfway ties go to the same side whichever way a line runs)
