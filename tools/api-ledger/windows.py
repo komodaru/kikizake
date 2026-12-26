@@ -232,6 +232,20 @@ D3D7_DEV_RULES = [
 ]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    "gdiplus": [
+        ("gpbitmap", r"bitmap [0-9]+", "GdipCreateBitmapFromScan0", True),
+        ("gpread", r"read [0-9]+", "GdipBitmapLockBits", True),
+        ("gpwrite", r"write 0 [0-9]+", "GdipBitmapLockBits GdipBitmapUnlockBits", True),
+        ("gpset", r"set [0-9]+", "GdipBitmapSetPixel", True),
+        ("gpget", r"get (?:0 [0-9a-f]{8}|[1-9][0-9]*)", "GdipBitmapGetPixel", True),
+        ("gpinfo", r"info [0-9a-f]{8} [0-9]+ [0-9]+ palette 0 [0-9]+ [0-9]+",
+         "GdipGetImagePixelFormat GdipGetImageWidth GdipGetImageHeight GdipGetImagePaletteSize GdipGetImagePalette", True),
+        ("gpclear", r"clear 0 [0-9]+", "GdipGetImageGraphicsContext GdipGraphicsClear", True),
+        # All three statuses must have succeeded for the fill to report zero.
+        ("gpfill", r"fill 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipCreateSolidFill GdipFillRectangleI", True),
+        ("gprotate", r"rotate [0-9]+ [0-9]+ [0-9]+", "GdipImageRotateFlip GdipGetImageWidth GdipGetImageHeight", True),
+        ("gpclone", r"clone [0-9]+", "GdipCloneBitmapAreaI", True),
+    ],
     # gdiplus.c prints both the query status and the inversion status in matinv.
     # Matrix deletion in the reset has no recorded result.
     "gdiplusmat": [

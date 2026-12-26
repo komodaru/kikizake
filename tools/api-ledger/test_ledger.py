@@ -32,6 +32,22 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_bitmap_short_circuits(self):
+        def results(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplus"])}
+
+        self.assertEqual(results("gpwrite 0", "write 0 locked 1 1"), set())
+        self.assertEqual(results("gpwrite 0", "write 2"), set())
+        self.assertIn("GdipBitmapUnlockBits", results("gpwrite 0", "write 0 2"))
+        self.assertEqual(results("gpget 0", "get 0"), set())
+        self.assertEqual(results("gpget 0", "get 2"), {"GdipBitmapGetPixel"})
+        self.assertEqual(results("gpinfo 0", "info 0026200a 1 1 palette 0 size 0"), set())
+        self.assertIn("GdipGetImagePalette", results("gpinfo 0", "info 00030101 5 3 palette 0 2 2"))
+        self.assertEqual(results("gpclear 0", "clear 2"), set())
+        self.assertEqual(results("gpfill 0", "fill 0 2"), set())
+        self.assertIn("GdipFillRectangleI", results("gpfill 0", "fill 0 0"))
+
+
     def test_gdiplus_matrix_results(self):
         def bound(command, reply):
             return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusmat"])}
