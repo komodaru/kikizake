@@ -217,6 +217,33 @@ fn small_floats_round_to_zero_for_every_float() {
     }
 }
 
+/// The unsigned small-format boundaries are exact binary32 bit patterns.
+#[test]
+fn unsigned_small_float_bit_boundaries() {
+    for (m, first) in [(5u32, 108u32 << 23), (6, 107 << 23)] {
+        let normal = 113u32 << 23;
+        let saturated = 143u32 << 23;
+        let maximum = (31u64 << m) - 1;
+        let infinity = 31u64 << m;
+        let nan = (32u64 << m) - 1;
+        for (bits, want) in [
+            (0, 0), (0x8000_0000, 0), (first - 1, 0), (first, 1),
+            (first + 1, 1), (normal - 1, (1 << m) - 1),
+            (normal, 1 << m), (normal + 1, 1 << m),
+            (saturated - 1, maximum), (saturated, maximum),
+            (saturated + 1, maximum), (0x7f7f_ffff, maximum),
+            (0x7f80_0000, infinity), (0xff80_0000, 0),
+            (0x7f80_0001, nan), (0xff80_0001, nan),
+            (0x7fc0_0000, nan), (0xffff_ffff, nan),
+        ] {
+            assert_eq!(to_small_float(bits, 5, m, false), want, "{bits:08x} {m}");
+            if bits < 0x7f80_0000 {
+                assert_eq!(to_small_float(bits | 0x8000_0000, 5, m, false), 0, "{bits:08x} {m}");
+            }
+        }
+    }
+}
+
 // Decode the binary32 exponent and significand rather than using the host
 // floating-point conversion. The sentinel 2^32 is larger than all channels
 // tested below; larger magnitudes can be saturated before shifting.
