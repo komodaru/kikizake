@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_sync_results import SyncResults
 from catalog import Catalog, tokens
 
 
