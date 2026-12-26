@@ -1665,14 +1665,16 @@ impl Gdi {
         let small_mixed = super::arch() == 32 && mixed_format(src) && mixed_format(&dest.s)
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w));
-        let small_packed = super::arch() == 32 && src.bpp == 4 && src.pal.len() == 16
+        let enlarge = w >= sw && h >= sh && (w > sw || h > sh);
+        let small_packed = super::arch() == 32
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
-            && match dest.s.bpp {
-                4 => dest.s.pal.len() == 16
-                    && ((w >= sw && h >= sh && (w > sw || h > sh)) || (w < sw && h < sh)),
-                8 => dest.s.pal.len() == 256 && w <= sw && h <= sh && (w < sw || h < sh),
-                16 => w <= sw && h <= sh && (w < sw || h < sh),
-                24 => w >= sw && h >= sh && (w > sw || h > sh),
+            && match (src.bpp, dest.s.bpp) {
+                (8, 4) => src.pal.len() == 256 && dest.s.pal.len() == 16 && enlarge,
+                (4, _) if src.pal.len() != 16 => false,
+                (4, 4) => dest.s.pal.len() == 16 && (enlarge || (w < sw && h < sh)),
+                (4, 8) => dest.s.pal.len() == 256 && w <= sw && h <= sh && (w < sw || h < sh),
+                (4, 16) => w <= sw && h <= sh && (w < sw || h < sh),
+                (4, 24) => enlarge,
                 _ => false,
             };
         let small_16 = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16

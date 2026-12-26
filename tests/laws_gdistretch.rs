@@ -925,6 +925,11 @@ fn small_packed_enlarge_to_24() {
     check_packed(PackedCase::To24, 5940, [0x7ed9d92a, 0x1e6a4941, 0x5f94f558, 0x5ff52c88]);
 }
 
+#[test]
+fn small_packed_enlarge_8_to_4() {
+    check_packed(PackedCase::From8, 5940, [0xe7ad472a, 0x55b9df26, 0x32ad0fa4, 0xa844f713]);
+}
+
 #[derive(Clone, Copy)]
 enum PackedCase {
     Enlarge,
@@ -935,6 +940,7 @@ enum PackedCase {
     To555,
     To565,
     To24,
+    From8,
 }
 
 fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
@@ -954,7 +960,7 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
             let mut hash = 0u32;
             let mut g = Gdi::new();
             let (bits, colors) = match case {
-                PackedCase::Enlarge | PackedCase::Reduce => (4, pal.clone()),
+                PackedCase::Enlarge | PackedCase::Reduce | PackedCase::From8 => (4, pal.clone()),
                 PackedCase::To555 | PackedCase::To565 => (16, Vec::new()),
                 PackedCase::To24 => (24, Vec::new()),
                 _ if kind >= 2 => (8, (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()),
@@ -963,13 +969,21 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
             let mut dst = Slot::new(Surf::new(16, 16, bits, matches!(case, PackedCase::To565), true, colors));
             dst.mode = 4;
             g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 4, false, true, pal)));
+            let (src_bits, src_pal, red, blue) = match case {
+                PackedCase::From8 if kind < 2 => (8, kikizake::model::gdi::default_palette(8), 224, 3),
+                PackedCase::From8 => {
+                    pal.extend((16..256).map(|i| (i * 0x1379b1) & 0xffffff));
+                    (8, pal, 1, 4)
+                }
+                _ => (4, pal, 1, 4),
+            };
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, src_bits, false, true, src_pal)));
             for sw in 1..=12 {
                 for sh in 1..=12 {
                     for w in 1..=12 {
                         for h in 1..=12 {
                             let selected = match case {
-                                PackedCase::Enlarge | PackedCase::To24 => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                PackedCase::Enlarge | PackedCase::To24 | PackedCase::From8 => w >= sw && h >= sh && (w, h) != (sw, sh),
                                 PackedCase::Reduce | PackedCase::BothTo8 => w < sw && h < sh,
                                 PackedCase::HorizontalTo8 => w < sw && h == sh,
                                 PackedCase::VerticalTo8 => w == sw && h < sh,
@@ -986,10 +1000,10 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
                             }
                             if checker {
                                 let (x, y) = (sx + (sw - 1) / 2, sy + (sh - 1) / 2);
-                                src.set(x, y, 1);
-                                src.set(x + 1, y, 4);
-                                src.set(x, y + 1, 4);
-                                src.set(x + 1, y + 1, 1);
+                                src.set(x, y, red);
+                                src.set(x + 1, y, blue);
+                                src.set(x, y + 1, blue);
+                                src.set(x + 1, y + 1, red);
                             }
                             for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                 row.fill(0x56);
