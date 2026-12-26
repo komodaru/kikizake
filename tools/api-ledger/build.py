@@ -78,6 +78,20 @@ NATIVE_API_TESTS = {
             Toolhelp32ReadProcessMemory
         """,
     },
+    "tests/windows_system_jobobjects_api.rs": {
+        "named_job_objects_open_and_form_a_job_set": """
+            CreateJobObjectA CreateJobObjectW CreateJobSet OpenJobObjectA OpenJobObjectW
+        """,
+        "job_limits_ui_restrictions_and_user_handle_access_round_trip": """
+            QueryInformationJobObject SetInformationJobObject UserHandleGrantAccess
+        """,
+        "job_assignment_query_and_termination_use_a_child_process": """
+            AssignProcessToJobObject IsProcessInJob TerminateJobObject
+        """,
+        "legacy_io_rate_control_surfaces_execute_and_free_query_memory": """
+            FreeMemoryJobObject QueryIoRateControlInformationJobObject SetIoRateControlInformationJobObject
+        """,
+    },
     "tests/windows_system_time_api.rs": {
         "filetime_systemtime_roundtrip_preserves_milliseconds": """
             SystemTimeToFileTime FileTimeToSystemTime
