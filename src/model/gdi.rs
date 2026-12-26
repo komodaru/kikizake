@@ -29,6 +29,38 @@ pub fn rop3(idx: u8, p: u32, s: u32, d: u32) -> u32 {
     r
 }
 
+/// Measured with 32-bit, top-down 2x copies (htlarge). At the first
+/// complete row past 2304 pixels the threshold is area / 8 + 2;
+/// with more rows it is area / 16 + 1 (integer division). The first
+/// case is established for a leading ramp followed by a solid field,
+/// not an arbitrary permutation of its colours.
+fn large_ramp_filters(src: &Surf, sx: i32, sy: i32, width: i32, height: i32) -> bool {
+    let Some(rows) = 2304i32.checked_div(width).map(|n| n.saturating_add(1)) else { return false };
+    if height < rows || !(32..=96).contains(&width) {
+        return false;
+    }
+    let area = rows.wrapping_mul(width);
+    let limit = if height == rows { (area >> 3).wrapping_add(1) } else { area >> 4 };
+    let limit = usize::try_from(limit).unwrap_or_default();
+    let mut colours = std::collections::BTreeSet::new();
+    let mut tail = None;
+    for y in 0..height {
+        for x in 0..width {
+            let rgb = src.get(sx.wrapping_add(x), sy.wrapping_add(y)) & 0xffffff;
+            if let Some(solid) = tail {
+                if rgb != solid {
+                    return false;
+                }
+            } else if !colours.insert(rgb) {
+                tail = Some(rgb);
+            } else if height > rows && colours.len() > limit {
+                return true;
+            }
+        }
+    }
+    tail.is_some() && colours.len() > limit
+}
+
 /// HALFTONE's quantum per axis: the weights of one output pixel are integer shares of 8192
 pub const HALFTONE_Q: i64 = 8192;
 
@@ -422,9 +454,9 @@ fn mono_threshold(x: i64, y: i64) -> u8 {
 }
 
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
-/// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
-/// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
-/// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
+/// position (x, y). Mono uses the htmono thresholds, 4 and 8 bpp dither
+/// before palette selection (htidx4big, htidx), 16 bpp uses the ht16j
+/// matrices, and 24 and 32 bpp pack the three bytes directly.
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
     halftone_destbytes_ms(dest, bytes, x, y, false)
 }
@@ -1694,6 +1726,41 @@ impl Gdi {
             }
             let temp = Slot::new(tmp);
             return Self::paint(filled_mut(&mut self.slots, k)?, (vis_x, vis_y, vw, vh), Some((&temp, 0, 0)), rop, false);
+        }
+        if src.bpp == 32 && dest.s.bpp == 32 && !flipx && !flipy
+            && sx >= 0 && sy >= 0 && sx.saturating_add(sw) <= src.w && sy.saturating_add(sh) <= src.h
+            && w == sw.saturating_mul(2) && h == sh.saturating_mul(2)
+            && large_ramp_filters(src, sx, sy, sw, sh)
+        {
+            // At channel endpoints sharpening clamps back to the same
+            // byte. Other intensities need the large-image edge rule.
+            let mut tmp = Surf::new(w, h, 32, false, true, dest.s.pal.clone());
+            let xt = halftone_enlarge_axis(sw, w);
+            let yt = halftone_enlarge_axis(sh, h);
+            for (oy, ys) in yt.iter().enumerate() {
+                let dy = i32::try_from(oy).unwrap_or_default();
+                if !(0..dest.s.h).contains(&y.saturating_add(dy)) { continue; }
+                for (ox, xs) in xt.iter().enumerate() {
+                    let dx = i32::try_from(ox).unwrap_or_default();
+                    if !(0..dest.s.w).contains(&x.saturating_add(dx)) { continue; }
+                    let mut acc = [0i64; 3];
+                    for &(ry, wy) in ys {
+                        for &(rx, wx) in xs {
+                            let weight = wx.wrapping_mul(wy);
+                            if weight == 0 { continue; }
+                            for (sum, v) in acc.iter_mut().zip(halftone_srcbytes(src, sxq(rx), syq(ry))) {
+                                if !matches!(v, 0 | 255) {
+                                    return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+                                }
+                                *sum = sum.wrapping_add(weight.wrapping_mul(i64::from(v)));
+                            }
+                        }
+                    }
+                    let [b, g, r] = acc.map(|sum| u8::try_from(sum.wrapping_add(1 << 25) >> 26).unwrap_or_default());
+                    tmp.set(dx, dy, u32::from_le_bytes([b, g, r, 0]));
+                }
+            }
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&Slot::new(tmp), 0, 0)), rop, false);
         }
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {

@@ -21,6 +21,7 @@ VERSION = PIN["version"]
 BASE = "https://github.com/komodaru/kikizake/blob/"
 TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録要確認", "実機結果あり"]
 REVIEWED = {
+    "gdiplus": "c2a0ab57fc81610fd2c37c242ec0c0b5871ac5526c931070408c10568940242b",
     "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
     "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
@@ -48,6 +49,12 @@ REVIEWED = {
 
 # Suites whose operations live in another module (the executor links every module).
 RUNNER = {
+    "gdiplusmat": "gdiplus",
+    "gdiplusbrush": "gdiplus",
+    "gdiplusdraw": "gdiplus",
+    "gdipluspath": "gdiplus",
+    "gdiplusline": "gdiplus",
+    "gdipluspaint": "gdiplus",
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
     "d3d7dev": "d3d7",
@@ -120,6 +127,21 @@ NATIVE_API_TESTS = {
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
+        """,
+    },
+    "tests/windows_pipes_api.rs": {
+        "anonymous_pipe_peek_info_and_roundtrip_execute": """
+            CreatePipe PeekNamedPipe GetNamedPipeInfo
+        """,
+        "named_pipe_transact_state_identity_and_impersonation_execute": """
+            ConnectNamedPipe DisconnectNamedPipe SetNamedPipeHandleState TransactNamedPipe
+            CreateNamedPipeW WaitNamedPipeW GetNamedPipeClientComputerNameA
+            GetNamedPipeClientComputerNameW ImpersonateNamedPipeClient GetNamedPipeHandleStateA
+            GetNamedPipeHandleStateW GetNamedPipeClientProcessId GetNamedPipeClientSessionId
+            GetNamedPipeServerProcessId GetNamedPipeServerSessionId
+        """,
+        "named_pipe_call_and_wait_entry_points_roundtrip": """
+            CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
         """,
     },
     "tests/windows_system_kernel_api.rs": {
@@ -4009,10 +4031,11 @@ def snapshot(repo, ref, root):
     for source in sorted(NATIVE_API_TESTS):
         if tracked(source):
             paths.append(source)
-    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES)):
+    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES) | set(windows.X86_PROBES)):
         candidates = [f"probes/src/{probe}{suffix}" for suffix in (".c", "_data.h", ".rc")]
         candidates += [f"probes/{name}" for name in windows.PROBE_COMMON]
-        candidates += [f"golden/probes/{probe}-{arch}" for arch in ("32", "64")]
+        arches = ("32",) if probe in windows.X86_PROBES else ("32", "64")
+        candidates += [f"golden/probes/{probe}-{arch}" for arch in arches]
         paths.extend(path for path in candidates if tracked(path))
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"

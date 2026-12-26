@@ -11,6 +11,59 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
+/// rectangles from runs of equal four-bit rows, independently of region operations.
+#[test]
+fn region_data_matches_row_masks() {
+    use std::fmt::Write;
+
+    for mask in 0u16..4096 {
+        let mut case = String::from("case grid\nrgn 0 rect 0 0 0 0\n");
+        let (mut l, mut t, mut r, mut b) = (2, 2, -2, -1);
+        for i in (0i32..12).rev() {
+            if mask & (1 << i) == 0 {
+                continue;
+            }
+            let (x, y) = (i % 4 - 2, i / 4 - 1);
+            writeln!(case, "rgn 1 rect {x} {y} {} {}\ncombine 0 0 1 2", x + 1, y + 1).unwrap();
+            (l, t, r, b) = (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1));
+        }
+        if mask == 0 {
+            (l, t, r, b) = (0, 0, 0, 0);
+        }
+        case.push_str("rgndata 0\nend\n");
+        let out = run_case(&parse_cases(&case)[0]).expect("region grid");
+
+        let mut rects = String::from("rects");
+        let mut count = 0;
+        let row = |y: i32| (mask >> (4 * y)) & 15;
+        let mut y = 0;
+        while y < 3 {
+            let top = y;
+            let bits = row(y);
+            y += 1;
+            while y < 3 && row(y) == bits {
+                y += 1;
+            }
+            let mut x = 0;
+            while x < 4 {
+                if bits & (1 << x) == 0 {
+                    x += 1;
+                    continue;
+                }
+                let left = x;
+                while x < 4 && bits & (1 << x) != 0 {
+                    x += 1;
+                }
+                write!(rects, " {} {} {} {}", left - 2, top - 1, x - 2, y - 1).unwrap();
+                count += 1;
+            }
+        }
+        let header = format!("rgndata {count} {l} {t} {r} {b}");
+        assert_eq!(&out[mask.count_ones() as usize..], [header, rects], "mask {mask:03x}");
+    }
+}
+
 /// CreateDIBSection's validation, measured on every bit count 0..=33 and the dimension and
 /// mask edges (probe, both executors through the dibparam-* cases): exactly the depths
 /// 1/4/8/16/24/32 create, positive dimensions of any size create, the 565 masks create on
@@ -1039,6 +1092,56 @@ fn plgblt_is_the_forward_texel_scan() {
         }
     }
     assert!(checked > 10_000, "{checked} parallelograms");
+}
+
+/// Each mask in the native fixture has bit k set if style k creates a pen.
+/// All invalid type/cap/join combinations accept just PS_NULL.
+#[test]
+fn extpen_creation_grid() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiline::{self, Pen}};
+
+    let mut g = Gdi::default();
+    let mut out = Vec::new();
+    let op = |text: &str| Op { line: 1, tok: tokens(text) };
+    assert!(g.op(&op("dib 0 2 1 32"), &mut out).unwrap());
+    let old = Pen::Plain { style: 0, width: 1, color: 0xffffff };
+    let mut widths = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/extpen.txt").lines() {
+        let fields: Vec<_> = row.split_whitespace().map(|s| u32::from_str_radix(s, 16).unwrap()).collect();
+        let [width, cosmetic, round_square, flat] = fields[..] else { panic!("{row}") };
+        assert!(widths.insert(width));
+        for flags in 0i64..48 {
+            let (ty, cap, join) = (flags >> 4, flags & 3, (flags >> 2) & 3);
+            let mask = match (ty, cap, join) {
+                (2, _, _) | (_, 3, _) | (_, _, 3) => 0x20,
+                (0, _, _) => cosmetic,
+                (_, 2, _) => flat,
+                _ => round_square,
+            };
+            for kind in 0..16 {
+                let style = (ty << 16) | (join << 12) | (cap << 8) | kind;
+                let text = format!("extpen 0 {style} 0x{width:x} #123456");
+                g.slots[0].as_mut().unwrap().ext.pen = old.clone();
+                out.clear();
+                assert!(gdiline::op(&mut g, &op(&text), &mut out).unwrap());
+                let accepted = mask & (1u32 << kind) != 0;
+                let expected = if !accepted {
+                    assert_eq!(out, ["pen failed 87"], "{text}");
+                    old.clone()
+                } else {
+                    assert!(out.is_empty(), "{text}: {out:?}");
+                    if kind == 5 {
+                        Pen::Null
+                    } else {
+                        Pen::Ext { style, width: i64::from(width.cast_signed()).abs(), color: 0x123456 }
+                    }
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().ext.pen, expected, "{text}");
+            }
+        }
+    }
+    assert_eq!(widths.len(), 33);
 }
 
 /// Invert both patrop transforms analytically in half units. At a boundary,

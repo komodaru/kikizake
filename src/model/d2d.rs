@@ -13,6 +13,8 @@
 //! "ID2D1RenderTarget::FillRectangle", "D2D1_ANTIALIAS_MODE", "Supported Pixel Formats and Alpha
 //! Modes". Each clause the model applies is in spec/d2d.txt, measured ones with their golden.
 
+pub mod cleartype;
+
 use crate::spec::open;
 use crate::spec::clause;
 use super::d2dmatrix::{rotate, skew, trig, Trig};
