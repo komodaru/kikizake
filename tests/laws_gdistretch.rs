@@ -896,6 +896,45 @@ fn large_indexed_both() {
 /// Windows x86 #655. Each output format has four row-major word hashes:
 /// random and forced checker for RGB555 input, then the same for RGB565.
 #[test]
+fn small_word_rop() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for rgb565 in [false, true] {
+            for (rop, want) in [(0x42, 0x3199887a), (0x660046, 0x48b498bf)] {
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(12, 12, 16, rgb565, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(Surf::new(16, 16, 16, rgb565, true, Vec::new())));
+                let mut hash = 0u32;
+                for i in 0..20736 {
+                    let (sw, sh, w, h) = (1 + i / 1728, 1 + i / 144 % 12, 1 + i / 12 % 12, 1 + i % 12);
+                    let mut rng = kikizake::rng::XorShift32::new((i + 1) as u32);
+                    for slot in [1, 0] {
+                        let image = &mut g.slots[slot].as_mut().unwrap().s;
+                        for row in &mut image.rows {
+                            for word in row.chunks_exact_mut(2) {
+                                word.copy_from_slice(&rng.next().to_le_bytes()[..2]);
+                            }
+                        }
+                    }
+                    let (dx, dy) = ((i + 1) % 7 - 3, (i + 1) % 9 - 4);
+                    assert!(g.stretch(0, dx, dy, w, h, 1, 2, 1, sw, sh, rop).unwrap());
+                    let image = &g.slots[0].as_ref().unwrap().s;
+                    for y in 0..12 {
+                        for x in 0..12 {
+                            hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                        }
+                    }
+                }
+                assert_eq!(hash, want, "{rgb565} {rop:x}");
+            }
+        }
+    });
+}
+
+#[test]
 fn small_mixed_16_to_16() {
     check_mixed_16(16, false, [0x367d60ed, 0x6f615f36, 0x5e70a20d, 0xb3d24736]);
     check_mixed_16(16, true, [0xce01228d, 0x52bbb476, 0x6414d74d, 0x53f4b176]);
