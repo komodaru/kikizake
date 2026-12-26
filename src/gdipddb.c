@@ -128,6 +128,9 @@ void entry(void) {
                 for (i = 0; i < 1024; i++) sum = (sum ^ px[i]) * 16777619u;
                 say("r "); say_hex(where << 12 | b << 8 | c << 4 | k); say(" "); say_status(st); say(" "); say_status(st2); say(" "); say_hex(sum);
                 say(" "); say_hex(px[5 * 32 + 6]); say(" "); say_hex(px[2 * 32 + 1]); end_line();
+                if (where == 1 && b == 1 && c == 0 && k == 0) {
+                    for (i = 0; i < 256; i++) { say("p "); say_hex(i); say(" "); say_hex(px[i]); end_line(); }
+                }
             }
         }
     }
