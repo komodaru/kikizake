@@ -903,7 +903,10 @@ fn small_mixed_16_to_16() {
 
 #[test]
 fn small_mixed_16_to_rgb() {
-    check_mixed_16(32, false, [0x753dc0bc, 0x42b3f88e, 0x4ad7bdbc, 0x1ebd3e8e]);
+    // Independent x86 recordings for both formats yield identical pixel words.
+    for bits in [24, 32] {
+        check_mixed_16(bits, false, [0x753dc0bc, 0x42b3f88e, 0x4ad7bdbc, 0x1ebd3e8e]);
+    }
 }
 
 fn check_mixed_16(bits: u32, dst565: bool, expected: [u32; 4]) {
