@@ -897,7 +897,7 @@ fn large_indexed_both() {
 /// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
 #[test]
 fn small_mixed_checks() {
-    check_mixed(false, 11176, [
+    check_mixed(MixedCase::Mild, 11176, [
         (0x2735f769, 0xe6ef2df0), (0x32f07a57, 0x7e4b0000),
         (0xc334329a, 0x715d63d3), (0x065dd581, 0xedb9edd4),
     ]);
@@ -905,13 +905,28 @@ fn small_mixed_checks() {
 
 #[test]
 fn small_mixed_area() {
-    check_mixed(true, 16848, [
+    check_mixed(MixedCase::AreaLoss, 16848, [
         (0xa10809b1, 0x45ca1fb0), (0x18ddeda2, 0xadb70000),
         (0xc4be7161, 0x9f10d8a0), (0x5b9def42, 0xc4fe909f),
     ]);
 }
 
-fn check_mixed(area_decreases: bool, count: u32, hashes_by_pattern: [(u32, u32); 4]) {
+#[test]
+fn small_mixed_strong() {
+    check_mixed(MixedCase::Strong, 6824, [
+        (0x8e7660f5, 0xec8e4efd), (0x97ee4822, 0xf7140000),
+        (0x1639a72f, 0x8fe1c915), (0x63b31a27, 0x5ec72be1),
+    ]);
+}
+
+#[derive(PartialEq, Eq)]
+enum MixedCase {
+    AreaLoss,
+    Mild,
+    Strong,
+}
+
+fn check_mixed(group: MixedCase, count: u32, hashes_by_pattern: [(u32, u32); 4]) {
     use kikizake::model::{Fitted, ModelContext};
     use kikizake::model::gdi::default_palette;
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
@@ -939,10 +954,17 @@ fn check_mixed(area_decreases: bool, count: u32, hashes_by_pattern: [(u32, u32);
                 for sh in 1..=12 {
                     for w in 1..=12 {
                         for h in 1..=12 {
-                            if (sw - w) * (sh - h) >= 0 || (sw * sh > w * h) != area_decreases {
+                            if (sw - w) * (sh - h) >= 0 {
                                 continue;
                             }
-                            if !area_decreases && (2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2) {
+                            let case = if sw * sh > w * h {
+                                MixedCase::AreaLoss
+                            } else if 2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2 {
+                                MixedCase::Strong
+                            } else {
+                                MixedCase::Mild
+                            };
+                            if case != group {
                                 continue;
                             }
                             seed += 1;
