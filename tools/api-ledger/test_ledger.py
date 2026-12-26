@@ -32,6 +32,38 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_pen_options_keep_their_status_slots(self):
+        def names(options, response):
+            command = "gppen 0 0xffff0000 2 " + options
+            return {api for api, *_ in windows.bound([(1, command)], [(2, response)], windows.RULES["gdiplusline"])}
+
+        opts = "dasharray 2 1 2 arrowcap 1 4 3 1 0 join 2"
+        create = {"GdipCreatePen1"}
+        simple = create | {"GdipSetPenDashArray", "GdipSetPenLineJoin"}
+        self.assertEqual(names(opts, "pen 0 2 3 0"), simple)
+        self.assertEqual(names(opts, "pen 0 2 0 0"), simple | {
+            "GdipCreateAdjustableArrowCap", "GdipSetAdjustableArrowCapMiddleInset", "GdipSetPenCustomEndCap",
+        })
+        self.assertEqual(names(opts, "pen 3"), create)
+        self.assertEqual(names(opts, "pen 0 0 0"), create)
+        self.assertEqual(names("compound 2 1", "pen 0 0"), create)
+        self.assertEqual(names("customcap 0 1 0 0 1 0 0 0 2 0 0 1 1", "pen 0 0"), create | {
+            "GdipCreateCustomLineCap", "GdipSetCustomLineCapWidthScale", "GdipSetCustomLineCapStrokeJoin",
+            "GdipSetCustomLineCapStrokeCaps", "GdipSetPenCustomStartCap",
+        })
+
+    def test_pen_recorded_option_counts(self):
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusline.txt").read_text(encoding="utf8"))
+        gold = windows.cases((root / "golden/gdiplusline-32/stdout.txt").read_text(encoding="utf8"))
+        for case, (_, lines) in inputs.items():
+            commands = [v.split() for _, v in lines if v.startswith("gppen ")]
+            replies = [v.split() for _, v in gold[case][1] if v.startswith("pen ")]
+            for cmd, result in zip(commands, replies, strict=True):
+                opts = windows.pen_settings(cmd)
+                self.assertIsNotNone(opts, case)
+                self.assertEqual(len(result) - 2, len(opts) if result[1] == "0" else 0, case)
+
     def test_gdiplus_shape_selection(self):
         cmds = [(1, "gpshape 0 pen 0 - copy 0 0 0 ellipse 1 2 3 4"),
                 (2, "gpshape 0 pen 0 0 copy 0 0 0 line 1 2 3 4"),
