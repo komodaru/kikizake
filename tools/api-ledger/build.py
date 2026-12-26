@@ -147,6 +147,22 @@ NATIVE_API_TESTS = {
             EndUpdateResourceA EndUpdateResourceW
         """,
     },
+    "tests/windows_stations_desktops_api.rs": {
+        "window_stations_enumerate_open_query_and_reassign_execute": """
+            CreateWindowStationA CreateWindowStationW OpenWindowStationA OpenWindowStationW
+            EnumWindowStationsA EnumWindowStationsW CloseWindowStation SetProcessWindowStation
+            GetProcessWindowStation GetUserObjectInformationA GetUserObjectInformationW
+            SetUserObjectInformationA SetUserObjectInformationW
+        """,
+        "desktops_create_open_enumerate_and_thread_assignment_execute": """
+            CreateDesktopA CreateDesktopW CreateDesktopExA CreateDesktopExW
+            OpenDesktopA OpenDesktopW OpenInputDesktop EnumDesktopsA EnumDesktopsW
+            EnumDesktopWindows SwitchDesktop SetThreadDesktop CloseDesktop GetThreadDesktop
+        """,
+        "broadcast_system_message_zero_recipient_surface_execute": """
+            BroadcastSystemMessageA BroadcastSystemMessageW BroadcastSystemMessageExA BroadcastSystemMessageExW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
