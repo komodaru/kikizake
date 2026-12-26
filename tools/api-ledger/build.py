@@ -124,6 +124,29 @@ NATIVE_API_TESTS = {
             CancelIo CancelIoEx CancelSynchronousIo
         """,
     },
+    "tests/windows_library_loader_api.rs": {
+        "module_handles_filenames_proc_addresses_and_legacy_surfaces_execute": """
+            DisableThreadLibraryCalls FreeLibraryAndExitThread GetModuleFileNameA GetModuleFileNameW
+            GetModuleHandleA GetModuleHandleW GetModuleHandleExA GetModuleHandleExW GetProcAddress
+            LoadLibraryA LoadLibraryW LoadLibraryExA LoadLibraryExW LoadPackagedLibrary
+            QueryOptionalDelayLoadedAPI LoadModule
+        """,
+        "dll_directory_paths_can_be_set_added_and_removed": """
+            AddDllDirectory RemoveDllDirectory SetDefaultDllDirectories
+            GetDllDirectoryA GetDllDirectoryW SetDllDirectoryA SetDllDirectoryW
+        """,
+        "system_dll_resources_enumerate_find_load_and_lock": """
+            EnumResourceLanguagesA EnumResourceLanguagesW EnumResourceNamesA EnumResourceNamesW
+            EnumResourceTypesA EnumResourceTypesW EnumResourceLanguagesExA EnumResourceLanguagesExW
+            EnumResourceNamesExA EnumResourceNamesExW EnumResourceTypesExA EnumResourceTypesExW
+            FindResourceA FindResourceW FindResourceExA FindResourceExW
+            LoadResource LockResource SizeofResource FreeResource
+        """,
+        "updating_resources_round_trips_custom_payloads": """
+            BeginUpdateResourceA BeginUpdateResourceW UpdateResourceA UpdateResourceW
+            EndUpdateResourceA EndUpdateResourceW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
