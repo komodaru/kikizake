@@ -37,6 +37,31 @@ tests/laws_gdidraw.rs::extpen_creation_grid exhaustive GDI.PEN.EXTCREATE | every
 tests/laws_gdidraw.rs::dash_phase_counts_pixels_not_calls exhaustive GDI.PEN.STYLE | every style 1..=4 x five collinear directions x eleven cut points: the two-step line equals the whole one, the MoveTo restart begins on
 tests/laws_gdistretch.rs::halftone_weights_are_the_bresenham_shares exhaustive GDI.STRETCH.HALFTONE | every extent pair 1..=24 x 1..=24 along one axis: the reduction rows are the clause's shares written from the window coverage, each summing to exactly 8192, positive and ordered inside the source; the expansion rows the single center sample at the quantum
 tests/laws_gdistretch.rs::halftone_uniform_input_is_exact exhaustive GDI.STRETCH.HALFTONE | every square reduction 2..=12 to 1..11 x six uniform values 0/1/127/128/254/255, both axes shrunk together through the separable pipeline, every output pixel compared
+tests/laws_gdistretch.rs::large_double_branch native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_minimum_height native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_double_sixth_row native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_fractional_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_integer_pixels native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_mirrored_dibs native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_source_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::source_16_color_limit native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_dest_16 native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_palette_input native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::indexed_cube native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_indexed_dest native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_indexed_both native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_to_32_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_reductions native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_8_reduction_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::small_16_reduction_checker native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::two_axis_reduction_rounding native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_to_indexed native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_beyond_eightfold native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_destinations native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_packed_checks native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_integer_stripe native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
 tests/laws_gdidraw.rs::frame_checks_the_whole_neighbourhood exhaustive GDI.RGN.FRAME | all 8 cuts of [4,28)^2 in issue 656 x both dimensions in {0,+/-1,+/-2,+/-3,+/-6,+/-16} x every pixel of the 32 by 32 DIB

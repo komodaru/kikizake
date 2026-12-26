@@ -273,3 +273,994 @@ fn halftone_enlarge_shares_sum_to_the_quantum() {
         }
     }
 }
+
+fn doubled(src: Surf, w: i32, h: i32) -> Surf {
+    scaled(src, w, h, 2, 2)
+}
+
+fn scaled(src: Surf, w: i32, h: i32, ax: i32, ay: i32) -> Surf {
+    let (dw, dh) = (ax * src.w, ay * src.h);
+    stretch_to(src, w, h, dw, dh)
+}
+
+fn stretch_to(src: Surf, w: i32, h: i32, dw: i32, dh: i32) -> Surf {
+    let mut g = Gdi::new();
+    let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+    dst.mode = 4;
+    let (sw, sh) = (src.w, src.h);
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    g.slots[0].take().unwrap().s
+}
+
+/// Windows x86, halfrows and halfposition: number of productive rows,
+/// order of the overflow, and the special RGB key for red equal to blue.
+#[test]
+fn large_double_branch() {
+    for (rows, packed, y, extra, blue) in [
+        (36, 0, 0, 0, 0), (37, 0, 0, 0, 64), (36, 0, 47, 1, 64), (36, 0, 35, 1, 0),
+        (0, 144, 13, 1, 64), (0, 144, 14, 1, 0), (0, 143, 14, 2, 64), (0, 143, 15, 2, 0),
+        (0, 144, 14, 2, 0), (0, 143, 14, 1, 0),
+    ] {
+        let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        for j in 2i32..rows {
+            s.set(2, j, 0x400001 + j.unsigned_abs() * 4);
+        }
+        for j in 0i32..packed {
+            let i = j + if j >= 62 { 4 } else { 2 };
+            s.set(i % 64, i / 64, 0x300001 + j.unsigned_abs() * 4);
+        }
+        for j in 0i32..extra {
+            s.set(8 + j, y, 0x500001 + j.unsigned_abs() * 4);
+        }
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{rows} {packed} {y} {extra}");
+    }
+    for (color, blue) in [(0x010000, 64), (0x010001, 0), (0x020002, 0), (0x030303, 0), (0x040404, 64)] {
+        let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+        for i in 2i32..148 {
+            s.set(i % 64, i / 64, 0x10000 + i.unsigned_abs());
+        }
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        s.set(20, 2, color);
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{color:x}");
+    }
+}
+
+/// First random image of the x86 sweep. Include both outer rows and columns.
+#[test]
+fn large_double_pixels() {
+    let mut state = 123u32;
+    let mut s = Surf::new(64, 48, 32, false, true, Vec::new());
+    for y in 0..48 {
+        for x in 0..64 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            s.set(x, y, state >> 8);
+        }
+    }
+    let dst = doubled(s, 128, 96);
+    for (i, pixel) in [
+        (0, 0x40b1ff), (1, 0x5198f1), (2, 0x7466d5), (3, 0x647a95),
+        (126, 0x790218), (127, 0xa10205), (128, 0x4b95e1), (129, 0x5383cf),
+        (5000, 0x93d4ae), (6144, 0x440eaa), (6879, 0xbe5c5a), (12033, 0x283b13),
+        (12160, 0x111f0b), (12287, 0xc5fccb),
+    ] {
+        assert_eq!(dst.get(i % 128, i / 128), pixel, "index {i}");
+    }
+}
+
+/// First height over 2304 pixels vs. one more row, same color sequence.
+#[test]
+fn large_double_minimum_height() {
+    for (width, height, count, blue) in [
+        (49, 48, 500, 0), (49, 49, 147, 0), (49, 49, 148, 64),
+        (64, 37, 296, 0), (64, 37, 297, 64), (64, 38, 148, 0), (64, 38, 149, 64),
+    ] {
+        let mut s = Surf::new(width, height, 32, false, true, Vec::new());
+        for i in 2i32..count {
+            s.set(i % width, i / width, 0x304001 + 4 * i.unsigned_abs());
+        }
+        s.set(1, 0, 255);
+        s.set(0, 1, 0xff00);
+        s.set(1, 1, 0xff0000);
+        assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {height} {count}");
+    }
+}
+
+/// The 20th key at each of the 451 row positions of the x86 sweep.
+#[test]
+fn large_double_sixth_row() {
+    for (width, height) in [(64, 257), (128, 129), (256, 65)] {
+        for row in 0..height {
+            for count in [19i32, 20] {
+                let mut s = Surf::new(width, height, 32, false, true, Vec::new());
+                s.set(1, 0, 255);
+                s.set(0, 1, 0xff00);
+                s.set(1, 1, 0xff0000);
+                for i in 2..count {
+                    s.set(i, row, 0x304001 + 4 * i.unsigned_abs());
+                }
+                let blue = if count == 20 && row % 6 == 0 { 64 } else { 0 };
+                assert_eq!(doubled(s, 3, 3).get(1, 0), blue, "{width} {row} {count}");
+            }
+        }
+    }
+}
+
+/// Windows x86: the first few phases distinguish a single rounding per
+/// axis from two consecutive rounded 2x passes. With a factor of 6..8,
+/// the corner and diagonal pixels also check edge extension and pass order.
+#[test]
+fn large_integer_pixels() {
+    for (ax, ay, pixels) in [
+        (2, 4, [0x41b0ff, 0x5297f1, 0x7366d4, 0x637a94, 0x21d331, 0x43aaf8, 0x6861b6, 0x5e6267, 0x815c34, 0xc6facb]),
+        (3, 5, [0x41b0ff, 0x45aafb, 0x5a8be9, 0x6b72da, 0x785ebb, 0x41aefb, 0x5985dd, 0x636bbf, 0x5c5679, 0xc6facb]),
+        (4, 2, [0x40b1ff, 0x44abfc, 0x4d9ef5, 0x5a8cea, 0x6b73dc, 0x4b95e1, 0x5a5690, 0x54685b, 0x53c379, 0xc5fccb]),
+        (4, 4, [0x41b0ff, 0x45aafb, 0x4e9df4, 0x5a8be9, 0x6b72db, 0x43aaf8, 0x508ddc, 0x5671b3, 0x4e5774, 0xc6facb]),
+        (5, 3, [0x41b0ff, 0x43adfd, 0x47a7fa, 0x4e9df4, 0x5c88e7, 0x42acf8, 0x5181ca, 0x5862a2, 0x50505c, 0xc6facb]),
+        (5, 5, [0x41b0ff, 0x43adfd, 0x47a7f9, 0x4e9df4, 0x5c88e7, 0x41aefb, 0x499fee, 0x508ddc, 0x566dac, 0xc6facb]),
+        (2, 6, [0x3fb4ff, 0x519af2, 0x7467d9, 0x657a99, 0x22d333, 0x40b2fd, 0x7166d0, 0x627187, 0x4aa134, 0xc4ffc9]),
+        (3, 7, [0x3fb4ff, 0x44adfb, 0x5692ee, 0x6f6fdd, 0x7761c1, 0x3fb3fe, 0x568fe9, 0x6b6ccf, 0x6b5da1, 0xc4ffc9]),
+        (5, 8, [0x3fb4ff, 0x40b2fe, 0x45acfb, 0x4f9df4, 0x5b8beb, 0x3fb3fe, 0x46a9f8, 0x5098ec, 0x5982d8, 0xc4ffc9]),
+        (6, 2, [0x3fb4ff, 0x40b3fe, 0x43affc, 0x49a6f8, 0x5299f2, 0x4b95e1, 0x6057a0, 0x63616b, 0x5fb25e, 0xc4ffc9]),
+        (7, 4, [0x3fb4ff, 0x40b3ff, 0x41b0fd, 0x45acfb, 0x4ca2f6, 0x41b0fb, 0x489de9, 0x5282cc, 0x5862a2, 0xc4ffc9]),
+        (8, 5, [0x3fb4ff, 0x3fb3ff, 0x41b1fe, 0x43aefc, 0x48a8f9, 0x40b1fc, 0x44a8f5, 0x4b94e1, 0x537dc5, 0xc4ffc9]),
+        (8, 8, [0x3fb4ff, 0x3fb3ff, 0x41b1fe, 0x43aefc, 0x48a8f9, 0x3fb3fe, 0x42aefb, 0x45a7f5, 0x4b9be9, 0xc4ffc9]),
+    ] {
+        let mut state = 123u32;
+        let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+        for y in 0..48 {
+            for x in 0..64 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, state >> 8);
+            }
+        }
+        let (w, h) = (64 * ax, 48 * ay);
+        let dst = scaled(src, w, h, ax, ay);
+        for (index, pixel) in pixels.into_iter().enumerate() {
+            let i = [0, 1, 2, 3, 4, w, w * 2 + 2, w * 3 + 3, w * 4 + 4, w * h - 1][index];
+            assert_eq!(dst.get(i % w, i / w), pixel, "{ax}x{ay} index {i}");
+        }
+    }
+}
+
+/// Windows x86, 64x48 BGRX with a blue stripe on a two-channel ramp.
+/// The 8x phases at offsets 5 and 18 distinguish cumulative rounding.
+#[test]
+fn large_integer_stripe() {
+    for (n, response) in [
+        (6, &[0, 3, 13, 35, 67, 106, 149, 184, 208, 208, 184, 149, 106, 67, 35, 13, 3, 0][..]),
+        (7, &[0, 2, 9, 20, 45, 75, 109, 146, 178, 201, 215, 201, 178, 146, 109, 75, 45, 20, 9, 2, 0]),
+        (8, &[0, 2, 6, 15, 31, 54, 81, 111, 144, 172, 194, 209, 209, 194, 172, 144, 111, 81, 55, 31, 15, 6, 2, 0]),
+    ] {
+        for horizontal in [true, false] {
+            let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+            for y in 0..48 {
+                for x in 0..64 {
+                    let index = if horizontal { x } else { y };
+                    let blue = if index == 4 { 255 } else { 0 };
+                    src.set(x, y, (x + 64 * y).unsigned_abs() << 8 | blue);
+                }
+            }
+            let dst = if horizontal { scaled(src, 7 * n, 17, n, 2) } else { scaled(src, 17, 7 * n, 2, n) };
+            for (i, &expected) in zip_eq(3 * n..6 * n, response) {
+                let pixel = if horizontal { dst.get(i, 16) } else { dst.get(16, i) };
+                assert_eq!(pixel & 255, expected, "{n} {horizontal} {i}");
+            }
+        }
+    }
+}
+
+/// Windows x86, 64x48. Odd extents exercise exact half-way boundaries
+/// both with the three-tap filter and with five-color replication.
+#[test]
+fn large_fractional_pixels() {
+    for (pattern, w, h, pixels) in [
+        (false, 65, 49, [0x4e92e2, 0x473e7d, 0xa21f6f, 0x30464d, 0x463a31, 0xcae2cb]),
+        (false, 127, 95, [0x40b1ff, 0x3e4570, 0xbb0f74, 0x30464d, 0x463a31, 0xc5fccb]),
+        (false, 129, 97, [0x40b1ff, 0x5d5d6b, 0x9d0f82, 0x3a523f, 0x4d3219, 0xc5fccb]),
+        (false, 161, 143, [0x41b0ff, 0x5d5c6c, 0x9d0f82, 0x3a523f, 0x4d3219, 0xc6facb]),
+        (false, 319, 239, [0x41b0ff, 0x64616b, 0x960f85, 0x3e553c, 0x4b4126, 0xc6facb]),
+        (true, 65, 49, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 127, 95, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 129, 97, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 161, 143, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (true, 319, 239, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+        (false, 64, 49, [0x40b5fe, 0xf3ce4d, 0x7c0f95, 0x723006, 0x88b6ce, 0xbcfec1]),
+        (false, 64, 96, [0x40b6ff, 0xf3cf4d, 0x3e0db7, 0xaa4703, 0x79bfe7, 0xbcffc1]),
+        (false, 65, 48, [0x3eb1ff, 0x80726a, 0x1f11b2, 0x7c9a33, 0xb6707c, 0xccf8d2]),
+        (false, 127, 241, [0x3fb4ff, 0x7e7766, 0x7f0f8f, 0x4e5b32, 0x704224, 0xc4ffc9]),
+        (false, 128, 48, [0x3eb1ff, 0xbfab63, 0x1f11b2, 0xb96819, 0xd65440, 0xccf8d2]),
+        (false, 321, 49, [0x3fb4ff, 0x7e7766, 0x800f8f, 0x4e5a32, 0x5d4822, 0xc4fec9]),
+        (false, 355, 241, [0x3fb4ff, 0x7e7766, 0x7f0f8f, 0x4e5b32, 0x5d4822, 0xc4ffc9]),
+        (true, 65, 48, [0x000000, 0x300111, 0x300111, 0x600222, 0x900333, 0x300111]),
+        (true, 321, 49, [0x000000, 0x300111, 0x600222, 0x900333, 0xc00444, 0x300111]),
+    ] {
+        let mut state = 123u32;
+        let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+        for i in 0i32..64 * 48 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let color = if pattern { (i.unsigned_abs() % 5) * 0x300111 } else { state >> 8 };
+            src.set(i % 64, i / 64, color);
+        }
+        let dst = stretch_to(src, w, h, w, h);
+        let points = [(0, 0), (w / 2, 0), (0, h / 2), (w / 2, h / 2), (w / 2 + 1, h / 2), (w - 1, h - 1)];
+        for (index, pixel) in pixels.into_iter().enumerate() {
+            let (x, y) = points[index];
+            assert_eq!(dst.get(x, y), pixel, "{pattern} {w}x{h} at {x},{y}");
+        }
+    }
+}
+
+/// Windows x86: a 65-pixel-wide RGB24 row has one byte of padding.
+/// With one visible pixel the extent signs expose each original corner.
+#[test]
+fn large_mirrored_dibs() {
+    for sb in [24, 32] {
+        let mut src = Surf::new(65, 48, sb, false, true, Vec::new());
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, state.rotate_right(8));
+            }
+        }
+        for db in [24, 32] {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(1, 1, db, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src.clone()));
+            for flags in 0..16 {
+                let extent = |n: i32, mask: i32| if flags & mask == 0 { (0, n) } else { (n - 1, -n) };
+                let (x, w) = extent(130, 1);
+                let (y, h) = extent(96, 2);
+                let (sx, sw) = extent(65, 4);
+                let (sy, sh) = extent(48, 8);
+                assert!(g.stretch(0, x, y, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                let expected = match ((w < 0) != (sw < 0), (h < 0) != (sh < 0)) {
+                    (false, false) => 0x44b1ff,
+                    (true, false) => 0x604b8b,
+                    (false, true) => 0x5ddc01,
+                    (true, true) => 0x710303,
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), expected, "{sb} {db} flags={flags}");
+            }
+        }
+    }
+}
+
+/// Windows x86, 65x48 to 130x96. The random input takes the filter and the
+/// five-color input takes the center sample. Bit 15 varies even in RGB555.
+#[test]
+fn large_source_16() {
+    for (green6, few, corners) in [
+        (false, false, [0x890e04, 0xde5c91, 0xdc07be, 0xdcd2cb]),
+        (true, false, [0x460004, 0x5aca91, 0x5e03be, 0x69fccb]),
+        (false, true, [0, 0x800060, 0, 0x800060]),
+        (true, true, [0, 0x400060, 0, 0x400060]),
+    ] {
+        let mut src = Surf::new(65, 48, 16, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let mut v = if few { u32::try_from(i % 5).unwrap() * 0x1003 } else { state >> 16 };
+            if !green6 {
+                v = (v & 0x7fff) | (state & 0x8000);
+            }
+            src.set(i % 65, i / 65, v);
+        }
+        for bpp in [24, 32] {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(1, 1, bpp, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src.clone()));
+            for ((x, y), expected) in zip_eq([(0, 0), (-129, 0), (0, -95), (-129, -95)], corners) {
+                assert!(g.stretch(0, x, y, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), expected, "{green6} {few} {bpp} {x} {y}");
+            }
+        }
+    }
+}
+
+/// Hash every output RGB in row order on both sides of the 146-color limit.
+#[test]
+fn source_16_color_limit() {
+    for (green6, count, expected) in [
+        (false, 146, 0x85f94800u32), (false, 147, 0xa822e69b),
+        (true, 146, 0xe3694800), (true, 147, 0xb5b74f9b),
+    ] {
+        let mut src = Surf::new(65, 48, 16, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = u32::try_from(i % count).unwrap() * 113;
+            src.set(i % 65, i / 65, if green6 { v } else { v | (state & 0x8000) });
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(130, 96, 32, false, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in 0..96 {
+            for x in 0..130 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{green6} {count}");
+    }
+}
+
+/// Windows x86, top-down DIBs. Each pair is the rolling hash of all
+/// 130x96 output words at (0,0) and (11,5) respectively.
+#[test]
+fn large_dest_16() {
+    for (bits, green6, few, to565, expected) in [
+        (32, false, false, false, [0x8771be52u32, 0x0080ce22]),
+        (24, false, false, true, [0x6c9ed692, 0x4be42462]),
+        (24, false, true, false, [0x728a07ca, 0x7dbbc2ea]),
+        (32, false, true, true, [0x5adf28ca, 0x5389706a]),
+        (16, false, false, true, [0x77e9bd10, 0x44c398da]),
+        (16, true, false, false, [0x12b2aa70, 0x9215f11a]),
+        (16, true, true, true, [0x306e67aa, 0x06005138]),
+        (16, false, true, false, [0xae52866a, 0x348dbf78]),
+    ] {
+        let mut src = Surf::new(65, 48, bits, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = if few { u32::try_from(i % 5).unwrap() * 0x300111 } else { state >> 8 };
+            src.set(i % 65, i / 65, v);
+        }
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        for ((dx, dy), want) in zip_eq([(0, 0), (11, 5)], expected) {
+            let mut dst = Slot::new(Surf::new(380, 320, 16, to565, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            let mut hash = 0u32;
+            for y in dy..dy + 96 {
+                for x in dx..dx + 130 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+            assert_eq!(hash, want, "{bits} {green6} {few} {to565} {dx}");
+        }
+    }
+}
+
+/// Windows x86. Folding the full index range onto five colors changes
+/// the selected filter. The palette entries are BGR quads with no flags.
+#[test]
+fn large_palette_input() {
+    for (indices, colors, bits, green6, expected) in [
+        (2, 256, 32, false, 0xbdb33b40u32),
+        (146, 256, 32, false, 0xe610c140),
+        (147, 256, 32, false, 0xcccd7ea6),
+        (256, 256, 32, false, 0x1f76a7b3),
+        (256, 5, 32, false, 0x80366980),
+        (147, 5, 32, false, 0x2ea024c0),
+        (200, 256, 24, false, 0xd8e0bf89),
+        (256, 256, 16, false, 0x62401309),
+        (256, 256, 16, true, 0x9071c9a9),
+    ] {
+        let palette = (0u32..256).map(|i| ((i % colors) * 0x1379b1) & 0xffffff).collect();
+        let mut src = Surf::new(65, 48, 8, false, true, palette);
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, (state >> 8) % indices);
+            }
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(130, 96, bits, green6, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in 0..96 {
+            for x in 0..130 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{indices} {colors} {bits} {green6}");
+    }
+}
+
+/// 65x48 DIBs with identical RGB tables for the common indices.
+/// A one-pixel destination leaves no complete checker to correct.
+#[test]
+fn large_packed_checks() {
+    for (bits, indices, w, h, expected) in [
+        (1, 2, 130, 96, 0xcef69300u32),
+        (1, 2, 129, 97, 0xa96edc60),
+        (1, 2, 355, 289, 0x716b5b9c),
+        (4, 2, 130, 96, 0xcef69300),
+        (4, 5, 130, 96, 0x69582080),
+        (4, 7, 130, 96, 0x322c2000),
+        (4, 16, 130, 96, 0xbfd2bf00),
+    ] {
+        let palette = (0u32..(1 << bits)).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+        let mut src = Surf::new(65, 48, bits, false, true, palette);
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, (state >> 8) % indices);
+            }
+        }
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        let mut render = |dx, dy, width, height| {
+            let mut dst = Slot::new(Surf::new(width, height, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            g.slots[0].take().unwrap().s
+        };
+        let image = render(0, 0, w, h);
+        let mut hash = 0u32;
+        for y in 0..h {
+            for x in 0..w {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{bits} {indices} {w}");
+        if bits == 4 && indices == 2 {
+            assert_eq!(image.get(0, 0), 0x0a3d59);
+            assert_eq!(render(0, 0, 1, 1).get(0, 0), 0x1379b1);
+            let clip = render(-15, -9, 4, 4);
+            let mut clipped = 0u32;
+            for y in 0..4 {
+                for x in 0..4 {
+                    clipped = clipped.wrapping_mul(31).wrapping_add(clip.get(x, y));
+                }
+            }
+            assert_eq!(clipped, 0x21d05aee);
+            let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            dst.clip = Some(kikizake::model::rgn::Rgn::rect(0, 0, 1, 1));
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let target = &g.slots[0].as_ref().unwrap().s;
+            assert_eq!(target.get(0, 0), 0x1379b1);
+            assert_eq!(target.get(1, 0), 0);
+        }
+    }
+}
+
+/// Windows x86. The two indexed formats use the same palette entries.
+/// Each digest covers five patterns at eight pairs of enlargement ratios.
+#[test]
+fn large_packed_destinations() {
+    for (bits, out, green6, expected) in [
+        (1, 16, false, 0x94164b66u32),
+        (1, 16, true, 0xdd9bd606),
+        (1, 24, false, 0x228de752),
+        (1, 32, false, 0x228de752),
+        (4, 16, false, 0xc8ca730c),
+        (4, 16, true, 0x4a2c2d6c),
+        (4, 24, false, 0xa457f690),
+        (4, 32, false, 0xa457f690),
+    ] {
+        let mut digest = 0u32;
+        for (pattern, count) in [2, 5, 7, 15, 16].into_iter().enumerate() {
+            let palette = (0u32..(1 << bits)).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+            let mut src = Surf::new(65, 48, bits, false, true, palette);
+            let mut state = 123u32;
+            for i in 0..3120u32 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                let index = match (bits, pattern) {
+                    (1, 1) => i & 1,
+                    (1, 2) => (i / 65) & 1,
+                    (1, 3) => (i % 65) & 1,
+                    (1, 4) => 1,
+                    _ => (state >> 8) % count,
+                };
+                src.set(i32::try_from(i % 65).unwrap(), i32::try_from(i / 65).unwrap(), index);
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            for (w, h) in [(65, 49), (66, 48), (130, 96), (129, 97), (192, 163), (325, 240), (326, 241), (355, 289)] {
+                let mut dst = Slot::new(Surf::new(357, 290, out, green6, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                let image = &g.slots[0].as_ref().unwrap().s;
+                let mut hash = 0u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                    }
+                }
+                digest = digest.wrapping_mul(31).wrapping_add(hash);
+            }
+        }
+        assert_eq!(digest, expected, "{bits} {out} {green6}");
+    }
+}
+
+/// Windows x86. Sample the two edges and the centre of each full expansion.
+#[test]
+fn large_beyond_eightfold() {
+    let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+    let mut state = 123u32;
+    for y in 0..48 {
+        for x in 0..64 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            src.set(x, y, state >> 8);
+        }
+    }
+    let mut g = Gdi::new();
+    g.slots[1] = Some(Slot::new(src));
+    for (w, h, expected) in [
+        (513i32, 48i32, 0xf504f66eu32),
+        (64, 385, 0x3ca80513),
+        (576, 432, 0x2b162411),
+        (225, 501, 0xf91635d5),
+        (897, 239, 0xd0b6265b),
+        (2048, 1536, 0x1d6babae),
+        (2047, 1535, 0x6de0a7c9),
+        (1025, 768, 0xf9a86cb6),
+        (2048, 48, 0xd15be34e),
+        (64, 1536, 0xd8dad6e2),
+    ] {
+        let mut hash = 0u32;
+        for (left, top) in [(0, 0), ((w - 19) / 2, (h - 17) / 2), (w - 19, h - 17)] {
+            let mut dst = Slot::new(Surf::new(19, 17, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, -left, -top, w, h, 1, 0, 0, 64, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            for y in 0..17 {
+                for x in 0..19 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+        }
+        assert_eq!(hash, expected, "{w}x{h}");
+    }
+}
+
+/// Windows x86, 256 gray bytes at all 256 lattice positions.
+#[test]
+fn indexed_cube() {
+    let mut src = Surf::new(4096, 16, 32, false, true, Vec::new());
+    for y in 0..16 {
+        for x in 0..4096 {
+            src.set(x, y, u32::try_from(x / 16).unwrap() * 0x010101);
+        }
+    }
+    let mut palette: Vec<u32> = (0..216).map(|i| ((i / 36 * 51) << 16) | ((i / 6 % 6 * 51) << 8) | (i % 6 * 51)).collect();
+    palette.resize(256, 0);
+    let mut dst = Slot::new(Surf::new(4096, 16, 8, false, true, palette));
+    dst.mode = 4;
+    let mut g = Gdi::new();
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    assert!(g.stretch(0, 0, 0, 4096, 16, 1, 0, 0, 4096, 16, 0xcc0020).unwrap());
+    let image = &g.slots[0].as_ref().unwrap().s;
+    let mut hash = 0u32;
+    for y in 0..16 {
+        for x in 0..4096 {
+            hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+        }
+    }
+    assert_eq!(hash, 0xb990f6d0);
+
+    // Red 101 and 103 are equidistant from cube level 102. Reverse
+    // those entries while keeping their indices 7 and 43.
+    for (gray, first, second, expected) in [
+        (102, 0x676666, 0x656666, 490),
+        (102, 0x656666, 0x676666, 512),
+        (115, 0x676666, 0x656666, 512),
+        (115, 0x656666, 0x676666, 402),
+    ] {
+        let mut palette = vec![0xffffff; 256];
+        palette[7] = first;
+        palette[43] = second;
+        let mut dst = Slot::new(Surf::new(32, 16, 8, false, true, palette));
+        dst.mode = 4;
+        let mut src = Surf::new(32, 16, 32, false, true, Vec::new());
+        for y in 0..16 {
+            for x in 0..32 {
+                src.set(x, y, gray * 0x010101);
+            }
+        }
+        g.slots[0] = Some(dst);
+        g.slots[1] = Some(Slot::new(src));
+        assert!(g.stretch(0, 0, 0, 32, 16, 1, 0, 0, 32, 16, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut count = 0;
+        for y in 0..16 {
+            for x in 0..32 {
+                let index = image.get(x, y);
+                assert!(matches!(index, 7 | 43));
+                count += i32::from(index == 7);
+            }
+        }
+        assert_eq!(count, expected);
+    }
+}
+
+#[test]
+fn large_indexed_dest() {
+    for (bits, green6, custom, expected) in [
+        (32, false, false, [0xf89a4d44u32, 0x2303c240]),
+        (24, false, true, [0x50dadc10, 0xbb4eb3fc]),
+        (16, false, false, [0xd8c9fb96, 0xe6ab0592]),
+        (16, true, true, [0xa52133a1, 0xd3b18a9e]),
+    ] {
+        for ((dx, dy, few), want) in zip_eq([(0, 0, false), (11, 5, true)], expected) {
+            let mut src = Surf::new(65, 48, bits, green6, true, Vec::new());
+            let mut state = 123u32;
+            for i in 0..3120 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                let v = if few { u32::try_from(i % 5).unwrap() * 0x300111 } else { state >> 8 };
+                src.set(i % 65, i / 65, v);
+            }
+            let palette = if custom {
+                (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+            } else {
+                kikizake::model::gdi::default_palette(8)
+            };
+            let mut dst = Slot::new(Surf::new(380, 320, 8, false, true, palette));
+            dst.mode = 4;
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            let mut hash = 0u32;
+            for y in dy..dy + 96 {
+                for x in dx..dx + 130 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+            assert_eq!(hash, want, "{bits} {green6} {few}");
+        }
+    }
+}
+
+#[test]
+fn large_indexed_both() {
+    let palette = |kind| if kind == 8 {
+        kikizake::model::gdi::default_palette(8)
+    } else {
+        (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+    };
+    // x86 #655. Fold the destination indices in device row order.
+    for (source, dest, dx, dy, few, flip, w, h, expected) in [
+        (8, 8, 0, 0, false, 0, 66, 48, 0x9b7edea1u32),
+        (8, 8, 11, 5, true, 0, 66, 48, 0x1a4af8f0u32),
+        (8, 9, 0, 0, false, 0, 129, 97, 0x29cda43bu32),
+        (8, 9, 11, 5, true, 0, 129, 97, 0x5b00f5abu32),
+        (9, 8, 0, 0, false, 0, 129, 97, 0x8057644fu32),
+        (9, 8, 11, 5, true, 0, 129, 97, 0xd46879a8u32),
+        (9, 9, 0, 0, false, 0, 66, 48, 0x966ccc42u32),
+        (9, 9, 11, 5, true, 0, 66, 48, 0xe67713a2u32),
+        (8, 9, 11, 5, false, 1, 130, 96, 0xe52d06c1u32),
+        (9, 8, 11, 5, true, 2, 130, 96, 0x5c78ca38u32),
+        (9, 9, 11, 5, false, 3, 130, 96, 0x57bb2b21u32),
+    ] {
+        let mut src = Surf::new(65, 48, 8, false, true, palette(source));
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = if few { u32::try_from(i % 5).unwrap() * 41 } else { state >> 24 };
+            src.set(i % 65, i / 65, v);
+        }
+        let mut dst = Slot::new(Surf::new(144, 104, 8, false, true, palette(dest)));
+        dst.mode = 4;
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        g.slots[0] = Some(dst);
+        let (x, dw) = if flip & 1 == 0 { (dx, w) } else { (dx + w - 1, -w) };
+        let (y, dh) = if flip & 2 == 0 { (dy, h) } else { (dy + h - 1, -h) };
+        assert!(g.stretch(0, x, y, dw, dh, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let mut hash = 0u32;
+        for y in dy..dy + h {
+            for x in dx..dx + w {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected, "{source} {dest} {dx} {few} {flip} {w} {h}");
+    }
+}
+
+/// x86 #655. The two source tables use a spread of the RGB332 cube
+/// and a custom table with 4R+8G+B equal for the first two colors.
+#[test]
+fn large_packed_to_indexed() {
+    let cube = kikizake::model::gdi::default_palette(8);
+    let custom = |i: u32| (i * 0x1379b1) & 0xffffff;
+    // Per source table, destination table and pattern, fold the indices
+    // of six visible rectangles in row order (two-color patterns first).
+    for (bits, dst_custom, src_custom, expected) in [
+        (1, false, false, &[0x536a7d0bu32, 0x47ae1503][..]),
+        (1, false, true, &[0x2d0e5c80, 0x4451c74f]),
+        (1, true, false, &[0x2a911cbc, 0x05c59582]),
+        (1, true, true, &[0x956e4788, 0x2a572ecc]),
+        (4, false, false, &[0xd2d1aba5, 0xefe0e877, 0x5c6dacad, 0x2ac2c3ec]),
+        (4, false, true, &[0x2d0e5c80, 0x4451c74f, 0x9c856f50, 0x6d56d6ee]),
+        (4, true, false, &[0xba5544b9, 0xcee4f995, 0x5d1f935a, 0x99717d26]),
+        (4, true, true, &[0x956e4788, 0x2a572ecc, 0x1ed5695e, 0xf9a26982]),
+    ] {
+        let palette = (0u32..(1 << bits)).map(|i| {
+            if src_custom {
+                match i { 0 => 0x320000, 1 => 0x0000c8, _ => custom(i) }
+            } else {
+                cube[usize::try_from(i * if bits == 1 { 255 } else { 17 }).unwrap()]
+            }
+        }).collect::<Vec<_>>();
+        for (pattern, &want) in expected.iter().enumerate() {
+            let mut src = Surf::new(65, 48, bits, false, true, palette.clone());
+            let mut state = 123u32;
+            for y in 0..48 {
+                for x in 0..65 {
+                    state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                    let checker = u32::try_from((x + y) & 1).unwrap();
+                    let index = match pattern {
+                        0 => checker,
+                        1 => (state >> 8) & 1,
+                        2 => (state >> 8) & 15,
+                        _ => checker + 2 * u32::try_from((x / 8 + y / 8) % 8).unwrap(),
+                    };
+                    src.set(x, y, index);
+                }
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            let mut hash = 0u32;
+            for (w, h, flip, clip) in [
+                (66, 48, 0, false), (129, 97, 0, false), (130, 96, 1, false),
+                (129, 97, 2, true), (130, 96, 3, true), (66, 48, 0, true),
+            ] {
+                let pal = if dst_custom { (0..256).map(custom).collect() } else { cube.clone() };
+                let mut dst = Slot::new(Surf::new(144, 112, 8, false, true, pal));
+                dst.mode = 4;
+                let (l, t, r, b) = if clip { (16, 15, 31, 28) } else { (5, 7, 5+w, 7+h) };
+                if clip {
+                    dst.clip = Some(kikizake::model::rgn::Rgn::rect(l, t, r, b));
+                }
+                g.slots[0] = Some(dst);
+                let (x, dw) = if flip & 1 == 0 { (5, w) } else { (4+w, -w) };
+                let (y, dh) = if flip & 2 == 0 { (7, h) } else { (6+h, -h) };
+                assert!(g.stretch(0, x, y, dw, dh, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                let image = &g.slots[0].as_ref().unwrap().s;
+                for y in t..b {
+                    for x in l..r {
+                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                    }
+                }
+                assert_eq!(image.get(l-1, t), 0);
+                assert_eq!(image.get(l, b), 0);
+            }
+            assert_eq!(hash, want, "{bits} {dst_custom} {src_custom} {pattern}");
+        }
+    }
+}
+
+/// Windows x86 #655. For each format pair in order, all positive strict
+/// two-axis reductions through 12. Fold the visible bytes in DIB order.
+#[test]
+fn small_16_reductions() {
+    small_reductions(16, false, [0x8900b907, 0xf0ae9723, 0x5cc87cd5, 0xa6df9abe]);
+}
+
+#[test]
+fn small_8_reductions() {
+    small_reductions(8, false, [0xc678eec1, 0xe20cd956, 0x574ad50a, 0xbd3e4511]);
+}
+
+#[test]
+fn small_8_reduction_checker() {
+    small_reductions(8, true, [0x3a6798d8, 0xfa1c92f3, 0xbe85c9ac, 0xb8364162]);
+}
+
+#[test]
+fn small_16_reduction_checker() {
+    small_reductions(16, true, [0xe9e0d1f8, 0x4c11ca84, 0xc6bda86a, 0x9e2e29c4]);
+}
+
+fn small_reductions(bits: u32, checked: bool, hashes: [u32; 4]) {
+    let bytes = usize::try_from(bits / 8).unwrap();
+    let palette = |custom| match bits {
+        16 => Vec::new(),
+        8 if custom => (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        8 => kikizake::model::gdi::default_palette(8),
+        _ => panic!("unexpected depth"),
+    };
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        let pairs = [(false, false), (false, true), (true, false), (true, true)];
+        for ((source, dest), expected) in zip_eq(pairs, hashes) {
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, palette(dest)));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, bits, bits == 16 && source, true, palette(source))));
+            for sw in 2..=12 {
+                for sh in 2..=12 {
+                    for w in 1..sw {
+                        for h in 1..sh {
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            if checked {
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                let x = (sw - 2) / 2;
+                                let y = (sh - 2) / 2;
+                                for j in y..y + 2 {
+                                    for i in x..x + 2 {
+                                        let value = match (bits, (i + j) % 2) {
+                                            (8, _) if i - x == j - y => 193,
+                                            (8, _) => 225,
+                                            (16, 0) => (seed * 391) & 65535,
+                                            (16, _) => (seed * 113) & 65535,
+                                            _ => panic!("unexpected depth"),
+                                        };
+                                        src.set(i, j, value);
+                                    }
+                                }
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0);
+                            }
+                            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..h {
+                                for x in 0..w {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(bytes) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{source} {dest}");
+        }
+        assert_eq!(seed, 17424);
+    });
+}
+
+/// Windows x86 #655. RGB555 and RGB565 to a 32 bpp DIB filled with 0xf7.
+/// Include all four destination bytes, including the high byte, in the fold.
+#[test]
+fn small_16_to_32_reductions() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (checked, hashes) in [
+            (false, [0x26491bc1u32, 0x80cc18cf]),
+            (true, [0x0a6ad410, 0x262ae09e]),
+        ] {
+            let mut seed = 0u32;
+            let pairs = [false, true];
+            for (source, expected) in zip_eq(pairs, hashes) {
+                let mut hash = 0u32;
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(32, 32, 32, false, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, source, true, Vec::new())));
+                for sw in 2..=12 {
+                    for sh in 2..=12 {
+                        for w in 1..sw {
+                            for h in 1..sh {
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                                if checked {
+                                    let src = &mut g.slots[1].as_mut().unwrap().s;
+                                    let x = (sw - 2) / 2;
+                                    let y = (sh - 2) / 2;
+                                    for j in y..y + 2 {
+                                        for i in x..x + 2 {
+                                            let factor = if (i + j) % 2 == 0 { 391 } else { 113 };
+                                            let value = (seed * factor) & 65535;
+                                            src.set(i, j, value);
+                                        }
+                                    }
+                                }
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0xf7);
+                                }
+                                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[0].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        for byte in image.get(x, y).to_le_bytes() {
+                                            hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(hash, expected, "{source} {checked}");
+            }
+            assert_eq!(seed, 8712);
+        }
+    });
+}
+
+/// x86 #655. The three equal differences of 5958 in the second impulse
+/// together reach a byte boundary that rounding each direction misses.
+#[test]
+fn two_axis_reduction_rounding() {
+    let mut g = Gdi::new();
+    for (sh, h, x, y, blue, expected) in [
+        (7, 5, 1, 5, 5, &[0, 0, 0, 0, 0, 0, 1, 1, 0, 0][..]),
+        (11, 4, 0, 3, 3, &[0, 0, 1, 0, 0, 0, 0, 0]),
+    ] {
+        let mut src = Surf::new(32, 32, 32, false, true, Vec::new());
+        src.set(x, y, blue);
+        g.slots[1] = Some(Slot::new(src));
+        let mut dst = Slot::new(Surf::new(32, 32, 32, false, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        assert!(g.stretch(0, 0, 0, 2, h, 1, 0, 0, 3, sh, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        let pixels: Vec<_> = (0..2 * h).map(|i| image.get(i % 2, i / 2)).collect();
+        assert_eq!(pixels, expected);
+    }
+
+    let mut packed = Surf::new(32, 32, 16, false, true, Vec::new());
+    let mut state = 2778u32;
+    for byte in packed.rows.iter_mut().flatten() {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        *byte = state.to_le_bytes()[0];
+    }
+    // Repeat the RGB555 probe with the channels expanded to a 32 bpp DIB.
+    let mut src = Surf::new(32, 32, 32, false, true, Vec::new());
+    for y in 0..32 {
+        for x in 0..32 {
+            let v = packed.get(x, y);
+            src.set(x, y, ((v & 31) << 3) | ((v & 0x3e0) << 6) | ((v & 0x7c00) << 9));
+        }
+    }
+    g.slots[1] = Some(Slot::new(src));
+    for (bits, pixel, expected) in [(32, 0x9981ce, 0x8560c208u32), (16, 0x9c39, 0x2f029637)] {
+        let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        assert!(g.stretch(0, 0, 0, 13, 11, 1, 0, 0, 19, 15, 0xcc0020).unwrap());
+        let image = &g.slots[0].as_ref().unwrap().s;
+        assert_eq!(image.get(7, 1), pixel);
+        let mut hash = 0u32;
+        for y in 0..11 {
+            for x in 0..13 {
+                hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+            }
+        }
+        assert_eq!(hash, expected);
+    }
+}
