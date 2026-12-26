@@ -134,23 +134,33 @@ jobs:
           key: tla2tools-1.8.0
       - run: test -f ~/tla2tools.jar || curl -fsSL -o ~/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
       - run: cargo build -q --release
+      # The configurations run four at a time (one after another they took 15 minutes): each gets
+      # its own TLC metadir, and the summary lists them in name order once every one has passed.
       - name: TLC and the replay
         run: |
           set -o pipefail
           cd spec/tla
-          n=0
-          for cfg in *.cfg; do
-            n=$((n + 1))
-            m=${cfg%.cfg}
-            java -XX:+UseParallelGC -cp ~/tla2tools.jar tlc2.TLC -workers auto -metadir "$RUNNER_TEMP/$m" -dump "$RUNNER_TEMP/$m.dump" -config "$cfg" "$m.tla" | tail -4
+          check() {
+            set -eo pipefail
+            m=${1%.cfg}
+            java -Xmx3g -XX:+UseParallelGC -cp ~/tla2tools.jar tlc2.TLC -workers 2 -metadir "$RUNNER_TEMP/$m" -dump "$RUNNER_TEMP/$m.dump" -config "$1" "$m.tla" | tail -4
             r=$(../../target/release/kikizake tla "$RUNNER_TEMP/$m.dump") || {
               printf '%s: %s\n' "$m" "$r" >&2
               exit 1
             }
-            echo "$m: $r" | tee -a "$GITHUB_STEP_SUMMARY"
-            case "$r" in *" 0 differ "*) ;; *) exit 1 ;; esac
+            case "$r" in *" 0 differ "*) ;; *) printf '%s: %s\n' "$m" "$r" >&2; exit 1 ;; esac
+            echo "$m: $r" | tee "$RUNNER_TEMP/$m.result"
+          }
+          export -f check
+          failed=0
+          printf '%s\n' *.cfg | xargs -P 4 -I{} bash -c 'check "$1"' _ {} || failed=1
+          n=0
+          for cfg in *.cfg; do
+            n=$((n + 1))
+            cat "$RUNNER_TEMP/${cfg%.cfg}.result" >> "$GITHUB_STEP_SUMMARY" || { echo "${cfg%.cfg}: no result" >&2; failed=1; }
           done
           [ "$n" -gt 0 ] || { echo "no TLA+ configuration" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          exit "$failed"
 
   # After the proof backends pass, run the ledger and the Windows recordings against the same
   # models. This is the consistency gate between the formal laws and golden/: a proof drift and a
