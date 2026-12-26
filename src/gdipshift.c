@@ -36,10 +36,10 @@ static void measured(int x, int y, GPOBJ font) {
 
 /* 1/32 単位の移動 (x, y) を足して描く。 */
 static void shifted(const char *name, DWORD n, int x, int y, GPOBJ font, GPOBJ format, int hint) {
-    static const REAL AT[4] = {0x41200000, 0x41200000, 0, 0};
-    GdipResetWorldTransform(graphics);
-    GdipTranslateWorldTransform(graphics, part(x, 5), part(y, 5), 0);
-    one(name, n, (DWORD)x, u"Ag\u6f22", font, AT, format, hint);
+    REAL at[4] = {0, 0, 0, 0};
+    at[0] = part(320 + x, 5);
+    at[1] = part(320 + y, 5);
+    one(name, n, (DWORD)x, u"Ag\u6f22", font, at, format, hint);
 }
 
 static void moves(GPOBJ gothic, GPOBJ proportional) {
