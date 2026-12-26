@@ -101,8 +101,13 @@ fn want(f: &Font, height: i64, bold: bool) -> Want {
         None => (hb.3, -hb.1, i64::from(f.hhea.0) - i64::from(f.hhea.1)),
     };
     let h = if height == 0 { -16 } else { height };
-    let (num, den) = if h < 0 { (-h, upm) } else { (h, cell) };
-    Want { em_rows: (-40..=-2).contains(&height), num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
+    let (num, den) = if h < 0 {
+        (-h, upm)
+    } else {
+        let q = rnd(h * 65536, cell);
+        if rnd(q * upm, 65536) < 2 { (2, upm) } else { (q, 65536) }
+    };
+    Want { em_rows: height > 0 || (-40..=-2).contains(&height), num, den, ppem: rnd(num * upm, den), a, d, bold: i64::from(bold) }
 }
 
 fn tm_line(f: &Font, w: &Want, italic: bool) -> String {
@@ -145,10 +150,11 @@ fn glyph_of(f: &Font, c: u32) -> &Glyph {
     &f.glyphs[usize::from(g)]
 }
 
-/// GDI.TEXT.WIDTH: round(advance s), + 1 when bold and the advance is not 0
+/// GDI.TEXT.WIDTH: round(advance s), + 1 when bold and the rounded advance is not 0
 fn width(f: &Font, w: &Want, c: u32) -> i64 {
     let adv = i64::from(glyph_of(f, c).adv);
-    rnd(adv * w.num, w.den) + if adv > 0 { w.bold } else { 0 }
+    let advance = rnd(adv * w.num, w.den);
+    advance + if advance > 0 { w.bold } else { 0 }
 }
 
 /// GDI.TEXT.ABC, GDI.TEXT.ABCEMPTY
@@ -156,7 +162,7 @@ fn abc(f: &Font, w: &Want, c: u32) -> (i64, i64, i64) {
     let wd = width(f, w, c);
     let (x0, y0, x1, y1) = bbox(glyph_of(f, c)).unwrap();
     let outside = if w.em_rows {
-        let units = |v: i64| rnd(v * 64 * w.num, w.den);
+        let units = |v: i64| rnd(v * 64 * w.ppem, i64::from(f.upm));
         let start = (units(y0) + 31).div_euclid(64);
         let end = rnd(units(y1), 64).max(start + 1);
         let cell = -rnd(w.d * w.num, w.den)..rnd(w.a * w.num, w.den);
@@ -243,10 +249,10 @@ fn abc_cell_rows() {
     assert_eq!((a.a, a.b, a.c), (1, 1, 1));
     file.fixed_pitch = false;
     file.vertical = false;
-    assert_eq!(abc_hash(&mut file, 2..=40, false), 0x25270c7e);
+    assert_eq!(abc_hash(&mut file, (-40..=-2).rev(), false), 0x25270c7e);
 }
 
-fn abc_hash(file: &mut Font, heights: std::ops::RangeInclusive<i64>, horizontal: bool) -> u32 {
+fn abc_hash(file: &mut Font, heights: impl Iterator<Item = i64> + Clone, horizontal: bool) -> u32 {
     use kikizake::model::gdifont::{abc, Slant, TextFont, Weight};
     let mut hash = 0u32;
     for (k, d) in [-111i16, 0, 111, 300].into_iter().enumerate() {
@@ -274,10 +280,10 @@ fn abc_hash(file: &mut Font, heights: std::ops::RangeInclusive<i64>, horizontal:
             file.cmap.push((33 + u32::try_from(i).unwrap(), 1 + u16::try_from(i).unwrap()));
         }
         let p = kikizake::ttf::parse(&file.bytes()).unwrap();
-        for em in heights.clone() {
+        for height in heights.clone() {
             for weight in [Weight::Normal, Weight::Bold] {
                 for c in 33..=126 {
-                    let a = abc(&p, TextFont { file: 0, height: -em, weight, slant: Slant::Upright }, c).unwrap();
+                    let a = abc(&p, TextFont { file: 0, height, weight, slant: Slant::Upright }, c).unwrap();
                     for v in [a.a, a.b, a.c] {
                         let signed = i32::try_from(v).unwrap();
                         hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(signed.to_le_bytes()));
@@ -295,9 +301,9 @@ fn abc_bold_grid() {
     let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
     file.fixed_pitch = false;
     file.vertical = false;
-    assert_eq!(abc_hash(&mut file, 41..=100, false), 0xc9973218);
-    assert_eq!(abc_hash(&mut file, 101..=200, false), 0x5c06f6f2);
-    assert_eq!(abc_hash(&mut file, 41..=100, true), 0x53f48540);
+    assert_eq!(abc_hash(&mut file, (-100..=-41).rev(), false), 0xc9973218);
+    assert_eq!(abc_hash(&mut file, (-200..=-101).rev(), false), 0x5c06f6f2);
+    assert_eq!(abc_hash(&mut file, (-100..=-41).rev(), true), 0x53f48540);
 }
 
 /// Vary the font-wide xMax through both sides of a 1/16 pixel boundary.
@@ -329,4 +335,84 @@ fn abc_bold_limit() {
         }
         assert_eq!(hash, want);
     }
+}
+
+/// An outline starting at one em reports the rounded grid in ABC's A.
+#[test]
+fn abc_positive_grid() {
+    use kikizake::model::gdifont::{abc, Slant, TextFont, Weight};
+    let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
+    file.fixed_pitch = false;
+    file.vertical = false;
+    assert_eq!(abc_hash(&mut file, 2..=40, false), 0xc32be542);
+    file.glyphs.truncate(1);
+    let mut glyph = file.glyphs.first().unwrap().clone();
+    glyph.rects = vec![(1024, 0, 1440, 400)];
+    glyph.adv = 1440;
+    file.glyphs.push(glyph);
+    file.cmap = vec![(33, 1)];
+    let mut hash = 0u32;
+    for k in 0..128 {
+        file.family = format!("KzPP{k}");
+        file.win = (553 + k, 0);
+        let p = kikizake::ttf::parse(&file.bytes()).unwrap();
+        for height in 2..=60 {
+            let f = TextFont { file: 0, height, weight: Weight::Normal, slant: Slant::Upright };
+            let a = abc(&p, f, 33).unwrap().a;
+            if k == 6 && height == 3 {
+                assert_eq!(a, 6);
+            }
+            hash = hash.wrapping_mul(31).wrapping_add(u32::try_from(a).unwrap());
+        }
+    }
+    assert_eq!(hash, 0xa1ae5790);
+}
+
+/// Windows x86, 128 cells, twelve advances, upright regular and synthetic bold.
+#[test]
+fn fractional_em() {
+    assert_eq!(measure_scale([1024; 4]), 0x5383e738);
+    assert_eq!(measure_scale([500, 1000, 1024, 2048]), 0x188f0968);
+}
+
+fn measure_scale(units: [u16; 4]) -> u32 {
+    use kikizake::model::gdifont::{abc, metrics, width, Slant, TextFont, Weight};
+    let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
+    file.fixed_pitch = false;
+    file.vertical = false;
+    file.cmap.clear();
+    file.glyphs.truncate(1);
+    for i in 0..12u16 {
+        let mut glyph = file.glyphs.first().unwrap().clone();
+        glyph.rects = vec![(1024, 0, 1440, 400)];
+        glyph.adv = 512 + 137 * i;
+        file.glyphs.push(glyph);
+        file.cmap.push((33 + u32::from(i), 1 + i));
+    }
+    let mut hash = 0u32;
+    for asc in 0..32u16 {
+        file.upm = *units.get(usize::from(asc) % 4).unwrap();
+        for (index, descent) in [-111i16, 0, 111, 300].into_iter().enumerate() {
+            file.family = format!("KzW{}", usize::from(asc) * 4 + index);
+            file.win = (550 + 17 * asc, u16::from_le_bytes(descent.to_le_bytes()));
+            let p = kikizake::ttf::parse(&file.bytes()).unwrap();
+            for height in [-2, -1].into_iter().chain(1..=60) {
+                for weight in [Weight::Normal, Weight::Bold] {
+                    let f = TextFont { file: 0, height, weight, slant: Slant::Upright };
+                    let m = metrics(&p, f).unwrap();
+                    for c in 33..45 {
+                        let w = width(&p, f, c).unwrap();
+                        let a = abc(&p, f, c).unwrap();
+                        assert_eq!(a.a + a.b + a.c, w);
+                        let fields = [w, a.a, a.b, a.c, m.ascent, m.descent, m.height, m.internal];
+                        for v in fields {
+                            let signed = i32::try_from(v).unwrap();
+                            hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(signed.to_le_bytes()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    hash
 }
