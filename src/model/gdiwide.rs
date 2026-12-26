@@ -888,7 +888,7 @@ pub(super) fn widen_ellipse(
         | Pen::Ext { width: w @ (3 | 5), style: 0x10000, .. }
         | Pen::Ext { width: w @ 4, style: 0x10100, .. } => (*w, false),
         Pen::Ext { width: w @ (3 | 5), style: 0x10200 | 0x11000 | 0x12000, .. } => (*w, true),
-        _ => return None,
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => return None,
     };
     let pen = hobby_pen(mul(i128::from(width), 16))?;
     let step = if clockwise { pen.len().checked_sub(1)? } else { 1 };
