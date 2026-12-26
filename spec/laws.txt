@@ -37,6 +37,7 @@ tests/laws_gdistretch.rs::halftone_weights_are_the_bresenham_shares exhaustive G
 tests/laws_gdistretch.rs::halftone_uniform_input_is_exact exhaustive GDI.STRETCH.HALFTONE | every square reduction 2..=12 to 1..11 x six uniform values 0/1/127/128/254/255, both axes shrunk together through the separable pipeline, every output pixel compared
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
+tests/laws_gdidraw.rs::region_data_matches_row_masks exhaustive GDI.RGN.DATA | all 4096 subsets of the 4x3 unit cells at (-2,-1), union in reverse row-major order, checking count, bound and ordered rectangles
 tests/laws_gdidraw.rs::offset_and_box pbt GDI.RGN.OFFSET GDI.RGN.BOX
 tests/laws_gdidraw.rs::alpha_bounds pbt GDI.ALPHA.CONSTANT GDI.ALPHA.PERPIXEL GDI.ALPHA.OPAQUE
 tests/laws_gdidraw.rs::identity_combines pbt GDI.XFORM.COMBINE
@@ -123,6 +124,7 @@ tests/laws_dd.rs::vertex_order_and_redraw pbt D3D7.TRI D3D7.CULL D3D7.FLAT
 tests/laws_dd.rs::equal_top_vertex_order_matches_native_edge_rounding exhaustive D3D7.TRI.CLIP | all six permutations of the native measured clipped flat-top triangle
 tests/laws_dd.rs::walk_stays_by_the_edges pbt D3D7.TRI.WALK D3D7.TRI D3D7.TRI.GUARD
 tests/laws_dd.rs::gouraud_spans_follow_the_plane pbt D3D7.GOURAUD D3D7.TRI.GUARD
+tests/laws_dd.rs::warp_line_masks_from_d3d7_hal_x86 native D3D7.LINE.HW
 tests/laws_dd.rs::warp_lines_stay_by_the_segment pbt D3D7.LINE.HW
 tests/laws_dd.rs::soft_lines_walk_one_column_at_a_time pbt D3D7.LINE
 tests/laws_dd.rs::ramp_fresh_spans_are_index_zero pbt D3D7.RAMP

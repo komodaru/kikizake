@@ -32,6 +32,71 @@ UNBOUND = {
 
 
 class Rules(unittest.TestCase):
+    def test_gdiplus_brush_command_order(self):
+        # The recorder labels every brush creation "brush", independent of slot.
+        # Require a one-to-one match before attributing the first reply to slot 0.
+        root = Path(__file__).parents[2]
+        inputs = windows.cases((root / "cases/gdiplusbrush.txt").read_text(encoding="utf8"))
+        replies = windows.cases((root / "golden/gdiplusbrush-32/stdout.txt").read_text(encoding="utf8"))
+        self.assertEqual(list(inputs), list(replies))
+        for case, (_, lines) in inputs.items():
+            commands = [(n, s) for n, s in lines if s.startswith("gpbrush ")]
+            output = replies[case][1]
+            answers = [(n, s) for n, s in output if s.startswith("brush ")]
+            self.assertEqual(len(commands), len(answers), case)
+            for symbol, cmd, result, _ in windows.bound(lines, output, windows.RULES["gdiplusbrush"]):
+                if symbol in {"GdipCreateTexture", "GdipCreateLineBrushI"}:
+                    self.assertEqual(cmd, commands[0][0], case)
+                    self.assertEqual(result, answers[0][0], case)
+
+    def test_gdiplus_brush_types_and_outputs(self):
+        def names(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusbrush"])}
+
+        matrix = " 0" + " 00000000" * 6
+        gradient = "brushinfo 0 4 0" + " 00000000" * 4 + matrix
+        texture = "brushinfo 0 2" + matrix
+        self.assertIn("GdipGetLineRect", names("gpbrushinfo 0", gradient))
+        self.assertNotIn("GdipGetTextureTransform", names("gpbrushinfo 0", gradient))
+        self.assertIn("GdipGetTextureTransform", names("gpbrushinfo 0", texture))
+        self.assertEqual(names("gpbrushinfo 0", texture[:-9]), set())
+        self.assertEqual(names("gpbrushinfo 1", texture), set())
+        self.assertEqual(names("gpbrush 0 linear", "brush 3"), {"GdipCreateLineBrushI"})
+        self.assertEqual(names("gppaint 0 0", "paint nobrush"), set())
+        self.assertEqual(names("gppaint 0 0", "paint 0 2"), set())
+        self.assertIn("GdipFillRectangle", names("gppaint 0 0", "paint 0 0"))
+
+
+    def test_gdiplus_bitmap_short_circuits(self):
+        def results(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplus"])}
+
+        self.assertEqual(results("gpwrite 0", "write 0 locked 1 1"), set())
+        self.assertEqual(results("gpwrite 0", "write 2"), set())
+        self.assertIn("GdipBitmapUnlockBits", results("gpwrite 0", "write 0 2"))
+        self.assertEqual(results("gpget 0", "get 0"), set())
+        self.assertEqual(results("gpget 0", "get 2"), {"GdipBitmapGetPixel"})
+        self.assertEqual(results("gpinfo 0", "info 0026200a 1 1 palette 0 size 0"), set())
+        self.assertIn("GdipGetImagePalette", results("gpinfo 0", "info 00030101 5 3 palette 0 2 2"))
+        self.assertEqual(results("gpclear 0", "clear 2"), set())
+        self.assertEqual(results("gpfill 0", "fill 0 2"), set())
+        self.assertIn("GdipFillRectangleI", results("gpfill 0", "fill 0 0"))
+
+
+    def test_gdiplus_matrix_results(self):
+        def bound(command, reply):
+            return {name for name, *_ in windows.bound([(1, command)], [(2, reply)], windows.RULES["gdiplusmat"])}
+
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 0 2"), {"GdipIsMatrixInvertible", "GdipInvertMatrix"})
+        self.assertEqual(bound("gpmatinv 0", "matinv 0 1"), set())
+        self.assertEqual(bound("gpmatinv 0", "gpmatinv nomatrix"), set())
+        self.assertEqual(bound("gpmatmul 0 1 0", "matinv 0 1 0"), set())
+        self.assertEqual(bound("gpmatrix 0", "matrix 0"), {"GdipCreateMatrix2"})
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 5), set())
+        self.assertEqual(bound("gpmatrix 0", "elements 0" + " 00000000" * 6), {"GdipGetMatrixElements"})
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000"), set())
+        self.assertEqual(bound("gpmatpts 0 0 0", "pts 0 3f800000 00000000"), {"GdipTransformMatrixPoints"})
+
     def test_every_rule_binds_a_recorded_answer(self):
         root = Path(__file__).parents[2]
         self.assertEqual({rule[:2] for rule in windows.unbound(root, windows.RULES)}, UNBOUND)
@@ -226,6 +291,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(g["windows"], sum(r["status"] == build.TAGS[4] for r in rows.values()))
         with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
             obs = {(r["id"], r["arch"]) for r in csv.DictReader(f) if r["mode"] in ("golden", "same")}
+        with (out / "api-tests.csv").open(encoding="utf-8-sig", newline="") as f:
+            registered = {r["id"] for r in csv.DictReader(f) if r["id"]}
+        with (out / "unobserved-x86.csv").open(encoding="utf-8-sig", newline="") as f:
+            gaps = list(csv.DictReader(f))
+        expected = {k for k in rows if (k, "32") not in obs}
+        self.assertEqual(len(gaps), len(expected))
+        self.assertEqual({r["id"] for r in gaps}, expected)
+        self.assertEqual({r["id"] for r in gaps if r["registered"] == "1"}, expected & registered)
         for k, v in rows.items():
             self.assertEqual(v["status"] == build.TAGS[4], any((k, a) in obs for a in ["32", "64"]))
         self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], build.TAGS[4])

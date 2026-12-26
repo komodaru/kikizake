@@ -129,6 +129,26 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Compile the optional Vulkan loader probe
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /W4 /WX /TC tests\vulkan_loader.c /Foout\kz-vulkan-loader.obj /Feout\kz-vulkan-loader.exe
+      - name: Record Windows Vulkan loader calls
+        shell: bash
+        run: |
+          python -B tests/vulkan_loader.py
+          mkdir -p out/vulkan
+          timeout 25 ./out/kz-vulkan-loader.exe > out/vulkan/stdout.txt
+          python -B tests/vulkan_loader.py --arch ${{ matrix.bits }} --check out/vulkan/stdout.txt
+          git rev-parse HEAD > out/vulkan/commit
+          sha256sum tests/vulkan_loader.c tests/vulkan_loader.py > out/vulkan/source.sha256
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-vulkan-loader-${{ matrix.bits }}
+          path: out/vulkan/
+          if-no-files-found: error
 
   test:
     runs-on: ubuntu-24.04

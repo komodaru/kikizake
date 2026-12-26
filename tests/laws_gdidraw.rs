@@ -11,34 +11,56 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
-/// First selection in a fresh memory DC. The expected object rows come from
-/// ddb-32 kind-1..8, kind-12 and edge-3..7. A failed selection still created a DDB.
+/// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
+/// rectangles from runs of equal four-bit rows, independently of region operations.
 #[test]
-fn ddb_first_selection() {
-    for (w, h, planes, bits, object) in [
-        (9, 5, 1, 1, Some("bm bitmap 9 5 2 1 1 0")),
-        (9, 5, 1, 4, None),
-        (9, 5, 1, 8, None),
-        (9, 5, 1, 16, None),
-        (9, 5, 1, 24, None),
-        (9, 5, 1, 32, Some("bm bitmap 9 5 36 1 32 0")),
-        (9, 5, 4, 1, None),
-        (9, 5, 1, 2, None),
-        (9, 5, 3, 8, None),
-        (2, 2, 0, 1, Some("bm bitmap 2 2 2 1 1 0")),
-        (2, 2, 1, 0, Some("bm bitmap 2 2 2 1 1 0")),
-        (3, 2, 2, 16, Some("bm bitmap 3 2 12 1 32 0")),
-        (3, 2, 32, 1, Some("bm bitmap 3 2 12 1 32 0")),
-        (3, 2, 1, 32, Some("bm bitmap 3 2 12 1 32 0")),
-    ] {
-        let make = format!("ddb 0 bitmap {w} {h} {planes} {bits}");
-        let query = if object.is_some() { "bmobject 0\n" } else { "" };
-        let cases = parse_cases(&format!("case c\n{make}\n{query}end\n"));
-        let out = run_case(&cases[0]).expect("ddb");
-        match object {
-            Some(row) => assert_eq!(out, [row, "bmsize bitmap"], "{make}"),
-            None => assert_eq!(out, ["select failed"], "{make}"),
+fn region_data_matches_row_masks() {
+    use std::fmt::Write;
+
+    for mask in 0u16..4096 {
+        let mut case = String::from("case grid\nrgn 0 rect 0 0 0 0\n");
+        let (mut l, mut t, mut r, mut b) = (2, 2, -2, -1);
+        for i in (0i32..12).rev() {
+            if mask & (1 << i) == 0 {
+                continue;
+            }
+            let (x, y) = (i % 4 - 2, i / 4 - 1);
+            writeln!(case, "rgn 1 rect {x} {y} {} {}\ncombine 0 0 1 2", x + 1, y + 1).unwrap();
+            (l, t, r, b) = (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1));
         }
+        if mask == 0 {
+            (l, t, r, b) = (0, 0, 0, 0);
+        }
+        case.push_str("rgndata 0\nend\n");
+        let out = run_case(&parse_cases(&case)[0]).expect("region grid");
+
+        let mut rects = String::from("rects");
+        let mut count = 0;
+        let row = |y: i32| (mask >> (4 * y)) & 15;
+        let mut y = 0;
+        while y < 3 {
+            let top = y;
+            let bits = row(y);
+            y += 1;
+            while y < 3 && row(y) == bits {
+                y += 1;
+            }
+            let mut x = 0;
+            while x < 4 {
+                if bits & (1 << x) == 0 {
+                    x += 1;
+                    continue;
+                }
+                let left = x;
+                while x < 4 && bits & (1 << x) != 0 {
+                    x += 1;
+                }
+                write!(rects, " {} {} {} {}", left - 2, top - 1, x - 2, y - 1).unwrap();
+                count += 1;
+            }
+        }
+        let header = format!("rgndata {count} {l} {t} {r} {b}");
+        assert_eq!(&out[mask.count_ones() as usize..], [header, rects], "mask {mask:03x}");
     }
 }
 
@@ -1070,4 +1092,35 @@ fn plgblt_is_the_forward_texel_scan() {
         }
     }
     assert!(checked > 10_000, "{checked} parallelograms");
+}
+
+/// First selection in a fresh memory DC. The expected object rows come from
+/// ddb-32 kind-1..8, kind-12 and edge-3..7. A failed selection still created a DDB.
+#[test]
+fn ddb_first_selection() {
+    for (w, h, planes, bits, object) in [
+        (9, 5, 1, 1, Some("bm bitmap 9 5 2 1 1 0")),
+        (9, 5, 1, 4, None),
+        (9, 5, 1, 8, None),
+        (9, 5, 1, 16, None),
+        (9, 5, 1, 24, None),
+        (9, 5, 1, 32, Some("bm bitmap 9 5 36 1 32 0")),
+        (9, 5, 4, 1, None),
+        (9, 5, 1, 2, None),
+        (9, 5, 3, 8, None),
+        (2, 2, 0, 1, Some("bm bitmap 2 2 2 1 1 0")),
+        (2, 2, 1, 0, Some("bm bitmap 2 2 2 1 1 0")),
+        (3, 2, 2, 16, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 32, 1, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 1, 32, Some("bm bitmap 3 2 12 1 32 0")),
+    ] {
+        let make = format!("ddb 0 bitmap {w} {h} {planes} {bits}");
+        let query = if object.is_some() { "bmobject 0\n" } else { "" };
+        let cases = parse_cases(&format!("case c\n{make}\n{query}end\n"));
+        let out = run_case(&cases[0]).expect("ddb");
+        match object {
+            Some(row) => assert_eq!(out, [row, "bmsize bitmap"], "{make}"),
+            None => assert_eq!(out, ["select failed"], "{make}"),
+        }
+    }
 }
