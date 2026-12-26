@@ -41,6 +41,14 @@ enum Function {
     Strcmp,
     Strncmp,
     Strlen,
+    Strcpy,
+    Strncpy,
+    Strrchr,
+    Strstr,
+    Strspn,
+    Memchr,
+    Memmem,
+    PatternFill,
     Puts,
     Putchar,
     Printf,
@@ -101,7 +109,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 77] = [
+const FUNCTIONS: [(Function, &str); 85] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -122,6 +130,14 @@ const FUNCTIONS: [(Function, &str); 77] = [
     (Function::Strcmp, "_strcmp"),
     (Function::Strncmp, "_strncmp"),
     (Function::Strlen, "_strlen"),
+    (Function::Strcpy, "_strcpy"),
+    (Function::Strncpy, "_strncpy"),
+    (Function::Strrchr, "_strrchr"),
+    (Function::Strstr, "_strstr"),
+    (Function::Strspn, "_strspn"),
+    (Function::Memchr, "_memchr"),
+    (Function::Memmem, "_memmem"),
+    (Function::PatternFill, "_memset_pattern16"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -181,9 +197,9 @@ const FUNCTIONS: [(Function, &str); 77] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 77;
-const MISSING_SLOT: u32 = 78;
-const SLOT_COUNT: usize = 79;
+const TEXT_SLOT: u32 = 85;
+const MISSING_SLOT: u32 = 86;
+const SLOT_COUNT: usize = 87;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -239,6 +255,8 @@ enum Step {
     Compare(Function, bool),
     /// add strlen of the name that no file has
     Length,
+    /// a function of <string.h> on literal texts, and what it gave
+    Text(TextCall),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -406,6 +424,76 @@ enum Net {
     SelectFor(i8, i32),
 }
 
+/// A call of <string.h>. A function that writes does so on sixteen dots, and what it gave
+/// (the distance from the start of the dots) and the dots are printed. A search prints the
+/// distance from the start of its text, or -1 for NULL.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TextCall {
+    Copy(&'static str),
+    CopyUpTo(&'static str, u8),
+    /// memset_pattern16 of this length with "0123456789abcdef"
+    Pattern(u8),
+    Last(&'static str, u8),
+    Find(&'static str, &'static str),
+    Span(&'static str, &'static str),
+    Byte(&'static str, u8, u8),
+    /// memmem of the first bytes of each
+    Bytes(&'static str, u8, &'static str, u8),
+}
+
+/// What memset_pattern16 repeats.
+const PATTERN: &str = "0123456789abcdef";
+
+/// The bytes of a literal with its terminating zero.
+fn terminated(text: &str) -> Vec<u8> {
+    text.bytes().chain([0]).collect()
+}
+
+/// What a call of <string.h> prints.
+fn text_answer(call: TextCall) -> String {
+    let written = |returned: Option<usize>, buffer: &[u8]| {
+        let shown: String = buffer.iter().take_while(|&&byte| byte != 0).map(|&byte| char::from(byte)).collect();
+        match returned {
+            Some(returned) => format!("{returned};{shown};"),
+            None => format!("{shown};"),
+        }
+    };
+    let found = |at: Option<usize>| at.map_or_else(|| "-1;".to_owned(), |at| format!("{at};"));
+    let mut dots = [b'.'; 16].to_vec();
+    dots.push(0);
+    let put = |dots: &mut Vec<u8>, bytes: &[u8]| {
+        for (to, &byte) in dots.iter_mut().zip(bytes) {
+            *to = byte;
+        }
+    };
+    let first = |text: &str, size: u8| terminated(text).into_iter().take(usize::from(size)).collect::<Vec<u8>>();
+    match call {
+        TextCall::Copy(source) => {
+            put(&mut dots, &terminated(source));
+            written(Some(0), &dots)
+        }
+        TextCall::CopyUpTo(source, size) => {
+            let bytes: Vec<u8> = source.bytes().chain(std::iter::repeat(0)).take(usize::from(size)).collect();
+            put(&mut dots, &bytes);
+            written(Some(0), &dots)
+        }
+        TextCall::Pattern(size) => {
+            let bytes: Vec<u8> = PATTERN.bytes().cycle().take(usize::from(size)).collect();
+            put(&mut dots, &bytes);
+            written(None, &dots)
+        }
+        TextCall::Last(text, byte) => found(terminated(text).iter().rposition(|&each| each == byte)),
+        TextCall::Find(text, needle) => found(text.find(needle)),
+        TextCall::Span(text, accept) => format!("{};", text.bytes().take_while(|&byte| accept.bytes().any(|each| each == byte)).count()),
+        TextCall::Byte(text, byte, size) => found(first(text, size).iter().position(|&each| each == byte)),
+        // (memmem of macOS finds no empty needle)
+        TextCall::Bytes(text, size, needle, length) => {
+            let (text, needle) = (first(text, size), first(needle, length));
+            found(if needle.is_empty() { None } else { text.windows(needle.len()).position(|window| window == needle) })
+        }
+    }
+}
+
 /// What a pollfd names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Watched {
@@ -524,7 +612,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 236] = [
+const CASES: [(&str, &[Step]); 244] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -549,6 +637,14 @@ const CASES: [(&str, &[Step]); 236] = [
     ("strncmp_more", &[Step::Compare(Function::Strncmp, true)]),
     ("strncmp_less", &[Step::Compare(Function::Strncmp, false)]),
     ("strlen", &[Step::Length]),
+    ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
+    ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
+    ("memset_pattern16", &[Step::Text(TextCall::Pattern(0)), Step::Text(TextCall::Pattern(1)), Step::Text(TextCall::Pattern(15)), Step::Text(TextCall::Pattern(16))]),
+    ("strrchr", &[Step::Text(TextCall::Last("banana", b'a')), Step::Text(TextCall::Last("banana", b'b')), Step::Text(TextCall::Last("banana", b'z')), Step::Text(TextCall::Last("banana", 0)), Step::Text(TextCall::Last("", 0)), Step::Text(TextCall::Last("", b'a'))]),
+    ("strstr", &[Step::Text(TextCall::Find("banana", "ana")), Step::Text(TextCall::Find("banana", "")), Step::Text(TextCall::Find("", "")), Step::Text(TextCall::Find("", "a")), Step::Text(TextCall::Find("banana", "nab")), Step::Text(TextCall::Find("ab", "abc")), Step::Text(TextCall::Find("aaab", "aab"))]),
+    ("strspn", &[Step::Text(TextCall::Span("123abc", "0123456789")), Step::Text(TextCall::Span("abc", "")), Step::Text(TextCall::Span("", "a")), Step::Text(TextCall::Span("aaaa", "a")), Step::Text(TextCall::Span("abc", "cba"))]),
+    ("memchr", &[Step::Text(TextCall::Byte("banana", b'n', 6)), Step::Text(TextCall::Byte("banana", b'n', 2)), Step::Text(TextCall::Byte("banana", b'z', 7)), Step::Text(TextCall::Byte("banana", 0, 7)), Step::Text(TextCall::Byte("banana", b'b', 0))]),
+    ("memmem", &[Step::Text(TextCall::Bytes("banana", 6, "ana", 3)), Step::Text(TextCall::Bytes("banana", 3, "ana", 3)), Step::Text(TextCall::Bytes("banana", 6, "", 0)), Step::Text(TextCall::Bytes("banana", 0, "a", 1)), Step::Text(TextCall::Bytes("banana", 6, "banana", 6)), Step::Text(TextCall::Bytes("ab", 2, "abc", 3)), Step::Text(TextCall::Bytes("", 0, "", 0))]),
     ("puts", &[Step::Puts, Step::Write(1)]),
     ("printf", &[Step::Printf(42), Step::Write(1), Step::Putchar(b'x'), Step::Write(1)]),
     ("flush", &[Step::Puts, Step::Flush(true), Step::Write(1), Step::Puts, Step::Flush(false), Step::Write(1), Step::Puts]),
@@ -1058,6 +1154,86 @@ impl Code {
         self.put(&[0xC7, 0x44, 0x24, LENGTH, 16, 0, 0, 0]); // mov dword [length], 16
     }
 
+    /// the dots are at [rsp] and the start of the searched text at [rsp + 32]
+    fn text_call(&mut self, call: TextCall) {
+        self.put(&[0x48, 0x83, 0xEC, 0x30]); // sub rsp, 48
+        self.put(&[0x48, 0xB8, b'.', b'.', b'.', b'.', b'.', b'.', b'.', b'.']); // mov rax, "........"
+        self.put(&[0x48, 0x89, 0x04, 0x24, 0x48, 0x89, 0x44, 0x24, 8, 0xC6, 0x44, 0x24, 16, 0]); // mov [rsp], rax; mov [rsp+8], rax; mov byte [rsp+16], 0
+        let number = |code: &mut Self, opcode: u8, value: u8| code.put(&[opcode, value, 0, 0, 0]);
+        let searched = |code: &mut Self, text: &str| {
+            code.text(0x3D, text.as_bytes());
+            code.put(&[0x48, 0x89, 0x7C, 0x24, 32]); // mov [rsp+32], rdi
+        };
+        const DOTS: [u8; 3] = [0x48, 0x89, 0xE7]; // mov rdi, rsp
+        match call {
+            TextCall::Copy(source) => {
+                self.put(&DOTS);
+                self.text(0x35, source.as_bytes());
+                self.call(Function::Strcpy);
+            }
+            TextCall::CopyUpTo(source, size) => {
+                self.put(&DOTS);
+                self.text(0x35, source.as_bytes());
+                number(self, 0xBA, size); // mov edx, size
+                self.call(Function::Strncpy);
+            }
+            TextCall::Pattern(size) => {
+                self.put(&DOTS);
+                self.text(0x35, PATTERN.as_bytes());
+                number(self, 0xBA, size);
+                self.call(Function::PatternFill);
+            }
+            TextCall::Last(text, byte) => {
+                searched(self, text);
+                number(self, 0xBE, byte); // mov esi, byte
+                self.call(Function::Strrchr);
+            }
+            TextCall::Find(text, needle) => {
+                searched(self, text);
+                self.text(0x35, needle.as_bytes());
+                self.call(Function::Strstr);
+            }
+            TextCall::Span(text, accept) => {
+                searched(self, text);
+                self.text(0x35, accept.as_bytes());
+                self.call(Function::Strspn);
+            }
+            TextCall::Byte(text, byte, size) => {
+                searched(self, text);
+                number(self, 0xBE, byte);
+                number(self, 0xBA, size);
+                self.call(Function::Memchr);
+            }
+            TextCall::Bytes(text, size, needle, length) => {
+                searched(self, text);
+                self.text(0x15, needle.as_bytes());
+                number(self, 0xBE, size);
+                number(self, 0xB9, length); // mov ecx, length
+                self.call(Function::Memmem);
+            }
+        }
+        let format: &[u8] = match call {
+            TextCall::Copy(_) | TextCall::CopyUpTo(..) => {
+                self.put(&[0x48, 0x29, 0xE0]); // sub rax, rsp
+                b"%ld;%s;"
+            }
+            TextCall::Pattern(_) => b"%.0ld%s;",
+            TextCall::Span(..) => b"%ld;",
+            TextCall::Last(..) | TextCall::Find(..) | TextCall::Byte(..) | TextCall::Bytes(..) => {
+                // test rax, rax; jz +7; sub rax, [rsp+32]; jmp +7; mov rax, -1
+                self.put(&[0x48, 0x85, 0xC0, 0x74, 0x07, 0x48, 0x2B, 0x44, 0x24, 32, 0xEB, 0x07, 0x48, 0xC7, 0xC0, 0xFF, 0xFF, 0xFF, 0xFF]);
+                b"%ld;"
+            }
+        };
+        if matches!(call, TextCall::Pattern(_)) {
+            self.put(&[0x31, 0xF6, 0x48, 0x89, 0xE2]); // xor esi, esi; mov rdx, rsp
+        } else {
+            self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xE2]); // mov rsi, rax; mov rdx, rsp
+        }
+        self.show(format);
+        self.put(&[0x48, 0x83, 0xC4, 0x30]); // add rsp, 48
+    }
+
     fn net(&mut self, operations: &[Net]) {
         let (clear, report) = self.subroutines();
         self.put(&[0x48, 0x83, 0xEC, FRAME]); // sub rsp, FRAME
@@ -1398,6 +1574,7 @@ impl Code {
                 self.call(Function::Strlen);
                 self.put(&[0x01, 0xC3]); // add ebx, eax
             }
+            Step::Text(call) => self.text_call(call),
             Step::Join => {
                 self.edi(1);
                 self.put(&[0xBE, 2, 0, 0, 0]); // mov esi, 2
@@ -2669,6 +2846,7 @@ impl Run {
                 };
                 self.printed(&format!("{gave};"));
             }
+            Step::Text(call) => self.printed(&text_answer(call)),
             Step::Net(operations) => {
                 let mut sockets = Sockets::default();
                 for operation in operations {
