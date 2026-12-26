@@ -877,9 +877,106 @@ fn outline_open(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, 
     outliner.figures()
 }
 
+// WidenPath, width 3 with flat caps and round joins (#656). The two
+// contours do not use the same arc at every corner, even on a square.
+fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let &[a, b, c, d] = points else { return None };
+    if points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
+        return None;
+    }
+    let normal = |(x, y): (i64, i64), (u, v): (i64, i64)| {
+        match (y.saturating_sub(v).signum(), u.saturating_sub(x).signum()) {
+            n @ (0, -1 | 1) | n @ (-1 | 1, 0) => Some(n),
+            _ => None,
+        }
+    };
+    let mut contours = Vec::new();
+    for side in [1_i64, -1] {
+        let mut rail = Vec::new();
+        for (prev, p, next) in [(a, b, c), (b, c, d), (c, d, a), (d, a, b)] {
+            let (ax, ay) = normal(prev, p)?;
+            let (bx, by) = normal(p, next)?;
+            let turn = ax.wrapping_mul(by).wrapping_sub(ay.wrapping_mul(bx));
+            if turn == 0 {
+                return None;
+            }
+            let offset = |u: i64, v: i64| {
+                let along = |a, b| side.wrapping_mul(u.wrapping_mul(a).wrapping_add(v.wrapping_mul(b)));
+                (p.0.saturating_add(along(ax, bx)), p.1.saturating_add(along(ay, by)))
+            };
+            let quadrant = (ax.wrapping_add(bx), ay.wrapping_add(by));
+            let extra = side < 0 && quadrant == (1, 1);
+            if side != turn {
+                rail.push(offset(24, 0));
+                if extra {
+                    rail.push(offset(23, -7));
+                }
+                rail.extend([offset(23, 7), offset(7, 23), offset(0, 24)]);
+            } else {
+                let across = [offset(24, 0), p, offset(0, 24)];
+                rail.extend(across);
+                if quadrant != (-1, -1) {
+                    if extra {
+                        rail.push(offset(-7, 23));
+                    }
+                    rail.extend([offset(7, 23), offset(23, 7)]);
+                }
+                rail.extend(across);
+            }
+        }
+        if side < 0 {
+            rail.reverse();
+        }
+        contours.push(rail);
+    }
+    Some(contours)
+}
+
+#[test]
+fn widen_flat_round_rectangle() {
+    // Rectangle(0, 0, 2, 2), GetPath with 16 logical units per pixel.
+    let outline = |p: &[_]| widen_closed_fixed(p, 48, Cap::Flat, Join::Round).unwrap();
+    assert_eq!(outline(&[(16, 0), (0, 0), (0, 16), (16, 16)]), [
+        vec![
+            (0, -24), (-7, -23), (-23, -7), (-24, 0), (-24, 16), (-23, 23),
+            (-7, 39), (0, 40), (16, 40), (23, 39), (39, 23), (40, 16),
+            (40, 0), (39, -7), (23, -23), (16, -24),
+        ],
+        vec![
+            (16, 24), (16, 0), (-8, 0), (-7, 7), (9, 23), (16, 24),
+            (16, 0), (-8, 0), (-8, 16), (16, 16), (16, -8), (9, -7),
+            (-7, 9), (-7, 23), (-8, 16), (16, 16), (16, -8), (0, -8),
+            (0, 16), (24, 16), (23, 9), (7, -7), (0, -8), (0, 16),
+            (24, 16), (24, 0), (0, 0), (0, 24), (24, 0), (0, 0),
+            (0, 24),
+        ],
+    ]);
+    assert_eq!(outline(&[(16, 16), (0, 16), (0, 0), (16, 0)]), [
+        vec![
+            (0, -8), (0, 16), (24, 16), (23, 9), (7, -7), (0, -8),
+            (0, 16), (24, 16), (24, 0), (0, 0), (0, 24), (7, 23),
+            (23, 7), (24, 0), (0, 0), (0, 24), (16, 24), (16, 0),
+            (-8, 0), (-7, 7), (9, 23), (16, 24), (16, 0), (-8, 0),
+            (-8, 16), (16, 16), (16, -8), (-8, 16), (16, 16), (16, -8),
+        ],
+        vec![
+            (16, 40), (23, 39), (39, 23), (40, 16), (40, 0), (39, -7),
+            (23, -23), (16, -24), (0, -24), (-7, -23), (-23, -7), (-23, 7),
+            (-24, 0), (-24, 16), (-23, 23), (-7, 39), (0, 40),
+        ],
+    ]);
+    assert!(flat_round_rectangle(&[(0, 0), (16, 0), (32, 16), (16, 16)]).is_none());
+    assert!(flat_round_rectangle(&[(0, 0), (16, 0), (16, 0), (0, 0)]).is_none());
+}
+
 /// the contours of a closed figure under a wide pen: the right side walked forward as one
 /// closed loop and the left side as another, a join at every vertex and no caps
 pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
+    if super::arch() == 32 && width == 48 && cap == Cap::Flat && join == Join::Round
+        && let Some(contours) = flat_round_rectangle(points)
+    {
+        return Some(contours);
+    }
     let width = i128::from(width);
     Some(outline_closed(points, Outliner::new(width, cap, join, hobby_pen(width)?)))
 }
