@@ -31,11 +31,13 @@ tests/laws_gdidraw.rs::stretched_pen_is_the_transformed_circle exhaustive GDI.MA
 tests/laws_gdidraw.rs::plgblt_is_the_forward_texel_scan exhaustive GDI.PLG.FORWARD | every general parallelogram (not a rectangle, quarter turn or degenerate) with all four corners in 0..=6 on an 8x8 32 bpp destination, from a 2x2, 3x2 and 2x3 source: inside the destination with its inflated box, so the clip and the memory bound of the clause are not exercised
 tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
 tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE | every endpoint pair on the lattice -6..=6 in all four coordinates (13^4 lines), each checked forward and reversed
+tests/laws_gdidraw.rs::extpen_creation_grid exhaustive GDI.PEN.EXTCREATE | every type 0..2, cap and join 0..3, style 0..15 and all 33 fixture widths with a solid brush and no array: failure output, preserved selection, successful style and width
 tests/laws_gdidraw.rs::dash_phase_counts_pixels_not_calls exhaustive GDI.PEN.STYLE | every style 1..=4 x five collinear directions x eleven cut points: the two-step line equals the whole one, the MoveTo restart begins on
 tests/laws_gdistretch.rs::halftone_weights_are_the_bresenham_shares exhaustive GDI.STRETCH.HALFTONE | every extent pair 1..=24 x 1..=24 along one axis: the reduction rows are the clause's shares written from the window coverage, each summing to exactly 8192, positive and ordered inside the source; the expansion rows the single center sample at the quantum
 tests/laws_gdistretch.rs::halftone_uniform_input_is_exact exhaustive GDI.STRETCH.HALFTONE | every square reduction 2..=12 to 1..11 x six uniform values 0/1/127/128/254/255, both axes shrunk together through the separable pipeline, every output pixel compared
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
+tests/laws_gdidraw.rs::region_data_matches_row_masks exhaustive GDI.RGN.DATA | all 4096 subsets of the 4x3 unit cells at (-2,-1), union in reverse row-major order, checking count, bound and ordered rectangles
 tests/laws_gdidraw.rs::offset_and_box pbt GDI.RGN.OFFSET GDI.RGN.BOX
 tests/laws_gdidraw.rs::alpha_bounds pbt GDI.ALPHA.CONSTANT GDI.ALPHA.PERPIXEL GDI.ALPHA.OPAQUE
 tests/laws_gdidraw.rs::identity_combines pbt GDI.XFORM.COMBINE
@@ -61,6 +63,7 @@ tests/laws_gdimap.rs::dp_to_lp_is_near_the_documented_inverse exhaustive GDI.MAP
 tests/laws_gdimap.rs::world_lp_to_dp_is_the_exact_f32_matrix exhaustive GDI.XFORM.WORLDPOINT GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points, to 28.4 halves
 tests/laws_gdimap.rs::world_dp_to_lp_is_the_f32_inverse exhaustive GDI.XFORM.WORLDINV GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points of the inverse lattice
 tests/laws_gdimap.rs::isotropic_points_take_the_extents_shrunk_once_more exhaustive GDI.MAP.ISOPOINTS | nonzero window extents -4..=4 x nonzero viewport extents -6..=6 in both axes, three origin pairs x five test points
+tests/laws_gdipath_grid.rs::short_poly_paths exhaustive GDI.PATH.POLYSHORT | Polyline and Polygon with the empty list, one point and two or three ending at or away from the current position, three prefixes, with and without a following LineTo (72 paths)
 tests/laws_gdibezier.rs::bezier_calls_record_as_the_clauses_say exhaustive GDI.PATH.BEZIER | every sequence of up to three of the calls
 tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_fine_grid exhaustive GDI.LINE.GIQ | every pair of ends in 0..24 in 28.4 units (a pixel and a half each way)
 tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_coarse_grid exhaustive GDI.LINE.GIQ | every pair of ends in -20..60 in steps of 4, lines up to five pixels long
@@ -121,7 +124,9 @@ src/model/d3dim.rs::viewport_pixels_are_the_intersection_in_target_coordinates e
 tests/laws_dd.rs::vertex_order_and_redraw pbt D3D7.TRI D3D7.CULL D3D7.FLAT
 tests/laws_dd.rs::equal_top_vertex_order_matches_native_edge_rounding exhaustive D3D7.TRI.CLIP | all six permutations of the native measured clipped flat-top triangle
 tests/laws_dd.rs::walk_stays_by_the_edges pbt D3D7.TRI.WALK D3D7.TRI D3D7.TRI.GUARD
+tests/laws_dd.rs::top_cut_preserves_the_outgoing_edge_in_every_order exhaustive D3D7.GOURAUD D3D7.TRI.CLIP | all six permutations of the clip-order primary-color triangle, both intersections and both surviving vertices
 tests/laws_dd.rs::gouraud_spans_follow_the_plane pbt D3D7.GOURAUD D3D7.TRI.GUARD
+tests/laws_dd.rs::warp_line_masks_from_d3d7_hal_x86 native D3D7.LINE.HW
 tests/laws_dd.rs::warp_lines_stay_by_the_segment pbt D3D7.LINE.HW
 tests/laws_dd.rs::soft_lines_walk_one_column_at_a_time pbt D3D7.LINE
 tests/laws_dd.rs::ramp_fresh_spans_are_index_zero pbt D3D7.RAMP
@@ -1682,7 +1687,7 @@ tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTU
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
 tests/laws_opengl.rs::interpolation_and_perspective_native_case_matrix_is_exact native GL.RASTER.INTERPOLATE GL.RASTER.PERSPECTIVE
 tests/laws_d2d.rs::widen_and_stroke_native_case_matrix_is_exact native D2D.STROKE.POLY D2D.STROKE.RECT D2D.WIDEN D2D.WIDEN.ARC D2D.WIDEN.CURVE D2D.WIDEN.PEN D2D.WIDEN.TURN
-tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS
+tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS D2D.SIMP.SCALE
 tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
 tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
 tests/laws_d2d.rs::gradient_native_case_matrix_is_exact native D2D.GRAD D2D.GRAD.RADIAL
@@ -1787,6 +1792,8 @@ tests/laws_d3dres_copy_grid.rs::every_rgba_byte_pair exhaustive D3DRES.RESOLVE.M
 tests/laws_d3dres_copy_grid.rs::word_resolves_with_binary32_rounding exhaustive D3DRES.RESOLVE.MEAN D3DRES.RESOLVE.MEAN.WORD | every R16_UNORM code in each position of a four-sample resolve x complementary companion values
 tests/laws_d3dres_conversion_grid.rs::floating_code_intervals exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11 | all finite output codes of R16_FLOAT and each R11G11B10 channel x both signs x exact, midpoint and neighbor values
 tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive CONV.RGB9E5 | every RGB9E5 exponent x mantissa x channel (32 x 512 x 3)
+tests/laws_d3dres_conversion_grid.rs::shared_exponent_load_grid exhaustive CONV.RGB9E5 | every exponent x (m, 511-m, 256) x cyclic rotation (32 x 512 x 3), including alpha
+tests/laws_d3dres_conversion_grid.rs::shared_exponent_carry_and_saturation exhaustive CONV.RGB9E5 | model write rule at 511.5 and its adjacent floats x every exponent x cyclic rotation (3 x 32 x 3)
 tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT | every signed nonzero pair of extents through six x every source anchor in [-1,6] x both clipping edges x all three integer modes
 tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION | all low words x all four uniform coordinate sizes, with the reserved-flag, texture-set and weight refusal classes
 tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY | every byte value in each position of the 23 plain formats plus the A8R8G8B8 levels, both architectures

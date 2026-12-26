@@ -618,7 +618,35 @@ pub fn clear_depth(f: u32, depth: u32, stencil: u32) -> Option<Vec<Vec<u8>>> {
 }
 
 /// a UNORM depth plane's n-bit code of a clear's depth (float bits): clamped to 0..1, a NaN 0
+#[inline]
 pub fn unorm_depth(depth: u32, n: u32) -> u64 {
+    // The actual depth layouts have fixed exact f32 scales. At and below
+    // 2^(-n-1) the scaled value cannot round above zero (ties to even).
+    let fixed = match n {
+        16 => Some((65_535u64, 110u32 << 23)),
+        24 => Some((16_777_215u64, 102u32 << 23)),
+        _ => None,
+    };
+    if let Some((maximum, zero_limit)) = fixed {
+        let magnitude = depth & 0x7fff_ffff;
+        if magnitude < 0x0080_0000 {
+            if magnitude != 0 {
+                hit(clause::D3D12_CLEAR_DENORM);
+            }
+            return 0;
+        }
+        if magnitude > 0x7f80_0000 {
+            hit(clause::D3D12_CLEARDSV_NAN);
+            return 0;
+        }
+        if depth >= 0x8000_0000 || depth <= zero_limit {
+            return 0;
+        }
+        if depth >= 0x3f80_0000 {
+            return maximum;
+        }
+        return to_unorm(f32::from_bits(depth), n);
+    }
     let raw = f32of(clear_input(depth));
     let d = if raw.is_nan() {
         hit(clause::D3D12_CLEARDSV_NAN);

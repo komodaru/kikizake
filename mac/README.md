@@ -173,3 +173,12 @@ A case can also drive sockets: loopback TCP and UDP through `socket`, `bind`, `l
 `accept`, `send`, `recv`, `sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`,
 `getpeername` and `shutdown`, each printed with what it returned and `errno`. No case connects to
 another machine, and port numbers are only printed as zero or not.
+
+## Objective-C
+
+`mac/objc/*.m` are programs of the Objective-C runtime: messages, `super`, categories, reference
+counts, autorelease pools, what ARC releases, a selector no class has, and `NSString` with its case
+mappings over every code point. They declare what they
+use and need no SDK header, so an implementation can build the same sources on Linux.
+`objc/run.sh` builds them on the Mac against macOS' libobjc (the job `objc` of the workflow
+`macos`); `objc/golden/` holds what each wrote through a pipe and its exit status.
