@@ -1082,6 +1082,14 @@ fn textures_more(s: &mut String, last: &mut String) {
     quad(s, 0.0, 0.0, 1.0, 1.0);
     read_all(s);
     writeln!(s, "glerr\nend");
+    // a texture of color indices given no color table, complete (NEAREST), under each
+    // environment on a fragment that is not white
+    for (name, env, mag) in [("modulate", 0x2100u32, 9728u32), ("replace", 0x1e01, 9728), ("decal", 0x2101, 9728), ("blend", 0xbe2, 9728), ("modulate-linear", 0x2100, 9729), ("replace-linear", 0x1e01, 9729)] {
+        head(s, &format!("tex-open-more-paletted-{name}"), 32);
+        writeln!(s, "gltex {T2} 0 0x80e5 4 4 0 0x1900 0x1401 24 16\ngl glTexParameteri {T2} 10241 9728\ngl glTexParameteri {T2} 10240 {mag}\ngl glTexEnvi 8960 8704 {env}\ngltexv env 8960 8705 f 0.25 0.5 0.75 1\ngl glEnable {T2}\ngl glClear 0x4000\ngl glColor4ub 200 150 100 180\ngl glBegin 7\ngl glTexCoord2f 0 0\ngl glVertex2f 0 0\ngl glTexCoord2f 1 0\ngl glVertex2f 16 0\ngl glTexCoord2f 1 1\ngl glVertex2f 16 16\ngl glTexCoord2f 0 1\ngl glVertex2f 0 16\ngl glEnd");
+        read_all(s);
+        writeln!(s, "glerr\nend");
+    }
     head(s, "tex-open-more-copypixels", 32);
     writeln!(s, "gldraw 16 16 0x1908 0x1401 25 1024\n{tex}gl glTexCoord2f 0.3 0.6\ngl glRasterPos2i 4 3\ngl glCopyPixels 1 1 6 5 0x1800");
     read_all(s);
