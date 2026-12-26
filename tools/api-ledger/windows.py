@@ -1251,6 +1251,9 @@ def collect(root, catalog):
                 if len(catalog.resolve(api)) != 1:
                     raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                golden = record
+                if probe == "gl" and result.startswith("image "):
+                    golden = gl_results.image_path(root, result)
                 store(
                     api,
                     "golden",
@@ -1259,7 +1262,7 @@ def collect(root, catalog):
                     probe,
                     f"probes/src/{probe}.c#L{source_line}",
                     record,
-                    record,
+                    golden,
                     result,
                     probe=True,
                 )

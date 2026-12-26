@@ -586,6 +586,20 @@ class Rules(unittest.TestCase):
             self.assertEqual(saved[0], columns.split())
             self.assertEqual(saved[1:], [[str(value) for value in row] for row in rows])
 
+    def test_gl_image_and_transcript_links(self):
+        with (build.REPORT / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["sample_suite"] == "probe/gl"]
+        images = set()
+        for row in rows:
+            self.assertTrue(row["record"].startswith("golden/probes/gl-32/stdout.txt#L"))
+            if row["sample_result"].startswith("image "):
+                label = row["sample_result"].split()[1]
+                self.assertEqual(row["golden"], f"golden/probes/gl-32/{label}.png")
+                images.add(label)
+            else:
+                self.assertEqual(row["golden"], row["record"])
+        self.assertEqual(images, set(windows.gl_results.SHOTS))
+
     def test_behavioral_depth_is_distinct_cases(self):
         out = build.REPORT
         with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
