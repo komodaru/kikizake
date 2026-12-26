@@ -9,6 +9,7 @@
 
 mod large_double;
 mod mono24;
+mod mono_stretch;
 
 use crate::spec::{clause, open};
 use super::{filled, filled_mut, Fail, Res};
@@ -1675,6 +1676,14 @@ impl Gdi {
         // and modes other than halftone never fail)
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
+        }
+        if super::arch() == 32 && k != ks && rop == 0xcc0020
+            && (sx, sy, sw, sh) == (0, 0, src.w, src.h)
+            && let Some((left, top, image)) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
+        {
+            let area = (left, top, image.w, image.h);
+            let temp = Slot::new(image);
+            return Self::paint(filled_mut(&mut self.slots, k)?, area, Some((&temp, 0, 0)), rop, false);
         }
         let small_reduction = super::arch() == 32
             && match (src.bpp, dest.s.bpp) {

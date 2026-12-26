@@ -1291,6 +1291,252 @@ fn large_packed_to_indexed() {
     }
 }
 
+fn mono_sequence() -> impl FnMut() -> u32 {
+    let mut seed = 71112u32;
+    move || {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        seed >> 12
+    }
+}
+
+fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh, width, height]: [i32; 4], i: i32, hash: &mut u32, count: &mut usize) {
+    let (w, h) = (width.abs(), height.abs());
+    let dx = i32::try_from(next() % 16).unwrap();
+    let dy = i32::try_from(next() % 16).unwrap();
+    let mut src = Surf::new(sw, sh, 1, false, i & 1 == 0, vec![0, 0xffffff]);
+    for y in 0..sh {
+        for x in 0..sw {
+            src.set(x, y, (next() >> 13) & 1);
+        }
+    }
+    let mut g = Gdi::new();
+    let pal = kikizake::model::gdi::default_palette(bpp);
+    let mut dst = Slot::new(Surf::new(w + dx, h + dy, bpp, green6, i & 2 == 0, pal));
+    dst.mode = 4;
+    g.slots[0] = Some(dst);
+    g.slots[1] = Some(Slot::new(src));
+    let x0 = if width < 0 { dx + w - 1 } else { dx };
+    let y0 = if height < 0 { dy + h - 1 } else { dy };
+    assert!(g.stretch(0, x0, y0, width, height, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    let out = &g.slots[0].as_ref().unwrap().s;
+    for y in 0..h {
+        for x in 0..w {
+            *hash = hash.wrapping_mul(31).wrapping_add(out.get(dx + x, dy + y));
+            *count += 1;
+        }
+    }
+}
+
+/// #655. One transfer per tuple with at least one growing axis.
+fn mono_to_rgb_grid(format: (u32, bool), [sign_x, sign_y]: [i32; 2], expected: [u32; 3]) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hashes = [0u32; 3];
+        let mut cases = 0;
+        let mut count = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in 1..=12 {
+                    for h in 1..=12 {
+                        if sw >= w && sh >= h {
+                            continue;
+                        }
+                        cases += 1;
+                        let direction = if sw > w { 1 } else if sh > h { 2 } else { 0 };
+                        let hash = &mut hashes[direction];
+                        mono_case(format, &mut next, [sw, sh, sign_x * w, sign_y * h], cases, hash, &mut count);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 14652);
+        assert_eq!(count, 743600);
+        assert_eq!(hashes, expected);
+    });
+}
+
+#[test]
+fn rgb_mono_halftone() {
+    mono_to_rgb_grid((32, false), [1, 1], [0x27833df0, 0xba58eb3c, 0xaf3a1410]);
+}
+
+#[test]
+fn rgb16_mono_halftone() {
+    mono_to_rgb_grid((16, false), [1, 1], [0x253ece2e, 0xd833f919, 0xde7d5b33]);
+    mono_to_rgb_grid((16, true), [1, 1], [0x7b1e424e, 0x3eecd059, 0xeaa617b3]);
+}
+
+#[test]
+fn reversed_rgb16_mono_halftone() {
+    mono_to_rgb_grid((16, false), [-1, 1], [0xf621b664, 0x3960f9d0, 0x1049b451]);
+    mono_to_rgb_grid((16, true), [-1, 1], [0x245f8724, 0xb2f0a9f0, 0xbc1c1771]);
+    mono_to_rgb_grid((16, false), [1, -1], [0xdc052b7c, 0xd2cd51d0, 0x4ed27df0]);
+    mono_to_rgb_grid((16, true), [1, -1], [0x6d89f63c, 0xe7656b30, 0xf09c3670]);
+    mono_to_rgb_grid((16, false), [-1, -1], [0x18999ce2, 0x5939899b, 0x1529238f]);
+    mono_to_rgb_grid((16, true), [-1, -1], [0x184bb942, 0x855df25b, 0xaf2feb2f]);
+}
+
+#[test]
+fn indexed8_mono_halftone() {
+    mono_to_rgb_grid((8, false), [1, 1], [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
+}
+
+fn vga_to_mono([sw, sh, w, h]: [i32; 4], [dx, dy]: [i32; 2], i: u32, mut color: impl FnMut(i32, i32) -> u32, hash: &mut u32) {
+    use kikizake::model::gdi::default_palette;
+    let mut g = Gdi::new();
+    let mut src = Surf::new(sw, sh, 4, false, i & 1 == 0, default_palette(4));
+    for y in 0..sh {
+        for x in 0..sw {
+            src.set(x, y, color(x, y));
+        }
+    }
+    g.slots[1] = Some(Slot::new(src));
+    let mut dst = Slot::new(Surf::new(w + dx, h + dy, 1, false, i & 2 == 0, default_palette(1)));
+    dst.mode = 4;
+    g.slots[0] = Some(dst);
+    assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+    let out = &g.slots[0].as_ref().unwrap().s;
+    for y in dy..dy + h {
+        for x in dx..dx + w {
+            *hash = hash.wrapping_mul(31).wrapping_add(out.get(x, y));
+        }
+    }
+}
+
+/// #655. Four 8x8 transfers cover the 16x16 screen for each color
+/// and ordered checker pair. Keep the full 2x2 sweep independent.
+#[test]
+fn vga_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (size, colors, expected) in [(1, 16, 0x6e71a0a8), (2, 256, 0x76546dc4)] {
+            let mut hash = 0;
+            for pair in 0..colors {
+                for offset in [[0, 0], [8, 0], [0, 8], [8, 8]] {
+                    vga_to_mono([size, size, 8, 8], offset, pair, |x, y| {
+                        if x == y { pair & 15 } else { pair >> 4 }
+                    }, &mut hash);
+                }
+            }
+            assert_eq!(hash, expected);
+        }
+        let mut hash = 0;
+        for pattern in 0..=65535u32 {
+            vga_to_mono([2, 2, 4, 6], [0, 0], pattern, |x, y| {
+                (pattern >> (12 - 4 * (2 * y + x))) & 15
+            }, &mut hash);
+        }
+        assert_eq!(hash, 0x645124b1);
+        let mut hash = 0;
+        let mut next = mono_sequence();
+        let mut cases = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in sw..=12 {
+                    for h in sh..=12 {
+                        if (sw, sh) == (w, h) {
+                            continue;
+                        }
+                        cases += 1;
+                        let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
+                        vga_to_mono([sw, sh, w, h], offset, cases, |_, _| (next() >> 12) & 15, &mut hash);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 5940);
+        assert_eq!(hash, 0xf1ea4375);
+    });
+}
+
+/// #655. All opposite changes of axis lengths, one measured transfer
+/// per dimension tuple. Keep separate checks for each direction.
+#[test]
+fn mixed_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hashes = [0u32; 2];
+        let mut cases = 0;
+        let mut count = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in 1..=12 {
+                    for h in 1..=12 {
+                        if (sw - w) * (sh - h) >= 0 {
+                            continue;
+                        }
+                        cases += 1;
+                        let hash = &mut hashes[usize::from(sw > w)];
+                        mono_case((1, false), &mut next, [sw, sh, w, h], cases, hash, &mut count);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 8712);
+        assert_eq!(count, 327184);
+        assert_eq!(hashes, [0x64ad8b1f, 0x790b8f97]);
+    });
+}
+
+/// #655. All dimensions without opposite changes on the two axes, one transfer
+/// per tuple, indexed in logical row order.
+#[test]
+fn nonmixed_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hash = 0u32;
+        let mut cases = 0;
+        let mut count = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in 1..=12 {
+                    for h in 1..=12 {
+                        if (sw - w) * (sh - h) < 0 {
+                            continue;
+                        }
+                        cases += 1;
+                        mono_case((1, false), &mut next, [sw, sh, w, h], cases, &mut hash, &mut count);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 12024);
+        assert_eq!(count, 548912);
+        assert_eq!(hash, 0x231e8f96);
+    });
+}
+
+/// #655, Windows x86. The C probe alternates top-down and bottom-up
+/// memory for each DIB. Fold every output bit in logical row order.
+#[test]
+fn small_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hash = 0u32;
+        let mut count = 0;
+        for i in 0..4096 {
+            let [sw, sh, w, h] = loop {
+                let dims @ [a, b, c, d] = std::array::from_fn(|_| 1 + i32::try_from(next() % 12).unwrap());
+                if (a - c) * (b - d) >= 0 {
+                    break dims;
+                }
+            };
+            mono_case((1, false), &mut next, [sw, sh, w, h], i, &mut hash, &mut count);
+        }
+        assert_eq!(count, 186834);
+        assert_eq!(hash, 0x7a2f47c4);
+    });
+}
+
 #[test]
 fn small_16_enlargements() {
     small_enlargements(16, 16, false, [0xfedbb7e8, 0xb311821d, 0xda2dc400, 0xe23582a5]);
@@ -1727,4 +1973,72 @@ fn two_axis_reduction_rounding() {
         }
         assert_eq!(hash, expected);
     }
+}
+
+/// x86 #655. Fold all 32 rows in picture order. Each block of dimensions
+/// starts with seed one. The second run forces a red/blue checker.
+#[test]
+fn color16_to_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    use kikizake::model::gdi::default_palette;
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (mixed, hashes) in [
+            (false, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
+            (true, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+        ] {
+            for (kind, want) in hashes.into_iter().enumerate() {
+                let green6 = kind >= 2;
+                let checker = kind % 2 == 1;
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(32, 32, 1, false, !checker, default_palette(1)));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                let mut seed = 0u32;
+                let mut hash = 0u32;
+                for sw in 1..=12 {
+                    for sh in 1..=12 {
+                        for w in 1..=12 {
+                            for h in 1..=12 {
+                                let selected = if mixed {
+                                    (w - sw) * (h - sh) < 0
+                                } else {
+                                    w >= sw && h >= sh && (w, h) != (sw, sh)
+                                };
+                                if !selected {
+                                    continue;
+                                }
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                let mut src = Surf::new(sw, sh, 16, green6, !checker, Vec::new());
+                                for y in 0..sh {
+                                    for x in 0..sw {
+                                        let mut v = rng.next() & 0xffff;
+                                        if checker && (sw / 2 - 1..=sw / 2).contains(&x)
+                                            && (sh / 2 - 1..=sh / 2).contains(&y)
+                                        {
+                                            v = if (x ^ y) & 1 != 0 { 31 } else if green6 { 0xf800 } else { 0x7c00 };
+                                        }
+                                        src.set(x, y, v);
+                                    }
+                                }
+                                g.slots[1] = Some(Slot::new(src));
+                                let dx = i32::try_from(rng.next() & 15).unwrap();
+                                let dy = i32::try_from(rng.next() & 15).unwrap();
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0xa5);
+                                }
+                                assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                for &byte in g.slots[0].as_ref().unwrap().s.rows.iter().flatten() {
+                                    hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(seed, if mixed { 8712 } else { 5940 });
+                assert_eq!(hash, want, "{mixed} {kind}");
+            }
+        }
+    });
 }
