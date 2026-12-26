@@ -379,7 +379,8 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     }
     // MEASURED (golden dwrite, layout-breaks): a tab, a line feed and a carriage return draw no
     // glyph: they are 0 wide, a tab then reaching the next stop
-    let adv: Vec<f32> = fonts.iter().zip(cps).map(|(&(a, fm), &c)| if matches!(c, 9 | 10 | 13) { 0.0 } else { a as f32 * (em as f32 / fm.upm as f32) }).collect();
+    let emf = em as f32;
+    let adv: Vec<f32> = fonts.iter().zip(cps).map(|(&(a, fm), &c)| if matches!(c, 9 | 10 | 13) { 0.0 } else { f32::from(a) * (emf / f32::from(fm.upm)) }).collect();
     hit(clause::DW_LAYOUT_LINE);
     // MEASURED: the line gap above the ascent; a line of several fonts takes the greatest
     // baseline and the greatest descent of its characters' fonts
@@ -387,19 +388,20 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
         let mut base = 0.0f32;
         let mut desc = 0.0f32;
         for &(_, fm) in &fonts[s..e] {
-            base = base.max((fm.asc as i32 + fm.gap as i32) as f32 * em as f32 / fm.upm as f32);
-            desc = desc.max(fm.desc as f32 * em as f32 / fm.upm as f32);
+            base = base.max((f32::from(fm.asc) + f32::from(fm.gap)) * emf / f32::from(fm.upm));
+            desc = desc.max(f32::from(fm.desc) * emf / f32::from(fm.upm));
         }
         (base, base + desc)
     };
     let maxw = mw4 as f32 / 4.0;
-    let ws = |i: usize| br[i].2 != 0;
+    let ws = |i: usize| br.get(i).is_some_and(|x| x.2 != 0);
+    let at = |i: usize| cps.get(i).copied().unwrap_or_default();
     // tab stops every 4 em
-    let tab = 4.0 * em as f32;
-    let after = |across: f32, i: usize| if cps[i] == 9 { ((across / tab).floor() + 1.0) * tab } else { across + adv[i] };
+    let tab = 4.0 * emf;
+    let after = |across: f32, i: usize| if at(i) == 9 { ((across / tab).floor() + 1.0) * tab } else { across + adv.get(i).copied().unwrap_or_default() };
     // a line feed, and a carriage return no line feed follows, end a line
-    let newline = |i: usize| cps[i] == 10 || (cps[i] == 13 && cps.get(i + 1) != Some(&10));
-    let wraps = |i: usize| br[i].1 == linebreak::CAN || br[i].1 == linebreak::MUST;
+    let newline = |i: usize| at(i) == 10 || (at(i) == 13 && at(i + 1) != 10);
+    let wraps = |i: usize| br.get(i).is_some_and(|x| x.1 == linebreak::CAN || x.1 == linebreak::MUST);
     // lines: [start, end), MEASURED: greedy by the break opportunities, whitespace not counted
     // against the width
     let mut lines = Vec::new();
@@ -457,18 +459,20 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
         let (mut across, mut w, mut trail, mut nl) = (0.0f32, 0.0f32, 0usize, 0usize);
         for i in s..e {
             let next = after(across, i);
-            if cps[i] == 9 {
+            if at(i) == 9
+                && let Some(seen) = shown.get_mut(i)
+            {
                 hit(clause::DW_LAYOUT_TAB);
-                shown[i] = next - across;
+                *seen = next - across;
             }
             across = next;
-            if ws(i) && cps[i] != 9 {
-                trail += len(cps[i]);
+            if ws(i) && at(i) != 9 {
+                trail += len(at(i));
             } else {
                 trail = 0;
                 w = across;
             }
-            nl = if matches!(cps[i], 10 | 13) { nl + len(cps[i]) } else { 0 };
+            nl = if matches!(at(i), 10 | 13) { nl + len(at(i)) } else { 0 };
         }
         if nl > 0 {
             hit(clause::DW_LAYOUT_NEWLINE);
@@ -482,8 +486,8 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     // an empty line takes the font's own metrics
     let line_metrics = |s: usize, e: usize| {
         if s == e {
-            let base = (m.asc as i32 + m.gap as i32) as f32 * em as f32 / m.upm as f32;
-            (base, base + m.desc as f32 * em as f32 / m.upm as f32)
+            let base = (f32::from(own.asc) + f32::from(own.gap)) * emf / f32::from(own.upm);
+            (base, base + f32::from(own.desc) * emf / f32::from(own.upm))
         } else {
             line_metrics(s, e)
         }
@@ -512,7 +516,7 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
         out.push(format!("line {} trail {} nl {} height {} base {} trimmed 0", units(s, e), w.2, w.3, b(lh), b(base)));
     }
     hit(clause::DW_LAYOUT_CLUSTERS);
-    let cl: Vec<String> = (0..cps.len()).map(|i| format!(" {}/{}/{}{}{}{}{}", b(shown[i]), len(cps[i]), wraps(i) as u8, br[i].2, newline(i) as u8, br[i].3, lv[i] % 2)).collect();
+    let cl: Vec<String> = (0..cps.len()).map(|i| format!(" {}/{}/{}{}{}{}{}", b(shown.get(i).copied().unwrap_or_default()), len(at(i)), u8::from(wraps(i)), u8::from(ws(i)), u8::from(newline(i)), br.get(i).map_or(0, |x| x.3), lv.get(i).map_or(0, |l| l % 2))).collect();
     out.push(format!("clusters hr 00000000 n {}{}", cps.len(), cl.concat()));
     Ok(out)
 }

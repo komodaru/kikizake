@@ -525,9 +525,9 @@ fn targeted(s: &mut String, r: &mut XorShift32) {
     }
     writeln!(s, "end");
     for i in 1..12u32 {
-        let f = font(0x0fe4_0000 + i);
+        let f = font(0x0fe4_0000 | i);
         writeln!(s, "case layout-breaks-{i}\n{}", font_line(&f));
-        let mut rl = XorShift32::new(0x1a72_0000 + i);
+        let mut rl = XorShift32::new(0x1a72_0000 | i);
         for _ in 0..6 {
             let n = rl.range(1, 14);
             let t: Vec<&str> = (0..n).map(|_| *rl.pick(&["0x41", "0x42", "0x61", "0x20", "0x20", "0x2d", "0x9", "0xa", "0xd 0xa"])).collect();

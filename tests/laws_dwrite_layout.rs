@@ -154,7 +154,7 @@ fn agree(all: &[Vec<u32>], sizes: &[(u16, u16)]) {
                 assert!(out[2].starts_with("dwlayout families 1 hr 00000000"));
                 for t in &ok {
                     let got = it.next().unwrap();
-                    let fonts: Vec<_> = own(&p, t).into_iter().zip(t.iter()).map(|((a, m), &c)| (if blank(c) { 0 } else { a }, m)).collect();
+                    let fonts: Vec<_> = zip_eq(&own(&p, t), t.iter()).map(|(&(a, m), &c)| (if blank(c) { 0 } else { a }, m)).collect();
                     assert_eq!(got, layout(em, mw4, wrap, t, &fonts), "{seed} {em} {mw4} {wrap} {t:x?}");
                 }
                 assert!(out.iter().filter(|l| l.starts_with("dwlayout families")).all(|l| l == &format!("dwlayout families 1 hr 00000000 name{name}")));
