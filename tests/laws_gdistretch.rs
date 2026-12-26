@@ -1019,3 +1019,39 @@ fn small_16_enlargements() {
         assert_eq!(seed, 23760);
     });
 }
+
+#[test]
+fn small_16_checker() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut hash = 0u32;
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(Surf::new(32, 32, 16, false, true, Vec::new()));
+        dst.mode = 4;
+        g.slots[0] = Some(dst);
+        for seed in 1025..=2048 {
+            let mut src = Surf::new(32, 32, 16, false, true, Vec::new());
+            let mut rng = kikizake::rng::XorShift32::new(seed);
+            for row in &mut src.rows {
+                for byte in row {
+                    *byte = rng.next().to_le_bytes()[0];
+                }
+            }
+            for y in 3..5 {
+                for x in 3..5 {
+                    src.set(x, y, seed * if (x + y) % 2 == 1 { 113 } else { 391 });
+                }
+            }
+            g.slots[1] = Some(Slot::new(src));
+            assert!(g.stretch(0, 0, 0, 12, 12, 1, 0, 0, 8, 8, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            for row in image.rows.iter().take(12) {
+                for &value in row.iter().take(24) {
+                    hash = hash.wrapping_mul(31).wrapping_add(u32::from(value));
+                }
+            }
+        }
+        assert_eq!(hash, 0x19e63551);
+    });
+}
