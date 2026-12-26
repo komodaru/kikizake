@@ -12,6 +12,7 @@ from test_mfengine_results import MfengineResults
 from test_mfreader_results import MfreaderResults
 from test_mfwmv_results import MfwmvResults
 from test_security_results import SecurityResults
+from test_d3d9sb_results import D3d9sbResults
 from test_mfsession_results import MfsessionResults
 from test_mfvideo_results import MfvideoResults
 from test_user_results import UserResults
