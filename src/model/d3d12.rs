@@ -418,7 +418,40 @@ pub fn to_srgb(c: f32, n: u32) -> u64 {
 
 /// FLOAT to a smaller float of `e` exponent and `m` mantissa bits, signed or not: round to zero,
 /// too large to the largest finite, infinities kept, NaN to a NaN
+#[inline]
 pub fn to_small_float(v: u32, e: u32, m: u32, signed: bool) -> u64 {
+    // The unsigned 10/11-bit formats have a fixed exponent field. Use the
+    // raw binary32 thresholds rather than reconstructing the exponent/bias
+    // on every conversion. The generic path also retains other widths.
+    // First nonzero binary32 exponent: 127 - 15 + 1 - m. The normal
+    // bias offset is 112, and the denormal shift is 136 - m - exp.
+    let layout = match (e, m, signed) {
+        (5, 5, false) => Some((108 << 23, 18, 131, 0x3ff, 0x3e0, 0x3df)),
+        (5, 6, false) => Some((107 << 23, 17, 130, 0x7ff, 0x7c0, 0x7bf)),
+        _ => None,
+    };
+    if let Some((first_nonzero, normal_shift, denormal_base, nan, infinity, maximum)) = layout {
+        let magnitude = v & 0x7fff_ffff;
+        if magnitude > 0x7f80_0000 {
+            return nan;
+        }
+        if v >= 0x8000_0000 || v < first_nonzero {
+            return 0;
+        }
+        if v == 0x7f80_0000 {
+            return infinity;
+        }
+        if v >= 143 << 23 {
+            return maximum;
+        }
+        let exp = v >> 23;
+        if exp > 112 {
+            // The threshold above ensures subtraction cannot underflow.
+            return u64::from(v.wrapping_sub(112 << 23) >> normal_shift);
+        }
+        // The first-nonzero threshold and exp <= 112 bound this shift.
+        return u64::from((v & 0x7f_ffff | 0x80_0000) >> u32::wrapping_sub(denormal_base, exp));
+    }
     let sign = (v >> 31) as u64;
     let exp = (v >> 23 & 0xff) as i32;
     let man = v & 0x7f_ffff;
