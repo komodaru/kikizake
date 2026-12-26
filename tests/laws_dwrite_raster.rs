@@ -229,8 +229,8 @@ fn want_run(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y
 
 /// DW.RUN.GRAY, NATURAL, GDI, CLEARTYPE, CLEARTYPE.6X1, DROPOUT.SIZE, FIT.GDI: every glyph of
 /// 2 fonts alone, at every em 1..40 and the origins (0, 0), (1, 3), (2, 2), (3, 1) quarter
-/// pixels (each quarter across and down), in each mode, and each GDI mode with grid fit
-/// disabled: the texture the clauses compose
+/// pixels (each quarter across and down), in each mode, and GDI and symmetric ClearType with grid fit
+/// disabled. ClearType also checks the fixed y origin of the grid fit law.
 #[test]
 fn each_mode_is_the_aliased_rasterizer_on_its_grid() {
     let modes = ["gray", "natural", "gdi", "gdinatural", "cleartype", "ctnatural", "ctgdi", "ctgdinatural"];
@@ -238,17 +238,19 @@ fn each_mode_is_the_aliased_rasterizer_on_its_grid() {
         let f = font(seed);
         let p = parse(&f.bytes()).unwrap();
         for m in modes {
-            let gdi = m.contains("gdi");
-            for nofit in [false, true].into_iter().filter(|&n| gdi || !n) {
+            let fixed = m.contains("gdi") || m == "cleartype";
+            for nofit in [false, true].into_iter().filter(|&n| fixed || !n) {
                 let mut lines = Vec::new();
                 let mut wants = Vec::new();
                 for gid in 0..p.num_glyphs {
                     for em in 1..=40i64 {
                         for q in 0..4i64 {
-                            let (x4, y4) = (q, (4 - q) % 4);
                             let t = if nofit { format!("{m}.nofit") } else { m.to_string() };
-                            lines.push(format!("dwrun {t} {em} {x4} {y4} {gid} 40"));
-                            wants.push(want(&p, m, nofit, em, x4, y4, gid));
+                            let extra = (nofit && m == "cleartype").then_some(1);
+                            for y4 in std::iter::once((4 - q) % 4).chain(extra) {
+                                lines.push(format!("dwrun {t} {em} {q} {y4} {gid} 40"));
+                                wants.push(want(&p, m, nofit, em, q, y4, gid));
+                            }
                         }
                     }
                 }

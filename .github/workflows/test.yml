@@ -152,6 +152,21 @@ jobs:
         run: |
           & .\out\png48.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Compare DirectWrite outline rounding on x86
+        if: matrix.bits == 32
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          KZ_DW_RUNNER: out/msvc_ntcase-32.exe
+        run: |
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if git diff --quiet "$BASE_SHA" HEAD -- src/model/dwrite* src/ttf.rs src/generators/dwrite.rs runner/dwrite.c runner/main.c tests/laws_dwrite_outline.rs spec/dwrite.txt .github/workflows/test.yml; then
+              exit 0
+            fi
+          fi
+          rustup target add i686-pc-windows-msvc
+          cargo test --locked --target i686-pc-windows-msvc --test laws_dwrite_outline
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
