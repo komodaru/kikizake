@@ -4009,10 +4009,11 @@ def snapshot(repo, ref, root):
     for source in sorted(NATIVE_API_TESTS):
         if tracked(source):
             paths.append(source)
-    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES)):
+    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES) | set(windows.X86_PROBES)):
         candidates = [f"probes/src/{probe}{suffix}" for suffix in (".c", "_data.h", ".rc")]
         candidates += [f"probes/{name}" for name in windows.PROBE_COMMON]
-        candidates += [f"golden/probes/{probe}-{arch}" for arch in ("32", "64")]
+        arches = ("32",) if probe in windows.X86_PROBES else ("32", "64")
+        candidates += [f"golden/probes/{probe}-{arch}" for arch in arches]
         paths.extend(path for path in candidates if tracked(path))
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"

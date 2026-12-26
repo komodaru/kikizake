@@ -15,6 +15,9 @@ from dcomp_rules import RULES as DCOMP_RULES
 from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
+import ole_results
+
+X86_PROBES = {"ole": (ole_results.SOURCE, ole_results.hresults)}
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -858,6 +861,13 @@ def probe_bound(root, probe, rule, arch):
     return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
 
 
+def reviewed_x86(root, probe):
+    digest, bind = X86_PROBES[probe]
+    if probe_src_hash(root, probe) != digest:
+        raise ValueError(f"unreviewed x86 probe source: {probe}")
+    return bind(probe_text(root, probe), probe_output(root, probe, "32"))
+
+
 def probe_marker_calls(root, probe):
     """MEASURE(symbol, call) invocations in which the measured call names the same symbol."""
     calls = {}
@@ -1028,11 +1038,12 @@ def collect(root, catalog):
                         result,
                         probe=True,
                     )
-    for probe in MARKER_PROBES:
-        for arch in probe_arches(root, probe):
-            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+    for probe in (*MARKER_PROBES, *X86_PROBES):
+        for arch in (("32",) if probe in X86_PROBES else probe_arches(root, probe)):
+            bindings = reviewed_x86(root, probe) if probe in X86_PROBES else probe_marker_bound(root, probe, arch)
+            for api, source_line, ln, result in bindings:
                 if len(catalog.resolve(api)) != 1:
-                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                    raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
                 store(
                     api,
