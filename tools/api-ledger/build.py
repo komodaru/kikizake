@@ -54,6 +54,7 @@ RUNNER = {
     "gdiplusdraw": "gdiplus",
     "gdipluspath": "gdiplus",
     "gdiplusline": "gdiplus",
+    "gdipluspaint": "gdiplus",
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
     "d3d7dev": "d3d7",
