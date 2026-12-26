@@ -1029,6 +1029,36 @@ fn mixed_mono_halftone() {
     });
 }
 
+/// #655. All dimensions without opposite changes on the two axes, one transfer
+/// per tuple, indexed in logical row order.
+#[test]
+fn nonmixed_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut next = mono_sequence();
+        let mut hash = 0u32;
+        let mut cases = 0;
+        let mut count = 0;
+        for sw in 1..=12 {
+            for sh in 1..=12 {
+                for w in 1..=12 {
+                    for h in 1..=12 {
+                        if (sw - w) * (sh - h) < 0 {
+                            continue;
+                        }
+                        cases += 1;
+                        mono_case(&mut next, [sw, sh, w, h], cases, &mut hash, &mut count);
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 12024);
+        assert_eq!(count, 548912);
+        assert_eq!(hash, 0x231e8f96);
+    });
+}
+
 /// #655, Windows x86. The C probe alternates top-down and bottom-up
 /// memory for each DIB. Fold every output bit in logical row order.
 #[test]
