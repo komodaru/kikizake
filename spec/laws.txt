@@ -17,6 +17,7 @@ tests/laws.rs::short_mono_brush_uses_its_palette_and_wraps_phase exhaustive GDI.
 tests/laws.rs::colors_round_trip pbt GDI.FMT.LAYOUT GDI.FMT.EXPAND GDI.FMT.NARROW GDI.FMT.EXACT
 tests/laws.rs::bitblt_without_source_is_patblt pbt GDI.ROP3.NOSRC GDI.PATBLT.ROPS
 tests/laws.rs::clipping_is_masking pbt GDI.BLT.CLIP GDI.CLIP.INTERSECT
+tests/laws_gdidraw.rs::invalid_select_mode_preserves_clip exhaustive GDI.CLIP.SELBADMODE | 6x4 32-bpp DIB, all 306 combinations of 6 initial clips, 3 non-NULL regions and 17 invalid signed modes from the i686 probe in #656
 tests/laws.rs::blits_split pbt GDI.BLT.CLIP GDI.FMT.RAW
 tests/laws.rs::involution_and_copy pbt GDI.PATBLT.ROPS GDI.FMT.RAW
 tests/laws.rs::brush_origin_is_modular pbt GDI.BRUSH.ORIGIN GDI.BRUSH.DIBPATTERN
