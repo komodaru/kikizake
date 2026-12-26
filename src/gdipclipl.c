@@ -57,93 +57,43 @@ static void show(const char *tag, DWORD st) {
     GdipIsClipEmpty(g, &e); GdipIsVisibleClipEmpty(g, &v); num((DWORD)e); num((DWORD)v);
     end_line();
 }
+static const int LINES[12][4] = {
+    {0, 0, 15, 12}, {15, 12, 0, 0}, {0, 12, 15, 0}, {0, 0, 12, 15}, {12, 15, 0, 0}, {1, 2, 14, 7},
+    {0, 7, 15, 8}, {7, 0, 8, 15}, {0, 0, 15, 15}, {2, 3, 13, 9}, {13, 3, 2, 14}, {-7, -3, 30, 19},
+};
 void entry(void) {
     DWORD token = gp_start();
-    DWORD a = 0, i, mode;
+    static DWORD whole[256];
+    DWORD n, x0, y0, w, h;
+    int i, x, y;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(16, 16, 64, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     GdipCreateSolidFill(0xffffffff, &brush);
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
-    show("fresh", 0);
-    show("null-g", GdipSetClipRectI(NULL, 1, 1, 2, 2, 0));
-    show("bad-mode", GdipSetClipRectI(g, 1, 1, 2, 2, 6));
-    show("set", GdipSetClipRectI(g, 2, 3, 8, 6, 0)); draw("set");
-    show("intersect", GdipSetClipRectI(g, 5, 1, 8, 5, 1)); draw("intersect");
-    show("union", GdipSetClipRectI(g, 1, 10, 4, 3, 2)); draw("union");
-    show("xor", GdipSetClipRectI(g, 4, 2, 6, 10, 3)); draw("xor");
-    show("exclude", GdipSetClipRectI(g, 6, 3, 2, 8, 4)); draw("exclude");
-    show("complement", GdipSetClipRectI(g, 0, 0, 12, 12, 5)); draw("complement");
-    show("reset", GdipResetClip(g)); draw("reset");
-    for (mode = 0; mode < 6; mode++) {
+    for (n = 0; n < 12; n++) {
+        const int *l = LINES[n];
+        DWORD bad = 0, shown = 0;
         GdipResetClip(g);
-        show("from-all", GdipSetClipRectI(g, 3, 3, 5, 5, (int)mode)); draw("from-all");
-    }
-    GdipResetClip(g);
-    show("empty", GdipSetClipRectI(g, 3, 3, 0, 5, 0)); draw("empty");
-    GdipResetClip(g);
-    {
-        static const REAL F4[6][4] = {
-            {0x3fc00000, 0x40200000, 0x40a00000, 0x40b00000}, /* 1.5 2.5 5 5.5 */
-            {0x3fa00000, 0x3fa00000, 0x40980000, 0x40980000}, /* 1.25 1.25 4.75 4.75 */
-            {0x3fe00000, 0x3fe00000, 0x40700000, 0x40700000}, /* 1.75 1.75 3.75 3.75 */
-            {0x40000000, 0x40000000, 0x3f19999a, 0x3f19999a}, /* 2 2 .6 .6 */
-            {0xbfc00000, 0xbf000000, 0x40a00000, 0x40a00000}, /* -1.5 -.5 5 5 */
-            {0x40533333, 0x40b9999a, 0x40d33333, 0x40133333}, /* 3.3 5.8 6.6 2.3 */
-        };
-        for (i = 0; i < 6; i++) {
-            show("frac", GdipSetClipRect(g, F4[i][0], F4[i][1], F4[i][2], F4[i][3], 0)); draw("frac");
-            GdipSetSmoothingMode(g, 4); draw("frac-aa"); GdipSetSmoothingMode(g, 3);
-        }
-    }
-    /* 変換の下で設定した切り抜きは装置に固定される */
-    GdipResetClip(g);
-    GdipTranslateWorldTransform(g, 0x40000000, 0x40400000, 0);
-    show("t-set", GdipSetClipRectI(g, 1, 1, 6, 6, 0)); draw("t-set");
-    GdipResetWorldTransform(g);
-    show("t-reset", 0); draw("t-reset");
-    GdipScaleWorldTransform(g, 0x40000000, 0x3f000000, 0);
-    show("s-shown", 0);
-    GdipResetWorldTransform(g);
-    show("tclip", GdipTranslateClip(g, 0x40400000, 0x3fc00000)); draw("tclip");
-    GdipResetClip(g);
-    show("tclip-inf", GdipTranslateClip(g, 0x40400000, 0x3fc00000)); draw("tclip-inf");
-    GdipSetClipRectI(g, 2, 2, 8, 8, 0);
-    GdipSaveGraphics(g, &a);
-    GdipSetClipRectI(g, 4, 4, 2, 2, 1);
-    show("in-save", 0); draw("in-save");
-    GdipRestoreGraphics(g, a);
-    show("restored", 0); draw("restored");
-    GdipBeginContainer2(g, &a);
-    show("container", 0); draw("container");
-    show("container-set", GdipSetClipRectI(g, 0, 0, 16, 5, 0)); draw("container-set");
-    GdipEndContainer(g, a);
-    show("ended", 0); draw("ended");
-    say("null-out "); say_status(GdipGetClipBounds(g, NULL)); say(" "); say_status(GdipGetVisibleClipBounds(g, NULL));
-    say(" "); say_status(GdipIsClipEmpty(g, NULL)); say(" "); say_status(GdipIsVisibleClipEmpty(g, NULL)); end_line();
-    GdipResetClip(g);
-    GdipTranslateWorldTransform(g, 0x40000000, 0x40400000, 0);
-    show("t-infinite", 0);
-    GdipResetWorldTransform(g);
-    {
-        GPOBJ family = NULL, font = NULL;
-        static const REAL AT[4] = {0, 0, 0, 0};
-        int y, x, hint;
-        GdipCreateFontFamilyFromName(u"MS Gothic", NULL, &family);
-        GdipCreateFont(family, 0x41600000, 0, 2, &font);
-        GdipSetClipRectI(g, 2, 3, 5, 6, 0);
-        show("text-exclude", GdipSetClipRectI(g, 3, 5, 2, 2, 4));
-        for (hint = 1; hint <= 4; hint++) {
-            GdipSetTextRenderingHint(g, hint);
+        wipe();
+        GdipDrawLineI(g, pen, l[0], l[1], l[2], l[3]);
+        for (i = 0; i < 256; i++) whole[i] = pixels[i];
+        for (x0 = 0; x0 < 14; x0++) for (y0 = 0; y0 < 14; y0++) for (w = 1; w < 14; w += 3) for (h = 1; h < 14; h += 3) {
+            DWORD diff = 0;
+            GdipSetClipRectI(g, x0, y0, w, h, 0);
             wipe();
-            say("text "); say_status(GdipDrawString(g, u"Ag\u6f22", -1, font, AT, NULL, brush));
-            for (y = 0; y < 16; y++) { DWORD bits = 0, sum = 0; for (x = 0; x < 16; x++) { DWORD p = pixels[y * 16 + x]; if (p) bits |= 1u << x; sum = sum * 31 + p; } num(bits); num(sum); }
-            end_line();
+            GdipDrawLineI(g, pen, l[0], l[1], l[2], l[3]);
+            for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+                DWORD want = (x >= (int)x0 && x < (int)(x0 + w) && y >= (int)y0 && y < (int)(y0 + h)) ? whole[y * 16 + x] : 0;
+                if (pixels[y * 16 + x] != want) diff++;
+            }
+            if (diff) {
+                bad++;
+                if (shown < 3) { shown++; say("at"); num(n); num(x0); num(y0); num(w); num(h); num(diff); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (pixels[y * 16 + x]) bits |= 1u << x; num(bits); } end_line(); }
+            }
         }
-        GdipDeleteFont(font);
+        say("line"); num(n); num(bad); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (whole[y * 16 + x]) bits |= 1u << x; num(bits); } end_line();
     }
-    GdipDeleteGraphics(g);
     GdiplusShutdown(token);
-    gp_flush();
-    ExitProcess(42);
+    ExitProcess(0);
 }
