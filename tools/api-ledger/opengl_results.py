@@ -9,6 +9,7 @@ from hashlib import sha256
 # object names. The DC is an equality flag and the pointer query a slot index.
 # Name, command index, command, reply index, exact reply.
 SITES = {
+    "gap-forms-0": ("b15243808f05f254c1ad7e11dee0761a769caaf36ec635925e110a7194d398c6", 110, ()),
     "ctx-8": ("3070f40ac4120c445325272008f59bf250e6e1113b1d8e3ed274734b8ec27127", 12, (
         ("wglGetCurrentDC", 3, "glcur", 3, "glcur 1 1"),
         ("glGetString", 8, "glstr 0", 8, "str 0 = (null)"),
@@ -92,6 +93,49 @@ SITES = {
 }
 
 
+# gap-forms-0 reads each current attribute immediately after setting it.
+# Compare the first value of each kind with defaults-f-32 and later ones
+# with the preceding float read of that kind. An unchanged reply cannot
+# distinguish the call from a no-op. Integer and validity reads consume
+# one line each but are not separate evidence for the setter.
+_DEFAULTS = {
+    "b00": ("glColor", "3f800000 3f800000 3f800000 3f800000"),
+    "b01": ("glIndex", "3f800000"),
+    "b02": ("glNormal", "00000000 00000000 3f800000"),
+    "b03": ("glTexCoord", "00000000 00000000 00000000 3f800000"),
+    "b07": ("glRasterPos", "00000000 00000000 00000000 3f800000"),
+}
+
+
+def current_values(lines, output):
+    text = "\n".join(reply for _, reply in output)
+    if sha256(text.encode()).hexdigest() != "e49a93604e18ce5a684d9e168ed9e1d3f57b06ffb2d794f813a43515dc9657ea":
+        raise ValueError("unreviewed OpenGL state recording")
+    previous = {key: value for key, (_, value) in _DEFAULTS.items()}
+    rows = []
+    replies = iter(output[1:-1])  # glctx ok 1 ... glerr 0
+    for (cmd, setter), (_, query) in zip(lines, lines[1:]):
+        if not query.startswith("glget "):
+            continue
+        ln, reply = next(replies)
+        _, kind, pname, size = query.split()
+        key = pname.removeprefix("0x")
+        label, values = reply.split(" = ")
+        if label != f"get {key}" or len(values.split()) != int(size):
+            raise ValueError(f"unmatched state query at {ln}")
+        if kind != "f":
+            continue
+        op, name, *_ = setter.split()
+        if op not in ("gl", "glp") or not name.startswith(_DEFAULTS[key][0]):
+            raise ValueError(f"wrong state setter at {cmd}")
+        if values != previous[key]:
+            rows.append((name, cmd, ln, reply))
+        previous[key] = values
+    if next(replies, None) is not None:
+        raise ValueError("unattributed state query")
+    return rows
+
+
 def bind(case, lines, output):
     if case not in SITES:
         return []
@@ -102,6 +146,8 @@ def bind(case, lines, output):
     for records in (lines, output):
         if any(a[0] >= b[0] for a, b in zip(records, records[1:])):
             raise ValueError(f"unordered OpenGL records: {case}")
+    if case == "gap-forms-0":
+        return current_values(lines, output)
     rows = []
     for name, i, command, j, reply in sites:
         cmd, actual = lines[i - 1]
