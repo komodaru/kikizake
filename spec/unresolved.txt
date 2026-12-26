@@ -34,7 +34,6 @@ DDRAW.LOCK.PAD excluded
 DDRAW.VID.PITCH excluded
 GDI.DDB.CAPS.OTHER excluded
 GDI.DDB.SCREEN assumed
-GDI.DDB.SELECT assumed
 GDI.FMT.NEAREST open
 GDI.GRAD.HOLE excluded
 GDI.MAP.DRAW open
