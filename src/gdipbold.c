@@ -24,10 +24,10 @@ static void dump(DWORD back,int color){
 static void open_canvas(DWORD format){GdipCreateBitmapFromScan0(W,H,W*4,format,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);}
 void entry(void) {
     static const U16 name[] = u"MS Gothic";
-    static const U16 *const text[] = {u"A", u"\u6f22", u"V", u"l"};
-    static const int size[] = {20, 24, 48};
+    static const U16 *const text[] = {u"V", u"M", u"N", u"K", u"X", u"Y", u"v", u"/", u"\\", u"4", u"7", u"Z"};
+    static const int size[] = {20, 24, 40};
     GPOBJ family, font;
-    DWORD token = gp_start();
+    gp_start();
     int s, k, style, hint;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateFontFamilyFromName(name, NULL, &family);
@@ -38,8 +38,8 @@ void entry(void) {
         for (style = 0; style < 2; style++) {
             REAL at[4] = {0x41200000, 0x41200000, 0, 0};
             GdipCreateFont(family, part(size[s], 0), style, 2, &font);
-            for (k = 0; k < 4; k++) {
-                for (hint = 1; hint <= 5; hint++) {
+            for (k = 0; k < 12; k++) {
+                for (hint = 4; hint <= 4; hint++) {
                     blank(0xffffffffu);
                     GdipSetTextRenderingHint(graphics, hint);
                     GdipDrawString(graphics, text[k], -1, font, at, NULL, brush);
