@@ -402,6 +402,8 @@ enum Net {
     /// select of the descriptors for reading and for writing, waiting that many
     /// milliseconds; the answer and the first word of each set are printed
     Select(&'static [u8], &'static [u8], u16),
+    /// select on empty sets with these seconds and microseconds
+    SelectFor(i8, i32),
 }
 
 /// What a pollfd names.
@@ -411,6 +413,8 @@ enum Watched {
     Place(u8),
     /// -1
     Skipped,
+    /// standard input
+    Input,
     /// standard output
     Output,
     /// a number that nothing was opened on
@@ -422,6 +426,7 @@ impl Watched {
         match self {
             Self::Place(_) => None,
             Self::Skipped => Some(-1),
+            Self::Input => Some(0),
             Self::Output => Some(1),
             Self::Unopened => Some(60),
         }
@@ -519,7 +524,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 231] = [
+const CASES: [(&str, &[Step]); 236] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -751,6 +756,11 @@ const CASES: [(&str, &[Step]); 231] = [
     ("socket_select_stream", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Select(&[1, 2], &[1, 2], 0), Net::Send(1, 3), Net::Select(&[2], &[], 1000), Net::Select(&[1, 2], &[1, 2], 0), Net::Recv(2, 16, 0), Net::Select(&[2], &[], 20)])]),
     ("socket_select_listener", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Select(&[0], &[], 20), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Select(&[0], &[], 1000)])]),
     ("socket_select_closed", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Close(0), Net::Select(&[0], &[], 0)])]),
+    ("socket_poll_hung", &[Step::Net(&[Net::Open(0, SOCK_STREAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Listen(0, 4), Net::Name(0), Net::Open(1, SOCK_STREAM), Net::Connect(1), Net::Accept(0, 2), Net::Shutdown(1, 1), Net::Poll(&[(Watched::Place(1), POLLIN)], 0), Net::Poll(&[(Watched::Place(1), 0)], 0), Net::Poll(&[(Watched::Place(2), 0)], 0), Net::Poll(&[(Watched::Place(2), POLLHUP)], 1000), Net::Poll(&[(Watched::Place(2), POLLOUT)], 0), Net::Shutdown(1, 0), Net::Poll(&[(Watched::Place(1), POLLIN)], 0), Net::Poll(&[(Watched::Place(1), POLLOUT)], 0), Net::Close(1), Net::Poll(&[(Watched::Place(2), POLLOUT)], 20)])]),
+    ("socket_poll_udp_shut", &[Step::Net(&[Net::Open(0, SOCK_DGRAM), Net::Address(Place::Loopback), Net::Bind(0), Net::Name(0), Net::Connect(0), Net::Shutdown(0, 1), Net::Poll(&[(Watched::Place(0), POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0), Net::Shutdown(0, 0), Net::Poll(&[(Watched::Place(0), POLLIN)], 0), Net::Poll(&[(Watched::Place(0), POLLOUT)], 0)])]),
+    ("socket_select_times", &[Step::Net(&[Net::SelectFor(0, 999_999), Net::SelectFor(0, 1_000_000), Net::SelectFor(0, -1), Net::SelectFor(-1, 0), Net::SelectFor(1, 0)])]),
+    ("stdin_poll", &[Step::Input("ab", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0)]), Step::ReadInput(8), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN)], 1000)])]),
+    ("stdin_poll_empty", &[Step::Input("", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Input, 0)], 0)])]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1181,7 +1191,8 @@ impl Code {
                 self.done(Function::SetSockOpt, report);
             }
             Net::Poll(watched, wait) => self.poll(watched, wait, report),
-            Net::Select(read, write, wait) => self.select(read, write, wait, report),
+            Net::Select(read, write, wait) => self.select(read, write, (i64::from(wait / 1000), u32::from(wait % 1000).saturating_mul(1000).cast_signed()), report),
+            Net::SelectFor(seconds, micros) => self.select(&[], &[], (i64::from(seconds), micros), report),
             Net::Option(at, name) => {
                 let [low, high] = name.to_le_bytes();
                 self.put(&[0xC7, 0x44, 0x24, VALUE, 0, 0, 0, 0]);
@@ -1223,7 +1234,7 @@ impl Code {
     }
 
     /// select over one word of each set, built in the buffer, with the timeval after them
-    fn select(&mut self, read: &[u8], write: &[u8], wait: u16, report: usize) {
+    fn select(&mut self, read: &[u8], write: &[u8], (seconds, micros): (i64, i32), report: usize) {
         for (at, places) in [(BUFFER_AT, read), (BUFFER_AT.saturating_add(4), write)] {
             self.put(&[0x31, 0xC0]); // xor eax, eax
             for place in places {
@@ -1231,9 +1242,10 @@ impl Code {
             }
             self.put(&[0x89, 0x44, 0x24, at]); // mov [set], eax
         }
-        let [a, b, c, d] = u32::from(wait).saturating_mul(1000).to_le_bytes();
-        self.put(&[0x48, 0xC7, 0x44, 0x24, BUFFER_AT.saturating_add(8), 0, 0, 0, 0]); // tv_sec = 0
-        self.put(&[0x48, 0xC7, 0x44, 0x24, BUFFER_AT.saturating_add(16), a, b, c, d]); // tv_usec
+        for (at, value) in [(BUFFER_AT.saturating_add(8), seconds), (BUFFER_AT.saturating_add(16), i64::from(micros))] {
+            let [a, b, c, d, ..] = value.to_le_bytes();
+            self.put(&[0x48, 0xC7, 0x44, 0x24, at, a, b, c, d]); // mov qword [timeval], value (sign extended)
+        }
         self.put(&[0xBF, 32, 0, 0, 0]); // mov edi, 32
         self.framed(0x48, 0x74, BUFFER_AT); // lea rsi, [read]
         self.framed(0x48, 0x54, BUFFER_AT.saturating_add(4)); // lea rdx, [write]
@@ -2687,6 +2699,15 @@ impl Run {
     }
 }
 
+/// What can be done with a descriptor without waiting.
+#[derive(Clone, Copy, Debug, Default)]
+struct Ready {
+    readable: bool,
+    writable: bool,
+    reads_ended: bool,
+    writes_ended: bool,
+}
+
 /// What a socket program holds: its descriptors, the sockets behind them and its address.
 #[derive(Default)]
 struct Sockets {
@@ -2797,6 +2818,11 @@ impl Sockets {
                     said.push_str(&format!("{events:x};"));
                 }
                 said
+            }
+            Net::SelectFor(seconds, micros) => {
+                // (itimerfix refuses a time that is negative or has a whole second of microseconds)
+                let result = if seconds < 0 || !(0..1_000_000).contains(&micros) { Err(EINVAL) } else { Ok(0) };
+                shown(result) + "(0,0);"
             }
             Net::Select(read, write, _) => {
                 let answer = self.selected(read, write);
@@ -3033,38 +3059,47 @@ impl Sockets {
         Ok(0)
     }
 
-    /// Whether the socket can be read and written without waiting, and whether the other
-    /// side has ended.
-    fn ready(&self, index: usize) -> (bool, bool, bool) {
-        let Some(socket) = self.sockets.get(index) else { return (false, false, false) };
+    /// What can be done with the socket without waiting, and which of its directions have
+    /// ended.
+    fn ready(&self, index: usize) -> Ready {
+        let none = Ready::default();
+        let Some(socket) = self.sockets.get(index) else { return none };
+        let writes = socket.output_shut;
         if socket.datagram {
-            return (!socket.datagrams.is_empty() || socket.input_shut, true, false);
+            return Ready { readable: !socket.datagrams.is_empty() || socket.input_shut, writable: true, reads_ended: socket.input_shut, writes_ended: writes };
         }
         if socket.listening {
-            return (!socket.waiting.is_empty(), false, false);
+            return Ready { readable: !socket.waiting.is_empty(), ..none };
         }
-        let Some(peer) = socket.peer.and_then(|peer| self.sockets.get(peer)) else { return (false, false, false) };
+        let Some(peer) = socket.peer.and_then(|peer| self.sockets.get(peer)) else { return none };
         let ended = socket.input_shut || peer.output_shut;
-        (!socket.bytes.is_empty() || ended, true, ended)
+        Ready { readable: !socket.bytes.is_empty() || ended, writable: true, reads_ended: ended, writes_ended: writes }
     }
 
+    /// The revents of a pollfd. A side of the socket is looked at only when the events ask
+    /// for it (POLLHUP asks for the reading side), and a side that has ended answers
+    /// POLLHUP, which leaves POLLOUT out.
     fn returned(&self, descriptor: Watched, events: u8) -> u8 {
-        let (readable, writable, ended) = match descriptor {
+        let ready = match descriptor {
             Watched::Skipped => return 0,
             Watched::Unopened => return POLLNVAL,
-            Watched::Output => (false, true, false),
+            Watched::Output => Ready { writable: true, ..Ready::default() },
+            // (the runner fills the pipe and closes it before the program starts)
+            Watched::Input => Ready { readable: true, reads_ended: true, ..Ready::default() },
             Watched::Place(at) => match self.socket(at) {
                 Ok(index) => self.ready(index),
                 Err(_) => return POLLNVAL,
             },
         };
+        let reads = events & (POLLIN | POLLHUP) != 0;
+        let writes = events & POLLOUT != 0;
         let mut returned = 0;
-        if readable {
+        if reads && ready.readable {
             returned |= events & POLLIN;
         }
-        if ended {
+        if reads && ready.reads_ended || writes && ready.writes_ended {
             returned |= POLLHUP;
-        } else if writable {
+        } else if ready.writable {
             returned |= events & POLLOUT;
         }
         returned
@@ -3080,7 +3115,7 @@ impl Sockets {
         let mut sets = [0_u32; 2];
         for (kind, (places, set)) in [read, write].into_iter().zip(&mut sets).enumerate() {
             for &at in places {
-                let (readable, writable, _) = self.ready(self.socket(at)?);
+                let Ready { readable, writable, .. } = self.ready(self.socket(at)?);
                 if if kind == 0 { readable } else { writable } {
                     *set |= self.bits(&[at]);
                     count = count.saturating_add(1);
