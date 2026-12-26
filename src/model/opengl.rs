@@ -574,7 +574,6 @@ pub struct Ctx {
     pub pf: Pfd,
     pub err: u32,
     pub in_begin: Option<u32>,
-    font_silent: bool,
     pub caps: std::collections::BTreeMap<u32, bool>,
     pub mode: u32,
     /// the matrix stacks, column-major, the top last: modelview, projection, texture
@@ -984,7 +983,6 @@ impl Ctx {
             pf,
             err: NO_ERROR,
             in_begin: None,
-            font_silent: false,
             caps,
             mode: MODELVIEW,
             stacks: [Stack::new(), Stack::new(), Stack::new()],
@@ -2127,10 +2125,9 @@ impl Gl {
                 // the scissor and attribute stacks do not touch hits or tokens)
                 || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glPixelStorei" | "glPixelTransferf" | "glColorMask" | "glDepthMask" | "glStencilMask" | "glScissor" | "glPushAttrib" | "glPopAttrib")))
                 || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f" | "glEnable" | "glDisable" | "glPushMatrix" | "glPopMatrix" | "glRotatef" | "glScalef" | "glFrustum" | "glMatrixMode" | "glLoadIdentity" | "glOrtho") || BEGIN_OK.contains(&n)))
-                // (MEASURED, glpix2 probes of issue #666: images, bitmaps and copies hit in
-                // selection when their span reaches the window)
-                || (ctx.feedback.is_some() && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))
-                || (ctx.selecting && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))
+                // GL.SELECT.RASTER: the position sets the hit. Pixel operations can
+                // move the position in selection or emit a token in feedback.
+                || matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))
                 // (MEASURED, glint probes of issue #666: arrays and lists in selection and
                 // feedback hit and feed back exactly as the immediate lines they expand to)
                 || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glEnableClientState" | "glDisableClientState" | "glArrayElement" | "glDrawArrays" | "glPushClientAttrib" | "glPopClientAttrib")))
@@ -3065,7 +3062,10 @@ impl Ctx {
                 let clip = c;
                 let c = c.map(|v| v * (1.0 / c[3]));
                 if inside {
-                    if self.selecting { self.selection_vertex(clip); }
+                    if self.selecting {
+                        hit(clause::GL_SELECT_RASTER);
+                        self.selection_vertex(clip);
+                    }
                     let tri::Raster([rx, ry]) = tri::Raster::of(clip, self.viewport, HEIGHT);
                     let h = tri::RASTER_BIAS + tri::float(HEIGHT);
                     self.raster_get = [rx - tri::RASTER_BIAS, (h - ry) - 1.0 / 256.0, self.window_z(c[2]), clip[3]];
@@ -4704,23 +4704,6 @@ impl Ctx {
         self.selection.include(word);
     }
 
-    /// an image, bitmap or copy at the raster position in selection: a hit when its span reaches
-    /// the window (MEASURED, glpix2 probes of issue #666: inside hitting, fully outside or an
-    /// invalid raster position not, a partial span or a zoomed one hitting)
-    fn selection_raster_image(&mut self, w: i64, h: i64, zoomed: bool) {
-        let Some([rx, ry, rz]) = self.raster else { return };
-        let (zx, zy) = if zoomed { (f64::from(self.zoom.0), f64::from(self.zoom.1)) } else { (1.0, 1.0) };
-        let conv = |v: i64| f64::from(i32::try_from(v).unwrap_or(0));
-        let x2 = f64::from(rx) + conv(w) * zx;
-        let y2 = f64::from(ry) + conv(h) * zy;
-        let (xa, xb) = (f64::from(rx).min(x2), f64::from(rx).max(x2));
-        let (ya, yb) = (f64::from(ry).min(y2), f64::from(ry).max(y2));
-        let hits = xb > 0.0 && xa < conv(WIDTH) && yb > 0.0 && ya < conv(HEIGHT);
-        if hits {
-            self.selection.include(selection_depth_word(tri::narrow(rz)));
-        }
-    }
-
     fn feedback_vertex(&self, record: &mut Vec<f32>, clip: [f32; 4], color: [f32; 4], tex: [f32; 4]) {
         let tri::Raster([x, y]) = tri::Raster::of(clip, self.viewport, HEIGHT);
         record.push(x - tri::RASTER_BIAS);
@@ -5882,7 +5865,6 @@ impl Ctx {
             pf: _,
             err: _,
             in_begin: _,
-            font_silent: _,
             stacks: _,
             attrib: _,
             acc: _,
@@ -6435,7 +6417,7 @@ impl Ctx {
         }
         let Some([rx, ry, rz]) = self.raster else { return Ok(()) };
         if self.feedback.is_some() { return self.raster_feedback(1798.0); } // GL_COPY_PIXEL_TOKEN
-        if self.selecting { self.selection_raster_image(width, height, true); return Ok(()); }
+        if self.selecting { hit(clause::GL_SELECT_RASTER); return Ok(()); }
         let start = sy.max(0);
         let end = sy.saturating_add(height).min(HEIGHT);
         if end <= start { return Ok(()); }
@@ -6548,12 +6530,7 @@ impl Ctx {
 
     fn font_bitmap(&mut self, line: &list::Line) -> Res<()> {
         let saved = std::mem::replace(&mut self.unpack, line.unpack.ok_or(Fail::Bad)?);
-        // (MEASURED, glbitl probes of issue #666: a bitmap executed during font generation
-        // feeds back and rasterizes, but does not hit in selection, though a bitmap in a
-        // user's list hits as the immediate command does)
-        let silent = std::mem::replace(&mut self.font_silent, true);
         let result = self.bitmap(&line.tok);
-        self.font_silent = silent;
         self.unpack = saved;
         result
     }
@@ -6577,7 +6554,7 @@ impl Ctx {
         let Some([rx, ry, z]) = self.raster else { return Ok(()) };
         if self.feedback.is_some() { self.raster_feedback(1796.0)?; } // GL_BITMAP_TOKEN
         else if self.selecting {
-            if !self.font_silent { self.selection_raster_image(w, h, false); }
+            hit(clause::GL_SELECT_RASTER);
         } else if w > 0 && h > 0 && ty != "null" {
             let mut src = array::glp_bytes(t)?.unwrap_or_else(|| vec![0xcc; 4096]);
             src.resize(4096, 0);
@@ -7095,7 +7072,7 @@ impl Ctx {
             return Ok(());
         };
         if self.feedback.is_some() { return self.raster_feedback(1797.0); } // GL_DRAW_PIXEL_TOKEN
-        if self.selecting { self.selection_raster_image(w, h, true); return Ok(()); }
+        if self.selecting { hit(clause::GL_SELECT_RASTER); return Ok(()); }
         // (MEASURED, golden opengl-32 other-calls-0: unzoomed, the image's first pixel at the
         // raster position rounded, halves up: GL.RASTER.POS)
         let (ox, oy) = ((rx + 0.5).floor() as i64, (ry + 0.5).floor() as i64);
