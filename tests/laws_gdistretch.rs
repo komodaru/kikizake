@@ -1166,6 +1166,21 @@ fn small_16_checker() {
 /// Hash the active indices in row order over every mixed extent through 12.
 #[test]
 fn small_mixed_index8() {
+    check_index_mixed(8, [
+        [0x505639fc, 0xb1667d99, 0x4cd15773, 0xbf278fbe],
+        [0x0815a2b5, 0x9a992d5f, 0x932df195, 0x21ba8bbd],
+    ]);
+}
+
+#[test]
+fn small_mixed_8_to_16() {
+    check_index_mixed(16, [
+        [0x4e8aca6b, 0xf1801273, 0xbb0c3a20, 0x71e27ebd],
+        [0x8abe4886, 0x085cced2, 0x531e6d8a, 0xd775da68],
+    ]);
+}
+
+fn check_index_mixed(bits: u32, expected_by_input: [[u32; 4]; 2]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     let palette = |custom| if custom {
@@ -1174,16 +1189,14 @@ fn small_mixed_index8() {
         kikizake::model::gdi::default_palette(8)
     };
     ctx.evaluate(|| {
-        for (checked, hashes) in [
-            (false, [0x505639fcu32, 0xb1667d99, 0x4cd15773, 0xbf278fbe]),
-            (true, [0x0815a2b5, 0x9a992d5f, 0x932df195, 0x21ba8bbd]),
-        ] {
+        for (checked, hashes) in zip_eq([false, true], expected_by_input) {
             let mut seed = 0u32;
             let pairs = [(false, false), (false, true), (true, false), (true, true)];
             for ((source, dest), expected) in zip_eq(pairs, hashes) {
                 let mut hash = 0u32;
                 let mut g = Gdi::new();
-                let mut dst = Slot::new(Surf::new(32, 32, 8, false, true, palette(dest)));
+                let colors = if bits == 8 { palette(dest) } else { Vec::new() };
+                let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, colors));
                 dst.mode = 4;
                 g.slots[0] = Some(dst);
                 g.slots[1] = Some(Slot::new(Surf::new(32, 32, 8, false, true, palette(source))));
@@ -1215,7 +1228,10 @@ fn small_mixed_index8() {
                                 let image = &g.slots[0].as_ref().unwrap().s;
                                 for y in 0..h {
                                     for x in 0..w {
-                                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                        let bytes = image.get(x, y).to_le_bytes();
+                                        for byte in bytes.into_iter().take(usize::try_from(bits / 8).unwrap()) {
+                                            hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                        }
                                     }
                                 }
                             }
