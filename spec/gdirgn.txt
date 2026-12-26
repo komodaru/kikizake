@@ -37,4 +37,4 @@ GDI.CLIP.PTVISIBLE doc | PtVisible | whether the point is in the clip region (an
 GDI.CLIP.RECTVISIBLE doc | RectVisible | whether any part of the rectangle is in the clip region
 GDI.RGN.OVERLAP measured | golden region query-*, clip-* | RectInRegion and RectVisible: the rectangle normalized, true when some rectangle of the region has left < R, right > L, top < B and bottom > T (so a rectangle of zero width or height strictly inside counts)
 GDI.CLIP.EXRESULT measured | golden region clip-* | ExcludeClipRect: the clip region (or, without one, the bitmap's rectangle) minus the rectangle; returns NULLREGION (1) when that is empty, else COMPLEXREGION (3) whatever its shape
-GDI.CLIP.SELBADMODE assumed | ExtSelectClipRgn | a mode out of 1..5 with a region: ERROR (0), the clip region as it was (as CombineRgn)
+GDI.CLIP.SELBADMODE measured | golden region selclip-mode-*; i686 probe #656 (comment 8089046294) | ExtSelectClipRgn with a non-NULL region and a mode outside 1..5 returns ERROR (0) and preserves the entire clip region, including its absence

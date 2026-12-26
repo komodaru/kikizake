@@ -331,7 +331,7 @@ pub fn select_clip(sl: &mut super::gdi::Slot, arg: Option<Rgn>, m: i64) -> Optio
         }
         (Some(r), m) => {
             let Some(o) = SetOp::from_mode(m) else {
-                // (as CombineRgn: ERROR, the clip region as it was)
+                // MEASURED: ERROR preserves even off-bitmap spans and the absence of a clip.
                 hit(clause::GDI_CLIP_SELBADMODE);
                 return None;
             };

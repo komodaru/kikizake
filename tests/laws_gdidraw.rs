@@ -170,6 +170,36 @@ fn region_data_matches_row_masks() {
     }
 }
 
+// The i686 probe in #656 checked GetClipRgn and EqualRgn: the visible box alone
+// cannot distinguish a missing clip from a rectangle covering the whole bitmap.
+#[test]
+fn invalid_select_mode_preserves_clip() {
+    use kikizake::model::gdi::{Slot, Surf};
+    use kikizake::model::gdirgn::select_clip;
+
+    let hole = Rgn::rect(-1, 0, 7, 4).combine(&Rgn::rect(2, 1, 4, 3), SetOp::Diff);
+    let clips = [
+        None, Some(Rgn::default()), Some(Rgn::rect(1, 1, 4, 3)),
+        Some(Rgn::rect(-2, -1, 8, 5)), Some(Rgn::rect(7, 5, 9, 7)), Some(hole.clone()),
+    ];
+    let args = [Rgn::rect(0, 0, 2, 2), Rgn::default(), hole];
+    let modes = [
+        i32::MIN, i32::MIN + 1, -65535, -2, -1, 0, 6, 7, 8, 255, 256, 257,
+        65535, 65536, 65537, 65541, i32::MAX,
+    ];
+    let mut slot = Slot::new(Surf::new(6, 4, 32, false, true, Vec::new()));
+    for clip in clips {
+        for arg in &args {
+            for mode in modes {
+                slot.clip = clip.clone();
+                let result = select_clip(&mut slot, Some(arg.clone()), i64::from(mode));
+                assert_eq!(result, None, "mode {mode}, clip {clip:?}, argument {arg:?}");
+                assert_eq!(slot.clip, clip, "mode {mode}, argument {arg:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn frame_checks_the_whole_neighbourhood() {
     use kikizake::case::{Op, tokens};
