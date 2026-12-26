@@ -1249,3 +1249,44 @@ fn extpen_creation_grid() {
     }
     assert_eq!(widths.len(), 33);
 }
+
+/// Windows x86 #656. Fold each GetPath count followed by all (x, y, type)
+/// triples, in direction, width and height order, separately for each start.
+#[test]
+fn rectangle_widening_box_sweep() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (poly, expected) in [0xb82cc522u32, 0x645a2246, 0x5988ee34, 0xb49539f4, 0xcabe9fe2].into_iter().enumerate() {
+            let mut hash = 0u32;
+            for dir in 1..=2 {
+                for w in 2..=12 {
+                    for h in 2..=12 {
+                        let shape = if poly == 0 {
+                            format!("rectangle 0 2 3 {} {}\n", w + 2, h + 3)
+                        } else {
+                            let corners = [(w + 1, 3), (2, 3), (2, h + 2), (w + 1, h + 2)];
+                            let step = if dir == 1 { 1 } else { 3 };
+                            let mut shape = String::new();
+                            for i in 0..4 {
+                                let (x, y) = corners[(poly - 1 + step * i) % 4];
+                                let op = if i == 0 { "moveto" } else { "lineto" };
+                                shape.push_str(&format!("{op} 0 {x} {y}\n"));
+                            }
+                            shape.push_str("closefig 0\n");
+                            shape
+                        };
+                        let input = format!("case r\ndib 0 16 16 8\nextpen 0 0x10200 3 #ffffff\narcdir 0 {dir}\nbeginpath 0\n{shape}endpath 0\nwiden 0\ngetpath 0\nend\n");
+                        let result = run_case(&parse_cases(&input)[0]).unwrap_or_else(|e| panic!("{input} {e:?}"));
+                        let points: Vec<_> = result.iter().filter_map(|line| line.strip_prefix("pt ")).collect();
+                        hash = hash.wrapping_mul(31).wrapping_add(u32::try_from(points.len()).unwrap());
+                        for field in points.iter().flat_map(|point| point.split_whitespace()) {
+                            let v = field.parse::<i32>().unwrap();
+                            hash = hash.wrapping_mul(31).wrapping_add(u32::from_le_bytes(v.to_le_bytes()));
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "poly {poly}");
+        }
+    });
+}

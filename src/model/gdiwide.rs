@@ -949,7 +949,7 @@ pub(super) fn widen_ellipse(
 
 // WidenPath, width 3 with flat caps and round joins (#656). The two
 // contours do not use the same arc at every corner, even on a square.
-fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {
+pub(super) fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {
     let &[a, b, c, d] = points else { return None };
     if points.iter().any(|&(x, y)| x.rem_euclid(16) != 0 || y.rem_euclid(16) != 0) {
         return None;

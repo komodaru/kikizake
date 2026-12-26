@@ -605,6 +605,20 @@ fn append_contours(widened: &mut Vec<Pt>, contours: Vec<Vec<(i64, i64)>>) -> Res
     Ok(())
 }
 
+fn widened_rectangle(p: &[Pt], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
+    if super::arch() != 32 || !matches!(stroke, super::gdiline::Pen::Ext { style: 0x10200, width: 3, .. }) {
+        return None;
+    }
+    let [a, b, c, d] = p else { return None };
+    if a.kind != Kind::Move || [b, c, d].iter().any(|q| q.kind != Kind::Line)
+        || a.close || b.close || c.close || !d.close
+    {
+        return None;
+    }
+    let points = [a, b, c, d].map(|q| (i64::from(q.x.0), i64::from(q.y.0)));
+    super::gdiwide::flat_round_rectangle(&points)
+}
+
 /// Restrict the tangent rule to one complete Ellipse and two flattened
 /// edges per quadrant. A pre-flattened path no longer has these tangents.
 fn widened_ellipse(p: &[Pt], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
@@ -871,6 +885,16 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             true
         }
         PathOp::Widen => {
+            if let Path::Closed(p) = path
+                && let Some(contours) = widened_rectangle(p, &sl.ext.pen)
+            {
+                hit(clause::GDI_PATH_WIDENRECT);
+                let mut widened = Vec::new();
+                append_contours(&mut widened, contours)?;
+                *p = widened;
+                out.push(format!("{t0} 1"));
+                return Ok(true);
+            }
             if let Path::Closed(p) = path
                 && let Some(contours) = widened_ellipse(p, &sl.ext.pen)
             {
