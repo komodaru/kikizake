@@ -42880,3 +42880,605 @@ d3dclear 0xff482241
 d3dtri 0xff467ad3/0xff381eef/0xff930d88 51 -36 -29 240 217 154
 d3ddump
 end
+case vfog-rgb-0
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-1
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 1048576000
+d3drs set 37 1061158912
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-2
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 1061158912
+d3drs set 37 1048576000
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-3
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 1
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-4
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 1
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1077936128
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-5
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 2
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-rgb-6
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 2
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1077936128
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-0
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-1
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 1048576000
+d3drs set 37 1061158912
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-2
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 3
+d3drs set 36 1061158912
+d3drs set 37 1048576000
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-3
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 1
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-4
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 1
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1077936128
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-5
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 2
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1065353216
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end
+case vfog-mmx-6
+d3d 7
+d3ddev mmx 32 8 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 137 0
+d3drs set 28 1
+d3drs set 34 0
+d3drs set 140 2
+d3drs set 36 0
+d3drs set 37 1065353216
+d3drs set 38 1077936128
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 192 64 0 -64 -192 0
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 125 192 64 125 -64 -192 125
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 250 192 64 250 -64 -192 250
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 333 192 64 333 -64 -192 333
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 500 192 64 500 -64 -192 500
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 666 192 64 666 -64 -192 666
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 750 192 64 750 -64 -192 750
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 900 192 64 900 -64 -192 900
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 1000 192 64 1000 -64 -192 1000
+d3ddump
+d3dclear 0
+d3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500
+d3ddump
+end

@@ -222,6 +222,10 @@ pub enum Rs {
     SpecularEnable,
     FogColor,
     LastPixel,
+    FogStart,
+    FogEnd,
+    FogDensity,
+    FogVertexMode,
 }
 
 impl Rs {
@@ -244,6 +248,10 @@ impl Rs {
             Rs::SpecularEnable => 29,
             Rs::FogColor => 34,
             Rs::LastPixel => 16,
+            Rs::FogStart => 36,
+            Rs::FogEnd => 37,
+            Rs::FogDensity => 38,
+            Rs::FogVertexMode => 140,
         }
     }
 }
@@ -657,7 +665,7 @@ impl D3d7 {
                 }
             }
             "d3ddev" => return self.make_device(op, out),
-            "d3dviewport" | "d3drs" | "d3dclear" | "d3dtri" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
+            "d3dviewport" | "d3drs" | "d3dclear" | "d3dtri" | "d3dxyz" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
             _ => return Ok(false),
         }
         Ok(true)
@@ -902,6 +910,39 @@ impl D3d7 {
                 };
                 paint(d, &st, &tri, &writes)?;
             }
+            // (the case's x and y in 64ths are, on an 8 x 8 target under the identity transforms,
+            // whole 16ths of a pixel: the triangle is the screen space one, each vertex with the
+            // front end's fog factor as its specular alpha)
+            "d3dxyz" => {
+                let c = n32(op, 1)?;
+                if t.len() != 11 {
+                    return Err(Fail::Bad);
+                }
+                if ver.is_none_or(|v| v != DrawVer::V7) {
+                    out.push("nodev".into());
+                    return Ok(true);
+                }
+                let st = States::read(self)?;
+                let mode = self.rs(Rs::FogVertexMode);
+                let [start, end, density] = [Rs::FogStart, Rs::FogEnd, Rs::FogDensity].map(|s| f32::from_bits(self.rs(s)));
+                let d = self.dev.as_mut().ok_or(Fail::Bad)?;
+                if (d.rt.w, d.rt.h) != (8, 8) {
+                    return Err(Fail::Bad);
+                }
+                let mut v = [(0i64, 0i64); 3];
+                let mut spec = [0u32; 3];
+                let mut z = 0.0f32;
+                for (k, (p, s)) in v.iter_mut().zip(&mut spec).enumerate() {
+                    *p = (vertex_coord(op, 2 + 3 * k)? + 64, 64 - vertex_coord(op, 3 + 3 * k)?);
+                    z = n(op, 4 + 3 * k)? as f32 / 1000.0;
+                    if !(0.0..=1.0).contains(&z) {
+                        return Err(Fail::Bad);
+                    }
+                    hit(clause::D3D7_VFOG);
+                    *s = u32::from(vertex_fog(mode, [start, end, density], z)?) << 24;
+                }
+                draw_tri(d, &st, &Tri { v, c: [c; 3], spec, z })?;
+            }
             "d3dtri" => {
                 let c = colors(t.get(1).ok_or(Fail::Bad)?)?;
                 let mut v = [(0i64, 0i64); 3];
@@ -968,6 +1009,21 @@ impl D3d7 {
         }
         Ok(true)
     }
+}
+
+/// the fog factor (255: the vertex's own colour) FOGVERTEXMODE gives a vertex at view depth z:
+/// D3DFOG_EXP (1), D3DFOG_EXP2 (2) or D3DFOG_LINEAR (3), rounded to the nearest of 255 steps with
+/// ties to even; linear compares with the start first, so a start past the end holds too
+fn vertex_fog(mode: u32, [start, end, density]: [f32; 3], z: f32) -> Res<u8> {
+    let part = match mode {
+        1 => (-density * z).exp(),
+        2 => (-(density * z) * (density * z)).exp(),
+        3 if z < start => 1.0,
+        3 if z > end => 0.0,
+        3 => (end - z) / (end - start),
+        _ => return Err(Fail::Bad),
+    };
+    Ok((part * 255.0).round_ties_even().clamp(0.0, 255.0) as u8)
 }
 
 /// Clear of the target (and z-buffer) in rectangle r (None: all)

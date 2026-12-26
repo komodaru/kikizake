@@ -456,6 +456,22 @@ pub fn d3d7spill<const K: usize>() -> String {
     s
 }
 
+/// vertex fog by FOGVERTEXMODE on D3DFVF_XYZ vertices: white fogged to black shows each factor
+fn vertex_fog_cases(s: &mut String) {
+    // (mode, FOGSTART, FOGEND, FOGDENSITY)
+    let fogs: [(u32, f32, f32, f32); 7] = [(3, 0.0, 1.0, 1.0), (3, 0.25, 0.75, 1.0), (3, 0.75, 0.25, 1.0), (1, 0.0, 1.0, 1.0), (1, 0.0, 1.0, 3.0), (2, 0.0, 1.0, 1.0), (2, 0.0, 1.0, 3.0)];
+    for d in ["rgb", "mmx"] {
+        for (i, (mode, start, end, density)) in fogs.iter().enumerate() {
+            let (start, end, density) = (start.to_bits(), end.to_bits(), density.to_bits());
+            *s += &format!("case vfog-{d}-{i}\nd3d 7\nd3ddev {d} 32 8 8\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 137 0\nd3drs set 28 1\nd3drs set 34 0\nd3drs set 140 {mode}\nd3drs set 36 {start}\nd3drs set 37 {end}\nd3drs set 38 {density}\n");
+            for z in [0, 125, 250, 333, 500, 666, 750, 900, 1000] {
+                *s += &format!("d3dclear 0\nd3dxyz 0xffffffff -64 64 {z} 192 64 {z} -64 -192 {z}\nd3ddump\n");
+            }
+            *s += "d3dclear 0\nd3dxyz 0xffffffff -64 64 0 64 64 1000 -64 -64 500\nd3ddump\nend\n";
+        }
+    }
+}
+
 /// colors: Gouraud shading, dithering, blending (every factor), the z functions, the alpha
 /// test, fog, fill modes, on every device that draws
 pub fn d3d7shade() -> String {
@@ -889,6 +905,7 @@ d3dtri {triangle}
 d3ddump
 end");
     }
+    vertex_fog_cases(&mut s);
     s
 }
 
