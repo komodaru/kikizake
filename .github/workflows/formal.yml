@@ -80,36 +80,58 @@ jobs:
             target
           key: test-${{ env.RUST_KEY }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: test-${{ env.RUST_KEY }}-
+      # What Lean already agreed with the models on (src/lean/record.rs): a mirror goes to Lean
+      # again only when the Lean sources, its arguments or one of the model's answers differ.
+      # Asking Lean for all of them took an hour of CPU, asking the models takes half a minute.
       - uses: actions/cache@v6.1.0
+        with:
+          path: lean-record.txt
+          key: lean-record-${{ hashFiles('spec/lean/**', 'src/**') }}
+          restore-keys: lean-record-
+      - run: cargo build -q --release
+      - name: The mirrors Lean has to answer
+        id: pending
+        run: |
+          set -o pipefail
+          target/release/kikizake lean --pending lean-record.txt spec/lean lean-pending.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "count=$(grep -c . lean-pending.txt || true)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6.1.0
+        if: steps.pending.outputs.count != '0'
         with:
           path: ~/.elan
           key: elan-${{ hashFiles('spec/lean/lean-toolchain') }}
       # Lake rebuilds by the hash of each source, so an older .lake only skips the files that did
       # not change (a warning still fails: a module that warned was never stored as built).
       - uses: actions/cache@v6.1.0
+        if: steps.pending.outputs.count != '0'
         with:
           path: spec/lean/.lake
           key: lake-${{ hashFiles('spec/lean/lean-toolchain', 'spec/lean/lakefile.toml', 'spec/lean/**/*.lean') }}
           restore-keys: lake-
-      - run: |
-          test -x ~/.elan/bin/lake || curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # (a record is only written after this has passed with the same sources, so theorems are
+      # checked whenever a Lean file changes: every mirror is pending then)
       - name: Lean proofs (every theorem; a warning, sorry among them, is an error)
-        working-directory: spec/lean
-        run: lake build
+        if: steps.pending.outputs.count != '0'
+        run: |
+          test -x ~/.elan/bin/lake || curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd spec/lean && lake build
       - name: Check the Lean batch wire protocol
+        if: steps.pending.outputs.count != '0'
         run: python3 -B tests/lean_batch.py spec/lean/.lake/build/bin/mirror
-      - run: cargo build -q --release
       - name: The Lean definitions against the models
+        if: steps.pending.outputs.count != '0'
         run: |
           set -o pipefail
           workers=$(nproc)
           [ "$workers" -gt 0 ] || exit 1
           if (( workers > 4 )); then workers=4; fi
+          count=${{ steps.pending.outputs.count }}
+          if (( workers > count )); then workers=$count; fi
           pids=()
           for ((shard = 0; shard < workers; shard++)); do
             (
-              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --batch-shard "$shard" "$workers" \
+              target/release/kikizake lean --listed spec/lean/.lake/build/bin/mirror spec/lean lean-pending.txt "$shard" "$workers" "lean-record-$shard.txt" \
                 | tee "lean-$shard.log" | sed -u "s/^/[Lean $shard] /"
             ) &
             pids+=("$!")
@@ -120,6 +142,7 @@ jobs:
             echo "Lean shard $shard" >> "$GITHUB_STEP_SUMMARY"
             grep -E "mirrors|DIFFER" "lean-$shard.log" >> "$GITHUB_STEP_SUMMARY" || failed=1
             grep -qE '^[1-9][0-9]* mirrors, 0 differ from the model$' "lean-$shard.log" || failed=1
+            cat "lean-record-$shard.txt" >> lean-record.txt || failed=1
           done
           exit "$failed"
 

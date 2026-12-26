@@ -8,6 +8,7 @@
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, BufWriter, Write};
 mod batch;
+mod record;
 use std::process::{Command, Stdio};
 
 mod d3d11;
@@ -447,7 +448,96 @@ fn compare_wire(exe: &str, ms: Vec<&'static Mirror>, binary: bool, mut report: i
     Ok(())
 }
 
+/// `--pending <record> <spec/lean> <list>`: writes the names of the mirrors Lean has to answer to
+/// `list`, and keeps in `record` only the lines that still hold
+fn pending(record: &str, specs: &str, list: &str) -> Result<(usize, usize), String> {
+    let all = selected_mirrors(None, (0, 1));
+    if all.is_empty() {
+        return Err("no mirror".into());
+    }
+    let sources = record::sources(std::path::Path::new(specs))?;
+    let old = match std::fs::read_to_string(record) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(format!("{record}: {e}")),
+    };
+    let (held, pending) = record::split(&old, sources, &all);
+    let text = |lines: &mut dyn Iterator<Item = &str>| lines.map(|l| format!("{l}\n")).collect::<String>();
+    std::fs::write(record, text(&mut held.iter().map(String::as_str))).map_err(|e| format!("{record}: {e}"))?;
+    std::fs::write(list, text(&mut pending.iter().map(|m| m.name))).map_err(|e| format!("{list}: {e}"))?;
+    Ok((held.len(), pending.len()))
+}
+
+/// `--listed <mirror> <spec/lean> <list> <index> <count> <out>`: the shard's share of the listed
+/// mirrors through Lean, the record line of each that agreed written to `out`
+fn listed(exe: &str, specs: &str, list: &str, shard: (usize, usize), out: &str) -> i32 {
+    let run = || -> Result<(usize, usize), String> {
+        let sources = record::sources(std::path::Path::new(specs))?;
+        let names = std::fs::read_to_string(list).map_err(|e| format!("{list}: {e}"))?;
+        let all = selected_mirrors(None, (0, 1));
+        let chosen = names.lines()
+            .map(|n| all.iter().copied().find(|m| m.name == n).ok_or_else(|| format!("{list}: no mirror {n}")))
+            .collect::<Result<Vec<_>, _>>()?;
+        let ms = balanced_shards(chosen, shard.1).into_iter().nth(shard.0).unwrap_or_default();
+        let mut agreed = Vec::new();
+        let mut bad = 0usize;
+        compare_wire(exe, ms.clone(), true, |r| {
+            print(&r);
+            if r.differ.is_empty() {
+                agreed.push(r.name);
+            } else {
+                bad = bad.saturating_add(1);
+            }
+        })?;
+        let lines = ms.iter().filter(|m| agreed.contains(&m.name)).map(|m| record::line(sources, m) + "\n").collect::<String>();
+        std::fs::write(out, lines).map_err(|e| format!("{out}: {e}"))?;
+        Ok((ms.len(), bad))
+    };
+    match run() {
+        Ok((checked, bad)) => {
+            println!("{checked} mirrors, {bad} differ from the model");
+            i32::from(bad > 0)
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            2
+        }
+    }
+}
+
+fn print(r: &Report) {
+    let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
+    println!("{} {} calls {state}", r.name, r.calls);
+    for d in &r.differ {
+        println!("  {d}");
+    }
+}
+
 pub fn main(args: &[&str]) -> i32 {
+    match args {
+        ["--pending", record, specs, list] => {
+            return match pending(record, specs, list) {
+                Ok((held, pending)) => {
+                    println!("{held} mirrors recorded, {pending} pending");
+                    0
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    2
+                }
+            };
+        }
+        ["--listed", exe, specs, list, index, count, out] => {
+            return match (index.parse::<usize>(), count.parse::<usize>()) {
+                (Ok(index), Ok(count)) if index < count => listed(exe, specs, list, (index, count), out),
+                _ => {
+                    eprintln!("invalid Lean shard: {index} of {count}");
+                    2
+                }
+            };
+        }
+        _ => {}
+    }
     let (exe, only, shard, balanced, binary) = match args {
         [exe] => (*exe, None, (0, 1), false, false),
         [exe, only] => (*exe, Some(*only), (0, 1), false, false),
@@ -477,11 +567,7 @@ pub fn main(args: &[&str]) -> i32 {
     };
     let result = compare_wire(exe, ms, binary, |r| {
         checked = checked.saturating_add(1);
-        let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
-        println!("{} {} calls {state}", r.name, r.calls);
-        for d in &r.differ {
-            println!("  {d}");
-        }
+        print(&r);
         bad = bad.saturating_add(usize::from(!r.differ.is_empty()));
     });
     if let Err(e) = result {

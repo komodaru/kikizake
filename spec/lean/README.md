@@ -13,6 +13,10 @@ Lean side) and fails on the first difference. `Every` mirrors enumerate the whol
 equality is then a proof by enumeration); `Sampled` ones take every combination of the
 arguments' ends and a fixed pseudo-random sample, and say so.
 
+CI asks Lean only for the mirrors it has no record of (src/lean/record.rs): once a mirror
+agreed, the record holds while the Lean sources, its arguments and every one of the model's
+answers stay the same. `kikizake lean --pending <record> spec/lean <list>` names the rest.
+
 The ledger keeps "proved of the specification" and "holds of the implementation" apart
 (src/lean/ledger.rs): a theorem reaches the model as far as the weakest mirror of the
 definitions its statement names (`every`, `sampled`), and one naming no mirrored definition is a
