@@ -73,6 +73,26 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_foundation_api.rs": {
+        "handle_functions_duplicate_compare_and_control_inheritance": """
+            CloseHandle CompareObjectHandles DuplicateHandle GetHandleInformation SetHandleInformation
+        """,
+        "library_load_count_can_be_released": "FreeLibrary",
+        "global_and_local_allocated_memory_free_successfully": "GlobalFree LocalFree",
+        "error_and_status_functions_round_trip_thread_error_state": """
+            GetLastError RtlNtStatusToDosError SetLastError SetLastErrorEx
+        """,
+        "bstr_allocation_pinning_and_reallocation_use_exact_lengths": """
+            SysAddRefString SysAllocString SysAllocStringByteLen SysAllocStringLen SysFreeString
+            SysReAllocString SysReAllocStringLen SysReleaseString SysStringByteLen SysStringLen
+        """,
+    },
+    "tests/windows_system_correlation_api.rs": {
+        "correlation_vectors_initialize_validate_increment_and_extend": """
+            RtlExtendCorrelationVector RtlIncrementCorrelationVector RtlInitializeCorrelationVector
+            RtlValidateCorrelationVector
+        """,
+    },
     "tests/windows_toolhelp_api.rs": {
         "toolhelp_process_thread_and_module_snapshots_enumerate_current_process": """
             CreateToolhelp32Snapshot Process32First Process32Next Process32FirstW Process32NextW
