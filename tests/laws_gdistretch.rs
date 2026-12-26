@@ -1114,6 +1114,61 @@ fn vga_mono_halftone() {
     });
 }
 
+/// #655. Reset the same seed for each run so that only the center
+/// changes between the two images. Cycle the ordered pair of colors.
+#[test]
+fn vga_reduced_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        #[derive(Clone, Copy, Debug)]
+        enum Scale { Mixed, Both, One }
+        use Scale::*;
+        for (scale, count, hashes) in [
+            (Mixed, 8712, [0x5b27a1f9u32, 0x2326747d]),
+            (Both, 4356, [0x2ad8fc9d, 0xe18c47c5]),
+            (One, 1584, [0x63a44e38, 0xeb45c204]),
+        ] {
+            for (index, expected) in hashes.into_iter().enumerate() {
+                let checker = index == 1;
+                let mut next = mono_sequence();
+                let mut cases = 0;
+                let mut hash = 0;
+                for sw in 1..=12 {
+                    for sh in 1..=12 {
+                        for w in 1..=12 {
+                            for h in 1..=12 {
+                                let selected = match scale {
+                                    Mixed => (w - sw) * (h - sh) < 0,
+                                    Both => w < sw && h < sh,
+                                    One => (w < sw && h == sh) || (w == sw && h < sh),
+                                };
+                                if !selected {
+                                    continue;
+                                }
+                                cases += 1;
+                                let offset = std::array::from_fn(|_| i32::try_from(next() % 16).unwrap());
+                                vga_to_mono([sw, sh, w, h], offset, cases, |x, y| {
+                                    let value = (next() >> 12) & 15;
+                                    if checker && (sw / 2 - 1..=sw / 2).contains(&x)
+                                        && (sh / 2 - 1..=sh / 2).contains(&y)
+                                    {
+                                        if (x ^ y) & 1 != 0 { cases & 15 } else { (cases >> 4) & 15 }
+                                    } else {
+                                        value
+                                    }
+                                }, &mut hash);
+                            }
+                        }
+                    }
+                }
+                assert_eq!(cases, count);
+                assert_eq!(hash, expected, "{scale:?} {checker}");
+            }
+        }
+    });
+}
+
 /// #655. All opposite changes of axis lengths, one measured transfer
 /// per dimension tuple. Keep separate checks for each direction.
 #[test]

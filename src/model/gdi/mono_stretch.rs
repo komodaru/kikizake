@@ -142,7 +142,7 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
     let vga = !src.ddb && src.bpp == 4 && src.pal == super::default_palette(4)
-        && mono(dest) && sw <= w && sh <= h && (sw, sh) != (w, h);
+        && mono(dest) && (sw, sh) != (w, h);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
     if !(color16 || vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
