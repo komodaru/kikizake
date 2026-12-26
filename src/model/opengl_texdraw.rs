@@ -208,10 +208,6 @@ fn inner(l: &Level, one_d: bool) -> (u32, u32) {
 /// the levels a texture object samples, if it is complete (GL 1.1 3.8.8; texture.md 4.1)
 fn complete(o: &Object, one_d: bool) -> Option<Vec<&Level>> {
     let first = o.levels.first()?.as_ref()?;
-    // (a paletted level draws as no texture: MEASURED, golden opengl-32 / 64 tex-open-more-paletted)
-    if first.base == Base::Index {
-        return None;
-    }
     let (w0, h0) = inner(first, one_d);
     if w0 == 0 || h0 == 0 {
         return None;
@@ -235,11 +231,16 @@ fn complete(o: &Object, one_d: bool) -> Option<Vec<&Level>> {
 
 impl Bound<'_> {
     /// the texel at column i, row j of `level` (from 0 inside the border; the border at -1 and
-    /// the size, or the border color without one)
+    /// the size, or the border color without one). An index level draws its color table's entry:
+    /// the table of a texture that was given none holds one white RGBA entry (GL.TEX.PALETTE)
     fn fetch(&self, level: &Level, i: i64, j: i64) -> [f32; 4] {
         let b = i64::from(level.border);
         let (ci, cj) = (i.saturating_add(b), if self.one_d { 0 } else { j.saturating_add(b) });
         let got = u32::try_from(ci).ok().zip(u32::try_from(cj).ok()).filter(|(x, y)| *x < level.width && *y < level.height).and_then(|(x, y)| level.texel(x, y));
+        if level.base == Base::Index && got.is_some() {
+            hit(clause::GL_TEX_PALETTE);
+            return [1.0; 4];
+        }
         got.unwrap_or(self.border)
     }
 
@@ -398,15 +399,15 @@ pub fn env(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale:
         (Env::Modulate, Base::LuminanceAlpha) => [r * tr, g * tr, b * tr, a * ta],
         (Env::Modulate, Base::Intensity) => [r * tr, g * tr, b * tr, a * tr],
         (Env::Modulate, Base::Rgb) => [r * tr, g * tg, b * tb, a],
-        (Env::Modulate, Base::Rgba) => [r * tr, g * tg, b * tb, a * ta],
+        (Env::Modulate, Base::Rgba | Base::Index) => [r * tr, g * tg, b * tb, a * ta],
         (Env::Replace, Base::Alpha) => [r, g, b, sa * ta],
         (Env::Replace, Base::Luminance) => [sr * tr, sg * tr, sb * tr, a],
         (Env::Replace, Base::LuminanceAlpha) => [sr * tr, sg * tr, sb * tr, sa * ta],
         (Env::Replace, Base::Intensity) => [sr * tr, sg * tr, sb * tr, sa * tr],
         (Env::Replace | Env::Decal, Base::Rgb) => [sr * tr, sg * tg, sb * tb, a],
-        (Env::Replace, Base::Rgba) => [sr * tr, sg * tg, sb * tb, sa * ta],
+        (Env::Replace, Base::Rgba | Base::Index) => [sr * tr, sg * tg, sb * tb, sa * ta],
         (Env::Decal, Base::Alpha | Base::Luminance | Base::LuminanceAlpha | Base::Intensity) => c,
-        (Env::Decal, Base::Rgba) => {
+        (Env::Decal, Base::Rgba | Base::Index) => {
             let d = |tc: f32, x: f32, s: f32| (ta * tc) * s + (1.0 - ta) * x;
             [d(tr, r, sr), d(tg, g, sg), d(tb, b, sb), a]
         }
@@ -414,9 +415,7 @@ pub fn env(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale:
         (Env::Blend, Base::LuminanceAlpha) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), a * ta],
         (Env::Blend, Base::Intensity) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), mix(a, tr, ca)],
         (Env::Blend, Base::Rgb) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a],
-        (Env::Blend, Base::Rgba) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
-        // (a paletted texture is never bound: complete)
-        (Env::Modulate | Env::Replace | Env::Decal | Env::Blend, Base::Index) => c,
+        (Env::Blend, Base::Rgba | Base::Index) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
     }
 }
 

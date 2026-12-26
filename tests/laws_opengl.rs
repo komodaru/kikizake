@@ -9796,15 +9796,15 @@ fn texture_environment_arithmetic_is_exhaustive() {
             (Env::Modulate, Base::LuminanceAlpha) => [r * tr, g * tr, b * tr, a * ta],
             (Env::Modulate, Base::Intensity) => [r * tr, g * tr, b * tr, a * tr],
             (Env::Modulate, Base::Rgb) => [r * tr, g * tg, b * tb, a],
-            (Env::Modulate, Base::Rgba) => [r * tr, g * tg, b * tb, a * ta],
+            (Env::Modulate, Base::Rgba | Base::Index) => [r * tr, g * tg, b * tb, a * ta],
             (Env::Replace, Base::Alpha) => [r, g, b, sa * ta],
             (Env::Replace, Base::Luminance) => [sr * tr, sg * tr, sb * tr, a],
             (Env::Replace, Base::LuminanceAlpha) => [sr * tr, sg * tr, sb * tr, sa * ta],
             (Env::Replace, Base::Intensity) => [sr * tr, sg * tr, sb * tr, sa * tr],
             (Env::Replace | Env::Decal, Base::Rgb) => [sr * tr, sg * tg, sb * tb, a],
-            (Env::Replace, Base::Rgba) => [sr * tr, sg * tg, sb * tb, sa * ta],
+            (Env::Replace, Base::Rgba | Base::Index) => [sr * tr, sg * tg, sb * tb, sa * ta],
             (Env::Decal, Base::Alpha | Base::Luminance | Base::LuminanceAlpha | Base::Intensity) => c,
-            (Env::Decal, Base::Rgba) => {
+            (Env::Decal, Base::Rgba | Base::Index) => {
                 let d = |tc: f32, x: f32, sc: f32| (ta * tc) * sc + (1.0 - ta) * x;
                 [d(tr, r, sr), d(tg, g, sg), d(tb, b, sb), a]
             }
@@ -9812,8 +9812,7 @@ fn texture_environment_arithmetic_is_exhaustive() {
             (Env::Blend, Base::LuminanceAlpha) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), a * ta],
             (Env::Blend, Base::Intensity) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), mix(a, tr, ca)],
             (Env::Blend, Base::Rgb) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a],
-            (Env::Blend, Base::Rgba) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
-            (Env::Modulate | Env::Replace | Env::Decal | Env::Blend, Base::Index) => c,
+            (Env::Blend, Base::Rgba | Base::Index) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
         }
     }
     let modes = [Env::Modulate, Env::Decal, Env::Blend, Env::Replace];
@@ -15463,5 +15462,23 @@ fn interpolation_and_perspective_native_case_matrix_is_exact() {
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
         let want = golden_case(&golden, &name);
         assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native interpolation/perspective case {name}\ngot {got:?}\nwant {want:?}");
+    }
+}
+
+/// a texture of color indices that was given no color table draws each texel as white RGBA,
+/// whatever its format and indices: GL_MODULATE leaves the fragment color, GL_REPLACE and
+/// GL_DECAL give white, GL_BLEND the environment color.
+#[test]
+fn index_texture_without_a_table_draws_white_under_every_environment() {
+    let envs = [(0x2100, "c89664ff"), (0x1e01, "ffffffff"), (0x2101, "ffffffff"), (0x0be2, "3f7fbfff")];
+    for ifmt in 0x80e2..=0x80e7 {
+        for (env, want) in envs {
+            for seed in [1, 19, 255] {
+                let out = gl_law_run(&format!(
+                    "gl glDisable 0xbd0\ngltex 3553 0 {ifmt} 4 4 0 6400 5121 {seed} 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glTexEnvi 8960 8704 {env}\ngltexv env 8960 8705 f 0.25 0.5 0.75 1\ngl glEnable 3553\ngl glColor4ub 200 150 100 180\ngl glBegin 7\ngl glTexCoord2f 0 0\ngl glVertex2f -1 -1\ngl glTexCoord2f 1 0\ngl glVertex2f 1 -1\ngl glTexCoord2f 1 1\ngl glVertex2f 1 1\ngl glTexCoord2f 0 1\ngl glVertex2f -1 1\ngl glEnd\nglread 0 0 1 1 6408 5121 4\nglerr"
+                ));
+                assert_eq!(&out[1..], [format!("read {want}"), "glerr 0".into()], "format {ifmt:#x} env {env:#x} seed {seed}");
+            }
+        }
     }
 }
