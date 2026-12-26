@@ -205,6 +205,29 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_pool_api.rs": {
+        "threadpool_work_and_simple_callbacks_execute": """
+            CallbackMayRunLong CloseThreadpoolWork CreateThreadpoolWork DisassociateCurrentThreadFromCallback
+            SubmitThreadpoolWork TrySubmitThreadpoolCallback WaitForThreadpoolWorkCallbacks
+        """,
+        "threadpool_timer_and_wait_objects_execute": """
+            CloseThreadpoolTimer CloseThreadpoolWait CreateThreadpoolTimer CreateThreadpoolWait
+            IsThreadpoolTimerSet SetThreadpoolTimer SetThreadpoolTimerEx SetThreadpoolWait
+            SetThreadpoolWaitEx WaitForThreadpoolTimerCallbacks WaitForThreadpoolWaitCallbacks
+        """,
+        "threadpool_completion_io_reads_a_file_and_cancels_a_pending_start": """
+            CancelThreadpoolIo CloseThreadpoolIo CreateThreadpoolIo StartThreadpoolIo WaitForThreadpoolIoCallbacks
+        """,
+        "callback_return_cleanup_actions_release_their_objects": """
+            FreeLibraryWhenCallbackReturns LeaveCriticalSectionWhenCallbackReturns ReleaseMutexWhenCallbackReturns
+            ReleaseSemaphoreWhenCallbackReturns SetEventWhenCallbackReturns
+        """,
+        "custom_pool_limits_stack_settings_and_cleanup_groups_execute": """
+            CloseThreadpool CloseThreadpoolCleanupGroup CloseThreadpoolCleanupGroupMembers CreateThreadpool
+            CreateThreadpoolCleanupGroup QueryThreadpoolStackInformation SetThreadpoolStackInformation
+            SetThreadpoolThreadMaximum SetThreadpoolThreadMinimum
+        """,
+    },
     "tests/windows_system_kernel_api.rs": {
         "rtl_slist_operations_preserve_lifo_order_and_depth": """
             RtlInitializeSListHead RtlQueryDepthSList RtlFirstEntrySList
