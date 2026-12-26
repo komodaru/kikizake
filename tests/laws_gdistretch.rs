@@ -966,6 +966,55 @@ fn large_packed_to_indexed() {
     }
 }
 
+/// Windows x86 #655. For each format pair in order, all positive strict
+/// two-axis reductions through 12. Fold the visible bytes in DIB order.
+#[test]
+fn small_16_reductions() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        for (src565, dst565, expected) in [
+            (false, false, 0x8900b907u32), (false, true, 0xf0ae9723),
+            (true, false, 0x5cc87cd5), (true, true, 0xa6df9abe),
+        ] {
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(32, 32, 16, dst565, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, 16, src565, true, Vec::new())));
+            for sw in 2..=12 {
+                for sh in 2..=12 {
+                    for w in 1..sw {
+                        for h in 1..sh {
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                row.fill(0);
+                            }
+                            assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..h {
+                                for x in 0..w {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(2) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{src565} {dst565}");
+        }
+        assert_eq!(seed, 17424);
+    });
+}
+
 /// x86 #655. The three equal differences of 5958 in the second impulse
 /// together reach a byte boundary that rounding each direction misses.
 #[test]

@@ -1633,6 +1633,9 @@ impl Gdi {
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
         }
+        let small_16_reduction = super::arch() == 32 && src.bpp == 16 && dest.s.bpp == 16
+            && rop.to_le_bytes()[2] == 0xcc
+            && 0 < w && w < sw && sw <= 12 && 0 < h && h < sh && sh <= 12;
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
@@ -1669,8 +1672,7 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
-        // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small_16_reduction && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
