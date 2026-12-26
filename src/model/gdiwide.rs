@@ -877,6 +877,76 @@ fn outline_open(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, 
     outliner.figures()
 }
 
+/// A closed Ellipse whose four cubics each split once. The corners of
+/// the flattened octagon retain the original endpoint tangents (#656).
+pub(super) fn widen_ellipse(
+    quarters: [[(i64, i64); 2]; 4], clockwise: bool, stroke: &super::gdiline::Pen,
+) -> Option<Vec<Vec<(i64, i64)>>> {
+    use super::gdiline::Pen;
+    let (width, perpendicular) = match stroke {
+        Pen::Plain { width: w @ (1 | 3), style: 0, .. }
+        | Pen::Ext { width: w @ (3 | 5), style: 0x10000, .. }
+        | Pen::Ext { width: w @ 4, style: 0x10100, .. } => (*w, false),
+        Pen::Ext { width: w @ (3 | 5), style: 0x10200 | 0x11000 | 0x12000, .. } => (*w, true),
+        _ => return None,
+    };
+    let pen = hobby_pen(mul(i128::from(width), 16))?;
+    let step = if clockwise { pen.len().checked_sub(1)? } else { 1 };
+    let sign = if clockwise { 1 } else { -1 };
+    let normals = [(1, 0), (0, sign), (-1, 0), (0, neg(sign)), (1, 0)];
+    let extreme = |(x, y): Pt| {
+        let (left, right) = draw_vertices(pen, neg(mul(sign, y)), mul(sign, x));
+        if clockwise { left } else { right }
+    };
+    let mut outer = Vec::new();
+    let mut inner = Vec::new();
+    let opposite = |(x, y): Pt| (neg(x), neg(y));
+    let offset = |(x, y): (i64, i64), (u, v): Pt| {
+        (add(i128::from(x), u), add(i128::from(y), v))
+    };
+    for (i, ([mid, end], pair)) in quarters.into_iter().zip(normals.windows(2)).enumerate() {
+        let &[a, b] = pair else { return None };
+        let (start, finish) = (extreme(a), extreme(b));
+        let (first, last) = (vertex(pen, start), vertex(pen, finish));
+        let fan = |q| offset(mid, if mid.0 % 16 == 0 && mid.1 % 16 == 0 { inward(q) } else { q });
+        let across = [offset(mid, opposite(first)), offset(mid, (0, 0)), offset(mid, opposite(last))];
+        inner.extend(across);
+        outer.push(offset(mid, first));
+        // Clockwise arcs can include the initial pen vertex twice.
+        if clockwise && (i == 2 || (width == 1 && i == 0)) {
+            outer.push(fan(first));
+        }
+        let mut index = ring_step(start, step, pen.len());
+        while index != finish {
+            outer.push(fan(vertex(pen, index)));
+            index = ring_step(index, step, pen.len());
+        }
+        outer.push(offset(mid, last));
+        if perpendicular {
+            if !clockwise && i == 3 {
+                inner.push(fan(opposite(last)));
+            }
+            let back = pen.len().checked_sub(step)?;
+            let mut index = ring_step(finish, back, pen.len());
+            while index != start {
+                inner.push(fan(opposite(vertex(pen, index))));
+                index = ring_step(index, back, pen.len());
+            }
+            inner.extend(across);
+        }
+        // At a cubic boundary the two tangents coincide.
+        let radius = mul(8, i128::from(width));
+        let q = if perpendicular { (mul(radius, b.0), mul(radius, b.1)) } else { last };
+        outer.push(offset(end, q));
+        inner.push(offset(end, opposite(q)));
+    }
+    let [right, mut left] = if clockwise { [inner, outer] } else { [outer, inner] };
+    left.reverse();
+    [right, left].into_iter().map(|rail| {
+        rail.into_iter().map(|(x, y)| Some((i64::try_from(x).ok()?, i64::try_from(y).ok()?))).collect()
+    }).collect()
+}
+
 // WidenPath, width 3 with flat caps and round joins (#656). The two
 // contours do not use the same arc at every corner, even on a square.
 fn flat_round_rectangle(points: &[(i64, i64)]) -> Option<Vec<Vec<(i64, i64)>>> {

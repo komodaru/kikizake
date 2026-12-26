@@ -11,6 +11,46 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+#[test]
+fn widened_paths_match_recorded_x86_vertices() {
+    let cases = parse_cases(include_str!("../cases/path.txt"));
+    let expected = kikizake::case::parse_output(include_str!("../golden/path-32/stdout.txt"));
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Answered };
+    ctx.evaluate(|| {
+        let mut checked = 0;
+        for (name, lines) in expected.cases {
+            if name.starts_with("widen-") {
+                let case = cases.iter().find(|c| c.name == name).unwrap();
+                assert_eq!(run_case(case).unwrap(), lines, "{name}");
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 21);
+    });
+}
+
+#[test]
+fn widening_retains_ellipse_tangents_only_for_two_edges_per_quarter() {
+    let ctx = model::ModelContext { arch: 32, cpu: None, fitted: model::Fitted::Answered };
+    ctx.evaluate(|| {
+        for (w, h, count) in [(2, 2, 5), (2, 4, 9), (3, 4, 9), (2, 13, 13), (2, 21, 17)] {
+            let run = |ops: &str| {
+                let text = format!("case e\ndib 0 16 16 8\npen 0 0 3 #ffffff\nbeginpath 0\nellipse 0 0 0 {w} {h}\nendpath 0\n{ops}\ngetpath 0\nend\n");
+                let lines = run_case(&parse_cases(&text)[0]).unwrap();
+                lines.into_iter().filter(|s| s.starts_with("pt ")).collect::<Vec<_>>()
+            };
+            assert_eq!(run("flatten 0").len(), count);
+            let direct = run("widen 0");
+            let lines = run("flatten 0\nwiden 0");
+            if count == 9 {
+                assert_ne!(direct, lines);
+            } else {
+                assert_eq!(direct, lines);
+            }
+        }
+    });
+}
+
 /// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
 /// rectangles from runs of equal four-bit rows, independently of region operations.
 #[test]

@@ -590,6 +590,29 @@ fn record_move(p: &mut Vec<Pt>, at: (i32, i32)) -> Res<bool> {
     Ok(true)
 }
 
+/// Restrict the tangent rule to one complete Ellipse and two flattened
+/// edges per quadrant. A pre-flattened path no longer has these tangents.
+fn widened_ellipse(p: &[Pt], flat: &[(i64, i64)], stroke: &super::gdiline::Pen) -> Option<Vec<Vec<(i64, i64)>>> {
+    let &[_, m0, e0, m1, e1, m2, e2, m3, e3] = flat else { return None };
+    let [right, _, _, a, _, _, left, _, _, b, _, _, last] = p else { return None };
+    if super::arch() != 32 || right.kind != Kind::Move || !last.close
+        || p.iter().skip(1).any(|q| q.kind != Kind::Bezier)
+        || p.iter().take(12).any(|q| q.close)
+    {
+        return None;
+    }
+    let cw = a.y.0 > b.y.0;
+    let (top, bottom) = if cw { (b, a) } else { (a, b) };
+    let canonical = ellipse_points(left.x.exact()?, top.y.exact()?,
+        right.x.exact()?.checked_add(1)?, bottom.y.exact()?.checked_add(1)?, cw)?;
+    if !p.iter().map(Pt::at).eq(canonical)
+        || !flat.iter().step_by(2).copied().eq(canonical.into_iter().step_by(3).map(|(x, y)| (i64::from(x), i64::from(y))))
+    {
+        return None;
+    }
+    super::gdiwide::widen_ellipse([[m0, e0], [m1, e1], [m2, e2], [m3, e3]], cw, stroke)
+}
+
 /// FlattenPath: each Bézier's points replaced by its lines (GDI.PATH.FLATTENHFD), a closed
 /// Bézier's last line keeping PT_CLOSEFIGURE
 fn flatten(p: &[Pt]) -> Res<Vec<Pt>> {
@@ -831,9 +854,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             true
         }
         PathOp::Widen => {
-            // MEASURED: the path becomes its widened outline under the current pen — win32k's
-            // Hobby pen machinery (GDI.PEN.WIDE), the Béziers flattened first; open figures so
-            // far, closed ones open
+            // A curve can retain its tangents even when its widening
+            // uses the same division points as FlattenPath (#656).
             super::approx(open::GDI_PATH_WIDEN)?;
             let Path::Closed(p) = path else {
                 out.push(format!("{t0} {}", u8::from(false)));
@@ -890,11 +912,9 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             for (f, closed) in &figures {
                 let contours = if *closed {
                     super::approx(open::GDI_PATH_WIDEN)?;
-                    // The two-pipe experiment is not yet verified for closed
-                    // figures. Keep the checked model on its measured rule;
-                    // research can call widen_closed_pipes directly.
-                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
-                    c
+                    widened_ellipse(p, f, &sl.ext.pen)
+                        .or_else(|| super::gdiwide::widen_closed_fixed(f, width, cap, join))
+                        .ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?
                 } else {
                     let Some(c) = super::gdiwide::widen_path_open(f, width, cap, join, sl.ext.miter) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
                     c
