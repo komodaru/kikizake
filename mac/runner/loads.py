@@ -5,10 +5,28 @@ loads.py <case file>
 The program in a file writes what it finds in memory; its output is printed in hexadecimal.
 """
 import os
+import select
 import signal
 import sys
+import time
 
 DIRECTORY = "/private/tmp/kikizake-loads"
+
+
+def drained(output, child, patience=20):
+    """All that comes through `output` until its end, or None when that takes longer than
+    `patience` seconds; `child` is then sent SIGKILL."""
+    shown, deadline = bytearray(), time.monotonic() + patience
+    with os.fdopen(output, "rb", buffering=0) as pipe:
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0 or not select.select([pipe], [], [], left)[0]:
+                os.kill(child, signal.SIGKILL)
+                return None
+            piece = pipe.read(65536)
+            if not piece:
+                return bytes(shown)
+            shown += piece
 
 
 def execute(path, given):
@@ -38,8 +56,10 @@ def execute(path, given):
     os.close(refuses)
     if given is not None:
         os.close(reads)
-    with os.fdopen(output, "rb") as pipe:
-        shown = pipe.read()
+    shown = drained(output, child)
+    if shown is None:
+        # (SIGALRM did not end it: the kernel holds the process, so nobody waits for it)
+        return "hang"
     with os.fdopen(refused, "rb") as pipe:
         errno = pipe.read()
     _, status = os.waitpid(child, 0)
