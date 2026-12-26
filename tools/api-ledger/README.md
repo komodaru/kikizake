@@ -184,3 +184,25 @@ SHA-256 checks apply in either mode. No Windows program is run. Inspect
 
 The supplemental files stay outside the protected observation floor and CI
 dashboard. They can overlap existing results and leave other recordings unclassified.
+
+## Standalone Direct3D 8 x86 observations
+
+Run these commands from the repository root. They read committed files from
+HEAD and require neither downloaded declarations nor a Windows run.
+
+```powershell
+python -B tools/api-ledger/d3d8state_archive.py
+python -B tools/api-ledger/test_d3d8state_archive.py
+```
+
+The report in `target/d3d8state-x86/` contains the revision in `commit.txt` and
+the source symbols, C call sites and output lines in `d3d8-windows-evidence.csv`.
+Each of the 12 set/readback lines identifies two calls with separate HRESULTs.
+The 548 rows cover 536 output lines on the two devices. The 112 failing render
+state queries are excluded. The release count belongs to the device, and the
+inherited method retains its call-site spelling. A successful query alone
+does not establish that a state is defined.
+
+The command checks the reviewed source and output hashes and the recorded
+exit code. The source symbols are independent of the WinMD and legacy
+declaration catalogs. No observation floor or dashboard count changes.

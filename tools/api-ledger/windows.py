@@ -16,6 +16,30 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import opengl_results
+import mfdxgi_results
+import mfengine_results
+import mfreader_results
+import mfwmv_results
+import security_results
+import time_results
+import d3d7state_results
+import d3d9sb_results
+import mfsession_results
+import mfvideo_results
+import user_results
+import versions_results
+import smallapis_results
+import dinput_results
+import gdip_results
+import collate_results
+import casemap_results
+import nls_results
+import wicconv_results
+import wicmeta_results
+import ini_results
+import reg_results
+import gdipbrush_results
 import dshow_results
 import outptr_results
 import heap_results
@@ -24,6 +48,29 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
+    "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
+    "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
+    "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
+    "security": (security_results.SOURCE, security_results.bind),
+    "time": (time_results.SOURCE, time_results.bind),
+    "d3d7state": (d3d7state_results.SOURCE, d3d7state_results.bind),
+    "d3d9sb": (d3d9sb_results.SOURCE, d3d9sb_results.bind),
+    "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
+    "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
+    "user": (user_results.SOURCE, user_results.bind),
+    "versions": (versions_results.SOURCE, versions_results.bind),
+    "smallapis": (smallapis_results.SOURCE, smallapis_results.bind),
+    "dinput": (dinput_results.SOURCE, dinput_results.bind),
+    "gdip": (gdip_results.SOURCE, gdip_results.bind),
+    "collate": (collate_results.SOURCE, collate_results.bind),
+    "casemap": (casemap_results.SOURCE, casemap_results.bind),
+    "nls": (nls_results.SOURCE, nls_results.bind),
+    "wicconv": (wicconv_results.SOURCE, wicconv_results.bind),
+    "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
+    "ini": (ini_results.SOURCE, ini_results.bind),
+    "reg": (reg_results.SOURCE, reg_results.bind),
+    "gdipbrush": (gdipbrush_results.SOURCE, gdipbrush_results.bind),
     "dshow": (dshow_results.SOURCE, dshow_results.bind),
     "outptr": (outptr_results.SOURCE, outptr_results.bind),
     "heap": (heap_results.SOURCE, heap_results.bind),
@@ -1223,6 +1270,9 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "opengl" and arch == "32":
+                    for api, cmd, ln, result in opengl_results.bind(case, inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
                     add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
     for probe, own in PROBE_RULES.items():

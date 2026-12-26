@@ -211,3 +211,128 @@ fn dib_signed_height_composes_with_row_order() {
         assert_eq!(apply(&mut g, "dump 0"), ["px 0 1 2 32", top, bottom], "{line}");
     }
 }
+
+/// Each u64 holds the eight observed bytes on black, top row first.
+/// The other origins permute these bits before the ternary operation.
+#[test]
+fn mono24_origin_and_bit_boundaries() {
+    let cases: [(u32, u64, u64); 14] = [
+        (0xb5a6dc, 0x55bb55ee55bb55ee, 0x55bb55ee55bb55ee),
+        (0xb5a6db, 0x55bb55ee55bb55ee, 0x55ab55ee55bb55ee),
+        (0xb5a6dd, 0x55bb55ee55bb55ee, 0x55bb55ee55bb55ee),
+        (0xb5a5dc, 0x55bb55ee55bb55ee, 0x55ab55ee55bb55ee),
+        (0xb5a7dc, 0x55bb55ee55bb55ee, 0x55bb55ee55bb55ee),
+        (0xb4a6dc, 0x55bb55ee55bb55ee, 0x55ab55ee55bb55ee),
+        (0xb6a6dc, 0x55bb55ee55bb55ee, 0x55bb55ee55bb55ee),
+        (0xfc524d, 0x11aa55aa11aa55aa, 0x11aa55aa11aa55aa),
+        (0xfc524c, 0x11aa55aa11aa55aa, 0x11aa45aa11aa55aa),
+        (0xfc524e, 0x11aa55aa11aa55aa, 0x11aa55aa11aa55aa),
+        (0xfc514d, 0x11aa55aa11aa55aa, 0x11aa45aa11aa55aa),
+        (0xfc534d, 0x11aa55aa11aa55aa, 0x11aa55aa11aa55aa),
+        (0xfb524d, 0x11aa55aa11aa55aa, 0x11aa55aa11aa55aa),
+        (0xfd524d, 0x11aa55aa11aa55aa, 0x11aa55aa11aa55aa),
+    ];
+    for (color, copy, invert) in cases {
+        let mut tile = dib(8, 8, 24);
+        for y in 0..8 {
+            for x in 0..8 {
+                tile.set(x, y, color);
+            }
+        }
+        let mut g = Gdi::new();
+        let mut slot = Slot::new(dib(8, 8, 1));
+        slot.brush = Brush::Pattern(tile);
+        g.slots[0] = Some(slot);
+        for ox in -3..=4i32 {
+            for oy in -3..=4i32 {
+                for (rop, bytes, bg) in [(0xf00021, copy, 0), (0x5a0049, invert, 0), (0x5a0049, invert, 0xff), (0x5a0049, invert, 0xa5)] {
+                    let dst = g.slots[0].as_mut().unwrap();
+                    dst.org = (ox, oy);
+                    for row in &mut dst.s.rows {
+                        row[0] = bg;
+                    }
+                    assert!(g.blt(0, 0, 0, 8, 8, None, rop, true).unwrap());
+                    let mut expected = bytes.to_be_bytes();
+                    expected.rotate_right(usize::try_from(oy.rem_euclid(8)).unwrap());
+                    for (row, mask) in pairs::zip_eq(&g.slots[0].as_ref().unwrap().s.rows, expected) {
+                        assert_eq!(row[0], mask.rotate_right(ox.rem_euclid(8).unsigned_abs()) ^ bg, "{color:x} {ox} {oy} {rop:x}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The independently recorded gray thresholds of a 16 by 16 halftone
+/// predict the phase of a color pattern, without using its RGB contributions.
+#[test]
+fn mono24_gray_phase() {
+    use kikizake::model::gdi::HALFTONE_MONO_THR;
+    for value in 0..=255u32 {
+        for (width, height) in [(7, 8), (8, 7), (8, 8), (8, 9), (9, 8), (16, 16)] {
+            let mut tile = dib(width, height, 24);
+            for y in 0..height {
+                for x in 0..width {
+                    tile.set(x, y, value * 0x010101);
+                }
+            }
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(dib(16, 16, 1));
+            dst.brush = Brush::Pattern(tile);
+            g.slots[0] = Some(dst);
+            for rop in [0xf00021, 0x5a0049] {
+                let dst = g.slots[0].as_mut().unwrap();
+                for row in &mut dst.s.rows {
+                    row.fill(0);
+                }
+                assert!(g.blt(0, 0, 0, 16, 16, None, rop, true).unwrap());
+                let s = &g.slots[0].as_ref().unwrap().s;
+                let phase = if width == 8 && height == 8 && rop == 0xf00021 { 8 } else { 0 };
+                for y in 0..16 {
+                    for x in 0..16 {
+                        let threshold = HALFTONE_MONO_THR[usize::try_from(y % height).unwrap()][usize::try_from(x % width + phase).unwrap()];
+                        assert_eq!(s.get(x, y), u32::from(value >= u32::from(threshold)),
+                            "gray {value} {width}x{height} {rop:x} ({x}, {y})");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Two multicolor brushes that differed by a bit before the RGB boundary
+/// sweep. Each byte is one row copied from the x86 DIB at origin (0, 0).
+#[test]
+fn mono24_multicolor() {
+    for (case, copy, invert) in [
+        (421, 0x41ba14a810ee15aau64, 0xe41fb10db54bb00fu64),
+        (481, 0x55af10aa55aa44ea, 0xf00ab50ff00fe14f),
+    ] {
+        let mut state = 0xf00d1234u32.wrapping_add(case);
+        let mut next = || {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            state.to_be_bytes()[0]
+        };
+        let mut tile = dib(8, 8, 24);
+        for y in 0..8 {
+            for x in 0..8 {
+                tile.set(x, y, u32::from_le_bytes([next(), next(), next(), 0]));
+            }
+        }
+        let mut g = Gdi::new();
+        let mut dst = Slot::new(dib(8, 8, 1));
+        dst.brush = Brush::Pattern(tile);
+        g.slots[0] = Some(dst);
+        for (rop, bg, result) in [(0xf00021, 0, copy), (0x5a0049, 0xa5, invert)] {
+            for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                row[0] = bg;
+            }
+            assert!(g.blt(0, 0, 0, 8, 8, None, rop, true).unwrap());
+            for (row, byte) in pairs::zip_eq(&g.slots[0].as_ref().unwrap().s.rows, result.to_be_bytes()) {
+                assert_eq!(row[0], byte, "case {case} {rop:x}");
+            }
+        }
+    }
+}
+
+mod pairs;

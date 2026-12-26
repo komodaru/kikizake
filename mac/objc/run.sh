@@ -12,10 +12,14 @@ for source in "$here"/*.m; do
   case "$name" in *arc*) arc=(-fobjc-arc) ;; esac
   # (with Foundation loaded, a selector no class has ends another way, so only those that need it)
   frameworks=()
-  case "$name" in *string*) frameworks=(-framework Foundation -framework CoreFoundation) ;; esac
+  case "$name" in
+    *string*) frameworks=(-framework Foundation -framework CoreFoundation) ;;
+    *appkit* | *launch*) frameworks=(-framework AppKit -framework Foundation -framework CoreFoundation) ;;
+  esac
   clang -target x86_64-apple-macos13 -O1 ${arc[@]+"${arc[@]}"} "$source" -lobjc ${frameworks[@]+"${frameworks[@]}"} -o "objc-exe/$name"
   st=0
-  "objc-exe/$name" 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
+  # (a program that runs an application ends itself; one that does not is stopped after a minute)
+  perl -e 'alarm 60; exec @ARGV' "objc-exe/$name" 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
   echo $st > "$out/$name.exit"
   echo "== $name: exit $st"
   head -c 4000 "$out/$name.stdout"

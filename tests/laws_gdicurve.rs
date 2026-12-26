@@ -245,6 +245,33 @@ fn all_lines(dir: u8, call: &str) -> Vec<String> {
     kikizake::model::run_case(&c[0]).unwrap_or_else(|e| panic!("{call}: {e:?}"))
 }
 
+/// GDI.PATH.RECT: all 56 ordered pairs per axis on -3..=4, both directions.
+/// Walk the edges from the first corner, retaining zero-length edges.
+#[test]
+fn rectangle_path_corner_order() {
+    let pairs: Vec<_> = (-3..=4).flat_map(|a| (-3..=4).map(move |b| (a, b))).filter(|(a, b)| a != b).collect();
+    for &(x, u) in &pairs {
+        for &(y, v) in &pairs {
+            let right = x.max(u) - 1;
+            let top = y.min(v);
+            let width = i32::abs(u - x) - 1;
+            let height = i32::abs(v - y) - 1;
+            for (dir, start, step) in [(1, top, height), (2, top + height, -height)] {
+                let call = format!("rectangle 0 {x} {y} {u} {v}");
+                let got = all_lines(dir, &call);
+                let mut expected = vec!["path 4".to_owned()];
+                let (mut px, mut py) = (right, start);
+                for (dx, dy, kind) in [(0, 0, 6), (-width, 0, 2), (0, step, 2), (width, 0, 3)] {
+                    px += dx;
+                    py += dy;
+                    expected.push(format!("pt {px} {py} {kind}"));
+                }
+                assert!(got.ends_with(&expected), "{call} dir {dir}: {got:?} expected {expected:?}");
+            }
+        }
+    }
+}
+
 /// GDI.PATH.ROUNDFLAT: RoundRect with a corner 0 wide or high records Rectangle's figure, and
 /// over an empty box with both corner sizes positive records nothing and succeeds; every box
 /// with corners in -3..5 in either order, both arc directions

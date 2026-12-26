@@ -30,6 +30,7 @@ tests/laws_gdidraw.rs::maskblt_converts_between_every_pair_of_formats exhaustive
 tests/laws_gdidraw.rs::stretched_pen_is_the_transformed_circle exhaustive GDI.MAP.DRAWADV | every world linear part of quarter steps in -7/2..=7/2 with an inverse (29^4 less the singular), each ring against the ellipse in 16 directions
 tests/laws_gdidraw.rs::plgblt_is_the_forward_texel_scan exhaustive GDI.PLG.FORWARD | every general parallelogram (not a rectangle, quarter turn or degenerate) with all four corners in 0..=6 on an 8x8 32 bpp destination, from a 2x2, 3x2 and 2x3 source: inside the destination with its inflated box, so the clip and the memory bound of the clause are not exercised
 tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
+tests/laws_gdidraw.rs::cosmetic_line_uses_nearest_minor_coordinate exhaustive GDI.LINE.PIXELS GDI.LINE.TIE | all endpoint pairs in -6..=6 squared and both directions from (4,4) by (-h, +/- (h+d)) for h in 32767..=32770 and d in -2..=2, every step against exact signed distances
 tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE | every endpoint pair on the lattice -6..=6 in all four coordinates (13^4 lines), each checked forward and reversed
 tests/laws_gdidraw.rs::extpen_creation_grid exhaustive GDI.PEN.EXTCREATE | every type 0..2, cap and join 0..3, style 0..15 and all 33 fixture widths with a solid brush and no array: failure output, preserved selection, successful style and width
 tests/laws_gdidraw.rs::dash_phase_counts_pixels_not_calls exhaustive GDI.PEN.STYLE | every style 1..=4 x five collinear directions x eleven cut points: the two-step line equals the whole one, the MoveTo restart begins on
@@ -57,6 +58,7 @@ tests/laws_gdicurve.rs::inset_is_the_irrationals_floor_for_every_28_4_side exhau
 tests/laws_gdicurve.rs::ellipse_points_past_65536_and_the_28_4_range exhaustive GDI.PATH.ELLIPSE | sides 1..64 and within 64 of 65536, 82800, 2^27 and 2^28 plus the measured sides, 2^30 and 2^31-2, at an origin near 0 and at corners near +-2^26, +-2^27, 2^28 and 2^30
 tests/laws_gdicurve.rs::round_rect_points_are_the_exact_inset_for_every_corner exhaustive GDI.PATH.ROUNDRECT | every (width, corner-width) pair with width in 1..=300 and corner in 1..=width+2, each crossed with the reversed pair for the other axis, both winding directions
 tests/laws_gdicurve.rs::ellipse_and_round_rect_read_back_rounded exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT | every ordered corner pair box with coordinates in -3..5, both arc directions; ellipse figures and round-rect figures at the six corner sizes (1,1)..(9,9), read back through GetPath rounding
+tests/laws_gdicurve.rs::rectangle_path_corner_order exhaustive GDI.PATH.RECT | every nonempty box with each endpoint coordinate in -3..=4, both arc directions
 tests/laws_gdicurve.rs::round_rect_flat_is_rectangle_and_empty_is_nothing exhaustive GDI.PATH.ROUNDFLAT | every box with coordinates in -3..4 in either order x corners in -3..4, both arc directions
 tests/laws_gdimap.rs::dp_to_lp_is_the_f32_inverse exhaustive GDI.MAP.DPROUND | both axes over the exercised extent and point lattice
 tests/laws_gdimap.rs::dp_to_lp_is_near_the_documented_inverse exhaustive GDI.MAP.INVERSE | the small extents, origins and points of the documented-inverse lattice
@@ -1211,6 +1213,8 @@ spec/lean/Kikizake/D3d11/Copy.lean::word_round_tie lean D3DRES.RESOLVE.MEAN.WORD
 spec/lean/Kikizake/D3d11/Copy.lean::word_mean_range lean D3DRES.RESOLVE.MEAN.WORD
 tests/laws_opengl.rs::debug_entry_preserves_each_gl_error_inside_and_outside_primitives exhaustive WGL.DEBUG.ENTRY | the setup/error pairs x inside and outside primitives
 src/proofs.rs::layer_palette_rejects_every_nonzero_plane kani WGL.LAYER.PALETTE
+tests/laws_gl_eval_selection.rs::native_evaluator_hits_and_point_tokens native GL.EVAL.SELECT
+tests/laws_gl_eval_selection.rs::every_point_mesh_interval exhaustive GL.EVAL.SELECT | all 15 nonempty intervals of grid 0..4 on a linear x=-0.5..0.5 curve at y=z=0, in selection after a named line and GL_2D feedback with an explicit midpoint, with and without a standalone EvalPoint1
 tests/laws_opengl.rs::invalid_evaluator_grid_keeps_both_axes pbt GL.EVAL GL.EVAL.GRID
 spec/lean/Kikizake/OpenGL/Evaluator.lean::gridFits lean GL.EVAL
 tests/laws_opengl.rs::evaluator_map_orders_round_trip_for_every_target exhaustive GL.EVAL | both dimensions x every target width combination x f and d types
@@ -1220,6 +1224,9 @@ src/proofs.rs::selection_stack_preserves_every_unwritten_name kani GL.SELECT
 src/proofs.rs::feedback_keeps_the_maximal_prefix_within_capacity kani GL.SELECT
 src/proofs.rs::selection_depths_preserve_extrema_and_first_hit kani GL.SELECT
 tests/laws_opengl.rs::selection_writes_only_the_prefix_that_fits pbt GL.SELECT
+tests/laws_opengl.rs::selection_array_and_list_native_cases native GL.SELECT.ARRAY GL.SELECT.LIST
+tests/laws_opengl.rs::selection_array_orders exhaustive GL.SELECT.ARRAY | six vertex orders of the z=0 triangle at (-0.5,-0.5), (0.5,-0.5), (-0.5,0.5) x DrawArrays, byte DrawElements, ArrayElement x selection with name 7 and unlit 2D feedback on a 16x16 viewport
+tests/laws_opengl.rs::selection_nested_list_names exhaustive GL.SELECT.LIST | one compiled visible triangle with its client array replaced by an invisible triangle x three independent choices of CallList or single-byte CallLists x pushed and replacement names in {0,9} with outer name 7
 tests/laws_opengl.rs::light_translation_scales_with_the_homogeneous_component pbt GL.LIGHT.STATE
 src/proofs.rs::signed_light_colors_preserve_sign_and_half_step_symmetry kani GL.LIGHT.STATE
 src/proofs.rs::d3d_copy_resource_copies_every_subresource_and_sample_plane kani D3DRES.COPY D3DRES.COPY.SAMPLES D3DRES.COPY.IGNORED
@@ -1745,6 +1752,9 @@ tests/laws_gppen_grid.rs::clipped_inset_strips exhaustive GP.PEN.INSET GP.PEN.IN
 tests/laws_gppen_grid.rs::diamond_walk_and_placement exhaustive GP.PEN.WIDE.ANCHOR.WALK GP.PEN.WIDE.ANCHOR.PLACE GP.PEN.WIDE.ANCHOR.OUTLINE | every station of the unit-spaced anchor walk lattice
 tests/laws_d3d7_guard.rs::guard_lines_cover_the_expected_subpixel_lattice exhaustive D3D7.TRI.CLIP D3D7.LINE D3D7.GOURAUD | the subpixel guard-span lattice of quarter-span endpoints at the low and high cuts
 tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FMT.CLOSEST GDI.PIXEL.SETMONO GDI.BRUSH.SOLIDPAL | all 12-bit colors on the expanded nibble grid x both monochrome orderings x every duplicate palette position
+tests/laws_gdipalette.rs::mono24_gray_phase exhaustive GDI.FMT.MONO24 | all 256 gray levels x 7x8, 8x7, 8x8, 8x9, 9x8 and 16x16 brushes x both operations on a 16x16 black bitmap
+tests/laws_gdipalette.rs::mono24_multicolor native GDI.FMT.MONO24
+tests/laws_gdipalette.rs::mono24_origin_and_bit_boundaries native GDI.FMT.MONO24
 tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO | every monochrome byte x each ordered pair of 3-bit RGB endpoints
 tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE | every populated 5:5:5 cell at both corners including all carried channel boundaries
 tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL | every entry of all source/destination indexed depth pairs
