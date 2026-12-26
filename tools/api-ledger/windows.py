@@ -46,6 +46,8 @@ import heap_results
 import res_results
 import msgwait_results
 import sync_results
+import gdi_images
+import gl_results
 
 X86_PROBES = {
     "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
@@ -78,6 +80,8 @@ X86_PROBES = {
     "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
     "ole": (ole_results.SOURCE, ole_results.bind),
     "sync": (sync_results.SOURCE, sync_results.bind),
+    "gdi": (gdi_images.SOURCE, gdi_images.bind),
+    "gl": (gl_results.SOURCE, gl_results.bind),
 }
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
@@ -1299,6 +1303,11 @@ def collect(root, catalog):
                 if len(catalog.resolve(api)) != 1:
                     raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
+                golden = record
+                if probe == "gl" and result.startswith("image "):
+                    golden = gl_results.image_path(root, result)
+                elif probe == "gdi" and result.startswith("image "):
+                    golden = gdi_images.image_path(root, result)
                 store(
                     api,
                     "golden",
@@ -1307,7 +1316,7 @@ def collect(root, catalog):
                     probe,
                     f"probes/src/{probe}.c#L{source_line}",
                     record,
-                    record,
+                    golden,
                     result,
                     probe=True,
                 )
