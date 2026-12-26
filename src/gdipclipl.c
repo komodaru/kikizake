@@ -95,5 +95,6 @@ void entry(void) {
         say("line"); num(n); num(bad); for (y = 0; y < 16; y++) { DWORD bits = 0; for (x = 0; x < 16; x++) if (whole[y * 16 + x]) bits |= 1u << x; num(bits); } end_line();
     }
     GdiplusShutdown(token);
+    gp_flush();
     ExitProcess(0);
 }
