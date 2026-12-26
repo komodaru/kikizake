@@ -652,3 +652,54 @@ fn large_packed_checks() {
         }
     }
 }
+
+/// Windows x86. The two indexed formats use the same palette entries.
+/// Each digest covers five patterns at eight pairs of enlargement ratios.
+#[test]
+fn large_packed_destinations() {
+    for (bits, out, green6, expected) in [
+        (1, 16, false, 0x94164b66u32),
+        (1, 16, true, 0xdd9bd606),
+        (1, 24, false, 0x228de752),
+        (1, 32, false, 0x228de752),
+        (4, 16, false, 0xc8ca730c),
+        (4, 16, true, 0x4a2c2d6c),
+        (4, 24, false, 0xa457f690),
+        (4, 32, false, 0xa457f690),
+    ] {
+        let mut digest = 0u32;
+        for (pattern, count) in [2, 5, 7, 15, 16].into_iter().enumerate() {
+            let palette = (0u32..(1 << bits)).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+            let mut src = Surf::new(65, 48, bits, false, true, palette);
+            let mut state = 123u32;
+            for i in 0..3120u32 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                let index = match (bits, pattern) {
+                    (1, 1) => i & 1,
+                    (1, 2) => (i / 65) & 1,
+                    (1, 3) => (i % 65) & 1,
+                    (1, 4) => 1,
+                    _ => (state >> 8) % count,
+                };
+                src.set(i32::try_from(i % 65).unwrap(), i32::try_from(i / 65).unwrap(), index);
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            for (w, h) in [(65, 49), (66, 48), (130, 96), (129, 97), (192, 163), (325, 240), (326, 241), (355, 289)] {
+                let mut dst = Slot::new(Surf::new(357, 290, out, green6, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                let image = &g.slots[0].as_ref().unwrap().s;
+                let mut hash = 0u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                    }
+                }
+                digest = digest.wrapping_mul(31).wrapping_add(hash);
+            }
+        }
+        assert_eq!(digest, expected, "{bits} {out} {green6}");
+    }
+}

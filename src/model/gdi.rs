@@ -1639,8 +1639,8 @@ impl Gdi {
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && match src.bpp {
-                1 => src.pal.len() == 2 && dest.s.bpp == 32,
-                4 => src.pal.len() == 16 && dest.s.bpp == 32,
+                1 => src.pal.len() == 2,
+                4 => src.pal.len() == 16,
                 8 => src.pal.len() == 256,
                 16 => true,
                 24 | 32 => !src.f565,
