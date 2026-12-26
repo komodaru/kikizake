@@ -901,6 +901,11 @@ fn small_mixed_16_to_16() {
     check_mixed_16(16, true, [0xce01228d, 0x52bbb476, 0x6414d74d, 0x53f4b176]);
 }
 
+#[test]
+fn small_mixed_16_to_rgb() {
+    check_mixed_16(32, false, [0x753dc0bc, 0x42b3f88e, 0x4ad7bdbc, 0x1ebd3e8e]);
+}
+
 fn check_mixed_16(bits: u32, dst565: bool, expected: [u32; 4]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
