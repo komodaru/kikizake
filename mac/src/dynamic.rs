@@ -1885,6 +1885,18 @@ impl Run {
         }
     }
 
+    /// fflush of a stream for both that has read ahead: the descriptor goes back to where
+    /// the stream is.
+    fn rewind(&mut self) {
+        if let Some(stream) = self.stream.as_mut()
+            && stream.reads
+            && stream.writes
+        {
+            stream.offset = stream.offset.saturating_sub(stream.ahead.len());
+            stream.ahead.clear();
+        }
+    }
+
     /// What exit and abort write: stdout, then the other streams.
     /// exit: the functions of atexit, the last first, then what the streams hold.
     fn exit(&mut self, mut status: u32) -> String {
@@ -1979,6 +1991,7 @@ impl Run {
             Step::Flush(one) => {
                 if !one {
                     self.empty();
+                    self.rewind();
                 }
                 let value = self.flush();
                 self.add(value);
@@ -2117,7 +2130,10 @@ impl Run {
                 let gave = self.send(&[byte], usize::from(byte));
                 self.add(gave);
             }
-            Step::Emptied => self.empty(),
+            Step::Emptied => {
+                self.empty();
+                self.rewind();
+            }
             Step::Fclose => {
                 self.empty();
                 self.stream = None;
