@@ -1166,7 +1166,7 @@ fn small_16_checker() {
 /// Hash the active indices in row order over every mixed extent through 12.
 #[test]
 fn small_mixed_index8() {
-    check_index_mixed(8, [
+    check_index_mixed(8, 8, [
         [0x505639fc, 0xb1667d99, 0x4cd15773, 0xbf278fbe],
         [0x0815a2b5, 0x9a992d5f, 0x932df195, 0x21ba8bbd],
     ]);
@@ -1174,13 +1174,21 @@ fn small_mixed_index8() {
 
 #[test]
 fn small_mixed_8_to_16() {
-    check_index_mixed(16, [
+    check_index_mixed(8, 16, [
         [0x4e8aca6b, 0xf1801273, 0xbb0c3a20, 0x71e27ebd],
         [0x8abe4886, 0x085cced2, 0x531e6d8a, 0xd775da68],
     ]);
 }
 
-fn check_index_mixed(bits: u32, expected_by_input: [[u32; 4]; 2]) {
+#[test]
+fn small_mixed_16_to_8() {
+    check_index_mixed(16, 8, [
+        [0xbf7bbe5b, 0x44475a6d, 0xccacb872, 0x9af2c794],
+        [0x86de6997, 0x6db2329f, 0xed98a82d, 0x1a4131fe],
+    ]);
+}
+
+fn check_index_mixed(input: u32, bits: u32, expected_by_input: [[u32; 4]; 2]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     let palette = |custom| if custom {
@@ -1199,7 +1207,8 @@ fn check_index_mixed(bits: u32, expected_by_input: [[u32; 4]; 2]) {
                 let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, colors));
                 dst.mode = 4;
                 g.slots[0] = Some(dst);
-                g.slots[1] = Some(Slot::new(Surf::new(32, 32, 8, false, true, palette(source))));
+                let colors = if input == 8 { palette(source) } else { Vec::new() };
+                g.slots[1] = Some(Slot::new(Surf::new(32, 32, input, input == 16 && source, true, colors)));
                 for sw in 1..=12 {
                     for sh in 1..=12 {
                         for w in 1..=12 {
@@ -1216,10 +1225,18 @@ fn check_index_mixed(bits: u32, expected_by_input: [[u32; 4]; 2]) {
                                 if checked && sw >= 2 && sh >= 2 {
                                     let x = (sw - 2) / 2;
                                     let y = (sh - 2) / 2;
-                                    src.set(x, y, 193);
-                                    src.set(x + 1, y + 1, 193);
-                                    src.set(x + 1, y, 225);
-                                    src.set(x, y + 1, 225);
+                                    for j in y..y + 2 {
+                                        for i in x..x + 2 {
+                                            let value = match input {
+                                                8 if i - x == j - y => 193,
+                                                8 => 225,
+                                                16 if (i + j) % 2 == 0 => (seed * 391) & 65535,
+                                                16 => (seed * 113) & 65535,
+                                                _ => panic!("unexpected depth"),
+                                            };
+                                            src.set(i, j, value);
+                                        }
+                                    }
                                 }
                                 for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                     row.fill(0);
