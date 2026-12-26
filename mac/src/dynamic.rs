@@ -54,10 +54,16 @@ enum Function {
     Memset,
     Snprintf,
     Sprintf,
+    Strtol,
+    Strtoul,
+    Atoi,
+    Atol,
+    Strdup,
+    Getenv,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 36] = [
+const FUNCTIONS: [(Function, &str); 42] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -94,11 +100,17 @@ const FUNCTIONS: [(Function, &str); 36] = [
     (Function::Memset, "_memset"),
     (Function::Snprintf, "_snprintf"),
     (Function::Sprintf, "_sprintf"),
+    (Function::Strtol, "_strtol"),
+    (Function::Strtoul, "_strtoul"),
+    (Function::Atoi, "_atoi"),
+    (Function::Atol, "_atol"),
+    (Function::Strdup, "_strdup"),
+    (Function::Getenv, "_getenv"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 36;
-const MISSING_SLOT: u32 = 37;
-const SLOT_COUNT: usize = 38;
+const TEXT_SLOT: u32 = 42;
+const MISSING_SLOT: u32 = 43;
+const SLOT_COUNT: usize = 44;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -204,10 +216,23 @@ enum Step {
     Snprintf(u32),
     /// the same with sprintf
     Sprintf,
+    /// with errno 99 before it: convert the text in the base, and printf the value, how far
+    /// the end pointer is from the text, and errno
+    Long(&'static str, u32),
+    Unsigned(&'static str, u32),
+    /// with errno 99 before it: printf what atoi or atol gave of the text, and errno
+    Whole(&'static str),
+    Wider(&'static str),
+    /// keep strdup(the text)
+    Duplicated(&'static str),
+    /// make the text the first entry of envp (the next entry is apple[0], then its end)
+    Environment(&'static str),
+    /// printf("[%s]\n", getenv(name))
+    Lookup(&'static str),
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 69] = [
+const CASES: [(&str, &[Step]); 106] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -277,6 +302,43 @@ const CASES: [(&str, &[Step]); 69] = [
     ("puts_long", &[Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PutsBlock, Step::Write(1)]),
     ("fputs_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::FputsBlock, Step::Write(1)]),
     ("printf_long", &[Step::Puts, Step::Calloc(40_000, 1), Step::Fill(b'a', 20_000), Step::PrintfBlock, Step::Write(1)]),
+    ("strtol_spaces", &[Step::Long(" \t\n\x0b\x0c\r -42xyz", 10)]),
+    ("strtol_hex_auto", &[Step::Long("+0x1Ag", 0)]),
+    ("strtol_octal_auto", &[Step::Long("0109", 0)]),
+    ("strtol_hex_given", &[Step::Long("0x1A", 16)]),
+    ("strtol_letters", &[Step::Long("zZ!", 36)]),
+    ("strtol_binary", &[Step::Long("10102", 2)]),
+    ("strtol_empty", &[Step::Long("", 10)]),
+    ("strtol_blank", &[Step::Long("  ", 10)]),
+    ("strtol_sign_only", &[Step::Long("-", 10)]),
+    ("strtol_base_one", &[Step::Long("123", 1)]),
+    ("strtol_base_big", &[Step::Long("123", 37)]),
+    ("strtol_prefix_only", &[Step::Long("0x", 16)]),
+    ("strtol_prefix_bad", &[Step::Long("0xg", 0)]),
+    ("strtol_0b_auto", &[Step::Long("0b101", 0)]),
+    ("strtol_0b_two", &[Step::Long("0b101", 2)]),
+    ("strtol_max", &[Step::Long("9223372036854775807", 10)]),
+    ("strtol_past_max", &[Step::Long("9223372036854775808x", 10)]),
+    ("strtol_min", &[Step::Long("-9223372036854775808", 10)]),
+    ("strtol_past_min", &[Step::Long("-99999999999999999999", 10)]),
+    ("strtoul_negative", &[Step::Unsigned("-5", 10)]),
+    ("strtoul_max", &[Step::Unsigned("18446744073709551615", 10)]),
+    ("strtoul_past", &[Step::Unsigned("18446744073709551616x", 10)]),
+    ("strtoul_negative_max", &[Step::Unsigned("-18446744073709551615", 10)]),
+    ("strtoul_negative_past", &[Step::Unsigned("-18446744073709551616", 10)]),
+    ("atoi_plain", &[Step::Whole("  123abc")]),
+    ("atoi_letters", &[Step::Whole("x")]),
+    ("atoi_past_int", &[Step::Whole("-2147483649")]),
+    ("atoi_past_long", &[Step::Whole("99999999999999999999")]),
+    ("atol_past", &[Step::Wider("-99999999999999999999")]),
+    ("strdup", &[Step::Duplicated("copy me"), Step::PutsBlock, Step::Free]),
+    ("strdup_empty", &[Step::Duplicated(""), Step::Nonzero, Step::PutsBlock, Step::Free]),
+    ("getenv_missing", &[Step::Lookup("KIKI")]),
+    ("getenv_found", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKI")]),
+    ("getenv_prefix", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIK")]),
+    ("getenv_longer", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKIZ")]),
+    ("getenv_equals", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKI=a")]),
+    ("getenv_no_name", &[Step::Environment("KIKI=a=b"), Step::Lookup("")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -382,6 +444,34 @@ impl Code {
         self.put(&[0x48, 0x89, 0xE6, 0xBA, 8, 0, 0, 0]); // mov rsi, rsp; mov edx, 8
         self.call(Function::Write);
         self.put(&[0x48, 0x83, 0xC4, 0x40]); // add rsp, 64
+    }
+
+    /// Converts `text` (in `base`, with an end pointer) with errno 99 before, and printfs
+    /// by `format` what came back, how far the end is (with a base) and errno.
+    fn converted(&mut self, function: Function, text: &str, base: Option<u32>, format: &[u8]) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 99, 0, 0, 0]); // mov dword [rax], 99
+        self.text(0x3D, text.as_bytes());
+        self.put(&[0x48, 0x89, 0xFD]); // mov rbp, rdi
+        if let Some(base) = base {
+            self.put(&[0x48, 0x89, 0xE6, 0xBA]); // mov rsi, rsp; mov edx, base
+            self.put(&base.to_le_bytes());
+        }
+        self.call(function);
+        self.put(&[0x48, 0x89, 0x44, 0x24, 0x08]); // mov [rsp+8], rax
+        self.call(Function::Error);
+        if base.is_some() {
+            // mov ecx, [rax]; mov rdx, [rsp]; sub rdx, rbp
+            self.put(&[0x8B, 0x08, 0x48, 0x8B, 0x14, 0x24, 0x48, 0x29, 0xEA]);
+        } else {
+            self.put(&[0x8B, 0x10]); // mov edx, [rax]
+        }
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x08]); // mov rsi, [rsp+8]
+        self.text(0x3D, format);
+        self.put(&[0x31, 0xC0]); // xor eax, eax
+        self.call(Function::Printf);
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
     }
 
     /// add ebx, eax
@@ -622,6 +712,27 @@ impl Code {
             }
             Step::Snprintf(size) => self.formatted(Some(size)),
             Step::Sprintf => self.formatted(None),
+            Step::Long(text, base) => self.converted(Function::Strtol, text, Some(base), b"%ld %ld %d\n"),
+            Step::Unsigned(text, base) => self.converted(Function::Strtoul, text, Some(base), b"%lu %ld %d\n"),
+            Step::Whole(text) => self.converted(Function::Atoi, text, None, b"%d %d\n"),
+            Step::Wider(text) => self.converted(Function::Atol, text, None, b"%ld %d\n"),
+            Step::Duplicated(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.call(Function::Strdup);
+                self.put(&[0x48, 0x89, 0xC5]); // mov rbp, rax
+            }
+            Step::Environment(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.put(&[0x49, 0x89, 0x3E]); // mov [r14], rdi
+            }
+            Step::Lookup(name) => {
+                self.text(0x3D, name.as_bytes());
+                self.call(Function::Getenv);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.text(0x3D, b"[%s]\n");
+                self.put(&[0x31, 0xC0]); // xor eax, eax
+                self.call(Function::Printf);
+            }
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
@@ -816,6 +927,8 @@ struct Run {
     /// the block's bytes, and whether it is there
     block: Vec<u8>,
     kept: bool,
+    /// the entry that was put into envp
+    environment: Option<&'static str>,
 }
 
 /// What stdout holds back when it is a pipe.
@@ -825,6 +938,8 @@ const EBADF: u32 = 9;
 const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
+const EINVAL: u32 = 22;
+const ERANGE: u32 = 34;
 /// The path that runner/loads.py executes begins so.
 const DIRECTORY: &[u8] = b"/private/tmp/kikizake-loads/";
 
@@ -905,6 +1020,11 @@ impl Run {
     /// The block's bytes before its first 0.
     fn text_of_block(&self) -> Vec<u8> {
         self.block.iter().copied().take_while(|byte| *byte != 0).collect()
+    }
+
+    /// One printf, whose arguments stdio takes as one piece per part.
+    fn printed(&mut self, text: &str) {
+        self.print(text.as_bytes());
     }
 
     fn add(&mut self, value: u32) {
@@ -1051,15 +1171,98 @@ impl Run {
             }
             Step::Snprintf(size) => self.format(usize::try_from(size).unwrap_or(usize::MAX)),
             Step::Sprintf => self.format(usize::MAX),
+            Step::Long(text, base) => {
+                let read = read(text.as_bytes(), base);
+                let limit = if read.negative { 1_u128 << 63 } else { (1_u128 << 63).saturating_sub(1) };
+                let (magnitude, over) = (read.magnitude.min(limit), read.magnitude > limit);
+                let value = if read.negative { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                let [a, b, c, d, e, f, g, h, ..] = value.to_le_bytes();
+                let value = i64::from_le_bytes([a, b, c, d, e, f, g, h]);
+                self.printed(&format!("{value} {} {}\n", read.end, self.errno));
+            }
+            Step::Unsigned(text, base) => {
+                let read = read(text.as_bytes(), base);
+                let over = read.magnitude > u128::from(u64::MAX);
+                let magnitude = u64::try_from(read.magnitude).unwrap_or(u64::MAX);
+                let value = if read.negative && !over { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                self.printed(&format!("{value} {} {}\n", read.end, self.errno));
+            }
+            Step::Whole(text) | Step::Wider(text) => {
+                let read = read(text.as_bytes(), 10);
+                let limit = if read.negative { 1_u128 << 63 } else { (1_u128 << 63).saturating_sub(1) };
+                let (magnitude, over) = (read.magnitude.min(limit), read.magnitude > limit);
+                let value = if read.negative { magnitude.wrapping_neg() } else { magnitude };
+                self.errno = if over { ERANGE } else { read.errno.unwrap_or(99) };
+                let [a, b, c, d, e, f, g, h, ..] = value.to_le_bytes();
+                let text = if matches!(step, Step::Whole(_)) {
+                    format!("{} {}\n", i32::from_le_bytes([a, b, c, d]), self.errno)
+                } else {
+                    format!("{} {}\n", i64::from_le_bytes([a, b, c, d, e, f, g, h]), self.errno)
+                };
+                self.printed(&text);
+            }
+            Step::Duplicated(text) => {
+                self.block = [text.as_bytes(), &[0]].concat();
+                self.kept = true;
+            }
+            Step::Environment(entry) => self.environment = Some(entry),
+            Step::Lookup(name) => {
+                let found = self.environment.and_then(|entry| {
+                    let (known, value) = entry.split_once('=')?;
+                    (known == name).then_some(value)
+                });
+                self.printed(&format!("[{}]\n", found.unwrap_or("(null)")));
+            }
         }
         None
     }
 }
 
+/// What the digits of a text say: their value (capped far above 64 bits), the sign, how far
+/// they end, and errno when nothing was converted.
+struct Read {
+    magnitude: u128,
+    negative: bool,
+    end: usize,
+    errno: Option<u32>,
+}
+
+/// The subject sequence of strtol (C17 7.22.1.4), with BSD's EINVAL for a bad base or for no
+/// digits.
+fn read(text: &[u8], base: u32) -> Read {
+    let none = Read { magnitude: 0, negative: false, end: 0, errno: Some(EINVAL) };
+    let mut at = text.iter().take_while(|byte| matches!(byte, b' ' | 9..=13)).count();
+    let negative = text.get(at) == Some(&b'-');
+    if matches!(text.get(at), Some(b'+' | b'-')) {
+        at = at.saturating_add(1);
+    }
+    let rest = text.get(at..).unwrap_or_default();
+    let prefixed = matches!(rest, [b'0', b'x' | b'X', digit, ..] if digit.is_ascii_hexdigit());
+    let (base, at) = match base {
+        0 | 16 if prefixed => (16, at.saturating_add(2)),
+        0 if rest.first() == Some(&b'0') => (8, at),
+        0 => (10, at),
+        other => (other, at),
+    };
+    if !(2..=36).contains(&base) {
+        return none;
+    }
+    let digits = text.get(at..).unwrap_or_default().iter().map_while(|byte| char::from(*byte).to_digit(base));
+    let (count, magnitude) = digits.fold((0_usize, 0_u128), |(count, value), digit| {
+        (count.saturating_add(1), value.saturating_mul(u128::from(base)).saturating_add(u128::from(digit)).min(1 << 100))
+    });
+    if count == 0 {
+        return none;
+    }
+    Read { magnitude, negative, end: at.saturating_add(count), errno: None }
+}
+
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None };
     let end = steps.iter().find_map(|step| run.step(*step));
     if end.is_none() {
         run.flush();
