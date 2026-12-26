@@ -35,6 +35,7 @@ __attribute__((objc_root_class))
 - (BOOL)isEnabled;
 @end
 @interface NSTextField : NSControl
++ (instancetype)labelWithString:(NSString *)string;
 - (void)setBezeled:(BOOL)flag;
 - (void)setDrawsBackground:(BOOL)flag;
 - (void)setEditable:(BOOL)flag;
@@ -135,6 +136,35 @@ int fflush(void *);
 }
 @end
 
+// Which of editable and selectable the other one's setter moves, and what a button without an action does.
+static void flags(const char *step, NSTextField *field) {
+    printf("%s: editable %d selectable %d bezeled %d\n", step, [field isEditable], [field isSelectable], [field isBezeled]);
+}
+
+static void toggles(void) {
+    NSTextField *field = [[NSTextField alloc] initWithFrame:(NSRect){0, 0, 200, 20}];
+    [field setSelectable:0];
+    flags("field selectable off", field);
+    [field setEditable:1];
+    flags("then editable on", field);
+    [field setEditable:0];
+    flags("then editable off", field);
+    [field setSelectable:1];
+    flags("then selectable on", field);
+    [field setEditable:1];
+    [field setSelectable:1];
+    [field setEditable:0];
+    flags("both on, editable off", field);
+    NSTextField *label = [NSTextField labelWithString:@"text"];
+    [label setEditable:1];
+    flags("label editable on", label);
+    [label setBezeled:1];
+    flags("label bezeled on", label);
+    NSButton *button = [[NSButton alloc] initWithFrame:(NSRect){0, 0, 90, 25}];
+    [button performClick:0];
+    printf("button without action value [%s]\n", [[button stringValue] UTF8String]);
+}
+
 int main(void) {
     printf("NSApp before %d\n", NSApp != 0);
     NSApplication *app = [NSApplication sharedApplication];
@@ -142,6 +172,7 @@ int main(void) {
     [app finishLaunching];
     Window *window = [[Window alloc] init];
     [window use];
+    toggles();
     [NSApp terminate:0];
     printf("terminate returned\n");
     return 0;
