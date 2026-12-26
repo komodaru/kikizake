@@ -1650,7 +1650,7 @@ impl Gdi {
         let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
-            && src.bpp == 32 && dest.s.bpp == 32 && !src.f565 && !dest.s.f565
+            && matches!(src.bpp, 24 | 32) && matches!(dest.s.bpp, 24 | 32) && !src.f565 && !dest.s.f565
             && sx >= 0 && sy >= 0 && sx.saturating_add(sw) <= src.w && sy.saturating_add(sh) <= src.h;
         if large || rop.to_le_bytes()[2] != 0xcc {
             // MEASURED (ropmatrix probes): truth tables other than SRCCOPY's 0xcc bypass the

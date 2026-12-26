@@ -406,3 +406,41 @@ fn large_fractional_pixels() {
         }
     }
 }
+
+/// Windows x86: a 65-pixel-wide RGB24 row has one byte of padding.
+/// With one visible pixel the extent signs expose each original corner.
+#[test]
+fn large_mirrored_dibs() {
+    for sb in [24, 32] {
+        let mut src = Surf::new(65, 48, sb, false, true, Vec::new());
+        let mut state = 123u32;
+        for y in 0..48 {
+            for x in 0..65 {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, state.rotate_right(8));
+            }
+        }
+        for db in [24, 32] {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(1, 1, db, false, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src.clone()));
+            for flags in 0..16 {
+                let extent = |n: i32, mask: i32| if flags & mask == 0 { (0, n) } else { (n - 1, -n) };
+                let (x, w) = extent(130, 1);
+                let (y, h) = extent(96, 2);
+                let (sx, sw) = extent(65, 4);
+                let (sy, sh) = extent(48, 8);
+                assert!(g.stretch(0, x, y, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                let expected = match ((w < 0) != (sw < 0), (h < 0) != (sh < 0)) {
+                    (false, false) => 0x44b1ff,
+                    (true, false) => 0x604b8b,
+                    (false, true) => 0x5ddc01,
+                    (true, true) => 0x710303,
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), expected, "{sb} {db} flags={flags}");
+            }
+        }
+    }
+}
