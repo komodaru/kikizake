@@ -4,6 +4,7 @@ use kikizake::model::{
     d3drules::{self as rules, Prim, TargetRows, Topo, Verdict},
 };
 
+mod pairs;
 mod d3draster_grid;
 use d3draster_grid::operation;
 
@@ -244,7 +245,7 @@ fn warp_snap_ties_on_both_axes() {
                 let a = 8.5 + (4.0 * k + q) / 1024.0;
                 let b = 8.5 - k / 256.0;
                 let points = [(a, 4.5), (b, 12.5), (12.5, 8.5)];
-                for (op, (x, y)) in case.ops.iter_mut().filter(|op| op.tok[0] == "vtx").zip(points) {
+                for (op, (x, y)) in pairs::zip_eq(case.ops.iter_mut().filter(|op| op.tok[0] == "vtx"), points) {
                     let (x, y) = if swap { (y, x) } else { (x, y) };
                     op.tok[1] = format!("{:#x}", (x / 8.0 - 1.0).to_bits());
                     op.tok[2] = format!("{:#x}", (1.0 - y / 8.0).to_bits());
@@ -253,7 +254,7 @@ fn warp_snap_ties_on_both_axes() {
                 let actual = kikizake::model::run_case(&case).unwrap();
                 let mut rows = [0u16; 16];
                 rows[5..12].copy_from_slice(&mask);
-                for (y, (line, bits)) in actual.last_chunk::<16>().unwrap().iter().zip(rows).enumerate() {
+                for (y, (line, bits)) in pairs::zip_eq(actual.last_chunk::<16>().unwrap(), rows).enumerate() {
                     let expected: String = (0..16).map(|x| if bits & (1 << x) == 0 { "00000000" } else { "ffffffff" }).collect();
                     assert_eq!(line, &expected, "{suite} swap={swap} k={k} q={q} row={y}");
                 }
