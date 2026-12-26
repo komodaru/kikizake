@@ -261,19 +261,26 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     // row starting at its rounded lower edge, even across a signed descent.
     let cell_request = z.slant == Slant::Upright && (f.height == -1 || (1..=60).contains(&f.height));
     let large_upright = z.slant == Slant::Upright && ((-200..=-41).contains(&f.height) || (cell_request && z.ppem <= 251));
+    let large_italic = z.slant == Slant::Italic && ((-200..=-41).contains(&f.height) || ((1..=60).contains(&f.height) && z.ppem <= 251));
+    // MEASURED: the sheared box stops one pixel left of the font's box.
+    let font_left = match z.slant {
+        Slant::Upright => None,
+        Slant::Italic => Some(i64::from(p.head_box.0).checked_mul(z.scale.num)?.div_euclid(z.scale.den).checked_sub(1)?),
+    };
     // The outline loses a pixel at 51 ppem and every 50 ppem after that. The cell,
     // advance and font-wide bound keep the original scale.
-    let grow = if large_upright && z.bold == Weight::Bold {
+    let grow = if (large_upright || large_italic) && z.bold == Weight::Bold {
         z.ppem.checked_sub(1)? / 50
     } else {
         0
     };
-    let font_right = if grow > 0 || (cell_request && z.bold == Weight::Bold) {
+    let font_right = if (large_upright && grow > 0) || (cell_request && z.bold == Weight::Bold) {
         let xmax = i64::from(p.head_box.2).checked_mul(z.scale.num)?.checked_mul(16)?;
         Some(ceil(rnd(xmax, z.scale.den), 16).checked_add(1)?)
     } else {
         None
     };
+    let full = z;
     let z = Sized { ppem: z.ppem.checked_sub(grow)?, ..z };
     let outside = if large_upright || (-40..=-2).contains(&f.height) {
         let bottom = ceil(z.q(y0).checked_sub(32)?, 64);
@@ -292,11 +299,13 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
         Slant::Upright => (z.q(x0), z.q(x1)),
         Slant::Italic => {
             let (_, contours) = p.glyphs.get(crate::ttf::glyph_of(p, c) as usize)?.as_ref()?;
-            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.point(x as i64, y as i64).0).collect();
+            // MEASURED: a large bold italic loses the pixel across only; the shear uses the full height.
+            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.q(i64::from(x)) + shear(full.q(i64::from(y)))).collect();
             (*xs.iter().min()?, *xs.iter().max()?)
         }
     };
     let a = ceil(l - 32, 64);
+    let a = font_left.map_or(a, |limit| a.max(limit));
     let right = (r + 32).div_euclid(64);
     let b = (right - a).max(1).checked_add(z.bold.extra())?.checked_add(grow)?;
     let b = match font_right {
