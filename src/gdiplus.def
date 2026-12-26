@@ -296,3 +296,4 @@ GdipGetVisibleClipBounds@8
 GdipIsClipEmpty@8
 GdipIsVisibleClipEmpty@8
 GdipBeginContainer@20
+GdipBeginContainerI@20

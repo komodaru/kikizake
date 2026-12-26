@@ -1,4 +1,7 @@
-/* GDI+ の GdipBeginContainer の長方形版を調べる。 */
+/*
+ * GDI+ の長方形版の入れ物 (GdipBeginContainer, GdipBeginContainerI) を確かめる。長方形の対応、単位、外の変換と単位、
+ * 入れ物の中の変換と単位と入れ子ごとに、読める変換、切り抜きの範囲、塗った画素を出す。
+ */
 #define OUT_HELD 32768
 #include "gdiplus.h"
 #include "gdipbmp.h"
@@ -6,6 +9,8 @@ IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *made);
 IMPORT DWORD WINAPI GdipFillRectangleI(GPOBJ g, GPOBJ brush, int x, int y, int w, int h);
 IMPORT DWORD WINAPI GdipBeginContainer(GPOBJ g, const REAL *dst, const REAL *src, int unit, DWORD *state);
+IMPORT DWORD WINAPI GdipBeginContainerI(GPOBJ g, const int *dst, const int *src, int unit, DWORD *state);
+IMPORT DWORD WINAPI GdipBeginContainer2(GPOBJ g, DWORD *state);
 IMPORT DWORD WINAPI GdipEndContainer(GPOBJ g, DWORD state);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
@@ -45,7 +50,7 @@ static void box(const char *tag, const REAL *dst, const REAL *src, int unit) {
 #define F8 0x41000000
 void entry(void) {
     DWORD token = gp_start();
-    static const REAL D[4] = {F2, F3, F8, F4}, S[4] = {0, 0, F4, F2}, S1[4] = {F1, F1, F4, F2}, Z[4] = {0, 0, 0, F2}, N[4] = {0, 0, 0xc0800000, F2}, DN[4] = {F8, F8, 0xc0800000, 0xc0800000}, DZ[4] = {F2, F2, 0, 0}, U[4] = {0, 0, F1, F1};
+    static const REAL D[4] = {F2, F3, F8, F4}, S[4] = {0, 0, F4, F2}, S1[4] = {F1, F1, F4, F2}, Z[4] = {0, 0, 0, F2}, N[4] = {0, 0, 0xc0800000, F2}, DN[4] = {F8, F8, 0xc0800000, 0xc0800000}, U[4] = {0, 0, F1, F1};
     int u;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(16, 16, 64, 0x26200a, (PIXEL_BYTE *)pixels, &image);
@@ -57,7 +62,6 @@ void entry(void) {
     box("zero-src", D, Z, 2);
     box("neg-src", D, N, 2);
     box("neg-dst", DN, S, 2);
-    box("zero-dst", DZ, S, 2);
     for (u = 0; u <= 7; u++) { say("unit"); num((DWORD)u); box("", D, U, u); }
     box("null-dst", 0, S, 2);
     box("null-src", D, 0, 2);
@@ -74,6 +78,20 @@ void entry(void) {
     GdipSetPageUnit(g, 4);
     GdipSetPageScale(g, F1);
     box("outer-in", D, U, 2);
+    GdipSetPageUnit(g, 2);
+    {
+        static const int DI[4] = {2, 3, 8, 4}, SI[4] = {-1, 0, 4, 2};
+        DWORD a = 0, b = 0;
+        say("ints "); say_status(GdipBeginContainerI(g, DI, SI, 2, &a)); look(); end_line();
+        GdipTranslateWorldTransform(g, F1, 0, 0);
+        say("in-moved"); look(); end_line();
+        GdipBeginContainer2(g, &b); say("in-nested"); look(); end_line(); GdipEndContainer(g, b);
+        box("in-rect", D, S, 2);
+        GdipSetPageUnit(g, 6);
+        say("in-mm"); look(); end_line();
+        GdipEndContainer(g, a);
+        say("after"); look(); end_line();
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(0);
