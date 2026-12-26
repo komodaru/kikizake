@@ -62,24 +62,25 @@ fn layout(em: u16, mw4: u16, wrap: bool, cps: &[u32], fonts: &[(u16, LineMetrics
     let width = |s: usize, e: usize| pos(s, trim(s, e));
     let maxw = f32::from(mw4) / 4.0;
     // DW.LAYOUT.NEWLINE: the text up to each newline is broken on its own, by DW.LAYOUT.WRAP:
-    // greedy, each line to the last CAN opportunity (or the end) whose width without trailing
-    // whitespace fits; DW.LAYOUT.EMERGENCY: none fits: the most clusters that fit, at least one,
-    // and the whitespace after them
+    // greedy, a line that does not fit ending at the last CAN opportunity before the first
+    // cluster past the width (after the first cluster, however wide); DW.LAYOUT.EMERGENCY: no
+    // opportunity: before that cluster, and the whitespace after
     let mut lines = Vec::new();
     let mut s = 0;
     while s < n {
         let end = (s..n).find(|&i| newline(i)).map_or(n, |i| i + 1);
         while s < end {
-            let e = if !wrap {
-                end
-            } else if let Some(e) = (s + 1..=end).rev().find(|&e| (e == end || br[e - 1].1 == linebreak::CAN) && width(s, e) <= maxw) {
-                e
-            } else {
-                let mut f = (s + 1..=end).rev().find(|&f| width(s, f) <= maxw).unwrap_or(s + 1);
-                while f < end && ws(f) {
-                    f += 1;
-                }
-                f
+            // the first cluster after the line's first that is not whitespace and does not fit
+            let over = (s + 1..end).find(|&i| !ws(i) && pos(s, i + 1) > maxw);
+            let e = match over.filter(|_| wrap) {
+                None => end,
+                Some(over) => (s + 1..=over).rev().find(|&e| br[e - 1].1 == linebreak::CAN).unwrap_or_else(|| {
+                    let mut f = over;
+                    while f < end && ws(f) {
+                        f += 1;
+                    }
+                    f
+                }),
             };
             lines.push((s, e));
             s = e;

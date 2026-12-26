@@ -407,7 +407,7 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     let mut lines = Vec::new();
     let mut s = 0;
     while s < cps.len() {
-        let (mut across, mut inked) = (0.0f32, 0.0f32);
+        let mut across = 0.0f32;
         let (mut chance, mut full, mut end) = (None, None, cps.len());
         for i in s..cps.len() {
             let next = after(across, i);
@@ -420,11 +420,9 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
                 end = i + 1;
                 break;
             }
-            if !ws(i) {
-                inked = across;
-            }
-            // (an opportunity counts where the line to it fits)
-            if wraps(i) && inked <= maxw {
+            // MEASURED (golden dwrite, layout-breaks): the opportunity after a first cluster
+            // wider than the line counts
+            if wraps(i) {
                 chance = Some(i + 1);
             }
         }
