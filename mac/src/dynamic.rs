@@ -1450,7 +1450,9 @@ impl Run {
         if fresh || self.disk.is_none() {
             self.disk = Some(Vec::new());
         }
-        self.stream = Some(Stream { appends: mode == "a", ..Stream::new(Target::File, writes) });
+        // (a stream that appends starts at the end)
+        let offset = if mode == "a" { self.disk.as_ref().map_or(0, Vec::len) } else { 0 };
+        self.stream = Some(Stream { appends: mode == "a", offset, ..Stream::new(Target::File, writes) });
     }
 
     /// Writes to where the stream writes.
