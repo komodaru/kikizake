@@ -194,7 +194,6 @@ pixel	64	dibits-8-32
 plgformat	32	plgblt-cross-bpp24
 plgformat	64	plgblt-cross-bpp24
 stretch	32	ht-random-10
-stretch	32	ht-random-13
 stretch	32	ht-random-14
 stretch	32	ht-random-17
 stretch	32	ht-random-18

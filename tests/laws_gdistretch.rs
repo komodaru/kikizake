@@ -920,6 +920,11 @@ fn small_packed_reduce_to_16() {
     check_packed(PackedCase::To565, 5940, [0x10fc8f70, 0x85a5bd3f, 0x62a782ce, 0xff9e46ff]);
 }
 
+#[test]
+fn small_packed_enlarge_to_24() {
+    check_packed(PackedCase::To24, 5940, [0x7ed9d92a, 0x1e6a4941, 0x5f94f558, 0x5ff52c88]);
+}
+
 #[derive(Clone, Copy)]
 enum PackedCase {
     Enlarge,
@@ -929,6 +934,7 @@ enum PackedCase {
     VerticalTo8,
     To555,
     To565,
+    To24,
 }
 
 fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
@@ -950,6 +956,7 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
             let (bits, colors) = match case {
                 PackedCase::Enlarge | PackedCase::Reduce => (4, pal.clone()),
                 PackedCase::To555 | PackedCase::To565 => (16, Vec::new()),
+                PackedCase::To24 => (24, Vec::new()),
                 _ if kind >= 2 => (8, (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()),
                 _ => (8, kikizake::model::gdi::default_palette(8)),
             };
@@ -962,7 +969,7 @@ fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
                     for w in 1..=12 {
                         for h in 1..=12 {
                             let selected = match case {
-                                PackedCase::Enlarge => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                PackedCase::Enlarge | PackedCase::To24 => w >= sw && h >= sh && (w, h) != (sw, sh),
                                 PackedCase::Reduce | PackedCase::BothTo8 => w < sw && h < sh,
                                 PackedCase::HorizontalTo8 => w < sw && h == sh,
                                 PackedCase::VerticalTo8 => w == sw && h < sh,
