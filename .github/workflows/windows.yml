@@ -48,6 +48,8 @@ on:
       - 'tests/d2d_winding_intersection.py'
       - 'tests/d2d_tessellation_ears.py'
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
+      - 'tests/fixtures/d3d7_hal_lines.txt'
+      - 'tests/d3d7_hal_lines.py'
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_centered_transform.txt'
       - 'tests/fixtures/d2d_linear_clamp_phase.txt'
@@ -198,6 +200,9 @@ jobs:
       - name: Verify Direct2D linear sampling under clipping and translation
         if: github.event_name == 'pull_request'
         run: python tests/d2d_linear_span_phase.py exe
+      - name: Verify Direct3D 7 HAL line masks
+        if: github.event_name == 'pull_request'
+        run: python tests/d3d7_hal_lines.py exe
       - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
         if: github.event_name == 'pull_request'
         shell: pwsh

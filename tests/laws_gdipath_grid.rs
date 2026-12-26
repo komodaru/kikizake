@@ -4,6 +4,57 @@ use std::f64::consts::{FRAC_PI_4, SQRT_2};
 
 type Point = (i32, i32);
 
+/// The six point lists per prefix cover both sides of the minimum count
+/// and both endpoint relations. Compare every type byte and both positions.
+#[test]
+fn short_poly_paths() {
+    use kikizake::{case::parse_cases, model::run_case};
+    for (prefix, pos) in [("", "1 1"), ("moveto 0 2 4", "2 4"), ("lineto 0 3 6", "3 6")] {
+        let prior_line = prefix.starts_with("lineto");
+        for api in ["polyline", "polygon"] {
+            for points in [vec![], vec!["7 2"], vec!["7 2", "10 5"], vec!["7 2", pos],
+                           vec!["7 2", "10 5", "7 8"], vec!["7 2", "10 5", pos]] {
+                for tail in ["", "lineto 0 12 12"] {
+                    let input = format!("case short\ndib 0 16 16 32\nmoveto 0 1 1\nbeginpath 0\n{prefix}\n{api} 0 {}\ngetpos 0\n{tail}\nendpath 0\ngetpath 0\ngetpos 0\nend\n", points.join(" "));
+                    let out = run_case(&parse_cases(&input)[0]).unwrap();
+                    let ok = points.len() >= 2;
+                    let mut path = Vec::new();
+                    if prior_line {
+                        path.extend(["pt 1 1 6".to_owned(), "pt 3 6 2".to_owned()]);
+                    }
+                    if ok {
+                        path.push("pt 7 2 6".to_owned());
+                        if points.len() == 3 {
+                            path.push("pt 10 5 2".to_owned());
+                        }
+                        let ty = if api == "polygon" { 3 } else { 2 };
+                        path.push(format!("pt {} {ty}", points.last().unwrap()));
+                    }
+                    let mut expected = vec!["pos 0 0".to_owned(), "beginpath 1".to_owned()];
+                    if !prefix.is_empty() {
+                        expected.push(if prior_line { "ret 1" } else { "pos 1 1" }.to_owned());
+                    }
+                    expected.push(format!("ret {}", u8::from(ok)));
+                    expected.push(format!("pos {pos}"));
+                    if !tail.is_empty() {
+                        expected.push("ret 1".into());
+                        let continues = if ok { api == "polyline" && points.last() == Some(&pos) } else { prior_line };
+                        if !continues {
+                            path.push(format!("pt {pos} 6"));
+                        }
+                        path.push("pt 12 12 2".into());
+                    }
+                    expected.push("endpath 1".into());
+                    expected.push(format!("path {}", path.len()));
+                    expected.extend(path);
+                    expected.push(format!("pos {}", if tail.is_empty() { pos } else { "12 12" }));
+                    assert_eq!(out, expected, "{input}");
+                }
+            }
+        }
+    }
+}
+
 /// Angles in eighths of a turn. At these angles and half-spans all
 /// lookup values fall on table nodes. Partial arcs use the endpoint
 /// tangents and the circular handle length 4/3 tan(span/4).
