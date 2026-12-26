@@ -2473,7 +2473,10 @@ impl Gdi {
                         let ty = py.wrapping_sub(d.org.1).rem_euclid(p.h);
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
-                            let lit = if pat && p.bpp == 24 && d.s.pal.as_slice() == [0, 0xffffff] && matches!(idx, 0xf0 | 0x5a) {
+                            let lit = if pat && matches!(idx, 0xf0 | 0x5a)
+                                && (p.bpp == 24 || (p.bpp == 32 && !p.f565))
+                                && matches!(d.s.pal.as_slice(), [0, 0xffffff] | [0xffffff, 0])
+                            {
                                 hit(clause::GDI_FMT_MONO24);
                                 let phase = match (idx, p.w, p.h) {
                                     (0xf0, 8, 8) => mono24::Phase::Copy8,

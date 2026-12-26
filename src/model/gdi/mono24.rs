@@ -1,4 +1,4 @@
-//! GDI.FMT.MONO24: 24-bit DIB brushes on a black/white 1-bit DIB.
+//! GDI.FMT.MONO24: BGR and BGRX DIB brushes on a black/white 1-bit DIB.
 //! The three contributions were separated by testing colors on both sides of
 //! the observed transitions. Their maxima sum to 65535. The upper byte selects
 //! a level in the 16 by 16 tile, including equality at the threshold.
