@@ -1302,3 +1302,71 @@ fn two_axis_reduction_rounding() {
         assert_eq!(hash, expected);
     }
 }
+
+/// x86 #655. Fold all 32 rows in picture order. Each block of dimensions
+/// starts with seed one. The second run forces a red/blue checker.
+#[test]
+fn color16_to_mono_halftone() {
+    use kikizake::model::{Fitted, ModelContext};
+    use kikizake::model::gdi::default_palette;
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (mixed, hashes) in [
+            (false, [0xa48430f6u32, 0xe91ac3e2, 0xb3dd33e1, 0xbf149829]),
+            (true, [0x12f7f28f, 0x29b35fa8, 0xc46978a0, 0x6e8f3824]),
+        ] {
+            for (kind, want) in hashes.into_iter().enumerate() {
+                let green6 = kind >= 2;
+                let checker = kind % 2 == 1;
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(32, 32, 1, false, !checker, default_palette(1)));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                let mut seed = 0u32;
+                let mut hash = 0u32;
+                for sw in 1..=12 {
+                    for sh in 1..=12 {
+                        for w in 1..=12 {
+                            for h in 1..=12 {
+                                let selected = if mixed {
+                                    (w - sw) * (h - sh) < 0
+                                } else {
+                                    w >= sw && h >= sh && (w, h) != (sw, sh)
+                                };
+                                if !selected {
+                                    continue;
+                                }
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                let mut src = Surf::new(sw, sh, 16, green6, !checker, Vec::new());
+                                for y in 0..sh {
+                                    for x in 0..sw {
+                                        let mut v = rng.next() & 0xffff;
+                                        if checker && (sw / 2 - 1..=sw / 2).contains(&x)
+                                            && (sh / 2 - 1..=sh / 2).contains(&y)
+                                        {
+                                            v = if (x ^ y) & 1 != 0 { 31 } else if green6 { 0xf800 } else { 0x7c00 };
+                                        }
+                                        src.set(x, y, v);
+                                    }
+                                }
+                                g.slots[1] = Some(Slot::new(src));
+                                let dx = i32::try_from(rng.next() & 15).unwrap();
+                                let dy = i32::try_from(rng.next() & 15).unwrap();
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0xa5);
+                                }
+                                assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                for &byte in g.slots[0].as_ref().unwrap().s.rows.iter().flatten() {
+                                    hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(seed, if mixed { 8712 } else { 5940 });
+                assert_eq!(hash, want, "{mixed} {kind}");
+            }
+        }
+    });
+}

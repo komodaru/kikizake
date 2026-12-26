@@ -99,6 +99,39 @@ impl Pass {
     }
 }
 
+// x86 #655. A solid and the checkers against black and white resolve
+// one gray byte for each of the 98,304 RGB colors. These integer weights
+// reproduce those bytes; the decomposition into channels is not unique.
+fn gray16(pixel: u32, green6: bool) -> Option<u8> {
+    const RED: [u32; 32] = [
+        0, 0, 171, 1470, 3204, 5221, 7448, 9859,
+        12423, 15123, 17945, 20885, 23927, 27071, 30304, 33624,
+        37032, 40514, 44068, 47701, 51398, 55162, 58991, 62881,
+        66832, 70846, 74909, 79030, 83204, 87428, 91705, 95680,
+    ];
+    const GREEN: [u32; 64] = [
+        0, 0, 0, 0, 337, 1459, 2881, 4507,
+        6289, 8209, 10244, 12388, 14624, 16949, 19351, 21832,
+        24385, 27001, 29684, 32427, 35229, 38086, 41001, 43960,
+        46973, 50035, 53145, 56294, 59492, 62729, 66011, 69336,
+        72696, 76094, 79530, 83008, 86514, 90064, 93643, 97256,
+        100903, 104581, 108296, 112036, 115811, 119614, 123452, 127314,
+        131206, 135128, 139077, 143058, 147061, 151094, 155151, 159234,
+        163345, 167481, 171641, 175825, 180039, 184273, 187837, 187837,
+    ];
+    const BLUE: [u32; 32] = [
+        0, 0, 64, 562, 1221, 1989, 2843, 3760,
+        4737, 5768, 6842, 7965, 9122, 10324, 11554, 12824,
+        14117, 15445, 16803, 18184, 19596, 21031, 22491, 23976,
+        25484, 27013, 28560, 30133, 31725, 33336, 34967, 36481,
+    ];
+    let at = |table: &[u32], index| table.get(usize::try_from(index).ok()?).copied();
+    let r = at(&RED, (pixel >> if green6 { 11 } else { 10 }) & 31)?;
+    let g = at(&GREEN, (pixel >> if green6 { 5 } else { 4 }) & if green6 { 63 } else { 62 })?;
+    let b = at(&BLUE, pixel & 31)?;
+    u8::try_from(r.wrapping_add(g).wrapping_add(b) / 1250).ok()
+}
+
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
     // A solid 7 and a solid 14 light 180 positions each. A checker
     // with black distinguishes their gray bytes before filtering.
@@ -110,7 +143,8 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
         && (sw < w || sh < h);
     let vga = !src.ddb && src.bpp == 4 && src.pal == super::default_palette(4)
         && mono(dest) && sw <= w && sh <= h && (sw, sh) != (w, h);
-    if !(vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw < w || sh < h);
+    if !(color16 || vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
     {
@@ -120,8 +154,13 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     let mut pixels = Vec::new();
     for j in 0..sh {
         for i in 0..sw {
-            let index = usize::try_from(src.get(i, j)).ok()?;
-            pixels.push([*gray.get(index)?; 3]);
+            let pixel = src.get(i, j);
+            let value = if color16 {
+                gray16(pixel, src.f565)?
+            } else {
+                *gray.get(usize::try_from(pixel).ok()?)?
+            };
+            pixels.push([value; 3]);
         }
     }
     let mild = sw.saturating_mul(2) <= w.saturating_mul(3).saturating_add(1)
@@ -171,7 +210,9 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             out.set(i, j, pixel);
         }
     }
-    if vga {
+    if color16 {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_RGB16MONO);
+    } else if vga {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_VGAMONO);
     } else if indexed {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO8);
@@ -186,4 +227,45 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
         }
     }
     Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{gray16, threshold};
+
+    /// DIB-order bytes for every position of the 16x16 screen in the x86
+    /// solid, black-checker and white-checker probes.
+    #[test]
+    fn mono_input_colors() {
+        let tiles: Vec<_> = (0..=255i64).map(|v| {
+            let mut bytes = [0u8; 32];
+            for y in 0..16 {
+                for x in 0..16 {
+                    if (v << 4) + (v >> 4) >= threshold(x, y) {
+                        bytes[usize::try_from(2 * y + x / 8).unwrap()] |= 0x80 >> (x % 8);
+                    }
+                }
+            }
+            bytes
+        }).collect();
+        let mut solid = 0u32;
+        let mut checker = 0u32;
+        for green6 in [false, true] {
+            for pixel in 0..=65535 {
+                let level = usize::from(gray16(pixel, green6).unwrap());
+                for b in tiles[level] {
+                    solid = solid.wrapping_mul(31).wrapping_add(u32::from(b));
+                }
+                if green6 || pixel < 32768 {
+                    for mean in [level.div_ceil(2), (level + 256) / 2] {
+                        for b in tiles[mean] {
+                            checker = checker.wrapping_mul(31).wrapping_add(u32::from(b));
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(solid, 0x819e99b4);
+        assert_eq!(checker, 0xa6293a19);
+    }
 }
