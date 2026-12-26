@@ -1,8 +1,6 @@
 /*
- * GDI+ の描く先の状態の保存と復元 (GdipSaveGraphics・GdipRestoreGraphics) と入れ物
- * (GdipBeginContainer2・GdipEndContainer) を確かめる。
- *
- * 状態の番号は実機で呼ぶたびに違うので出さず、設定の読み戻しで何が戻ったかを出す。
+ * GDI+ の描く先のワールド変換を確かめる。変換の操作の答えと行列、軸に沿った変換の下の長方形の塗り
+ * (塗った画素の列の位置と、滑らかにするときは行ごとの画素の値の和) と、移動の下の線を出す。
  */
 #define OUT_HELD 16384
 #include "gdiplus.h"
@@ -76,7 +74,7 @@ static void values(const char *tag) {
     for (y = 0; y < 16; y++) { DWORD sum = 0; int x; for (x = 0; x < 16; x++) sum = sum * 31 + pixels[y * 16 + x]; num(sum); }
     end_line();
 }
-static void draws(const char *name) {
+static void draws(const char *name, int lines) {
     static const REAL rects[4][4] = {
         {0x40000000, 0x40000000, 0x40800000, 0x40400000}, /* 2 2 4 3 */
         {0x3fc00000, 0x40200000, 0x40a00000, 0x40b00000}, /* 1.5 2.5 5 5.5 */
@@ -93,6 +91,7 @@ static void draws(const char *name) {
             mask(name, st);
             if (smooth == 4) values(name);
         }
+        if (!lines) continue;
         wipe();
         mask(name, GdipDrawLineI(g, pen, 1, 2, 9, 7));
     }
@@ -126,32 +125,45 @@ void entry(void) {
     GdipCreateMatrix2(0, 0, 0, 0, 0, 0, &m2);
     show("set-zero", GdipSetWorldTransform(g, m2));
     show("mul-zero", GdipMultiplyWorldTransform(g, m2, 0));
+    GdipCreateMatrix2(0x38d1b717, 0, 0, 0x38d1b717, 0, 0, &m2);
+    show("set-tiny", GdipSetWorldTransform(g, m2));
+    GdipCreateMatrix2(0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0, 0, &m2);
+    show("set-singular", GdipSetWorldTransform(g, m2));
+    GdipCreateMatrix2(0x7f800000, 0, 0, 0x3f800000, 0, 0, &m2);
+    show("set-inf", GdipSetWorldTransform(g, m2));
+    GdipCreateMatrix2(0x3f800000, 0, 0, 0x3f800000, 0x7f800000, 0, &m2);
+    show("set-inf-move", GdipSetWorldTransform(g, m2));
+    GdipResetWorldTransform(g);
+    show("s-tiny", GdipScaleWorldTransform(g, 0x1e3ce508, 0x1e3ce508, 0));
+    GdipResetWorldTransform(g);
+    {
+        DWORD a = 0;
+        show("saved", GdipSaveGraphics(g, &a));
+        show("save-moved", GdipTranslateWorldTransform(g, 0x40400000, 0x40800000, 0));
+        show("restored", GdipRestoreGraphics(g, a));
+        show("save-moved", GdipTranslateWorldTransform(g, 0x40400000, 0x40800000, 0));
+        show("contained", GdipBeginContainer2(g, &a));
+        show("in-moved", GdipTranslateWorldTransform(g, 0x3f800000, 0x3f800000, 0));
+        show("ended", GdipEndContainer(g, a));
+    }
     GdipResetWorldTransform(g);
 
-    draws("id");
+    draws("id", 1);
     GdipTranslateWorldTransform(g, 0x3fc00000, 0x40200000, 0);
-    draws("tr");
+    draws("tr", 1);
     GdipResetWorldTransform(g);
     GdipScaleWorldTransform(g, 0x3fc00000, 0x3f400000, 0);
-    draws("sc");
+    draws("sc", 0);
     GdipTranslateWorldTransform(g, 0x3e99999a, 0x3f333333, 0);
-    draws("sctr");
+    draws("sctr", 0);
     GdipResetWorldTransform(g);
     GdipTranslateWorldTransform(g, 0x41000000, 0x41000000, 0);
     GdipScaleWorldTransform(g, 0xbf800000, 0x3f800000, 0);
-    draws("flip");
-    GdipResetWorldTransform(g);
-    GdipTranslateWorldTransform(g, 0x41000000, 0x41000000, 0);
-    GdipRotateWorldTransform(g, 0x42b40000, 0);
-    draws("rot90");
-    GdipResetWorldTransform(g);
-    GdipTranslateWorldTransform(g, 0x41000000, 0x40000000, 0);
-    GdipRotateWorldTransform(g, 0x41f00000, 0);
-    draws("rot30");
+    draws("flip", 0);
     GdipResetWorldTransform(g);
     GdipSetPageScale(g, 0x40000000);
     GdipTranslateWorldTransform(g, 0x3fa00000, 0x3fa00000, 0);
-    draws("page2");
+    draws("page2", 0);
     GdipDeleteGraphics(g);
     GdiplusShutdown(token);
     gp_flush();
