@@ -26,10 +26,31 @@ IMPORT void *WINAPI CreateRectRgn(int left, int top, int right, int bottom);
 IMPORT int WINAPI SelectClipRgn(void *dc, void *region);
 IMPORT void *WINAPI CreateWindowExA(DWORD ex, const char *cls, const char *name, DWORD style, int x, int y, int w, int h, void *parent, void *menu, void *instance, void *param);
 IMPORT DWORD WINAPI GdipCreateFromHWND(void *window, GPOBJ *made);
+IMPORT int WINAPI ShowWindow(void *window, int how);
+IMPORT DWORD WINAPI RegisterClassA(const void *wc);
+IMPORT int WINAPI DefWindowProcA(void *window, DWORD msg, DWORD wp, DWORD lp);
+IMPORT DWORD WINAPI GdipSetSmoothingMode(GPOBJ g, int mode);
+IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ brush, REAL x, REAL y, REAL w, REAL h);
+IMPORT DWORD WINAPI GdipCreateLineBrushI(const int *from, const int *to, DWORD first, DWORD second, int wrap, GPOBJ *brush);
+IMPORT DWORD WINAPI GdipCreateTexture(GPOBJ image, int wrap, GPOBJ *brush);
 static DWORD paint(GPOBJ g, int k, GPOBJ brush, GPOBJ pen, GPOBJ font, GPOBJ format) {
     static const REAL AT[4] = {0, 0, 0, 0};
     if (k == 0) return GdipFillRectangleI(g, brush, 3, 3, 20, 10);
     if (k == 1) return GdipDrawLineI(g, pen, 1, 2, 28, 17);
+    if (k >= 8) {
+        static const int FROM[2] = {3, 3}, TO[2] = {23, 3};
+        static DWORD cells[4] = {0xffff0000, 0xff00ff00, 0xff0000ff, 0xff808080};
+        GPOBJ other = 0, image = 0;
+        if (k == 8) { GdipSetSmoothingMode(g, 4); return GdipFillRectangleI(g, brush, 3, 3, 20, 10); }
+        if (k == 9) return GdipFillRectangle(g, brush, 0x40600000, 0x40600000, 0x41a00000, 0x41200000);
+        if (k == 10) { GdipCreateLineBrushI(FROM, TO, 0xffff0000, 0xff0000ff, 0, &other); return GdipFillRectangleI(g, other, 3, 3, 20, 10); }
+        if (k == 11) {
+            GdipCreateBitmapFromScan0(2, 2, 8, 0x26200a, (PIXEL_BYTE *)cells, &image);
+            GdipCreateTexture(image, 0, &other);
+            return GdipFillRectangleI(g, other, 3, 3, 20, 10);
+        }
+        return GdipFillRectangleI(g, brush, 0, 0, 40, 40);
+    }
     GdipSetTextRenderingHint(g, k - 2);
     return GdipDrawString(g, u"Ag", -1, font, AT, format, brush);
 }
@@ -60,18 +81,24 @@ void entry(void) {
         GdipDrawString(g, u"Ag", -1, font, AT, format, brush);
     }
     {
+        static DWORD wc[10];
         void *screen = GetDC(0);
         void *stage = CreateCompatibleDC(screen);
-        void *window = CreateWindowExA(0, "STATIC", "probe", 0x90000000u, 0, 0, 64, 64, 0, 0, 0, 0);
+        void *window;
+        wc[1] = (DWORD)DefWindowProcA;
+        wc[9] = (DWORD)"probe";
+        RegisterClassA(wc);
+        window = CreateWindowExA(0, "probe", "probe", 0x00cf0000u, 0, 0, 200, 200, 0, 0, 0, 0);
         void *ddb = CreateCompatibleBitmap(screen, 32, 32);
         void *clip = CreateRectRgn(5, 4, 18, 12);
+        ShowWindow(window, 5);
         int where;
         bitmap = CreateDIBSection(0, info, 0, &bits, 0, 0);
         SelectObject(dc, bitmap);
         SelectObject(stage, ddb);
         SetLastError(MARK);
         for (where = 0; where < 5; where++)
-        for (b = 0; b < 2; b++) for (c = 0; c < 2; c++) for (k = 0; k < 8; k++) {
+        for (b = 0; b < 2; b++) for (c = 0; c < 2; c++) for (k = 0; k < 13; k++) {
             GPOBJ g = 0, brush = 0, pen = 0;
             DWORD st = 0, st2 = 0;
             DWORD *px = (DWORD *)bits;
