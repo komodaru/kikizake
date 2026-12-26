@@ -40,7 +40,8 @@ static void show(const char *name, NSString *string) {
 }
 
 // What the capital sigma becomes around a code point: bit 0, final after `c` alone (`cΣ`); bit 1,
-// final after a capital and `c` (`ΑcΣ`); bit 2, final before `c` and a capital (`ΑΣcΑ`).
+// final after a capital and `c` (`ΑcΣ`); bit 2, final before `c` and a capital (`ΑΣcΑ`); bit 3, final
+// after a digit and `c` (`1cΣ`), which tells a letter from what the sigma looks past.
 static int final_sigma(NSString *string, NSUInteger at) { return [[string lowercaseString] characterAtIndex:at] == 0x03c2; }
 
 static int context(const unichar *one, NSUInteger length) {
@@ -64,6 +65,12 @@ static int context(const unichar *one, NSUInteger length) {
     text[n++] = 0x0391;
     NSString *before = [[NSString alloc] initWithCharacters:text length:n];
     answer |= final_sigma(before, 1) << 2;
+    n = 0;
+    text[n++] = 0x0031;
+    for (NSUInteger i = 0; i < length; i++) text[n++] = one[i];
+    text[n++] = 0x03a3;
+    NSString *digit = [[NSString alloc] initWithCharacters:text length:n];
+    answer |= final_sigma(digit, [digit length] - 1) << 3;
     return answer;
 }
 
@@ -98,6 +105,15 @@ int main(void) {
         show("sigma-17", [@"ΑΣ 'Α" lowercaseString]);
         show("sigma-18", [@"𐐀'Σ" lowercaseString]);
         show("sigma-19", [@"Α\u0301Σ\u0301Α" lowercaseString]);
+        show("sigma-20", [@"İ'Σ" lowercaseString]);
+        show("sigma-21", [@"İİΣ" lowercaseString]);
+        show("sigma-22", [@"İ'İΣ" lowercaseString]);
+        show("sigma-23", [@"1İ̇Σ" lowercaseString]);
+        show("sigma-24", [@"ΑİΑΣ" lowercaseString]);
+        show("sigma-25", [@"İ 'Σ" lowercaseString]);
+        show("sigma-26", [@"ΑΣ'İ" lowercaseString]);
+        show("sigma-27", [@"'ΣΑ" lowercaseString]);
+        show("sigma-28", [@"'Σ'" lowercaseString]);
         show("nul", @"a\0b");
         show("utf8", [NSString stringWithUTF8String:"caf\xc3\xa9"]);
         show("bad-utf8", [NSString stringWithUTF8String:"a\xff" "b"]);
