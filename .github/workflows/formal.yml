@@ -41,14 +41,16 @@ jobs:
       - name: Kani proofs of the macOS specification
         run: |
           set -o pipefail
-          cargo kani -p kikizake-mac 2>&1 | tee mac.log
+          cargo kani -p kikizake-mac -j --output-format=terse 2>&1 | tee mac.log
           grep -E "^Complete - $(grep -r 'kani::proof' mac/src | wc -l) successfully verified harnesses, 0 failures" mac.log | tee -a "$GITHUB_STEP_SUMMARY"
+      # (-j proves the harnesses on every core; one after another they took 12 minutes. Each
+      # output line then names its thread first.)
       - name: Kani proofs
         # (a run that verified no harness, or whose summary is missing, is a failure, not a pass:
         # a setup that stopped early or a filter that selected nothing proves nothing)
         run: |
-          cargo kani 2>&1 | tee kani.log; s=${PIPESTATUS[0]}
-          grep -E "^Checking harness|VERIFICATION|Complete -" kani.log >> "$GITHUB_STEP_SUMMARY"
+          cargo kani -j --output-format=terse 2>&1 | tee kani.log; s=${PIPESTATUS[0]}
+          grep -E "^(Thread [0-9]+: )?Checking harness|VERIFICATION|Complete -" kani.log >> "$GITHUB_STEP_SUMMARY"
           [ "$s" -eq 0 ] || exit "$s"
           grep -qE "^Complete - [1-9][0-9]* successfully verified harnesses, 0 failures" kani.log || { echo "no harness verified" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
           {
@@ -56,7 +58,7 @@ jobs:
             # The comparator checks the test framework itself and has no Windows API clause.
             printf '%s\n' comparator_question_mark comparator_exact_alternatives comparator_report_structure comparator_report_lines
           } | sort -u > expected.txt
-          sed -nE 's/^Checking harness .*::([[:alnum:]_]+)\.\.\.$/\1/p' kani.log | sort -u > checked.txt
+          sed -nE 's/^(Thread [0-9]+: )?Checking harness .*::([[:alnum:]_]+)\.\.\.$/\2/p' kani.log | sort -u > checked.txt
           comm -23 expected.txt checked.txt > missing.txt
           if test -s missing.txt; then
             echo "Registered Kani harnesses missing from the run:"
@@ -82,6 +84,13 @@ jobs:
         with:
           path: ~/.elan
           key: elan-${{ hashFiles('spec/lean/lean-toolchain') }}
+      # Lake rebuilds by the hash of each source, so an older .lake only skips the files that did
+      # not change (a warning still fails: a module that warned was never stored as built).
+      - uses: actions/cache@v6.1.0
+        with:
+          path: spec/lean/.lake
+          key: lake-${{ hashFiles('spec/lean/lean-toolchain', 'spec/lean/lakefile.toml', 'spec/lean/**/*.lean') }}
+          restore-keys: lake-
       - run: |
           test -x ~/.elan/bin/lake || curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
