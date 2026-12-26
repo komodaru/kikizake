@@ -74,10 +74,11 @@ enum Function {
     Ftell,
     Feof,
     Ferror,
+    Atexit,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 56] = [
+const FUNCTIONS: [(Function, &str); 57] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -134,11 +135,12 @@ const FUNCTIONS: [(Function, &str); 56] = [
     (Function::Ftell, "_ftell"),
     (Function::Feof, "_feof"),
     (Function::Ferror, "_ferror"),
+    (Function::Atexit, "_atexit"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 56;
-const MISSING_SLOT: u32 = 57;
-const SLOT_COUNT: usize = 58;
+const TEXT_SLOT: u32 = 57;
+const MISSING_SLOT: u32 = 58;
+const SLOT_COUNT: usize = 59;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -300,10 +302,24 @@ enum Step {
     /// printf("%ld;") of feof and of ferror
     AtEnd,
     Failed,
+    /// add what atexit(a function that puts the name, then does `after`) gave
+    Later(&'static str, After),
+}
+
+/// What a function given to atexit does after its puts.
+#[derive(Clone, Copy, Debug)]
+enum After {
+    Return,
+    /// exit(status)
+    Exit(u8),
+    /// _exit(status)
+    Quit(u8),
+    /// atexit(a function that puts "inner")
+    Register,
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 134] = [
+const CASES: [(&str, &[Step]); 143] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -438,6 +454,15 @@ const CASES: [(&str, &[Step]); 134] = [
     ("seek_past", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(4095, 0), Step::Offset, Step::Seek2(4096, 0), Step::Offset, Step::Seek2(10_000, 0), Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(20_000, 0), Step::Offset, Step::Tell, Step::AtEnd, Step::Get, Step::AtEnd]),
     ("append_tell", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Tell, Step::Offset, Step::Sent("de"), Step::Tell, Step::Offset, Step::Seek2(0, 0), Step::Tell, Step::Sent("fg"), Step::Tell, Step::Fclose, Step::Peek]),
     ("seek_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Seek2(5000, 0), Step::Offset, Step::Tell, Step::Get, Step::Offset]),
+    ("atexit_order", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts]),
+    ("atexit_exit", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts, Step::Exit(3)]),
+    ("atexit_quit", &[Step::Later("one", After::Return), Step::ExitNow(4)]),
+    ("atexit_abort", &[Step::Later("one", After::Return), Step::Puts, Step::Abort]),
+    ("atexit_again", &[Step::Later("one", After::Return), Step::Later("two", After::Exit(9)), Step::Later("three", After::Return), Step::Exit(3)]),
+    ("atexit_stops", &[Step::Later("one", After::Return), Step::Later("two", After::Quit(8)), Step::Puts, Step::Exit(3)]),
+    ("atexit_nested", &[Step::Later("one", After::Return), Step::Later("two", After::Register)]),
+    ("atexit_status", &[Step::Later("one", After::Return), Step::Add(5)]),
+    ("atexit_stream", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Later("one", After::Return)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -571,6 +596,41 @@ impl Code {
         self.put(&[0x31, 0xC0]); // xor eax, eax
         self.call(Function::Printf);
         self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// add atexit(a function that puts `name` and then does `after`); the function lies
+    /// behind a jump over it.
+    fn later(&mut self, name: &str, after: After) {
+        let mut body = Code(Vec::new());
+        // (the place where the body will be, so that its slots are right)
+        let start = self.0.len().saturating_add(5);
+        body.0.resize(start, 0);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.text(0x3D, name.as_bytes());
+        body.call(Function::Puts);
+        match after {
+            After::Return => {}
+            After::Exit(status) => {
+                body.edi(status);
+                body.call(Function::Exit);
+            }
+            After::Quit(status) => {
+                body.edi(status);
+                body.call(Function::ExitNow);
+            }
+            After::Register => body.later("inner", After::Return),
+        }
+        body.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        self.put(&function);
+        // lea rdi, [rip - the function and this instruction]
+        self.put(&[0x48, 0x8D, 0x3D]);
+        let back = u32::try_from(function.len().saturating_add(7)).unwrap_or(u32::MAX);
+        self.put(&back.wrapping_neg().to_le_bytes());
+        self.call(Function::Atexit);
+        self.take();
     }
 
     /// mov rdi, r15: the stream
@@ -991,6 +1051,7 @@ impl Code {
                 self.put(&[0x48, 0x63, 0xF0]);
                 self.show(b"%ld;");
             }
+            Step::Later(name, after) => self.later(name, after),
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
@@ -1187,6 +1248,8 @@ struct Run {
     kept: bool,
     /// the entry that was put into envp
     environment: Option<&'static str>,
+    /// what atexit was given, the last one last
+    later: Vec<(&'static str, After)>,
     /// the stream's file, when it is there, and the open stream
     disk: Option<Vec<u8>>,
     stream: Option<Stream>,
@@ -1519,6 +1582,23 @@ impl Run {
     }
 
     /// What exit and abort write: stdout, then the other streams.
+    /// exit: the functions of atexit, the last first, then what the streams hold.
+    fn exit(&mut self, mut status: u32) -> String {
+        while let Some((name, after)) = self.later.pop() {
+            self.print(name.as_bytes());
+            self.print(b"\n");
+            match after {
+                After::Return => {}
+                // (exit in such a function goes on with the ones that are left)
+                After::Exit(new) => status = u32::from(new),
+                After::Quit(new) => return format!("exit {new}"),
+                After::Register => self.later.push(("inner", After::Return)),
+            }
+        }
+        self.leave();
+        format!("exit {}", status & 0xFF)
+    }
+
     fn leave(&mut self) {
         self.flush();
         self.empty();
@@ -1558,8 +1638,7 @@ impl Run {
             Step::Close(fd) => self.pipe.retain(|open| *open != fd),
             // (exit and abort write what stdout holds; _exit and a fault do not)
             Step::Exit(status) => {
-                self.leave();
-                return Some(format!("exit {status}"));
+                return Some(self.exit(u32::from(status)));
             }
             Step::ExitNow(status) => return Some(format!("exit {status}")),
             Step::Join => self.pipe.push(2),
@@ -1786,6 +1865,7 @@ impl Run {
                 let failed = self.stream.as_ref().is_some_and(|stream| stream.failed);
                 self.printed(&format!("{};", u8::from(failed)));
             }
+            Step::Later(name, after) => self.later.push((name, after)),
             Step::Lookup(name) => {
                 let name = name.split('=').next().unwrap_or(name);
                 let found = self.environment.and_then(|entry| {
@@ -1841,12 +1921,10 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, disk: None, stream: None };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None };
     let end = steps.iter().find_map(|step| run.step(*step));
-    if end.is_none() {
-        run.leave();
-    }
-    let mut line = end.unwrap_or_else(|| format!("exit {}", run.status & 0xFF));
+    // (returning from main is exit of the status)
+    let mut line = end.unwrap_or_else(|| run.exit(run.status));
     if !run.shown.is_empty() {
         line.push(' ');
         run.shown.iter().for_each(|byte| line.push_str(&format!("{byte:02x}")));
