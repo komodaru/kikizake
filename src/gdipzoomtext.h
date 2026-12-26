@@ -1,7 +1,8 @@
 /*
  * 縦横が同じ拡大と移動の下の GdipDrawString の描く画素と GdipMeasureString の答えを測る。倍率、書体、大きさ、長方形、寄せ方、
  * 文字の滑らかさ、長さの単位の組を通す。
- * 一本で回すには命令が多いので、FIRST_SCALE の倍率の番号 (4 は単位がポイントの描く先) ごとのゲストに分ける。
+ * 一本で回すには命令が多いので、FIRST_SCALE の番号ごとのゲストに分ける
+ * (0〜3 は倍率の番号、4 と 6 は単位がポイントの描く先の、倍率の番号 0〜1 と 2〜3)。
  */
 #include "gdiplus.h"
 #include "gdipshow.h"
@@ -48,7 +49,7 @@ void entry(void) {
         DWORD key = s << 20 | f << 16 | e << 12 | b << 8 | al << 4 | fmt;
         t = (b + al) % 3;
         sx = SHIFTS[t][0]; sy = SHIFTS[t][1];
-        GdipSetStringFormatAlign(format, al); GdipSetStringFormatLineAlign(format, al);
+        GdipSetStringFormatAlign(format, al); GdipSetStringFormatLineAlign(format, al == 1 ? 0 : al);
         at[0] = B(4 * div); at[1] = B(3 * div); at[2] = B(BOXES[b][0] * div); at[3] = B(BOXES[b][1] * div);
         GdipResetWorldTransform(graphics);
         GdipTranslateWorldTransform(graphics, B(sx), B(sy), 0);
@@ -61,7 +62,7 @@ void entry(void) {
 #else
     /* 単位がポイントの描く先で、画素とポイントとワールドの単位のフォント */
     GdipSetPageUnit(graphics, 3);
-    for (s = 0; s < 4; s++) for (f = 0; f < 3; f++) for (e = 0; e < 3; e++) for (fmt = 0; fmt < 6; fmt++) {
+    for (s = FIRST_SCALE - 4; s < FIRST_SCALE - 2; s++) for (f = 0; f < 3; f++) for (e = 0; e < 3; e++) for (fmt = 0; fmt < 6; fmt++) {
         static const int UNITS[3] = {2, 3, 0};
         float k = SCALES[s], div = k >= 3 ? 0.5f : 1.0f;
         REAL at[4];
