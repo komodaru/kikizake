@@ -1040,3 +1040,53 @@ fn plgblt_is_the_forward_texel_scan() {
     }
     assert!(checked > 10_000, "{checked} parallelograms");
 }
+
+/// Each mask in the native fixture has bit k set if style k creates a pen.
+/// All invalid type/cap/join combinations accept just PS_NULL.
+#[test]
+fn extpen_creation_grid() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiline::{self, Pen}};
+
+    let mut g = Gdi::default();
+    let mut out = Vec::new();
+    let op = |text: &str| Op { line: 1, tok: tokens(text) };
+    assert!(g.op(&op("dib 0 2 1 32"), &mut out).unwrap());
+    let old = Pen::Plain { style: 0, width: 1, color: 0xffffff };
+    let mut widths = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/extpen.txt").lines() {
+        let fields: Vec<_> = row.split_whitespace().map(|s| u32::from_str_radix(s, 16).unwrap()).collect();
+        let [width, cosmetic, round_square, flat] = fields[..] else { panic!("{row}") };
+        assert!(widths.insert(width));
+        for flags in 0i64..48 {
+            let (ty, cap, join) = (flags >> 4, flags & 3, (flags >> 2) & 3);
+            let mask = match (ty, cap, join) {
+                (2, _, _) | (_, 3, _) | (_, _, 3) => 0x20,
+                (0, _, _) => cosmetic,
+                (_, 2, _) => flat,
+                _ => round_square,
+            };
+            for kind in 0..16 {
+                let style = (ty << 16) | (join << 12) | (cap << 8) | kind;
+                let text = format!("extpen 0 {style} 0x{width:x} #123456");
+                g.slots[0].as_mut().unwrap().ext.pen = old.clone();
+                out.clear();
+                assert!(gdiline::op(&mut g, &op(&text), &mut out).unwrap());
+                let accepted = mask & (1u32 << kind) != 0;
+                let expected = if !accepted {
+                    assert_eq!(out, ["pen failed 87"], "{text}");
+                    old.clone()
+                } else {
+                    assert!(out.is_empty(), "{text}: {out:?}");
+                    if kind == 5 {
+                        Pen::Null
+                    } else {
+                        Pen::Ext { style, width: i64::from(width.cast_signed()).abs(), color: 0x123456 }
+                    }
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().ext.pen, expected, "{text}");
+            }
+        }
+    }
+    assert_eq!(widths.len(), 33);
+}
