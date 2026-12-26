@@ -7,6 +7,8 @@
 //! Where the documentation says nothing, the rule chosen is marked `MEASURED` once Windows'
 //! answers confirmed it, or the case is left `unmodeled` (only checked against Windows).
 
+mod mono24;
+
 use crate::spec::{clause, open};
 use super::{filled, filled_mut, Fail, Res};
 use crate::case::{color, num, Op};
@@ -2538,10 +2540,16 @@ impl Gdi {
                         let ty = py.wrapping_sub(d.org.1).rem_euclid(p.h);
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
-                            // MEASURED (npat-*): not the nearest color — the pixel is dithered
-                            // against the mono ordered-dither lattice at the tile position.
-                            // exact measured conversion tables (0/1.27M copy, 0/235k mixing).
-                            let lit = mono_dither_lit_conv(p.to_rgb(v), tx, ty, idx == 0xf0);
+                            let lit = if pat && p.bpp == 24 && d.s.pal.as_slice() == [0, 0xffffff] && matches!(idx, 0xf0 | 0x5a) {
+                                hit(clause::GDI_FMT_MONO24);
+                                let phase = match (idx, p.w, p.h) {
+                                    (0xf0, 8, 8) => mono24::Phase::Copy8,
+                                    _ => mono24::Phase::Normal,
+                                };
+                                phase.lit(p.to_rgb(v), tx, ty)
+                            } else {
+                                mono_dither_lit_conv(p.to_rgb(v), tx, ty, idx == 0xf0)
+                            };
                             if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
                         } else {
                             pattern.pixel(p, &d.s, v)?
