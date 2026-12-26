@@ -16,10 +16,10 @@ void entry(void) {
         const U16 *text = t ? u"Ag\u6f22" : u"Ag\u6f22 bc\nd e";
         GPOBJ f = new_font(fam, B(EMS[e]));
         DWORD base = e << 20 | t << 16;
-        for (h = 0; h <= 200; h++) {
+        for (h = 0; h <= 1024; h++) {
             REAL at[4];
             GPOBJ format = new_format(0, 0x4000);
-            at[0] = B(4); at[1] = B(-30 + h / 16.0f); at[2] = B(100); at[3] = B(0);
+            at[0] = B(4); at[1] = B(-40 + h / 16.0f); at[2] = B(100); at[3] = B(0);
             one("y", base | h, 0, text, f, at, format, 4);
         }
         for (la = 1; la <= 2; la++) for (h = 1; h <= 80; h++) {
