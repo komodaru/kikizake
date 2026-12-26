@@ -897,15 +897,32 @@ fn large_indexed_both() {
 /// nibbles next to odd destination coordinates and odd widths.
 #[test]
 fn small_packed_enlarge() {
-    check_packed(false, 5940, [0x9119f846, 0x2f6219d7, 0xbfcd1116, 0xee1f3200]);
+    check_packed(PackedCase::Enlarge, 5940, [0x9119f846, 0x2f6219d7, 0xbfcd1116, 0xee1f3200]);
 }
 
 #[test]
 fn small_packed_reduce() {
-    check_packed(true, 4356, [0x11aeb4e4, 0x8c65c8b3, 0x45bca91c, 0x37824e9c]);
+    check_packed(PackedCase::Reduce, 4356, [0x11aeb4e4, 0x8c65c8b3, 0x45bca91c, 0x37824e9c]);
 }
 
-fn check_packed(reduce: bool, count: u32, expected: [u32; 4]) {
+/// x86 #655. Each digest includes all 256 bytes of every 8 bpp DIB.
+#[test]
+fn small_packed_reduce_to_8() {
+    check_packed(PackedCase::BothTo8, 4356, [0x2a66a72c, 0xdde5e5b0, 0x5fa9d7af, 0xed409096]);
+    check_packed(PackedCase::HorizontalTo8, 792, [0xbeaf64a8, 0x7e95d32e, 0x0e3571ca, 0xc025c5e7]);
+    check_packed(PackedCase::VerticalTo8, 792, [0x527d317b, 0xac5f0967, 0x22f4952e, 0xc8aeddab]);
+}
+
+#[derive(Clone, Copy)]
+enum PackedCase {
+    Enlarge,
+    Reduce,
+    BothTo8,
+    HorizontalTo8,
+    VerticalTo8,
+}
+
+fn check_packed(case: PackedCase, count: u32, expected: [u32; 4]) {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
@@ -921,7 +938,12 @@ fn check_packed(reduce: bool, count: u32, expected: [u32; 4]) {
             let mut seed = 0u32;
             let mut hash = 0u32;
             let mut g = Gdi::new();
-            let mut dst = Slot::new(Surf::new(16, 16, 4, false, true, pal.clone()));
+            let (bits, colors) = match case {
+                PackedCase::Enlarge | PackedCase::Reduce => (4, pal.clone()),
+                _ if kind >= 2 => (8, (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()),
+                _ => (8, kikizake::model::gdi::default_palette(8)),
+            };
+            let mut dst = Slot::new(Surf::new(16, 16, bits, false, true, colors));
             dst.mode = 4;
             g.slots[0] = Some(dst);
             g.slots[1] = Some(Slot::new(Surf::new(16, 16, 4, false, true, pal)));
@@ -929,8 +951,12 @@ fn check_packed(reduce: bool, count: u32, expected: [u32; 4]) {
                 for sh in 1..=12 {
                     for w in 1..=12 {
                         for h in 1..=12 {
-                            let enlarge = w >= sw && h >= sh && (w, h) != (sw, sh);
-                            let selected = if reduce { w < sw && h < sh } else { enlarge };
+                            let selected = match case {
+                                PackedCase::Enlarge => w >= sw && h >= sh && (w, h) != (sw, sh),
+                                PackedCase::Reduce | PackedCase::BothTo8 => w < sw && h < sh,
+                                PackedCase::HorizontalTo8 => w < sw && h == sh,
+                                PackedCase::VerticalTo8 => w == sw && h < sh,
+                            };
                             if !selected {
                                 continue;
                             }
