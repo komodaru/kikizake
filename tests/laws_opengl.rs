@@ -3904,6 +3904,115 @@ end
 }
 
 #[test]
+fn selection_array_and_list_native_cases() {
+    use kikizake::spec::{clause, take};
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    for (name, array, list) in [
+        ("gap-select-6", true, false),
+        ("gap-select-7", true, true),
+        ("gap-select-8", true, false),
+        ("gap-select-20", false, true),
+        ("gap-select-0", false, false),
+        ("gap-list-0", false, false),
+    ] {
+        let parsed = kikizake::case::parse_cases(input_case(cases, name));
+        take();
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        let hits = take();
+        assert_eq!(got, golden_case(&golden, name), "{name}");
+        assert_eq!(hits.contains(clause::GL_SELECT_ARRAY.as_str()), array, "{name}");
+        assert_eq!(hits.contains(clause::GL_SELECT_LIST.as_str()), list, "{name}");
+    }
+}
+
+/// Every permutation of one visible triangle through each array path in both modes.
+/// The identity matrices map the three coordinates to integer points of the 16x16 viewport.
+#[test]
+fn selection_array_orders() {
+    let vertices = ["-0.5 -0.5", "0.5 -0.5", "-0.5 0.5"];
+    let window = ["4 4", "12 4", "4 12"];
+    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+        let [i, j, k] = order;
+        let expected = order.map(|n| window[n]).join(" ");
+        for (array, draw) in [
+            (order.map(|n| vertices[n]), "gl glDrawArrays 4 0 3".to_string()),
+            (vertices, format!("glp glDrawElements iii 4 3 0x1401 ub {i} {j} {k}")),
+            (vertices, format!("gl glBegin 4\ngl glArrayElement {i}\ngl glArrayElement {j}\ngl glArrayElement {k}\ngl glEnd")),
+        ] {
+            let coords = array.join(" ");
+            let input = format!("case array-order
+glctx 32 choose 0x38 0 32 0 0 32 8
+glp glVertexPointer iii 2 0x1406 0 f {coords}
+gl glEnableClientState 0x8074
+glp glSelectBuffer i 4 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+{draw}
+glr glRenderMode i i 0x1c00
+globuf u 4
+glp glFeedbackBuffer ii 8 1536 obuf
+glr glRenderMode i i 0x1c01
+{draw}
+glr glRenderMode i i 0x1c00
+globuf f 8
+glerr
+end
+");
+            let cases = kikizake::case::parse_cases(&input);
+            let got = kikizake::model::run_case(&cases[0]).unwrap();
+            let polygon = format!("obuf 1795 3 {expected}");
+            assert_eq!(&got[1..], ["ret 0", "ret 1", "obuf 1 2147482496 2147482496 7",
+                "ret 0", "ret 8", &polygon, "glerr 0"], "{order:?} {draw}");
+        }
+    }
+}
+
+/// Each of the three calls uses either one list or one unsigned byte in glCallLists.
+/// Try both values of the pushed and replacement names, including equal names.
+#[test]
+fn selection_nested_list_names() {
+    for outer in ["gl glCallList 2", "glp glCallLists ii 1 0x1401 ub 2"] {
+        let calls = ["gl glCallList 1", "glp glCallLists ii 1 0x1401 ub 1"];
+        for nested in calls {
+            for last in calls {
+                for (a, b) in [(0, 0), (0, 9), (9, 0), (9, 9)] {
+                    let input = format!("case select-lists
+glctx 32 choose 0x38 0 32 0 0 32 8
+glp glVertexPointer iii 2 0x1406 0 f -0.5 -0.5 0.5 -0.5 -0.5 0.5
+gl glEnableClientState 0x8074
+gl glNewList 1 0x1300
+gl glDrawArrays 4 0 3
+gl glEndList
+gl glNewList 2 0x1300
+gl glPushName {a}
+{nested}
+gl glEndList
+glp glVertexPointer iii 2 0x1406 0 f 2 2 3 2 2 3
+glp glSelectBuffer i 10 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+{outer}
+gl glLoadName {b}
+{last}
+glr glRenderMode i i 0x1c00
+globuf u 10
+glerr
+end
+");
+                    let cases = kikizake::case::parse_cases(&input);
+                    let got = kikizake::model::run_case(&cases[0]).unwrap();
+                    let words = format!("obuf 2 2147482496 2147482496 7 {a} 2 2147482496 2147482496 7 {b}");
+                    assert_eq!(&got[1..], ["ret 0", "ret 2", &words, "glerr 0"], "{input}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn feedback_rectangles_follow_polygon_mode() {
     for (mode, count, words) in [
         (0x1b02, 16, "1795 3 4 4 12 4 12 12 1795 3 12 12 4 12 4 4"),

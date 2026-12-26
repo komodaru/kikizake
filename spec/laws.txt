@@ -1215,6 +1215,9 @@ src/proofs.rs::selection_stack_preserves_every_unwritten_name kani GL.SELECT
 src/proofs.rs::feedback_keeps_the_maximal_prefix_within_capacity kani GL.SELECT
 src/proofs.rs::selection_depths_preserve_extrema_and_first_hit kani GL.SELECT
 tests/laws_opengl.rs::selection_writes_only_the_prefix_that_fits pbt GL.SELECT
+tests/laws_opengl.rs::selection_array_and_list_native_cases native GL.SELECT.ARRAY GL.SELECT.LIST
+tests/laws_opengl.rs::selection_array_orders exhaustive GL.SELECT.ARRAY | six vertex orders of the z=0 triangle at (-0.5,-0.5), (0.5,-0.5), (-0.5,0.5) x DrawArrays, byte DrawElements, ArrayElement x selection with name 7 and unlit 2D feedback on a 16x16 viewport
+tests/laws_opengl.rs::selection_nested_list_names exhaustive GL.SELECT.LIST | one compiled visible triangle with its client array replaced by an invisible triangle x three independent choices of CallList or single-byte CallLists x pushed and replacement names in {0,9} with outer name 7
 tests/laws_opengl.rs::light_translation_scales_with_the_homogeneous_component pbt GL.LIGHT.STATE
 src/proofs.rs::signed_light_colors_preserve_sign_and_half_step_symmetry kani GL.LIGHT.STATE
 src/proofs.rs::d3d_copy_resource_copies_every_subresource_and_sample_plane kani D3DRES.COPY D3DRES.COPY.SAMPLES D3DRES.COPY.IGNORED
