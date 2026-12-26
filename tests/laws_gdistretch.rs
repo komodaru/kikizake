@@ -983,6 +983,112 @@ fn large_indexed_both() {
     }
 }
 
+/// x86 #655. Each input is measured as a packed DIB and as expanded RGB.
+/// Fold row-major destination indices (4 bpp) or RGB words (32 bpp).
+#[test]
+fn small_mixed_checks() {
+    check_mixed(MixedCase::Mild, 11176, [
+        (0x2735f769, 0xe6ef2df0), (0x32f07a57, 0x7e4b0000),
+        (0xc334329a, 0x715d63d3), (0x065dd581, 0xedb9edd4),
+    ]);
+}
+
+#[test]
+fn small_mixed_area() {
+    check_mixed(MixedCase::AreaLoss, 16848, [
+        (0xa10809b1, 0x45ca1fb0), (0x18ddeda2, 0xadb70000),
+        (0xc4be7161, 0x9f10d8a0), (0x5b9def42, 0xc4fe909f),
+    ]);
+}
+
+#[test]
+fn small_mixed_strong() {
+    check_mixed(MixedCase::Strong, 6824, [
+        (0x8e7660f5, 0xec8e4efd), (0x97ee4822, 0xf7140000),
+        (0x1639a72f, 0x8fe1c915), (0x63b31a27, 0x5ec72be1),
+    ]);
+}
+
+#[derive(PartialEq, Eq)]
+enum MixedCase {
+    AreaLoss,
+    Mild,
+    Strong,
+}
+
+fn check_mixed(group: MixedCase, count: u32, hashes_by_pattern: [(u32, u32); 4]) {
+    use kikizake::model::{Fitted, ModelContext};
+    use kikizake::model::gdi::default_palette;
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut seed = 0u32;
+        for (kind, (hash4, hash32)) in hashes_by_pattern.into_iter().enumerate() {
+            let mut pal = default_palette(4);
+            if kind == 2 {
+                // Equal 4R+8G+B on opposite diagonals.
+                pal[0] = 0x320000;
+                pal[1] = 0x0000c8;
+            } else if kind == 3 {
+                pal = (0..16).map(|i| (i * 0x1379b1) & 0xffffff).collect();
+            }
+            let dst = if kind == 3 { pal.clone() } else { default_palette(4) };
+            let mut hashes = [0u32; 4];
+            let mut g = Gdi::new();
+            g.slots[0] = Some(Slot::new(Surf::new(16, 16, 4, false, true, dst)));
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 32, false, true, Vec::new())));
+            g.slots[0].as_mut().unwrap().mode = 4;
+            g.slots[1].as_mut().unwrap().mode = 4;
+            let mut packed = Surf::new(16, 16, 4, false, true, pal.clone());
+            let mut rgb = Surf::new(16, 16, 32, false, true, Vec::new());
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in 1..=12 {
+                        for h in 1..=12 {
+                            if (sw - w) * (sh - h) >= 0 {
+                                continue;
+                            }
+                            let case = if sw * sh > w * h {
+                                MixedCase::AreaLoss
+                            } else if 2 * sw >= 3 * w + 2 || 2 * sh >= 3 * h + 2 {
+                                MixedCase::Strong
+                            } else {
+                                MixedCase::Mild
+                            };
+                            if case != group {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            for byte in packed.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0] & if matches!(kind, 1 | 2) { 0x11 } else { 0xff };
+                            }
+                            for y in 0..sh {
+                                for x in 0..sw {
+                                    rgb.set(x, y, pal[usize::try_from(packed.get(x, y)).unwrap()]);
+                                }
+                            }
+                            g.slots[2] = Some(Slot::new(packed.clone()));
+                            g.slots[3] = Some(Slot::new(rgb.clone()));
+                            for (i, hash) in hashes.iter_mut().enumerate() {
+                                let d = i % 2;
+                                assert!(g.stretch(d, 0, 0, w, h, 2 + i / 2, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[d].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        *hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hashes, [hash4, hash32, hash4, hash32], "{kind}");
+        }
+        assert_eq!(seed, count);
+    });
+}
+
 /// x86 #655. The two source tables use a spread of the RGB332 cube
 /// and a custom table with 4R+8G+B equal for the first two colors.
 #[test]
@@ -1142,6 +1248,106 @@ fn small_enlargements(input: u32, output: u32, checker: bool, hashes: [u32; 4]) 
 #[test]
 fn small_16_checker() {
     small_checker(16, 1025, 0x19e63551);
+}
+
+/// Windows x86 #655. Top-down DIBs, 32-byte stride, complete palettes.
+/// Hash the active indices in row order over every mixed extent through 12.
+#[test]
+fn small_mixed_index8() {
+    check_index_mixed(8, 8, [
+        [0x505639fc, 0xb1667d99, 0x4cd15773, 0xbf278fbe],
+        [0x0815a2b5, 0x9a992d5f, 0x932df195, 0x21ba8bbd],
+    ]);
+}
+
+#[test]
+fn small_mixed_8_to_16() {
+    check_index_mixed(8, 16, [
+        [0x4e8aca6b, 0xf1801273, 0xbb0c3a20, 0x71e27ebd],
+        [0x8abe4886, 0x085cced2, 0x531e6d8a, 0xd775da68],
+    ]);
+}
+
+#[test]
+fn small_mixed_16_to_8() {
+    check_index_mixed(16, 8, [
+        [0xbf7bbe5b, 0x44475a6d, 0xccacb872, 0x9af2c794],
+        [0x86de6997, 0x6db2329f, 0xed98a82d, 0x1a4131fe],
+    ]);
+}
+
+fn check_index_mixed(input: u32, bits: u32, expected_by_input: [[u32; 4]; 2]) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    let palette = |custom| if custom {
+        (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect()
+    } else {
+        kikizake::model::gdi::default_palette(8)
+    };
+    ctx.evaluate(|| {
+        for (checked, hashes) in zip_eq([false, true], expected_by_input) {
+            let mut seed = 0u32;
+            let pairs = [(false, false), (false, true), (true, false), (true, true)];
+            for ((source, dest), expected) in zip_eq(pairs, hashes) {
+                let mut hash = 0u32;
+                let mut g = Gdi::new();
+                let colors = if bits == 8 { palette(dest) } else { Vec::new() };
+                let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, colors));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                let colors = if input == 8 { palette(source) } else { Vec::new() };
+                g.slots[1] = Some(Slot::new(Surf::new(32, 32, input, input == 16 && source, true, colors)));
+                for sw in 1..=12 {
+                    for sh in 1..=12 {
+                        for w in 1..=12 {
+                            for h in 1..=12 {
+                                if (w - sw) * (h - sh) >= 0 {
+                                    continue;
+                                }
+                                seed += 1;
+                                let mut rng = kikizake::rng::XorShift32::new(seed);
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                for byte in src.rows.iter_mut().flatten() {
+                                    *byte = rng.next().to_le_bytes()[0];
+                                }
+                                if checked && sw >= 2 && sh >= 2 {
+                                    let x = (sw - 2) / 2;
+                                    let y = (sh - 2) / 2;
+                                    for j in y..y + 2 {
+                                        for i in x..x + 2 {
+                                            let value = match input {
+                                                8 if i - x == j - y => 193,
+                                                8 => 225,
+                                                16 if (i + j) % 2 == 0 => (seed * 391) & 65535,
+                                                16 => (seed * 113) & 65535,
+                                                _ => panic!("unexpected depth"),
+                                            };
+                                            src.set(i, j, value);
+                                        }
+                                    }
+                                }
+                                for row in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                    row.fill(0);
+                                }
+                                assert!(g.stretch(0, 0, 0, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                                let image = &g.slots[0].as_ref().unwrap().s;
+                                for y in 0..h {
+                                    for x in 0..w {
+                                        let bytes = image.get(x, y).to_le_bytes();
+                                        for byte in bytes.into_iter().take(usize::try_from(bits / 8).unwrap()) {
+                                            hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(hash, expected, "{source} {dest} {checked}");
+            }
+            assert_eq!(seed, 34848);
+        }
+    });
 }
 
 #[test]

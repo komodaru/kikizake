@@ -191,11 +191,8 @@ pixel	64	dibits-8-16
 pixel	64	dibits-8-16565
 pixel	64	dibits-8-24
 pixel	64	dibits-8-32
-stretch	32	ht-random-0
 stretch	32	ht-random-10
-stretch	32	ht-random-12
 stretch	32	ht-random-13
-stretch	32	ht-random-14
 stretch	32	ht-random-17
 stretch	32	ht-random-18
 stretch	32	ht-random-2
@@ -216,14 +213,9 @@ stretch	32	ht-random-48
 stretch	32	ht-random-49
 stretch	32	ht-random-52
 stretch	32	ht-random-53
-stretch	32	ht-random-54
-stretch	32	ht-random-56
-stretch	32	ht-random-60
 stretch	32	ht-random-62
-stretch	32	ht-random-65
 stretch	32	ht-random-66
 stretch	32	ht-random-68
-stretch	32	ht-random-69
 stretch	32	ht-random-75
 stretch	32	ht-random-76
 stretch	32	ht-random-78
@@ -256,7 +248,6 @@ stretch	32	random-185
 stretch	32	random-190
 stretch	32	random-191
 stretch	32	random-202
-stretch	32	random-205
 stretch	32	random-21
 stretch	32	random-212
 stretch	32	random-214

@@ -65,6 +65,27 @@ pub fn halftone_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
     }).collect()
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MixedSampling {
+    Point,
+    FilterAfterDespeckle,
+    Filter,
+}
+
+fn mixed_sampling(sw: i32, sh: i32, w: i32, h: i32) -> MixedSampling {
+    // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
+    // a 2-row source reduced to one row point-samples instead, strict inequality only
+    let halved = (w > sw && h.wrapping_mul(2) < sh) || (h > sh && w.wrapping_mul(2) < sw);
+    let cap = (h < sh && h.wrapping_mul(3).wrapping_add(2) <= sh.wrapping_mul(2)) || (w < sw && w.wrapping_mul(3).wrapping_add(2) <= sw.wrapping_mul(2));
+    if halved || cap {
+        MixedSampling::Filter
+    } else if w.wrapping_mul(h) < sw.wrapping_mul(sh) {
+        MixedSampling::FilterAfterDespeckle
+    } else {
+        MixedSampling::Point
+    }
+}
+
 /// the enlargement kernel of the mixed-axis engine (MEASURED, issue #655; the shape the
 /// native impulse responses solve to): at u source pixels from the centre, x = 1 - u taken
 /// to the power 1/sqrt 2 before half a pixel, x at exactly half, x to the power sqrt 2 from
@@ -1672,6 +1693,16 @@ impl Gdi {
             (8, 16) => src.pal.len() == 256,
             _ => false,
         };
+        let mixed_format = |s: &Surf| s.bpp == 32 || (s.bpp == 4 && s.pal.len() == 16);
+        let indexed_pair = match (src.bpp, dest.s.bpp) {
+            (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
+            (8, 16) => src.pal.len() == 256,
+            (16, 8) => dest.s.pal.len() == 256,
+            _ => false,
+        };
+        let small_mixed = super::arch() == 32 && (indexed_pair || (mixed_format(src) && mixed_format(&dest.s)))
+            && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
+            && ((w > sw && sh > h) || (h > sh && sw > w));
         let small = super::arch() == 32 && small_pair
             && rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && w >= sw && h >= sh && (w > sw || h > sh) && w <= 12 && h <= 12;
@@ -1708,8 +1739,9 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
+        let small_mixed = small_mixed && !outside;
         // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !small && !small_reduction && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !small && !small_reduction && !small_mixed && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1804,7 +1836,7 @@ impl Gdi {
             if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
                 return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
             }
-            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy);
+            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, small_mixed);
         }
         let mut xw = halftone_axis(sw, w);
         let mut yw = halftone_axis(sh, h);
@@ -2169,7 +2201,7 @@ impl Gdi {
     /// engine picks single source pixels (the one at the footprint's right edge on the
     /// shrinking axis).
     #[allow(clippy::too_many_arguments)]
-    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool) -> Res<bool> {
+    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool, small_mixed: bool) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
         // MEASURED (mixed flip probes): mirrored mixed transfers are the unflipped output
@@ -2181,12 +2213,18 @@ impl Gdi {
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
-        // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
-        // a 2-row source reduced to one row point-samples instead, strict inequality only
-        let halved = (w > sw && h.wrapping_mul(2) < sh) || (h > sh && w.wrapping_mul(2) < sw);
-        let cap = (h < sh && h.wrapping_mul(3).wrapping_add(2) <= sh.wrapping_mul(2)) || (w < sw && w.wrapping_mul(3).wrapping_add(2) <= sw.wrapping_mul(2));
-        let native = halved || cap || w.wrapping_mul(h) < sw.wrapping_mul(sh);
-        if !native {
+        let sampling = mixed_sampling(sw, sh, w, h);
+        if sampling == MixedSampling::Point {
+            let mut corrected = Vec::new();
+            if small_mixed {
+                for row in 0..sh {
+                    for col in 0..sw {
+                        corrected.push(halftone_srcbytes(src, sxq(col), syq(row)));
+                    }
+                }
+                // The BGR buffer has to select the brighter diagonal by 4R + 8G + B.
+                despeckle_channels(&mut corrected, usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default(), [1, 8, 4]);
+            }
             // the mild case: single source pixels — the shrinking axis takes the last source
             // centre before the footprint's right edge, the growing one the centre sample.
             // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations an output whose
@@ -2217,7 +2255,10 @@ impl Gdi {
                             continue;
                         }
                     }
-                    let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
+                    let rx = xi.clamp(0, sw.wrapping_sub(1));
+                    let ry = yi.clamp(0, sh.wrapping_sub(1));
+                    let pos = usize::try_from(ry.wrapping_mul(sw).wrapping_add(rx)).unwrap_or_default();
+                    let sb = corrected.get(pos).copied().unwrap_or_else(|| halftone_srcbytes(src, sxq(rx), syq(ry)));
                     tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
                 }
             }
@@ -2354,8 +2395,12 @@ impl Gdi {
         }
         // the despeckle is the small sources' first step: above 2,304 pixels the mild case
         // is the plain reduced engine instead (MEASURED, issue #655)
-        if !halved && !cap && swu.wrapping_mul(shu) <= 2304 {
-            halftone_despeckle(&mut rect, swu, shu);
+        if sampling == MixedSampling::FilterAfterDespeckle && swu.wrapping_mul(shu) <= 2304 {
+            if small_mixed {
+                despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
+            } else {
+                halftone_despeckle(&mut rect, swu, shu);
+            }
         }
         // the reduction at Q^2 = 2^26 scale: each axis's shares sum to exactly 8192
         let mut frac = vec![vec![[0i64; 4]; swi]; shi];
