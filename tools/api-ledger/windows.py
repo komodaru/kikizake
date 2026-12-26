@@ -32,6 +32,7 @@ import keymap_results
 import emptyname_results
 import msgwidth_results
 import d2d_results
+import cfgmgr_results
 import menubar_results
 import shell_results
 import pipes_results
@@ -73,6 +74,7 @@ X86_PROBES = {
     "dce": (dce_results.SOURCE, dce_results.bind),
     "files": (files_results.SOURCE, files_results.bind),
     "fmt": (fmt_results.SOURCE, fmt_results.bind),
+    "cfgmgr": (cfgmgr_results.SOURCE, cfgmgr_results.bind),
     "d2d": (d2d_results.SOURCE, d2d_results.bind),
     "msgwidth": (msgwidth_results.SOURCE, msgwidth_results.bind),
     "emptyname": (emptyname_results.SOURCE, emptyname_results.bind),
