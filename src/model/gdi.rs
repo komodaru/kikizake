@@ -1599,7 +1599,7 @@ impl Gdi {
     /// an unsharp correction of (box - neighbor) >> 2 per adjacent output pixel (>> 3 when both
     /// axes shrink), all in units of 1/8192 per axis. Weights are a Bresenham split of exactly
     /// 8192 over the window by cumulative coverage, so uniform input reproduces exactly.
-    /// Except for the large 2x filter, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
+    /// Except for the large 2x through 8x filters, expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
     #[allow(clippy::too_many_arguments)]
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
@@ -1646,7 +1646,7 @@ impl Gdi {
         let sxq = |i: i32| sx.wrapping_add(i);
         let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
-        let scales = large_double::Scale::new(sw, w).zip(large_double::Scale::new(sh, h));
+        let scales = large_double::Filter::new(sw, sh, w, h);
         let large = rop.to_le_bytes()[2] == 0xcc && sw > 0 && sh > 0
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
@@ -1682,7 +1682,7 @@ impl Gdi {
                     let qx = sx.wrapping_add(sample(ti, sw, w));
                     let qy = sy.wrapping_add(sample(tj, sh, h));
                     let v = if let Some((source, axes)) = &filter {
-                        source.pixel(ti, tj, *axes)
+                        source.pixel(ti, tj, axes)
                     } else if large {
                         src.get(qx, qy) & 0xffffff
                     } else if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h {

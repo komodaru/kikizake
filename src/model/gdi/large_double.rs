@@ -1,5 +1,5 @@
-//! GDI.STRETCH.HALFTONE — the large 2x through 5x BGRX transfer (issue #655).
-use super::Surf;
+//! GDI.STRETCH.HALFTONE — the large 2x through 8x BGRX transfer (issue #655).
+use super::{Surf, halftone_enlarge_axis};
 use std::collections::BTreeSet;
 
 pub(super) struct Source<'a> {
@@ -8,6 +8,48 @@ pub(super) struct Source<'a> {
     pub(super) y: i32,
     pub(super) width: i32,
     pub(super) height: i32,
+}
+
+pub(super) enum Filter {
+    VerticalFirst(Scale, Scale),
+    HorizontalFirst(Axis, Axis),
+}
+
+impl Filter {
+    pub(super) fn new(sw: i32, sh: i32, w: i32, h: i32) -> Option<Self> {
+        let factor = |src: i32, dst: i32| (2..=8).find(|&n| src.checked_mul(n) == Some(dst));
+        let (x, y) = (factor(sw, w)?, factor(sh, h)?);
+        if x.max(y) >= 6 {
+            Some(Self::HorizontalFirst(Axis::new(x), Axis::new(y)))
+        } else {
+            Some(Self::VerticalFirst(Scale::new(x)?, Scale::new(y)?))
+        }
+    }
+}
+
+pub(super) struct Axis {
+    scale: i32,
+    phases: Vec<Vec<(i32, i64)>>,
+}
+
+impl Axis {
+    fn new(scale: i32) -> Self {
+        // Integer ratios repeat the middle source pixel's taps. Compute
+        // at most 24 rows even for a transfer clipped to a tiny window.
+        let rows = halftone_enlarge_axis(3, scale.wrapping_mul(3));
+        let n = usize::try_from(scale).unwrap_or_default();
+        Self { scale, phases: rows.into_iter().skip(n).take(n).collect() }
+    }
+
+    fn sample(&self, pos: i32, read: impl Fn(i32) -> i32) -> i32 {
+        let i = pos.wrapping_div(self.scale).wrapping_sub(1);
+        let phase = usize::try_from(pos.wrapping_rem(self.scale)).unwrap_or_default();
+        let mut sum = 4096i64;
+        for &(offset, weight) in self.phases.get(phase).into_iter().flatten() {
+            sum = sum.wrapping_add(i64::from(read(i.wrapping_add(offset))).wrapping_mul(weight));
+        }
+        i32::try_from(sum >> 13).unwrap_or_default()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -19,17 +61,13 @@ pub(super) enum Scale {
 }
 
 impl Scale {
-    pub(super) fn new(src: i32, dst: i32) -> Option<Self> {
-        if src.checked_mul(2) == Some(dst) {
-            Some(Self::Twice)
-        } else if src.checked_mul(3) == Some(dst) {
-            Some(Self::Three)
-        } else if src.checked_mul(4) == Some(dst) {
-            Some(Self::Four)
-        } else if src.checked_mul(5) == Some(dst) {
-            Some(Self::Five)
-        } else {
-            None
+    fn new(scale: i32) -> Option<Self> {
+        match scale {
+            2 => Some(Self::Twice),
+            3 => Some(Self::Three),
+            4 => Some(Self::Four),
+            5 => Some(Self::Five),
+            _ => None,
         }
     }
 
@@ -115,7 +153,7 @@ impl Source<'_> {
         true
     }
 
-    pub(super) fn pixel(&self, x: i32, y: i32, (horizontal, vertical): (Scale, Scale)) -> u32 {
+    pub(super) fn pixel(&self, x: i32, y: i32, filter: &Filter) -> u32 {
         let right = self.width.wrapping_sub(1);
         let bottom = self.height.wrapping_sub(1);
         let channel = |shift: u32| {
@@ -131,10 +169,15 @@ impl Source<'_> {
                     .wrapping_sub(read(u, v.wrapping_add(1)));
                 center.wrapping_add(delta >> 3).clamp(0, 255)
             };
-            // Vertical edge rows are extended before sharpening. Horizontally
-            // the already sharpened column is repeated at each edge.
-            horizontal.sample(x, |u| vertical.sample(y, |v| sharpen(u.clamp(0, right), v)))
-                .unsigned_abs().wrapping_shl(shift)
+            let value = match filter {
+                // Vertical edges extend before sharpening, horizontal edges afterwards.
+                Filter::VerticalFirst(horizontal, vertical) =>
+                    horizontal.sample(x, |u| vertical.sample(y, |v| sharpen(u.clamp(0, right), v))),
+                // At 6x or more on either axis both edges extend after sharpening.
+                Filter::HorizontalFirst(horizontal, vertical) =>
+                    vertical.sample(y, |v| horizontal.sample(x, |u| sharpen(u.clamp(0, right), v.clamp(0, bottom)))),
+            };
+            value.unsigned_abs().wrapping_shl(shift)
         };
         channel(0) | channel(8) | channel(16)
     }

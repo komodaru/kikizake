@@ -298,7 +298,8 @@ fn large_double_sixth_row() {
 }
 
 /// Windows x86: the first few phases distinguish a single rounding per
-/// axis from two consecutive rounded 2x passes.
+/// axis from two consecutive rounded 2x passes. With a factor of 6..8,
+/// the corner and diagonal pixels also check edge extension and pass order.
 #[test]
 fn large_integer_pixels() {
     for (ax, ay, pixels) in [
@@ -308,6 +309,13 @@ fn large_integer_pixels() {
         (4, 4, [0x41b0ff, 0x45aafb, 0x4e9df4, 0x5a8be9, 0x6b72db, 0x43aaf8, 0x508ddc, 0x5671b3, 0x4e5774, 0xc6facb]),
         (5, 3, [0x41b0ff, 0x43adfd, 0x47a7fa, 0x4e9df4, 0x5c88e7, 0x42acf8, 0x5181ca, 0x5862a2, 0x50505c, 0xc6facb]),
         (5, 5, [0x41b0ff, 0x43adfd, 0x47a7f9, 0x4e9df4, 0x5c88e7, 0x41aefb, 0x499fee, 0x508ddc, 0x566dac, 0xc6facb]),
+        (2, 6, [0x3fb4ff, 0x519af2, 0x7467d9, 0x657a99, 0x22d333, 0x40b2fd, 0x7166d0, 0x627187, 0x4aa134, 0xc4ffc9]),
+        (3, 7, [0x3fb4ff, 0x44adfb, 0x5692ee, 0x6f6fdd, 0x7761c1, 0x3fb3fe, 0x568fe9, 0x6b6ccf, 0x6b5da1, 0xc4ffc9]),
+        (5, 8, [0x3fb4ff, 0x40b2fe, 0x45acfb, 0x4f9df4, 0x5b8beb, 0x3fb3fe, 0x46a9f8, 0x5098ec, 0x5982d8, 0xc4ffc9]),
+        (6, 2, [0x3fb4ff, 0x40b3fe, 0x43affc, 0x49a6f8, 0x5299f2, 0x4b95e1, 0x6057a0, 0x63616b, 0x5fb25e, 0xc4ffc9]),
+        (7, 4, [0x3fb4ff, 0x40b3ff, 0x41b0fd, 0x45acfb, 0x4ca2f6, 0x41b0fb, 0x489de9, 0x5282cc, 0x5862a2, 0xc4ffc9]),
+        (8, 5, [0x3fb4ff, 0x3fb3ff, 0x41b1fe, 0x43aefc, 0x48a8f9, 0x40b1fc, 0x44a8f5, 0x4b94e1, 0x537dc5, 0xc4ffc9]),
+        (8, 8, [0x3fb4ff, 0x3fb3ff, 0x41b1fe, 0x43aefc, 0x48a8f9, 0x3fb3fe, 0x42aefb, 0x45a7f5, 0x4b9be9, 0xc4ffc9]),
     ] {
         let mut state = 123u32;
         let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
@@ -322,6 +330,33 @@ fn large_integer_pixels() {
         for (index, pixel) in pixels.into_iter().enumerate() {
             let i = [0, 1, 2, 3, 4, w, w * 2 + 2, w * 3 + 3, w * 4 + 4, w * h - 1][index];
             assert_eq!(dst.get(i % w, i / w), pixel, "{ax}x{ay} index {i}");
+        }
+    }
+}
+
+/// Windows x86, 64x48 BGRX with a blue stripe on a two-channel ramp.
+/// The 8x phases at offsets 5 and 18 distinguish cumulative rounding.
+#[test]
+fn large_integer_stripe() {
+    for (n, response) in [
+        (6, &[0, 3, 13, 35, 67, 106, 149, 184, 208, 208, 184, 149, 106, 67, 35, 13, 3, 0][..]),
+        (7, &[0, 2, 9, 20, 45, 75, 109, 146, 178, 201, 215, 201, 178, 146, 109, 75, 45, 20, 9, 2, 0]),
+        (8, &[0, 2, 6, 15, 31, 54, 81, 111, 144, 172, 194, 209, 209, 194, 172, 144, 111, 81, 55, 31, 15, 6, 2, 0]),
+    ] {
+        for horizontal in [true, false] {
+            let mut src = Surf::new(64, 48, 32, false, true, Vec::new());
+            for y in 0..48 {
+                for x in 0..64 {
+                    let index = if horizontal { x } else { y };
+                    let blue = if index == 4 { 255 } else { 0 };
+                    src.set(x, y, (x + 64 * y).unsigned_abs() << 8 | blue);
+                }
+            }
+            let dst = if horizontal { scaled(src, 7 * n, 17, n, 2) } else { scaled(src, 17, 7 * n, 2, n) };
+            for (i, &expected) in zip_eq(3 * n..6 * n, response) {
+                let pixel = if horizontal { dst.get(i, 16) } else { dst.get(16, i) };
+                assert_eq!(pixel & 255, expected, "{n} {horizontal} {i}");
+            }
         }
     }
 }
