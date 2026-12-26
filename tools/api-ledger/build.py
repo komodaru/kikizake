@@ -65,6 +65,22 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_foundation_api.rs": {
+        "handle_duplication_information_comparison_library_and_close_execute": """
+            CloseHandle CompareObjectHandles DuplicateHandle FreeLibrary GetHandleInformation
+            SetHandleInformation
+        """,
+        "thread_error_and_status_translation_roundtrip": """
+            GetLastError RtlNtStatusToDosError SetLastError SetLastErrorEx
+        """,
+        "global_and_local_free_release_zeroed_allocations": """
+            GlobalFree LocalFree
+        """,
+        "bstr_allocation_reallocation_pinning_and_lengths_execute": """
+            SysAddRefString SysAllocString SysAllocStringByteLen SysAllocStringLen SysFreeString
+            SysReAllocString SysReAllocStringLen SysReleaseString SysStringByteLen SysStringLen
+        """,
+    },
     "tests/windows_system_small_api.rs": {
         "correlation_vector_initializes_increments_extends_and_validates": """
             RtlInitializeCorrelationVector RtlValidateCorrelationVector RtlIncrementCorrelationVector
