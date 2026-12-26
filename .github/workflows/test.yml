@@ -79,7 +79,7 @@ jobs:
 
   msvc:
     env:
-      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat
+      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat ${{ matrix.bits == 32 && 'htlarge' || '' }}
     runs-on: windows-2025
     timeout-minutes: 15
     strategy:
@@ -117,8 +117,12 @@ jobs:
         run: |
           for suite in $CONFORMANCE_SUITES; do
             name="$suite-${{ matrix.bits }}"
-            "out/msvc_$name.exe" > "$name.txt"
-            diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
+            runs=1
+            if [[ "$suite" == htlarge ]]; then runs=30; fi
+            for ((i=0; i<runs; ++i)); do
+              "out/msvc_$name.exe" > "$name.txt"
+              diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
+            done
           done
       - name: Compile the optional Vulkan loader probe
         shell: cmd
