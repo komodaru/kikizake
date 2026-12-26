@@ -188,6 +188,7 @@ D2D_RULES = [
     ("d2dpi", r"info size", "ID2D1RenderTarget_SetDpi"),
     ("d2tags", r"flush", "ID2D1RenderTarget_SetTags"),
     ("d2flush", r"flush", "ID2D1RenderTarget_Flush"),
+    ("d2textaa", r"textaa", "ID2D1RenderTarget_SetTextAntialiasMode ID2D1RenderTarget_GetTextAntialiasMode"),
     ("d2clip", r"px", "ID2D1RenderTarget_PushAxisAlignedClip"),
     ("d2unclip", r"px", "ID2D1RenderTarget_PopAxisAlignedClip"),
     ("d2layer", r"px", "ID2D1RenderTarget_CreateLayer ID2D1RenderTarget_PushLayer"),
