@@ -273,7 +273,7 @@ enum Step {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 120] = [
+const CASES: [(&str, &[Step]); 121] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -388,6 +388,7 @@ const CASES: [(&str, &[Step]); 120] = [
     ("stream_bytes", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(b'x'), Step::Recorded(5), Step::Fputc(200), Step::Fclose, Step::Peek]),
     ("stream_append", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Sent("de"), Step::Fclose, Step::Peek, Step::Fopen("w"), Step::Fclose, Step::Peek]),
     ("stream_missing", &[Step::Unlink, Step::Fopen("r"), Step::Opened, Step::Errno]),
+    ("stream_binary", &[Step::Unlink, Step::Fopen("wb"), Step::Sent("abc"), Step::Fclose, Step::Fopen("rb"), Step::Opened, Step::Fclose, Step::Peek]),
     ("stream_mode", &[Step::Unlink, Step::Fopen("z"), Step::Opened, Step::Errno]),
     ("stream_exclusive", &[Step::Unlink, Step::Fopen("wx"), Step::Opened, Step::Fclose, Step::Fopen("wx"), Step::Opened, Step::Errno]),
     ("stream_read_only", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Fopen("r"), Step::Sent("abc"), Step::Errno]),
@@ -1192,8 +1193,8 @@ impl Run {
     /// fopen: "r", "w", "a", "wx"; anything else is EINVAL.
     fn open_stream(&mut self, mode: &str) {
         let (writes, fresh) = match mode {
-            "r" => (false, false),
-            "w" | "wx" => (true, true),
+            "r" | "rb" => (false, false),
+            "w" | "wx" | "wb" => (true, true),
             "a" => (true, false),
             _ => {
                 self.stream = None;
@@ -1202,7 +1203,7 @@ impl Run {
             }
         };
         let refused = match (&self.disk, mode) {
-            (None, "r") => Some(ENOENT),
+            (None, "r" | "rb") => Some(ENOENT),
             (Some(_), "wx") => Some(EEXIST),
             _ => None,
         };
