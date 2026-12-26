@@ -787,15 +787,14 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         PathOp::Closefig => {
             hit(clause::GDI_PATH_CLOSE);
             match path {
-                Path::Open(p) if p.last().is_some_and(|l| l.kind != Kind::Move) => {
-                    if let Some(l) = p.last_mut() {
-                        l.close = true;
+                Path::Open(p) => {
+                    // A pending MoveToEx stays available for the next line. CloseFigure
+                    // still closes the preceding stroke at its last endpoint (#656).
+                    if let Some(end) = p.iter_mut().rfind(|q| q.kind != Kind::Move).filter(|q| !q.close) {
+                        end.close = true;
+                    } else {
+                        hit(clause::GDI_PATH_CLOSEEMPTY);
                     }
-                    true
-                }
-                Path::Open(_) => {
-                    // MEASURED: no figure (or a lone MoveToEx): succeeds, nothing changes
-                    hit(clause::GDI_PATH_CLOSEEMPTY);
                     true
                 }
                 _ => false,
