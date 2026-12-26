@@ -16,9 +16,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; on main the running one finishes and only
+# the newest commit waits. Runs for superseded commits used to fill the runner slots that the
+# Windows measurements (windows.yml) wait for.
 concurrency:
-  group: formal-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: formal-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   kani:

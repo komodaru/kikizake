@@ -11,18 +11,34 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; on main the running one finishes and only
+# the newest commit waits. Runs for superseded commits used to fill the runner slots that the
+# Windows measurements (windows.yml) wait for.
 concurrency:
-  group: test-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   api-ledger:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      windows: ${{ steps.windows.outputs.changed }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      # The MSVC jobs only build runner/ and compare with cases/, golden/ and tests/: a pull
+      # request that changes none of them gets no Windows runner from this workflow.
+      - id: windows
+        run: |
+          changed=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files="$(git diff --name-only HEAD^1 HEAD)"
+            grep -qE '^(runner|cases|golden|tests)/|^\.github/workflows/test\.yml$|^\.gitattributes$' <<< "$files" || changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
       - name: Read pinned Win32 API declarations
         shell: pwsh
         run: ./tools/api-ledger/export.ps1
@@ -51,7 +67,7 @@ jobs:
   # PR ledger stays read-only and no extra product build is performed here.
   api-dashboard-publish:
     if: github.repository == 'komodaru/kikizake' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: [api-ledger, msvc, test, d3d12-wait]
+    needs: [api-ledger, msvc, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -78,6 +94,8 @@ jobs:
           python3 -B tools/api-ledger/publish_issue_dashboard.py "$RUNNER_TEMP/issue-ledger"
 
   msvc:
+    needs: api-ledger
+    if: needs.api-ledger.outputs.windows == 'true'
     env:
       CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat ${{ matrix.bits == 32 && 'htlarge' || '' }}
     runs-on: windows-2025
@@ -107,6 +125,19 @@ jobs:
           python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
           if errorlevel 1 exit /b 1
           cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Fo:out\png48.obj /Fe:out\png48.exe tests\windows_png48.cpp gdiplus.lib ole32.lib shlwapi.lib windowscodecs.lib uuid.lib
+      - name: Check the D3D12 readback barrier
+        if: matrix.bits == 64
+        shell: bash
+        run: |
+          gcc -O2 -o wait-test.exe tests/d3d12_wait.c -luuid
+          test "$(./wait-test.exe completed | tr -d '\r')" = "ready for readback"
+          for scenario in signal register timeout early removed; do
+            status=0
+            output=$(./wait-test.exe "$scenario") || status=$?
+            test "$status" = 125
+            [[ "$output" == "measurement failed: d3d12 wait "* ]]
+            [[ "$output" != *"ready for readback"* ]]
+          done
       - name: Check ExtCreatePen creation against the x86 grid
         if: matrix.bits == 32
         shell: cmd
@@ -235,21 +266,3 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ steps.cache.outputs.cache-primary-key }}
-
-  d3d12-wait:
-    runs-on: windows-2025
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Check the D3D12 readback barrier
-        shell: bash
-        run: |
-          gcc -O2 -o wait-test.exe tests/d3d12_wait.c -luuid
-          test "$(./wait-test.exe completed | tr -d '\r')" = "ready for readback"
-          for scenario in signal register timeout early removed; do
-            status=0
-            output=$(./wait-test.exe "$scenario") || status=$?
-            test "$status" = 125
-            [[ "$output" == "measurement failed: d3d12 wait "* ]]
-            [[ "$output" != *"ready for readback"* ]]
-          done
