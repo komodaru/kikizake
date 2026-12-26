@@ -101,7 +101,9 @@ fn want(f: &Font, height: i64, bold: bool) -> Want {
         None => (hb.3, -hb.1, i64::from(f.hhea.0) - i64::from(f.hhea.1)),
     };
     let h = if height == 0 { -16 } else { height };
-    let (num, den) = if h < 0 {
+    let (num, den) = if (-60..=-1).contains(&height) {
+        (rnd((-h).max(2) * 65536, upm), 65536)
+    } else if h < 0 {
         (-h, upm)
     } else {
         let q = rnd(h * 65536, cell);
@@ -371,11 +373,13 @@ fn abc_positive_grid() {
 /// Windows x86, 128 cells, twelve advances, upright regular and synthetic bold.
 #[test]
 fn fractional_em() {
-    assert_eq!(measure_scale([1024; 4]), 0x5383e738);
-    assert_eq!(measure_scale([500, 1000, 1024, 2048]), 0x188f0968);
+    let cells = [-2, -1].into_iter().chain(1..=60);
+    assert_eq!(measure_scale([1024; 4], cells.clone()), 0x5383e738);
+    assert_eq!(measure_scale([500, 1000, 1024, 2048], cells), 0x188f0968);
+    assert_eq!(measure_scale([500, 1000, 1024, 2048], -60..=-1), 0x2fa6ab20);
 }
 
-fn measure_scale(units: [u16; 4]) -> u32 {
+fn measure_scale(units: [u16; 4], heights: impl Iterator<Item = i64> + Clone) -> u32 {
     use kikizake::model::gdifont::{abc, metrics, width, Slant, TextFont, Weight};
     let mut file = kikizake::generators::dwrite::font(0x5eed_0b84);
     file.fixed_pitch = false;
@@ -396,10 +400,14 @@ fn measure_scale(units: [u16; 4]) -> u32 {
             file.family = format!("KzW{}", usize::from(asc) * 4 + index);
             file.win = (550 + 17 * asc, u16::from_le_bytes(descent.to_le_bytes()));
             let p = kikizake::ttf::parse(&file.bytes()).unwrap();
-            for height in [-2, -1].into_iter().chain(1..=60) {
+            for height in heights.clone() {
                 for weight in [Weight::Normal, Weight::Bold] {
                     let f = TextFont { file: 0, height, weight, slant: Slant::Upright };
                     let m = metrics(&p, f).unwrap();
+                    if file.upm == 500 && asc == 0 && height == -45 {
+                        // 550 * 45/500 = 49.5, but 550 * 5898/65536 < 49.5.
+                        assert_eq!(m.ascent, 49);
+                    }
                     for c in 33..45 {
                         let w = width(&p, f, c).unwrap();
                         let a = abc(&p, f, c).unwrap();

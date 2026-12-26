@@ -167,8 +167,9 @@ fn sized(p: &Parsed, f: TextFont) -> Option<Sized> {
         } else {
             Scale { num: fixed, den: 65536 }
         }
-    } else if h == -1 && f.slant == Slant::Upright {
-        Scale { num: 2, den: upm }
+    } else if f.slant == Slant::Upright && (-60..=-1).contains(&f.height) {
+        let pixels = h.checked_neg()?.max(2);
+        Scale { num: rnd(pixels.checked_mul(65536)?, upm), den: 65536 }
     } else if h < 0 {
         Scale { num: -h, den: upm }
     } else {
