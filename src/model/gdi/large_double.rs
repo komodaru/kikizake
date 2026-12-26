@@ -1,7 +1,8 @@
 //! GDI.STRETCH.HALFTONE — the large BGRX enlargement (issue #655).
-use super::{Surf, halftone_enlarge_axis};
+use super::Surf;
 use std::collections::BTreeSet;
-use std::num::NonZeroI32;
+mod axis;
+use axis::Axis;
 
 pub(super) struct Source<'a> {
     pub(super) image: &'a Surf,
@@ -21,34 +22,10 @@ impl Filter {
         if let (Some(x), Some(y)) = (Scale::new(sw, w), Scale::new(sh, h)) {
             return Some(Self::VerticalFirst(x, y));
         }
-        let factor = |src: i32, dst: i32| (2..=8).find(|&n| src.checked_mul(n) == Some(dst));
-        let (x, y) = (factor(sw, w)?, factor(sh, h)?);
-        Some(Self::HorizontalFirst(Axis::new(NonZeroI32::new(x)?), Axis::new(NonZeroI32::new(y)?)))
-    }
-}
-
-pub(super) struct Axis {
-    scale: NonZeroI32,
-    phases: Vec<Vec<(i32, i64)>>,
-}
-
-impl Axis {
-    fn new(scale: NonZeroI32) -> Self {
-        // Integer ratios repeat the middle source pixel's taps. Compute
-        // at most 24 rows even for a transfer clipped to a tiny window.
-        let rows = halftone_enlarge_axis(3, scale.get().wrapping_mul(3));
-        let n = usize::try_from(scale.get()).unwrap_or_default();
-        Self { scale, phases: rows.into_iter().skip(n).take(n).collect() }
-    }
-
-    fn sample(&self, pos: i32, read: impl Fn(i32) -> i32) -> i32 {
-        let i = pos.checked_div(self.scale.get()).unwrap_or_default().wrapping_sub(1);
-        let phase = usize::try_from(pos.checked_rem(self.scale.get()).unwrap_or_default()).unwrap_or_default();
-        let mut sum = 4096i64;
-        for &(offset, weight) in self.phases.get(phase).into_iter().flatten() {
-            sum = sum.wrapping_add(i64::from(read(i.wrapping_add(offset))).wrapping_mul(weight));
+        if sw == w && sh == h {
+            return None;
         }
-        i32::try_from(sum >> 13).unwrap_or_default()
+        Some(Self::HorizontalFirst(Axis::new(sw, w)?, Axis::new(sh, h)?))
     }
 }
 
@@ -169,9 +146,22 @@ impl Source<'_> {
                 // Vertical edges extend before sharpening, horizontal edges afterwards.
                 Filter::VerticalFirst(horizontal, vertical) =>
                     horizontal.sample(x, |u| vertical.sample(y, |v| sharpen(u.clamp(0, right), v))),
-                // At 6x or more on either axis both edges extend after sharpening.
-                Filter::HorizontalFirst(horizontal, vertical) =>
-                    vertical.sample(y, |v| horizontal.sample(x, |u| sharpen(u.clamp(0, right), v.clamp(0, bottom)))),
+                // One unchanged axis or a ratio above five: extend the
+                // sharpened edges. An unchanged axis adds no sharpness.
+                Filter::HorizontalFirst(horizontal, vertical) => {
+                    let sample = |u: i32, v: i32| {
+                        let center = read(u, v);
+                        let pair = if horizontal.identity() {
+                            read(u, v.wrapping_sub(1)).wrapping_add(read(u, v.wrapping_add(1)))
+                        } else if vertical.identity() {
+                            read(u.wrapping_sub(1), v).wrapping_add(read(u.wrapping_add(1), v))
+                        } else {
+                            return sharpen(u, v);
+                        };
+                        (center.wrapping_mul(6).wrapping_sub(pair) >> 2).clamp(0, 255)
+                    };
+                    vertical.sample(y, |v| horizontal.sample(x, |u| sample(u, v)))
+                }
             };
             value.unsigned_abs().wrapping_shl(shift)
         };
