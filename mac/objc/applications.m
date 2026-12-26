@@ -45,6 +45,7 @@ __attribute__((objc_root_class))
 - (BOOL)isSelectable;
 @end
 @interface NSButton : NSControl
++ (instancetype)buttonWithTitle:(NSString *)title target:(id)target action:(SEL)action;
 - (NSString *)title;
 - (void)setTitle:(NSString *)title;
 - (void)setBezelStyle:(NSUInteger)style;
@@ -141,6 +142,16 @@ static void flags(const char *step, NSTextField *field) {
     printf("%s: editable %d selectable %d bezeled %d\n", step, [field isEditable], [field isSelectable], [field isBezeled]);
 }
 
+@interface Probe : NSObject
+- (void)clicked:(id)sender;
+@end
+
+@implementation Probe
+- (void)clicked:(id)sender {
+    printf("in the action value [%s]\n", [[(NSButton *)sender stringValue] UTF8String]);
+}
+@end
+
 static void toggles(void) {
     NSTextField *field = [[NSTextField alloc] initWithFrame:(NSRect){0, 0, 200, 20}];
     [field setSelectable:0];
@@ -163,6 +174,20 @@ static void toggles(void) {
     NSButton *button = [[NSButton alloc] initWithFrame:(NSRect){0, 0, 90, 25}];
     [button performClick:0];
     printf("button without action value [%s]\n", [[button stringValue] UTF8String]);
+    [button performClick:0];
+    printf("clicked again value [%s]\n", [[button stringValue] UTF8String]);
+    Probe *probe = [[Probe alloc] init];
+    NSButton *wired = [[NSButton alloc] initWithFrame:(NSRect){0, 0, 90, 25}];
+    [wired setBezelStyle:1];
+    [wired setTarget:probe];
+    [wired setAction:@selector(clicked:)];
+    [wired performClick:0];
+    printf("after the action value [%s]\n", [[wired stringValue] UTF8String]);
+    [wired performClick:0];
+    printf("after the second action value [%s]\n", [[wired stringValue] UTF8String]);
+    NSButton *titled = [NSButton buttonWithTitle:@"made" target:probe action:@selector(clicked:)];
+    [titled performClick:0];
+    printf("titled button after the action value [%s]\n", [[titled stringValue] UTF8String]);
 }
 
 int main(void) {
