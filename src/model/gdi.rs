@@ -424,9 +424,9 @@ fn mono_threshold(x: i64, y: i64) -> u8 {
 }
 
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
-/// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
-/// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
-/// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
+/// position (x, y). Mono uses the htmono thresholds, 4 and 8 bpp dither
+/// before palette selection (htidx4big, htidx), 16 bpp uses the ht16j
+/// matrices, and 24 and 32 bpp pack the three bytes directly.
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
     halftone_destbytes_ms(dest, bytes, x, y, false)
 }

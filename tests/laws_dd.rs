@@ -269,6 +269,36 @@ fn software_triangle_walk_is_exhaustive_on_the_vertex_lattice() {
     assert!(clipped > 0 && unclipped > 0, "clipped {clipped} unclipped {unclipped}");
 }
 
+/// MEASURED: full masks from the Windows x86 D3D7 HAL runner (backend not independently identified):
+/// https://github.com/komodaru/kikizake/actions/runs/50555013784/job/155992367959
+#[test]
+fn warp_line_masks_from_d3d7_hal_x86() {
+    // Each record gives endpoints in sixteenths, first row and row masks (bit x at x).
+    let cases = include_str!("fixtures/d3d7_hal_lines.txt");
+    assert_eq!(cases.lines().count(), 7);
+    for case in cases.lines() {
+        let mut fields = case.split_whitespace();
+        let name = fields.next().unwrap();
+        let mut point = || {
+            let mut coordinate = || fields.next().unwrap().parse::<i64>().unwrap();
+            (coordinate(), coordinate())
+        };
+        let endpoints = [point(), point()];
+        let start_row = fields.next().unwrap().parse::<usize>().unwrap();
+        let the_rows: Vec<_> = fields.map(|s| u64::from_str_radix(s, 16).unwrap()).collect();
+        assert!(!the_rows.is_empty() && start_row + the_rows.len() <= 36);
+        let cover = kikizake::model::warp::line(endpoints, 40, 36).unwrap();
+        assert_eq!(cover.len(), 40 * 36, "{name}");
+        for (y, row) in cover.chunks_exact(40).enumerate() {
+            let actual = row.iter().enumerate().fold(0_u64, |mask, (x, &lit)| {
+                mask | (u64::from(lit) << x)
+            });
+            let expected = y.checked_sub(start_row).and_then(|i| the_rows.get(i)).copied().unwrap_or(0);
+            assert_eq!(actual, expected, "{name} row {y}");
+        }
+    }
+}
+
 /// WARP/HAL line geometry over the complete small endpoint lattice: lit pixels lie beside the
 /// segment, zero-length lines draw nothing, and LASTPIXEL never changes the rendered target.
 #[test]
@@ -1382,8 +1412,8 @@ proptest! {
     }
 
     /// WARP's aliased lines (the HAL devices): every lit pixel's centre lies within a pixel of the
-    /// segment (diamonds of half a pixel, moved endpoints), and a line never lights more pixels
-    /// than its major length plus two (a pixel at each end)
+    /// segment. Each major-axis slice has at most two adjacent pixels. Axis-aligned lines
+    /// still obey the tighter total-count bound (major length plus two).
     #[test]
     fn warp_lines_stay_by_the_segment(v in prop::array::uniform4(-160i64..800)) {
         let (w, h) = (40i64, 36i64);
@@ -1392,16 +1422,30 @@ proptest! {
         let (ax, ay, bx, by) = (a.0 as f64 / 16.0, a.1 as f64 / 16.0, b.0 as f64 / 16.0, b.1 as f64 / 16.0);
         let (dx, dy) = (bx - ax, by - ay);
         let len2 = dx * dx + dy * dy;
+        let xmajor = dx.abs() >= dy.abs();
+        let mut slices = vec![(0, i64::MAX, i64::MIN); if xmajor { w as usize } else { h as usize }];
         let mut lit = 0;
         for k in 0..cover.len() {
             if !cover[k] { continue; }
             lit += 1;
-            let (px, py) = ((k as i64 % w) as f64, (k as i64 / w) as f64);
+            let (ix, iy) = (k as i64 % w, k as i64 / w);
+            let (major, minor) = if xmajor { (ix, iy) } else { (iy, ix) };
+            let (count, lo, hi) = &mut slices[major as usize];
+            *count += 1;
+            *lo = (*lo).min(minor);
+            *hi = (*hi).max(minor);
+            let (px, py) = (ix as f64, iy as f64);
             let t = if len2 > 0.0 { (((px - ax) * dx + (py - ay) * dy) / len2).clamp(0.0, 1.0) } else { 0.0 };
             let (qx, qy) = (ax + t * dx - px, ay + t * dy - py);
             prop_assert!(qx.abs() <= 1.0 && qy.abs() <= 1.0, "{a:?} {b:?}: pixel ({px}, {py})");
         }
-        prop_assert!(lit as f64 <= dx.abs().max(dy.abs()) + 2.0, "{a:?} {b:?}: {lit} pixels");
+        for (count, lo, hi) in slices {
+            prop_assert!(count <= 2 && (count < 2 || hi - lo == 1),
+                "{a:?} {b:?}: {count} pixels in major slice, {lo}..{hi}");
+        }
+        if dx == 0.0 || dy == 0.0 {
+            prop_assert!(lit as f64 <= dx.abs().max(dy.abs()) + 2.0, "{a:?} {b:?}: {lit} pixels");
+        }
     }
 
     /// The software rasterizers' triangle walk stays within 1.5 px of its edges.
