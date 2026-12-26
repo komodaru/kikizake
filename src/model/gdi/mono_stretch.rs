@@ -132,6 +132,45 @@ fn gray16(pixel: u32, green6: bool) -> Option<u8> {
     u8::try_from(r.wrapping_add(g).wrapping_add(b) / 1250).ok()
 }
 
+// The 256 default 3:3:2 entries reproduce the solid, black-checker
+// and white-checker screens with the existing brush weights (#655).
+fn gray332(rgb: u32) -> Option<u8> {
+    let [b, g, r, _] = rgb.to_le_bytes();
+    let red = *super::MONO_T_R.get(usize::from(r))?;
+    let green = *super::MONO_T_G.get(usize::from(g))?;
+    let blue = *super::MONO_T_B.get(usize::from(b))?;
+    u8::try_from(red.wrapping_add(green).wrapping_add(blue) / 1250).ok()
+}
+
+// RGB24 and BGRX32 resolve the same gray byte. The brush weights lie
+// near a Q8 lattice. Solid and two checker probes on both sides of
+// the byte boundary distinguish these one-unit changes (#655).
+fn to_q8(weight: u32) -> u32 {
+    weight.wrapping_mul(256).wrapping_add(625) / 1250
+}
+
+fn gray_rgb(rgb: u32) -> Option<u8> {
+    let [b, g, r, _] = rgb.to_le_bytes();
+    let red = to_q8(*super::MONO_T_R.get(usize::from(r))?);
+    let green = to_q8(*super::MONO_T_G.get(usize::from(g))?);
+    let blue = to_q8(*super::MONO_T_B.get(usize::from(b))?);
+    let red = match r {
+        49 | 74 | 199 | 201 | 211 | 213 | 238 => red.wrapping_add(1),
+        132 => red.wrapping_sub(1),
+        _ => red,
+    };
+    let green = match g {
+        20 | 27 | 68 | 77 | 118 | 133 | 135 | 136 | 138 | 151 | 186 | 198 => green.wrapping_add(1),
+        235 => green.wrapping_sub(1),
+        _ => green,
+    };
+    let blue = match b {
+        15 | 22 | 34 | 49 | 65 | 148 | 213 => blue.wrapping_add(1),
+        _ => blue,
+    };
+    u8::try_from(red.wrapping_add(green).wrapping_add(blue) >> 8).ok()
+}
+
 pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<(i32, i32, Surf)> {
     // A solid 7 and a solid 14 light 180 positions each. A checker
     // with black distinguishes their gray bytes before filtering.
@@ -156,10 +195,11 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
     let indexed = dest.bpp == 8 && dest.pal == super::default_palette(8);
     let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
-    let vga = !src.ddb && src.bpp == 4 && src.pal == super::default_palette(4)
-        && mono(dest) && sw <= w && sh <= h && (sw, sh) != (w, h);
+    let paletted = !src.ddb && matches!(src.bpp, 4 | 8) && mono(dest)
+        && (sw, sh) != (w, h) && src.pal == super::default_palette(src.bpp);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
-    if !(color16 || vga || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let truecolor = !src.ddb && matches!(src.bpp, 24 | 32) && !src.f565 && mono(dest) && (sw, sh) != (w, h);
+    if !(truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || x >= 16 || y >= 16 || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
         || x >= dest.w || y >= dest.h
     {
@@ -173,13 +213,17 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
     {
         return None;
     }
-    let gray: &[u8] = if vga { &VGA_GRAY } else { &[0, 255] };
+    let gray: &[u8] = if src.bpp == 4 { &VGA_GRAY } else { &[0, 255] };
     let mut pixels = Vec::new();
     for j in 0..sh {
         for i in 0..sw {
             let pixel = src.get(sx.wrapping_add(i), sy.wrapping_add(j));
-            let value = if color16 {
+            let value = if truecolor {
+                gray_rgb(pixel)?
+            } else if color16 {
                 gray16(pixel, src.f565)?
+            } else if src.bpp == 8 {
+                gray332(*src.pal.get(usize::try_from(pixel).ok()?)?)?
             } else {
                 *gray.get(usize::try_from(pixel).ok()?)?
             };
@@ -260,9 +304,11 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
     }
     if flip_x || flip_y {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO16FLIP);
+    } else if truecolor {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_RGBMONO);
     } else if color16 {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_RGB16MONO);
-    } else if vga {
+    } else if paletted {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_VGAMONO);
     } else if indexed {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO8);
@@ -298,6 +344,53 @@ mod tests {
             }
             bytes
         }).collect();
+        // Top-down and bottom-up GetDIBColorTable readbacks agree.
+        let palette = super::super::default_palette(8);
+        assert_eq!(palette.len(), 256);
+        let mut table = 0u32;
+        let mut screen = 0u32;
+        for rgb in palette {
+            table = table.wrapping_mul(31).wrapping_add(rgb);
+            let level = usize::from(super::gray332(rgb).unwrap());
+            for mean in [level, level.div_ceil(2), (level + 256) / 2] {
+                for b in tiles[mean] {
+                    screen = screen.wrapping_mul(31).wrapping_add(u32::from(b));
+                }
+            }
+        }
+        assert_eq!(table, 0x268bca80);
+        assert_eq!(screen, 0x2123a5f6);
+        // For each fixed byte, find a color immediately before and
+        // one exactly on an uncorrected Q8 boundary. Both formats
+        // gave the same 1,536 triples of observed 16x16 tiles.
+        let mut edge = 0u32;
+        for channel in 0..3 {
+            for fixed in 0..=255u32 {
+                for residue in [255, 0] {
+                    let rgb = (0..=65535u32).map(|i| {
+                        let pair = i.wrapping_mul(0x9e37) & 65535;
+                        match channel {
+                            0 => (pair << 8) | fixed,
+                            1 => ((pair & 0xff00) << 8) | (fixed << 8) | (pair & 255),
+                            _ => (fixed << 16) | pair,
+                        }
+                    }).find(|rgb| {
+                        let [b, g, r, _] = rgb.to_le_bytes();
+                        let red = super::to_q8(super::super::MONO_T_R[usize::from(r)]);
+                        let green = super::to_q8(super::super::MONO_T_G[usize::from(g)]);
+                        let blue = super::to_q8(super::super::MONO_T_B[usize::from(b)]);
+                        (red + green + blue) & 255 == residue
+                    }).unwrap();
+                    let level = usize::from(super::gray_rgb(rgb).unwrap());
+                    for mean in [level, level.div_ceil(2), (level + 256) / 2] {
+                        for b in tiles[mean] {
+                            edge = edge.wrapping_mul(31).wrapping_add(u32::from(b));
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(edge, 0xba2fe6b3);
         let mut solid = 0u32;
         let mut checker = 0u32;
         for green6 in [false, true] {
