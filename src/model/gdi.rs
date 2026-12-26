@@ -1638,7 +1638,6 @@ impl Gdi {
             && (sx, sy, sw, sh) == (0, 0, src.w, src.h)
             && let Some(image) = mono_stretch::transfer(src, &dest.s, (x, y, w, h))
         {
-            hit(clause::GDI_STRETCH_HALFTONE_MONO);
             let temp = Slot::new(image);
             return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
         }

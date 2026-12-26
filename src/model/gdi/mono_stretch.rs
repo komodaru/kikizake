@@ -1,4 +1,4 @@
-//! HALFTONE between small black-and-white DIBs (#655, x86).
+//! HALFTONE from small black-and-white DIBs (#655, x86).
 use super::{Surf, halftone_axis, halftone_despeckle, halftone_enlarge_axis};
 
 /// Each input bit of the coordinates contributes a base-four digit,
@@ -16,8 +16,8 @@ fn threshold(x: i32, y: i32) -> i64 {
 
 #[derive(Clone, Copy)]
 enum Pass {
-    Horizontal,
-    Vertical,
+    Byte,
+    TwelveBits,
 }
 
 type Weights = Vec<Vec<(i32, i64)>>;
@@ -57,13 +57,12 @@ impl Axis {
 
 impl Pass {
     /// Filter in Q13. The two neighbor corrections share one shift.
-    /// Horizontal results are bytes, vertical results are twelve bits.
+    /// Only the final pass to a monochrome DIB uses twelve bits.
     fn line(self, axis: &Axis, sample: impl Fn(i32) -> i64) -> Vec<i64> {
         let taps = match axis {
             Axis::Copy(taps) | Axis::Reduce(taps) => taps,
             Axis::Enlarge { last, weights } => {
-                // Mixed filtering always runs x first. Sharpen the growing
-                // axis before resampling, even when it is the first pass.
+                // Sharpen before resampling, even when growth is the first pass.
                 let sharp = |i: i32| {
                     let prev = sample(i.saturating_sub(1).max(0));
                     let next = sample(i.saturating_add(1).min(*last));
@@ -72,8 +71,8 @@ impl Pass {
                 return weights.iter().map(|row| {
                     let v: i64 = row.iter().map(|&(i, weight)| sharp(i).wrapping_mul(weight)).sum();
                     match self {
-                        Self::Horizontal => v.wrapping_add(4096) >> 13,
-                        Self::Vertical => v.wrapping_add(256) >> 9,
+                        Self::Byte => v.wrapping_add(4096) >> 13,
+                        Self::TwelveBits => v.wrapping_add(256) >> 9,
                     }
                 }).collect();
             }
@@ -85,16 +84,16 @@ impl Pass {
             if matches!(axis, Axis::Copy(_)) {
                 let byte = v >> 13;
                 return match self {
-                    Self::Horizontal => byte,
-                    Self::Vertical => (byte << 4) | (byte >> 4),
+                    Self::Byte => byte,
+                    Self::TwelveBits => (byte << 4) | (byte >> 4),
                 };
             }
             let prev = boxes.get(i.wrapping_sub(1)).copied().unwrap_or(v);
             let next = boxes.get(i.wrapping_add(1)).copied().unwrap_or(v);
             let sharp = v.wrapping_mul(6).wrapping_sub(prev).wrapping_sub(next);
             match self {
-                Self::Horizontal => (sharp >> 15).clamp(0, 255),
-                Self::Vertical => (sharp >> 11).clamp(0, 4095),
+                Self::Byte => (sharp >> 15).clamp(0, 255),
+                Self::TwelveBits => (sharp >> 11).clamp(0, 4095),
             }
         }).collect()
     }
@@ -103,7 +102,8 @@ impl Pass {
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
-    if !mono(src) || !mono(dest) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let rgb = !dest.ddb && dest.bpp == 32 && !dest.f565 && (sw < w || sh < h);
+    if !mono(src) || !(mono(dest) || rgb) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
         || x.saturating_add(w) > dest.w || y.saturating_add(h) > dest.h
     {
@@ -125,28 +125,47 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
     } else {
         Scale::MixedFilter
     };
-    let xs = Axis::new(sw, w, scale);
-    let ys = Axis::new(sh, h, scale);
+    // A 32-bit target always reduces first in a filtered mixed stretch.
+    // Change traversal only after the checker pass in source order.
+    let transpose = rgb && matches!(scale, Scale::MixedFilter) && sh > h;
+    let orient = |u, v| if transpose { (v, u) } else { (u, v) };
+    let (su, sv) = orient(sw, sh);
+    let (du, dv) = orient(w, h);
+    let us = Axis::new(su, du, scale);
+    let vs = Axis::new(sv, dv, scale);
     let mut rows = Vec::new();
-    for row in pixels.chunks_exact(usize::try_from(sw).ok()?) {
-        rows.push(Pass::Horizontal.line(&xs, |i| {
-            let pos = usize::try_from(i).unwrap_or_default();
-            row.get(pos).map_or(0, |p| i64::from(p[0]))
+    for v in 0..sv {
+        rows.push(Pass::Byte.line(&us, |u| {
+            let (i, j) = orient(u, v);
+            let pos = usize::try_from(j.wrapping_mul(sw).wrapping_add(i)).unwrap_or_default();
+            pixels.get(pos).map_or(0, |p| i64::from(p[0]))
         }));
     }
-    let mut out = Surf::new(w, h, 1, false, true, dest.pal.clone());
-    for i in 0..w {
-        let col = usize::try_from(i).ok()?;
-        let values = Pass::Vertical.line(&ys, |j| {
-            let pos = usize::try_from(j).unwrap_or_default();
+    let last = if rgb { Pass::Byte } else { Pass::TwelveBits };
+    let mut out = Surf::new(w, h, dest.bpp, false, true, dest.pal.clone());
+    for u in 0..du {
+        let col = usize::try_from(u).ok()?;
+        let values = last.line(&vs, |v| {
+            let pos = usize::try_from(v).unwrap_or_default();
             rows.get(pos).and_then(|r| r.get(col)).copied().unwrap_or(0)
         });
-        for (j, value) in (0..h).zip(values) {
-            out.set(i, j, u32::from(value >= threshold(x.wrapping_add(i), y.wrapping_add(j))));
+        for (v, value) in (0..dv).zip(values) {
+            let (i, j) = orient(u, v);
+            let pixel = if rgb {
+                u32::try_from(value).ok()?.wrapping_mul(0x010101)
+            } else {
+                u32::from(value >= threshold(x.wrapping_add(i), y.wrapping_add(j)))
+            };
+            out.set(i, j, pixel);
         }
     }
-    if mixed {
-        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONOMIX);
+    if rgb {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONORGB);
+    } else {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO);
+        if mixed {
+            super::hit(super::clause::GDI_STRETCH_HALFTONE_MONOMIX);
+        }
     }
     Some(out)
 }
