@@ -159,7 +159,8 @@ fn sized(p: &Parsed, f: TextFont) -> Option<Sized> {
     }
     // (MEASURED: lfHeight 0 is -16; below 0 it is the em in pixels, above 0 the cell)
     let h = if f.height == 0 { -16 } else { f.height };
-    let scale = if f.slant == Slant::Upright && (1..=60).contains(&h) {
+    // (italic only shears the outline afterwards: it is measured at the same scale, GDI.TEXT.TM)
+    let scale = if (1..=60).contains(&h) {
         // Measure advances and vertical metrics at the fractional em.
         let fixed = rnd(h.checked_mul(65536)?, cell);
         if fixed.checked_mul(upm)? < 98304 {
@@ -167,7 +168,7 @@ fn sized(p: &Parsed, f: TextFont) -> Option<Sized> {
         } else {
             Scale { num: fixed, den: 65536 }
         }
-    } else if f.slant == Slant::Upright && (-60..=-1).contains(&f.height) {
+    } else if (-60..=-1).contains(&f.height) {
         let pixels = h.checked_neg()?.max(2);
         Scale { num: rnd(pixels.checked_mul(65536)?, upm), den: 65536 }
     } else if h < 0 {
