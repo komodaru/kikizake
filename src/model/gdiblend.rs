@@ -571,20 +571,23 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p0, p1), (p2.wrapping_sub(p0), p3.wrapping_sub(p1)), (p4.wrapping_sub(p0), p5.wrapping_sub(p1)));
             let masked = op.tok.len() > 13;
-            let bgr = matches!((s.s.bpp, d.s.bpp), (24 | 32, 24 | 32))
-                && !s.s.ddb && !d.s.ddb && !s.s.f565 && !d.s.f565
+            let quarter = !masked && ax == 0 && by == 0 && ay.unsigned_abs() == w.unsigned_abs() && bx.unsigned_abs() == h.unsigned_abs();
+            let direct = matches!(d.s.bpp, 24 | 32) && !d.s.f565
+                && !s.s.ddb && !d.s.ddb
                 && d.mode == 1 && !s.ext.mapped()
                 && sx.saturating_add(w) <= i64::from(s.s.w)
                 && sy.saturating_add(h) <= i64::from(s.s.h)
                 && i128::from(ax).wrapping_mul(i128::from(by)) != i128::from(ay).wrapping_mul(i128::from(bx));
+            let bgr = direct && matches!(s.s.bpp, 24 | 32) && !s.s.f565;
+            let expand = direct && quarter && s.s.bpp == 16 && super::arch() == 32;
             if masked || !s.s.same_format(&d.s) {
                 hit(clause::GDI_PLG_MAP);
-                if !bgr {
+                if !bgr && !expand {
                     return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
                 }
                 // Surf reads 24-bit pixels with a zero high byte and writes
                 // only their three BGR bytes. The footprint stays the same.
-                if !masked {
+                if !masked && bgr {
                     hit(clause::GDI_PLG_BGR);
                 }
             }
@@ -604,7 +607,6 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 None
             };
             let rectangle = ay == 0 && bx == 0 && ax != 0 && by != 0;
-            let quarter = !masked && ax == 0 && by == 0 && ay.unsigned_abs() == w.unsigned_abs() && bx.unsigned_abs() == h.unsigned_abs();
             let bottom_up = masked && !d.s.topdown;
             let dsl = filled_mut(&mut g.slots, k)?;
             let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
@@ -625,7 +627,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < i64::from(s.s.w) && sv < i64::from(s.s.h) {
                     // (in the source bitmap, so in i32)
                     if let (Ok(su), Ok(sv)) = (i32::try_from(su), i32::try_from(sv)) {
-                        dsl.s.set(x, y, s.s.get(su, sv));
+                        let pixel = s.s.get(su, sv);
+                        dsl.s.set(x, y, if expand { s.s.to_rgb(pixel) } else { pixel });
                     }
                 }
             };
@@ -642,7 +645,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 let coord = |v| i32::try_from(v).ok().ok_or(Fail::Bad);
                 g.stretch(k, coord(x0)?, coord(y0)?, coord(ax)?, coord(by)?, source,
                     coord(sx)?, coord(sy)?, coord(w)?, coord(h)?, 0xcc0020)?;
-            } else if quarter && bgr && super::arch() == 32 {
+            } else if quarter && (bgr || expand) && super::arch() == 32 {
                 hit(clause::GDI_PLG_TURN);
                 for (y, u) in turn_axis(y0, p3, dh) {
                     for (x, v) in turn_axis(x0, p4, dw) {

@@ -243,9 +243,10 @@ fn plg_quarter_turn_grid() {
         let i = (1 + x + y * 11).unsigned_abs();
         (i * 0x345671 & 0xffffff) | ((0x80 + i) << 24)
     };
-    for (sb, db) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+    for (sb, db, rgb565) in [(24, 24, false), (24, 32, false), (32, 24, false), (32, 32, false),
+        (16, 24, false), (16, 32, false), (16, 24, true), (16, 32, true)] {
         for (st, dt) in [(false, false), (false, true), (true, false), (true, true)] {
-            let mut src = Surf::new(11, 9, sb, false, st, Vec::new());
+            let mut src = Surf::new(11, 9, sb, rgb565, st, Vec::new());
             for y in 0..9 {
                 for x in 0..11 {
                     src.set(x, y, color(x, y));
@@ -268,7 +269,12 @@ fn plg_quarter_turn_grid() {
                                     let dy = if ay < 0 { y - u - 1 } else { y + u };
                                     if (0..19).contains(&dx) && (0..21).contains(&dy) {
                                         let pixel = color(u + 1, v + 1);
-                                        expected.set(dx, dy, if sb == 24 { pixel & 0xffffff } else { pixel });
+                                        let out = match sb {
+                                            16 => expand_word(pixel, rgb565),
+                                            24 => pixel & 0xffffff,
+                                            _ => pixel,
+                                        };
+                                        expected.set(dx, dy, out);
                                     }
                                 }
                             }
@@ -280,6 +286,56 @@ fn plg_quarter_turn_grid() {
                             assert_eq!(out, ["ret 1"]);
                             assert_eq!(g.slots[0].as_ref().unwrap().s.rows, expected.rows, "{text} {sb} {db} {st} {dt}");
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+fn expand_word(word: u32, rgb565: bool) -> u32 {
+    let r = (word >> (10 + u32::from(rgb565))) & 31;
+    let g = (word >> 5) & if rgb565 { 63 } else { 31 };
+    let b = word & 31;
+    let five = |v: u32| 8 * v + v / 4;
+    let green = if rgb565 { 4 * g + g / 16 } else { five(g) };
+    (five(r) << 16) | (green << 8) | five(b)
+}
+
+#[test]
+fn plg_turn_expand() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiblend};
+
+    for rgb565 in [false, true] {
+        for st in [false, true] {
+            let mut src = Surf::new(258, 258, 16, rgb565, st, Vec::new());
+            for word in 0..=u16::MAX {
+                let [x, y] = word.to_le_bytes();
+                src.set(i32::from(x) + 1, i32::from(y) + 1, u32::from(word));
+            }
+            let mut g = Gdi::default();
+            g.slots[1] = Some(Slot::new(src));
+            for (db, dt) in [(24, false), (24, true), (32, false), (32, true)] {
+                for (x, y) in [(0, 0), (256, 0), (0, 256), (256, 256)] {
+                    let mut dst = Surf::new(256, 256, db, false, dt, Vec::new());
+                    for row in &mut dst.rows {
+                        row.fill(0xbd);
+                    }
+                    g.slots[0] = Some(Slot::new(dst));
+                    let text = format!("plgblt 0 {x} {y} {x} {} {} {y} 1 1 1 256 256", 256 - y, 256 - x);
+                    let op = Op { line: 1, tok: tokens(&text) };
+                    let mut out = Vec::new();
+                    assert!(gdiblend::op(&mut g, &op, &mut out).unwrap());
+                    assert_eq!(out, ["ret 1"]);
+                    let result = &g.slots[0].as_ref().unwrap().s;
+                    for word in 0..=u16::MAX {
+                        let [u, v] = word.to_le_bytes();
+                        let dx = if x == 0 { v } else { !v };
+                        let dy = if y == 0 { u } else { !u };
+                        assert_eq!(result.get(i32::from(dx), i32::from(dy)), expand_word(u32::from(word), rgb565),
+                            "{text} {db} {st} {dt} {rgb565} {word:04x}");
                     }
                 }
             }
