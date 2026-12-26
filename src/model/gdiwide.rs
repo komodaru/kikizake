@@ -848,7 +848,7 @@ fn widen_axis_join_vertices() {
     ] {
         let points = [start, (0, 0), end];
         let outline = |join| widen_path_open(&points, width, Cap::Flat, join, 100.0).unwrap();
-        assert_eq!(outline(Join::Miter), [expected.clone()]);
+        assert_eq!(outline(Join::Miter).as_slice(), std::slice::from_ref(&expected));
         let mut bevel = expected;
         if bevel.len() == 10 {
             bevel.remove(3);
