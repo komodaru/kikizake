@@ -50,6 +50,7 @@ REVIEWED = {
 # Suites whose operations live in another module (the executor links every module).
 RUNNER = {
     "gdiplusmat": "gdiplus",
+    "gdiplusbrush": "gdiplus",
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
     "d3d7dev": "d3d7",
