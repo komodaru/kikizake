@@ -1854,6 +1854,7 @@ tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.
 tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN | both devices x all 12 vertex slots x NaN sign x five payload classes
 tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE | each axis x endpoint distances in -16..16 squared x w values 0.5..4
 tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR | all four SRC1 factors on the full-target draw, both WARP architectures
+tests/laws_d3draster_setup.rs::warp_snap_ties_on_both_axes native D3DRASTER.SNAP
 tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_without_replacing_state exhaustive D3D9.DECL.CREATE | all types 0..17 x usages 0..13 x indices 0..16 including the first invalid value of each field
 tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE | every payload length and vertex count 0..77 x every supported FVF size
 tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW | every triple of RHW in {1/4,1/2,1,2,4} x all 15 quarter-grid barycentric weights x 16 attribute patterns

@@ -221,3 +221,43 @@ fn secondary_factors_on_a_single_output_shader() {
         }
     }
 }
+
+/// Local x86 WARP 10.0.26100.10068, Windows build 26300 (CP932), #660.
+/// Both APIs gave these masks in 30 runs. Rows 5..=11, bit x in each row.
+/// A moves by quarters of a 1/256 pixel. At the tie it joins the upper
+/// neighbour for k = -1 and the lower for k = 0. All vertices are inside.
+#[test]
+fn warp_snap_ties_on_both_axes() {
+    let samples: [(bool, f32, [u16; 7], [u16; 7]); 4] = [
+        (false, -1.0, [0x100, 0x300, 0x700, 0xf00, 0xe00, 0x600, 0x200], [0, 0x200, 0x600, 0xe00, 0xe00, 0x600, 0x200]),
+        (false,  0.0, [0x100, 0x300, 0x700, 0xf00, 0x700, 0x300, 0x100], [0x200, 0x600, 0xe00, 0xe00, 0x600, 0x200, 0]),
+        (true, -1.0, [0, 0, 0, 0x0e0, 0xfc0, 0x780, 0x300], [0, 0, 0, 0, 0xfe0, 0x7c0, 0x380]),
+        (true,  0.0, [0, 0, 0, 0xff0, 0x7e0, 0x3c0, 0x180], [0, 0, 0, 0, 0x7e0, 0x3c0, 0x180]),
+    ];
+    for suite in ["d3d10draw", "d3d11draw"] {
+        let text = kikizake::generators::suite(suite).unwrap();
+        let mut case = kikizake::case::parse_cases(&text).into_iter()
+            .find(|c| c.name.starts_with("tri-") && c.ops.iter().filter(|op| op.tok[0] == "vtx").count() == 3)
+            .expect("one triangle on a 16x16 RGBA8 target");
+        for (swap, k, lower, upper) in samples {
+            for (q, mask) in [(1.0, lower), (2.0, if k < 0.0 { upper } else { lower }), (3.0, upper)] {
+                let a = 8.5 + (4.0 * k + q) / 1024.0;
+                let b = 8.5 - k / 256.0;
+                let points = [(a, 4.5), (b, 12.5), (12.5, 8.5)];
+                for (op, (x, y)) in case.ops.iter_mut().filter(|op| op.tok[0] == "vtx").zip(points) {
+                    let (x, y) = if swap { (y, x) } else { (x, y) };
+                    op.tok[1] = format!("{:#x}", (x / 8.0 - 1.0).to_bits());
+                    op.tok[2] = format!("{:#x}", (1.0 - y / 8.0).to_bits());
+                    op.tok[5..9].fill("0x3f800000".to_owned());
+                }
+                let actual = kikizake::model::run_case(&case).unwrap();
+                let mut rows = [0u16; 16];
+                rows[5..12].copy_from_slice(&mask);
+                for (y, (line, bits)) in actual.last_chunk::<16>().unwrap().iter().zip(rows).enumerate() {
+                    let expected: String = (0..16).map(|x| if bits & (1 << x) == 0 { "00000000" } else { "ffffffff" }).collect();
+                    assert_eq!(line, &expected, "{suite} swap={swap} k={k} q={q} row={y}");
+                }
+            }
+        }
+    }
+}
