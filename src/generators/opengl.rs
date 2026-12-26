@@ -3927,7 +3927,7 @@ globuf f 8
 glerr
 end");
     // clipping in selection: the hit records carry the depth range of the clipped
-    // geometry (GL.SELECT.INTERACTION)
+    // geometry (GL.SELECT.TRIANGLE)
     head(s, "gap-select-19", 32);
     writeln!(s, "glp glSelectBuffer i 64 obuf
 glr glRenderMode i i 0x1c02
@@ -3989,8 +3989,8 @@ glr glRenderMode i i 0x1c00
 globuf u 8
 glerr
 end");
-    // culling reaches selection: culled triangles do not hit, and the viewport transform
-    // applies to the hit geometry (GL.SELECT.INTERACTION)
+    // The first two triangles distinguish front and back culling (GL.SELECT.TRIANGLE).
+    // The viewport changes keep front culling active (GL.SELECT.INTERACTION).
     head(s, "gap-select-21", 32);
     writeln!(s, "glp glSelectBuffer i 64 obuf
 glr glRenderMode i i 0x1c02

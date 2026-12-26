@@ -324,6 +324,8 @@ tests/laws_gdidraw.rs::viewport_origin_shifts_drawing pbt GDI.MAP.DRAWPTS GDI.BL
 tests/laws_gdidraw.rs::world_whole_maps_are_exact_both_ways pbt GDI.XFORM.WORLDPOINT GDI.XFORM.WORLDINV GDI.XFORM.WARMX86
 tests/laws_opengl.rs::snap_is_symmetric_and_monotone pbt GL.RASTER.TRIANGLE
 tests/laws_opengl.rs::snap_keeps_the_sides_inside pbt GL.RASTER.TRIANGLE
+tests/laws_gl_selection_triangle.rs::selection_triangle_native_depths_and_names native GL.SELECT.TRIANGLE
+tests/laws_gl_selection_triangle.rs::selection_triangle_depth_slab_and_facing exhaustive GL.SELECT.TRIANGLE | orthographic XY triangle (4,4),(8,4),(4,8) x each vertex z in {2,0.5,0,-0.5,-2} x both windings x front/back culling with CCW front and a four-word buffer
 tests/laws_opengl.rs::clip_cuts_to_the_volume pbt GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::whole_polygon_is_its_fan_off_the_diagonals pbt GL.RASTER.TRIANGLE
 tests/laws_opengl.rs::color_plane_is_barycentric pbt GL.RASTER.INTERPOLATE.COLOR
