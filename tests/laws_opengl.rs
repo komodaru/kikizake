@@ -5117,9 +5117,14 @@ fn dib_channel_index_and_nibble_packing_are_exact() {
 
     let mut ctx = make(0, 16, [(5, 10), (5, 5), (5, 0), (0, 0)], 16);
     for i in 0..256 {
-        ctx.fb[i] = [i as u32 & 31, (i * 7) as u32 & 31, (31 - i as u32) & 31, 0];
+        let red = i as u32 & 31;
+        ctx.fb[i] = [red, (i * 7) as u32 & 31, 31 - red, 0];
     }
-    assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx));
+    let rows = ctx.dib().unwrap();
+    assert_eq!(rows, dib_reference(&ctx));
+    // GDI Generic x86, RGB555: pixels 31 and 32 straddle the first five-bit wrap.
+    assert!(rows[1].ends_with("207f"));
+    assert!(rows[2].starts_with("1f00"));
 
     let mut ctx = make(1, 8, [(8, 0), (0, 0), (0, 0), (0, 0)], 8);
     for i in 0..256 {
