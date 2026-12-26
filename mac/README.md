@@ -30,9 +30,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
-| dynamic | 41 | files that need dyld: `main` calling libSystem (below) |
+| dynamic | 69 | files that need dyld: `main` calling libSystem (below) |
 
-The specification gives macOS' answer to every line of the 19,556 cases.
+The specification gives macOS' answer to every line of the 19,584 cases.
 
 ## The reference
 
@@ -161,4 +161,7 @@ how `main` is entered (RSP, its four arguments), what its return value becomes, 
 of the stack and `abort`, what `memcmp`, `strcmp`, `strncmp` and `strlen` return, and that `__DATA_CONST` cannot be written once dyld has written it.
 Standard output is a pipe, so stdio holds 16,384 bytes and writes them when more comes: `exit`, a
 return from `main` and `abort` write what is left, `_exit` and a fault do not, and `stderr` holds
-nothing back.
+nothing back. A piece that does not fit fills the buffer, and whole buffers of a large piece are
+written from it directly. `malloc`, `calloc` and `realloc` give addresses that are multiples of 16
+(NULL and ENOMEM for sizes no machine has), `free` of what they did not give is an `abort`, and
+`snprintf` returns the length it would write.
