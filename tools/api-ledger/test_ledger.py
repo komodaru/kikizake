@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_gdipbrush_results import BrushResults
 from test_dshow_results import DirectShowResults
 from test_outptr_results import OutptrResults
 from test_heap_results import HeapResults

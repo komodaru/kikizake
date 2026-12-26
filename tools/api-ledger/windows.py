@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import gdipbrush_results
 import dshow_results
 import outptr_results
 import heap_results
@@ -24,6 +25,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "gdipbrush": (gdipbrush_results.SOURCE, gdipbrush_results.bind),
     "dshow": (dshow_results.SOURCE, dshow_results.bind),
     "outptr": (outptr_results.SOURCE, outptr_results.bind),
     "heap": (heap_results.SOURCE, heap_results.bind),
