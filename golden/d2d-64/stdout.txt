@@ -12166,6 +12166,22 @@ info size 41000000 40800000 px 8 4 dpi 42c00000 42c00000 max 8388608 fmt 87 1 aa
 case state-1
 target 00000000
 info size 41000000 40800000 px 8 4 dpi 42c00000 42c00000 max 8388608 fmt 87 1 aa 0 xform 3f800000 00000000 00000000 3f800000 00000000 00000000 tags 0 0
+case textaa-0
+target 00000000
+textaa 0
+textaa 1
+textaa 2
+textaa 3
+textaa 0
+case textaa-1
+target 00000000
+textaa 2
+textaa 3
+textaa 2
+case textaa-2
+target 00000000
+textaa 1
+textaa 0
 case clip-0
 target 00000000
 end 00000000
