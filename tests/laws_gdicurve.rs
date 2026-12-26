@@ -245,6 +245,42 @@ fn all_lines(dir: u8, call: &str) -> Vec<String> {
     kikizake::model::run_case(&c[0]).unwrap_or_else(|e| panic!("{call}: {e:?}"))
 }
 
+/// Record under the identity mapping. Changing the extents only after
+/// EndPath lets GetPath expose the control points before pixel rounding.
+#[test]
+fn round_rect_signed_diameters_use_magnitudes() {
+    let diameters = [-40i64, -17, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 17, 40];
+    let boxes = [
+        (3, 2, 23, 19), (-10, -8, 7, 14), (-11, -25, -5, -12),
+        (0, 0, 1, 1), (1, 1, 3, 4), (-8, 5, 23, 36),
+    ];
+    for bx @ (l, t, r, b) in boxes {
+        for (x0, y0, x1, y1) in [bx, (r, t, l, b), (l, b, r, t), (r, b, l, t)] {
+            for dir in [1, 2] {
+                for (w, h) in diameters.into_iter().flat_map(|w| diameters.map(|h| (w, h))) {
+                    let call = format!("roundrect 0 {x0} {y0} {x1} {y1} {w} {h}");
+                    let text = format!("case c\ndib 0 8 8 32\narcdir 0 {dir}\nmoveto 0 7 -9\n\
+                        beginpath 0\n{call}\nendpath 0\ngetpos 0\ngetpath 0\n\
+                        mapmode 0 8\nwinext 0 16 16\nvpext 0 1 1\ngetpath 0\nend\n");
+                    let cases = kikizake::case::parse_cases(&text);
+                    let out = kikizake::model::run_case(&cases[0]).expect("signed RoundRect");
+                    assert_eq!(out[2..6], ["beginpath 1", "ret 1", "endpath 1", "pos 7 -9"]);
+                    let pts = round_rect(bx, (w.abs(), h.abs()), dir == 2);
+                    let kind = |i: usize| if i % 4 == 0 { 2 } else { 4 };
+                    let mut want = get_path(&pts, kind);
+                    want.push("path 16".to_owned());
+                    for (i, (x, y)) in pts.iter().enumerate() {
+                        let ty = match i { 0 => 6, 15 => 5, _ => kind(i) };
+                        want.push(format!("pt {x} {y} {ty}"));
+                    }
+                    let got: Vec<_> = out.into_iter().filter(|l| l.starts_with("path ") || l.starts_with("pt ")).collect();
+                    assert_eq!(got, want, "{call} dir {dir}");
+                }
+            }
+        }
+    }
+}
+
 /// GDI.PATH.RECT: all 56 ordered pairs per axis on -3..=4, both directions.
 /// Walk the edges from the first corner, retaining zero-length edges.
 #[test]

@@ -253,10 +253,18 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "roundrect" => {
             let [a, b, wh] = pts[..] else { return Err(Fail::Bad) };
-            if wh.0 < 0 || wh.1 < 0 {
-                // (a corner of negative size: not measured)
-                return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
-            }
+            let wh = if wh.0 < 0 || wh.1 < 0 {
+                hit(clause::GDI_PATH_CURVE);
+                if sl.ext.map.gmode != 1 || !sl.ext.map.identity() {
+                    return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
+                }
+                let (Some(w), Some(h)) = (wh.0.checked_abs(), wh.1.checked_abs()) else {
+                    return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
+                };
+                // rrneg-0..3: take each diameter's magnitude before shrinking it to the box.
+                hit(clause::GDI_PATH_ROUNDABS);
+                (w, h)
+            } else { wh };
             hit(clause::GDI_PATH_ROUNDRECT);
             let (l, r) = (a.0.min(b.0), a.0.max(b.0));
             let (t, bt) = (a.1.min(b.1), a.1.max(b.1));

@@ -125,14 +125,6 @@ lines	64	broad-8
 lines	64	geodash-10001
 lines	64	geodash-10102
 lines	64	geodash-10203
-path	32	rrneg-0
-path	32	rrneg-1
-path	32	rrneg-2
-path	32	rrneg-3
-path	64	rrneg-0
-path	64	rrneg-1
-path	64	rrneg-2
-path	64	rrneg-3
 path	64	widen-0-11
 path	64	widen-0-2
 path	64	widen-0-4
