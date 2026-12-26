@@ -281,6 +281,7 @@ pub fn f32_store(v: f32) -> u32 {
 
 /// a float clear of an n-bit UINT or SINT component, as its n bits (MEASURED: toward zero,
 /// clamped to the type, NaN 0; clear-3-*, 4, 30, 32)
+#[inline]
 pub fn int_clear(v: f32, n: u32, signed: bool) -> u64 {
     hit(clause::CONV_INTCLEAR);
     // Rust's float-to-integer cast already truncates toward zero, maps NaN
