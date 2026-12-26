@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_wicmeta_results import WicMetadataResults
 from test_ini_results import IniResults
 from test_reg_results import RegResults
 from test_gdipbrush_results import BrushResults

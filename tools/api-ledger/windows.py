@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import wicmeta_results
 import ini_results
 import reg_results
 import gdipbrush_results
@@ -27,6 +28,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
     "ini": (ini_results.SOURCE, ini_results.bind),
     "reg": (reg_results.SOURCE, reg_results.bind),
     "gdipbrush": (gdipbrush_results.SOURCE, gdipbrush_results.bind),
