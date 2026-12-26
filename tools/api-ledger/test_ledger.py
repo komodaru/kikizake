@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build
 import windows
+from test_smallapis_results import SmallApisResults
 from test_dinput_results import InputResults
 from test_gdip_results import BitmapResults
 from test_nls_results import NlsResults

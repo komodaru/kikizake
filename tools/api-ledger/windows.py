@@ -16,6 +16,7 @@ from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
+import smallapis_results
 import dinput_results
 import gdip_results
 import collate_results
@@ -34,6 +35,7 @@ import msgwait_results
 import sync_results
 
 X86_PROBES = {
+    "smallapis": (smallapis_results.SOURCE, smallapis_results.bind),
     "dinput": (dinput_results.SOURCE, dinput_results.bind),
     "gdip": (gdip_results.SOURCE, gdip_results.bind),
     "collate": (collate_results.SOURCE, collate_results.bind),
