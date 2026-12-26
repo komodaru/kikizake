@@ -205,6 +205,16 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_namespace_api.rs": {
+        "private_namespaces_round_trip_through_wide_and_ansi_apis": """
+            CreateBoundaryDescriptorW CreatePrivateNamespaceW CreateBoundaryDescriptorA CreatePrivateNamespaceA
+            AddSIDToBoundaryDescriptor AddIntegrityLabelToBoundaryDescriptor ClosePrivateNamespace
+            DeleteBoundaryDescriptor
+        """,
+        "private_namespace_child_opens_one": """
+            OpenPrivateNamespaceW OpenPrivateNamespaceA
+        """,
+    },
     "tests/windows_threading_misc_api.rs": {
         "synchronization_barrier_releases_one_of_two_waiting_threads": """
             InitializeSynchronizationBarrier EnterSynchronizationBarrier DeleteSynchronizationBarrier
