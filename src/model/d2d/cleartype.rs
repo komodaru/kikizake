@@ -39,19 +39,24 @@ impl Ink {
 }
 
 /// Five scanlines with counts for three six-sample windows per line.
-/// The ClearType level is expressed in units of 1/256.
-pub fn level_mask(rows: [[u8; 3]; 5], level: u16) -> Option<[u8; 3]> {
-    if level > 256 || rows.iter().flatten().any(|&count| count > 6) {
+/// The level is the single-precision value passed to DirectWrite.
+pub fn level_mask(rows: [[u8; 3]; 5], level: f32) -> Option<[u8; 3]> {
+    if !(0.0..=1.0).contains(&level) || rows.iter().flatten().any(|&count| count > 6) {
         return None;
     }
-    let l = u32::from(level);
-    let other = 256_u32.checked_sub(l)?;
+    let other = 1.0 - level;
     let mut sums = [0_u32; 3];
     for (row, weight) in rows.into_iter().zip([4, 9, 10, 9, 4]) {
-        let green = u32::from(row[1]).checked_mul(other)?;
-        for (sum, count) in sums.iter_mut().zip(row) {
-            let mixed = u32::from(count).checked_mul(l)?.checked_add(green)?;
-            let byte = mixed.checked_mul(255)?.checked_add(768)? / 1536;
+        let green = f32::from(row[1]);
+        for (channel, (sum, count)) in sums.iter_mut().zip(row).enumerate() {
+            // The middle window bypasses interpolation. Evaluating even
+            // identical operands at level 0.007 can lose a half-byte tie.
+            let mixed = if channel == 1 {
+                green
+            } else {
+                f32::from(count) * level + green * other
+            };
+            let byte = u32::from(super::rnd_up(mixed * 42.5));
             *sum = sum.checked_add(byte.checked_mul(weight)?)?;
         }
     }

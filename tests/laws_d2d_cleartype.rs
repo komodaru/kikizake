@@ -93,9 +93,11 @@ fn measured_color_midpoints_and_alpha() {
 fn intermediate_levels_on_a_sloping_edge() {
     use kikizake::model::d2d::cleartype::level_mask;
     let mut lines = include_str!("fixtures/d2d-levels-x86-cp932.txt").lines();
-    for level in 0..=256_u16 {
+    for (denominator, c) in [256_u16, 1000].into_iter().flat_map(|d| (0..=d).map(move |c| (d, c))) {
         let mut fields = lines.next().unwrap().split_ascii_whitespace();
-        assert_eq!(fields.next().unwrap().parse::<u16>().unwrap(), level);
+        assert_eq!(fields.next().unwrap().parse::<u16>().unwrap(), denominator);
+        assert_eq!(fields.next().unwrap().parse::<u16>().unwrap(), c);
+        let level = f32::from(c) / f32::from(denominator);
         for y in 20..26 {
             let edge = 6 + (31 - y) * 5 / 6;
             for x in edge - 1..=edge + 1 {
@@ -111,6 +113,7 @@ fn intermediate_levels_on_a_sloping_edge() {
         assert!(fields.next().is_none());
     }
     assert!(lines.next().is_none());
-    assert!(level_mask([[0; 3]; 5], 257).is_none());
-    assert!(level_mask([[7; 3]; 5], 0).is_none());
+    assert!(level_mask([[0; 3]; 5], f32::NAN).is_none());
+    assert!(level_mask([[0; 3]; 5], 1.01).is_none());
+    assert!(level_mask([[7; 3]; 5], 0.0).is_none());
 }

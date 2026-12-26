@@ -89,9 +89,11 @@ int main(int argc, char **argv) {
         DWRITE_GLYPH_RUN run = {face, 32, 1, &glyph, &advance, &offset, FALSE, 0};
         ID2D1SolidColorBrush *brush;
         CHECK(rt->CreateSolidColorBrush(D2D1::ColorF(0xffffff), &brush));
-        for (int c = 0; c <= 256; ++c) {
+        for (int i = 0; i < 257 + 1001; ++i) {
+            int denominator = i < 257 ? 256 : 1000;
+            int c = i < 257 ? i : i - 257;
             params->Release();
-            CHECK(dw->CreateCustomRenderingParams(1, 0, c / 256.f, DWRITE_PIXEL_GEOMETRY_RGB,
+            CHECK(dw->CreateCustomRenderingParams(1, 0, float(c) / denominator, DWRITE_PIXEL_GEOMETRY_RGB,
                                                   DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC, &params));
             rt->SetTextRenderingParams(params);
             rt->BeginDraw();
@@ -100,7 +102,7 @@ int main(int argc, char **argv) {
             CHECK(rt->EndDraw());
             if (!GdiFlush())
                 return 2;
-            printf("%d", c);
+            printf("%d %d", denominator, c);
             for (int y = 20; y < 26; ++y) {
                 int edge = 6 + (31 - y) * 5 / 6;
                 for (int x = edge - 1; x <= edge + 1; ++x)
