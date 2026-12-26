@@ -51,6 +51,10 @@ REVIEWED = {
 RUNNER = {
     "gdiplusmat": "gdiplus",
     "gdiplusbrush": "gdiplus",
+    "gdiplusdraw": "gdiplus",
+    "gdipluspath": "gdiplus",
+    "gdiplusline": "gdiplus",
+    "gdipluspaint": "gdiplus",
     **{suite: "d2d" for suite in windows.D2D_SUITES},
     "d3d9video": "d3d9draw",
     "d3d7dev": "d3d7",
@@ -123,6 +127,21 @@ NATIVE_API_TESTS = {
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
+        """,
+    },
+    "tests/windows_pipes_api.rs": {
+        "anonymous_pipe_peek_info_and_roundtrip_execute": """
+            CreatePipe PeekNamedPipe GetNamedPipeInfo
+        """,
+        "named_pipe_transact_state_identity_and_impersonation_execute": """
+            ConnectNamedPipe DisconnectNamedPipe SetNamedPipeHandleState TransactNamedPipe
+            CreateNamedPipeW WaitNamedPipeW GetNamedPipeClientComputerNameA
+            GetNamedPipeClientComputerNameW ImpersonateNamedPipeClient GetNamedPipeHandleStateA
+            GetNamedPipeHandleStateW GetNamedPipeClientProcessId GetNamedPipeClientSessionId
+            GetNamedPipeServerProcessId GetNamedPipeServerSessionId
+        """,
+        "named_pipe_call_and_wait_entry_points_roundtrip": """
+            CreateNamedPipeA WaitNamedPipeA CallNamedPipeA CallNamedPipeW
         """,
     },
     "tests/windows_system_kernel_api.rs": {
@@ -4012,10 +4031,11 @@ def snapshot(repo, ref, root):
     for source in sorted(NATIVE_API_TESTS):
         if tracked(source):
             paths.append(source)
-    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES)):
+    for probe in sorted(set(windows.PROBE_RULES) | set(windows.MARKER_PROBES) | set(windows.X86_PROBES)):
         candidates = [f"probes/src/{probe}{suffix}" for suffix in (".c", "_data.h", ".rc")]
         candidates += [f"probes/{name}" for name in windows.PROBE_COMMON]
-        candidates += [f"golden/probes/{probe}-{arch}" for arch in ("32", "64")]
+        arches = ("32",) if probe in windows.X86_PROBES else ("32", "64")
+        candidates += [f"golden/probes/{probe}-{arch}" for arch in arches]
         paths.extend(path for path in candidates if tracked(path))
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"

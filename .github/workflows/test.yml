@@ -79,7 +79,7 @@ jobs:
 
   msvc:
     env:
-      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat
+      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat ${{ matrix.bits == 32 && 'htlarge' || '' }}
     runs-on: windows-2025
     timeout-minutes: 15
     strategy:
@@ -107,6 +107,20 @@ jobs:
           python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
           if errorlevel 1 exit /b 1
           cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Fo:out\png48.obj /Fe:out\png48.exe tests\windows_png48.cpp gdiplus.lib ole32.lib shlwapi.lib windowscodecs.lib uuid.lib
+      - name: Check ExtCreatePen creation against the x86 grid
+        if: matrix.bits == 32
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c11 /W4 /WX /O2 /Fo:out\extpen.obj /Fe:out\extpen.exe tests\windows_extpen.c gdi32.lib
+          if errorlevel 1 exit /b 1
+          out\extpen.exe < tests\fixtures\extpen.txt
+      - name: Measure 48-bit PNG with native WIC and GDI+
+        shell: pwsh
+        run: |
+          & .\out\png48.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Check DDB selection across two memory DCs
         if: matrix.bits == 32
         shell: cmd
@@ -116,18 +130,17 @@ jobs:
           cl /nologo /std:c11 /W4 /WX /O2 /Fo:out\ddb.obj /Fe:out\ddb.exe tests\windows_ddb.c gdi32.lib
           if errorlevel 1 exit /b 1
           out\ddb.exe
-      - name: Measure 48-bit PNG with native WIC and GDI+
-        shell: pwsh
-        run: |
-          & .\out\png48.exe
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
           for suite in $CONFORMANCE_SUITES; do
             name="$suite-${{ matrix.bits }}"
-            "out/msvc_$name.exe" > "$name.txt"
-            diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
+            runs=1
+            if [[ "$suite" == htlarge ]]; then runs=30; fi
+            for ((i=0; i<runs; ++i)); do
+              "out/msvc_$name.exe" > "$name.txt"
+              diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
+            done
           done
       - name: Compile the optional Vulkan loader probe
         shell: cmd

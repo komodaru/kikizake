@@ -277,6 +277,37 @@ end
     }
 }
 
+/// First selection in a fresh memory DC. The expected object rows come from
+/// ddb-32 kind-1..8, kind-12 and edge-3..7. A failed selection still created a DDB.
+#[test]
+fn ddb_first_selection() {
+    for (w, h, planes, bits, object) in [
+        (9, 5, 1, 1, Some("bm bitmap 9 5 2 1 1 0")),
+        (9, 5, 1, 4, None),
+        (9, 5, 1, 8, None),
+        (9, 5, 1, 16, None),
+        (9, 5, 1, 24, None),
+        (9, 5, 1, 32, Some("bm bitmap 9 5 36 1 32 0")),
+        (9, 5, 4, 1, None),
+        (9, 5, 1, 2, None),
+        (9, 5, 3, 8, None),
+        (2, 2, 0, 1, Some("bm bitmap 2 2 2 1 1 0")),
+        (2, 2, 1, 0, Some("bm bitmap 2 2 2 1 1 0")),
+        (3, 2, 2, 16, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 32, 1, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 1, 32, Some("bm bitmap 3 2 12 1 32 0")),
+    ] {
+        let make = format!("ddb 0 bitmap {w} {h} {planes} {bits}");
+        let query = if object.is_some() { "bmobject 0\n" } else { "" };
+        let cases = parse_cases(&format!("case c\n{make}\n{query}end\n"));
+        let out = run_case(&cases[0]).expect("ddb");
+        match object {
+            Some(row) => assert_eq!(out, [row, "bmsize bitmap"], "{make}"),
+            None => assert_eq!(out, ["select failed"], "{make}"),
+        }
+    }
+}
+
 /// GetDeviceCaps answers every documented public index with the values measured on Windows'
 /// runner (ddb caps-all, both executors): the fixed ones the same on a hardware-GPU machine
 /// measured locally, the display's own its environment. Inside one device the desktop
@@ -1094,33 +1125,52 @@ fn plgblt_is_the_forward_texel_scan() {
     assert!(checked > 10_000, "{checked} parallelograms");
 }
 
-/// First selection in a fresh memory DC. The expected object rows come from
-/// ddb-32 kind-1..8, kind-12 and edge-3..7. A failed selection still created a DDB.
+/// Each mask in the native fixture has bit k set if style k creates a pen.
+/// All invalid type/cap/join combinations accept just PS_NULL.
 #[test]
-fn ddb_first_selection() {
-    for (w, h, planes, bits, object) in [
-        (9, 5, 1, 1, Some("bm bitmap 9 5 2 1 1 0")),
-        (9, 5, 1, 4, None),
-        (9, 5, 1, 8, None),
-        (9, 5, 1, 16, None),
-        (9, 5, 1, 24, None),
-        (9, 5, 1, 32, Some("bm bitmap 9 5 36 1 32 0")),
-        (9, 5, 4, 1, None),
-        (9, 5, 1, 2, None),
-        (9, 5, 3, 8, None),
-        (2, 2, 0, 1, Some("bm bitmap 2 2 2 1 1 0")),
-        (2, 2, 1, 0, Some("bm bitmap 2 2 2 1 1 0")),
-        (3, 2, 2, 16, Some("bm bitmap 3 2 12 1 32 0")),
-        (3, 2, 32, 1, Some("bm bitmap 3 2 12 1 32 0")),
-        (3, 2, 1, 32, Some("bm bitmap 3 2 12 1 32 0")),
-    ] {
-        let make = format!("ddb 0 bitmap {w} {h} {planes} {bits}");
-        let query = if object.is_some() { "bmobject 0\n" } else { "" };
-        let cases = parse_cases(&format!("case c\n{make}\n{query}end\n"));
-        let out = run_case(&cases[0]).expect("ddb");
-        match object {
-            Some(row) => assert_eq!(out, [row, "bmsize bitmap"], "{make}"),
-            None => assert_eq!(out, ["select failed"], "{make}"),
+fn extpen_creation_grid() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{gdi::Gdi, gdiline::{self, Pen}};
+
+    let mut g = Gdi::default();
+    let mut out = Vec::new();
+    let op = |text: &str| Op { line: 1, tok: tokens(text) };
+    assert!(g.op(&op("dib 0 2 1 32"), &mut out).unwrap());
+    let old = Pen::Plain { style: 0, width: 1, color: 0xffffff };
+    let mut widths = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/extpen.txt").lines() {
+        let fields: Vec<_> = row.split_whitespace().map(|s| u32::from_str_radix(s, 16).unwrap()).collect();
+        let [width, cosmetic, round_square, flat] = fields[..] else { panic!("{row}") };
+        assert!(widths.insert(width));
+        for flags in 0i64..48 {
+            let (ty, cap, join) = (flags >> 4, flags & 3, (flags >> 2) & 3);
+            let mask = match (ty, cap, join) {
+                (2, _, _) | (_, 3, _) | (_, _, 3) => 0x20,
+                (0, _, _) => cosmetic,
+                (_, 2, _) => flat,
+                _ => round_square,
+            };
+            for kind in 0..16 {
+                let style = (ty << 16) | (join << 12) | (cap << 8) | kind;
+                let text = format!("extpen 0 {style} 0x{width:x} #123456");
+                g.slots[0].as_mut().unwrap().ext.pen = old.clone();
+                out.clear();
+                assert!(gdiline::op(&mut g, &op(&text), &mut out).unwrap());
+                let accepted = mask & (1u32 << kind) != 0;
+                let expected = if !accepted {
+                    assert_eq!(out, ["pen failed 87"], "{text}");
+                    old.clone()
+                } else {
+                    assert!(out.is_empty(), "{text}: {out:?}");
+                    if kind == 5 {
+                        Pen::Null
+                    } else {
+                        Pen::Ext { style, width: i64::from(width.cast_signed()).abs(), color: 0x123456 }
+                    }
+                };
+                assert_eq!(g.slots[0].as_ref().unwrap().ext.pen, expected, "{text}");
+            }
         }
     }
+    assert_eq!(widths.len(), 33);
 }
