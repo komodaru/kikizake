@@ -25,6 +25,7 @@ import mfwmv_results
 import security_results
 import icubrk_results
 import windowlife_results
+import files_results
 import pipes_results
 import mmio_results
 import sizes_results
@@ -61,6 +62,7 @@ X86_PROBES = {
     "security": (security_results.SOURCE, security_results.bind),
     "icubrk": (icubrk_results.SOURCE, icubrk_results.bind),
     "windowlife": (windowlife_results.SOURCE, windowlife_results.bind),
+    "files": (files_results.SOURCE, files_results.bind),
     "pipes": (pipes_results.SOURCE, pipes_results.bind),
     "mmio": (mmio_results.SOURCE, mmio_results.bind),
     "sizes": (sizes_results.SOURCE, sizes_results.bind),
