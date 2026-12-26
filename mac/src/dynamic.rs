@@ -60,10 +60,17 @@ enum Function {
     Atol,
     Strdup,
     Getenv,
+    Fopen,
+    Fdopen,
+    Fclose,
+    Fputc,
+    Fileno,
+    Unlink,
+    Read,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 42] = [
+const FUNCTIONS: [(Function, &str); 49] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -106,14 +113,23 @@ const FUNCTIONS: [(Function, &str); 42] = [
     (Function::Atol, "_atol"),
     (Function::Strdup, "_strdup"),
     (Function::Getenv, "_getenv"),
+    (Function::Fopen, "_fopen"),
+    (Function::Fdopen, "_fdopen"),
+    (Function::Fclose, "_fclose"),
+    (Function::Fputc, "_fputc"),
+    (Function::Fileno, "_fileno"),
+    (Function::Unlink, "_unlink"),
+    (Function::Read, "_read"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 42;
-const MISSING_SLOT: u32 = 43;
-const SLOT_COUNT: usize = 44;
+const TEXT_SLOT: u32 = 49;
+const MISSING_SLOT: u32 = 50;
+const SLOT_COUNT: usize = 51;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
+/// The file that the steps of a stream open.
+const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
 
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
@@ -229,10 +245,35 @@ enum Step {
     Environment(&'static str),
     /// printf("[%s]\n", getenv(name))
     Lookup(&'static str),
+    /// unlink the stream's file
+    Unlink,
+    /// keep fopen(the stream's file, mode) (the stream that the steps below name)
+    Fopen(&'static str),
+    /// keep fdopen(1, "w")
+    Fdopen,
+    /// add 1 when the stream is not NULL
+    Opened,
+    /// add fileno(the stream)
+    Fileno,
+    /// add what fputs(the text, the stream) gave
+    Sent(&'static str),
+    /// add what fwrite(the block, 1, n, the stream) gave
+    Filled(u32),
+    /// add what fprintf(the stream, "n=%d\n", value) gave
+    Recorded(u32),
+    /// add what fputc(c, the stream) gave
+    Fputc(u8),
+    /// add what fflush(the stream) gave
+    Emptied,
+    /// add what fclose(the stream) gave
+    Fclose,
+    /// open the stream's file, printf("size=%ld;") of its end, write its first 8 bytes,
+    /// close
+    Peek,
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 106] = [
+const CASES: [(&str, &[Step]); 121] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -339,6 +380,21 @@ const CASES: [(&str, &[Step]); 106] = [
     ("getenv_longer", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKIZ")]),
     ("getenv_equals", &[Step::Environment("KIKI=a=b"), Step::Lookup("KIKI=a")]),
     ("getenv_no_name", &[Step::Environment("KIKI=a=b"), Step::Lookup("")]),
+    ("stream_small", &[Step::Unlink, Step::Fopen("w"), Step::Opened, Step::Fileno, Step::Sent("abc"), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_fill", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Filled(4095), Step::Peek, Step::Filled(1), Step::Peek, Step::Filled(1), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_large", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Filled(10_000), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_after", &[Step::Unlink, Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Fopen("w"), Step::Sent("abc"), Step::Filled(10_000), Step::Peek, Step::Fclose, Step::Peek]),
+    ("stream_flush", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Emptied, Step::Peek, Step::Sent("de"), Step::Flush(false), Step::Peek]),
+    ("stream_bytes", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(b'x'), Step::Recorded(5), Step::Fputc(200), Step::Fclose, Step::Peek]),
+    ("stream_append", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Sent("de"), Step::Fclose, Step::Peek, Step::Fopen("w"), Step::Fclose, Step::Peek]),
+    ("stream_missing", &[Step::Unlink, Step::Fopen("r"), Step::Opened, Step::Errno]),
+    ("stream_binary", &[Step::Unlink, Step::Fopen("wb"), Step::Sent("abc"), Step::Fclose, Step::Fopen("rb"), Step::Opened, Step::Fclose, Step::Peek]),
+    ("stream_mode", &[Step::Unlink, Step::Fopen("z"), Step::Opened, Step::Errno]),
+    ("stream_exclusive", &[Step::Unlink, Step::Fopen("wx"), Step::Opened, Step::Fclose, Step::Fopen("wx"), Step::Opened, Step::Errno]),
+    ("stream_read_only", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Fopen("r"), Step::Sent("abc"), Step::Errno]),
+    ("stream_exit", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Fputc(b'\n')]),
+    ("stream_quit", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::ExitNow(0)]),
+    ("stream_abort", &[Step::Unlink, Step::Puts, Step::Fdopen, Step::Sent("file"), Step::Abort]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -471,6 +527,31 @@ impl Code {
         self.text(0x3D, format);
         self.put(&[0x31, 0xC0]); // xor eax, eax
         self.call(Function::Printf);
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// The size and the first 8 bytes of the stream's file, through a descriptor of its own.
+    fn peek(&mut self) {
+        self.text(0x3D, STREAM);
+        self.put(&[0x31, 0xF6]); // xor esi, esi: O_RDONLY
+        self.call(Function::Open);
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x89, 0x04, 0x24]); // sub rsp, 16; mov [rsp], eax
+        self.put(&[0x89, 0xC7, 0x31, 0xF6, 0xBA, 2, 0, 0, 0]); // mov edi, eax; xor esi, esi; mov edx, SEEK_END
+        self.call(Function::Lseek);
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.text(0x3D, b"size=%ld;");
+        self.put(&[0x31, 0xC0]);
+        self.call(Function::Printf);
+        self.stream(0x3D, Function::Stdout);
+        self.call(Function::Fflush);
+        self.put(&[0x8B, 0x3C, 0x24, 0x31, 0xF6, 0x31, 0xD2]); // mov edi, [rsp]; xor esi, esi; xor edx, edx
+        self.call(Function::Lseek);
+        self.put(&[0x8B, 0x3C, 0x24, 0x48, 0x8D, 0x74, 0x24, 0x08, 0xBA, 8, 0, 0, 0]); // mov edi, [rsp]; lea rsi, [rsp+8]; mov edx, 8
+        self.call(Function::Read);
+        self.put(&[0x48, 0x89, 0xC2, 0x48, 0x8D, 0x74, 0x24, 0x08, 0xBF, 1, 0, 0, 0]); // mov rdx, rax; lea rsi, [rsp+8]; mov edi, 1
+        self.call(Function::Write);
+        self.put(&[0x8B, 0x3C, 0x24]); // mov edi, [rsp]
+        self.call(Function::Close);
         self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
     }
 
@@ -733,6 +814,68 @@ impl Code {
                 self.put(&[0x31, 0xC0]); // xor eax, eax
                 self.call(Function::Printf);
             }
+            Step::Unlink => {
+                self.text(0x3D, STREAM);
+                self.call(Function::Unlink);
+            }
+            Step::Fopen(mode) => {
+                self.text(0x3D, STREAM);
+                self.text(0x35, mode.as_bytes());
+                self.call(Function::Fopen);
+                self.put(&[0x49, 0x89, 0xC7]); // mov r15, rax
+            }
+            Step::Fdopen => {
+                self.edi(1);
+                self.text(0x35, b"w");
+                self.call(Function::Fdopen);
+                self.put(&[0x49, 0x89, 0xC7]);
+            }
+            // xor eax, eax; test r15, r15; setne al; add ebx, eax
+            Step::Opened => self.put(&[0x31, 0xC0, 0x4D, 0x85, 0xFF, 0x0F, 0x95, 0xC0, 0x01, 0xC3]),
+            Step::Fileno => {
+                self.put(&[0x4C, 0x89, 0xFF]); // mov rdi, r15
+                self.call(Function::Fileno);
+                self.take();
+            }
+            Step::Sent(text) => {
+                self.text(0x3D, text.as_bytes());
+                self.put(&[0x4C, 0x89, 0xFE]); // mov rsi, r15
+                self.call(Function::Fputs);
+                self.take();
+            }
+            Step::Filled(count) => {
+                self.put(&[0x48, 0x89, 0xEF, 0xBE, 1, 0, 0, 0, 0xBA]); // mov rdi, rbp; mov esi, 1; mov edx
+                self.put(&count.to_le_bytes());
+                self.put(&[0x4C, 0x89, 0xF9]); // mov rcx, r15
+                self.call(Function::Fwrite);
+                self.take();
+            }
+            Step::Recorded(value) => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.text(0x35, b"n=%d\n");
+                self.put(&[0xBA]); // mov edx, value
+                self.put(&value.to_le_bytes());
+                self.put(&[0x31, 0xC0]);
+                self.call(Function::Fprintf);
+                self.take();
+            }
+            Step::Fputc(byte) => {
+                self.edi(byte);
+                self.put(&[0x4C, 0x89, 0xFE]);
+                self.call(Function::Fputc);
+                self.take();
+            }
+            Step::Emptied => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.call(Function::Fflush);
+                self.take();
+            }
+            Step::Fclose => {
+                self.put(&[0x4C, 0x89, 0xFF]);
+                self.call(Function::Fclose);
+                self.take();
+            }
+            Step::Peek => self.peek(),
             Step::Abort => self.call(Function::Abort),
             Step::StackFail => self.call(Function::StackFail),
             Step::Add(value) => {
@@ -929,7 +1072,27 @@ struct Run {
     kept: bool,
     /// the entry that was put into envp
     environment: Option<&'static str>,
+    /// the stream's file, when it is there, and the open stream
+    disk: Option<Vec<u8>>,
+    stream: Option<Stream>,
 }
+
+/// An open stream other than stdout: where it writes, and what it holds back.
+struct Stream {
+    target: Target,
+    writes: bool,
+    held: Vec<u8>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Target {
+    File,
+    Output,
+}
+
+/// What a stream on a file holds back (the st_blksize of the volume).
+const BLOCK: usize = 4096;
+const EEXIST: u32 = 17;
 
 /// What stdout holds back when it is a pipe.
 const BUFFER: usize = 16384;
@@ -1027,6 +1190,92 @@ impl Run {
         self.print(text.as_bytes());
     }
 
+    /// fopen: "r", "w", "a", "wx"; anything else is EINVAL.
+    fn open_stream(&mut self, mode: &str) {
+        let (writes, fresh) = match mode {
+            "r" | "rb" => (false, false),
+            "w" | "wx" | "wb" => (true, true),
+            "a" => (true, false),
+            _ => {
+                self.stream = None;
+                self.errno = EINVAL;
+                return;
+            }
+        };
+        let refused = match (&self.disk, mode) {
+            (None, "r" | "rb") => Some(ENOENT),
+            (Some(_), "wx") => Some(EEXIST),
+            _ => None,
+        };
+        if let Some(error) = refused {
+            self.stream = None;
+            self.errno = error;
+            return;
+        }
+        if fresh || self.disk.is_none() {
+            self.disk = Some(Vec::new());
+        }
+        self.stream = Some(Stream { target: Target::File, writes, held: Vec::new() });
+    }
+
+    /// Writes to where the stream writes.
+    fn deliver(&mut self, target: Target, bytes: &[u8]) {
+        match target {
+            Target::File => self.disk.get_or_insert_default().extend_from_slice(bytes),
+            Target::Output => self.write(1, bytes),
+        }
+    }
+
+    /// One piece of stdio to the stream, which gives `gave` when it takes it and EOF when it
+    /// does not write.
+    fn send(&mut self, mut bytes: &[u8], gave: usize) -> u32 {
+        let Some(mut stream) = self.stream.take() else {
+            return u32::MAX;
+        };
+        if !stream.writes {
+            self.errno = EBADF;
+            self.stream = Some(stream);
+            return u32::MAX;
+        }
+        // (a pipe's buffer is 16384, a file's the block of its volume)
+        let size = if stream.target == Target::File { BLOCK } else { BUFFER };
+        while !bytes.is_empty() {
+            let space = size.saturating_sub(stream.held.len());
+            if !stream.held.is_empty() && bytes.len() > space {
+                let (filling, rest) = bytes.split_at(space);
+                stream.held.extend_from_slice(filling);
+                let full = std::mem::take(&mut stream.held);
+                self.deliver(stream.target, &full);
+                bytes = rest;
+            } else if stream.held.is_empty() && bytes.len() >= size {
+                let whole = bytes.len().checked_div(size).map_or(0, |count| count.saturating_mul(size));
+                let (direct, rest) = bytes.split_at(whole);
+                self.deliver(stream.target, direct);
+                bytes = rest;
+            } else {
+                stream.held.extend_from_slice(bytes);
+                bytes = &[];
+            }
+        }
+        self.stream = Some(stream);
+        u32::try_from(gave).unwrap_or(u32::MAX)
+    }
+
+    /// Writes what the stream holds.
+    fn empty(&mut self) {
+        if let Some(stream) = self.stream.as_mut() {
+            let held = std::mem::take(&mut stream.held);
+            let target = stream.target;
+            self.deliver(target, &held);
+        }
+    }
+
+    /// What exit and abort write: stdout, then the other streams.
+    fn leave(&mut self) {
+        self.flush();
+        self.empty();
+    }
+
     fn add(&mut self, value: u32) {
         self.status = self.status.wrapping_add(value);
     }
@@ -1061,7 +1310,7 @@ impl Run {
             Step::Close(fd) => self.pipe.retain(|open| *open != fd),
             // (exit and abort write what stdout holds; _exit and a fault do not)
             Step::Exit(status) => {
-                self.flush();
+                self.leave();
                 return Some(format!("exit {status}"));
             }
             Step::ExitNow(status) => return Some(format!("exit {status}")),
@@ -1096,7 +1345,10 @@ impl Run {
                 self.write(2, b"e5\n");
                 self.add(3);
             }
-            Step::Flush(_) => {
+            Step::Flush(one) => {
+                if !one {
+                    self.empty();
+                }
                 let value = self.flush();
                 self.add(value);
             }
@@ -1112,7 +1364,7 @@ impl Run {
             Step::Length => self.status = self.status.wrapping_add(u32::try_from(MISSING.len()).unwrap_or(u32::MAX).wrapping_sub(1)),
             // (SIGABRT)
             Step::Abort => {
-                self.flush();
+                self.leave();
                 return Some("signal 6".to_owned());
             }
             Step::StackFail => return Some("signal 6".to_owned()),
@@ -1209,6 +1461,42 @@ impl Run {
             }
             Step::Environment(entry) => self.environment = Some(entry),
             // (BSD reads the name up to its first '=')
+            Step::Unlink => self.disk = None,
+            Step::Fopen(mode) => self.open_stream(mode),
+            Step::Fdopen => self.stream = Some(Stream { target: Target::Output, writes: true, held: Vec::new() }),
+            Step::Opened => self.add(u32::from(self.stream.is_some())),
+            // (0, 1 and 2 are taken)
+            Step::Fileno => self.add(3),
+            Step::Sent(text) => {
+                let gave = self.send(text.as_bytes(), text.len());
+                self.add(gave);
+            }
+            Step::Filled(count) => {
+                let count = usize::try_from(count).unwrap_or(usize::MAX);
+                let bytes = self.block.get(..count).unwrap_or(&self.block).to_vec();
+                let gave = self.send(&bytes, bytes.len());
+                self.add(gave);
+            }
+            Step::Recorded(value) => {
+                let text = format!("n={value}\n");
+                let gave = self.send(text.as_bytes(), text.len());
+                self.add(gave);
+            }
+            Step::Fputc(byte) => {
+                let gave = self.send(&[byte], usize::from(byte));
+                self.add(gave);
+            }
+            Step::Emptied => self.empty(),
+            Step::Fclose => {
+                self.empty();
+                self.stream = None;
+            }
+            Step::Peek => {
+                let disk = self.disk.clone().unwrap_or_default();
+                self.print(format!("size={};", disk.len()).as_bytes());
+                self.flush();
+                self.write(1, disk.get(..8).unwrap_or(&disk));
+            }
             Step::Lookup(name) => {
                 let name = name.split('=').next().unwrap_or(name);
                 let found = self.environment.and_then(|entry| {
@@ -1264,10 +1552,10 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, disk: None, stream: None };
     let end = steps.iter().find_map(|step| run.step(*step));
     if end.is_none() {
-        run.flush();
+        run.leave();
     }
     let mut line = end.unwrap_or_else(|| format!("exit {}", run.status & 0xFF));
     if !run.shown.is_empty() {
