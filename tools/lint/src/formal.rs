@@ -115,7 +115,7 @@ pub const FORMAL_RAN: &[(&str, &str)] = &[
     (r#"grep -qE '^[1-9][0-9]* mirrors, 0 differ from the model$' "lean-$shard.log" || failed=1"#,
         "the Lean job requires a nonempty successful comparison in each shard"),
     (r#"exit "$failed""#, "any missing or failing Lean shard fails the job"),
-    ("[ \"$n\" -gt 0 ] ||", "the TLA+ job fails when it ran no configuration"),
+    ("set -o pipefail\n          target/release/kikizake tla --all ", "the TLA+ job runs every configuration (`tla --all` fails when there is none) and its status survives the pipe"),
 ];
 
 /// `formal-ran`: what formal.yml (`text`) lacks
