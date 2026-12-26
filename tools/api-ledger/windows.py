@@ -248,6 +248,14 @@ RULES = {
     ],
     # The gradient and texture commands use slot 0. The texture case also
     # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdiplusdraw": [
+        ("gpattr", r"attr [0-9]+ [0-9]+", "GdipCreateImageAttributes", True),
+        ("gpattr 0 matrix", r"attr 0 [0-9]+", "GdipSetImageAttributesColorMatrix", True),
+        # Only success proves that every short-circuited call ran. The recorder
+        # discards the return values of SetCompositingMode and DeleteGraphics.
+        ("gpdraw", r"draw 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality "
+         "GdipSetInterpolationMode GdipSetPixelOffsetMode GdipDrawImageRectRectI", True),
+    ],
     "gdiplusbrush": [
         ("gpbrush 0 linear", r"brush [0-9]+", "GdipCreateLineBrushI", True),
         ("gpbrush 0 texture", r"brush [0-9]+", "GdipCreateTexture", True),
