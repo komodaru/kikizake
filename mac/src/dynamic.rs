@@ -2930,8 +2930,9 @@ impl Run {
                 self.printed(&format!("0,{error};"));
             }
             Step::Assertion(named) => {
-                let function = if named { "function probe, " } else { "" };
-                self.write(2, format!("Assertion failed: (x > 0), {function}file a.c, line 7.\n").as_bytes());
+                // (a function of -1 gives the old form of the message)
+                let message: &[u8] = if named { b"Assertion failed: (x > 0), function probe, file a.c, line 7.\n" } else { b"a.c:7: failed assertion `x > 0'\n" };
+                self.write(2, message);
                 self.leave();
                 return Some("signal 6".to_owned());
             }
