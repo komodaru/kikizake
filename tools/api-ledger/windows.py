@@ -255,6 +255,20 @@ RULES = {
     ],
     # The gradient and texture commands use slot 0. The texture case also
     # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdipluspath": [
+        ("gppath", r"path [0-9]+", "GdipCreatePath", True),
+        ("gpflat", r"flat [0-9]+", "GdipFlattenPath", True),
+        ("gpwiden", r"widen [0-9]+", "GdipWidenPath", True),
+        ("gppathinfo", r"pathinfo [0-9]+ [0-9]+", "GdipGetPointCount", True),
+        ("gppathinfo", r"bounds [0-9]+(?: [0-9a-f]{8}){4}", "GdipGetPathWorldBounds", True),
+        *((f"gpadd 0 {op}", r"add [0-9]+", "Gdip" + method, True) for op, method in (
+            ("line", "AddPathLine"), ("lines", "AddPathLine2"), ("rect", "AddPathRectangle"),
+            ("ellipse", "AddPathEllipse"), ("arc", "AddPathArc"), ("pie", "AddPathPie"),
+            ("bezier", "AddPathBezier"), ("beziers", "AddPathBeziers"), ("polygon", "AddPathPolygon"),
+            ("curve", "AddPathCurve2"), ("closedcurve", "AddPathClosedCurve2"),
+            ("close", "ClosePathFigure"), ("start", "StartPathFigure"),
+        )),
+    ],
     "gdiplusdraw": [
         ("gpattr", r"attr [0-9]+ [0-9]+", "GdipCreateImageAttributes", True),
         ("gpattr 0 matrix", r"attr 0 [0-9]+", "GdipSetImageAttributesColorMatrix", True),
@@ -809,6 +823,16 @@ def trace_rows(lines):
 def bound(lines, output, rules):
     for rule in rules:
         prefix, label, symbols = rule[:3]
+        if prefix.startswith("gpadd "):
+            # A line, an arc and a close all print the same status label.
+            # Pair the complete stream in order before filtering by operation.
+            commands = [(i, v) for i, v in lines if v.startswith("gpadd ")]
+            answers = [(i, v) for i, v in output if v.startswith(("add ", "gpadd "))]
+            if len(commands) == len(answers):
+                for (cmd, op), (ln, reply) in zip(commands, answers):
+                    if (op == prefix or op.startswith(prefix + " ")) and re.fullmatch(label, reply):
+                        yield symbols, cmd, ln, reply
+            continue
         full = len(rule) > 3 and rule[3]
         command = next((i for i, v in lines if v == prefix or v.startswith(prefix + " ")), None)
         if not command:
