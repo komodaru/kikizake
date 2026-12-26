@@ -65,6 +65,26 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_process_status_api.rs": {
+        "process_and_module_enumeration_queries_execute_for_psapi_and_k32": """
+            EnumProcesses K32EnumProcesses EnumProcessModules EnumProcessModulesEx
+            K32EnumProcessModules K32EnumProcessModulesEx GetModuleBaseNameA GetModuleBaseNameW
+            GetModuleFileNameExA GetModuleFileNameExW GetModuleInformation K32GetModuleBaseNameA
+            K32GetModuleBaseNameW K32GetModuleFileNameExA K32GetModuleFileNameExW K32GetModuleInformation
+            GetProcessImageFileNameA GetProcessImageFileNameW K32GetProcessImageFileNameA
+            K32GetProcessImageFileNameW GetMappedFileNameA GetMappedFileNameW K32GetMappedFileNameA
+            K32GetMappedFileNameW GetProcessMemoryInfo K32GetProcessMemoryInfo GetPerformanceInfo
+            K32GetPerformanceInfo QueryWorkingSet K32QueryWorkingSet QueryWorkingSetEx K32QueryWorkingSetEx
+        """,
+        "drivers_pagefiles_ws_watch_and_working_set_trim_execute": """
+            EnumDeviceDrivers K32EnumDeviceDrivers GetDeviceDriverBaseNameA GetDeviceDriverBaseNameW
+            GetDeviceDriverFileNameA GetDeviceDriverFileNameW K32GetDeviceDriverBaseNameA
+            K32GetDeviceDriverBaseNameW K32GetDeviceDriverFileNameA K32GetDeviceDriverFileNameW
+            EnumPageFilesA EnumPageFilesW K32EnumPageFilesA K32EnumPageFilesW
+            InitializeProcessForWsWatch K32InitializeProcessForWsWatch GetWsChanges K32GetWsChanges
+            GetWsChangesEx K32GetWsChangesEx EmptyWorkingSet K32EmptyWorkingSet
+        """,
+    },
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
