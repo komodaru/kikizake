@@ -825,6 +825,28 @@ def trace_rows(lines):
     return [(name, line, value, quality) for name, line, value in events]
 
 
+def alpha_result(lines, output):
+    """Only one command in this blend sequence can produce the ret line."""
+    if len(lines) < 2 or not lines[-2][1].startswith("alphablend "):
+        return []
+    cmd, call = lines[-2]
+    args = call.split()
+    if len(args) != 13 or lines[-1][1].split() != ["dump", args[1]]:
+        return []
+    setup = [op.split()[0] for _, op in lines[:-2]]
+    if set(setup) - {"dib", "fill", "poke", "clip"}:
+        return []
+    pos = setup.count("clip")
+    if len(output) < pos + 2 or any(not s.startswith("clip ") for _, s in output[:pos]):
+        return []
+    ln, reply = output[pos]
+    if reply not in ("ret 0", "ret 1") or not output[pos + 1][1].startswith(f"px {args[1]} "):
+        return []
+    if sum(s.startswith("ret ") for _, s in output) != 1:
+        return []
+    return [("GdiAlphaBlend", cmd, ln, reply)]
+
+
 def bound(lines, output, rules):
     for rule in rules:
         prefix, label, symbols = rule[:3]
@@ -1085,6 +1107,9 @@ def collect(root, catalog):
                     for api, ln, result, quality in trace_rows(trace[case][1]):
                         stats[quality] += 1
                         add(api, quality, f"{path}#L{ln}", result)
+                if suite == "blend" and arch == "32":
+                    for api, cmd, ln, result in alpha_result(inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 if suite == "opengl" and arch == "32":
                     gl_rows = opengl_results.bind(case, inputs[case][1], output)
                     gl_rows.extend(opengl_state.bind(case, inputs[case][1], output))
