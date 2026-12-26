@@ -49,7 +49,7 @@ void entry(void) {
         DWORD key = s << 20 | f << 16 | e << 12 | b << 8 | al << 4 | fmt;
         t = (b + al) % 3;
         sx = SHIFTS[t][0]; sy = SHIFTS[t][1];
-        GdipSetStringFormatAlign(format, al); GdipSetStringFormatLineAlign(format, al == 1 ? 0 : al);
+        GdipSetStringFormatAlign(format, al);
         at[0] = B(4 * div); at[1] = B(3 * div); at[2] = B(BOXES[b][0] * div); at[3] = B(BOXES[b][1] * div);
         GdipResetWorldTransform(graphics);
         GdipTranslateWorldTransform(graphics, B(sx), B(sy), 0);
