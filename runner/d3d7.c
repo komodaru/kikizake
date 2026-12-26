@@ -422,6 +422,30 @@ static void op_d3dviewport(void) {
     else out("d3dviewport ok\n");
 }
 
+/* d3dxyz <c> <x0> <y0> <z0> <x1> <y1> <z1> <x2> <y2> <z2> (version 7): BeginScene, DrawPrimitive of
+ * one D3DFVF_XYZ | D3DFVF_DIFFUSE triangle under the identity transforms a new device has (x, y in
+ * 64ths, z in thousandths, the diffuse color ARGB), EndScene: the front end transforms, and fogs
+ * each vertex by FOGVERTEXMODE */
+static void op_d3dxyz(void) {
+    struct { float x, y, z; DWORD color; } v[3];
+    if (ntok != 11) { bad = 1; return; }
+    DWORD c = (DWORD)strtoul(tok[1], 0, 0);
+    for (int k = 0; k < 3; k++) {
+        v[k].x = num(2 + 3 * k) / 64.0f;
+        v[k].y = num(3 + 3 * k) / 64.0f;
+        v[k].z = num(4 + 3 * k) / 1000.0f;
+        v[k].color = c;
+    }
+    if (bad) return;
+    if (!dev7) { out("nodev\n"); return; }
+    HRESULT hr = IDirect3DDevice7_BeginScene(dev7);
+    if (hr) { out("tri begin hr %08lx\n", hr); return; }
+    hr = IDirect3DDevice7_DrawPrimitive(dev7, D3DPT_TRIANGLELIST, D3DFVF_XYZ | D3DFVF_DIFFUSE, v, 3, 0);
+    if (hr) out("tri draw hr %08lx\n", hr);
+    hr = IDirect3DDevice7_EndScene(dev7);
+    if (hr) out("tri end hr %08lx\n", hr);
+}
+
 static const struct kz_op d3d7_ops[] = {
     { "d3d", op_d3d },
     { "d3denum", op_d3denum },
@@ -430,6 +454,7 @@ static const struct kz_op d3d7_ops[] = {
     { "d3drs", op_d3drs },
     { "d3dclear", op_d3dclear },
     { "d3dtri", op_d3dtri },
+    { "d3dxyz", op_d3dxyz },
     { "d3dline", op_d3dline },
     { "d3dfill", op_d3dlock },
     { "d3ddump", op_d3dlock },

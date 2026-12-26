@@ -115,6 +115,7 @@ tests/laws_dd.rs::ztest_is_the_compare_then_the_conditional_write exhaustive D3D
 tests/laws_dd.rs::clear_z2_and_clearnoz_follow_the_version_rules exhaustive D3D7.CLEAR.Z2 D3D7.CLEAR.NOZ | both z depths x versions 2/3/7
 tests/laws_dd.rs::cull_and_zrange_follow_the_sign_and_boundaries exhaustive D3D7.CULL D3D7.ZRANGE | the area sign lattice including the i128 extremes x the z boundary values including NaN and infinity x T&L states
 tests/laws_dd.rs::specular_and_fog_are_the_byte_arithmetic exhaustive D3D7.SPECULAR D3D7.FOG | all 65536 specular pairs and all 2^24 color/factor/fog-color triples (the complete byte cube)
+tests/laws_dd.rs::vertex_fog_follows_the_depth exhaustive D3D7.VFOG | the three fog modes x start and end in quarters of 0..1 x density 0..3 x every z in thousandths 0..1000
 tests/laws_dd.rs::hw_pixels_round_channels_and_keep_clears_alpha exhaustive D3D7.HW.COLOR | every value of every channel x alpha x every target format
 tests/laws_dd.rs::render_states_read_back_as_set exhaustive D3D7.STATES | versions 2/3/7 x states 0..160 x the boundary words 0/1/2/MAX
 tests/laws_dd.rs::render_state_defaults_read_back exhaustive D3D7.RS | versions 2/3/7 x states 0..160 against the default table
