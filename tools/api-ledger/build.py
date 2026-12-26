@@ -163,6 +163,29 @@ NATIVE_API_TESTS = {
             BroadcastSystemMessageA BroadcastSystemMessageW BroadcastSystemMessageExA BroadcastSystemMessageExW
         """,
     },
+    "tests/windows_environment_api.rs": {
+        "environment_variables_strings_and_blocks_roundtrip": """
+            SetEnvironmentStringsW GetCommandLineA GetCommandLineW GetEnvironmentStrings
+            GetEnvironmentStringsW FreeEnvironmentStringsA FreeEnvironmentStringsW
+            GetEnvironmentVariableA GetEnvironmentVariableW SetEnvironmentVariableA SetEnvironmentVariableW
+            ExpandEnvironmentStringsA ExpandEnvironmentStringsW CreateEnvironmentBlock
+            DestroyEnvironmentBlock ExpandEnvironmentStringsForUserA ExpandEnvironmentStringsForUserW
+        """,
+        "current_directory_queries_and_noop_setters_execute": """
+            SetCurrentDirectoryA SetCurrentDirectoryW GetCurrentDirectoryA GetCurrentDirectoryW
+            NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW
+        """,
+        "enclave_creation_surfaces_validate_invalid_handles": """
+            IsEnclaveTypeSupported CreateEnclave LoadEnclaveData InitializeEnclave
+            LoadEnclaveImageA LoadEnclaveImageW CallEnclave TerminateEnclave DeleteEnclave
+        """,
+        "enclave_data_and_attestation_surfaces_validate_invalid_inputs": """
+            EnclaveGetAttestationReport EnclaveVerifyAttestationReport EnclaveSealData
+            EnclaveUnsealData EnclaveEncryptDataForTrustlet EnclaveGetEnclaveInformation
+            EnclaveUsesAttestedKeys EnclaveRestrictContainingProcessAccess
+            EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
