@@ -968,19 +968,25 @@ fn large_packed_to_indexed() {
 
 #[test]
 fn small_16_enlargements() {
-    small_enlargements(16, [0xfedbb7e8, 0xb311821d, 0xda2dc400, 0xe23582a5]);
+    small_enlargements(16, 16, false, [0xfedbb7e8, 0xb311821d, 0xda2dc400, 0xe23582a5]);
 }
 
 #[test]
 fn small_8_enlargements() {
-    small_enlargements(8, [0x519787cd, 0x96d3c540, 0x9a09fa5c, 0x3ced7aab]);
+    small_enlargements(8, 8, false, [0x519787cd, 0x96d3c540, 0x9a09fa5c, 0x3ced7aab]);
+}
+
+#[test]
+fn small_8_to_16_enlargements() {
+    small_enlargements(8, 16, false, [0x64ab2801, 0x119780b5, 0x13bf7595, 0xb0cc5f90]);
+    small_enlargements(8, 16, true, [0x2f9b8184, 0x49ceecf7, 0xf35a11c2, 0xfed622f7]);
 }
 
 /// Windows x86 #655. Fold active bytes in DIB order, with a new seed
 /// per size tuple. Source format varies more slowly than destination.
-fn small_enlargements(bits: u32, hashes: [u32; 4]) {
-    let bytes = usize::try_from(bits / 8).unwrap();
-    let palette = |custom| match bits {
+fn small_enlargements(input: u32, output: u32, checker: bool, hashes: [u32; 4]) {
+    let bytes = usize::try_from(output / 8).unwrap();
+    let palette = |bits, custom| match bits {
         16 => Vec::new(),
         8 if custom => (0..256).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
         8 => kikizake::model::gdi::default_palette(8),
@@ -994,10 +1000,10 @@ fn small_enlargements(bits: u32, hashes: [u32; 4]) {
         for ((source, dest), expected) in zip_eq(formats, hashes) {
             let mut hash = 0u32;
             let mut g = Gdi::new();
-            let mut dst = Slot::new(Surf::new(32, 32, bits, bits == 16 && dest, true, palette(dest)));
+            let mut dst = Slot::new(Surf::new(32, 32, output, output == 16 && dest, true, palette(output, dest)));
             dst.mode = 4;
             g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(Surf::new(32, 32, bits, bits == 16 && source, true, palette(source))));
+            g.slots[1] = Some(Slot::new(Surf::new(32, 32, input, input == 16 && source, true, palette(input, source))));
             for sw in 1..=12 {
                 for sh in 1..=12 {
                     for w in sw..=12 {
@@ -1011,6 +1017,15 @@ fn small_enlargements(bits: u32, hashes: [u32; 4]) {
                                 for byte in row {
                                     *byte = rng.next().to_le_bytes()[0];
                                 }
+                            }
+                            if checker && sw >= 2 && sh >= 2 {
+                                let src = &mut g.slots[1].as_mut().unwrap().s;
+                                let x = (sw - 2) / 2;
+                                let y = (sh - 2) / 2;
+                                src.set(x, y, 193);
+                                src.set(x + 1, y + 1, 193);
+                                src.set(x + 1, y, 225);
+                                src.set(x, y + 1, 225);
                             }
                             for row in &mut g.slots[0].as_mut().unwrap().s.rows {
                                 row.fill(0);
@@ -1028,7 +1043,7 @@ fn small_enlargements(bits: u32, hashes: [u32; 4]) {
                     }
                 }
             }
-            assert_eq!(hash, expected, "{bits} {source} {dest}");
+            assert_eq!(hash, expected, "{input} {output} {source} {dest} {checker}");
         }
         assert_eq!(seed, 23760);
     });

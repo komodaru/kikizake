@@ -1643,6 +1643,7 @@ impl Gdi {
         let small_pair = match (src.bpp, dest.s.bpp) {
             (16, 16) => true,
             (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
+            (8, 16) => src.pal.len() == 256,
             _ => false,
         };
         let small = super::arch() == 32 && small_pair
