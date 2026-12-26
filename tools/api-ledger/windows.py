@@ -15,6 +15,15 @@ from dcomp_rules import RULES as DCOMP_RULES
 from xaudio2_rules import RULES as XAUDIO2_RULES
 from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
+import ole_results
+import msgwait_results
+import sync_results
+
+X86_PROBES = {
+    "msgwait": (msgwait_results.SOURCE, msgwait_results.bind),
+    "ole": (ole_results.SOURCE, ole_results.bind),
+    "sync": (sync_results.SOURCE, sync_results.bind),
+}
 
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
@@ -232,6 +241,75 @@ D3D7_DEV_RULES = [
 ]
 RULES = {
     **{suite: D2D_RULES for suite in D2D_SUITES},
+    "gdiplus": [
+        ("gpbitmap", r"bitmap [0-9]+", "GdipCreateBitmapFromScan0", True),
+        ("gpread", r"read [0-9]+", "GdipBitmapLockBits", True),
+        ("gpwrite", r"write 0 [0-9]+", "GdipBitmapLockBits GdipBitmapUnlockBits", True),
+        ("gpset", r"set [0-9]+", "GdipBitmapSetPixel", True),
+        ("gpget", r"get (?:0 [0-9a-f]{8}|[1-9][0-9]*)", "GdipBitmapGetPixel", True),
+        ("gpinfo", r"info [0-9a-f]{8} [0-9]+ [0-9]+ palette 0 [0-9]+ [0-9]+",
+         "GdipGetImagePixelFormat GdipGetImageWidth GdipGetImageHeight GdipGetImagePaletteSize GdipGetImagePalette", True),
+        ("gpclear", r"clear 0 [0-9]+", "GdipGetImageGraphicsContext GdipGraphicsClear", True),
+        # All three statuses must have succeeded for the fill to report zero.
+        ("gpfill", r"fill 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipCreateSolidFill GdipFillRectangleI", True),
+        ("gprotate", r"rotate [0-9]+ [0-9]+ [0-9]+", "GdipImageRotateFlip GdipGetImageWidth GdipGetImageHeight", True),
+        ("gpclone", r"clone [0-9]+", "GdipCloneBitmapAreaI", True),
+    ],
+    # The gradient and texture commands use slot 0. The texture case also
+    # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdiplusline": [
+        ("gppen", r"pen [0-9]+(?: [0-9]+)*", "GdipCreatePen1", True),
+        ("gpshape matrix", "shape 0 0", "GdipSetWorldTransform", True),
+        *((f"gpshape pen {shape}", "shape 0 0", "GdipDraw" + method, True) for shape, method in (
+            ("line", "Line"), ("rect", "Rectangle"), ("ellipse", "Ellipse"), ("bezier", "Bezier"),
+            ("arc", "Arc"), ("pie", "Pie"), ("lines", "Lines"), ("polygon", "Polygon"),
+            ("curve", "Curve2"), ("closedcurve", "ClosedCurve2"),
+        )),
+        *((f"gpshape brush {shape}", "shape 0 0", "GdipFill" + method, True) for shape, method in (
+            ("ellipse", "Ellipse"), ("pie", "Pie"), ("polygon", "Polygon"), ("closedcurve", "ClosedCurve2"),
+        )),
+    ],
+    "gdipluspath": [
+        ("gppath", r"path [0-9]+", "GdipCreatePath", True),
+        ("gpflat", r"flat [0-9]+", "GdipFlattenPath", True),
+        ("gpwiden", r"widen [0-9]+", "GdipWidenPath", True),
+        ("gppathinfo", r"pathinfo [0-9]+ [0-9]+", "GdipGetPointCount", True),
+        ("gppathinfo", r"bounds [0-9]+(?: [0-9a-f]{8}){4}", "GdipGetPathWorldBounds", True),
+        *((f"gpadd 0 {op}", r"add [0-9]+", "Gdip" + method, True) for op, method in (
+            ("line", "AddPathLine"), ("lines", "AddPathLine2"), ("rect", "AddPathRectangle"),
+            ("ellipse", "AddPathEllipse"), ("arc", "AddPathArc"), ("pie", "AddPathPie"),
+            ("bezier", "AddPathBezier"), ("beziers", "AddPathBeziers"), ("polygon", "AddPathPolygon"),
+            ("curve", "AddPathCurve2"), ("closedcurve", "AddPathClosedCurve2"),
+            ("close", "ClosePathFigure"), ("start", "StartPathFigure"),
+        )),
+    ],
+    "gdiplusdraw": [
+        ("gpattr", r"attr [0-9]+ [0-9]+", "GdipCreateImageAttributes", True),
+        ("gpattr 0 matrix", r"attr 0 [0-9]+", "GdipSetImageAttributesColorMatrix", True),
+        # Only success proves that every short-circuited call ran. The recorder
+        # discards the return values of SetCompositingMode and DeleteGraphics.
+        ("gpdraw", r"draw 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality "
+         "GdipSetInterpolationMode GdipSetPixelOffsetMode GdipDrawImageRectRectI", True),
+    ],
+    "gdiplusbrush": [
+        ("gpbrush 0 linear", r"brush [0-9]+", "GdipCreateLineBrushI", True),
+        ("gpbrush 0 texture", r"brush [0-9]+", "GdipCreateTexture", True),
+        ("gpbrushinfo 0", r"brushinfo 0 4 0(?: [0-9a-f]{8}){4} 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipGetLineRect GdipCreateMatrix2 GdipGetLineTransform GdipGetMatrixElements", True),
+        ("gpbrushinfo 0", r"brushinfo 0 2 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipCreateMatrix2 GdipGetTextureTransform GdipGetMatrixElements", True),
+        ("gppaint", r"paint 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipSetSmoothingMode "
+         "GdipSetPixelOffsetMode GdipSetRenderingOrigin GdipFillRectangle", True),
+    ],
+    # gdiplus.c prints both the query status and the inversion status in matinv.
+    # Matrix deletion in the reset has no recorded result.
+    "gdiplusmat": [
+        ("gpmatrix", r"matrix [0-9]+", "GdipCreateMatrix2", True),
+        ("gpmatrix", r"elements 0(?: [0-9a-f]{8}){6}", "GdipGetMatrixElements", True),
+        ("gpmatmul", r"matmul [0-9]+", "GdipMultiplyMatrix", True),
+        ("gpmatinv", r"matinv [0-9]+ [01] [0-9]+", "GdipIsMatrixInvertible GdipInvertMatrix", True),
+        ("gpmatpts", r"pts 0(?: [0-9a-f]{8} [0-9a-f]{8}){1,16}", "GdipTransformMatrixPoints", True),
+    ],
     "ddraw": DDRAW_BASE_RULES,
     "ddclip": DDRAW_BASE_RULES + DDRAW_CLIP_RULES,
     "ddpal": DDRAW_BASE_RULES + DDRAW_PALETTE_RULES,
@@ -756,9 +834,42 @@ def trace_rows(lines):
     return [(name, line, value, quality) for name, line, value in events]
 
 
+def shape_calls(lines, output):
+    # Each reply covers setup and the drawing call together. Only a final
+    # success proves that execution reached the selected shape.
+    commands = [(i, v.split()) for i, v in lines if v.startswith("gpshape ")]
+    answers = [(i, v) for i, v in output if v.startswith(("shape ", "gpshape "))]
+    if len(commands) != len(answers):
+        return
+    for (cmd, parts), (ln, reply) in zip(commands, answers):
+        if len(parts) < 10 or reply != "shape 0 0":
+            continue
+        if parts[4].isdecimal():
+            yield "gpshape matrix", cmd, ln, reply
+        yield f"gpshape {parts[2]} {parts[9]}", cmd, ln, reply
+
+
 def bound(lines, output, rules):
+    shapes = None
     for rule in rules:
         prefix, label, symbols = rule[:3]
+        if prefix.startswith("gpshape "):
+            if shapes is None:
+                shapes = list(shape_calls(lines, output))
+            for selector, cmd, ln, reply in shapes:
+                if selector == prefix and reply == label:
+                    yield symbols, cmd, ln, reply
+            continue
+        if prefix.startswith("gpadd "):
+            # A line, an arc and a close all print the same status label.
+            # Pair the complete stream in order before filtering by operation.
+            commands = [(i, v) for i, v in lines if v.startswith("gpadd ")]
+            answers = [(i, v) for i, v in output if v.startswith(("add ", "gpadd "))]
+            if len(commands) == len(answers):
+                for (cmd, op), (ln, reply) in zip(commands, answers):
+                    if (op == prefix or op.startswith(prefix + " ")) and re.fullmatch(label, reply):
+                        yield symbols, cmd, ln, reply
+            continue
         full = len(rule) > 3 and rule[3]
         command = next((i for i, v in lines if v == prefix or v.startswith(prefix + " ")), None)
         if not command:
@@ -856,6 +967,13 @@ def probe_bound(root, probe, rule, arch):
     if not result:
         return []
     return [(symbol, calls[symbol][0], *result) for symbol in symbols.split()]
+
+
+def reviewed_x86(root, probe):
+    digest, bind = X86_PROBES[probe]
+    if probe_src_hash(root, probe) != digest:
+        raise ValueError(f"unreviewed x86 probe source: {probe}")
+    return bind(probe_text(root, probe), probe_output(root, probe, "32"))
 
 
 def probe_marker_calls(root, probe):
@@ -1028,11 +1146,12 @@ def collect(root, catalog):
                         result,
                         probe=True,
                     )
-    for probe in MARKER_PROBES:
-        for arch in probe_arches(root, probe):
-            for api, source_line, ln, result in probe_marker_bound(root, probe, arch):
+    for probe in (*MARKER_PROBES, *X86_PROBES):
+        for arch in (("32",) if probe in X86_PROBES else probe_arches(root, probe)):
+            bindings = reviewed_x86(root, probe) if probe in X86_PROBES else probe_marker_bound(root, probe, arch)
+            for api, source_line, ln, result in bindings:
                 if len(catalog.resolve(api)) != 1:
-                    raise ValueError(f"probe/{probe} marker does not resolve uniquely: {api}")
+                    raise ValueError(f"probe/{probe} result does not resolve uniquely: {api}")
                 record = f"golden/probes/{probe}-{arch}/stdout.txt#L{ln}"
                 store(
                     api,

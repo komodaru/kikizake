@@ -11,33 +11,56 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
-// The i686 probe in #656 checked GetClipRgn and EqualRgn: the visible box alone
-// cannot distinguish a missing clip from a rectangle covering the whole bitmap.
+/// GetRegionData on every 4x3 bitmap. Derive the bound from occupied cells and the
+/// rectangles from runs of equal four-bit rows, independently of region operations.
 #[test]
-fn invalid_select_mode_preserves_clip() {
-    use kikizake::model::gdi::{Slot, Surf};
-    use kikizake::model::gdirgn::select_clip;
+fn region_data_matches_row_masks() {
+    use std::fmt::Write;
 
-    let hole = Rgn::rect(-1, 0, 7, 4).combine(&Rgn::rect(2, 1, 4, 3), SetOp::Diff);
-    let clips = [
-        None, Some(Rgn::default()), Some(Rgn::rect(1, 1, 4, 3)),
-        Some(Rgn::rect(-2, -1, 8, 5)), Some(Rgn::rect(7, 5, 9, 7)), Some(hole.clone()),
-    ];
-    let args = [Rgn::rect(0, 0, 2, 2), Rgn::default(), hole];
-    let modes = [
-        i32::MIN, i32::MIN + 1, -65535, -2, -1, 0, 6, 7, 8, 255, 256, 257,
-        65535, 65536, 65537, 65541, i32::MAX,
-    ];
-    let mut slot = Slot::new(Surf::new(6, 4, 32, false, true, Vec::new()));
-    for clip in clips {
-        for arg in &args {
-            for mode in modes {
-                slot.clip = clip.clone();
-                let result = select_clip(&mut slot, Some(arg.clone()), i64::from(mode));
-                assert_eq!(result, None, "mode {mode}, clip {clip:?}, argument {arg:?}");
-                assert_eq!(slot.clip, clip, "mode {mode}, argument {arg:?}");
+    for mask in 0u16..4096 {
+        let mut case = String::from("case grid\nrgn 0 rect 0 0 0 0\n");
+        let (mut l, mut t, mut r, mut b) = (2, 2, -2, -1);
+        for i in (0i32..12).rev() {
+            if mask & (1 << i) == 0 {
+                continue;
+            }
+            let (x, y) = (i % 4 - 2, i / 4 - 1);
+            writeln!(case, "rgn 1 rect {x} {y} {} {}\ncombine 0 0 1 2", x + 1, y + 1).unwrap();
+            (l, t, r, b) = (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1));
+        }
+        if mask == 0 {
+            (l, t, r, b) = (0, 0, 0, 0);
+        }
+        case.push_str("rgndata 0\nend\n");
+        let out = run_case(&parse_cases(&case)[0]).expect("region grid");
+
+        let mut rects = String::from("rects");
+        let mut count = 0;
+        let row = |y: i32| (mask >> (4 * y)) & 15;
+        let mut y = 0;
+        while y < 3 {
+            let top = y;
+            let bits = row(y);
+            y += 1;
+            while y < 3 && row(y) == bits {
+                y += 1;
+            }
+            let mut x = 0;
+            while x < 4 {
+                if bits & (1 << x) == 0 {
+                    x += 1;
+                    continue;
+                }
+                let left = x;
+                while x < 4 && bits & (1 << x) != 0 {
+                    x += 1;
+                }
+                write!(rects, " {} {} {} {}", left - 2, top - 1, x - 2, y - 1).unwrap();
+                count += 1;
             }
         }
+        let header = format!("rgndata {count} {l} {t} {r} {b}");
+        assert_eq!(&out[mask.count_ones() as usize..], [header, rects], "mask {mask:03x}");
     }
 }
 
@@ -1069,4 +1092,34 @@ fn plgblt_is_the_forward_texel_scan() {
         }
     }
     assert!(checked > 10_000, "{checked} parallelograms");
+}
+
+// The i686 probe in #656 checked GetClipRgn and EqualRgn: the visible box alone
+// cannot distinguish a missing clip from a rectangle covering the whole bitmap.
+#[test]
+fn invalid_select_mode_preserves_clip() {
+    use kikizake::model::gdi::{Slot, Surf};
+    use kikizake::model::gdirgn::select_clip;
+
+    let hole = Rgn::rect(-1, 0, 7, 4).combine(&Rgn::rect(2, 1, 4, 3), SetOp::Diff);
+    let clips = [
+        None, Some(Rgn::default()), Some(Rgn::rect(1, 1, 4, 3)),
+        Some(Rgn::rect(-2, -1, 8, 5)), Some(Rgn::rect(7, 5, 9, 7)), Some(hole.clone()),
+    ];
+    let args = [Rgn::rect(0, 0, 2, 2), Rgn::default(), hole];
+    let modes = [
+        i32::MIN, i32::MIN + 1, -65535, -2, -1, 0, 6, 7, 8, 255, 256, 257,
+        65535, 65536, 65537, 65541, i32::MAX,
+    ];
+    let mut slot = Slot::new(Surf::new(6, 4, 32, false, true, Vec::new()));
+    for clip in clips {
+        for arg in &args {
+            for mode in modes {
+                slot.clip = clip.clone();
+                let result = select_clip(&mut slot, Some(arg.clone()), i64::from(mode));
+                assert_eq!(result, None, "mode {mode}, clip {clip:?}, argument {arg:?}");
+                assert_eq!(slot.clip, clip, "mode {mode}, argument {arg:?}");
+            }
+        }
+    }
 }
