@@ -11,6 +11,37 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// First selection in a fresh memory DC. The expected object rows come from
+/// ddb-32 kind-1..8, kind-12 and edge-3..7. A failed selection still created a DDB.
+#[test]
+fn ddb_first_selection() {
+    for (w, h, planes, bits, object) in [
+        (9, 5, 1, 1, Some("bm bitmap 9 5 2 1 1 0")),
+        (9, 5, 1, 4, None),
+        (9, 5, 1, 8, None),
+        (9, 5, 1, 16, None),
+        (9, 5, 1, 24, None),
+        (9, 5, 1, 32, Some("bm bitmap 9 5 36 1 32 0")),
+        (9, 5, 4, 1, None),
+        (9, 5, 1, 2, None),
+        (9, 5, 3, 8, None),
+        (2, 2, 0, 1, Some("bm bitmap 2 2 2 1 1 0")),
+        (2, 2, 1, 0, Some("bm bitmap 2 2 2 1 1 0")),
+        (3, 2, 2, 16, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 32, 1, Some("bm bitmap 3 2 12 1 32 0")),
+        (3, 2, 1, 32, Some("bm bitmap 3 2 12 1 32 0")),
+    ] {
+        let make = format!("ddb 0 bitmap {w} {h} {planes} {bits}");
+        let query = if object.is_some() { "bmobject 0\n" } else { "" };
+        let cases = parse_cases(&format!("case c\n{make}\n{query}end\n"));
+        let out = run_case(&cases[0]).expect("ddb");
+        match object {
+            Some(row) => assert_eq!(out, [row, "bmsize bitmap"], "{make}"),
+            None => assert_eq!(out, ["select failed"], "{make}"),
+        }
+    }
+}
+
 /// CreateDIBSection's validation, measured on every bit count 0..=33 and the dimension and
 /// mask edges (probe, both executors through the dibparam-* cases): exactly the depths
 /// 1/4/8/16/24/32 create, positive dimensions of any size create, the 565 masks create on
