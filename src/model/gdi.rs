@@ -1639,7 +1639,7 @@ impl Gdi {
             && scales.is_some()
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && (src.bpp == 16 || (matches!(src.bpp, 24 | 32) && !src.f565))
-            && matches!(dest.s.bpp, 24 | 32) && !dest.s.f565
+            && (dest.s.bpp == 16 || (matches!(dest.s.bpp, 24 | 32) && !dest.s.f565))
             && !outside;
         // The 16-bit expansion is verified here only for in-bounds large enlargements.
         if outside || (!large && !matches!(src.bpp, 24 | 32)) {
@@ -1664,9 +1664,9 @@ impl Gdi {
             let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
             let filter = large.then_some(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh })
                 .filter(large_double::Source::interpolates).zip(scales);
-            // Filtering a 16-bit input produces byte channels. Keep them until the final paint.
+            // Quantize once, after filtering, at the absolute destination coordinate.
             let mut tmp = if large {
-                Surf::new(vw, vh, 32, false, true, Vec::new())
+                Surf::new(vw, vh, dest.s.bpp, dest.s.f565, true, Vec::new())
             } else {
                 Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone())
             };
@@ -1691,7 +1691,13 @@ impl Gdi {
                     } else {
                         0
                     };
-                    tmp.set(px.wrapping_sub(vis_x), py.wrapping_sub(vis_y), v);
+                    let out = if large && dest.s.bpp == 16 {
+                        let [b, g, r, _] = v.to_le_bytes();
+                        halftone_destbytes(&dest.s, [b, g, r], px, py)
+                    } else {
+                        v
+                    };
+                    tmp.set(px.wrapping_sub(vis_x), py.wrapping_sub(vis_y), out);
                 }
             }
             let temp = Slot::new(tmp);

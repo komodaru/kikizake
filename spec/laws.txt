@@ -44,6 +44,7 @@ tests/laws_gdistretch.rs::large_integer_pixels native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_mirrored_dibs native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_source_16 native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::source_16_color_limit native GDI.STRETCH.HALFTONE
+tests/laws_gdistretch.rs::large_dest_16 native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::large_integer_stripe native GDI.STRETCH.HALFTONE
 tests/laws_gdistretch.rs::halftone_enlarge_shares_sum_to_the_quantum exhaustive GDI.STRETCH.HALFTONE | every mixed-engine enlargement 1..=12 to (sn+1)..=24 along one axis: each destination row's kernel FIR shares sum to exactly 8192, none negative, the taps ordered inside the source
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA

@@ -509,3 +509,43 @@ fn source_16_color_limit() {
         assert_eq!(hash, expected, "{green6} {count}");
     }
 }
+
+/// Windows x86, top-down DIBs. Each pair is the rolling hash of all
+/// 130x96 output words at (0,0) and (11,5) respectively.
+#[test]
+fn large_dest_16() {
+    for (bits, green6, few, to565, expected) in [
+        (32, false, false, false, [0x8771be52u32, 0x0080ce22]),
+        (24, false, false, true, [0x6c9ed692, 0x4be42462]),
+        (24, false, true, false, [0x728a07ca, 0x7dbbc2ea]),
+        (32, false, true, true, [0x5adf28ca, 0x5389706a]),
+        (16, false, false, true, [0x77e9bd10, 0x44c398da]),
+        (16, true, false, false, [0x12b2aa70, 0x9215f11a]),
+        (16, true, true, true, [0x306e67aa, 0x06005138]),
+        (16, false, true, false, [0xae52866a, 0x348dbf78]),
+    ] {
+        let mut src = Surf::new(65, 48, bits, green6, true, Vec::new());
+        let mut state = 123u32;
+        for i in 0..3120 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let v = if few { u32::try_from(i % 5).unwrap() * 0x300111 } else { state >> 8 };
+            src.set(i % 65, i / 65, v);
+        }
+        let mut g = Gdi::new();
+        g.slots[1] = Some(Slot::new(src));
+        for ((dx, dy), want) in zip_eq([(0, 0), (11, 5)], expected) {
+            let mut dst = Slot::new(Surf::new(380, 320, 16, to565, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            assert!(g.stretch(0, dx, dy, 130, 96, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+            let image = &g.slots[0].as_ref().unwrap().s;
+            let mut hash = 0u32;
+            for y in dy..dy + 96 {
+                for x in dx..dx + 130 {
+                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                }
+            }
+            assert_eq!(hash, want, "{bits} {green6} {few} {to565} {dx}");
+        }
+    }
+}
