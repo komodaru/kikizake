@@ -65,6 +65,24 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_system_small_api.rs": {
+        "correlation_vector_initializes_increments_extends_and_validates": """
+            RtlInitializeCorrelationVector RtlValidateCorrelationVector RtlIncrementCorrelationVector
+            RtlExtendCorrelationVector
+        """,
+        "thread_profiling_enable_query_read_and_disable_execute_on_current_thread": """
+            QueryThreadProfiling EnableThreadProfiling ReadThreadProfilingData DisableThreadProfiling
+        """,
+        "customer_experience_improvement_program_state_is_stable_within_process": """
+            CeipIsOptedIn
+        """,
+        "operation_recorder_start_and_discard_end_execute": """
+            OperationStart OperationEnd
+        """,
+        "image_file_machines_identify_current_executable_and_reject_missing_image": """
+            RtlGetImageFileMachines
+        """,
+    },
     "tests/windows_xinput_api.rs": {
         "xinput_state_capabilities_battery_audio_and_zero_vibration_execute": """
             XInputEnable XInputGetAudioDeviceIds XInputGetBatteryInformation XInputGetCapabilities
