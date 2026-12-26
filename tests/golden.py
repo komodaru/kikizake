@@ -1,11 +1,34 @@
 """Check reference provenance with a miniature runner and recording."""
 import importlib.util
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 
 
 class Golden(unittest.TestCase):
+    def test_x86_probe_images(self):
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location("probes_golden", root / "probes/golden.py")
+        probes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probes)
+        images = set()
+        for log in (root / "golden/probes").glob("*-32/stdout.txt"):
+            for line in log.read_text(encoding="latin-1").splitlines():
+                match = re.fullmatch(r"image (\S+) (\d+) (\d+) \d+", line)
+                if not match:
+                    continue
+                path = log.parent / (match[1] + ".png")
+                images.add(path)
+                with self.subTest(image=path.relative_to(root)):
+                    self.assertTrue(path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+                    width, height, rows = probes.png_read(path)
+                    self.assertEqual((width, height), (int(match[2]), int(match[3])))
+                    self.assertEqual(len(rows), height)
+                    self.assertTrue(all(len(row) == 3 * width for row in rows))
+        self.assertTrue(images)
+        self.assertEqual(images, set((root / "golden/probes").glob("*-32/*.png")))
+
     def test_registration_case_file_and_measurement(self):
         spec = importlib.util.spec_from_file_location("golden", Path(__file__).resolve().parents[1] / "runner/golden.py")
         golden = importlib.util.module_from_spec(spec)

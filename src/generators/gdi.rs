@@ -237,6 +237,31 @@ pub fn gdi() -> String {
     s
 }
 
+/// A colour ramp at the start of an otherwise black DIB. Only the first
+/// three output rows and columns are visible, including both sides of a 2x edge.
+pub fn htlarge() -> String {
+    let mut s = String::from("# x86 only\n# HALFTONE 2x, SRCCOPY. Zero denotes xorshift behind the four primaries.\n");
+    for (w, h, colours) in [
+        (64u32, 36u32, 0u32), (64, 37, 297), (64, 37, 298),
+        (64, 38, 148), (64, 38, 149), (49, 48, 295), (49, 48, 296),
+        (49, 49, 147), (49, 49, 148), (49, 48, 0), (64, 48, 0),
+    ] {
+        writeln!(s, "case ramp-{w}-{h}-{colours}\ndib 1 {w} {h} 32 td\ndib 0 3 3 32 td\nmode 0 4");
+        if colours == 0 {
+            s.push_str("fill 1 73\n");
+        }
+        s.push_str("poke 1 0 0 00000000\npoke 1 1 0 ff000000\npoke 1 0 1 00ff0000\npoke 1 1 1 0000ff00\n");
+        let pixels = (0..h).flat_map(|y| (0..w).map(move |x| (x, y)));
+        for (i, (x, y)) in (0..colours).zip(pixels) {
+            if x >= 2 || y >= 2 {
+                writeln!(s, "poke 1 {x} {y} {:02x}{:02x}0100", i & 255, i >> 8);
+            }
+        }
+        writeln!(s, "stretchblt 0 0 0 {} {} 1 0 0 {w} {h} 0xcc0020\ndump 0\nend", w.wrapping_mul(2), h.wrapping_mul(2));
+    }
+    s
+}
+
 pub fn stretch() -> String {
     let mut s = String::from("# kikizake suite stretch: StretchBlt in each stretch mode (SPEC.md). Made by `kikizake gen stretch`.\n");
     let mut r = XorShift32::new(0x57e7_c400);
