@@ -494,6 +494,7 @@ pub fn to_small_float(v: u32, e: u32, m: u32, signed: bool) -> u64 {
 }
 
 /// FLOAT to a UINT or SINT of n bits: NaN 0, round to nearest even, clamped
+#[inline]
 pub fn to_int(c: f32, n: u32, signed: bool) -> u64 {
     if (1..=32).contains(&n) {
         return super::dxgiconv::int_clear_32(c, n, signed);
