@@ -1703,13 +1703,21 @@ impl Gdi {
             _ => false,
         };
         let mixed_format = |s: &Surf| s.bpp == 32 || (s.bpp == 4 && s.pal.len() == 16);
+        let reversed_row = super::arch() == 32 && k != ks && rop == 0xcc0020
+            && src.bpp == 16 && dest.s.bpp == 16 && sh == 1 && (-12..=-2).contains(&sw)
+            && w > 0 && w < sw.wrapping_neg() && (2..=12).contains(&h)
+            && x >= 0 && y >= 0 && x < dest.s.w && y < dest.s.h;
+        let word_rop = super::arch() == 32 && k != ks && matches!(rop, 0x42 | 0x660046)
+            && src.bpp == 16 && dest.s.bpp == 16 && src.f565 == dest.s.f565
+            && [w, h, sw, sh].iter().all(|n| (1..=12).contains(n));
         let indexed_pair = match (src.bpp, dest.s.bpp) {
             (8, 8) => src.pal.len() == 256 && dest.s.pal.len() == 256,
             (8, 16) => src.pal.len() == 256,
             (16, 8) => dest.s.pal.len() == 256,
             _ => false,
         };
-        let small_mixed = super::arch() == 32 && (indexed_pair || (mixed_format(src) && mixed_format(&dest.s)))
+        let small_mixed = super::arch() == 32
+            && (indexed_pair || (mixed_format(src) && mixed_format(&dest.s)) || (src.bpp == 16 && matches!(dest.s.bpp, 16 | 24 | 32)))
             && rop.to_le_bytes()[2] == 0xcc && [sw, sh, w, h].iter().all(|n| (1..=12).contains(n))
             && ((w > sw && sh > h) || (h > sh && sw > w));
         let enlarge = w >= sw && h >= sh && (w > sw || h > sh);
@@ -1760,9 +1768,9 @@ impl Gdi {
                 _ => false,
             }
             && !outside;
-        let small_mixed = small_mixed && !outside;
+        let small_mixed = (small_mixed || reversed_row) && !outside;
         // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
+        if outside || (!large && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);

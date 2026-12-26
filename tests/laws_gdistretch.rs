@@ -983,6 +983,159 @@ fn large_indexed_both() {
     }
 }
 
+/// Windows x86 #655. Each output format has four row-major word hashes:
+/// random and forced checker for RGB555 input, then the same for RGB565.
+#[test]
+fn small_reversed_row() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (case, want) in [0x6070ad90, 0x5a1cd510, 0x79703570, 0x52a45a30].into_iter().enumerate() {
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(12, 12, 16, case % 2 != 0, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 16, case >= 2, true, Vec::new())));
+            let mut hash = 0u32;
+            let mut id = 0;
+            for row in 0..8 {
+                for sw in 2..=12 {
+                    for w in 1..sw {
+                        for h in 2..=12 {
+                            id += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(id as u32);
+                            for byte in g.slots[1].as_mut().unwrap().s.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            for bytes in &mut g.slots[0].as_mut().unwrap().s.rows {
+                                bytes.fill(0x5a);
+                            }
+                            let sx = row % 4 + sw - 1;
+                            assert!(g.stretch(0, id % 12, id / 12 % 12, w, h, 1, sx, row, -sw, 1, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in 0..12 {
+                                for x in 0..12 {
+                                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(id, 5808);
+            assert_eq!(hash, want, "{case}");
+        }
+    });
+}
+
+#[test]
+fn small_word_rop() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for rgb565 in [false, true] {
+            for (rop, want) in [(0x42, 0x3199887a), (0x660046, 0x48b498bf)] {
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(12, 12, 16, rgb565, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(Surf::new(16, 16, 16, rgb565, true, Vec::new())));
+                let mut hash = 0u32;
+                for i in 0..20736 {
+                    let (sw, sh, w, h) = (1 + i / 1728, 1 + i / 144 % 12, 1 + i / 12 % 12, 1 + i % 12);
+                    let mut rng = kikizake::rng::XorShift32::new((i + 1) as u32);
+                    for slot in [1, 0] {
+                        let image = &mut g.slots[slot].as_mut().unwrap().s;
+                        for row in &mut image.rows {
+                            for word in row.chunks_exact_mut(2) {
+                                word.copy_from_slice(&rng.next().to_le_bytes()[..2]);
+                            }
+                        }
+                    }
+                    let (dx, dy) = ((i + 1) % 7 - 3, (i + 1) % 9 - 4);
+                    assert!(g.stretch(0, dx, dy, w, h, 1, 2, 1, sw, sh, rop).unwrap());
+                    let image = &g.slots[0].as_ref().unwrap().s;
+                    for y in 0..12 {
+                        for x in 0..12 {
+                            hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                        }
+                    }
+                }
+                assert_eq!(hash, want, "{rgb565} {rop:x}");
+            }
+        }
+    });
+}
+
+#[test]
+fn small_mixed_16_to_16() {
+    check_mixed_16(16, false, [0x367d60ed, 0x6f615f36, 0x5e70a20d, 0xb3d24736]);
+    check_mixed_16(16, true, [0xce01228d, 0x52bbb476, 0x6414d74d, 0x53f4b176]);
+}
+
+#[test]
+fn small_mixed_16_to_rgb() {
+    // Independent x86 recordings for both formats yield identical pixel words.
+    for bits in [24, 32] {
+        check_mixed_16(bits, false, [0x753dc0bc, 0x42b3f88e, 0x4ad7bdbc, 0x1ebd3e8e]);
+    }
+}
+
+fn check_mixed_16(bits: u32, dst565: bool, expected: [u32; 4]) {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (pattern, want) in expected.into_iter().enumerate() {
+            let src565 = pattern >= 2;
+            let checker = pattern % 2 == 1;
+            let (dx, dy) = if checker { (3, 4) } else { (0, 0) };
+            let mut seed = 0u32;
+            let mut hash = 0u32;
+            let mut g = Gdi::new();
+            let mut dst = Slot::new(Surf::new(16, 16, bits, dst565, true, Vec::new()));
+            dst.mode = 4;
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(Surf::new(16, 16, 16, src565, true, Vec::new())));
+            for sw in 1..=12 {
+                for sh in 1..=12 {
+                    for w in 1..=12 {
+                        for h in 1..=12 {
+                            if (w - sw) * (h - sh) >= 0 {
+                                continue;
+                            }
+                            seed += 1;
+                            let mut rng = kikizake::rng::XorShift32::new(seed);
+                            let src = &mut g.slots[1].as_mut().unwrap().s;
+                            for byte in src.rows.iter_mut().flatten() {
+                                *byte = rng.next().to_le_bytes()[0];
+                            }
+                            if checker {
+                                // A one-pixel source axis sees only one strip of this block.
+                                let (x, y) = ((sw - 1) / 2, (sh - 1) / 2);
+                                let (r, b) = if seed % 2 == 1 { (31, 31) } else { (5, 20) };
+                                let red = r << if src565 { 11 } else { 10 };
+                                src.set(x, y, red);
+                                src.set(x + 1, y, b);
+                                src.set(x, y + 1, b);
+                                src.set(x + 1, y + 1, red);
+                            }
+                            assert!(g.stretch(0, dx, dy, w, h, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
+                            let image = &g.slots[0].as_ref().unwrap().s;
+                            for y in dy..dy + h {
+                                for x in dx..dx + w {
+                                    hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(seed, 8712);
+            assert_eq!(hash, want, "{bits} {dst565} {pattern}");
+        }
+    });
+}
+
 /// x86 #655. Fold all 128 bytes of each 16x16 DIB, including the preserved
 /// nibbles next to odd destination coordinates and odd widths.
 #[test]
