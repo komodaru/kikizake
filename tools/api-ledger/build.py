@@ -205,6 +205,20 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_misc_api.rs": {
+        "synchronization_barrier_releases_one_of_two_waiting_threads": """
+            InitializeSynchronizationBarrier EnterSynchronizationBarrier DeleteSynchronizationBarrier
+        """,
+        "thread_stack_limits_wow64_machine_and_stack_guarantee_are_reported": """
+            GetCurrentThreadStackLimits IsWow64Process2 SetThreadStackGuarantee
+        """,
+        "process_and_thread_information_memory_priorities_round_trip": """
+            GetProcessInformation SetProcessInformation GetThreadInformation SetThreadInformation
+        """,
+        "process_affinity_mask_and_auto_update_mode_are_set_to_their_current_values": """
+            SetProcessAffinityMask QueryProcessAffinityUpdateMode SetProcessAffinityUpdateMode
+        """,
+    },
     "tests/windows_threading_affinity_api.rs": {
         "affinity_masks_groups_and_ideal_processors_round_trip": """
             GetProcessAffinityMask SetThreadAffinityMask SetThreadIdealProcessor GetThreadIdealProcessorEx
