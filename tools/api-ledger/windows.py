@@ -246,6 +246,18 @@ RULES = {
         ("gprotate", r"rotate [0-9]+ [0-9]+ [0-9]+", "GdipImageRotateFlip GdipGetImageWidth GdipGetImageHeight", True),
         ("gpclone", r"clone [0-9]+", "GdipCloneBitmapAreaI", True),
     ],
+    # The gradient and texture commands use slot 0. The texture case also
+    # creates two other brushes on slot 1 with the same "brush" output label.
+    "gdiplusbrush": [
+        ("gpbrush 0 linear", r"brush [0-9]+", "GdipCreateLineBrushI", True),
+        ("gpbrush 0 texture", r"brush [0-9]+", "GdipCreateTexture", True),
+        ("gpbrushinfo 0", r"brushinfo 0 4 0(?: [0-9a-f]{8}){4} 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipGetLineRect GdipCreateMatrix2 GdipGetLineTransform GdipGetMatrixElements", True),
+        ("gpbrushinfo 0", r"brushinfo 0 2 0(?: [0-9a-f]{8}){6}",
+         "GdipGetBrushType GdipCreateMatrix2 GdipGetTextureTransform GdipGetMatrixElements", True),
+        ("gppaint", r"paint 0 0", "GdipGetImageGraphicsContext GdipSetCompositingQuality GdipSetSmoothingMode "
+         "GdipSetPixelOffsetMode GdipSetRenderingOrigin GdipFillRectangle", True),
+    ],
     # gdiplus.c prints both the query status and the inversion status in matinv.
     # Matrix deletion in the reset has no recorded result.
     "gdiplusmat": [
