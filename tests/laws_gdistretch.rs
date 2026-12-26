@@ -892,3 +892,76 @@ fn large_indexed_both() {
         assert_eq!(hash, expected, "{source} {dest} {dx} {few} {flip} {w} {h}");
     }
 }
+
+/// x86 #655. The two source tables use a spread of the RGB332 cube
+/// and a custom table with 4R+8G+B equal for the first two colors.
+#[test]
+fn large_packed_to_indexed() {
+    let cube = kikizake::model::gdi::default_palette(8);
+    let custom = |i: u32| (i * 0x1379b1) & 0xffffff;
+    // Per source table, destination table and pattern, fold the indices
+    // of six visible rectangles in row order (two-color patterns first).
+    for (bits, dst_custom, src_custom, expected) in [
+        (1, false, false, &[0x536a7d0bu32, 0x47ae1503][..]),
+        (1, false, true, &[0x2d0e5c80, 0x4451c74f]),
+        (1, true, false, &[0x2a911cbc, 0x05c59582]),
+        (1, true, true, &[0x956e4788, 0x2a572ecc]),
+        (4, false, false, &[0xd2d1aba5, 0xefe0e877, 0x5c6dacad, 0x2ac2c3ec]),
+        (4, false, true, &[0x2d0e5c80, 0x4451c74f, 0x9c856f50, 0x6d56d6ee]),
+        (4, true, false, &[0xba5544b9, 0xcee4f995, 0x5d1f935a, 0x99717d26]),
+        (4, true, true, &[0x956e4788, 0x2a572ecc, 0x1ed5695e, 0xf9a26982]),
+    ] {
+        let palette = (0u32..(1 << bits)).map(|i| {
+            if src_custom {
+                match i { 0 => 0x320000, 1 => 0x0000c8, _ => custom(i) }
+            } else {
+                cube[usize::try_from(i * if bits == 1 { 255 } else { 17 }).unwrap()]
+            }
+        }).collect::<Vec<_>>();
+        for (pattern, &want) in expected.iter().enumerate() {
+            let mut src = Surf::new(65, 48, bits, false, true, palette.clone());
+            let mut state = 123u32;
+            for y in 0..48 {
+                for x in 0..65 {
+                    state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                    let checker = u32::try_from((x + y) & 1).unwrap();
+                    let index = match pattern {
+                        0 => checker,
+                        1 => (state >> 8) & 1,
+                        2 => (state >> 8) & 15,
+                        _ => checker + 2 * u32::try_from((x / 8 + y / 8) % 8).unwrap(),
+                    };
+                    src.set(x, y, index);
+                }
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            let mut hash = 0u32;
+            for (w, h, flip, clip) in [
+                (66, 48, 0, false), (129, 97, 0, false), (130, 96, 1, false),
+                (129, 97, 2, true), (130, 96, 3, true), (66, 48, 0, true),
+            ] {
+                let pal = if dst_custom { (0..256).map(custom).collect() } else { cube.clone() };
+                let mut dst = Slot::new(Surf::new(144, 112, 8, false, true, pal));
+                dst.mode = 4;
+                let (l, t, r, b) = if clip { (16, 15, 31, 28) } else { (5, 7, 5+w, 7+h) };
+                if clip {
+                    dst.clip = Some(kikizake::model::rgn::Rgn::rect(l, t, r, b));
+                }
+                g.slots[0] = Some(dst);
+                let (x, dw) = if flip & 1 == 0 { (5, w) } else { (4+w, -w) };
+                let (y, dh) = if flip & 2 == 0 { (7, h) } else { (6+h, -h) };
+                assert!(g.stretch(0, x, y, dw, dh, 1, 0, 0, 65, 48, 0xcc0020).unwrap());
+                let image = &g.slots[0].as_ref().unwrap().s;
+                for y in t..b {
+                    for x in l..r {
+                        hash = hash.wrapping_mul(31).wrapping_add(image.get(x, y));
+                    }
+                }
+                assert_eq!(image.get(l-1, t), 0);
+                assert_eq!(image.get(l, b), 0);
+            }
+            assert_eq!(hash, want, "{bits} {dst_custom} {src_custom} {pattern}");
+        }
+    }
+}
