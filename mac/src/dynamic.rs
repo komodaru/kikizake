@@ -563,7 +563,7 @@ const CASES: [(&str, &[Step]); 191] = [
     ("unget_none", &[Step::Input("a", 1), Step::UseStdin, Step::Unget(-1), Step::Getchar, Step::Unget(-1), Step::Getchar, Step::AtEnd]),
     ("unget_fresh_stdin", &[Step::Input("a", 1), Step::UseStdin, Step::Unget(122), Step::Getchar, Step::Getchar]),
     ("unget_file", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Unget(97), Step::Tell, Step::Offset, Step::Get, Step::Unget(122), Step::Tell, Step::Get, Step::Get]),
-    ("unget_file_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(122), Step::Tell, Step::Get, Step::Get, Step::Tell]),
+    ("unget_file_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::BadWrite, Step::Unget(122), Step::Tell, Step::Errno, Step::Get, Step::Get, Step::Tell]),
     ("unget_twice", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Get, Step::Unget(120), Step::Unget(121), Step::Tell, Step::Get, Step::Get, Step::Get]),
     ("unget_seek", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Unget(122), Step::Seek2(0, 1), Step::Get]),
     ("unget_line", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("r"), Step::Unget(10), Step::Line(64), Step::Line(64)]),
@@ -1524,6 +1524,7 @@ const EEXIST: u32 = 17;
 
 /// What stdout holds back when it is a pipe.
 const BUFFER: usize = 16384;
+const BIG_PIPE: usize = 65536;
 
 const EBADF: u32 = 9;
 const ENOENT: u32 = 2;
@@ -1653,7 +1654,10 @@ impl Run {
                     stream.ended = true;
                     break;
                 }
-                let got = rest.get(..BUFFER).unwrap_or(rest);
+                // (stdio reads as much as the pipe holds: 16 KiB, or 64 KiB once more than
+                // that was written into it at once)
+                let block = if self.input.len() > BUFFER { BIG_PIPE } else { BUFFER };
+                let got = rest.get(..block).unwrap_or(rest);
                 self.taken = self.taken.saturating_add(got.len());
                 stream.ahead = got.to_vec();
             } else if stream.ahead.is_empty() {
@@ -2121,7 +2125,13 @@ impl Run {
                     self.printed("-1;");
                     return None;
                 }
-                let at = self.stream.as_ref().map_or(0, |stream| stream.offset.saturating_sub(stream.ahead.len()).saturating_add(stream.held.len()));
+                let (offset, ahead) = self.stream.as_ref().map_or((0, 0), |stream| (stream.offset.saturating_add(stream.held.len()), stream.ahead.len()));
+                // (a byte put back before the start: there is no place to name)
+                let Some(at) = offset.checked_sub(ahead) else {
+                    self.errno = ESPIPE;
+                    self.printed("-1;");
+                    return None;
+                };
                 self.printed(&format!("{at};"));
             }
             Step::Offset => {
