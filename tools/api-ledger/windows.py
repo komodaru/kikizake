@@ -18,6 +18,9 @@ from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
 import mfdxgi_results
+import mfengine_results
+import mfreader_results
+import mfwmv_results
 import mfsession_results
 import mfvideo_results
 import user_results
@@ -42,6 +45,9 @@ import sync_results
 
 X86_PROBES = {
     "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
+    "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
+    "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
+    "mfwmv": (mfwmv_results.SOURCE, mfwmv_results.bind),
     "mfsession": (mfsession_results.SOURCE, mfsession_results.bind),
     "mfvideo": (mfvideo_results.SOURCE, mfvideo_results.bind),
     "user": (user_results.SOURCE, user_results.bind),
