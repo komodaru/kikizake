@@ -102,7 +102,8 @@ impl Pass {
 pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<Surf> {
     let (sw, sh) = (src.w, src.h);
     let mono = |s: &Surf| !s.ddb && s.bpp == 1 && s.pal == [0, 0xffffff];
-    let rgb = !dest.ddb && (dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
+    let indexed = dest.bpp == 8 && dest.pal == super::default_palette(8);
+    let rgb = !dest.ddb && (indexed || dest.bpp == 16 || (dest.bpp == 32 && !dest.f565))
         && (sw < w || sh < h);
     if !mono(src) || !(mono(dest) || rgb) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
         || !(0..16).contains(&x) || !(0..16).contains(&y)
@@ -160,7 +161,9 @@ pub(super) fn transfer(src: &Surf, dest: &Surf, (x, y, w, h): (i32, i32, i32, i3
             out.set(i, j, pixel);
         }
     }
-    if dest.bpp == 16 {
+    if indexed {
+        super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO8);
+    } else if dest.bpp == 16 {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONO16);
     } else if rgb {
         super::hit(super::clause::GDI_STRETCH_HALFTONE_MONORGB);

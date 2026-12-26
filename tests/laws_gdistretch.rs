@@ -984,7 +984,7 @@ fn mono_case((bpp, green6): (u32, bool), next: &mut impl FnMut() -> u32, [sw, sh
         }
     }
     let mut g = Gdi::new();
-    let pal = if bpp == 1 { vec![0, 0xffffff] } else { Vec::new() };
+    let pal = kikizake::model::gdi::default_palette(bpp);
     let mut dst = Slot::new(Surf::new(w + dx, h + dy, bpp, green6, i & 2 == 0, pal));
     dst.mode = 4;
     g.slots[0] = Some(dst);
@@ -1038,6 +1038,11 @@ fn rgb_mono_halftone() {
 fn rgb16_mono_halftone() {
     mono_to_rgb_grid((16, false), [0x253ece2e, 0xd833f919, 0xde7d5b33]);
     mono_to_rgb_grid((16, true), [0x7b1e424e, 0x3eecd059, 0xeaa617b3]);
+}
+
+#[test]
+fn indexed8_mono_halftone() {
+    mono_to_rgb_grid((8, false), [0x5eabb8af, 0xc2df056b, 0x8fa52b1d]);
 }
 
 /// #655. All opposite changes of axis lengths, one measured transfer
