@@ -18,6 +18,7 @@ from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
 import opengl_state
+import d3d10refl_results
 import mfdxgi_results
 import mfengine_results
 import mfreader_results
@@ -67,6 +68,7 @@ import gdi_images
 import gl_results
 
 X86_PROBES = {
+    "d3d10refl": (d3d10refl_results.SOURCE, d3d10refl_results.bind),
     "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
     "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
