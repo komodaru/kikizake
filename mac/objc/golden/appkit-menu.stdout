@@ -1,0 +1,91 @@
+process [appkit-menu] menu 0
+bar title [] autoenables 1
+empty item: title [NSMenuItem] key [] mask 100000 enabled 1
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [New] key [n] mask 100000 enabled 1 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 1 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 1 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+key 0 main 0 new target 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [New] key [n] mask 100000 enabled 0 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 0 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 0 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 0 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+perform New
+perform Open
+policy 1
+key 0 main 0 new target 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [Fill] key [f] mask 840000 enabled 0 separator 0 hidden 0
+  [Center] key [c] mask 840000 enabled 0 separator 0 hidden 0
+  [Enter Full Screen] key [f] mask 800000 enabled 0 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Move & Resize] key [] mask 100000 enabled 1 separator 0 hidden 0
+   menu [Move & Resize] autoenables 1
+    [Halves] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Left] key [] mask 840000 enabled 0 separator 0 hidden 0
+    [Right] key [] mask 840000 enabled 0 separator 0 hidden 0
+    [Top] key [] mask 840000 enabled 0 separator 0 hidden 0
+    [Bottom] key [] mask 840000 enabled 0 separator 0 hidden 0
+    [] key [] mask 100000 enabled 0 separator 1 hidden 0
+    [Quarters] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Top Left] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Top Right] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Bottom Left] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Bottom Right] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [] key [] mask 100000 enabled 0 separator 1 hidden 0
+    [Arrange] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [Left & Right] key [] mask 860000 enabled 0 separator 0 hidden 0
+    [Left & Quarters] key [] mask 8e0000 enabled 0 separator 0 hidden 0
+    [Right & Left] key [] mask 860000 enabled 0 separator 0 hidden 0
+    [Right & Quarters] key [] mask 8e0000 enabled 0 separator 0 hidden 0
+    [Top & Bottom] key [] mask 860000 enabled 0 separator 0 hidden 0
+    [Top & Quarters] key [] mask 8e0000 enabled 0 separator 0 hidden 0
+    [Bottom & Top] key [] mask 860000 enabled 0 separator 0 hidden 0
+    [Bottom & Quarters] key [] mask 8e0000 enabled 0 separator 0 hidden 0
+    [Quarters] key [] mask 100000 enabled 0 separator 0 hidden 0
+    [] key [] mask 100000 enabled 0 separator 1 hidden 0
+    [Return to Previous Size] key [r] mask 840000 enabled 0 separator 0 hidden 0
+  [Full Screen Tile] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Remove Window from Set] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [New] key [n] mask 100000 enabled 0 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 0 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 0 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Show Previous Tab] key [	] mask 60000 enabled 0 separator 0 hidden 0
+  [Show Next Tab] key [	] mask 40000 enabled 0 separator 0 hidden 0
+  [Move Tab to New Window] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [Merge All Windows] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [Show Tab Bar] key [] mask 100000 enabled 0 separator 0 hidden 0
+  [Show All Tabs] key [\] mask 120000 enabled 0 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+perform New
+perform Open
+end
