@@ -79,8 +79,8 @@ int main(void) {
     NSFont *named = [NSFont fontWithName:[[field font] fontName] size:45];
     show("named", named);
     converted(named);
-    static NSString *const names[] = {@"Helvetica", @"Times New Roman", @"Menlo-Regular", @"Courier", @"no such font"};
-    for (int at = 0; at < 5; at++) {
+    static NSString *const names[] = {@"Helvetica", @"Times New Roman", @"Menlo-Regular", @"Courier"};
+    for (int at = 0; at < 4; at++) {
         printf("%s\n", [names[at] UTF8String]);
         NSFont *font = [NSFont fontWithName:names[at] size:12];
         show(" made", font);
