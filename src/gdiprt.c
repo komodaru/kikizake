@@ -13,7 +13,9 @@ IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ g, int mode);
 IMPORT DWORD WINAPI GdipSetCompositingMode(GPOBJ g, int mode);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, DWORD dx, DWORD dy, int order);
 IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, DWORD angle, int order);
-IMPORT DWORD WINAPI GdipShearWorldTransform(GPOBJ g, DWORD sx, DWORD sy, int order);
+IMPORT DWORD WINAPI GdipCreateMatrix2(DWORD a, DWORD b, DWORD c, DWORD d, DWORD x, DWORD y, GPOBJ *made);
+IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ m);
+IMPORT DWORD WINAPI GdipMultiplyWorldTransform(GPOBJ g, GPOBJ m, int order);
 IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, DWORD sx, DWORD sy, int order);
 
 static DWORD source[7 * 5], canvas[24 * 24];
@@ -83,7 +85,7 @@ void entry(void) {
         GdipSetCompositingMode(g, (int)k[9]);
         GdipTranslateWorldTransform(g, k[3], k[4], 0);
         GdipRotateWorldTransform(g, k[1], 0);
-        GdipShearWorldTransform(g, k[2], 0, 0);
+        { GPOBJ m = 0; GdipCreateMatrix2(0x3f800000, 0, k[2], 0x3f800000, 0, 0, &m); GdipMultiplyWorldTransform(g, m, 0); GdipDeleteMatrix(m); }
         status = GdipDrawImageRectI(g, from, (int)k[5], (int)k[6], (int)k[7], (int)k[8]);
         say_hex((DWORD)c); say(" "); say_status(status);
         for (j = 0; j < 24; j++) { say(" |"); for (i = 0; i < 24; i++) { say(" "); say_hex(canvas[j * 24 + i] & 0xffffff); } }
