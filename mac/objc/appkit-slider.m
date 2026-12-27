@@ -266,5 +266,13 @@ int main(void) {
     [other setMaxValue:120];
     bar("max 120", other);
     ax("empty range", other);
+    [other setMinValue:120];
+    [other setMaxValue:100];
+    [other setDoubleValue:50];
+    bar("min 120 max 100, set 50", other);
+    [other setDoubleValue:200];
+    bar("set 200", other);
+    [other setDoubleValue:110];
+    bar("set 110", other);
     return 0;
 }
