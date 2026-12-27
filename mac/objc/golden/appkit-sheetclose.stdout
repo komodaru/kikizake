@@ -1,0 +1,23 @@
+step 1: visible 1 attached 0 held 1
+should close: visible 1 attached 0 held 1
+made the alert
+begun: held 2
+should close returned 0
+after it: visible 1 attached 1
+step 2: visible 1 attached 1 held 2
+handler 1001 number 1 held 2 attached 1
+step 3: visible 1 attached 0 held 1
+should close: visible 1 attached 0 held 1
+made the alert
+begun: held 2
+should close returned 0
+after it: visible 1 attached 1
+step 4: visible 1 attached 1 held 2
+handler 1000 number 3 held 2 attached 1
+closed: visible 0 attached 0
+stop returned: running 0
+after click: visible 0 attached 0 running 0
+step 5: visible 0 attached 0 held 1
+step 6: visible 0 attached 0 held 1
+step 7: visible 0 attached 0 held 1
+step 8: visible 0 attached 0 held 1
