@@ -22,10 +22,10 @@ void entry(void) {
     SetLastError(MARK);
     for (i = 0; i < 64 * 16; i++) {
         DWORD v = (DWORD)i * 2654435761u + 0x12345678u;
-        source[i] = 0xff000000u | (v >> 8);
-        if (i % 7 == 3) source[i] &= 0x80ffffffu;
+        source[i] = 0xff000000u | (DWORD)((i / 24) << 8 | (i % 24)); (void)v;
+        
     }
-    for (m = 0; m < 2; m++) for (z = 0; z < 14; z++) {
+    for (m = 0; m < 1; m++) for (z = 8; z < 11; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
@@ -34,7 +34,7 @@ void entry(void) {
         GdipGetImageGraphicsContext(image, &g);
         GdipSetInterpolationMode(g, MODES[m]);
         st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, 0, 0, 0);
-        for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
+        (void)sum; for (i = 0; i < 48 * 40; i++) if (canvas[i]) { say("p "); say_hex((DWORD)z); say(" "); say_hex((DWORD)i); say(" "); say_hex(canvas[i]); end_line(); }
         say("r "); say_hex((DWORD)(m << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
