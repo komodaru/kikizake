@@ -294,3 +294,24 @@ fn outline_opacity_boundary() {
         assert_eq!(brush.grayscale_outline(), FilledPath);
     }
 }
+
+#[test]
+fn aliased_triangle_vertical_edge() {
+    use kikizake::model::d2d::cleartype::triangle_aliased_edge;
+    let mut rows = include_str!("fixtures/d2d-edge-x86-cp932.txt").lines();
+    for size in 10..=41 {
+        let first = triangle_aliased_edge(size).unwrap();
+        for k in 0..1024 {
+            let mut fields = rows.next().unwrap().split_ascii_whitespace();
+            assert_eq!(number(&mut fields), usize::from(size));
+            assert_eq!(number(&mut fields), usize::from(k));
+            let lit = |on| if on { Some("ffffff") } else { Some("000000") };
+            assert_eq!(fields.next(), lit(k >= first), "text {size} {k}");
+            assert_eq!(fields.next(), lit(k > 512), "fill {size} {k}");
+            assert!(fields.next().is_none());
+        }
+    }
+    assert!(rows.next().is_none());
+    assert_eq!(triangle_aliased_edge(9), None);
+    assert_eq!(triangle_aliased_edge(42), None);
+}
