@@ -11,7 +11,7 @@ use windows_sys::Win32::Foundation::{
 use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_FLAG_OVERLAPPED, OPEN_EXISTING};
 use windows_sys::Win32::System::Threading::*;
 
-const IID_IUNKNOWN: GUID = GUID::from_u128(0);
+const IID_IUNKNOWN: GUID = GUID::from_u128(0x00000000_0000_0000_c000_000000000046);
 const IID_RTWQ_ASYNC_CALLBACK: GUID = GUID::from_u128(0xa27003cf_2354_4f2a_8d6a_ab7cff15437e);
 const IID_RTWQ_PLATFORM_EVENTS: GUID = GUID::from_u128(0x63d9255a_7ff1_4b61_8faf_ed6460dacf2b);
 
@@ -275,6 +275,16 @@ unsafe fn release_unknown(object: *mut core::ffi::c_void) {
     }
 }
 
+fn assert_com_interface(object: *mut core::ffi::c_void, iid: &GUID) {
+    unsafe {
+        let vtable = *(object as *const *const IUnknownVtbl);
+        let mut out = ptr::null_mut();
+        assert_eq!(((*vtable).query_interface)(object, iid, &mut out), S_OK);
+        assert_eq!(out, object);
+        ((*vtable).release)(out);
+    }
+}
+
 fn assert_hresult(status: HRESULT, name: &str) {
     assert!(status >= 0, "{name} failed with HRESULT {status:#010x}");
 }
@@ -303,6 +313,8 @@ fn rtwq_platform_workqueues_callbacks_deadlines_and_mmcss_are_exercised() {
     unsafe {
         let events_object = Box::new(RtwqPlatformEventsProbe::new());
         let events = Box::as_ptr(&events_object) as *mut core::ffi::c_void;
+        assert_com_interface(events, &IID_IUNKNOWN);
+        assert_com_interface(events, &IID_RTWQ_PLATFORM_EVENTS);
         assert_hresult(
             RtwqRegisterPlatformEvents(events),
             "RtwqRegisterPlatformEvents",
@@ -343,6 +355,8 @@ fn rtwq_platform_workqueues_callbacks_deadlines_and_mmcss_are_exercised() {
         let callback_object = Box::new(RtwqCallbackProbe::new(false));
         callback_object.queue.store(queue, Ordering::SeqCst);
         let callback = Box::as_ptr(&callback_object) as *mut core::ffi::c_void;
+        assert_com_interface(callback, &IID_IUNKNOWN);
+        assert_com_interface(callback, &IID_RTWQ_ASYNC_CALLBACK);
         let mut result = ptr::null_mut();
         assert_hresult(
             RtwqCreateAsyncResult(ptr::null_mut(), callback, ptr::null_mut(), &mut result),
