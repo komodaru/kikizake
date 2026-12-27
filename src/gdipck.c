@@ -91,6 +91,44 @@ void entry(void) {
     GPOBJ c = 0;
     GdipCloneImageAttributes(b, &c);
     draw("clone", 0, c, 0x26200a, 5, 8, 0);
+    /* 透明になった画素に、不透明度を足す行列は掛かるか */
+    {
+        static const DWORD ADDED[25] = {0x3f800000,0,0,0,0, 0,0x3f800000,0,0,0, 0,0,0x3f800000,0,0, 0,0,0,0x3f800000,0, 0x3e800000,0,0,0x3f000000,0x3f800000};
+        GPOBJ m = 0;
+        GdipCreateImageAttributes(&m);
+        GdipSetImageAttributesColorMatrix(m, 0, 1, ADDED, 0, 0);
+        GdipSetImageAttributesColorKeys(m, 0, 1, 0x404040, 0x404040);
+        draw("added", 0, m, 0x26200a, 5, 8, 0);
+        say("disorder "); say_status(GdipSetImageAttributesColorKeys(m, 0, 0, 0x505050, 0x303030)); end_line();
+        draw("added", 1, m, 0x26200a, 5, 8, 0);
+        GdipDisposeImageAttributes(m);
+    }
+    /* 16 ビットの元の色は 8 ビットに広げた値で比べる */
+    for (k = 0; k < 6; k++) {
+        static const unsigned short WIDE[4] = {0x8410, 0x8411, 0xc618, 0x4208};
+        static const DWORD ON[6] = {0x848284, 0x808080, 0x84828c, 0x87838f, 0x424142, 0x404040};
+        static unsigned short narrow[4];
+        static const DWORD WIDE_FORMATS[2] = {0x21005, 0x61007};
+        for (f = 0; f < 2; f++) {
+            GPOBJ m = 0, from = 0, image = 0, g = 0;
+            int i;
+            for (i = 0; i < 4; i++) narrow[i] = WIDE[i];
+            for (i = 0; i < 64; i++) canvas[i] = 0;
+            GdipCreateImageAttributes(&m);
+            GdipSetImageAttributesColorKeys(m, 0, 1, ON[k], ON[k]);
+            GdipCreateBitmapFromScan0(4, 1, 8, WIDE_FORMATS[f], (PIXEL_BYTE *)narrow, &from);
+            GdipCreateBitmapFromScan0(16, 4, 64, 0x26200a, (PIXEL_BYTE *)canvas, &image);
+            GdipGetImageGraphicsContext(image, &g);
+            GdipSetInterpolationMode(g, 5);
+            say("wide "); say_hex((DWORD)(k << 4 | f)); say(" "); say_status(GdipDrawImageRectRectI(g, from, 0, 0, 4, 1, 0, 0, 4, 1, 2, m, 0, 0));
+            for (i = 0; i < 4; i++) { say(" "); say_hex(canvas[i]); }
+            end_line();
+            GdipDeleteGraphics(g);
+            GdipDisposeImage(image);
+            GdipDisposeImage(from);
+            GdipDisposeImageAttributes(m);
+        }
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
