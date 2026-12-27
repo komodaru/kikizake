@@ -1,5 +1,5 @@
 // Windows x86, C++17. Build with -municode -ld2d1 -ldwrite -lgdi32 -luuid -lbcrypt.
-// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--tiny <absolute path to triangle.ttf>
+// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--boundary|--tiny <absolute path to triangle.ttf>
 // Decode tests/fixtures/d2d-triangle.hex first. Only that exact input is accepted.
 // Each LF-terminated row ends with 18 RRGGBB pixels, irrespective of pixel geometry.
 #define _WIN32_WINNT 0x0A00
@@ -22,7 +22,7 @@
 using Microsoft::WRL::ComPtr;
 
 namespace {
-enum class Mode { Levels, Zero, Grid, Tiny };
+enum class Mode { Levels, Zero, Grid, Boundary, Tiny };
 
 void check(HRESULT hr) {
     if (FAILED(hr))
@@ -102,10 +102,11 @@ struct Probe {
     std::string output;
     int rows = 0;
 
-    void params(DWRITE_PIXEL_GEOMETRY geo, int gamma, int contrast, float level) {
+    void params(DWRITE_PIXEL_GEOMETRY geo, int gamma, int contrast, float level,
+                DWRITE_RENDERING_MODE rendering = DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC) {
         ComPtr<IDWriteRenderingParams> p;
         check(dw->CreateCustomRenderingParams(gamma / 10.f, contrast / 10.f, level, geo,
-                                              DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC, &p));
+                                              rendering, &p));
         target->SetTextRenderingParams(p.Get());
     }
 
@@ -130,6 +131,36 @@ struct Probe {
         }
         output += '\n';
         ++rows;
+    }
+
+    void boundaries() {
+        target->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
+        for (auto rendering : {DWRITE_RENDERING_MODE_NATURAL, DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC}) {
+            for (auto geo : {DWRITE_PIXEL_GEOMETRY_RGB, DWRITE_PIXEL_GEOMETRY_BGR}) {
+                auto sample = [&](unsigned bits) {
+                    float level;
+                    static_assert(sizeof(level) == sizeof(bits));
+                    std::memcpy(&level, &bits, sizeof level);
+                    params(geo, 10, 0, level, rendering);
+                    char prefix[32];
+                    int n = std::snprintf(prefix, sizeof prefix, "%d %d %08x", int(rendering), int(geo), bits);
+                    if (n != 12)
+                        throw "invalid boundary prefix";
+                    output.append(prefix, 12);
+                    draw(D2D1::ColorF(0xffffffu), 1.f, 0);
+                };
+                for (unsigned bits : {0u, 0x3e000000u, 0x3e800000u, 0x3f000000u, 0x3f400000u, 0x3f600000u, 0x3f800000u})
+                    sample(bits);
+                for (int k = 1; k < 85; ++k) {
+                    float level = k / 85.f;
+                    int bits;
+                    static_assert(sizeof(level) == sizeof(bits));
+                    std::memcpy(&bits, &level, sizeof bits);
+                    for (int offset : {-16, -2, -1, 0, 1, 2, 16})
+                        sample(unsigned(bits + offset));
+                }
+            }
+        }
     }
 
     // Levels: geometry, thousandths, ink. Zero: AA case, geometry, tenths of
@@ -243,11 +274,13 @@ std::string capture(Mode mode, const wchar_t *path) {
     check(factory->CreateDCRenderTarget(&props, &target));
     surface.bind(target.Get());
     Probe probe{dw.Get(), target.Get(), run, static_cast<const DWORD *>(surface.bits), {}};
-    if (mode == Mode::Grid)
+    if (mode == Mode::Boundary)
+        probe.boundaries();
+    else if (mode == Mode::Grid)
         probe.grid();
     else
         probe.fixed_colors(mode);
-    if (probe.rows != (mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
+    if (probe.rows != (mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
         throw "incomplete measurement";
     target.Reset();
     face.Reset();
@@ -260,7 +293,7 @@ std::string capture(Mode mode, const wchar_t *path) {
 int wmain(int argc, wchar_t **argv) {
     try {
         if (argc != 3)
-            throw "expected --levels, --tiny, --zero or --grid and an absolute triangle path";
+            throw "expected --levels, --boundary, --tiny, --zero or --grid and an absolute triangle path";
         Mode mode;
         if (!std::wcscmp(argv[1], L"--levels"))
             mode = Mode::Levels;
@@ -268,6 +301,8 @@ int wmain(int argc, wchar_t **argv) {
             mode = Mode::Zero;
         else if (!std::wcscmp(argv[1], L"--grid"))
             mode = Mode::Grid;
+        else if (!std::wcscmp(argv[1], L"--boundary"))
+            mode = Mode::Boundary;
         else if (!std::wcscmp(argv[1], L"--tiny"))
             mode = Mode::Tiny;
         else
