@@ -205,7 +205,11 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
         && (sw, sh) != (w, h) && src.pal == super::default_palette(src.bpp);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
     let truecolor = !src.ddb && matches!(src.bpp, 24 | 32) && !src.f565 && mono(dest) && (sw, sh) != (w, h);
-    if !(truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let large_mixed = truecolor && sw.saturating_mul(sh) > 2304
+        && [sw, sh, w, h].iter().all(|v| (1..=1024).contains(v))
+        && ((sw > w && h > sh) || (sh > h && w > sw));
+    let small = [sw, sh, w, h].iter().all(|v| (1..=12).contains(v));
+    if !(large_mixed || (small && (truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb)))))
         || x >= 16 || y >= 16 || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
         || x >= dest.w || y >= dest.h
     {
@@ -236,7 +240,15 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
             pixels.push([value; 3]);
         }
     }
-    if mild {
+    let sampling = large_mixed.then(|| super::large_mixed_sampling(
+        super::large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh }, w, h,
+    ));
+    let correct = match sampling {
+        Some(super::MixedSampling::Filter) => false,
+        Some(_) => sw.saturating_mul(sh) > 16384,
+        None => mild,
+    };
+    if correct {
         // The first and last visible boxes each need their outer neighbor
         // for sharpening. Reflect the checker pass at that footprint's edges.
         let extent = |s: i32, d: i32, origin: i32, limit: i32| {
@@ -263,7 +275,9 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
         }
     }
     let mixed = (sw < w && sh > h) || (sw > w && sh < h);
-    let scale = if !mixed {
+    let scale = if let Some(method) = sampling {
+        if method == super::MixedSampling::Point { Scale::MixedPoint } else { Scale::MixedFilter }
+    } else if !mixed {
         Scale::SameDirection
     } else if mild && w.wrapping_mul(h) >= sw.wrapping_mul(sh) {
         Scale::MixedPoint

@@ -74,6 +74,29 @@ enum MixedSampling {
     Filter,
 }
 
+fn large_mixed_sampling(source: large_double::Source<'_>, w: i32, h: i32) -> MixedSampling {
+    let (sw, sh) = (source.width, source.height);
+    let source_area = i64::from(sw).wrapping_mul(i64::from(sh));
+    // #655: the first mild length rounds 0.668 * n down on ties.
+    let (n, m) = if w < sw { (sw, w) } else { (sh, h) };
+    if i64::from(m).wrapping_mul(1000).wrapping_add(500) < i64::from(n).wrapping_mul(668) {
+        MixedSampling::Filter
+    } else {
+        let reducing = i64::from(w).wrapping_mul(i64::from(h)) < source_area;
+        if source_area > 16384 || matches!(source.image.bpp, 1 | 4) {
+            match source.sampled_colors() {
+                0..=19 if !reducing => MixedSampling::Point,
+                0..=20 => MixedSampling::FilterAfterDespeckle,
+                _ => MixedSampling::Filter,
+            }
+        } else if reducing || source.productive_rows(20) {
+            MixedSampling::Filter
+        } else {
+            MixedSampling::Point
+        }
+    }
+}
+
 fn mixed_sampling(sw: i32, sh: i32, w: i32, h: i32) -> MixedSampling {
     // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
     // a 2-row source reduced to one row point-samples instead, strict inequality only
@@ -1883,25 +1906,7 @@ impl Gdi {
                 if !large_mixed {
                     return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
                 }
-                // #655: the first mild length rounds 0.668 * n down on ties.
-                let (n, m) = if w < sw { (sw, w) } else { (sh, h) };
-                let source = large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh };
-                if i64::from(m).wrapping_mul(1000).wrapping_add(500) < i64::from(n).wrapping_mul(668) {
-                    MixedSampling::Filter
-                } else {
-                    let reducing = i64::from(w).wrapping_mul(i64::from(h)) < source_area;
-                    if source_area > 16384 || matches!(src.bpp, 1 | 4) {
-                        match source.sampled_colors() {
-                            0..=19 if !reducing => MixedSampling::Point,
-                            0..=20 => MixedSampling::FilterAfterDespeckle,
-                            _ => MixedSampling::Filter,
-                        }
-                    } else if reducing || source.productive_rows(20) {
-                        MixedSampling::Filter
-                    } else {
-                        MixedSampling::Point
-                    }
-                }
+                large_mixed_sampling(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh }, w, h)
             } else {
                 mixed_sampling(sw, sh, w, h)
             };
