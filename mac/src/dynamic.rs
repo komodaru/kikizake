@@ -3287,7 +3287,15 @@ fn file(code: &[u8]) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::{CASES, CODE, SLOTS, long, main_of};
+    use super::{CASES, CODE, FUNCTIONS, MISSING_SLOT, SLOT_COUNT, SLOTS, TEXT_SLOT, long, main_of};
+
+    /// A function added to the table takes a slot of its own, not that of the written text.
+    #[test]
+    fn no_function_takes_the_slot_of_a_text() {
+        let functions = u32::try_from(FUNCTIONS.len()).unwrap_or(u32::MAX);
+        assert_eq!((TEXT_SLOT, MISSING_SLOT), (functions, functions.saturating_add(1)));
+        assert_eq!(SLOT_COUNT, FUNCTIONS.len().saturating_add(2));
+    }
 
     /// The code of a `main` ends before the slots, or dyld's writes would land in it.
     #[test]
