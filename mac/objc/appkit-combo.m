@@ -51,6 +51,7 @@ __attribute__((objc_root_class))
 - (NSView *)contentView;
 - (void)setIsVisible:(BOOL)visible;
 - (void)makeMainWindow;
+- (NSInteger)windowNumber;
 - (BOOL)isKeyWindow;
 - (BOOL)isMainWindow;
 @end
@@ -66,6 +67,7 @@ static const char *text(id value) {
 - (BOOL)setActivationPolicy:(NSInteger)policy;
 - (void)activateIgnoringOtherApps:(BOOL)flag;
 - (NSArray *)windows;
+- (void)postEvent:(id)event atStart:(BOOL)start;
 - (void)stop:(id)sender;
 @end
 typedef struct __CFRunLoop *CFRunLoopRef;
@@ -130,6 +132,18 @@ static void show(const char *when, NSComboBox *combo) {
 }
 
 static NSComboBox *opened;
+typedef struct {
+    double x, y;
+} Point;
+@interface NSEvent : NSObject
++ (NSEvent *)keyEventWithType:(NSUInteger)type location:(NSPoint)location modifierFlags:(NSUInteger)flags timestamp:(double)time windowNumber:(NSInteger)window context:(id)context characters:(NSString *)characters charactersIgnoringModifiers:(NSString *)plain isARepeat:(BOOL)repeated keyCode:(unsigned short)code;
+@end
+static void key(NSApplication *app, NSInteger window, NSString *characters, unsigned short code) {
+    for (NSUInteger type = 10; type <= 11; type++) {
+        [app postEvent:[NSEvent keyEventWithType:type location:(NSPoint){0, 0} modifierFlags:0 timestamp:0 windowNumber:window context:0 characters:characters charactersIgnoringModifiers:characters isARepeat:0 keyCode:code]
+               atStart:0];
+    }
+}
 static id found(id element, NSString *role) {
     if (![element respondsToSelector:@selector(accessibilityRole)]) {
         return 0;
@@ -154,10 +168,12 @@ static id found(id element, NSString *role) {
 - (void)choose:(id)timer {
     id list = found([[opened accessibilityChildren] objectAtIndex:0], @"AXList");
     say("list open: expanded %d list %d\n", [opened isAccessibilityExpanded], list != 0);
-    id item = [[list accessibilityChildren] objectAtIndex:2];
-    say("item actions [%s] list actions [%s]\n", text([item accessibilityActionNames]), text([list accessibilityActionNames]));
-    say("item role %s value [%s]\n", text([item accessibilityAttributeValue:@"AXRole"]), text([item accessibilityAttributeValue:@"AXValue"]));
-    [item accessibilityPerformAction:@"AXConfirm"];
+    NSApplication *app = [NSApplication sharedApplication];
+    NSInteger window = [[[app windows] objectAtIndex:0] windowNumber];
+    say("post down, down, return\n");
+    key(app, window, @"\uF701", 125);
+    key(app, window, @"\uF701", 125);
+    key(app, window, @"\r", 36);
     show("after press", opened);
 }
 - (void)report:(id)timer {
