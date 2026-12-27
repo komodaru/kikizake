@@ -1787,7 +1787,8 @@ impl Gdi {
             _ => false,
         };
         let large_mixed = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
-            && (indexed_mixed || (matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32)))
+            && (indexed_mixed || (src.bpp == 32 && matches!((dest.s.bpp, dest.s.pal.len()), (4, 16) | (8, 256)))
+                || (matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32)))
             && rop == 0xcc0020
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && ((w > sw && sh > h) || (h > sh && sw > w));
