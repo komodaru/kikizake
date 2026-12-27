@@ -205,6 +205,22 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_rtwq_api.rs": {
+        "rtwq_platform_workqueues_callbacks_deadlines_and_mmcss_are_exercised": """
+            RtwqStartup RtwqShutdown RtwqLockWorkQueue RtwqUnlockWorkQueue
+            RtwqLockSharedWorkQueue RtwqJoinWorkQueue RtwqUnjoinWorkQueue
+            RtwqCreateAsyncResult RtwqInvokeCallback RtwqLockPlatform RtwqUnlockPlatform
+            RtwqRegisterPlatformWithMMCSS RtwqUnregisterPlatformFromMMCSS
+            RtwqPutWorkItem RtwqPutWaitingWorkItem RtwqAllocateSerialWorkQueue
+            RtwqScheduleWorkItem RtwqAddPeriodicCallback RtwqRemovePeriodicCallback
+            RtwqCancelWorkItem RtwqAllocateWorkQueue RtwqBeginRegisterWorkQueueWithMMCSS
+            RtwqBeginUnregisterWorkQueueWithMMCSS RtwqEndRegisterWorkQueueWithMMCSS
+            RtwqGetWorkQueueMMCSSClass RtwqGetWorkQueueMMCSSTaskId
+            RtwqGetWorkQueueMMCSSPriority RtwqRegisterPlatformEvents
+            RtwqUnregisterPlatformEvents RtwqSetLongRunning RtwqSetDeadline
+            RtwqSetDeadline2 RtwqCancelDeadline
+        """,
+    },
     "tests/windows_threading_creation_attribute_api.rs": {
         "proc_thread_attribute_lists_initialize_update_and_delete": """
             InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList
