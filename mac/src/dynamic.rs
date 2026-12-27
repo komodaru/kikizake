@@ -68,6 +68,9 @@ enum Function {
     Perror,
     Time,
     Gettimeofday,
+    Maskrune,
+    RuneLocale,
+    ChkstkDirect,
     Puts,
     Putchar,
     Printf,
@@ -128,7 +131,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 104] = [
+const FUNCTIONS: [(Function, &str); 107] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -176,6 +179,9 @@ const FUNCTIONS: [(Function, &str); 104] = [
     (Function::Perror, "_perror"),
     (Function::Time, "_time"),
     (Function::Gettimeofday, "_gettimeofday"),
+    (Function::Maskrune, "___maskrune"),
+    (Function::RuneLocale, "__DefaultRuneLocale"),
+    (Function::ChkstkDirect, "____chkstk_darwin"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -235,9 +241,9 @@ const FUNCTIONS: [(Function, &str); 104] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 104;
-const MISSING_SLOT: u32 = 105;
-const SLOT_COUNT: usize = 106;
+const TEXT_SLOT: u32 = 107;
+const MISSING_SLOT: u32 = 108;
+const SLOT_COUNT: usize = 109;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -326,6 +332,14 @@ enum Step {
     /// time and gettimeofday: print whether they agree with each other and with the time of the
     /// stream's file, which was just written, and print the zone
     Clocks,
+    /// print the names and the invalid rune at the start of _DefaultRuneLocale
+    RuneHead,
+    /// print the 256 words of _DefaultRuneLocale from this offset
+    RuneWords(u32),
+    /// print what __maskrune gives of this character with every bit of the mask
+    Masked(i32),
+    /// ____chkstk_darwin of this many bytes: print RAX and RCX after it
+    ProbeDirect(u32),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -681,7 +695,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 267] = [
+const CASES: [(&str, &[Step]); 273] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -728,6 +742,12 @@ const CASES: [(&str, &[Step]); 267] = [
     ("strerror_7", &[Step::Describe(97), Step::Describe(98), Step::Describe(99), Step::Describe(100), Step::Describe(101), Step::Describe(102), Step::Describe(103), Step::Describe(104), Step::Describe(105), Step::Describe(106), Step::Describe(107), Step::Describe(108), Step::Describe(109)]),
     ("perror", &[Step::Join, Step::Complaint(Some("x")), Step::Complaint(Some("")), Step::Complaint(None)]),
     ("clocks", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Clocks]),
+    ("rune_head", &[Step::RuneHead]),
+    ("rune_types", &[Step::RuneWords(60)]),
+    ("rune_lower", &[Step::RuneWords(1084)]),
+    ("rune_upper", &[Step::RuneWords(2108)]),
+    ("maskrune", &[Step::Masked(0), Step::Masked(32), Step::Masked(65), Step::Masked(102), Step::Masked(127), Step::Masked(128), Step::Masked(160), Step::Masked(233), Step::Masked(255), Step::Masked(256), Step::Masked(0x3042), Step::Masked(-1)]),
+    ("chkstk_direct", &[Step::ProbeDirect(8), Step::ProbeDirect(9000)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1265,6 +1285,40 @@ impl Code {
         self.put(&[0x48, 0x8B, 0x74, 0x24, 0x20]); // mov rsi, [rsp+32]
         self.show(b"%lx;");
         self.put(&[0x48, 0x81, 0xC4, 0xD0, 0, 0, 0]); // add rsp, 208
+    }
+
+    /// mov rax, the address of _DefaultRuneLocale
+    fn rune_locale(&mut self) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::RuneLocale).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
+    }
+
+    /// printf of the magic (8 bytes), the encoding (a string) and the invalid rune
+    fn rune_head(&mut self) {
+        self.rune_locale();
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.show(b"%.8s,");
+        self.rune_locale();
+        self.put(&[0x48, 0x8D, 0x70, 0x08]); // lea rsi, [rax+8]
+        self.show(b"%.32s,");
+        self.rune_locale();
+        self.put(&[0x8B, 0x70, 0x38]); // mov esi, [rax+56]
+        self.show(b"%x;");
+    }
+
+    /// printf of the 256 words at `from` of _DefaultRuneLocale
+    fn rune_words(&mut self, from: u32) {
+        self.put(&[0x31, 0xED]); // xor ebp, ebp
+        let top = self.0.len();
+        self.rune_locale();
+        self.put(&[0x8B, 0xB4, 0xA8]); // mov esi, [rax + rbp * 4 + from]
+        self.put(&from.to_le_bytes());
+        self.show(b"%x,");
+        self.put(&[0xFF, 0xC5, 0x81, 0xFD, 0, 1, 0, 0, 0x72, 0]); // inc ebp; cmp ebp, 256; jb top
+        let back = top.wrapping_sub(self.0.len()).to_le_bytes();
+        if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
+            *last = low;
+        }
     }
 
     /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
@@ -1870,6 +1924,23 @@ impl Code {
                 self.call(Function::Perror);
             }
             Step::Clocks => self.clocks(),
+            Step::RuneHead => self.rune_head(),
+            Step::RuneWords(from) => self.rune_words(from),
+            Step::Masked(character) => {
+                self.put(&[0xBF]);
+                self.put(&character.to_le_bytes()); // mov edi, character
+                self.put(&[0xBE, 0xFF, 0xFF, 0xFF, 0xFF]); // mov esi, -1
+                self.call(Function::Maskrune);
+                self.put(&[0x89, 0xC6]); // mov esi, eax
+                self.show(b"%x;");
+            }
+            Step::ProbeDirect(size) => {
+                self.put(&[0xB9, 0x34, 0x12, 0, 0, 0xB8]); // mov ecx, 0x1234; mov eax, size
+                self.put(&size.to_le_bytes());
+                self.call(Function::ChkstkDirect);
+                self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xCA]); // mov rsi, rax; mov rdx, rcx
+                self.show(b"%lx,%lx;");
+            }
             Step::Clear => {
                 self.stream_in();
                 self.call(Function::Clearerr);
@@ -2497,6 +2568,11 @@ const BUFFER: usize = 16384;
 const BIG_PIPE: usize = 65536;
 
 const EBADF: u32 = 9;
+/// where the types start in _DefaultRuneLocale
+const RUNE_TYPES: u32 = 60;
+/// the 768 words of _DefaultRuneLocale from the types on (the types, the lower cases, the upper
+/// cases), in hex as macOS printed them
+const RUNES: &str = include_str!("runes.txt");
 /// macOS's sys_errlist, one message a line in the order of errno (data, not prose: ENOSYS's text
 /// reads like an excuse)
 const MESSAGES: &str = include_str!("errlist.txt");
@@ -3240,6 +3316,18 @@ impl Run {
                     self.printed(text);
                 }
             }
+            Step::RuneHead => self.printed("RuneMagA,NONE,fffd;"),
+            Step::RuneWords(from) => {
+                let skipped = usize::try_from(from.saturating_sub(RUNE_TYPES) / 4).unwrap_or(usize::MAX);
+                for word in RUNES.split_whitespace().skip(skipped).take(256) {
+                    self.printed(&format!("{word},"));
+                }
+            }
+            Step::Masked(character) => {
+                let word = usize::try_from(character).ok().filter(|at| *at < 256).and_then(|at| RUNES.split_whitespace().nth(at));
+                self.printed(&format!("{};", word.unwrap_or("0")));
+            }
+            Step::ProbeDirect(size) => self.printed(&format!("{size:x},1234;")),
             Step::Clear => {
                 if let Some(stream) = self.stream.as_mut() {
                     (stream.ended, stream.failed) = (false, false);
