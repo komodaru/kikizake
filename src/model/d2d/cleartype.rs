@@ -200,3 +200,22 @@ impl Rendering {
         }
     }
 }
+
+/// Coverage source for OUTLINE with grayscale text on the opaque software DC.
+/// The opaque text mask is distinct from the coverage of a filled path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutlineCoverage {
+    FilledPath,
+    OpaqueText,
+}
+
+impl Ink {
+    /// The decision precedes conversion to an eight-bit alpha (#758).
+    pub fn grayscale_outline(self) -> OutlineCoverage {
+        if self.opacity < 1.0 {
+            OutlineCoverage::FilledPath
+        } else {
+            OutlineCoverage::OpaqueText
+        }
+    }
+}

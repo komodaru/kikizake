@@ -1,7 +1,7 @@
 // Windows x86, C++17. Build with -municode -ld2d1 -ldwrite -lgdi32 -luuid -lbcrypt.
-// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--text-aa|--boundary|--tiny <absolute path to triangle.ttf>
+// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--outline|--text-aa|--boundary|--tiny <absolute path to triangle.ttf>
 // Decode tests/fixtures/d2d-triangle.hex first. Only that exact input is accepted.
-// Rows end with 18 RRGGBB pixels, except --text-aa (36 on success, none on failure).
+// --outline reports a pair of pixels and a difference count. Other rows end with 18 RRGGBB pixels, except --text-aa (36 on success, none on failure).
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
 #include <bcrypt.h>
@@ -22,7 +22,7 @@
 using Microsoft::WRL::ComPtr;
 
 namespace {
-enum class Mode { Levels, Zero, Grid, TextAA, Boundary, Tiny };
+enum class Mode { Levels, Zero, Grid, Outline, TextAA, Boundary, Tiny };
 
 void check(HRESULT hr) {
     if (FAILED(hr))
@@ -135,6 +135,63 @@ struct Probe {
         }
         output += '\n';
         ++rows;
+    }
+
+    void outline(ID2D1Factory *factory) {
+        ComPtr<ID2D1PathGeometry> path;
+        ComPtr<ID2D1GeometrySink> sink;
+        check(factory->CreatePathGeometry(&path));
+        check(path->Open(&sink));
+        check(run.fontFace->GetGlyphRunOutline(run.fontEmSize, run.glyphIndices, run.glyphAdvances,
+            run.glyphOffsets, run.glyphCount, FALSE, FALSE, sink.Get()));
+        check(sink->Close());
+        params(DWRITE_PIXEL_GEOMETRY_RGB, 10, 0, 0.5f, DWRITE_RENDERING_MODE_OUTLINE);
+        target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+        ComPtr<ID2D1SolidColorBrush> brush;
+        check(target->CreateSolidColorBrush(D2D1::ColorF(0u), &brush));
+        for (auto aa : {D2D1_TEXT_ANTIALIAS_MODE_DEFAULT, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE}) {
+            target->SetTextAntialiasMode(aa);
+            for (int inverse : {0, 1}) {
+                for (int kind : {0, 1}) {
+                    for (float v : {0.f, 127/255.f, 254/255.f, 0x1.fffffep-1f, 1.f}) {
+                        brush->SetColor(D2D1::ColorF(inverse ? 0u : 0xffffffu, kind ? 1.f : v));
+                        brush->SetOpacity(kind ? v : 1.f);
+                        DWORD text[48 * 48];
+                        for (int route : {0, 1}) {
+                            target->BeginDraw();
+                            target->Clear(D2D1::ColorF(inverse ? 0xffffffu : 0u));
+                            if (route == 0) {
+                                target->DrawGlyphRun({6, 32}, &run, brush.Get(), DWRITE_MEASURING_MODE_NATURAL);
+                            } else {
+                                target->SetTransform(D2D1::Matrix3x2F::Translation(6, 32));
+                                target->FillGeometry(path.Get(), brush.Get());
+                                target->SetTransform(D2D1::Matrix3x2F::Identity());
+                            }
+                            check(target->EndDraw());
+                            if (!GdiFlush())
+                                throw "cannot flush DIB";
+                            if (!route)
+                                std::memcpy(text, pixels, sizeof text);
+                        }
+                        unsigned diff = 0;
+                        for (int i = 0; i < 48 * 48; ++i)
+                            if ((text[i] ^ pixels[i]) & 0xffffffUL)
+                                ++diff;
+                        unsigned bits;
+                        static_assert(sizeof(bits) == sizeof(v));
+                        std::memcpy(&bits, &v, sizeof bits);
+                        constexpr int pos = 20 * 48 + 15;
+                        char line[64];
+                        int n = std::snprintf(line, sizeof line, "%d %d %d %08x %06lx %06lx %u\n",
+                            int(aa), inverse, kind, bits, text[pos] & 0xffffffUL, pixels[pos] & 0xffffffUL, diff);
+                        if (n < 0 || size_t(n) >= sizeof line)
+                            throw "invalid outline row";
+                        output.append(line, size_t(n));
+                        ++rows;
+                    }
+                }
+            }
+        }
     }
 
     // Record EndDraw separately. A failed draw has no pixel payload.
@@ -309,7 +366,9 @@ std::string capture(Mode mode, const wchar_t *path) {
     check(factory->CreateDCRenderTarget(&props, &target));
     surface.bind(target.Get());
     Probe probe{dw.Get(), target.Get(), run, static_cast<const DWORD *>(surface.bits), {}};
-    if (mode == Mode::TextAA)
+    if (mode == Mode::Outline)
+        probe.outline(factory.Get());
+    else if (mode == Mode::TextAA)
         probe.text_aa();
     else if (mode == Mode::Boundary)
         probe.boundaries();
@@ -317,7 +376,7 @@ std::string capture(Mode mode, const wchar_t *path) {
         probe.grid();
     else
         probe.fixed_colors(mode);
-    if (probe.rows != (mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
+    if (probe.rows != (mode == Mode::Outline ? 40 : mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
         throw "incomplete measurement";
     target.Reset();
     face.Reset();
@@ -330,7 +389,7 @@ std::string capture(Mode mode, const wchar_t *path) {
 int wmain(int argc, wchar_t **argv) {
     try {
         if (argc != 3)
-            throw "expected --levels, --text-aa, --boundary, --tiny, --zero or --grid and an absolute triangle path";
+            throw "expected --levels, --outline, --text-aa, --boundary, --tiny, --zero or --grid and an absolute triangle path";
         Mode mode;
         if (!std::wcscmp(argv[1], L"--levels"))
             mode = Mode::Levels;
@@ -338,6 +397,8 @@ int wmain(int argc, wchar_t **argv) {
             mode = Mode::Zero;
         else if (!std::wcscmp(argv[1], L"--grid"))
             mode = Mode::Grid;
+        else if (!std::wcscmp(argv[1], L"--outline"))
+            mode = Mode::Outline;
         else if (!std::wcscmp(argv[1], L"--text-aa"))
             mode = Mode::TextAA;
         else if (!std::wcscmp(argv[1], L"--boundary"))
