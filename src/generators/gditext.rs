@@ -155,5 +155,31 @@ end", mem_font(0x7e47_3006, *h, *wt, *it));
             }
         }
     }
+    // where a small glyph falls outside the cell, upright against italic: (font, height) pairs
+    // at which the row test and the font-unit edge test answer differently
+    let edges: [(u32, i64); 41] = [
+        (2656, 3), (2, -1), (10, -1), (18, -1), (24, -1), (33, -1), (42, -1), (80, -1), (81, -1), (90, -1), (100, -1),
+        (25, 8), (27, 2), (28, 2), (29, 4), (45, 3), (48, 2), (54, 2), (56, 2), (63, 2), (66, 3),
+        (159, -1), (319, -1), (322, -1), (374, -1), (380, -1), (616, -1), (667, -1), (674, -1), (681, -1), (103, -1),
+        (773, 1), (795, 1), (811, 1), (925, 1), (954, 1), (1010, 1), (1112, 1), (1134, 1), (1137, 1), (1181, 1),
+    ];
+    for (i, (face, h)) in edges.iter().enumerate() {
+        for it in [0, 1] {
+            writeln!(s, "case edge-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 97 102\nabc 0 97 102\nend", mem_font(0x5eed_0000 | face, *h, 400, it));
+        }
+    }
+    // bold at 51 ppem and above from a height under 40, upright against italic
+    let thick: [(u32, i64); 18] = [
+        (255, 26), (840, 35), (21, 35), (46, 39), (64, 36), (74, 39), (76, 34), (109, 39), (119, 35),
+        (137, 32), (143, 31), (159, 19), (170, 37), (178, 38), (179, 39), (180, 33), (186, 32), (209, 34),
+    ];
+    for (i, (face, h)) in thick.iter().enumerate() {
+        for it in [0, 1] {
+            // (these fonts' italic boxes are cut at the font's sides, GDI.TEXT.ITALIC)
+            let cut = it == 1 && [840, 46, 74, 109, 137, 143, 179].contains(face);
+            let abc = if cut { "" } else { "abc 0 48 70\n" };
+            writeln!(s, "case thick-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 48 70\n{abc}end", mem_font(0x5eed_0000 | face, *h, 700, it));
+        }
+    }
     s
 }
