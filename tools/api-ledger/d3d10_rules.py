@@ -62,3 +62,74 @@ RULES = {
         ),
     ],
 }
+
+
+def initial_bytes(seed, size):
+    """The input stream used by fillinit in runner/d3dres.c."""
+    data = bytearray()
+    x = seed
+    for _ in range(size):
+        x ^= (x << 13) & 0xffffffff
+        x ^= x >> 17
+        x ^= (x << 5) & 0xffffffff
+        data.append(x & 255)
+    return data
+
+
+def readbacks(case, lines, output):
+    """Only attest a Map when every returned row matches the initialized input."""
+    if case == "data-buffer":
+        return buffer_transfers(lines, output)
+    if case == "data-28":
+        dimension, seed, width, depth, pitch = 2, 28, 32, 1, 0
+        create = "tex 0 2 8 4 2 0 0x1c 0 8 0 0 1 0 init 28 32 0"
+        desc = "tex = 8 4 4 2 1c 1 0 0 8 0 0"
+    elif case == "data3d-28":
+        dimension, seed, width, depth, pitch = 3, 78, 16, 4, 80
+        create = "tex 0 3 4 4 4 0 0x1c 0 8 0 0 1 0 init 78 16 80"
+        desc = "tex = 4 4 4 3 1c 0 8 0 0"
+    else:
+        return []
+    if [s for _, s in lines[:3]] != ["device10", create, f"read 0 0 {width} 4 {depth}"]:
+        return []
+    data = initial_bytes(seed, (depth - 1) * pitch + 4 * width)
+    expected = ["device10 ok", desc, f"read 4 {depth}"]
+    for z in range(depth):
+        for y in range(4):
+            start = pitch * z + y * width
+            expected.append(data[start:start + width].hex())
+    if [s for _, s in output[:len(expected)]] != expected:
+        return []
+    return [(f"ID3D10Texture{dimension}D_Map", lines[2][0], *output[3])]
+
+
+def buffer_transfers(lines, output):
+    commands = [
+        "device10", "buf 0 64 0 8 0 0 0 init 9", "read 0 0 64 1 1",
+        "update 0 0 10 0 0 4 0 0 20 1 1", "read 0 0 64 1 1",
+        "update 0 0 11 0 0", "read 0 0 64 1 1", "buf 1 64 0 8 0 0 0",
+        "copysub 1 0 8 0 0 0 0 0 0 0 16 1 1", "read 1 0 64 1 1",
+        "copy 1 0", "read 1 0 64 1 1",
+    ]
+    if [s for _, s in lines] != commands:
+        return []
+    desc = "buf = 40 0 8 0 0"
+    read = "read 1 1"
+    before = initial_bytes(9, 64)
+    partial = before[:4] + initial_bytes(10, 16) + before[20:]
+    full = initial_bytes(11, 64)
+    expected = ["device10 ok", desc, read, before.hex(), read, partial.hex(),
+                read, full.hex(), desc, read, None, read, full.hex()]
+    if len(output) != len(expected) or any(s != v for (_, s), v in zip(output, expected) if v is not None):
+        return []
+    # Only the 16 bytes at offset 8 were copied into the uninitialized buffer.
+    region = output[10][1]
+    if len(region) != 128 or any(c not in "0123456789abcdef" for c in region):
+        return []
+    if region[16:48] != full[:16].hex() or region == full.hex():
+        return []
+    rows = [("ID3D10Buffer_Map", lines[i][0], *output[j]) for i, j in ((2, 3), (4, 5), (6, 7), (11, 12))]
+    for method, i, j in (("UpdateSubresource", 3, 5), ("UpdateSubresource", 5, 7),
+                         ("CopySubresourceRegion", 8, 10), ("CopyResource", 10, 12)):
+        rows.append(("ID3D10Device_" + method, lines[i][0], *output[j]))
+    return rows

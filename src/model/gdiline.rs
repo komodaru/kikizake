@@ -96,25 +96,35 @@ pub fn rop2(code: i64, p: u32, d: u32) -> u32 {
     r
 }
 
-/// the pixels of a cosmetic line from a to b (the last point not drawn): Bresenham's, stepping
-/// the minor axis when the error passes half a pixel; at exactly half (`tie`), per octant
+/// The pixels of a cosmetic line in drawing order, excluding its end.
+/// The signed error is twice the minor-axis discrepancy times the major
+/// length. Between steps it stays in [-length, length]. Even the temporary
+/// sum fits i64 for i32 endpoints. No product of two distances is needed.
 pub fn line_pixels(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
     hit(clause::GDI_LINE_PIXELS);
-    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-    let (adx, ady) = (dx.abs(), dy.abs());
-    let (sx, sy) = (dx.signum(), dy.signum());
-    let xmajor = adx >= ady;
-    let (len, minor) = if xmajor { (adx, ady) } else { (ady, adx) };
-    let up = tie_up(dx, dy);
-    let mut v = Vec::with_capacity(len as usize);
-    for i in 0..len {
-        // minor offset: round(i * minor / len), a half going `up` (away from the start) or not
-        let num = 2 * i * minor + len;
-        let den = 2 * len;
-        let m = if num % den == 0 && !up { num / den - 1 } else { num / den };
-        v.push(if xmajor { (a.0 + sx * i, a.1 + sy * m) } else { (a.0 + sx * m, a.1 + sy * i) });
+    hit(clause::GDI_LINE_TIE);
+    let (dx, dy) = (a.0.abs_diff(b.0), a.1.abs_diff(b.1));
+    let xmajor = dx >= dy;
+    let (mut p, mut q, end_p, end_q) = if xmajor { (a.0, a.1, b.0, b.1) } else { (a.1, a.0, b.1, b.0) };
+    let dp = if end_p < p { -1 } else { 1 };
+    let dq = if end_q < q { -1 } else { 1 };
+    let length = dx.max(dy);
+    let half = i64::from(length);
+    let step = 2 * i64::from(dx.min(dy));
+    let mut error = 0i64;
+    let mut pixels = Vec::with_capacity(length as usize);
+    for _ in 0..length {
+        pixels.push(if xmajor { (p, q) } else { (q, p) });
+        p += dp;
+        error += step;
+        // A tie goes to the smaller screen coordinate, so
+        // advance at exactly half only when that coordinate decreases.
+        if error > half || (error == half && dq < 0) {
+            q += dq;
+            error -= 2 * half;
+        }
     }
-    v
+    pixels
 }
 
 /// a point in 28.4 device units (1/16 pixel), pixel (x, y)'s center at (16 x, 16 y)
@@ -186,15 +196,6 @@ pub fn giq_pixels(a: Fix28, b: Fix28) -> Option<Vec<(i32, i32)>> {
     }
     Some(v)
 }
-
-/// whether a line's minor step at exactly half a pixel is taken: the half goes to the smaller
-/// minor coordinate (up for x-major lines, left for y-major ones) whichever way the line runs
-/// (MEASURED, golden lines: every line from the center of a 17x17 picture, both ways)
-fn tie_up(dx: i32, dy: i32) -> bool {
-    hit(clause::GDI_LINE_TIE);
-    if dx.abs() >= dy.abs() { dy < 0 } else { dx < 0 }
-}
-
 
 /// the on/off pixel lengths of a cosmetic pen style's dash cycle, alternating from on
 /// (MEASURED, GDI.PEN.STYLE: 3 pixels per style unit — dash 18/6, dot 3/3,

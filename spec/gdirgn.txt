@@ -20,7 +20,7 @@ GDI.RGN.EQUAL doc | EqualRgn | whether the two regions are identical in size and
 GDI.RGN.FILL doc | FillRgn | fills the region with the brush
 GDI.RGN.PAINT doc | PaintRgn | fills the region with the DC's brush through the binary raster operation (SetROP2)
 GDI.RGN.INVERT doc | InvertRgn | inverts the colors in the region
-GDI.RGN.FRAME assumed | FrameRgn | a border of width w and height h inside the region's edges: the region minus its intersection with itself moved by (-w, 0), (w, 0), (0, -h), (0, h)
+GDI.RGN.FRAME measured | FrameRgn; golden region draw-framergn-*; issue #656 (968 i686 cases) | zero width or height returns 0 without drawing; otherwise returns 1 and paints each region pixel whose closed neighbourhood of radii abs(w), abs(h) contains a point outside the region
 GDI.CLIP.SELNONE doc | ExtSelectClipRgn | a NULL region with RGN_COPY removes the clip region
 GDI.CLIP.SELNULLMODE measured | golden region selclip-none-{1..4} | a NULL region with a mode other than RGN_COPY returns ERROR (0) and keeps the clip region
 GDI.CLIP.SELCOPY doc | SelectClipRgn, ExtSelectClipRgn | RGN_COPY: the clip region becomes a copy of the region (later changes to the region do not move it); returns its type
@@ -37,4 +37,4 @@ GDI.CLIP.PTVISIBLE doc | PtVisible | whether the point is in the clip region (an
 GDI.CLIP.RECTVISIBLE doc | RectVisible | whether any part of the rectangle is in the clip region
 GDI.RGN.OVERLAP measured | golden region query-*, clip-* | RectInRegion and RectVisible: the rectangle normalized, true when some rectangle of the region has left < R, right > L, top < B and bottom > T (so a rectangle of zero width or height strictly inside counts)
 GDI.CLIP.EXRESULT measured | golden region clip-* | ExcludeClipRect: the clip region (or, without one, the bitmap's rectangle) minus the rectangle; returns NULLREGION (1) when that is empty, else COMPLEXREGION (3) whatever its shape
-GDI.CLIP.SELBADMODE assumed | ExtSelectClipRgn | a mode out of 1..5 with a region: ERROR (0), the clip region as it was (as CombineRgn)
+GDI.CLIP.SELBADMODE measured | golden region selclip-mode-*; i686 probe #656 (comment 8089046294) | ExtSelectClipRgn with a non-NULL region and a mode outside 1..5 returns ERROR (0) and preserves the entire clip region, including its absence

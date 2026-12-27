@@ -73,6 +73,69 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_foundation_api.rs": {
+        "handle_functions_duplicate_compare_and_control_inheritance": """
+            CloseHandle CompareObjectHandles DuplicateHandle GetHandleInformation SetHandleInformation
+        """,
+        "library_load_count_can_be_released": "FreeLibrary",
+        "global_and_local_allocated_memory_free_successfully": "GlobalFree LocalFree",
+        "error_and_status_functions_round_trip_thread_error_state": """
+            GetLastError RtlNtStatusToDosError SetLastError SetLastErrorEx
+        """,
+        "bstr_allocation_pinning_and_reallocation_use_exact_lengths": """
+            SysAddRefString SysAllocString SysAllocStringByteLen SysAllocStringLen SysFreeString
+            SysReAllocString SysReAllocStringLen SysReleaseString SysStringByteLen SysStringLen
+        """,
+    },
+    "tests/windows_system_correlation_api.rs": {
+        "correlation_vectors_initialize_validate_increment_and_extend": """
+            RtlExtendCorrelationVector RtlIncrementCorrelationVector RtlInitializeCorrelationVector
+            RtlValidateCorrelationVector
+        """,
+    },
+    "tests/windows_system_diagnostics_api.rs": {
+        "ceip_opt_in_query_executes": "CeipIsOptedIn",
+        "thread_profiling_enable_query_read_and_disable_round_trip": """
+            DisableThreadProfiling EnableThreadProfiling QueryThreadProfiling ReadThreadProfilingData
+        """,
+    },
+    "tests/windows_system_recovery_api.rs": {
+        "application_restart_registration_round_trips_command_line_and_flags": """
+            GetApplicationRestartSettings RegisterApplicationRestart UnregisterApplicationRestart
+        """,
+        "application_recovery_callback_registration_round_trips_and_progress_fails_outside_recovery": """
+            ApplicationRecoveryInProgress GetApplicationRecoveryCallback
+            RegisterApplicationRecoveryCallback UnregisterApplicationRecoveryCallback
+        """,
+        "application_recovery_finished_returns_outside_recovery": "ApplicationRecoveryFinished",
+    },
+    "tests/windows_system_restartmanager_api.rs": {
+        "restart_manager_session_registers_queries_filters_and_ends": """
+            RmAddFilter RmEndSession RmGetFilterList RmGetList RmJoinSession RmRegisterResources
+            RmRemoveFilter RmStartSession
+        """,
+        "restart_manager_task_shutdown_and_restart_reject_invalid_sessions": """
+            RmCancelCurrentTask RmRestart RmShutdown
+        """,
+    },
+    "tests/windows_system_snapshot_api.rs": {
+        "process_snapshots_query_duplicate_walk_and_free": """
+            PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
+            PssWalkMarkerCreate PssWalkMarkerFree PssWalkMarkerGetPosition
+            PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
+        """,
+    },
+    "tests/windows_storage_operation_api.rs": {
+        "operation_recorder_start_and_discard_end_round_trip": "OperationEnd OperationStart",
+    },
+    "tests/windows_ui_xinput_api.rs": {
+        "xinput_state_capabilities_and_vibration_report_connection_state": """
+            XInputEnable XInputGetCapabilities XInputGetState XInputSetState
+        """,
+        "xinput_audio_battery_and_keystroke_queries_use_documented_error_paths": """
+            XInputGetAudioDeviceIds XInputGetBatteryInformation XInputGetKeystroke
+        """,
+    },
     "tests/windows_toolhelp_api.rs": {
         "toolhelp_process_thread_and_module_snapshots_enumerate_current_process": """
             CreateToolhelp32Snapshot Process32First Process32Next Process32FirstW Process32NextW
@@ -124,9 +187,115 @@ NATIVE_API_TESTS = {
             CancelIo CancelIoEx CancelSynchronousIo
         """,
     },
+    "tests/windows_library_loader_api.rs": {
+        "module_handles_filenames_proc_addresses_and_legacy_surfaces_execute": """
+            DisableThreadLibraryCalls FreeLibraryAndExitThread GetModuleFileNameA GetModuleFileNameW
+            GetModuleHandleA GetModuleHandleW GetModuleHandleExA GetModuleHandleExW GetProcAddress
+            LoadLibraryA LoadLibraryW LoadLibraryExA LoadLibraryExW LoadPackagedLibrary
+            QueryOptionalDelayLoadedAPI LoadModule
+        """,
+        "dll_directory_paths_can_be_set_added_and_removed": """
+            AddDllDirectory RemoveDllDirectory SetDefaultDllDirectories
+            GetDllDirectoryA GetDllDirectoryW SetDllDirectoryA SetDllDirectoryW
+        """,
+        "system_dll_resources_enumerate_find_load_and_lock": """
+            EnumResourceLanguagesA EnumResourceLanguagesW EnumResourceNamesA EnumResourceNamesW
+            EnumResourceTypesA EnumResourceTypesW EnumResourceLanguagesExA EnumResourceLanguagesExW
+            EnumResourceNamesExA EnumResourceNamesExW EnumResourceTypesExA EnumResourceTypesExW
+            FindResourceA FindResourceW FindResourceExA FindResourceExW
+            LoadResource LockResource SizeofResource FreeResource
+        """,
+        "updating_resources_round_trips_custom_payloads": """
+            BeginUpdateResourceA BeginUpdateResourceW UpdateResourceA UpdateResourceW
+            EndUpdateResourceA EndUpdateResourceW
+        """,
+    },
+    "tests/windows_stations_desktops_api.rs": {
+        "window_stations_enumerate_open_query_and_reassign_execute": """
+            CreateWindowStationA CreateWindowStationW OpenWindowStationA OpenWindowStationW
+            EnumWindowStationsA EnumWindowStationsW CloseWindowStation SetProcessWindowStation
+            GetProcessWindowStation GetUserObjectInformationA GetUserObjectInformationW
+            SetUserObjectInformationA SetUserObjectInformationW
+        """,
+        "desktops_create_open_enumerate_and_thread_assignment_execute": """
+            CreateDesktopA CreateDesktopW CreateDesktopExA CreateDesktopExW
+            OpenDesktopA OpenDesktopW OpenInputDesktop EnumDesktopsA EnumDesktopsW
+            EnumDesktopWindows SwitchDesktop SetThreadDesktop CloseDesktop GetThreadDesktop
+        """,
+        "broadcast_system_message_zero_recipient_surface_execute": """
+            BroadcastSystemMessageA BroadcastSystemMessageW BroadcastSystemMessageExA BroadcastSystemMessageExW
+        """,
+    },
+    "tests/windows_environment_api.rs": {
+        "environment_variables_strings_and_blocks_roundtrip": """
+            SetEnvironmentStringsW GetCommandLineA GetCommandLineW GetEnvironmentStrings
+            GetEnvironmentStringsW FreeEnvironmentStringsA FreeEnvironmentStringsW
+            GetEnvironmentVariableA GetEnvironmentVariableW SetEnvironmentVariableA SetEnvironmentVariableW
+            ExpandEnvironmentStringsA ExpandEnvironmentStringsW CreateEnvironmentBlock
+            DestroyEnvironmentBlock ExpandEnvironmentStringsForUserA ExpandEnvironmentStringsForUserW
+        """,
+        "current_directory_queries_and_noop_setters_execute": """
+            SetCurrentDirectoryA SetCurrentDirectoryW GetCurrentDirectoryA GetCurrentDirectoryW
+            NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW
+        """,
+        "enclave_creation_surfaces_validate_invalid_handles": """
+            IsEnclaveTypeSupported CreateEnclave LoadEnclaveData InitializeEnclave
+            LoadEnclaveImageA LoadEnclaveImageW CallEnclave TerminateEnclave DeleteEnclave
+        """,
+        "enclave_data_and_attestation_surfaces_validate_invalid_inputs": """
+            EnclaveGetAttestationReport EnclaveVerifyAttestationReport EnclaveSealData
+            EnclaveUnsealData EnclaveEncryptDataForTrustlet EnclaveGetEnclaveInformation
+            EnclaveUsesAttestedKeys EnclaveRestrictContainingProcessAccess
+            EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
+        """,
+    },
+    "tests/windows_system_misc_api.rs": {
+        "netbios_lana_enumeration_executes": """
+            Netbios
+        """,
+        "application_verifier_heap_enumeration_visits_current_process": """
+            VerifierEnumerateResource
+        """,
+        "mapi_free_buffer_accepts_null": """
+            MAPIFreeBuffer
+        """,
+        "rtl_image_file_machines_identifies_the_current_executable": """
+            RtlGetImageFileMachines
+        """,
+    },
+    "tests/windows_process_status_api.rs": {
+        "process_and_module_query_surfaces_execute": """
+            EnumProcesses EnumProcessModules EnumProcessModulesEx
+            GetModuleBaseNameA GetModuleBaseNameW GetModuleFileNameExA GetModuleFileNameExW
+            GetModuleInformation GetMappedFileNameA GetMappedFileNameW
+            GetProcessImageFileNameA GetProcessImageFileNameW
+            K32EnumProcesses K32EnumProcessModules K32EnumProcessModulesEx
+            K32GetModuleBaseNameA K32GetModuleBaseNameW K32GetModuleFileNameExA K32GetModuleFileNameExW
+            K32GetModuleInformation K32GetMappedFileNameA K32GetMappedFileNameW
+            K32GetProcessImageFileNameA K32GetProcessImageFileNameW
+        """,
+        "memory_system_status_and_driver_query_surfaces_execute": """
+            EmptyWorkingSet InitializeProcessForWsWatch GetWsChanges GetWsChangesEx
+            QueryWorkingSet QueryWorkingSetEx GetProcessMemoryInfo GetPerformanceInfo
+            EnumPageFilesA EnumPageFilesW EnumDeviceDrivers
+            GetDeviceDriverBaseNameA GetDeviceDriverBaseNameW GetDeviceDriverFileNameA GetDeviceDriverFileNameW
+            K32EmptyWorkingSet K32InitializeProcessForWsWatch K32GetWsChanges K32GetWsChangesEx
+            K32QueryWorkingSet K32QueryWorkingSetEx K32GetProcessMemoryInfo K32GetPerformanceInfo
+            K32EnumPageFilesA K32EnumPageFilesW K32EnumDeviceDrivers
+            K32GetDeviceDriverBaseNameA K32GetDeviceDriverBaseNameW K32GetDeviceDriverFileNameA K32GetDeviceDriverFileNameW
+        """,
+    },
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
+        """,
+    },
+    "tests/windows_networking_websocket_api.rs": {
+        "websocket_client_server_handshake_and_message_round_trip_in_memory": """
+            WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
+            WebSocketCompleteAction WebSocketCreateClientHandle WebSocketCreateServerHandle
+            WebSocketDeleteHandle WebSocketEndClientHandshake WebSocketEndServerHandshake
+            WebSocketGetAction WebSocketGetGlobalProperty WebSocketReceive WebSocketSend
         """,
     },
     "tests/windows_pipes_api.rs": {

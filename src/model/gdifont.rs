@@ -159,7 +159,23 @@ fn sized(p: &Parsed, f: TextFont) -> Option<Sized> {
     }
     // (MEASURED: lfHeight 0 is -16; below 0 it is the em in pixels, above 0 the cell)
     let h = if f.height == 0 { -16 } else { f.height };
-    let scale = if h < 0 { Scale { num: -h, den: upm } } else { Scale { num: h, den: cell } };
+    // (italic only shears the outline afterwards: it is measured at the same scale, GDI.TEXT.TM)
+    let scale = if (1..=60).contains(&h) {
+        // Measure advances and vertical metrics at the fractional em.
+        let fixed = rnd(h.checked_mul(65536)?, cell);
+        if fixed.checked_mul(upm)? < 98304 {
+            Scale { num: 2, den: upm }
+        } else {
+            Scale { num: fixed, den: 65536 }
+        }
+    } else if (-60..=-1).contains(&f.height) {
+        let pixels = h.checked_neg()?.max(2);
+        Scale { num: rnd(pixels.checked_mul(65536)?, upm), den: 65536 }
+    } else if h < 0 {
+        Scale { num: -h, den: upm }
+    } else {
+        Scale { num: h, den: cell }
+    };
     Some(Sized { scale, ppem: rnd(scale.num * upm, scale.den), upm, a, d, bold: f.weight, slant: f.slant })
 }
 
@@ -208,11 +224,12 @@ pub fn cell_height(p: &Parsed, f: TextFont) -> Option<(i64, i64)> {
 }
 
 /// GetCharWidth32 of a code point (GDI.TEXT.WIDTH): the advance scaled, the bold pixel added
-/// where the advance is not 0
+/// where the rounded advance is not 0
 pub fn width(p: &Parsed, f: TextFont, c: u32) -> Option<i64> {
     let z = sized(p, f)?;
     let adv = p.hmtx.get(crate::ttf::glyph_of(p, c) as usize)?.0 as i64;
-    Some(z.scale.px(adv) + if adv > 0 { z.bold.extra() } else { 0 })
+    let advance = z.scale.px(adv);
+    Some(advance + if advance > 0 { z.bold.extra() } else { 0 })
 }
 
 /// GetCharABCWidths' answer for a character
@@ -240,8 +257,33 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let w = width(p, f, c)?;
     let (b, _) = p.glyphs.get(crate::ttf::glyph_of(p, c) as usize)?.as_ref()?;
     let (x0, y0, x1, y1) = (b.0 as i64, b.1 as i64, b.2 as i64, b.3 as i64);
-    // (MEASURED: a glyph wholly above the ascent or below the descent has no black box)
-    if y1 < -z.d || y0 > z.a {
+    // The em-height request compares pixel rows. A thin outline keeps one
+    // row starting at its rounded lower edge, even across a signed descent.
+    let cell_request = z.slant == Slant::Upright && (f.height == -1 || (1..=60).contains(&f.height));
+    let large_upright = z.slant == Slant::Upright && ((-200..=-41).contains(&f.height) || (cell_request && z.ppem <= 251));
+    // The outline loses a pixel at 51 ppem and every 50 ppem after that. The cell,
+    // advance and font-wide bound keep the original scale.
+    let grow = if large_upright && z.bold == Weight::Bold {
+        z.ppem.checked_sub(1)? / 50
+    } else {
+        0
+    };
+    let font_right = if grow > 0 || (cell_request && z.bold == Weight::Bold) {
+        let xmax = i64::from(p.head_box.2).checked_mul(z.scale.num)?.checked_mul(16)?;
+        Some(ceil(rnd(xmax, z.scale.den), 16).checked_add(1)?)
+    } else {
+        None
+    };
+    let z = Sized { ppem: z.ppem.checked_sub(grow)?, ..z };
+    let outside = if large_upright || (-40..=-2).contains(&f.height) {
+        let bottom = ceil(z.q(y0).checked_sub(32)?, 64);
+        let top = bottom.checked_add(1)?.max(z.q(y1).checked_add(32)?.div_euclid(64));
+        let (lo, hi) = clip_rows(&z);
+        top.checked_add(grow)? <= lo || bottom >= hi
+    } else {
+        y1 < -z.d || y0 > z.a
+    };
+    if outside {
         return Some(Abc { a: 0, b: 1, c: w - 1, black: Black::Outside });
     }
     // (MEASURED: the box on the rounded ppem, snapped to 1/64 pixel; its left edge rounded
@@ -256,7 +298,11 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     };
     let a = ceil(l - 32, 64);
     let right = (r + 32).div_euclid(64);
-    let b = (right - a).max(1) + z.bold.extra();
+    let b = (right - a).max(1).checked_add(z.bold.extra())?.checked_add(grow)?;
+    let b = match font_right {
+        Some(limit) => b.min(limit.checked_sub(a)?.max(1)),
+        None => b,
+    };
     Some(Abc { a, b, c: w - a - b, black: Black::Box })
 }
 

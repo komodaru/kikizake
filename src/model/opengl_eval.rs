@@ -1,7 +1,7 @@
 //! Control points of the GL 1.1 polynomial evaluators.
 use super::{array, e::{INVALID_ENUM, INVALID_OPERATION, INVALID_VALUE}, float_to_int, parse_float, query_bytes, tri, Ctx, Fail, Res};
 use crate::case::windows_long;
-use crate::spec::clause::GL_EVAL;
+use crate::spec::clause::{GL_EVAL, GL_EVAL_SELECT};
 
 #[derive(Clone, Debug)]
 pub(super) struct Map {
@@ -240,6 +240,9 @@ impl Ctx {
         if let Some([x, y, z, _]) = normal_map { self.normal = [x, y, z]; }
         if let Some(v) = index_map { self.index = v[0]; }
         if let Some(v) = texture_map { self.tex.coord = v; }
+        if v.is_none() && !self.cap(0xd98) && (self.selecting || (self.feedback.is_some() && self.feedback_buffer.1 == 0x600)) {
+            super::hit(GL_EVAL_SELECT);
+        }
         let result = self.call("glVertex4f", &vertex.map(|v| super::A::F(f64::from(v))));
         (self.color, self.normal, self.index, self.tex.coord, self.materials) = (color, normal, index, tex, materials);
         result

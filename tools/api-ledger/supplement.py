@@ -24,6 +24,10 @@ def snapshot(root):
              "probes/src/dwritelayout.c", "golden/probes/dwritelayout-32"]
     paths.extend(f"probes/{name}" for name in windows.PROBE_COMMON)
     paths.extend(f"golden/{suite}-32" for suite in sorted(suites))
+    return snapshot_files(root, paths)
+
+
+def snapshot_files(root, paths):
     git = ["git", "-C", str(ROOT), "-c", "core.autocrlf=false"]
     sha = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
     data = subprocess.check_output([*git, "archive", sha, *paths])

@@ -142,5 +142,18 @@ end", mem_font(0x7e47_3006, *h, *wt, *it));
         }
         writeln!(s, "end");
     }
+    // the em's 16.16 rounding, upright beside italic: the same font and request but for
+    // lfItalic, at cell heights 1..60 and em heights -1..-60
+    let heights = [-1, -2, -3, -5, -7, -9, -11, -13, -17, -23, -31, -47, -59, -60, 1, 2, 3, 5, 7, 11, 17, 23, 37, 59, 60];
+    let faces = [0x7e47_4000u32, 0x7e47_4001, 0x7e47_4002, 0x7e47_4003, 0x7e47_4004];
+    for (i, (h, face)) in heights.iter().zip(faces.into_iter().cycle()).enumerate() {
+        for wt in [400, 700] {
+            for it in [0, 1] {
+                // (the italic's box is compared up to 40 pixels, GDI.TEXT.ITALIC)
+                let abc = if it == 0 || (-40..=40).contains(h) { "abc 0 48 69\n" } else { "" };
+                writeln!(s, "case emit-{i}-{wt}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 32 98\n{abc}extent 0 ABab01\nend", mem_font(face, *h, wt, it));
+            }
+        }
+    }
     s
 }

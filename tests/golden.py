@@ -2,18 +2,67 @@
 import importlib.util
 from pathlib import Path
 import re
+import struct
+import zlib
 from tempfile import TemporaryDirectory
 import unittest
 
 
 class Golden(unittest.TestCase):
-    def test_x86_probe_images(self):
+    def check_probe_png(self, data, width, height):
+        """The PNG representation written and read by probes/golden.py."""
+        self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertGreater(width, 0)
+        self.assertGreater(height, 0)
+        i, chunks, idat = 8, [], []
+        while i < len(data):
+            self.assertLessEqual(i + 12, len(data), "truncated PNG chunk")
+            size = struct.unpack_from(">I", data, i)[0]
+            kind = data[i + 4:i + 8]
+            end = i + 12 + size
+            self.assertLessEqual(end, len(data), "truncated PNG chunk data")
+            body = data[i + 8:i + 8 + size]
+            crc = struct.unpack_from(">I", data, i + 8 + size)[0]
+            self.assertEqual(zlib.crc32(kind + body), crc, "PNG chunk CRC")
+            if kind == b"IHDR":
+                self.assertFalse(chunks, "IHDR must occur once, first")
+                # png_write emits 8-bit RGB, standard compression/filter
+                # methods, no interlace; png_read consumes exactly that.
+                self.assertEqual(body, struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            if kind == b"IDAT":
+                idat.append(body)
+            chunks.append(kind)
+            i = end
+            if kind == b"IEND":
+                self.assertEqual(size, 0)
+                self.assertEqual(i, len(data), "bytes after PNG IEND")
+                break
+        self.assertTrue(chunks)
+        self.assertEqual(chunks[0], b"IHDR")
+        self.assertEqual(chunks[-1], b"IEND")
+        self.assertTrue(idat)
+        first = chunks.index(b"IDAT")
+        last = len(chunks) - 1 - chunks[::-1].index(b"IDAT")
+        self.assertTrue(all(c == b"IDAT" for c in chunks[first:last + 1]))
+        stride = 1 + 3 * width
+        expected = stride * height
+        stream = zlib.decompressobj()
+        raw = stream.decompress(b"".join(idat), expected + 1)
+        self.assertEqual(len(raw), expected, "PNG exact decompressed length")
+        self.assertTrue(stream.eof, "truncated PNG compressed stream")
+        self.assertFalse(stream.unused_data, "trailing compressed bytes")
+        self.assertFalse(stream.unconsumed_tail, "unconsumed compressed bytes")
+        # png_read treats rows as unfiltered RGB. A changed writer must
+        # update the reader too, not silently compare prediction residuals.
+        self.assertEqual(raw[::stride], b"\0" * height, "PNG row filter")
+
+    def check_probe_images(self, arch):
         root = Path(__file__).resolve().parents[1]
         spec = importlib.util.spec_from_file_location("probes_golden", root / "probes/golden.py")
         probes = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(probes)
         images = set()
-        for log in (root / "golden/probes").glob("*-32/stdout.txt"):
+        for log in (root / "golden/probes").glob(f"*-{arch}/stdout.txt"):
             for line in log.read_text(encoding="latin-1").splitlines():
                 match = re.fullmatch(r"image (\S+) (\d+) (\d+) \d+", line)
                 if not match:
@@ -21,13 +70,51 @@ class Golden(unittest.TestCase):
                 path = log.parent / (match[1] + ".png")
                 images.add(path)
                 with self.subTest(image=path.relative_to(root)):
-                    self.assertTrue(path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
-                    width, height, rows = probes.png_read(path)
-                    self.assertEqual((width, height), (int(match[2]), int(match[3])))
+                    width, height = int(match[2]), int(match[3])
+                    self.check_probe_png(path.read_bytes(), width, height)
+                    read_width, read_height, rows = probes.png_read(path)
+                    self.assertEqual((read_width, read_height), (width, height))
                     self.assertEqual(len(rows), height)
                     self.assertTrue(all(len(row) == 3 * width for row in rows))
         self.assertTrue(images)
-        self.assertEqual(images, set((root / "golden/probes").glob("*-32/*.png")))
+        self.assertEqual(images, set((root / "golden/probes").glob(f"*-{arch}/*.png")))
+
+    def test_x86_probe_images(self):
+        self.check_probe_images(32)
+
+    def test_x64_probe_images(self):
+        self.check_probe_images(64)
+
+    def test_probe_png_integrity_rejects_corruption(self):
+        def chunk(kind, body):
+            return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+        signature = b"\x89PNG\r\n\x1a\n"
+        header = chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        end = chunk(b"IEND", b"")
+        raw = b"\0\x01\x02\x03"
+        compressed = zlib.compress(raw)
+        good = signature + header + chunk(b"IDAT", compressed) + end
+        self.check_probe_png(good, 1, 1)
+        # Valid ancillary data and split contiguous IDAT need not be written
+        # by today's writer to remain valid for the recorded RGB format.
+        split = signature + header + chunk(b"tEXt", b"Comment\0valid") + chunk(b"IDAT", compressed[:2]) + chunk(b"IDAT", compressed[2:]) + end
+        self.check_probe_png(split, 1, 1)
+        bad_crc = bytearray(good)
+        bad_crc[-1] ^= 1
+        bad = (
+            good.replace(b"\r\n", b"\n"),
+            bytes(bad_crc),
+            good + b"extra",
+            good[:-1],
+            signature + header + chunk(b"IDAT", compressed + b"extra") + end,
+            signature + header + chunk(b"IDAT", compressed[:-1]) + end,
+            signature + header + chunk(b"IDAT", zlib.compress(raw + b"extra")) + end,
+            signature + header + chunk(b"IDAT", zlib.compress(b"\x01" + raw[1:])) + end,
+        )
+        for data in bad:
+            with self.assertRaises((AssertionError, zlib.error)):
+                self.check_probe_png(data, 1, 1)
 
     def test_registration_case_file_and_measurement(self):
         spec = importlib.util.spec_from_file_location("golden", Path(__file__).resolve().parents[1] / "runner/golden.py")

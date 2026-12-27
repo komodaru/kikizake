@@ -24,6 +24,38 @@ fn rows(out: &[String], header: &str) -> Vec<String> {
     out[i + 1..i + 1 + h].to_vec()
 }
 
+/// All six submissions of the top cut in d3d7shade clip-order-basis-*.
+/// The blue vertex is 1/16 px outside. The crossings are 1/120 of the
+/// way to red and 1/41 to green. Quantize their positions to 24.8 and
+/// inspect their colors independently of the rasterized pixel planes.
+#[test]
+fn top_cut_preserves_the_outgoing_edge_in_every_order() {
+    use kikizake::model::warp::{FanDiffuse, TriCut, cut_tri, unorm};
+
+    let points = [(133, 111), (151, 32), (68, -9)];
+    let basis = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+    let mut expected = [
+        ((1225, 0), [2, 0, 253]),
+        ((2256, 1904), [255, 0, 0]),
+        ((2544, 640), [0, 255, 0]),
+        ((1248, 0), [0, 6, 249]),
+    ];
+    for mut order in [[0, 1, 2], [1, 0, 2]] {
+        for _ in 0..3 {
+            let cut = cut_tri(order.map(|i| points[i]), order.map(|i| basis[i]), 12, 12).unwrap();
+            let TriCut::Fan { vertices, diffuse: FanDiffuse::Clipped } = cut else {
+                panic!("expected a clipped fan for {order:?}");
+            };
+            let got: Vec<_> = vertices.iter().map(|v| {
+                (v.pos, v.attrs.map(|a| unorm(a, 8).unwrap()))
+            }).collect();
+            assert_eq!(got, expected, "{order:?}");
+            order.rotate_left(1);
+        }
+        expected.reverse();
+    }
+}
+
 #[test]
 fn final_scan_row_does_not_advance_a_long_slope() {
     for device in ["rgb", "mmx"] {

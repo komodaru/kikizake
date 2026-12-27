@@ -68,6 +68,15 @@ pub fn fixed16(v: i64, em: i64, upm: i64) -> i64 {
     (m + 0x8000 - (m < 0) as i64) >> 16
 }
 
+/// Adjacent off-curve controls in 26.6 pixels (x right, y up).
+/// The implicit join is in 1/64 *sample*, with y down, before translation.
+pub fn cleartype_join(a: (i32, i32), b: (i32, i32)) -> (i64, i64) {
+    // Two i32 controls times either grid dimension fit in i64.
+    let x = i64::from(a.0).saturating_add(i64::from(b.0));
+    let y = i64::from(a.1).saturating_add(i64::from(b.1));
+    (x.saturating_mul(3), y.saturating_mul(-5).div_euclid(2))
+}
+
 /// each glyph's rectangles of the run on the mode's grid (see Grid)
 pub fn rects(p: &Parsed, em: i64, g: Grid, scale: Scale, x4: i64, y4: i64, run: &[(u16, i64)]) -> Vec<Vec<(i64, i64, i64, i64)>> {
     let upm = p.upm as i64;
@@ -287,14 +296,22 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
     // where the texture itself has them off
     let (mut lit, mut on) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
     let scale = match (mode, fit) {
+        (Mode::ClearType, Fit::Default)
+            if p.gasp.iter().find(|&&(max, _)| em <= i64::from(max))
+                .is_some_and(|&(_, flags)| flags & 0x0c == 0x08) => Scale::Fixed16,
+        (Mode::ClearType, Fit::Disabled) => {
+            hit(clause::DW_RUN_FIT);
+            Scale::Fixed16
+        }
         (Mode::Gdi | Mode::GdiNatural | Mode::CtGdi | Mode::CtGdiNatural, Fit::Disabled) => {
             hit(clause::DW_RUN_FIT_GDI);
             Scale::Fixed16
         }
-        // MEASURED: grid fit enabled or disabled draws as the default, but for GDI disabled
+        // Without a symmetric gasp range the default uses direct scaling.
         (_, Fit::Default) => Scale::Direct,
         (Mode::Gdi | Mode::GdiNatural | Mode::CtGdi | Mode::CtGdiNatural, Fit::Enabled)
-        | (Mode::Aliased | Mode::CtAliased | Mode::Gray | Mode::ClearType | Mode::Natural | Mode::CtNatural | Mode::Gray3x1 | Mode::Ct1x1, Fit::Enabled | Fit::Disabled) => {
+        | (Mode::ClearType, Fit::Enabled)
+        | (Mode::Aliased | Mode::CtAliased | Mode::Gray | Mode::Natural | Mode::CtNatural | Mode::Gray3x1 | Mode::Ct1x1, Fit::Enabled | Fit::Disabled) => {
             hit(clause::DW_RUN_FIT);
             Scale::Direct
         }
@@ -307,10 +324,29 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
         }
     }
     let cleartype = matches!(mode, Mode::ClearType | Mode::CtNatural | Mode::CtGdi | Mode::CtGdiNatural);
-    let val = values(&lit, g, cleartype);
+    texture(&lit, (dropout == Dropout::Off).then_some(&on), g, cleartype, x4, y4)
+}
+
+/// A monotone strip crossing a single sample line through the join. Above
+/// 32 ppem only the bounds include dropouts: the perpendicular scans
+/// project the full strip onto that line, including both endpoint extrema.
+pub fn cleartype_strip(a: (i64, i64), b: (i64, i64), edge: (i64, i64)) -> Res<Vec<String>> {
+    let r = (a.0.min(b.0), a.1.min(b.1), a.0.max(b.0), a.1.max(b.1));
+    let lit = aliased(&[r], Dropout::Off)?;
+    let extent = if a.0 == b.0 {
+        (r.0, r.1.min(edge.1), r.2, r.3.max(edge.1))
+    } else {
+        (r.0.min(edge.0), r.1, r.2.max(edge.0), r.3)
+    };
+    let on = aliased(&[extent], Dropout::On)?;
+    texture(&lit, Some(&on), Grid { nx: 6, ny: 5, qx: 6, qy: 5 }, true, 0, 0)
+}
+
+fn texture(lit: &std::collections::BTreeSet<(i64, i64)>, on: Option<&std::collections::BTreeSet<(i64, i64)>>, g: Grid, cleartype: bool, x4: i64, y4: i64) -> Res<Vec<String>> {
+    let val = values(lit, g, cleartype);
     // At sizes with dropout enabled, the texture itself is the bounds
     // raster, and the same sample conversion applies to both.
-    let bounds = (dropout == Dropout::Off).then(|| values(&on, g, cleartype));
+    let bounds = on.map(|set| values(set, g, cleartype));
     let bound = bounds.as_ref().unwrap_or(&val);
     let bpp = if cleartype { 3 } else { 1 };
     let mut out = Vec::new();

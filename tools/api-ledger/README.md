@@ -14,12 +14,15 @@ workflow's ledger, Windows, model-test and D3D12 barrier jobs succeed, the small
 `api-dashboard-publish` job on trusted `main` updates
 [Issue #676 artifact 1](https://github.com/komodaru/kikizake/issues/676/artifacts/1)
 with the compact report from that same run. PRs cannot publish; no additional
-native build runs. Pending publishers queue rather than replacing each other, so
-an older run that finishes testing late cannot evict the newest pending report.
-The publisher checks the latest main SHA and the existing
-artifact's identity before writing, skips stale/identical reports, and verifies
-the response and readback. It uses job-local `issues: write` and never creates or
-deletes artifacts; a publication failure does not fabricate an updated report.
+native build runs. Pending publishers queue rather than replacing each other. The
+publisher checks that the report belongs to current main's history, compares its
+revision with the revision already embedded in the artifact, and writes only when
+the new report is the same revision or a descendant. A busy main can therefore
+publish the newest verified report instead of starving behind an exact-current
+check, while a late older report cannot evict a newer one. The publisher checks
+the artifact's identity, skips identical reports, and verifies the response and
+readback. It uses job-local `issues: write` and never creates or deletes
+artifacts; a publication failure does not fabricate an updated report.
 
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
@@ -161,6 +164,7 @@ After exporting the pinned metadata, run the following from the repository root.
 ```powershell
 python -B tools/api-ledger/supplement.py
 python -B tools/api-ledger/test_legacy.py
+python -B tools/api-ledger/test_legacy_view.py
 python -B tools/api-ledger/test_directwrite_archive.py
 python -B tools/api-ledger/test_dx_windows_archive.py
 ```
@@ -169,6 +173,25 @@ The optional command reads committed inputs from HEAD. Use `--source-dir DIR`
 to supply the four declaration files listed in `legacy.PINS` offline. The same
 SHA-256 checks apply in either mode. No Windows program is run. Inspect
 `target/supplement-x86/commit.txt` before comparing reports.
+
+**Local legacy API search**
+
+After generating the supplemental CSVs, run
+`python -B tools/api-ledger/legacy_view.py` and open
+`target/supplement-x86/legacy.html`. To view another saved report, pass the
+directory containing the three `legacy-*.csv` files and `commit.txt` as the
+argument. Keep all four files from the same run together. The viewer checks
+their structure and cross-references. It relies on the original archive audit
+for the source and recording checks.
+
+Choose a scope, search API, interface or case names, and filter declarations
+and x86 observations independently. Each link opens its sample at the recorded
+commit on GitHub. The declaration example and the observation can come from
+different cases. A recorded error is an observation. Unknown results remain
+unclassified. The local page works offline except for the GitHub links and
+does not change the WinMD dashboard or coverage totals.
+
+**CSV contents**
 
 * `explicit-cases.csv` includes complete cases with an explicit call expectation
   or reviewed opcode. `unresolved-cases.csv` retains ambiguous and unknown symbols.
@@ -184,3 +207,25 @@ SHA-256 checks apply in either mode. No Windows program is run. Inspect
 
 The supplemental files stay outside the protected observation floor and CI
 dashboard. They can overlap existing results and leave other recordings unclassified.
+
+## Standalone Direct3D 8 x86 observations
+
+Run these commands from the repository root. They read committed files from
+HEAD and require neither downloaded declarations nor a Windows run.
+
+```powershell
+python -B tools/api-ledger/d3d8state_archive.py
+python -B tools/api-ledger/test_d3d8state_archive.py
+```
+
+The report in `target/d3d8state-x86/` contains the revision in `commit.txt` and
+the source symbols, C call sites and output lines in `d3d8-windows-evidence.csv`.
+Each of the 12 set/readback lines identifies two calls with separate HRESULTs.
+The 548 rows cover 536 output lines on the two devices. The 112 failing render
+state queries are excluded. The release count belongs to the device, and the
+inherited method retains its call-site spelling. A successful query alone
+does not establish that a state is defined.
+
+The command checks the reviewed source and output hashes and the recorded
+exit code. The source symbols are independent of the WinMD and legacy
+declaration catalogs. No observation floor or dashboard count changes.

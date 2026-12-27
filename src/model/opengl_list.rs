@@ -327,6 +327,9 @@ impl Gl {
             return Ok(());
         }
         let Some(lines) = ctx.lists.lists.get(&name).cloned() else { return Ok(()) };
+        if ctx.selecting && !lines.is_empty() {
+            hit(clause::GL_SELECT_LIST);
+        }
         ctx.lists.depth = ctx.lists.depth.saturating_add(1);
         let mut r = Ok(());
         for line in lines {

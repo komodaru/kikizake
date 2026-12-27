@@ -6,12 +6,6 @@ from pathlib import Path
 
 import build
 import windows
-from test_dshow_results import DirectShowResults
-from test_outptr_results import OutptrResults
-from test_heap_results import HeapResults
-from test_res_results import ResourceResults
-from test_msgwait_results import MsgWaitResults
-from test_sync_results import SyncResults
 from catalog import Catalog, tokens
 
 
@@ -585,6 +579,38 @@ class Rules(unittest.TestCase):
             self.assertEqual(saved[0], columns.split())
             self.assertEqual(saved[1:], [[str(value) for value in row] for row in rows])
 
+    def test_gl_image_and_transcript_links(self):
+        with (build.REPORT / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = {
+                r["id"].split(".")[-1]: r for r in csv.DictReader(f)
+                if r["arch"] == "32" and r["mode"] == "golden" and ".OpenGL." in r["id"]
+            }
+        # One sample per API may come from an earlier matrix query. Verify
+        # every GL recording before checking which links survived selection.
+        images = set()
+        first = {}
+        for api, site, ln, result in windows.reviewed_x86(build.ROOT, "gl"):
+            record = f"golden/probes/gl-32/stdout.txt#L{ln}"
+            golden = record
+            if result.startswith("image "):
+                label = result.split()[1]
+                golden = windows.gl_results.image_path(build.ROOT, result)
+                self.assertEqual(golden, f"golden/probes/gl-32/{label}.png")
+                images.add(label)
+            first.setdefault(api, (site, record, golden, result))
+        self.assertEqual(images, set(windows.gl_results.SHOTS))
+        for api, (site, record, golden, result) in first.items():
+            row = rows[api]
+            if row["sample_suite"] != "probe/gl":
+                self.assertEqual(row["sample_suite"], "opengl")
+                self.assertGreaterEqual(int(row["cases"]), 2)
+                self.assertTrue(row["record"].startswith("golden/opengl-32/stdout.txt#L"))
+                continue
+            self.assertEqual(row["input"], f"probes/src/gl.c#L{site}")
+            self.assertEqual(row["record"], record)
+            self.assertEqual(row["golden"], golden)
+            self.assertEqual(row["sample_result"], result[:180])
+
     def test_behavioral_depth_is_distinct_cases(self):
         out = build.REPORT
         with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
@@ -606,4 +632,12 @@ class Rules(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    # The workflow invokes this file directly. Normal unittest discovery
+    # already visits these modules, so extend only the direct invocation.
+    def load_tests(loader, tests, pattern):
+        for path in sorted(Path(__file__).parent.glob("test_*.py")):
+            if path.stem.endswith(("_results", "_images", "_state")):
+                tests.addTests(loader.loadTestsFromName(path.stem))
+        return tests
+
     unittest.main()
