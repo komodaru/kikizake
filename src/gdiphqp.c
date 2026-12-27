@@ -29,7 +29,7 @@ void entry(void) {
     for (m = 0; m < 3; m++) for (w = 0; w < 4; w++) for (r = 0; r < 3; r++) for (s = 0; s < 3; s++) {
         /* 範囲の周りに 1 画素しか無い形は、核の半径が 1 の双一次だけ */
         GPOBJ from = 0, image = 0, g = 0, a = 0;
-        DWORD st;
+        DWORD st, sum = 2166136261u;
         if (r == 0 && MODES[m] != 6) continue;
         /* 高品質の補間の Clamp は、外の色の混ぜ方が分かっていないので測らない */
         if (WRAPS[w] == 4 && MODES[m] != 4) continue;
@@ -43,8 +43,8 @@ void entry(void) {
             GdipSetImageAttributesWrapMode(a, WRAPS[w], 0x80ff00ff, 0);
         }
         st = GdipDrawImageRectRectI(g, from, 3, 2, SIZES[s][0], SIZES[s][1], RECTS[r][0], RECTS[r][1], RECTS[r][2], RECTS[r][3], 2, a, 0, 0);
-        say("r "); say_hex((DWORD)(m << 12 | w << 8 | r << 4 | s)); say(" "); say_status(st); end_line();
-        for (i = 0; i < 48 * 40; i++) if (canvas[i]) { say("p "); say_hex((DWORD)i); say(" "); say_hex(canvas[i]); end_line(); }
+        for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
+        say("r "); say_hex((DWORD)(m << 12 | w << 8 | r << 4 | s)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
         GdipDisposeImage(from);
