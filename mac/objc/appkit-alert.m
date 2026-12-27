@@ -94,13 +94,15 @@ __attribute__((objc_root_class))
 
 int printf(const char *, ...);
 int fflush(void *);
+// every line is written at once, so that a step that never returns still shows how far it got
+#define say(...) (printf(__VA_ARGS__), fflush(0))
 
 static const char *text(id value) {
     return value == 0 ? "nil" : [[value description] UTF8String];
 }
 
 static void walk(id element, int depth) {
-    printf("%*s%s role %s subrole %s title [%s] value [%s] label [%s]\n", depth * 2, "", [[element className] UTF8String],
+    say("%*s%s role %s subrole %s title [%s] value [%s] label [%s]\n", depth * 2, "", [[element className] UTF8String],
            text([element accessibilityRole]), text([element accessibilitySubrole]), text([element accessibilityTitle]),
            text([element accessibilityValue]), text([element accessibilityLabel]));
     NSArray *children = [element accessibilityChildren];
@@ -121,21 +123,21 @@ static void walk(id element, int depth) {
 - (void)state:(const char *)when {
     NSWindow *sheet = [window attachedSheet];
     NSApplication *app = [NSApplication sharedApplication];
-    printf("%s: attached %d of alert %d key %s window key %d main %d\n", when, sheet != 0,
+    say("%s: attached %d of alert %d key %s window key %d main %d\n", when, sheet != 0,
            sheet != 0 && sheet == [alert window], [app keyWindow] == window ? "window" : [app keyWindow] == sheet ? "sheet" : "other",
            [window isKeyWindow], [window isMainWindow]);
     if (sheet != 0) {
-        printf("  sheet %d parent %d visible %d title [%s]\n", [sheet isSheet], [sheet sheetParent] == window,
+        say("  sheet %d parent %d visible %d title [%s]\n", [sheet isSheet], [sheet sheetParent] == window,
                [sheet isVisible], [[sheet title] UTF8String]);
     }
     fflush(0);
 }
 - (void)behindPressed:(id)sender {
-    printf("behind pressed\n");
+    say("behind pressed\n");
 }
 - (void)show:(NSString *)message {
     alert = [[NSAlert alloc] init];
-    printf("new: message [%s] informative [%s] style %lu buttons %lu\n", [[alert messageText] UTF8String],
+    say("new: message [%s] informative [%s] style %lu buttons %lu\n", [[alert messageText] UTF8String],
            [[alert informativeText] UTF8String], [alert alertStyle], [[alert buttons] count]);
     if (message != 0) {
         [alert setMessageText:@"Message"];
@@ -143,17 +145,17 @@ static void walk(id element, int depth) {
         [alert setAlertStyle:2];
         NSButton *ok = [alert addButtonWithTitle:@"OK"];
         NSButton *cancel = [alert addButtonWithTitle:@"Cancel"];
-        printf("added: [%s] tag %ld key %lu, [%s] tag %ld\n", [[ok title] UTF8String], [ok tag],
+        say("added: [%s] tag %ld key %lu, [%s] tag %ld\n", [[ok title] UTF8String], [ok tag],
                (unsigned long)[[ok keyEquivalent] UTF8String][0], [[cancel title] UTF8String], [cancel tag]);
     }
     [alert beginSheetModalForWindow:window completionHandler:^(NSInteger code) {
-      printf("handler %ld attached %d\n", code, [window attachedSheet] != 0);
+      say("handler %ld attached %d\n", code, [window attachedSheet] != 0);
       fflush(0);
     }];
-    printf("begun: buttons %lu\n", [[alert buttons] count]);
+    say("begun: buttons %lu\n", [[alert buttons] count]);
     if ([[alert buttons] count] > 0) {
         NSButton *first = [[alert buttons] objectAtIndex:0];
-        printf("first [%s] tag %ld enabled %d\n", [[first title] UTF8String], [first tag], [first isEnabled]);
+        say("first [%s] tag %ld enabled %d\n", [[first title] UTF8String], [first tag], [first isEnabled]);
     }
     [self state:"after begin"];
 }
@@ -167,25 +169,25 @@ static void walk(id element, int depth) {
 }
 - (void)step:(id)timer {
     step++;
-    printf("step %d\n", step);
+    say("step %d\n", step);
     if (step == 1) {
-        printf("click behind with no sheet\n");
+        say("click behind with no sheet\n");
         [self clickBehind];
         [self show:@"Hello, World!"];
     } else if (step == 2) {
         [self state:"later"];
         walk([window attachedSheet], 0);
-        printf("click behind the sheet\n");
+        say("click behind the sheet\n");
         [self clickBehind];
-        printf("performClick behind the sheet\n");
+        say("performClick behind the sheet\n");
         [behind performClick:0];
-        printf("press behind the sheet %d\n", [behind accessibilityPerformPress]);
-        printf("close behind the sheet\n");
+        say("press behind the sheet %d\n", [behind accessibilityPerformPress]);
+        say("close behind the sheet\n");
         [window performClose:0];
-        printf("visible %d\n", [window isVisible]);
+        say("visible %d\n", [window isVisible]);
         [self state:"still"];
     } else if (step == 3) {
-        printf("press second\n");
+        say("press second\n");
         [[[alert buttons] objectAtIndex:1] performClick:0];
         [self state:"after press"];
     } else if (step == 4) {
@@ -193,8 +195,8 @@ static void walk(id element, int depth) {
         [self show:0];
     } else if (step == 5) {
         walk([window attachedSheet], 0);
-        printf("press first\n");
-        printf("answered %d\n", [[[alert buttons] objectAtIndex:0] accessibilityPerformPress]);
+        say("press first\n");
+        say("answered %d\n", [[[alert buttons] objectAtIndex:0] accessibilityPerformPress]);
         [self state:"after press"];
     } else if (step == 6) {
         [self state:"later"];
@@ -207,6 +209,7 @@ static void walk(id element, int depth) {
     behind = [NSButton buttonWithTitle:@"Behind" target:self action:@selector(behindPressed:)];
     [[window contentView] addSubview:behind];
     [window makeKeyAndOrderFront:0];
+    say("launched\n");
     [[NSApplication sharedApplication] activateIgnoringOtherApps:1];
     [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(step:) userInfo:0 repeats:1];
 }
