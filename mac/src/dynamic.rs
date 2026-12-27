@@ -969,7 +969,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 416] = [
+const CASES: [(&str, &[Step]); 441] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1386,6 +1386,31 @@ const CASES: [(&str, &[Step]); 416] = [
     ("strptime_more_10", &[Step::Parsed("2024 03", "%Y %m"), Step::Parsed("03 05", "%m %d"), Step::Parsed("2024 05", "%Y %d"), Step::Parsed("2024 Tue 03 05", "%Y %a %m %d"), Step::Parsed("Mon 2024 060", "%a %Y %j")]),
     ("strptime_more_11", &[Step::Parsed("2024 10", "%Y %U"), Step::Parsed("10 1", "%U %w"), Step::Parsed("2024 0 0", "%Y %U %w"), Step::Parsed("2024 53 6", "%Y %U %w"), Step::Parsed("2023 0 1", "%Y %W %w")]),
     ("strptime_more_12", &[Step::Parsed("24 03 05", "%y %m %d"), Step::Parsed("1969-12-31", "%Y-%m-%d"), Step::Parsed("1600-02-29", "%Y-%m-%d"), Step::Parsed("0001-01-01", "%Y-%m-%d"), Step::Parsed("9999-12-31", "%Y-%m-%d")]),
+    ("strptime_edge_0", &[Step::Parsed("", "%d"), Step::Parsed(" 1", "%d"), Step::Parsed("-1", "%d"), Step::Parsed("", "%e"), Step::Parsed(" 1", "%e")]),
+    ("strptime_edge_1", &[Step::Parsed("-1", "%e"), Step::Parsed("", "%j"), Step::Parsed(" 1", "%j"), Step::Parsed("-1", "%j"), Step::Parsed("", "%C")]),
+    ("strptime_edge_2", &[Step::Parsed(" 1", "%C"), Step::Parsed("-1", "%C"), Step::Parsed("", "%m"), Step::Parsed(" 1", "%m"), Step::Parsed("-1", "%m")]),
+    ("strptime_edge_3", &[Step::Parsed("", "%H"), Step::Parsed(" 1", "%H"), Step::Parsed("-1", "%H"), Step::Parsed("", "%k"), Step::Parsed(" 1", "%k")]),
+    ("strptime_edge_4", &[Step::Parsed("-1", "%k"), Step::Parsed("", "%I"), Step::Parsed(" 1", "%I"), Step::Parsed("-1", "%I"), Step::Parsed("", "%l")]),
+    ("strptime_edge_5", &[Step::Parsed(" 1", "%l"), Step::Parsed("-1", "%l"), Step::Parsed("", "%M"), Step::Parsed(" 1", "%M"), Step::Parsed("-1", "%M")]),
+    ("strptime_edge_6", &[Step::Parsed("", "%S"), Step::Parsed(" 1", "%S"), Step::Parsed("-1", "%S"), Step::Parsed("", "%y"), Step::Parsed(" 1", "%y")]),
+    ("strptime_edge_7", &[Step::Parsed("-1", "%y"), Step::Parsed("", "%Y"), Step::Parsed(" 1", "%Y"), Step::Parsed("-1", "%Y"), Step::Parsed("", "%U")]),
+    ("strptime_edge_8", &[Step::Parsed(" 1", "%U"), Step::Parsed("-1", "%U"), Step::Parsed("", "%W"), Step::Parsed(" 1", "%W"), Step::Parsed("-1", "%W")]),
+    ("strptime_edge_9", &[Step::Parsed("", "%V"), Step::Parsed(" 1", "%V"), Step::Parsed("-1", "%V"), Step::Parsed("", "%w"), Step::Parsed(" 1", "%w")]),
+    ("strptime_edge_10", &[Step::Parsed("-1", "%w"), Step::Parsed("", "%u"), Step::Parsed(" 1", "%u"), Step::Parsed("-1", "%u"), Step::Parsed("", "%s")]),
+    ("strptime_edge_11", &[Step::Parsed(" 1", "%s"), Step::Parsed("-1", "%s"), Step::Parsed("", "%p"), Step::Parsed(" 1", "%p"), Step::Parsed("-1", "%p")]),
+    ("strptime_edge_12", &[Step::Parsed("", "%a"), Step::Parsed(" 1", "%a"), Step::Parsed("-1", "%a"), Step::Parsed("", "%b"), Step::Parsed(" 1", "%b")]),
+    ("strptime_edge_13", &[Step::Parsed("-1", "%b"), Step::Parsed("", "%z"), Step::Parsed(" 1", "%z"), Step::Parsed("-1", "%z"), Step::Parsed("", "%Z")]),
+    ("strptime_edge_14", &[Step::Parsed(" 1", "%Z"), Step::Parsed("-1", "%Z"), Step::Parsed("", "%D"), Step::Parsed("", "%R"), Step::Parsed("", "%T")]),
+    ("strptime_edge_15", &[Step::Parsed("", "%r"), Step::Parsed("", "%F"), Step::Parsed("", "%c"), Step::Parsed("", "%x"), Step::Parsed("", "%X")]),
+    ("strptime_edge_16", &[Step::Parsed("+1", "%y"), Step::Parsed("+1", "%m"), Step::Parsed("0", "%m"), Step::Parsed("0", "%y"), Step::Parsed("\t 1", "%d")]),
+    ("strptime_edge_17", &[Step::Parsed(" x", "%d"), Step::Parsed("\n 1", "%e"), Step::Parsed("24 20", "%y %C"), Step::Parsed("20 24", "%C %y"), Step::Parsed("19 2024", "%C %Y")]),
+    ("strptime_edge_18", &[Step::Parsed("2024 19", "%Y %C"), Step::Parsed("19 24 5", "%C %Y %y"), Step::Parsed("+900", "%z"), Step::Parsed("+09000", "%z"), Step::Parsed("+9999", "%z")]),
+    ("strptime_edge_19", &[Step::Parsed("-0000", "%z"), Step::Parsed(" +0900", "%z"), Step::Parsed("GMTX", "%Z"), Step::Parsed("Z", "%Z"), Step::Parsed("UTCx", "%Z")]),
+    ("strptime_edge_20", &[Step::Parsed("gMT", "%Z"), Step::Parsed("UT", "%Z"), Step::Parsed(" 5", "%s"), Step::Parsed("+5x", "%s"), Step::Parsed("99999999999999999999", "%s")]),
+    ("strptime_edge_21", &[Step::Parsed(" Tue", "%a"), Step::Parsed(" Mar", "%b"), Step::Parsed("Ma", "%b"), Step::Parsed(" PM", "%p"), Step::Parsed("2024 060 12", "%Y %j %m")]),
+    ("strptime_edge_22", &[Step::Parsed("2024 060 12", "%Y %j %d"), Step::Parsed("2024 12 060", "%Y %m %j"), Step::Parsed("2024 10 3 5", "%Y %U %m %d"), Step::Parsed("13 PM", "%H %p"), Step::Parsed("12 Pm", "%H %p")]),
+    ("strptime_edge_23", &[Step::Parsed("-99999", "%Y"), Step::Parsed("-2024-03-05", "%Y-%m-%d"), Step::Parsed("2024 53 0", "%Y %W %w"), Step::Parsed("2023 0", "%Y %U"), Step::Parsed("2024 0", "%Y %W")]),
+    ("strptime_edge_24", &[Step::Parsed("2024 1", "%Y %U")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
