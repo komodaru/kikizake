@@ -102,12 +102,26 @@ fn spin(code: &mut Code, from: u32) {
     code.put(&[0xFF, 0xC9, 0x75, 0xFC]); // dec ecx; jnz back
 }
 
-/// a routine that joins the thread whose pthread_t its argument points to, and returns what
-/// join answered
-fn joining(body: &mut Code) {
-    body.put(&[0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3F, 0x31, 0xF6]); // sub rsp, 8; mov rdi, [rdi]; xor esi, esi
+/// waits until the byte that `[register]` names is not 0 (`compare`: cmp byte [..], 0)
+fn until_set(code: &mut Code, compare: &[u8]) {
+    code.put(compare);
+    let back = u8::try_from(compare.len()).map_or(0, |length| length.saturating_add(2).wrapping_neg());
+    code.put(&[0x74, back]); // je compare
+}
+
+/// a routine whose argument points to a pthread_t, with a flag `flag` bytes further on. It joins
+/// that thread, setting the flag before (`first`) or after, and returns what join answered.
+fn joining(body: &mut Code, flag: u8, first: bool) {
+    body.put(&[0x53, 0x48, 0x89, 0xFB]); // push rbx; mov rbx, rdi
+    if first {
+        body.put(&[0xC6, 0x43, flag, 0x01]); // mov byte [rbx+flag], 1
+    }
+    body.put(&[0x48, 0x8B, 0x3B, 0x31, 0xF6]); // mov rdi, [rbx]; xor esi, esi
     body.call(Function::PthreadJoin);
-    body.put(&[0x48, 0x63, 0xC0, 0x48, 0x83, 0xC4, 0x08, 0xC3]); // movsxd rax, eax; add rsp, 8; ret
+    if !first {
+        body.put(&[0xC6, 0x43, flag, 0x01]); // mov byte [rbx+flag], 1
+    }
+    body.put(&[0x48, 0x63, 0xC0, 0x5B, 0xC3]); // movsxd rax, eax; pop rbx; ret
 }
 
 /// lea rax, [rdi+rdi]; ret
@@ -278,19 +292,26 @@ impl Code {
                 create(self, 0, outer, &argument(0));
                 join(self, 0);
             }
+            // ([rsp+40] is a flag, which main waits for before it joins)
             Threading::Own => {
-                let start = routine(self, joining);
+                let start = routine(self, |body| joining(body, 40, false));
+                self.put(&[0xC6, 0x44, 0x24, 0x28, 0x00]); // mov byte [rsp+40], 0
                 create(self, 0, start, &[0x48, 0x8D, 0x0C, 0x24]); // lea rcx, [rsp]
+                until_set(self, &[0x80, 0x7C, 0x24, 0x28, 0x00]);
                 join(self, 0);
             }
             Threading::Both => {
+                // (the slow thread ends some time after the other has said that it is about to join)
                 let slow = routine(self, |body| {
+                    until_set(body, &[0x80, 0x3F, 0x00]);
                     spin(body, 30_000_000);
                     body.put(&[0xB8, 7, 0, 0, 0, 0xC3]); // mov eax, 7; ret
                 });
-                let other = routine(self, joining);
-                create(self, 16, slow, &argument(0));
+                let other = routine(self, |body| joining(body, 24, true));
+                self.put(&[0xC6, 0x44, 0x24, 0x28, 0x00]); // mov byte [rsp+40], 0
+                create(self, 16, slow, &[0x48, 0x8D, 0x4C, 0x24, 0x28]); // lea rcx, [rsp+40]
                 create(self, 24, other, &[0x48, 0x8D, 0x4C, 0x24, 0x10]); // lea rcx, [rsp+16]
+                until_set(self, &[0x80, 0x7C, 0x24, 0x28, 0x00]);
                 spin(self, 3_000_000);
                 join(self, 16);
                 join(self, 24);
