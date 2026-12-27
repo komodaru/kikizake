@@ -367,6 +367,7 @@ tests/laws_spec.rs::ddb_rows_are_words exhaustive GDI.DDB.BITS GDI.DDB.OBJECT GD
 tests/laws_spec.rs::dibsection_object_is_its_header exhaustive GDI.DDB.DIBOBJECT GDI.FMT.LAYOUT | every bit depth 1..32 x width 1..33 x both row orders
 src/proofs.rs::stretch_samples_the_source_in_order kani GDI.STRETCH.SAMPLE GDI.STRETCH.DDA GDI.STRETCH.SAME
 src/proofs.rs::constant_alpha_lies_between kani GDI.ALPHA.CONSTANT GDI.ALPHA.ROUND
+src/proofs.rs::constant_alpha_mixes_each_channel kani GDI.ALPHA.CONSTANT GDI.ALPHA.ROUND
 src/proofs.rs::opaque_pixels_blend_as_constant kani GDI.ALPHA.OPAQUE
 tests/laws_spec.rs::page_transform_is_the_formula exhaustive GDI.MAP.FORMULA GDI.MAP.ROUND | every nonzero extent pair in -16..16 x origins -32..31 and -8..7 of the formula lattice
 src/proofs.rs::triangle_z_is_monotone kani D3D7.TRI D3D7.CLEAR.Z
