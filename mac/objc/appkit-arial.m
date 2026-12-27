@@ -96,5 +96,6 @@ int main(void) {
     color("srgb", srgb);
     printf("equal %d %d\n", [red isEqual:srgb], [srgb isEqual:red]);
     color("past the ends", [NSColor colorWithRed:-0.5 green:2 blue:0.5 alpha:1.5]);
+    color("srgb past the ends", [NSColor colorWithSRGBRed:-0.5 green:2 blue:0.5 alpha:1.5]);
     return 0;
 }

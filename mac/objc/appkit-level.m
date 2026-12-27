@@ -108,6 +108,10 @@ int main(void) {
             [made setDoubleValue:values[at]];
             show(" after", made);
         }
+        [made setDoubleValue:9];
+        ax(" above", [made cell]);
+        [made setDoubleValue:-1];
+        ax(" below", [made cell]);
         [made setDoubleValue:3];
         ax(" indicator", made);
         ax(" cell", [made cell]);
