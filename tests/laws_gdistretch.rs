@@ -466,7 +466,7 @@ fn large_mixed_point_positions() {
 
 #[test]
 fn large_mixed_productive_rows() {
-    use kikizake::model::{Fail, Fitted, ModelContext};
+    use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         for (w, h) in [(49, 48), (48, 49)] {
@@ -486,11 +486,18 @@ fn large_mixed_productive_rows() {
                         dst.mode = 4;
                         g.slots[0] = Some(dst);
                         let result = g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020);
-                        if count > 294 && (w == 48 || shift > 0) {
-                            assert!(matches!(result, Err(Fail::Unmodeled(_))));
-                        } else {
-                            assert!(result.unwrap());
+                        assert!(result.unwrap());
+                        let dst = &g.slots[0].as_ref().unwrap().s;
+                        let mut new_color = false;
+                        for y in 0..dh {
+                            for x in 0..dw {
+                                let c = dst.get(x, y);
+                                let i = ((c >> 8) * 249 % 256) + ((c >> 16) & 1) * 256;
+                                let rgb = ((16 + i / 256) << 16) | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64);
+                                new_color |= i >= count || rgb != c;
+                            }
                         }
+                        assert_eq!(new_color, count > 294 && (w == 48 || shift > 0));
                     }
                 }
             }
@@ -500,7 +507,7 @@ fn large_mixed_productive_rows() {
 
 #[test]
 fn large_mixed_shrink_threshold() {
-    use kikizake::model::{Fail, Fitted, ModelContext};
+    use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         // First point result on alternating rows, including exact half ties.
@@ -519,11 +526,10 @@ fn large_mixed_shrink_threshold() {
                 dst.mode = 4;
                 g.slots[0] = Some(dst);
                 let result = g.stretch(0, 0, 0, 2 * w, m, 1, 0, 0, w, n, 0xcc0020);
-                if m == first {
-                    assert!(result.unwrap());
-                } else {
-                    assert!(matches!(result, Err(Fail::Unmodeled(_))));
-                }
+                assert!(result.unwrap());
+                let dst = &g.slots[0].as_ref().unwrap().s;
+                let from_source = (0..m).all(|y| matches!(dst.get(0, y), 0x100040 | 0x104965));
+                assert_eq!(from_source, m == first, "{n} to {m}");
             }
         }
     });
@@ -579,6 +585,111 @@ fn large_mixed_isolated_crossing() {
                 let bright = matches!((x, y), (19, 10) | (18, 11));
                 assert_eq!(dst.get(x, y), if bright { 0xb2344b } else { 0x1934e7 });
             }
+        }
+    });
+}
+
+/// Windows x86, #655. Sum the RGB words, then weight each by its
+/// one-based position to distinguish rearrangements of the same colors.
+#[test]
+fn large_mixed_filter_precision() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h, dw, dh, checker, sum, weighted) in [
+            (64, 48, 48, 64, false, 0x5f55e11ea_u64, 0x239516a47cff_u64),
+            (48, 64, 33, 109, false, 0x6f8b36146, 0x30e8b7c8d57d),
+            (128, 128, 64, 255, false, 0x1fb0b5a975, 0x3f266dab09514),
+            (128, 128, 85, 193, true, 0x21ef331c14, 0x43f5baab4b4dc),
+            (113, 145, 112, 146, true, 0x221100f700, 0x4401017510b80),
+        ] {
+            let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+            let mut seed = 17u32;
+            for y in 0..h {
+                for x in 0..w {
+                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                    let rgb = if checker {
+                        if (x + y) % 2 == 0 { 0xf0d010 } else { 0x204080 }
+                    } else {
+                        seed >> 8
+                    };
+                    src.set(x, y, rgb);
+                }
+            }
+            let dst = stretch_to(src, dw, dh, dw, dh);
+            let mut totals = (0u64, 0u64);
+            for y in 0..dh {
+                for x in 0..dw {
+                    let c = u64::from(dst.get(x, y));
+                    totals.0 += c;
+                    totals.1 += c * u64::try_from(y * dw + x + 1).unwrap();
+                }
+            }
+            assert_eq!(totals, (sum, weighted), "{w}x{h} to {dw}x{dh}");
+        }
+    });
+}
+
+/// Alternating colors plus a one-row strip of distinct colors. At 20
+/// sampled colors the transfer filters, at 21 it also loses the correction.
+#[test]
+fn large_mixed_twenty_colors() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (row, extra, sum, weighted) in [
+            (0, 17, 0x26f78542ea_u64, 0x59225ee3bfa4b_u64),
+            (0, 18, 0x26f9736ccd, 0x592275ce51d8b),
+            (0, 19, 0x258eb660b3, 0x55f067858f89d),
+            (1, 19, 0x26f6c24884, 0x5922302a332c3),
+            (6, 19, 0x258f2151df, 0x55eed6c03e2b0),
+        ] {
+            let mut src = Surf::new(129, 128, 32, false, true, Vec::new());
+            for y in 0..128 {
+                for x in 0i32..129 {
+                    let rgb = if y == row && x < extra {
+                        0x308001 + x.unsigned_abs()
+                    } else if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
+                    src.set(x, y, rgb);
+                }
+            }
+            let dst = stretch_to(src, 97, 193, 97, 193);
+            let mut totals = (0u64, 0u64);
+            for y in 0..193 {
+                for x in 0..97 {
+                    let c = u64::from(dst.get(x, y));
+                    totals.0 += c;
+                    totals.1 += c * u64::try_from(y * 97 + x + 1).unwrap();
+                }
+            }
+            assert_eq!(totals, (sum, weighted), "row {row}, extra {extra}");
+        }
+    });
+}
+
+/// Nineteen productive rows suffice for the row budget at width 128,
+/// but mixed transfers still require a twentieth distinct color.
+#[test]
+fn large_mixed_green_rows() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (period, expected) in [(19, 0x1ebe0200u64), (20, 0x1e7d2c00)] {
+            let mut src = Surf::new(128, 128, 32, false, true, Vec::new());
+            for y in 0i32..128 {
+                let green = 255 * (y % period) / (period - 1);
+                for x in 0..128 {
+                    src.set(x, y, green.unsigned_abs() << 8);
+                }
+            }
+            let dst = stretch_to(src, 86, 191, 86, 191);
+            let mut sum = 0u64;
+            for y in 0..191 {
+                for x in 0..86 {
+                    sum += u64::from(dst.get(x, y));
+                }
+            }
+            assert_eq!(sum, expected);
         }
     });
 }

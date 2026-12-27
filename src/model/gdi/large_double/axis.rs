@@ -155,6 +155,11 @@ impl Axis {
     }
 }
 
+pub(in crate::model::gdi) fn mixed_taps(source: i32, dest: i32) -> Option<Vec<Vec<(i32, i64)>>> {
+    let axis = Axis::new(source, dest)?;
+    Some((0..dest).map(|x| axis.taps(x).map(|(i, w)| (i, i64::from(w))).collect()).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::Axis;
