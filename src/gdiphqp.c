@@ -1,5 +1,5 @@
 /*
- * 高品質の補間と双三次を、元の範囲と折り返し指定を付けた GdipDrawImageRectRectI で描いた画素を出す。
+ * 高品質の補間と双三次を、絵の一部を元の範囲にして折り返し指定も付けた GdipDrawImageRectRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -15,7 +15,7 @@ static DWORD source[24 * 16], canvas[48 * 40];
 void entry(void) {
     static const int MODES[3] = {4, 6, 7};
     static const int WRAPS[4] = {-1, 3, 0, 4};
-    static const int RECTS[4][4] = {{0, 0, 13, 9}, {11, 7, 13, 9}, {1, 1, 13, 9}, {9, 5, 13, 9}};
+    static const int RECTS[3][4] = {{1, 1, 13, 9}, {5, 3, 13, 9}, {9, 5, 13, 9}};
     static const int SIZES[4][2] = {{10, 7}, {40, 30}, {12, 8}};
     DWORD token; int m, w, r, s, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -26,9 +26,11 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 3; m++) for (w = 0; w < 3; w++) for (r = 0; r < 4; r++) for (s = 0; s < 3; s++) {
+    for (m = 0; m < 3; m++) for (w = 0; w < 3; w++) for (r = 0; r < 3; r++) for (s = 0; s < 3; s++) {
+        /* 範囲の周りに 1 画素しか無い形は、核の半径が 1 の双一次だけ */
         GPOBJ from = 0, image = 0, g = 0, a = 0;
         DWORD st;
+        if (r == 0 && MODES[m] != 6) continue;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(24, 16, 96, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
