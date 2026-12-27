@@ -3040,15 +3040,15 @@ fn large_halftone_extended_formats() {
         // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
         // Hash visible bytes in row order, excluding DWORD padding.
         #[derive(Clone, Copy, Debug)]
-        enum Format { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom }
-        use Format::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom};
+        enum Format { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit }
+        use Format::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
         let surface = |format, w, h| {
             let depth = match format {
-                Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8,
+                Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8, OneBit => 1, FourBit => 4,
             };
             let palette = match format {
                 Cube => kikizake::model::gdi::default_palette(8),
-                Custom => (0..256u32).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+                Custom | OneBit | FourBit => (0..(1u32 << depth)).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
                 Rgb555 | Rgb565 | Rgb24 | Rgb32 => Vec::new(),
             };
             Surf::new(w, h, depth, matches!(format, Rgb565), true, palette)
@@ -3090,6 +3090,16 @@ fn large_halftone_extended_formats() {
             (Cube, Custom, None, 0x60f13473, 0xeaa72108, 0x310109fb),
             (Custom, Cube, None, 0x76913cff, 0x9d0409f5, 0xf40abbe2),
             (Custom, Custom, None, 0x2e6b0392, 0x35ebf0f7, 0x494dadbd),
+            (OneBit, Rgb555, None, 0x74332b0c, 0x816e240a, 0x49793078),
+            (OneBit, Rgb565, None, 0x03d51ba5, 0xda40cf1c, 0xc8b90167),
+            (OneBit, Rgb24, None, 0xab885d30, 0x5a490bb9, 0x0b3a1161),
+            (OneBit, Rgb32, None, 0x768b767c, 0x726cb25f, 0x83af6ebb),
+            (OneBit, Cube, None, 0x6d875c96, 0xb03655d6, 0x3c385735),
+            (FourBit, Rgb555, None, 0x899c9888, 0xc1a414ef, 0xffd607dd),
+            (FourBit, Rgb565, None, 0x18ed7c8f, 0x0a463fb6, 0x0261c240),
+            (FourBit, Rgb24, None, 0xe4b69bef, 0x1102f861, 0x26e94ff1),
+            (FourBit, Rgb32, None, 0xad902ebd, 0x22b21ab5, 0xc4779095),
+            (FourBit, Cube, None, 0xc07bfce8, 0xd4386ab4, 0x37e2a965),
         ] {
             let mut hash = 0_u32;
             let mut both = 0_u32;
@@ -3102,7 +3112,11 @@ fn large_halftone_extended_formats() {
                     for x in 0..49 {
                         seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
                         let pixel = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
-                        src.set(x, y, if matches!(input, Rgb555) { pixel & 32767 } else { pixel });
+                        let mask = match input {
+                            OneBit => 1, FourBit => 15, Rgb555 => 32767,
+                            Cube | Custom => 255, Rgb565 => 65535, Rgb24 | Rgb32 => 0xffffff,
+                        };
+                        src.set(x, y, pixel & mask);
                     }
                 }
                 let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
