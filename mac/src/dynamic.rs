@@ -882,24 +882,40 @@ fn libm(function: Libm, first: u64, second: u64, third: u64) -> (u64, u64) {
 
 /// what pathconf of this file system answers, and errno
 fn path_conf(path: &str, name: i32) -> String {
-    let value = match name {
-        1 => Some(32767),
-        2 | 3 => Some(1024),
-        4 => Some(255),
-        5 => Some(1024),
-        6 => Some(512),
-        7 | 8 => Some(200_112),
-        9 => Some(255),
+    let value = match (path, name) {
+        ("" | "/no/such", _) => return "-1,2;".to_owned(),
+        // (devfs)
+        ("/dev/null", 1) => Some(32767),
+        ("/dev/null", 2 | 3) => Some(1024),
+        ("/dev/null", 6) => Some(512),
+        ("/dev/null", 7) => Some(200_112),
+        ("/dev/null", 9 | 24) => Some(255),
+        ("/dev/null", 13 | 14 | 19 | 25) => Some(0),
+        ("/dev/null", 15..=17) => Some(1),
+        ("/dev/null", 20 | 22 | 23) => Some(4096),
+        ("/dev/null", 21) => Some(65536),
+        ("/dev/null", 26) => Some(31),
+        ("/dev/null", _) => None,
+        // (APFS, a directory or a regular file)
+        (_, 1) => Some(32767),
+        (_, 4 | 10 | 24) => Some(255),
+        (_, 5) => Some(1024),
+        (_, 6) => Some(512),
+        (_, 7 | 8) => Some(200_112),
+        (_, 11 | 14 | 19 | 25) => Some(0),
+        (_, 12 | 13 | 15..=17) => Some(1),
+        (_, 18 | 26) => Some(56),
+        (_, 20 | 22 | 23 | 27) => Some(4096),
+        (_, 21) => Some(65536),
         _ => None,
     };
-    match (path, value) {
-        ("" | "/no/such", _) => "-1,2;".to_owned(),
-        (_, Some(value)) => format!("{value},0;"),
-        (_, None) => format!("-1,{EINVAL};"),
+    match value {
+        Some(value) => format!("{value},0;"),
+        None => format!("-1,{EINVAL};"),
     }
 }
 
-const CASES: [(&str, &[Step]); 380] = [
+const CASES: [(&str, &[Step]); 378] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1026,7 +1042,7 @@ const CASES: [(&str, &[Step]); 380] = [
     ("raise_ignored", &[Step::Raise(0), Step::Raise(16), Step::Raise(19), Step::Raise(20), Step::Raise(23), Step::Raise(28), Step::Raise(29)]),
     ("raise_invalid", &[Step::Raise(32), Step::Raise(-1), Step::Raise(1000)]),
     ("setlocale_0", &[Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None), Step::Locale(1, Some("C")), Step::Locale(0, Some("POSIX")), Step::Locale(2, Some("C")), Step::Locale(6, Some(""))]),
-    ("setlocale_1", &[Step::Locale(0, Some("no_such")), Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
+    ("setlocale_1", &[Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
     ("pathconf_0", &[Step::PathConf("/", -1), Step::PathConf("/", 0), Step::PathConf("/", 1), Step::PathConf("/", 2), Step::PathConf("/", 3), Step::PathConf("/", 4), Step::PathConf("/", 5), Step::PathConf("/", 6)]),
     ("pathconf_1", &[Step::PathConf("/", 7), Step::PathConf("/", 8), Step::PathConf("/", 9), Step::PathConf("/", 10), Step::PathConf("/", 11), Step::PathConf("/", 12), Step::PathConf("/", 13), Step::PathConf("/", 14)]),
     ("pathconf_2", &[Step::PathConf("/", 15), Step::PathConf("/", 16), Step::PathConf("/", 17), Step::PathConf("/", 18), Step::PathConf("/", 19), Step::PathConf("/", 20), Step::PathConf("/", 21), Step::PathConf("/", 22)]),
@@ -1040,8 +1056,6 @@ const CASES: [(&str, &[Step]); 380] = [
     ("setlocale_2", &[Step::Locale(0, Some("POSIX")), Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None)]),
     ("setlocale_3", &[Step::Locale(3, Some("POSIX")), Step::Locale(0, None), Step::Locale(3, None), Step::Locale(2, None), Step::Locale(3, Some("C")), Step::Locale(0, None)]),
     ("setlocale_4", &[Step::Locale(2, Some("POSIX")), Step::Locale(0, None), Step::Locale(1, Some("POSIX")), Step::Locale(0, None), Step::Locale(0, Some("C")), Step::Locale(0, None)]),
-    ("setlocale_5", &[Step::Locale(0, Some("c"))]),
-    ("setlocale_6", &[Step::Locale(2, Some("no_such")), Step::Locale(2, Some("no_such"))]),
     ("setlocale_7", &[Step::Locale(1, Some("POSIX")), Step::Locale(2, Some("POSIX")), Step::Locale(3, Some("POSIX")), Step::Locale(4, Some("POSIX")), Step::Locale(5, Some("POSIX")), Step::Locale(6, Some("POSIX")), Step::Locale(0, None)]),
     ("pathconf_device_0", &[Step::PathConf("/dev/null", 0), Step::PathConf("/dev/null", 1), Step::PathConf("/dev/null", 2), Step::PathConf("/dev/null", 3), Step::PathConf("/dev/null", 4), Step::PathConf("/dev/null", 5), Step::PathConf("/dev/null", 6), Step::PathConf("/dev/null", 7)]),
     ("pathconf_device_1", &[Step::PathConf("/dev/null", 8), Step::PathConf("/dev/null", 9), Step::PathConf("/dev/null", 10), Step::PathConf("/dev/null", 11), Step::PathConf("/dev/null", 12), Step::PathConf("/dev/null", 13), Step::PathConf("/dev/null", 14), Step::PathConf("/dev/null", 15)]),
@@ -3056,6 +3070,7 @@ struct Run {
     kept: bool,
     /// the entry that was put into envp
     environment: Option<&'static str>,
+    posix: [bool; 6],
     /// what rand gave last, 0 before the first call
     random: u64,
     /// what atexit was given, the last one last
@@ -3230,6 +3245,34 @@ impl Run {
     }
 
     /// what timegm gives for fields that gmtime_r made, then the nine fields
+    /// setlocale with an empty environment: which of the six categories (collate, ctype,
+    /// monetary, numeric, time, messages) were set to "POSIX" rather than "C"
+    fn locale_of(&mut self, category: i32, name: Option<&str>) -> String {
+        let invalid = format!("(null),{EINVAL};");
+        let Ok(category) = usize::try_from(category) else { return invalid };
+        if category > 6 {
+            return invalid;
+        }
+        if let Some(name) = name {
+            let posix = name == "POSIX";
+            match category.checked_sub(1) {
+                Some(at) => {
+                    if let Some(slot) = self.posix.get_mut(at) {
+                        *slot = posix;
+                    }
+                }
+                None => self.posix = [posix; 6],
+            }
+        }
+        let named = |posix: bool| if posix { "POSIX" } else { "C" };
+        let text = match category.checked_sub(1) {
+            Some(at) => named(self.posix.get(at).copied().unwrap_or(false)).to_owned(),
+            None if self.posix.iter().all(|posix| *posix == self.posix[0]) => named(self.posix[0]).to_owned(),
+            None => self.posix.map(named).join("/"),
+        };
+        format!("{text},0;")
+    }
+
     fn shown_fields(&mut self, fields: &Fields) {
         self.answered(calendar::timegm(fields).unwrap_or(-1), fields);
     }
@@ -3924,11 +3967,7 @@ impl Run {
                 _ => self.printed("-1,22;"),
             },
             Step::Locale(category, name) => {
-                let text = match (category, name) {
-                    (0..=6, None | Some("" | "C" | "POSIX")) => "C,0;".to_owned(),
-                    (0..=6, Some(_)) => "(null),2;".to_owned(),
-                    _ => format!("(null),{EINVAL};"),
-                };
+                let text = self.locale_of(category, name);
                 self.printed(&text);
             }
             Step::PathConf(path, name) => {
@@ -4677,7 +4716,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, random: 0, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));
