@@ -1793,7 +1793,7 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64,
 
 /// WARP clips vertex attributes with the positions and sets up planes for each fan triangle.
 fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
-    use crate::model::warp::{FanDiffuse, Plane, TriCut, cut_tri, fixed_point};
+    use crate::model::warp::{Plane, TriCut, cut_tri, fixed_point};
 
     let [d0, d1, d2] = tri.c;
     let interpolate_alpha = !st.flat && (st.blend.is_some() || st.alphatest.is_some())
@@ -1837,9 +1837,9 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
             shade(&cover, tri.v.map(fixed_point), attrs)?;
         }
         TriCut::Gone => hit(clause::D3D7_TRI_HW),
-        TriCut::Fan { vertices: poly, diffuse } => {
+        TriCut::Fan { vertices: poly } => {
             hit(clause::D3D7_TRI_HW);
-            if !effects && (!varying_diffuse || matches!(diffuse, FanDiffuse::Original)) {
+            if !effects && !varying_diffuse {
                 let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
                 return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
             }

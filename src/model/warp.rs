@@ -314,12 +314,6 @@ pub struct TriVertex<const N: usize> {
     pub attrs: [f32; N],
 }
 
-/// How a clipped polygon sets up its diffuse-only Gouraud planes.
-pub enum FanDiffuse {
-    Original,
-    Clipped,
-}
-
 /// a triangle as WARP's clipper hands it to its setup
 pub enum TriCut<const N: usize> {
     /// no vertex outside the viewport: the triangle as it is
@@ -329,30 +323,24 @@ pub enum TriCut<const N: usize> {
     /// Polygon vertices in 256ths of a pixel, drawn as a fan from the first.
     Fan {
         vertices: Vec<TriVertex<N>>,
-        diffuse: FanDiffuse,
     },
 }
 
 /// WARP's ClipTriangle for a pretransformed triangle (rhw 1) on a w × h viewport at the origin,
 /// from the clean-room notes F.6: rotate the vertices so the one of least x (then least y) comes
 /// first, then run Sutherland–Hodgman over the active sides Left, Right, Top, Bottom. Each
-/// crossing is interpolated as for a line. Screen conversion clamps to the viewport before
-/// rounding to subpixels. The right and bottom activation limits at corners are measured in
-/// d3d7shade (viewport-clip-*, clip-corner-fan-*, clip-scaled-viewport-*).
+/// crossing is interpolated as for a line. Only intersections are clamped at screen
+/// conversion. Submitted vertices keep their position through the last half pixel
+/// beyond a far plane (d3d7shade fringe-*, viewport-clip-*, clip-corner-fan-*).
 pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64, h: i64) -> Res<TriCut<N>> {
     let bad = || Fail::Bad;
     let ends: Vec<CutEnd<N>> = v.into_iter().zip(attrs).map(|((x, y), a)| clip_end(x, y, a, w, h)).collect::<Res<_>>()?;
     let out = |e: &CutEnd<N>, k: usize| e.d.get(k).is_some_and(|&d| d < 0.0);
     let right = w.wrapping_mul(16).wrapping_sub(8);
     let bottom = h.wrapping_mul(16).wrapping_sub(8);
-    // A corner vertex in the last half pixel from the right or bottom viewport limit
-    // does not activate that side. Its screen position is still clamped after the cuts.
-    let activates = |coord: i64, other, edge: i64, far| {
-        coord > edge && (coord > edge.wrapping_add(8) || (-8..=far).contains(&other))
-    };
     let any = |k| match k {
-        1 => v.iter().any(|&(x, y)| activates(x, y, right, bottom)),
-        3 => v.iter().any(|&(x, y)| activates(y, x, bottom, right)),
+        1 => v.iter().any(|&(x, _)| x > right.wrapping_add(8)),
+        3 => v.iter().any(|&(_, y)| y > bottom.wrapping_add(8)),
         _ => ends.iter().any(|e| out(e, k)),
     };
     if (0..4).all(|k| !any(k)) {
@@ -366,22 +354,22 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
         let (a, b) = (v.get(i).copied().unwrap_or_default(), v.get(j).copied().unwrap_or_default());
         a.0.cmp(&b.0).then(a.1.cmp(&b.1))
     }).ok_or_else(bad)?;
-    let mut poly: Vec<CutEnd<N>> = ends.iter().cycle().skip(first).take(3).copied().collect();
+    let mut poly: Vec<_> = ends.iter().cycle().skip(first).take(3).map(|&e| (e, false)).collect();
     for k in 0..4usize {
         if !any(k) {
             continue;
         }
         let mut next = Vec::with_capacity(poly.len().wrapping_add(1));
-        for (cur, end) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+        for ((cur, generated), (end, _)) in poly.iter().zip(poly.iter().cycle().skip(1)) {
             // Emit the current vertex before its outgoing crossing. Moving the
             // closing edge's crossing to the front changes the fan diagonal.
             match (out(cur, k), out(end, k)) {
-                (false, false) => next.push(*cur),
+                (false, false) => next.push((*cur, *generated)),
                 (false, true) => {
-                    next.push(*cur);
-                    next.push(cut(k, cur, end)?);
+                    next.push((*cur, *generated));
+                    next.push((cut(k, cur, end)?, true));
                 }
-                (true, false) => next.push(cut(k, end, cur)?),
+                (true, false) => next.push((cut(k, end, cur)?, true)),
                 (true, true) => {}
             }
         }
@@ -390,15 +378,8 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
     if poly.len() < 3 {
         return Ok(TriCut::Gone);
     }
-    // In the last half pixel at an active far side the diffuse setup is
-    // unresolved (d3d7shade clip-order-fz153). Keep the original planes
-    // there. A skipped side that clamps a vertex needs the cut planes.
-    let fringe = |coord, edge: i64| coord > edge && coord <= edge.wrapping_add(8);
-    let in_fringe = v.iter().any(|&(x, y)| fringe(x, right) || fringe(y, bottom));
-    let clamped = poly.iter().any(|e| (!any(1) && e.x > e.w) || (!any(3) && e.y < -e.w));
-    let diffuse = if in_fringe && !clamped { FanDiffuse::Original } else { FanDiffuse::Clipped };
-    let vertices = poly.iter().map(|e| Ok(TriVertex { pos: screen(e, w, h)?, attrs: e.a })).collect::<Res<_>>()?;
-    Ok(TriCut::Fan { vertices, diffuse })
+    let vertices = poly.iter().map(|(e, generated)| Ok(TriVertex { pos: screen(e, w, h, *generated)?, attrs: e.a })).collect::<Res<_>>()?;
+    Ok(TriCut::Fan { vertices })
 }
 
 /// a TL end (16ths of a pixel, rhw 1) in WARP's clip space on a w × h viewport
@@ -458,12 +439,12 @@ fn cut<const N: usize>(k: usize, inside: &CutEnd<N>, outside: &CutEnd<N>) -> Res
 
 /// a clipped end back on the screen in 256ths: x, y clamped to ±w, RNE((((1/w) · x) · scale +
 /// off) · 256)
-fn screen<const N: usize>(e: &CutEnd<N>, w: i64, h: i64) -> Res<(i128, i128)> {
+fn screen<const N: usize>(e: &CutEnd<N>, w: i64, h: i64, generated: bool) -> Res<(i128, i128)> {
     let bad = || Fail::Bad;
     let (hw, hh) = (ratio_f32(i128::from(w), 2).ok_or_else(bad)?, ratio_f32(i128::from(h), 2).ok_or_else(bad)?);
     let iw = 1.0 / e.w;
     let q = |c: f32, scale: f32, off: f32| -> Res<i128> {
-        let c = c.clamp(-e.w, e.w);
+        let c = if generated { c.clamp(-e.w, e.w) } else { c };
         let v = (((iw * c) * scale) + off) * 256.0;
         crate::model::d3dim::trunc(v.round_ties_even()).map(i128::from).ok_or_else(bad)
     };
