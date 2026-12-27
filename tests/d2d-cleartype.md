@@ -68,3 +68,47 @@ x=6+floor((31−y)×5/6) とその左右を左から並べた。1,258 行の出�
 
 d=1000 の 54,054 成分を有理数のまま計算すると 8 成分で差が出る。例えば (15,20) の青は t=0.1 で実測 135、有理数で 136。
 緑自身も補間すると同じ座標の t=0.007 で実測 128 に対して 126 になる。他の描画方法での適用は未測定。
+
+## 強さ 0 と正の強さで補正に使う色を区別する
+
+Windows build 26300、x86、CP932、96 dpi のソフトウェア DC で、同じ自作三角形の 18 画素を測った。
+描画方法は NATURAL_SYMMETRIC、測り方は NATURAL。次の手順では書体を一時ファイルへ戻し、内容を検査してからメモリ中で開く。
+4 種類の実測を各 30 回繰り返し、それぞれ全バイト一致を確認する。CI の基準画像とは別の記録である。
+
+```python
+import pathlib
+import subprocess
+import tempfile
+
+root = pathlib.Path.cwd()
+with tempfile.TemporaryDirectory() as tmp:
+    font = pathlib.Path(tmp) / "triangle.ttf"
+    font.write_bytes(bytes.fromhex((root / "tests/fixtures/d2d-triangle.hex").read_text()))
+    exe = pathlib.Path(tmp) / "levels.exe"
+    subprocess.run(["i686-w64-mingw32-clang++", "-std=c++17", "-O2", "-static", "-municode",
+                    "-Wall", "-Wextra", "-Werror", "tests/windows_d2d_levels.cpp", "-o", exe,
+                    "-ld2d1", "-ldwrite", "-lgdi32", "-luuid", "-lbcrypt"], check=True)
+    for mode, name in (("levels", "combined"), ("zero", "zero"), ("grid", "grid"), ("tiny", "tiny")):
+        ref = (root / f"tests/fixtures/d2d-level-{name}.txt").read_bytes()
+        out = [subprocess.check_output([exe, "--" + mode, font]) for _ in range(30)]
+        assert len(set(out)) == 1 and out[0].splitlines() == ref.splitlines()
+        print(mode, len(out[0].splitlines()), len(out))
+```
+
+* `--levels` は RGB と BGR、強さ 13 点、3 色を組み合わせる。正の強さでは被覆率の赤と青を BGR のときだけ入れ替えてから各色を合成する。ガンマ 1.8、コントラスト 0.5 で確認した。
+* `--zero` は強さ 0 の ClearType と明示的な GRAYSCALE を区別する。黒地白、ガンマ 1、コントラスト 0、画素 (15,20) の値は順に 808080 と 606060 になる。
+* `--grid` は強さ 0 で 256 色をガンマ 1 と 1.8、コントラスト 0 と 0.5 で調べる。ガンマ 1.8 の補正に使う値は、ブラシ色の各成分を単精度で 255 倍してから赤・緑・青を 1 対 2 対 1 で平均し、四捨五入する。成分を先に偶数丸めすると 55,296 成分中 46 成分が異なる。
+
+各走査線で 3 色がいずれも 3 標本の場合、強さ 0 と 1 はどちらも 128 の被覆率になる。
+背景色 33661a、ブラシ (0.9, 0.3, 0.1)、ガンマ 1.8、コントラスト 0.5 では順に (148,88,26) と (182,89,26) を得る。
+このため `Coverage::from_rows` は設定した強さから補正の種類を選ぶ。3 バイトの一致だけでは判定できない。
+明示的な GRAYSCALE の対照はこのモデルの比較対象に含めていない。
+
+`--tiny` は強さを binary32 のビット列で指定し、RGB と BGR の各 26 点を 3 色で比較する。
+ガンマ 1.8、コントラスト 0.5。画素 (15,20) の色 0 は、強さ 0 で 94581a、
+最小の正の非正規化数（00000001）で b6591a になった。黒地に白の対照では
+両方とも 808080。色ごとに補正する経路は、被覆率の差が画素に現れる前から選ばれる。
+
+同じ画素 (15,20) の色 0 では、強さ 33000000（2⁻²⁵）で RGB と BGR は共に b6591a。
+直後の 33000001 は RGB が b5591a、BGR が b6591a になる。これは色別補正の切り替えより後に現れる差である。
+26 点で配列間の差がある成分数は単調には増えないため、観測した各境界の両側を試験する。
