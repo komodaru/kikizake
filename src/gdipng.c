@@ -1,5 +1,5 @@
 /*
- * 16 ビット (555・565・1555)、48・64 ビットの色の絵 を GdipDrawImageRectI で描いた画素を出す。
+ * 幅や高さが負の GdipDrawImageRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -12,35 +12,30 @@ IMPORT DWORD WINAPI GdipDrawImageRectI(GPOBJ g, GPOBJ image, int x, int y, int w
 IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
-static unsigned char source[24 * 16 * 8];
-static DWORD canvas[48 * 40];
+static DWORD source[64 * 16], canvas[48 * 40];
 void entry(void) {
-    /* 色の並び、1 行のバイト数 */
-    static const DWORD FORMS[6][2] = {{0x21005, 48}, {0x21006, 48}, {0x61007, 48}, {0x10300c, 144}, {0x34400d, 192}, {0x1c400e, 192}};
-    static const int MODES[5] = {5, 3, 4, 6, 7};
-    static const int SIZES[3][2] = {{24, 16}, {40, 30}, {10, 7}};
-    DWORD token; int f, m, z, i;
+    static const int MODES[2] = {5, 3};
+    static const int RECTS[9][4] = {{30, 2, -24, 16}, {2, 30, 24, -16}, {30, 30, -24, -16}, {40, 2, -37, 21}, {3, 38, 13, -31}, {20, 20, -10, -7}, {45, 2, -40, 30}, {2, 2, -1, 16}, {40, 30, -12, -8}};
+    DWORD token; int m, z, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     SetLastError(MARK);
-    for (i = 0; i < 24 * 16 * 8; i++) {
+    for (i = 0; i < 64 * 16; i++) {
         DWORD v = (DWORD)i * 2654435761u + 0x12345678u;
-        source[i] = (unsigned char)(v >> 16);
-        /* 48・64 ビットの成分は 0 から 8192 */
-        if (i % 2 == 1) source[i] &= 0x1f;
+        source[i] = 0xff000000u | (v >> 8);
+        if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (f = 0; f < 6; f++) for (m = 0; m < 5; m++) for (z = 0; z < 3; z++) {
+    for (m = 0; m < 2; m++) for (z = 0; z < 9; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
-        GdipCreateBitmapFromScan0(24, 16, FORMS[f][1], FORMS[f][0], (PIXEL_BYTE *)source, &from);
+        GdipCreateBitmapFromScan0(24, 16, 256, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
         GdipGetImageGraphicsContext(image, &g);
         GdipSetInterpolationMode(g, MODES[m]);
-        st = GdipDrawImageRectI(g, from, 2, 2, SIZES[z][0], SIZES[z][1]);
+        st = GdipDrawImageRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3]);
         for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
-        say("r "); say_hex((DWORD)(f << 8 | m << 4 | z)); say(" "); say_status(st); say(" "); say_hex(sum);
-        say(" "); say_hex(canvas[2 * 48 + 2]); say(" "); say_hex(canvas[5 * 48 + 9]); end_line();
+        say("r "); say_hex((DWORD)(m << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
         GdipDisposeImage(from);
