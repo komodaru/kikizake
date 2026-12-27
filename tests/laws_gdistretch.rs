@@ -6,6 +6,118 @@ use pairs::zip_eq;
 mod casefile;
 mod pairs;
 
+/// Project the two source pixels' edges independently. The implementation
+/// instead maps each destination center back to one source sample.
+#[test]
+fn partial_halftone_intervals() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut checked = 0;
+        for vertical in [false, true] {
+            let point = |p| if vertical { (0, p) } else { (p, 0) };
+            let extent = |n| if vertical { (1, n) } else { (n, 1) };
+            let (dw, dh) = extent(3);
+            let (sw, sh) = extent(2);
+            let old = 0xaabbccdd;
+            for n in 2..=6 {
+                for m in n + 1..=13 {
+                    let edge = |k: i32| (2 * k * m + n) / (2 * n);
+                    for s in -n..=2 {
+                        if s == 0 && n == 2 { continue; }
+                        for t in -m..=3 {
+                            for ss in [-1, 1] {
+                                for ts in [-1, 1] {
+                                    let mut dst = Slot::new(Surf::new(dw, dh, 32, false, true, Vec::new()));
+                                    dst.mode = 4;
+                                    let mut src = Surf::new(sw, sh, 32, false, true, Vec::new());
+                                    for p in 0..3 {
+                                        let (x, y) = point(p);
+                                        dst.s.set(x, y, old);
+                                    }
+                                    let mut expected = [old; 3];
+                                    let empty = s + n <= 0 || s >= 2 || t + m <= 0 || t >= 3;
+                                    let mut hit = false;
+                                    for (p, color) in [(0, 0x302010), (1, 0x302011)] {
+                                        let (x, y) = point(p);
+                                        src.set(x, y, 0xee000000 | color);
+                                        if !(s..s + n).contains(&p) { continue; }
+                                        let lo = edge(p - s);
+                                        let hi = edge(p - s + 1);
+                                        for i in lo..hi {
+                                            let q = t + if ss == ts { i } else { m - 1 - i };
+                                            if (0..3).contains(&q) {
+                                                expected[q as usize] = color;
+                                                hit = true;
+                                            }
+                                        }
+                                    }
+                                    let mut g = Gdi::new();
+                                    g.slots[0] = Some(dst);
+                                    g.slots[1] = Some(Slot::new(src));
+                                    let (x, y) = point(if ts > 0 { t } else { t + m - 1 });
+                                    let (sx, sy) = point(if ss > 0 { s } else { s + n - 1 });
+                                    let (w, h) = extent(ts * m);
+                                    let (a, b) = extent(ss * n);
+                                    let ok = g.stretch(0, x, y, w, h, 1, sx, sy, a, b, 0xcc0020).unwrap();
+                                    assert_eq!(ok, empty || hit);
+                                    for (i, value) in expected.into_iter().enumerate() {
+                                        let (x, y) = point(i as i32);
+                                        let cleared = hit && value == old && (t..t + m).contains(&(i as i32));
+                                        let actual = g.slots[0].as_ref().unwrap().s.get(x, y);
+                                        assert_eq!(actual, if cleared { 0 } else { value });
+                                    }
+                                    checked += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(checked, 30744);
+    });
+}
+
+#[test]
+fn partial_halftone_enlargement() {
+    use kikizake::model::{Fitted, ModelContext, run_case};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    let generated = kikizake::generators::suite("stretch").unwrap();
+    let recorded = include_str!("../golden/stretch-32/stdout.txt").replace("\r\n", "\n");
+    ctx.evaluate(|| {
+        for id in [15, 17, 21, 33, 52, 107, 149, 185, 214, 226] {
+            let name = format!("random-{id}");
+            let case = kikizake::case::parse_cases(casefile::input_case(&generated, &name));
+            let result = run_case(case.first().unwrap()).unwrap();
+            assert_eq!(result, casefile::golden_case(&recorded, &name), "{name}");
+        }
+        // One visible destination pixel. The mirrored sample and the
+        // unmirrored one lie on opposite sides of the source edge.
+        let old = 0xaabbccdd;
+        for (x, w, sx, sw, success, pixel) in [
+            (0, 3, 0, -2, true, 0x302010),
+            (0, 3, -1, 2, false, old),
+            (2, -3, 0, -2, false, old),
+            (2, -3, -1, 2, true, 0x302010),
+            (0, 3, -1, -2, true, old),
+            (1, 3, 0, -2, true, old),
+            (0, 4, 0, -3, true, 0x302010),
+        ] {
+            let mut g = Gdi::new();
+            let mut dest = Slot::new(Surf::new(1, 1, 32, false, true, Vec::new()));
+            dest.mode = 4;
+            dest.s.set(0, 0, old);
+            let mut src = Surf::new(1, 1, 32, false, true, Vec::new());
+            src.set(0, 0, 0xee302010);
+            g.slots[0] = Some(dest);
+            g.slots[1] = Some(Slot::new(src));
+            assert_eq!(g.stretch(0, x, 0, w, 1, 1, sx, 0, sw, 1, 0xcc0020).unwrap(), success);
+            assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), pixel);
+        }
+    });
+}
+
 /// #655. Compare the model with the existing x86 record. The in-bounds
 /// control repeats the last visible row to complete the second box.
 #[test]

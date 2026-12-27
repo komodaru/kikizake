@@ -10,6 +10,7 @@
 mod large_double;
 mod mono24;
 mod mono_stretch;
+mod partial_enlarge;
 
 use crate::spec::{clause, open};
 use super::{filled, filled_mut, Fail, Res};
@@ -1669,11 +1670,22 @@ impl Gdi {
         if w == 0 || h == 0 || sw == 0 || sh == 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
-        // MEASURED (negprobe/gridprobe sweeps): in halftone mode a negative source width fails
-        // the transfer outright when the original x is nonnegative and x + width reaches -3 or
-        // beyond (sw -3 at sx 0, sw -4 at sx 0..=1, sw -6 at sx 0..=3 — independent of the
-        // source's width, of the destination and of the height's signs; the y axis never fails,
-        // and modes other than halftone never fail)
+        if super::arch() == 32 && k != ks && rop == 0xcc0020 && dest.clip.is_none()
+            && let Some(result) = partial_enlarge::transfer(src, (sx, sy, sw, sh), &dest.s, (x, y, w, h))
+        {
+            hit(clause::GDI_STRETCH_HALFTONE_PARTIAL);
+            return match result {
+                partial_enlarge::Result::Unchanged(success) => Ok(success),
+                partial_enlarge::Result::Image(left, top, image) => {
+                    let area = (left, top, image.w, image.h);
+                    let temp = Slot::new(image);
+                    Self::paint(filled_mut(&mut self.slots, k)?, area, Some((&temp, 0, 0)), rop, false)
+                }
+            };
+        }
+        // negprobe/gridprobe observed failure at sx + sw <= -3 for sx >= 0.
+        // Test partial enlargement first: sx = 0, sw = -3, w = 4 can still
+        // write the visible source pixel on a one-pixel target (#655).
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
         }
