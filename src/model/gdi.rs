@@ -1780,8 +1780,11 @@ impl Gdi {
             }
             && !outside;
         let small_mixed = (small_mixed || reversed_row) && !outside;
-        // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
+        let large_mixed = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
+            && matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32) && rop == 0xcc0020
+            && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
+            && ((w > sw && sh > h) || (h > sh && sw > w));
+        if outside || (!large && !large_mixed && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1869,8 +1872,7 @@ impl Gdi {
         if mixed {
             let source_area = i64::from(sw).wrapping_mul(i64::from(sh));
             let sampling = if source_area > 2304 {
-                if super::arch() != 32 || k == ks || outside || flipx || flipy
-                    || src.bpp != 32 || dest.s.bpp != 32 || rop != 0xcc0020 {
+                if !large_mixed {
                     return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
                 }
                 // #655: the first mild length rounds 0.668 * n down on ties.

@@ -413,8 +413,12 @@ fn scaled(src: Surf, w: i32, h: i32, ax: i32, ay: i32) -> Surf {
 }
 
 fn stretch_to(src: Surf, w: i32, h: i32, dw: i32, dh: i32) -> Surf {
+    stretch_to_depth(src, w, h, dw, dh, 32)
+}
+
+fn stretch_to_depth(src: Surf, w: i32, h: i32, dw: i32, dh: i32, depth: u32) -> Surf {
     let mut g = Gdi::new();
-    let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+    let mut dst = Slot::new(Surf::new(w, h, depth, false, true, Vec::new()));
     dst.mode = 4;
     let (sw, sh) = (src.w, src.h);
     g.slots[0] = Some(dst);
@@ -603,29 +607,31 @@ fn large_mixed_filter_precision() {
             (128, 128, 85, 193, true, 0x21ef331c14, 0x43f5baab4b4dc),
             (113, 145, 112, 146, true, 0x221100f700, 0x4401017510b80),
         ] {
-            let mut src = Surf::new(w, h, 32, false, true, Vec::new());
-            let mut seed = 17u32;
-            for y in 0..h {
-                for x in 0..w {
-                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-                    let rgb = if checker {
-                        if (x + y) % 2 == 0 { 0xf0d010 } else { 0x204080 }
-                    } else {
-                        seed >> 8
-                    };
-                    src.set(x, y, rgb);
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(w, h, input_depth, false, true, Vec::new());
+                let mut seed = 17u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let rgb = if checker {
+                            if (x + y) % 2 == 0 { 0xf0d010 } else { 0x204080 }
+                        } else {
+                            seed >> 8
+                        };
+                        src.set(x, y, rgb);
+                    }
                 }
-            }
-            let dst = stretch_to(src, dw, dh, dw, dh);
-            let mut totals = (0u64, 0u64);
-            for y in 0..dh {
-                for x in 0..dw {
-                    let c = u64::from(dst.get(x, y));
-                    totals.0 += c;
-                    totals.1 += c * u64::try_from(y * dw + x + 1).unwrap();
+                let dst = stretch_to_depth(src, dw, dh, dw, dh, output_depth);
+                let mut totals = (0u64, 0u64);
+                for y in 0..dh {
+                    for x in 0..dw {
+                        let c = u64::from(dst.get(x, y));
+                        totals.0 += c;
+                        totals.1 += c * u64::try_from(y * dw + x + 1).unwrap();
+                    }
                 }
+                assert_eq!(totals, (sum, weighted), "{w}x{h} to {dw}x{dh}");
             }
-            assert_eq!(totals, (sum, weighted), "{w}x{h} to {dw}x{dh}");
         }
     });
 }
@@ -644,25 +650,27 @@ fn large_mixed_twenty_colors() {
             (1, 19, 0x26f6c24884, 0x5922302a332c3),
             (6, 19, 0x258f2151df, 0x55eed6c03e2b0),
         ] {
-            let mut src = Surf::new(129, 128, 32, false, true, Vec::new());
-            for y in 0..128 {
-                for x in 0i32..129 {
-                    let rgb = if y == row && x < extra {
-                        0x308001 + x.unsigned_abs()
-                    } else if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
-                    src.set(x, y, rgb);
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(129, 128, input_depth, false, true, Vec::new());
+                for y in 0..128 {
+                    for x in 0i32..129 {
+                        let rgb = if y == row && x < extra {
+                            0x308001 + x.unsigned_abs()
+                        } else if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
+                        src.set(x, y, rgb);
+                    }
                 }
-            }
-            let dst = stretch_to(src, 97, 193, 97, 193);
-            let mut totals = (0u64, 0u64);
-            for y in 0..193 {
-                for x in 0..97 {
-                    let c = u64::from(dst.get(x, y));
-                    totals.0 += c;
-                    totals.1 += c * u64::try_from(y * 97 + x + 1).unwrap();
+                let dst = stretch_to_depth(src, 97, 193, 97, 193, output_depth);
+                let mut totals = (0u64, 0u64);
+                for y in 0..193 {
+                    for x in 0..97 {
+                        let c = u64::from(dst.get(x, y));
+                        totals.0 += c;
+                        totals.1 += c * u64::try_from(y * 97 + x + 1).unwrap();
+                    }
                 }
+                assert_eq!(totals, (sum, weighted), "row {row}, extra {extra}");
             }
-            assert_eq!(totals, (sum, weighted), "row {row}, extra {extra}");
         }
     });
 }
@@ -675,21 +683,70 @@ fn large_mixed_green_rows() {
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
         for (period, expected) in [(19, 0x1ebe0200u64), (20, 0x1e7d2c00)] {
-            let mut src = Surf::new(128, 128, 32, false, true, Vec::new());
-            for y in 0i32..128 {
-                let green = 255 * (y % period) / (period - 1);
-                for x in 0..128 {
-                    src.set(x, y, green.unsigned_abs() << 8);
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(128, 128, input_depth, false, true, Vec::new());
+                for y in 0i32..128 {
+                    let green = 255 * (y % period) / (period - 1);
+                    for x in 0..128 {
+                        src.set(x, y, green.unsigned_abs() << 8);
+                    }
                 }
-            }
-            let dst = stretch_to(src, 86, 191, 86, 191);
-            let mut sum = 0u64;
-            for y in 0..191 {
-                for x in 0..86 {
-                    sum += u64::from(dst.get(x, y));
+                let dst = stretch_to_depth(src, 86, 191, 86, 191, output_depth);
+                let mut sum = 0u64;
+                for y in 0..191 {
+                    for x in 0..86 {
+                        sum += u64::from(dst.get(x, y));
+                    }
                 }
+                assert_eq!(sum, expected);
             }
-            assert_eq!(sum, expected);
+        }
+    });
+}
+
+/// Windows x86, 64x48 to 48x63. The input is quantized before stretching.
+#[test]
+fn large_mixed_word_formats() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let sums = [
+            [0x10e8d0c22c_u64, 0x21d199e7ec, 0x21d4cd78b06b],
+            [0x10ea39b5ec, 0x21d47c6a4c, 0x21d5218f9d6b],
+            [0x113bd53863, 0x2277a8b3a3, 0x227ab8736958],
+        ];
+        let formats = [(16, false, 0), (16, true, 1), (24, false, 2), (32, false, 2)];
+        for (sb, s565, row) in formats {
+            for (db, d565, col) in formats {
+                let mut src = Surf::new(64, 48, sb, s565, true, Vec::new());
+                let mut seed = 17u32;
+                for y in 0..48 {
+                    for x in 0..64 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let [_, b, g, r] = seed.to_le_bytes().map(u32::from);
+                        let pixel = match (sb, s565) {
+                            (16, true) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3),
+                            (16, false) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3),
+                            _ => seed >> 8,
+                        };
+                        src.set(x, y, pixel);
+                    }
+                }
+                let mut dst = Slot::new(Surf::new(48, 63, db, d565, true, Vec::new()));
+                dst.mode = 4;
+                let mut g = Gdi::new();
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src));
+                assert!(g.stretch(0, 0, 0, 48, 63, 1, 0, 0, 64, 48, 0xcc0020).unwrap());
+                let out = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..63 {
+                    for x in 0..48 {
+                        weighted += u64::from(out.get(x, y)) * u64::try_from(y * 48 + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, sums[row][col], "{sb}/{s565} to {db}/{d565}");
+            }
         }
     });
 }
