@@ -3039,14 +3039,16 @@ fn large_halftone_extended_formats() {
     ctx.evaluate(|| {
         // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
         // Hash visible bytes in row order, excluding DWORD padding.
-        for (depth, out, rgb565, expected, clipped) in [
-            (16, 24, true, 0xb1f70dc8, 0xd3b27904), (16, 32, false, 0x4d5083e6, 0x39f76510),
-            (24, 16, true, 0x414c78f4, 0xb5b3123f), (32, 16, false, 0x79819f17, 0x2e8b65ba),
-            (16, 24, false, 0xbad9d560, 0x63deb480), (16, 32, true, 0x46b1ff68, 0x3822f2c4),
-            (24, 16, false, 0x79819f17, 0x2e8b65ba), (32, 16, true, 0x414c78f4, 0xb5b3123f),
+        for (depth, out, rgb565, expected, clipped, center, tiles) in [
+            (16, 24, true, 0xb1f70dc8, 0xd3b27904, 0x99375564, 0xd297f458), (16, 32, false, 0x4d5083e6, 0x39f76510, 0x605b1aa0, 0x726989ed),
+            (24, 16, true, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65), (32, 16, false, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (16, 24, false, 0xbad9d560, 0x63deb480, 0xef9c4990, 0x858decc7), (16, 32, true, 0x46b1ff68, 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
+            (24, 16, false, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596), (32, 16, true, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
         ] {
             let mut hash = 0_u32;
             let mut both = 0_u32;
+            let mut middle = 0_u32;
+            let mut corners = 0_u32;
             for stripes in [false, true] {
                 let mut src = Surf::new(49, 48, depth, depth == 16 && rgb565, true, Vec::new());
                 let mut seed = 123_u32;
@@ -3057,7 +3059,7 @@ fn large_halftone_extended_formats() {
                         src.set(x, y, if depth == 16 && !rgb565 { pixel & 32767 } else { pixel });
                     }
                 }
-                let apply = |w, h, fx, fy, width, height, digest: &mut u32| {
+                let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
                     let mut g = Gdi::new();
                     let mut dst = Slot::new(Surf::new(width, height, out, out == 16 && rgb565, true, Vec::new()));
                     dst.mode = 4;
@@ -3065,7 +3067,9 @@ fn large_halftone_extended_formats() {
                     g.slots[1] = Some(Slot::new(src.clone()));
                     let (sx, sw) = if fx { (48, -49) } else { (0, 49) };
                     let (sy, sh) = if fy { (47, -48) } else { (0, 48) };
-                    assert!(g.stretch(0, 0, 0, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                    let dx = (width - w) * pos / 2;
+                    let dy = (height - h) * pos / 2;
+                    assert!(g.stretch(0, dx, dy, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
                     let image = g.slots[0].take().unwrap().s;
                     for y in 0..height {
                         for x in 0..width {
@@ -3079,16 +3083,32 @@ fn large_halftone_extended_formats() {
                     for (ratio, extra) in [(8, 0), (8, 1), (12, 0), (16, 0)] {
                         let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
                         for flip in [false, true] {
-                            apply(w, h, flip, false, w, h, &mut hash);
+                            apply(w, h, flip, false, (w, h, 0), &mut hash);
                         }
                     }
                 }
+                for vertical in [false, true] {
+                    for (ratio, extra) in [(16, 0), (16, 1), (24, 0), (32, 0)] {
+                        let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
+                        for flip in [false, true] {
+                            apply(w, h, flip, false, (48, 48, 1), &mut middle);
+                        }
+                    }
+                }
+                for (w, h, fx, fy) in [(785, 769, false, false), (833, 1488, true, false),
+                    (1519, 816, false, true), (1568, 1536, true, true)] {
+                    for pos in 0..=2 {
+                        apply(w, h, fx, fy, (48, 48, pos), &mut corners);
+                    }
+                }
                 // Clip a two-axis stretch to the top left of a 48 x 48 DIB.
-                apply(393, 385, false, false, 48, 48, &mut both);
-                apply(441, 528, true, false, 48, 48, &mut both);
-                apply(539, 432, false, true, 48, 48, &mut both);
-                apply(784, 768, true, true, 48, 48, &mut both);
+                apply(393, 385, false, false, (48, 48, 0), &mut both);
+                apply(441, 528, true, false, (48, 48, 0), &mut both);
+                apply(539, 432, false, true, (48, 48, 0), &mut both);
+                apply(784, 768, true, true, (48, 48, 0), &mut both);
             }
+            assert_eq!(middle, center, "center {depth} {out} {rgb565}");
+            assert_eq!(corners, tiles, "tiles {depth} {out} {rgb565}");
             assert_eq!(both, clipped, "both axes {depth} {out} {rgb565}");
             assert_eq!(hash, expected, "{depth} {out} {rgb565}");
         }
