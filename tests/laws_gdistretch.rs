@@ -3039,29 +3039,45 @@ fn large_halftone_extended_formats() {
     ctx.evaluate(|| {
         // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
         // Hash visible bytes in row order, excluding DWORD padding.
-        for (depth, out, rgb565, expected, clipped, center, tiles) in [
-            (16, 24, true, 0xb1f70dc8, 0xd3b27904, 0x99375564, 0xd297f458), (16, 32, false, 0x4d5083e6, 0x39f76510, 0x605b1aa0, 0x726989ed),
-            (24, 16, true, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65), (32, 16, false, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
-            (16, 24, false, 0xbad9d560, 0x63deb480, 0xef9c4990, 0x858decc7), (16, 32, true, 0x46b1ff68, 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
-            (24, 16, false, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596), (32, 16, true, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+        let rgb555 = (16, false);
+        let rgb565 = (16, true);
+        let rgb24 = (24, false);
+        let rgb32 = (32, false);
+        for ((depth, src565), (out, dst565), expected, clipped, center, tiles) in [
+            (rgb555, rgb555, 0x0d415182, 0x994bb8db, 0xe06947f6, 0x7fe51ad7),
+            (rgb555, rgb565, 0x5f9f83e4, 0x5e2449f4, 0x94054264, 0x724ac729),
+            (rgb565, rgb555, 0xaa8777e2, 0x1dcbb40b, 0x71a3a0de, 0x3ef466d6),
+            (rgb565, rgb565, 0x97fcb4b8, 0x79a0d740, 0x20321311, 0x0856c785),
+            (rgb555, rgb24, 0xbad9d560, 0x63deb480, 0xef9c4990, 0x858decc7),
+            (rgb565, rgb24, 0xb1f70dc8, 0xd3b27904, 0x99375564, 0xd297f458),
+            (rgb555, rgb32, 0x4d5083e6, 0x39f76510, 0x605b1aa0, 0x726989ed),
+            (rgb565, rgb32, 0x46b1ff68, 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
+            (rgb24, rgb555, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (rgb24, rgb565, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (rgb24, rgb24, 0x7d396434, 0x32b547b5, 0xf15106eb, 0x94641401),
+            (rgb24, rgb32, 0xa91997d6, 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+            (rgb32, rgb555, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (rgb32, rgb565, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (rgb32, rgb24, 0x7d396434, 0x32b547b5, 0xf15106eb, 0x94641401),
+            (rgb32, rgb32, 0xa91997d6, 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
         ] {
             let mut hash = 0_u32;
             let mut both = 0_u32;
             let mut middle = 0_u32;
             let mut corners = 0_u32;
             for stripes in [false, true] {
-                let mut src = Surf::new(49, 48, depth, depth == 16 && rgb565, true, Vec::new());
+                let mut src = Surf::new(49, 48, depth, src565, true, Vec::new());
                 let mut seed = 123_u32;
                 for y in 0..48 {
                     for x in 0..49 {
                         seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
                         let pixel = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
-                        src.set(x, y, if depth == 16 && !rgb565 { pixel & 32767 } else { pixel });
+                        src.set(x, y, if depth == 16 && !src565 { pixel & 32767 } else { pixel });
                     }
                 }
                 let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
                     let mut g = Gdi::new();
-                    let mut dst = Slot::new(Surf::new(width, height, out, out == 16 && rgb565, true, Vec::new()));
+                    let mut dst = Slot::new(Surf::new(width, height, out, dst565, true, Vec::new()));
                     dst.mode = 4;
                     g.slots[0] = Some(dst);
                     g.slots[1] = Some(Slot::new(src.clone()));
@@ -3107,10 +3123,10 @@ fn large_halftone_extended_formats() {
                 apply(539, 432, false, true, (48, 48, 0), &mut both);
                 apply(784, 768, true, true, (48, 48, 0), &mut both);
             }
-            assert_eq!(middle, center, "center {depth} {out} {rgb565}");
-            assert_eq!(corners, tiles, "tiles {depth} {out} {rgb565}");
-            assert_eq!(both, clipped, "both axes {depth} {out} {rgb565}");
-            assert_eq!(hash, expected, "{depth} {out} {rgb565}");
+            assert_eq!(middle, center, "center {depth}:{src565} to {out}:{dst565}");
+            assert_eq!(corners, tiles, "tiles {depth}:{src565} to {out}:{dst565}");
+            assert_eq!(both, clipped, "both axes {depth}:{src565} to {out}:{dst565}");
+            assert_eq!(hash, expected, "{depth}:{src565} to {out}:{dst565}");
         }
     });
 }

@@ -1786,7 +1786,7 @@ impl Gdi {
             && scales.is_some()
             && ((src.bpp == 32 && dest.s.bpp == 32)
                 || (w <= sw.saturating_mul(8) && h <= sh.saturating_mul(8))
-                || (super::arch() == 32 && matches!((src.bpp, dest.s.bpp), (16, 24 | 32) | (24 | 32, 16))))
+                || (super::arch() == 32 && matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32)))
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && match src.bpp {
                 1 => src.pal.len() == 2,
