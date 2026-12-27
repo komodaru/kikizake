@@ -83,6 +83,16 @@ NATIVE_API_TESTS = {
             GetBitmapBits SetBitmapBits GdiFlush DeleteObject DeleteDC
         """,
     },
+    "tests/windows_ole_rounding.rs": {
+        "integer_limits_and_nearest_even": """
+            VarI1FromR4 VarUI1FromR4 VarI2FromR4 VarUI2FromR4
+            VarI4FromR4 VarUI4FromR4 VarI8FromR4 VarUI8FromR4
+            VarI1FromR8 VarUI1FromR8 VarI2FromR8 VarUI2FromR8
+            VarI4FromR8 VarUI4FromR8 VarI8FromR8 VarUI8FromR8
+        """,
+        "i8_limits_depend_on_source_type": "VarI8FromUI8 VarI8FromDec",
+        "signed_i8_binary_neighbors": "VarI8FromR4 VarI8FromR8",
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
