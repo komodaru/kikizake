@@ -361,7 +361,7 @@ enum Step {
     Refused([i32; 6]),
     /// strftime of the gmtime_r of this time: print the text and the length
     Dated(i64, &'static str),
-    /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff, and errno after it
+    /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff (mktime ignores it)
     Sought(i64, i32),
     /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
     Cramped(u8),
@@ -725,7 +725,7 @@ impl Keys {
 /// EOVERFLOW
 const OVERFLOW: i32 = 84;
 
-const CASES: [(&str, &[Step]); 293] = [
+const CASES: [(&str, &[Step]); 294] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -797,6 +797,7 @@ const CASES: [(&str, &[Step]); 293] = [
     ("timegm_errno", &[Step::Refused([0, 0, 0, 1, 0, 100]), Step::Refused([0, 0, 0, 1, 0, 70]), Step::Refused([0, 0, 0, 19, 0, 138]), Step::Refused([61, 0, 0, 1, 0, 1])]),
     ("timegm_edge_a", &[Step::Refused([60, 59, 23, 31, 11, -1]), Step::Refused([-60, 0, 0, 1, 0, 0]), Step::Refused([0, 60, 23, 31, 11, -1]), Step::Refused([0, -1, 0, 1, 0, 0])]),
     ("timegm_edge_b", &[Step::Refused([0, 0, 0, 1, 0, 2147483647]), Step::Refused([0, 0, 0, 1, 0, 2147481747]), Step::Refused([0, 0, 0, 1, 0, 2147481748]), Step::Refused([0, 0, 0, 1, 12, 2147481747])]),
+    ("timegm_edge_c", &[Step::Refused([0, 0, 0, 1, 12, 2147483647]), Step::Refused([61, 59, 23, 31, 11, -1]), Step::Refused([-3600, 0, 0, 1, 0, 0]), Step::Refused([-1, -1, 0, 1, 0, 0])]),
     ("strftime_seconds", &[Step::Sought(1735516799, 0), Step::Sought(1735516799, 3600), Step::Sought(-62009319600, 0), Step::Sought(-2208988801, 0)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
@@ -2074,14 +2075,7 @@ impl Code {
                 self.show(b"%d;");
             }
             Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0),
-            Step::Sought(time, offset) => {
-                self.call(Function::Error);
-                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
-                self.dated(time, "%s", 128, offset);
-                self.call(Function::Error);
-                self.put(&[0x8B, 0x30]); // mov esi, [rax]
-                self.show(b"%d;");
-            }
+            Step::Sought(time, offset) => self.dated(time, "%s", 128, offset),
             Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0),
             Step::Parent(path) => {
                 match path {
@@ -3535,9 +3529,8 @@ impl Run {
                 self.printed(&format!("{errno};"));
             }
             Step::Sought(time, _) => {
-                let answer = calendar::timegm(&calendar::broken_down(time));
-                let text = answer.unwrap_or(-1).to_string();
-                self.printed(&format!("[{text}]{};{};", text.len(), if answer.is_some() { OVERFLOW } else { 0 }));
+                let text = calendar::format_of("%s", &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
             }
             Step::Cramped(size) => {
                 let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));

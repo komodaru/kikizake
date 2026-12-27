@@ -75,12 +75,18 @@ pub fn seconds(fields: &Fields) -> i64 {
     days.saturating_mul(DAY).saturating_add(fields.hour.saturating_mul(3600)).saturating_add(fields.minute.saturating_mul(60)).saturating_add(fields.second)
 }
 
-/// what macOS's timegm answers, None where it gives -1: the minute the fields carry to
-/// (the seconds left out when they are out of range) must be in a year from 1900 to INT_MAX
+/// what macOS's timegm answers, None where it gives -1. The minute the fields carry to (the
+/// seconds left out when they are out of range), or else the whole time with the seconds
+/// carried too, must not be before 1900, and the year must fit tm_year
 pub fn timegm(fields: &Fields) -> Option<i64> {
+    let fits = |second| {
+        let year = broken_down(seconds(&Fields { second, ..*fields })).year.saturating_sub(1900);
+        (0..=i64::from(i32::MAX)).contains(&year)
+    };
     let second = if (0..60).contains(&fields.second) { fields.second } else { 0 };
-    let year = broken_down(seconds(&Fields { second, ..*fields })).year;
-    (1900..=i64::from(i32::MAX)).contains(&year).then(|| seconds(fields))
+    let time = seconds(fields);
+    let held = broken_down(time).year.saturating_sub(1900) <= i64::from(i32::MAX);
+    (held && (fits(second) || fits(fields.second))).then_some(time)
 }
 
 /// the ISO 8601 week: its year and number (the week of a day is the week of its Thursday)
