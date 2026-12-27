@@ -222,6 +222,10 @@ pub enum Rs {
     SpecularEnable,
     FogColor,
     LastPixel,
+    FogStart,
+    FogEnd,
+    FogDensity,
+    FogVertexMode,
 }
 
 impl Rs {
@@ -244,6 +248,10 @@ impl Rs {
             Rs::SpecularEnable => 29,
             Rs::FogColor => 34,
             Rs::LastPixel => 16,
+            Rs::FogStart => 36,
+            Rs::FogEnd => 37,
+            Rs::FogDensity => 38,
+            Rs::FogVertexMode => 140,
         }
     }
 }
@@ -413,6 +421,9 @@ pub struct D3d7 {
     dev: Option<Device>,
     rs: std::collections::BTreeMap<i64, u32>,
 }
+
+/// the front end's screen position of a D3DFVF_XYZ vertex is its exact place plus this, in f32
+const XYZ_NUDGE: f32 = 1.0e-6;
 
 /// The executor stores a LONG coordinate in a TL vertex as FLOAT pixels.
 fn px16(v: i64) -> Res<f32> {
@@ -657,7 +668,7 @@ impl D3d7 {
                 }
             }
             "d3ddev" => return self.make_device(op, out),
-            "d3dviewport" | "d3drs" | "d3dclear" | "d3dtri" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
+            "d3dviewport" | "d3drs" | "d3dclear" | "d3dtri" | "d3dxyz" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
             _ => return Ok(false),
         }
         Ok(true)
@@ -846,7 +857,7 @@ impl D3d7 {
                 }
                 let st = States::read(self)?;
                 let d = self.dev.as_mut().ok_or(Fail::Bad)?;
-                let tri = Tri { v: [v[0], v[1], v[1]], c: [c, c1, c1], spec: [0; 3], z: 0.5 };
+                let tri = Tri { v: [v[0], v[1], v[1]], c: [c, c1, c1], spec: [0; 3], z: 0.5, nudge: 0.0 };
                 let col = |x: u32| bgra(if st.flat { c } else { x });
                 let clip = d.viewport.unwrap_or(Clip { l: 0, t: 0, r: d.rt.w, b: d.rt.h });
                 let writes = match d.family {
@@ -902,6 +913,46 @@ impl D3d7 {
                 };
                 paint(d, &st, &tri, &writes)?;
             }
+            // (the case's x and y in 64ths are, on an 8 x 8 target under the identity transforms,
+            // whole 16ths of a pixel: the triangle is the screen space one, each vertex with the
+            // front end's fog factor as its specular alpha)
+            "d3dxyz" => {
+                let c = n32(op, 1)?;
+                if t.len() != 11 {
+                    return Err(Fail::Bad);
+                }
+                if ver.is_none_or(|v| v != DrawVer::V7) {
+                    out.push("nodev".into());
+                    return Ok(true);
+                }
+                let st = States::read(self)?;
+                let mode = self.rs(Rs::FogVertexMode);
+                let [start, end, density] = [Rs::FogStart, Rs::FogEnd, Rs::FogDensity].map(|s| f32::from_bits(self.rs(s)));
+                let d = self.dev.as_mut().ok_or(Fail::Bad)?;
+                if (d.rt.w, d.rt.h) != (8, 8) {
+                    return Err(Fail::Bad);
+                }
+                let mut v = [(0i64, 0i64); 3];
+                let mut spec = [0u32; 3];
+                for (k, (p, s)) in v.iter_mut().zip(&mut spec).enumerate() {
+                    *p = (vertex_coord(op, 2 + 3 * k)? + 64, 64 - vertex_coord(op, 3 + 3 * k)?);
+                    let z = n(op, 4 + 3 * k)? as f32 / 1000.0;
+                    if !(0.0..=1.0).contains(&z) {
+                        return Err(Fail::Bad);
+                    }
+                    hit(clause::D3D7_VFOG);
+                    *s = u32::from(vertex_fog(mode, [start, end, density], z)?) << 24;
+                }
+                // (MEASURED d3d7shade vfog-*: the RGB and MMX devices; no other is asked)
+                if !matches!(d.family, Family::Soft { .. }) || st.fill != Fill::Solid {
+                    return Err(Fail::Bad);
+                }
+                // (the front end's vertices at depth 0 and 1 are drawn; no z-buffer is asked)
+                if d.rt.depth.is_some() {
+                    return Err(Fail::Bad);
+                }
+                draw_tri(d, &st, &Tri { v, c: [c; 3], spec, z: 0.5, nudge: XYZ_NUDGE })?;
+            }
             "d3dtri" => {
                 let c = colors(t.get(1).ok_or(Fail::Bad)?)?;
                 let mut v = [(0i64, 0i64); 3];
@@ -925,7 +976,7 @@ impl D3d7 {
                 }
                 let st = States::read(self)?;
                 let d = self.dev.as_mut().ok_or(Fail::Bad)?;
-                draw_tri(d, &st, &Tri { v, c, spec, z })?;
+                draw_tri(d, &st, &Tri { v, c, spec, z, nudge: 0.0 })?;
             }
             "d3dfill" | "d3ddump" | "d3dzdump" => {
                 let seed = if t[0] == "d3dfill" { Some(n32(op, 1)?) } else { None };
@@ -968,6 +1019,21 @@ impl D3d7 {
         }
         Ok(true)
     }
+}
+
+/// the fog factor (255: the vertex's own colour) FOGVERTEXMODE gives a vertex at view depth z:
+/// D3DFOG_EXP (1), D3DFOG_EXP2 (2) or D3DFOG_LINEAR (3), rounded to the nearest of 255 steps with
+/// ties to even; linear compares with the start first, so a start past the end holds too
+pub fn vertex_fog(mode: u32, [start, end, density]: [f32; 3], z: f32) -> Res<u8> {
+    let part = match mode {
+        1 => (-density * z).exp(),
+        2 => (-(density * z) * (density * z)).exp(),
+        3 if z < start => 1.0,
+        3 if z > end => 0.0,
+        3 => (end - z) / (end - start),
+        _ => return Err(Fail::Bad),
+    };
+    Ok((part * 255.0).round_ties_even().clamp(0.0, 255.0) as u8)
 }
 
 /// Clear of the target (and z-buffer) in rectangle r (None: all)
@@ -1044,6 +1110,8 @@ struct Tri {
     c: [u32; 3],
     spec: [u32; 3],
     z: f32,
+    /// what the front end adds to a D3DFVF_XYZ vertex's screen x and y (0 for a TL vertex)
+    nudge: f32,
 }
 
 /// the render states a triangle is drawn with, parsed
@@ -1644,7 +1712,7 @@ fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64
                 Col::Unit { rgb: hal_mix(st, [r, g, b], [sr, sg, sb], sa), alpha: Some(Alpha::Vertex(alpha)) }
             }
         };
-        out.push(Write { k, x: px, y: py, c: col, offset: 0 });
+        out.push(Write { k, x: px, y: py, c: col, offset: 0, fog: None });
     }
     Ok(out)
 }
@@ -1798,7 +1866,7 @@ fn soft_line(st: &States, e: [(i64, i64); 2], c: [[u8; 4]; 2], w: i64, h: i64) -
         if let Some(k) = at(x, y, w, h)? {
             let rgb = [r, g, b].map(|v| Fix88(u32::from(v)));
             let color = Col::Words { rgb, alpha: Some(a) };
-            out.push(Write { k, x, y, c: color, offset: 0 });
+            out.push(Write { k, x, y, c: color, offset: 0, fog: None });
         }
         Ok(())
     };
@@ -1859,7 +1927,7 @@ fn line_writes(family: Family, st: &States, ends: [((i64, i64), [u8; 4], [u8; 4]
                     Some(p) => Alpha::Interpolated(p.at(x, y)?.clamp(0.0, 1.0)),
                     None => Alpha::Vertex(aa),
                 };
-                out.push(Write { k, x, y, c: Col::Unit { rgb: mix, alpha: Some(alpha) }, offset: 0 });
+                out.push(Write { k, x, y, c: Col::Unit { rgb: mix, alpha: Some(alpha) }, offset: 0, fog: None });
             }
         }
     }
@@ -2305,7 +2373,7 @@ fn ramp_writes(spans: &mut crate::model::ramp::Spans, heap: &mut Heap, st: &Stat
             }
         };
         let [cb, cg, cr] = q.c.map(|v| Fix88(u32::from(v)));
-        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [cr, cg, cb], alpha: None }, offset });
+        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [cr, cg, cb], alpha: None }, offset, fog: None });
     }
     Ok(out)
 }
@@ -2313,7 +2381,7 @@ fn ramp_writes(spans: &mut crate::model::ramp::Spans, heap: &mut Heap, st: &Stat
 /// the covered pixels of a target w wide, row by row, their colours left to shade()
 fn cover_writes(cover: &[bool], w: i64) -> Vec<Write> {
     let w = usize::try_from(w).unwrap_or(1).max(1);
-    cover.iter().enumerate().filter(|&(_, &c)| c).map(|(k, _)| Write { k, x: i64::try_from(k % w).unwrap_or(0), y: i64::try_from(k / w).unwrap_or(0), c: Col::Tri, offset: 0 }).collect()
+    cover.iter().enumerate().filter(|&(_, &c)| c).map(|(k, _)| Write { k, x: i64::try_from(k % w).unwrap_or(0), y: i64::try_from(k / w).unwrap_or(0), c: Col::Tri, offset: 0, fog: None }).collect()
 }
 
 /// one pixel a primitive writes: its index in the target, its column and row as walked (a
@@ -2326,6 +2394,8 @@ struct Write {
     c: Col,
     /// Store offset from the addressed pixel's first byte.
     offset: i8,
+    /// the vertex fog factor here, where it changes across the triangle
+    fog: Option<u32>,
 }
 
 /// the colour a written pixel carries
@@ -2359,7 +2429,7 @@ fn soft_writes(st: &States, tri: &Tri, w: i64, h: i64, fmt: Fmt) -> Res<Vec<Writ
         // −4096..4095, past 2048 pixels too, and past it (the front end's clip at the guard band
         // leaves the pixels in the target as the walk of the whole triangle has them); past 2^20
         // pixels not asked)
-        Ok(crate::model::d3dim::Vert { x: px16(tri.v[i].0)?, y: px16(tri.v[i].1)?, c: [ch(0), ch(8), ch(16), ch(24)] })
+        Ok(crate::model::d3dim::Vert { x: px16(tri.v[i].0)? + tri.nudge, y: px16(tri.v[i].1)? + tri.nudge, c: [ch(0), ch(8), ch(16), ch(24)] })
     };
     let clip = crate::model::d3dim::Clip { l: 0, t: 0, r: w, b: h };
     let gouraud = !st.flat;
@@ -2376,20 +2446,33 @@ fn soft_writes(st: &States, tri: &Tri, w: i64, h: i64, fmt: Fmt) -> Res<Vec<Writ
     } else {
         hit(clause::D3D7_FLAT);
     }
+    // (MEASURED d3d7shade vfog-*: factors that differ walk as a colour channel does)
+    let factor = tri.spec.map(|s| u8::try_from(s >> 24).unwrap_or(u8::MAX));
+    let [f0, f1, f2] = factor;
+    let fogs = if st.fog.is_some() && gouraud && (f0 != f1 || f0 != f2) {
+        let mut v = [vert(0)?, vert(1)?, vert(2)?];
+        for (v, f) in v.iter_mut().zip(factor) {
+            v.c = [f; 4];
+        }
+        crate::model::d3dim::raster(v, clip, true)?
+    } else {
+        None
+    };
     let walker = r.walker;
     match walker {
         crate::model::d3dim::Walker::NoClip => hit(clause::D3D7_TRI),
         crate::model::d3dim::Walker::Clip => hit(clause::D3D7_TRI_GUARD),
     }
     let mut out = Vec::with_capacity(r.px.len());
-    for q in &r.px {
+    for (n, q) in r.px.iter().enumerate() {
         // Writes past the last row are outside the dumped surface (d3d7spill0..2).
         let (k, offset) = match walked(q.x, q.y, w, h, fmt)? {
             Walked::In { k, offset } => (k, offset),
             Walked::Padding | Walked::PastEnd => continue,
         };
         let f = |i: usize| Fix88(u32::from(q.c[i]));
-        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [f(2), f(1), f(0)], alpha: None }, offset });
+        let fog = fogs.as_ref().and_then(|r| r.px.get(n)).map(|p| u32::from(p.c[0] >> 8));
+        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [f(2), f(1), f(0)], alpha: None }, offset, fog });
     }
     let all = out.len() == usize::try_from(w * h).unwrap_or(0);
     if walker == crate::model::d3dim::Walker::Clip && all {
@@ -2534,7 +2617,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                         // floats rounded
                         if let Some(fc) = st.fog {
                             hit(clause::D3D7_FOG);
-                            let (f, fv) = (tri.spec[0] >> 24, fc >> sh & 255);
+                            let (f, fv) = (wr.fog.unwrap_or(tri.spec[0] >> 24), fc >> sh & 255);
                             c = match family {
                                 Family::Soft { .. } | Family::Ramp => fog_channel_soft(c, f, fv),
                                 Family::Hw { .. } => fog_channel_hw(c, f, fv),
