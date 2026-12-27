@@ -29,7 +29,7 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 2; m++) for (t = 0; t < 6; t++) for (z = 0; z < 5; z++) {
+    for (m = 1; m < 2; m++) for (t = 2; t < 3; t++) for (z = 2; z < 3; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
@@ -41,7 +41,7 @@ void entry(void) {
         GdipRotateWorldTransform(g, WORLDS[t][2], 0);
         GdipScaleWorldTransform(g, WORLDS[t][3], WORLDS[t][4], 0);
         st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, 0, 0, 0);
-        for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
+        (void)sum; for (i = 0; i < 48 * 40; i++) if (canvas[i]) { say("p "); say_hex((DWORD)i); say(" "); say_hex(canvas[i]); end_line(); }
         say("r "); say_hex((DWORD)(m << 16 | t << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
