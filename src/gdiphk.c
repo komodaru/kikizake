@@ -30,7 +30,7 @@ static void paint(DWORD *to, GPOBJ font, GPOBJ format, int hint, const U16 *text
 }
 
 void entry(void) {
-    static const U16 *const NAMES[3] = {u"MS Gothic", u"Tahoma", u"Arial"};
+    static const U16 *const NAMES[3] = {u"MS Gothic", u"Microsoft Sans Serif", u"Segoe UI"};
     static const REAL SIZES[6] = {0x41300000, 0x41400000, 0x41600000, 0x41800000, 0x41c00000, 0x42100000};
     static const int HINTS[5] = {0, 1, 3, 4, 5};
     static const U16 *const WITH[5] = {u"&File gq", u"Sa&ve as", u"Ai&gl &q", u"A&&B &C", u"Ex&it\nO&pen"};
