@@ -255,7 +255,8 @@ jobs:
           retention-days: 30
 
   # The answers are imported at this run's commit, then each one is copied onto the newest main
-  # only if its sources there are still the same (one that changed since waits for a later run).
+  # only if its sources and original recorded package are still the same, and main's
+  # current promotion policy accepts it. A changed record is kept for its own run.
   golden:
     needs: windows
     if: github.event_name != 'pull_request'
@@ -281,15 +282,19 @@ jobs:
             git worktree add -q --detach "$M" FETCH_HEAD
             took=
             while read -r n; do
-              # (main's script decides: this run's commit may be older than the rule)
-              if python3 "$M/runner/golden.py" erases "$n" "$M/golden/$n/stdout.txt" "golden/$n/stdout.txt"; then
-                echo "$n: measured without an audio endpoint, main's answer is kept"
-              elif [ "$(cat "golden/$n/src")" = "$(python3 "$M/runner/golden.py" src "$n")" ]; then
-                rm -rf "$M/golden/$n" && cp -r "golden/$n" "$M/golden/$n"
-                took="$took $n"
-              else
-                echo "$n: its sources changed on main since ${GITHUB_SHA::7}, left for a later run"
+              # Main's script owns the copy, source check and complete-package lease.
+              # An older run or a failed/missing guard cannot authorize a replacement.
+              if ! decision=$(python3 "$M/runner/golden.py" promote "$n" "$PWD/golden/$n" "$GITHUB_SHA"); then
+                echo "$n: promotion command failed; refusing to commit" >&2
+                exit 1
               fi
+              case "$decision" in
+                0) took="$took $n" ;;
+                1) echo "$n: measured without an audio endpoint, main's answer is kept" ;;
+                2) echo "$n: its sources changed on main since ${GITHUB_SHA::7}, left for a later run" ;;
+                3) echo "$n: its recorded package changed since the run, main's answer is kept" ;;
+                *) echo "$n: invalid promotion decision; refusing to commit" >&2; exit 1 ;;
+              esac
             done < "$RUNNER_TEMP/imported"
             git -C "$M" add golden
             if git -C "$M" diff --cached --quiet; then echo "no change"; exit 0; fi
