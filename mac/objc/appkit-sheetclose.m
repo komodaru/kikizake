@@ -140,6 +140,10 @@ static int step;
     [window makeKeyAndOrderFront:0];
     held = [[NSObject alloc] init];
     [[NSApplication sharedApplication] activateIgnoringOtherApps:1];
+    // (the first alert asks the icon service for its picture; asked for the first time from within
+    // performClose: it never got an answer, so ask once here)
+    [[[NSAlert alloc] init] release];
+    say("warmed\n");
     // (in the common modes, so that a sheet that keeps a loop of its own still lets the steps run)
     NSTimer *timer = [NSTimer timerWithTimeInterval:1.0 target:self selector:@selector(step:) userInfo:0 repeats:1];
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSRunLoopCommonModes];
