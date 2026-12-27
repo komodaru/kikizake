@@ -3395,6 +3395,8 @@ struct Run {
     shown: Vec<u8>,
     status: u32,
     errno: u32,
+    /// whether syslog was called
+    logged: bool,
     /// the descriptors that are the pipe
     pipe: Vec<u8>,
     /// what stdout holds back
@@ -3969,8 +3971,13 @@ impl Run {
                 let apple = [b"executable_path=".as_slice(), DIRECTORY].concat();
                 self.write(1, apple.get(..usize::from(count)).unwrap_or(&apple));
             }
-            // (nothing reaches the process: no output, and errno stays)
-            Step::Syslog(..) => {}
+            // (nothing is written to the process's descriptors; the first call leaves EINVAL,
+            // the later ones keep errno)
+            Step::Syslog(..) => {
+                if !std::mem::replace(&mut self.logged, true) {
+                    self.errno = EINVAL;
+                }
+            }
             Step::Errno => self.status = self.status.wrapping_add(self.errno),
             Step::BadWrite => self.errno = EBADF,
             Step::Seek => self.errno = ESPIPE,
@@ -5133,7 +5140,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, output: None, failed: [false; 2], input: Vec::new(), taken: 0 };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, logged: false, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, output: None, failed: [false; 2], input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));
