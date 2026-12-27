@@ -73,6 +73,151 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_threading_api.rs": {
+        "threading_ansi_and_ex_creation_variants_roundtrip": """
+            CreateEventA CreateEventExA CreateEventExW CreateEventW CreateMutexA CreateMutexExA CreateMutexExW
+            CreateSemaphoreA CreateSemaphoreExA CreateSemaphoreExW CreateTimerQueue CreateWaitableTimerA
+            CreateWaitableTimerExA CreateWaitableTimerExW DeleteTimerQueue OpenEventA OpenWaitableTimerA
+            PulseEvent ReleaseMutex SetEvent SetTimerQueueTimer Sleep WaitForSingleObject WinExec
+        """,
+        "threading_boundary_descriptors_and_private_namespaces_isolate_objects": """
+            AddIntegrityLabelToBoundaryDescriptor AddSIDToBoundaryDescriptor ClosePrivateNamespace
+            CreateBoundaryDescriptorA CreateBoundaryDescriptorW CreateEventW CreatePrivateNamespaceA
+            CreatePrivateNamespaceW DeleteBoundaryDescriptor OpenPrivateNamespaceA OpenPrivateNamespaceW
+        """,
+        "threading_callback_return_tls2_and_policy_functions": """
+            CloseThreadpoolWork CreateMutexW CreateSemaphoreW CreateThreadpoolWork DeleteCriticalSection
+            EnterCriticalSection FlsAlloc FlsGetValue2 FlsSetValue FreeLibraryWhenCallbackReturns
+            GetCurrentProcess InitializeCriticalSection LeaveCriticalSection
+            LeaveCriticalSectionWhenCallbackReturns QueryProtectedPolicy ReleaseMutex
+            ReleaseMutexWhenCallbackReturns ReleaseSemaphoreWhenCallbackReturns SetProcessDEPPolicy
+            SetProcessDynamicEHContinuationTargets SetProcessDynamicEnforcedCetCompatibleRanges
+            SetProtectedPolicy SubmitThreadpoolWork TlsAlloc TlsGetValue2 TlsSetValue TryEnterCriticalSection
+            WaitForSingleObject WaitForThreadpoolWorkCallbacks
+        """,
+        "threading_create_join_describe_and_measure_threads": """
+            CreateThread GetCurrentProcess GetCurrentProcessId GetCurrentThread GetCurrentThreadId
+            GetExitCodeThread GetThreadDescription GetThreadId GetThreadPriority GetThreadPriorityBoost
+            GetThreadTimes OpenThread ResumeThread SetThreadDescription SetThreadPriority SetThreadPriorityBoost
+            Sleep SleepEx SuspendThread SwitchToThread WaitForSingleObject
+        """,
+        "threading_create_process_genuine_child_exit_codes": """
+            CreateProcessA CreateProcessAsUserA CreateProcessAsUserW CreateProcessW CreateProcessWithLogonW
+            CreateProcessWithTokenW CreateRemoteThread CreateRemoteThreadEx DeleteProcThreadAttributeList
+            FlushProcessWriteBuffers GetCurrentProcess GetCurrentProcessId GetCurrentThread GetExitCodeProcess
+            GetPriorityClass GetProcessAffinityMask GetProcessId GetProcessIdOfThread GetProcessPriorityBoost
+            GetProcessShutdownParameters GetProcessTimes GetProcessVersion GetStartupInfoW
+            InitializeProcThreadAttributeList OpenProcess SetPriorityClass SetProcessPriorityBoost
+            SetProcessShutdownParameters TerminateProcess UpdateProcThreadAttribute WaitForSingleObject
+        """,
+        "threading_critical_sections_events_mutexes_and_semaphores_interlock": """
+            CreateEventW CreateMutexW CreateSemaphoreW CreateThread DeleteCriticalSection EnterCriticalSection
+            GetExitCodeThread InitializeCriticalSection InitializeCriticalSectionAndSpinCount
+            InitializeCriticalSectionEx LeaveCriticalSection OpenEventW OpenMutexW OpenSemaphoreW ReleaseMutex
+            ReleaseSemaphore ResetEvent SetCriticalSectionSpinCount SetEvent TryEnterCriticalSection
+            WaitForMultipleObjects WaitForSingleObject
+        """,
+        "threading_exit_thread_inside_worker_and_exit_process_inside_child": """
+            CreateProcessW CreateThread ExitProcess ExitThread GetExitCodeProcess GetExitCodeThread
+            WaitForSingleObject
+        """,
+        "threading_init_once_executes_exactly_once_under_racing": """
+            CreateThread InitOnceBeginInitialize InitOnceComplete InitOnceExecuteOnce InitOnceInitialize
+            WaitForMultipleObjects
+        """,
+        "threading_legacy_execution_and_misc_genuine_outcomes": """
+            AttachThreadInput CloseThreadpool CloseThreadpoolWork CreateThread CreateThreadpool
+            CreateThreadpoolWork GetCurrentProcess GetCurrentThreadId GetExitCodeThread GetProcessAffinityMask
+            GetProcessHandleFromHwnd GetProcessMitigationPolicy QueryProtectedPolicy
+            QueryThreadpoolStackInformation QueueUserWorkItem ResumeThread SetProcessAffinityMask
+            SetProcessMitigationPolicy SetProcessRestrictionExemption SetThreadStackGuarantee
+            SetThreadpoolStackInformation Sleep SubmitThreadpoolWork TerminateThread WaitForSingleObject
+            WaitForThreadpoolWorkCallbacks Wow64SetThreadDefaultGuestMachine Wow64SuspendThread
+        """,
+        "threading_mmcss_registration_and_thread_ordering_groups": """
+            AvQuerySystemResponsiveness AvRevertMmThreadCharacteristics AvRtCreateThreadOrderingGroup
+            AvRtCreateThreadOrderingGroupExA AvRtCreateThreadOrderingGroupExW AvRtDeleteThreadOrderingGroup
+            AvRtJoinThreadOrderingGroup AvRtLeaveThreadOrderingGroup AvRtWaitOnThreadOrderingGroup
+            AvSetMmMaxThreadCharacteristicsA AvSetMmMaxThreadCharacteristicsW AvSetMmThreadCharacteristicsA
+            AvSetMmThreadCharacteristicsW AvSetMmThreadPriority
+        """,
+        "threading_processor_topology_numa_and_machine_facts": """
+            GetActiveProcessorCount GetActiveProcessorGroupCount GetCurrentProcess GetCurrentProcessorNumber
+            GetCurrentProcessorNumberEx GetCurrentThread GetCurrentThreadStackLimits GetGuiResources
+            GetMachineTypeAttributes GetMaximumProcessorCount GetMaximumProcessorGroupCount
+            GetNumaAvailableMemoryNode GetNumaAvailableMemoryNodeEx GetNumaHighestNodeNumber
+            GetNumaNodeNumberFromHandle GetNumaNodeProcessorMask GetNumaNodeProcessorMask2
+            GetNumaNodeProcessorMaskEx GetNumaProcessorNode GetNumaProcessorNodeEx GetNumaProximityNode
+            GetNumaProximityNodeEx GetProcessGroupAffinity GetProcessHandleCount GetProcessIoCounters
+            GetStartupInfoA GetSystemTimes GetThreadGroupAffinity GetThreadIOPendingFlag
+            GetThreadIdealProcessorEx IsImmersiveProcess IsProcessCritical IsProcessorFeaturePresent
+            IsThreadAFiber IsWow64Process IsWow64Process2 QueryFullProcessImageNameA QueryFullProcessImageNameW
+            SetThreadAffinityMask SetThreadGroupAffinity SetThreadIdealProcessor SetThreadIdealProcessorEx
+        """,
+        "threading_rtwq_work_queues_execute_genuine_callbacks": """
+            CreateEventW RtwqAddPeriodicCallback RtwqAllocateSerialWorkQueue RtwqAllocateWorkQueue
+            RtwqBeginRegisterWorkQueueWithMMCSS RtwqBeginUnregisterWorkQueueWithMMCSS RtwqCancelDeadline
+            RtwqCancelWorkItem RtwqCreateAsyncResult RtwqEndRegisterWorkQueueWithMMCSS
+            RtwqGetWorkQueueMMCSSClass RtwqGetWorkQueueMMCSSPriority RtwqGetWorkQueueMMCSSTaskId
+            RtwqInvokeCallback RtwqJoinWorkQueue RtwqLockPlatform RtwqLockSharedWorkQueue RtwqLockWorkQueue
+            RtwqPutWaitingWorkItem RtwqPutWorkItem RtwqRegisterPlatformEvents RtwqRegisterPlatformWithMMCSS
+            RtwqRemovePeriodicCallback RtwqScheduleWorkItem RtwqSetDeadline RtwqSetDeadline2 RtwqSetLongRunning
+            RtwqShutdown RtwqStartup RtwqUnjoinWorkQueue RtwqUnlockPlatform RtwqUnlockWorkQueue
+            RtwqUnregisterPlatformEvents RtwqUnregisterPlatformFromMMCSS SetEvent Sleep
+        """,
+        "threading_srw_condition_variables_address_waits_and_barriers": """
+            AcquireSRWLockExclusive AcquireSRWLockShared CreateEventW CreateThread DeleteCriticalSection
+            DeleteSynchronizationBarrier EnterCriticalSection EnterSynchronizationBarrier GetExitCodeThread
+            InitializeConditionVariable InitializeCriticalSection InitializeSRWLock
+            InitializeSynchronizationBarrier LeaveCriticalSection ReleaseSRWLockExclusive ReleaseSRWLockShared
+            SignalObjectAndWait Sleep SleepConditionVariableCS SleepConditionVariableSRW
+            TryAcquireSRWLockExclusive TryAcquireSRWLockShared WaitForSingleObject WaitOnAddress
+            WakeAllConditionVariable WakeByAddressAll WakeByAddressSingle WakeConditionVariable
+        """,
+        "threading_thread_pool_work_timer_wait_and_io_execute_callbacks": """
+            CallbackMayRunLong CancelThreadpoolIo CloseThreadpool CloseThreadpoolCleanupGroup
+            CloseThreadpoolCleanupGroupMembers CloseThreadpoolIo CloseThreadpoolTimer CloseThreadpoolWait
+            CloseThreadpoolWork CreateEventW CreateThreadpool CreateThreadpoolCleanupGroup CreateThreadpoolIo
+            CreateThreadpoolTimer CreateThreadpoolWait CreateThreadpoolWork
+            DisassociateCurrentThreadFromCallback IsThreadpoolTimerSet SetEvent SetEventWhenCallbackReturns
+            SetThreadpoolThreadMaximum SetThreadpoolThreadMinimum SetThreadpoolTimer SetThreadpoolTimerEx
+            SetThreadpoolWait SetThreadpoolWaitEx Sleep StartThreadpoolIo SubmitThreadpoolWork
+            TrySubmitThreadpoolCallback WaitForSingleObject WaitForThreadpoolIoCallbacks
+            WaitForThreadpoolTimerCallbacks WaitForThreadpoolWaitCallbacks
+        """,
+        "threading_tls_fls_fibers_and_apc_roundtrips": """
+            ConvertFiberToThread ConvertThreadToFiber ConvertThreadToFiberEx CreateFiber CreateFiberEx
+            DeleteFiber FlsAlloc FlsFree FlsGetValue FlsSetValue GetCurrentThreadId InitializeSListHead
+            InterlockedFlushSList InterlockedPopEntrySList InterlockedPushEntrySList InterlockedPushListSListEx
+            OpenThread QueryDepthSList QueueUserAPC QueueUserAPC2 SleepEx SwitchToFiber TlsAlloc TlsFree
+            TlsGetValue TlsSetValue
+        """,
+        "threading_tokens_process_information_and_cpu_sets": """
+            GetCurrentProcess GetCurrentThread GetProcessDEPPolicy GetProcessDefaultCpuSetMasks
+            GetProcessDefaultCpuSets GetProcessInformation GetProcessMitigationPolicy GetProcessWorkingSetSize
+            GetThreadInformation GetThreadSelectedCpuSetMasks GetThreadSelectedCpuSets OpenProcessToken
+            OpenThreadToken QueryProcessAffinityUpdateMode SetProcessAffinityUpdateMode
+            SetProcessDefaultCpuSetMasks SetProcessDefaultCpuSets SetProcessInformation SetProcessWorkingSetSize
+            SetThreadInformation SetThreadSelectedCpuSetMasks SetThreadSelectedCpuSets SetThreadToken
+        """,
+        "threading_ums_lifecycle_and_genuine_scheduling_roundtrip": """
+            CreateRemoteThreadEx CreateThread CreateUmsCompletionList CreateUmsThreadContext
+            DeleteUmsCompletionList DeleteUmsThreadContext DequeueUmsCompletionListItems EnterUmsSchedulingMode
+            ExecuteUmsThread GetCurrentProcess GetCurrentThread GetCurrentUmsThread GetNextUmsListItem
+            GetUmsCompletionListEvent GetUmsSystemThreadInformation InitializeProcThreadAttributeList
+            QueryUmsThreadInformation SetUmsThreadInformation Sleep UmsThreadYield UpdateProcThreadAttribute
+        """,
+        "threading_wait_variants_and_delayed_execution": """
+            CreateEventW GetCurrentProcess RegisterWaitForSingleObject ResetEvent SetEvent Sleep UnregisterWait
+            UnregisterWaitEx WaitForInputIdle WaitForMultipleObjects WaitForMultipleObjectsEx
+            WaitForSingleObjectEx
+        """,
+        "threading_waitable_timers_and_timer_queues_fire_genuinely": """
+            CancelTimerQueueTimer CancelWaitableTimer ChangeTimerQueueTimer CreateTimerQueue
+            CreateTimerQueueTimer CreateWaitableTimerW DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer
+            OpenWaitableTimerW SetWaitableTimer SetWaitableTimerEx Sleep WaitForSingleObject
+        """,
+    },
     "tests/windows_system_information_api.rs": {
         "system_info_version_time_and_memory_queries_execute": """
             GetSystemInfo GetNativeSystemInfo GetSystemTime GetLocalTime GetSystemTimeAsFileTime
