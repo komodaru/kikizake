@@ -5,16 +5,20 @@
     runner/golden.py import <run dir>   <run dir>/<name>/{stdout.txt,exit} -> golden/<name>/
     runner/golden.py verify <golden dir> [suite ...]   validate all required references
     runner/golden.py src <name>         the sha256 of an executor's sources
+    runner/golden.py promote <name> <staged dir> <capture commit>
+                                        promote a complete staged answer using the current checkout's policy
     runner/golden.py erases <name> <recorded> <measured>
                                         succeed if <measured> must not replace <recorded>
 
 src covers the case file, build script and all linked runner modules and headers.
 Every registered reset participates even in suites with no operations from its module.
 """
+from enum import IntEnum
 import hashlib
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -87,6 +91,75 @@ def reference_error(directory, digest):
     return measurement_error(directory)
 
 
+class Promotion(IntEnum):
+    COPIED = 0
+    AUDIO_ENDPOINT = 1
+    STALE_SOURCE = 2
+    CHANGED_RECORD = 3
+
+
+def golden_tree(commit, name):
+    """The complete committed package (including absence), not a stdout-only lease."""
+    path = f"golden/{name}"
+    result = subprocess.run(
+        ["git", "ls-tree", commit, "--", path],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout
+    if not result:
+        return None
+    match = re.fullmatch(r"040000 tree ([0-9a-f]{40})\t" + re.escape(path) + r"\n", result)
+    if not match:
+        raise ValueError(f"unexpected golden tree entry for {path}")
+    return match[1]
+
+
+def promote(name, staged, capture):
+    """Install only on the *latest* detached main checkout after all checks.
+
+    A capture is from the original run's sources, not from latest main.
+    Its package may no longer be the newest even when those sources match.
+    This operation is called again after each fetch/non-fast-forward retry.
+    Errors are failures, not permission to replace a recorded answer.
+    """
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*-(32|64)", name):
+        raise ValueError("invalid executor name")
+    if not re.fullmatch(r"[0-9a-f]{40}", capture):
+        raise ValueError("invalid capture commit")
+    # ls-tree errors (including an unavailable capture commit) propagate.
+    # A changed/added/deleted package may hold newer verified evidence.
+    if golden_tree(capture, name) != golden_tree("HEAD", name):
+        return Promotion.CHANGED_RECORD
+    # A detached worktree starts clean. Also keep any package that has
+    # already changed locally (including a duplicate/staged import).
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain=v1", "--untracked-files=all", "--", f"golden/{name}"],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout
+    if dirty:
+        return Promotion.CHANGED_RECORD
+    digest = src_hash(name)
+    if read(os.path.join(staged, "src")) != digest:
+        return Promotion.STALE_SOURCE
+    error = measurement_error(staged)
+    if error:
+        raise ValueError(f"{name}: {error}")
+    if set(os.listdir(staged)) != {"stdout.txt", "exit", "src"}:
+        raise ValueError(f"{name}: unexpected staged package")
+    if any(not os.path.isfile(os.path.join(staged, f)) or os.path.islink(os.path.join(staged, f))
+           for f in ("stdout.txt", "exit", "src")):
+        raise ValueError(f"{name}: invalid staged member")
+    out = os.path.join(GOLDEN, name)
+    # This is the current main's guard, even if the old run's import had none.
+    if erases_audio(name, os.path.join(out, "stdout.txt"), os.path.join(staged, "stdout.txt")):
+        return Promotion.AUDIO_ENDPOINT
+    # All policy decisions and validations are complete. A copy failure
+    # also aborts the workflow before its detached worktree can be pushed.
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    shutil.copytree(staged, out)
+    return Promotion.COPIED
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["stale"] and len(a) == 2:
@@ -128,6 +201,8 @@ if __name__ == "__main__":
                     errors.append(f"{name}: {error}")
         if errors:
             sys.exit("\n".join(errors))
+    elif a[:1] == ["promote"] and len(a) == 4:
+        print(int(promote(*a[1:])))
     elif a[:1] == ["erases"] and len(a) == 4:
         sys.exit(0 if erases_audio(*a[1:]) else 1)
     elif a[:1] == ["src"] and len(a) == 2:
