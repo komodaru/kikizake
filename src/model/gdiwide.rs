@@ -53,6 +53,55 @@ fn floor_div(value: i128, divisor: i128) -> i128 {
     value.div_euclid(divisor)
 }
 
+/// v (7 - 4 sqrt 2) / 6 of the axis rounded down: the inset of a quarter Bézier's control
+/// point (the same constant as the ellipse machinery's)
+fn pen_inset(v: i32) -> i32 {
+    super::gdipath::inset_floor(v, 6)
+}
+
+/// the wide round pen as GDI's flattened circle: the four quarter Béziers of the circle of
+/// radius half the width about the origin, HFD-flattened, in 28.4 — the ellipse path the
+/// Hobby tables give way to past 6.5 pixels (bHobbyize's len2 limit 0x2a40)
+pub fn flat_circle_pen(width: i128) -> Option<Vec<(i32, i32)>> {
+    let rad = i32::try_from(width / 2).ok()?;
+    if rad <= 0 {
+        return None;
+    }
+    let (fl, fr) = (-rad, rad);
+    let (ft, fb) = (-rad, rad);
+    let vx = fr.wrapping_sub(fl);
+    let vy = fb.wrapping_sub(ft);
+    let cx = fl.wrapping_add(vx / 2);
+    let cy = ft.wrapping_add(vy / 2);
+    let dx = pen_inset(vx);
+    let dy = pen_inset(vy);
+    let xp = fr.wrapping_sub(dx);
+    let xm = fl.wrapping_add(dx);
+    let ym = ft.wrapping_add(dy);
+    let yp = fb.wrapping_sub(dy);
+    let c = [
+        (fr, cy), (fr, ym), (xp, ft), (cx, ft),
+        (xm, ft), (fl, ym), (fl, cy), (fl, yp),
+        (xm, fb), (cx, fb), (xp, fb), (fr, yp), (fr, cy),
+    ];
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for q in 0..4 {
+        let b = [c[q * 3], c[q * 3 + 1], c[q * 3 + 2], c[q * 3 + 3]];
+        for v in super::bezier::flatten(b)? {
+            if out.last() != Some(&v) {
+                out.push(v);
+            }
+        }
+    }
+    if out.len() > 1 && out.first() == out.last() {
+        out.pop();
+    }
+    if out.len() < 4 {
+        return None;
+    }
+    Some(out)
+}
+
 /// the Hobby pen of a width; wider flattened elliptical pens are unmeasured
 pub fn hobby_pen(width: i128) -> Option<&'static [(i32, i32)]> {
     if width >= HOBBY_LIMIT {
@@ -725,7 +774,14 @@ fn distinct(points: &[(i64, i64)]) -> Vec<Pt> {
 /// repeated closing point; fill them WINDING. None on pens of 6.5 pixels or wider.
 pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
     let width = i128::from(width);
-    let pen = hobby_pen(width)?;
+    let broad;
+    let pen = match hobby_pen(width) {
+        Some(pen) => pen,
+        None => {
+            broad = flat_circle_pen(width)?;
+            broad.as_slice()
+        }
+    };
     widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
 }
 
@@ -753,7 +809,15 @@ fn outline_open(points: &[(i64, i64)], mut outliner: Outliner) -> Vec<Vec<(i64, 
 /// closed loop and the left side as another, a join at every vertex and no caps
 pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
     let width = i128::from(width);
-    Some(outline_closed(points, Outliner::new(width, cap, join, hobby_pen(width)?)))
+    let broad;
+    let pen = match hobby_pen(width) {
+        Some(pen) => pen,
+        None => {
+            broad = flat_circle_pen(width)?;
+            broad.as_slice()
+        }
+    };
+    Some(outline_closed(points, Outliner::new(width, cap, join, pen)))
 }
 
 /// a rectangle's four transformed corners under the pen its transform m stretches
