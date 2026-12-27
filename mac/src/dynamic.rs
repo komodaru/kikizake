@@ -4374,7 +4374,17 @@ impl Run {
                 let text = calendar::format_of("%s", &calendar::broken_down(time));
                 self.printed(&format!("[{text}]{};", text.len()));
             }
-            Step::Zoned(..) => self.printed("[UTC|+0000]9;"),
+            Step::Zoned(isdst, _, named) => {
+                // (%Z is tm_zone, or else tzname[tm_isdst != 0]; %z is of the local zone, not of
+                // tm_gmtoff; a negative tm_isdst writes neither of those two)
+                let zone = match (named, isdst) {
+                    (true, _) | (false, 0) => "UTC",
+                    (false, ..0) => "",
+                    (false, 1..) => "   ",
+                };
+                let text = format!("{zone}|{}", if isdst < 0 { "" } else { "+0000" });
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
             Step::Cramped(size) => {
                 let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));
                 let fits = text.len() < usize::from(size);
