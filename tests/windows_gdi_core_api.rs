@@ -977,3 +977,52 @@ fn ext_create_region_transforms_all_four_corners() {
         }
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_transforms_the_outline_of_adjacent_bands() {
+    for x in -2..=2 {
+        for width in 1..=4 {
+            for dx in -1..=1 {
+                let r = x + width;
+                let outline = [
+                    (x, -2), (r, -2), (r, 1), (r + 1, 1), (r + 1, 3), (x + dx, 3),
+                    (x + dx, 1), (x, 1),
+                ];
+                // A straight left edge has no corner where the two bands meet.
+                let count = if dx == 0 { 6 } else { 8 };
+                unsafe {
+                    let top = wg::CreateRectRgn(x, -2, r, 1);
+                    let bottom = wg::CreateRectRgn(x + dx, 1, r + 1, 3);
+                    assert!(!top.is_null() && !bottom.is_null());
+                    assert_eq!(wg::CombineRgn(top, top, bottom, wg::RGN_OR), 3);
+                    assert_ne!(wg::DeleteObject(bottom.cast()), 0);
+                    let mut data = [0u32; 16];
+                    let size = std::mem::size_of_val(&data) as u32;
+                    let raw = data.as_mut_ptr().cast();
+                    assert_eq!(wg::GetRegionData(top, size, raw), size);
+                    assert_ne!(wg::DeleteObject(top.cast()), 0);
+                    for s in (-8..=8).filter(|&s| s != 0) {
+                        for (a, b, c) in [(8, 0, -s), (8, s, 0), (0, s, -s), (8, s, -s)] {
+                            let m = wg::XFORM {
+                                eM11: a as f32 / 8.0, eM12: b as f32 / 8.0,
+                                eM21: c as f32 / 8.0, eM22: a as f32 / 8.0,
+                                eDx: 0.0, eDy: 0.0,
+                            };
+                            let points = outline.map(|(u, v)| POINT {
+                                x: region_edge(8 * (a * u + c * v), 0),
+                                y: region_edge(8 * (b * u + a * v), 0),
+                            });
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            let expected = wg::CreatePolygonRgn(points.as_ptr(), count, wg::ALTERNATE as i32);
+                            assert!(!dst.is_null() && !expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{x} {width} {dx} {a} {b} {c}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
