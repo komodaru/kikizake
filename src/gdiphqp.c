@@ -26,11 +26,13 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 3; m++) for (w = 0; w < 3; w++) for (r = 0; r < 3; r++) for (s = 0; s < 3; s++) {
+    for (m = 0; m < 3; m++) for (w = 0; w < 4; w++) for (r = 0; r < 3; r++) for (s = 0; s < 3; s++) {
         /* 範囲の周りに 1 画素しか無い形は、核の半径が 1 の双一次だけ */
         GPOBJ from = 0, image = 0, g = 0, a = 0;
         DWORD st;
         if (r == 0 && MODES[m] != 6) continue;
+        /* 高品質の補間の Clamp は、外の色の混ぜ方が分かっていないので測らない */
+        if (WRAPS[w] == 4 && MODES[m] != 4) continue;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(24, 16, 96, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
