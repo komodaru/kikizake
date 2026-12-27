@@ -259,6 +259,159 @@ fn low32(v: i64) -> i32 {
     i32::from_le_bytes([a, b, c, d])
 }
 
+/// the on/off lengths of a geometric pen's dash cycle in units of the pen width,
+/// alternating from on (MEASURED cap-tip to cap-tip: dash 3/1, dot 1/1, dashdot 3/1/1/1,
+/// dashdotdot 3/1/1/1/1/1)
+fn wide_dash_units(style: i64) -> Option<&'static [i64]> {
+    match style & 0xf {
+        1 => Some(&[3, 1]),
+        2 => Some(&[1, 1]),
+        3 => Some(&[3, 1, 1, 1]),
+        4 => Some(&[3, 1, 1, 1, 1, 1]),
+        _ => None,
+    }
+}
+
+/// the floor of the exact length of a 28.4 segment
+fn fixed_len(a: (i64, i64), b: (i64, i64)) -> i64 {
+    let dx = i128::from(b.0) - i128::from(a.0);
+    let dy = i128::from(b.1) - i128::from(a.1);
+    let sq = dx * dx + dy * dy;
+    if sq <= 0 {
+        return 0;
+    }
+    let mut x = (sq as f64).sqrt() as i128;
+    while x * x > sq {
+        x -= 1;
+    }
+    while (x + 1) * (x + 1) <= sq {
+        x += 1;
+    }
+    i64::try_from(x).unwrap_or(i64::MAX)
+}
+
+/// the point at `off` of travel along the segment a..b of length `len`, truncating
+fn fixed_at(a: (i64, i64), b: (i64, i64), off: i64, len: i64) -> (i64, i64) {
+    if len <= 0 || off <= 0 {
+        return a;
+    }
+    if off >= len {
+        return b;
+    }
+    let (len, off) = (i128::from(len), i128::from(off));
+    let x = (i128::from(a.0) * (len - off) + i128::from(b.0) * off) / len;
+    let y = (i128::from(a.1) * (len - off) + i128::from(b.1) * off) / len;
+    (i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX))
+}
+
+/// the pieces of a 28.4 polyline the dash cycle inks, each with the direction of travel at
+/// its start point. The pattern alternates on/off from on and repeats
+fn cut_dash_pieces(pts: &[(i64, i64)], pat: &[i64]) -> Vec<(Vec<(i64, i64)>, (i64, i64))> {
+    let mut out = Vec::new();
+    let mut segs = Vec::new();
+    for pair in pts.windows(2) {
+        let len = fixed_len(pair[0], pair[1]);
+        if len > 0 {
+            segs.push((pair[0], pair[1], len));
+        }
+    }
+    if segs.is_empty() || pat.iter().any(|&p| p <= 0) {
+        return out;
+    }
+    let (mut si, mut off, mut pi, mut pe) = (0usize, 0i64, 0usize, 0i64);
+    let mut cur: Vec<(i64, i64)> = Vec::new();
+    let mut cur_dir = (0i64, 0i64);
+    loop {
+        let (a, b, len) = segs[si];
+        let step = (len - off).min(pat[pi] - pe);
+        let on = pi % 2 == 0;
+        if on {
+            if cur.is_empty() {
+                cur.push(fixed_at(a, b, off, len));
+                cur_dir = (b.0 - a.0, b.1 - a.1);
+            }
+            let endpos = fixed_at(a, b, off + step, len);
+            if cur.last() != Some(&endpos) {
+                cur.push(endpos);
+            }
+        }
+        pe += step;
+        if pe >= pat[pi] {
+            if on && !cur.is_empty() {
+                out.push((std::mem::take(&mut cur), cur_dir));
+            }
+            pi = (pi + 1) % pat.len();
+            pe = 0;
+        }
+        if off + step >= len {
+            si += 1;
+            off = 0;
+            if si >= segs.len() {
+                break;
+            }
+        } else {
+            off += step;
+        }
+    }
+    if !cur.is_empty() {
+        out.push((cur, cur_dir));
+    }
+    out
+}
+
+/// the piece shortened at its end by `amount` of travel; one of no more travel than that
+/// collapses to its start point
+fn shrink_end(piece: &[(i64, i64)], amount: i64) -> Vec<(i64, i64)> {
+    let mut total = 0i64;
+    for pair in piece.windows(2) {
+        total += fixed_len(pair[0], pair[1]);
+    }
+    if total <= amount {
+        return piece.first().map(|&p| vec![p]).unwrap_or_default();
+    }
+    let keep = total - amount;
+    let mut out = vec![piece[0]];
+    let mut acc = 0i64;
+    for (i, pair) in piece.windows(2).enumerate() {
+        let l = fixed_len(pair[0], pair[1]);
+        if acc + l >= keep {
+            let at = fixed_at(pair[0], pair[1], keep - acc, l);
+            if out.last() != Some(&at) {
+                out.push(at);
+            }
+            let _ = i;
+            break;
+        }
+        out.push(pair[1]);
+        acc += l;
+    }
+    out
+}
+
+/// the contour of a square-capped dot of no length: a square of the pen width centered at
+/// the point and oriented along the direction of travel, in 28.4
+fn square_dot(c: (i64, i64), dir: (i64, i64), width: i64) -> Vec<(i64, i64)> {
+    let len = fixed_len((0, 0), dir);
+    if len <= 0 {
+        return Vec::new();
+    }
+    let half = i128::from(width) / 2;
+    let (dx, dy) = (i128::from(dir.0), i128::from(dir.1));
+    let len = i128::from(len);
+    let ux = dx * half / len;
+    let uy = dy * half / len;
+    let vx = -dy * half / len;
+    let vy = dx * half / len;
+    let (cx, cy) = (i128::from(c.0), i128::from(c.1));
+    let at = |sx: i128, sy: i128| {
+        (
+            i64::try_from(cx + sx * ux + sy * vx).unwrap_or(i64::MAX),
+            i64::try_from(cy + sx * uy + sy * vy).unwrap_or(i64::MAX),
+        )
+    };
+    vec![at(1, 1), at(1, -1), at(-1, -1), at(-1, 1)]
+}
+
 impl Slot {
     /// widened contours filled WINDING with the pen color through ROP2
     fn fill_wide(&mut self, contours: Vec<Vec<(i64, i64)>>, color: u32) {
@@ -282,8 +435,49 @@ impl Slot {
     /// through ROP2 (MEASURED: win32k's Hobby pen — caps, joins, the zero-length dot);
     /// Ok(false) when the pen is not a wide geometric one
     pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
-        let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
         let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
+        if let Pen::Ext { style, width: w, color } = &self.ext.pen {
+            if style & 0x10000 != 0 && style & 0xf != 0 {
+                use super::gdiwide::Cap;
+                let Some(units) = wide_dash_units(*style) else { return Err(Fail::Unmodeled(open::GDI_PEN_EXT)) };
+                let width = w.saturating_mul(16);
+                let cap = match style & 0x300 {
+                    0x100 => Cap::Square,
+                    0x200 => Cap::Flat,
+                    _ => Cap::Round,
+                };
+                let join = match style & 0x3000 {
+                    0x1000 => super::gdiwide::Join::Bevel,
+                    0x2000 => super::gdiwide::Join::Miter,
+                    _ => super::gdiwide::Join::Round,
+                };
+                // MEASURED: the pattern lengths run cap-tip to cap-tip — round and square
+                // caps reach half a width beyond the segment ends, so the segment loses a
+                // full width at its end and a piece of no more than that is a dot at its
+                // start; flat caps keep the segment (geodash-* probes)
+                let pat: Vec<i64> = units.iter().map(|&u| u.saturating_mul(width)).collect();
+                let mut contours = Vec::new();
+                for (piece, dir) in cut_dash_pieces(&fixed, &pat) {
+                    let piece = if cap == Cap::Flat { piece } else { shrink_end(&piece, width) };
+                    if piece.len() < 2 {
+                        if cap == Cap::Square {
+                            if let Some(&c) = piece.first() {
+                                contours.push(square_dot(c, dir, width));
+                            }
+                            continue;
+                        }
+                        if cap == Cap::Flat {
+                            continue;
+                        }
+                    }
+                    let Some(cs) = super::gdiwide::widen_open_fixed(&piece, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                    contours.extend(cs);
+                }
+                self.fill_wide(contours, *color);
+                return Ok(true);
+            }
+        }
+        let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
         let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
         Ok(true)
