@@ -1,0 +1,215 @@
+// NSSlider and NSProgressIndicator: the range and value they are made with, what the setters keep,
+// and what accessibility reads and does with them. Declares what it uses; needs no SDK header.
+typedef struct {
+    double x, y, width, height;
+} NSRect;
+typedef long NSInteger;
+typedef unsigned long NSUInteger;
+typedef signed char BOOL;
+@class NSString;
+__attribute__((objc_root_class))
+@interface NSObject {
+    Class isa;
+}
++ (instancetype)alloc;
+- (instancetype)init;
+- (NSString *)description;
+- (NSString *)accessibilityRole;
+- (NSString *)accessibilitySubrole;
+- (id)accessibilityValue;
+- (id)accessibilityMinValue;
+- (id)accessibilityMaxValue;
+- (BOOL)accessibilityPerformIncrement;
+- (BOOL)accessibilityPerformDecrement;
+- (void)setAccessibilityValue:(id)value;
+@end
+@interface NSString : NSObject
+- (const char *)UTF8String;
+@end
+@interface NSNumber : NSObject
++ (NSNumber *)numberWithDouble:(double)value;
+@end
+@interface NSView : NSObject
+- (instancetype)initWithFrame:(NSRect)frame;
+@end
+@interface NSControl : NSView
+- (double)doubleValue;
+- (void)setDoubleValue:(double)value;
+- (int)intValue;
+- (NSString *)stringValue;
+- (void)setStringValue:(NSString *)value;
+- (void)setTarget:(id)target;
+- (void)setAction:(SEL)action;
+- (void)setEnabled:(BOOL)flag;
+- (BOOL)isContinuous;
+- (id)cell;
+@end
+@interface NSSlider : NSControl
+- (double)minValue;
+- (double)maxValue;
+- (void)setMinValue:(double)value;
+- (void)setMaxValue:(double)value;
+- (NSInteger)numberOfTickMarks;
+- (void)setNumberOfTickMarks:(NSInteger)count;
+- (BOOL)allowsTickMarkValuesOnly;
+- (void)setAllowsTickMarkValuesOnly:(BOOL)flag;
+- (double)tickMarkValueAtIndex:(NSInteger)index;
+- (BOOL)isVertical;
+@end
+@interface NSProgressIndicator : NSView
+- (double)doubleValue;
+- (void)setDoubleValue:(double)value;
+- (double)minValue;
+- (double)maxValue;
+- (void)setMinValue:(double)value;
+- (void)setMaxValue:(double)value;
+- (BOOL)isIndeterminate;
+- (void)setIndeterminate:(BOOL)flag;
+- (void)incrementBy:(double)delta;
+- (void)startAnimation:(id)sender;
+- (void)stopAnimation:(id)sender;
+@end
+@interface NSApplication : NSObject
++ (NSApplication *)sharedApplication;
+@end
+
+int printf(const char *, ...);
+
+static const char *text(id value) {
+    return value == 0 ? "nil" : [[value description] UTF8String];
+}
+
+static void show(const char *step, NSSlider *made) {
+    printf("%s: value %.17g in %.17g %.17g int %d string [%s]\n", step, [made doubleValue], [made minValue],
+           [made maxValue], [made intValue], [[made stringValue] UTF8String]);
+}
+
+static void bar(const char *step, NSProgressIndicator *made) {
+    printf("%s: value %.17g in %.17g %.17g indeterminate %d\n", step, [made doubleValue], [made minValue],
+           [made maxValue], [made isIndeterminate]);
+}
+
+static void ax(const char *name, id element) {
+    printf("%s: role %s subrole %s value %s min %s max %s\n", name, text([element accessibilityRole]),
+           text([element accessibilitySubrole]), text([element accessibilityValue]),
+           text([element accessibilityMinValue]), text([element accessibilityMaxValue]));
+}
+
+@interface Probe : NSObject
+- (void)moved:(id)sender;
+@end
+@implementation Probe
+- (void)moved:(id)sender {
+    show(" in the action", sender);
+}
+@end
+
+int main(void) {
+    [NSApplication sharedApplication];
+    Probe *probe = [[Probe alloc] init];
+    NSSlider *made = [[NSSlider alloc] initWithFrame:(NSRect){50, 230, 200, 20}];
+    show("made", made);
+    printf("continuous %d ticks %ld only %d vertical %d\n", [made isContinuous], [made numberOfTickMarks],
+           [made allowsTickMarkValuesOnly], [made isVertical]);
+    static const double values[] = {0.75, 0.1, 1.0 / 3.0, -2, 7, 0.5};
+    for (int at = 0; at < 6; at++) {
+        printf("set %.17g\n", values[at]);
+        [made setDoubleValue:values[at]];
+        show(" after", made);
+    }
+    [made setMaxValue:200];
+    show("max 200", made);
+    [made setDoubleValue:100];
+    show("set 100", made);
+    [made setMaxValue:50];
+    show("max 50", made);
+    [made setMaxValue:200];
+    show("max 200 again", made);
+    [made setMinValue:80];
+    show("min 80", made);
+    [made setMinValue:300];
+    show("min 300", made);
+    [made setMinValue:0];
+    [made setMaxValue:1];
+    [made setStringValue:@"0.25"];
+    show("string 0.25", made);
+    [made setStringValue:@"words"];
+    show("string words", made);
+
+    NSSlider *ticked = [[NSSlider alloc] initWithFrame:(NSRect){50, 190, 200, 40}];
+    [ticked setNumberOfTickMarks:11];
+    [ticked setDoubleValue:0.52];
+    show("ticks, not only", ticked);
+    [ticked setAllowsTickMarkValuesOnly:1];
+    show("ticks only", ticked);
+    static const double near[] = {0.52, 0.55, 0.5500001, 0.99, 2, -1, 0.5};
+    for (int at = 0; at < 7; at++) {
+        printf("set %.17g\n", near[at]);
+        [ticked setDoubleValue:near[at]];
+        show(" after", ticked);
+    }
+    for (int at = 0; at < 11; at++) {
+        printf("tick %d %.17g\n", at, [ticked tickMarkValueAtIndex:at]);
+    }
+
+    [made setDoubleValue:0.5];
+    [made setTarget:probe];
+    [made setAction:@selector(moved:)];
+    [ticked setTarget:probe];
+    [ticked setAction:@selector(moved:)];
+    ax("slider", made);
+    ax("slider cell", [made cell]);
+    printf("increment %d\n", [made accessibilityPerformIncrement]);
+    show(" after", made);
+    printf("cell increment %d\n", [[made cell] accessibilityPerformIncrement]);
+    show(" after", made);
+    printf("cell decrement %d\n", [[made cell] accessibilityPerformDecrement]);
+    show(" after", made);
+    printf("ax set\n");
+    [made setAccessibilityValue:[NSNumber numberWithDouble:0.3]];
+    show(" after", made);
+    printf("cell ax set\n");
+    [[made cell] setAccessibilityValue:[NSNumber numberWithDouble:0.8]];
+    show(" after", made);
+    printf("cell ax set past the end\n");
+    [[made cell] setAccessibilityValue:[NSNumber numberWithDouble:5]];
+    show(" after", made);
+    printf("ticked cell ax set\n");
+    [[ticked cell] setAccessibilityValue:[NSNumber numberWithDouble:0.33]];
+    show(" after", ticked);
+    printf("ticked increment %d\n", [[ticked cell] accessibilityPerformIncrement]);
+    show(" after", ticked);
+    [made setEnabled:0];
+    printf("disabled cell ax set\n");
+    [[made cell] setAccessibilityValue:[NSNumber numberWithDouble:0.1]];
+    show(" after", made);
+
+    NSProgressIndicator *progress = [[NSProgressIndicator alloc] initWithFrame:(NSRect){50, 110, 200, 20}];
+    bar("progress made", progress);
+    ax("indeterminate", progress);
+    [progress setDoubleValue:40];
+    bar("set 40 indeterminate", progress);
+    [progress startAnimation:0];
+    bar("animating", progress);
+    ax("animating", progress);
+    [progress stopAnimation:0];
+    [progress setIndeterminate:0];
+    bar("determinate", progress);
+    static const double amounts[] = {0, 50, 100, 150, -5, 2.5};
+    for (int at = 0; at < 6; at++) {
+        printf("set %.17g\n", amounts[at]);
+        [progress setDoubleValue:amounts[at]];
+        bar(" after", progress);
+    }
+    [progress incrementBy:60];
+    bar("by 60", progress);
+    [progress incrementBy:60];
+    bar("by 60 again", progress);
+    [progress setMaxValue:200];
+    [progress setDoubleValue:150];
+    bar("max 200, 150", progress);
+    [progress setMaxValue:100];
+    bar("max 100", progress);
+    ax("determinate", progress);
+    return 0;
+}
