@@ -200,3 +200,30 @@ impl Rendering {
         }
     }
 }
+
+/// Coverage source for OUTLINE with grayscale text on the opaque software DC.
+/// The opaque text mask is distinct from the coverage of a filled path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutlineCoverage {
+    FilledPath,
+    OpaqueText,
+}
+
+/// A uniform gradient or bitmap still uses the path coverage (#758).
+#[derive(Clone, Copy, Debug)]
+pub enum OutlineBrush {
+    Solid(Ink),
+    LinearGradient,
+    RadialGradient,
+    Bitmap,
+}
+
+impl OutlineBrush {
+    /// The decision precedes conversion to an eight-bit alpha.
+    pub fn grayscale_outline(self) -> OutlineCoverage {
+        match self {
+            Self::Solid(ink) if ink.opacity >= 1.0 => OutlineCoverage::OpaqueText,
+            Self::Solid(_) | Self::LinearGradient | Self::RadialGradient | Self::Bitmap => OutlineCoverage::FilledPath,
+        }
+    }
+}

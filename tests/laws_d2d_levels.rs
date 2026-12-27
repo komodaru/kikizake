@@ -271,3 +271,26 @@ fn software_dc_text_antialiasing() {
         assert_eq!(requests.map(|aa| mode.text_outcome(aa)), expected, "{mode:?}");
     }
 }
+
+/// The last float before one still selects the filled path, even though
+/// its rounded alpha byte is 255. Both alpha inputs participate.
+#[test]
+fn outline_opacity_boundary() {
+    use kikizake::model::d2d::cleartype::OutlineBrush;
+    use kikizake::model::d2d::cleartype::OutlineCoverage::{FilledPath, OpaqueText};
+    let below = f32::from_bits(0x3f7f_ffff);
+    let values = [0.0, 0.5, 254.0 / 255.0, below, 1.0];
+    for (i, alpha) in values.into_iter().enumerate() {
+        for (j, opacity) in values.into_iter().enumerate() {
+            let expected = if (i, j) == (4, 4) { OpaqueText } else { FilledPath };
+            for [r, g, b] in [[223, 87, 15], [49, 102, 225]] {
+                let channel = |v: u8| f32::from(v) / 255.0;
+                let ink = Ink::new([channel(r), channel(g), channel(b), alpha], opacity).unwrap();
+                assert_eq!(OutlineBrush::Solid(ink).grayscale_outline(), expected, "alpha {i}, opacity {j}");
+            }
+        }
+    }
+    for brush in [OutlineBrush::LinearGradient, OutlineBrush::RadialGradient, OutlineBrush::Bitmap] {
+        assert_eq!(brush.grayscale_outline(), FilledPath);
+    }
+}
