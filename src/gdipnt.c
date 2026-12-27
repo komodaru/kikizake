@@ -1,5 +1,5 @@
 /*
- * 切り出し指定と裏返しを組み合わせた GdipDrawImageRectRectI で描いた画素を出す。
+ * 反転や回転の変換の下で切り出し指定をした GdipDrawImageRectRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -8,6 +8,9 @@ IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
 IMPORT DWORD WINAPI GdipDrawImageRectRectI(GPOBJ g, GPOBJ image, int dx, int dy, int dw, int dh, int sx, int sy, int sw, int sh, int unit, GPOBJ attributes, void *callback, void *data);
 IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ g, int mode);
+IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, DWORD dx, DWORD dy, int order);
+IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, DWORD angle, int order);
+IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, DWORD sx, DWORD sy, int order);
 IMPORT DWORD WINAPI GdipDrawImageRectI(GPOBJ g, GPOBJ image, int x, int y, int w, int h);
 IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
@@ -15,17 +18,18 @@ IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, D
 static DWORD source[64 * 16], canvas[48 * 40];
 void entry(void) {
     static const int MODES[2] = {5, 3};
-    static const int RECTS[14][8] = {{30, 2, -24, 16, 0, 0, 24, 16}, {2, 30, 24, -16, 0, 0, 24, 16}, {2, 2, 24, 16, 24, 0, -24, 16}, {2, 2, 24, 16, 0, 16, 24, -16}, {30, 30, -24, -16, 24, 16, -24, -16}, {30, 2, -16, 12, 4, 2, 16, 12}, {2, 2, 16, 12, 20, 2, -16, 12}, {2, 2, 16, 12, 4, 14, 16, -12}, {40, 2, -33, 20, 3, 1, 11, 7}, {2, 2, 33, 20, 14, 1, -11, 7}, {2, 38, 30, -25, 14, 8, -11, -7}, {40, 2, -24, 16, 24, 0, -24, 16}, {2, 2, 30, 20, 8, 0, -8, 16}, {30, 2, -8, 16, 0, 0, 8, 16}};
-    DWORD token; int m, z, i;
+    static const int RECTS[5][8] = {{4, 4, 22, 14, 3, 1, 11, 7}, {2, 2, 11, 7, 5, 4, 11, 7}, {3, 3, 20, 16, 14, 8, 8, 6}, {0, 0, 24, 16, 0, 0, 24, 16}, {2, 3, 13, 9, 12, 2, 9, 13}};
+    static const DWORD WORLDS[6][5] = {{0x42400000u, 0x00000000u, 0x00000000u, 0xBF800000u, 0x3F800000u}, {0x41F00000u, 0x00000000u, 0x42B40000u, 0x3F800000u, 0x3F800000u}, {0x41C00000u, 0x41200000u, 0x41F00000u, 0x3F800000u, 0x3F800000u}, {0x42380000u, 0x40000000u, 0x00000000u, 0xC0000000u, 0x3FC00000u}, {0x42300000u, 0x42100000u, 0x43340000u, 0x3F800000u, 0x3F800000u}, {0x00000000u, 0x42180000u, 0xC2340000u, 0x3FA00000u, 0x3FA00000u}};
+    DWORD token; int m, z, t, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     SetLastError(MARK);
     for (i = 0; i < 64 * 16; i++) {
         DWORD v = (DWORD)i * 2654435761u + 0x12345678u;
-        source[i] = 0xff000000u | (DWORD)((i / 24) << 8 | (i % 24)); (void)v;
-        
+        source[i] = 0xff000000u | (v >> 8);
+        if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 1; m++) for (z = 8; z < 11; z++) {
+    for (m = 0; m < 2; m++) for (t = 0; t < 6; t++) for (z = 0; z < 5; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
@@ -33,9 +37,12 @@ void entry(void) {
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
         GdipGetImageGraphicsContext(image, &g);
         GdipSetInterpolationMode(g, MODES[m]);
+        GdipTranslateWorldTransform(g, WORLDS[t][0], WORLDS[t][1], 0);
+        GdipRotateWorldTransform(g, WORLDS[t][2], 0);
+        GdipScaleWorldTransform(g, WORLDS[t][3], WORLDS[t][4], 0);
         st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, 0, 0, 0);
-        (void)sum; for (i = 0; i < 48 * 40; i++) if (canvas[i]) { say("p "); say_hex((DWORD)z); say(" "); say_hex((DWORD)i); say(" "); say_hex(canvas[i]); end_line(); }
-        say("r "); say_hex((DWORD)(m << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
+        for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
+        say("r "); say_hex((DWORD)(m << 16 | t << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
         GdipDisposeImage(from);
