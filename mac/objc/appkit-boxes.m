@@ -95,6 +95,14 @@ static const char *text(id value) {
     return value == 0 ? "nil" : [[value description] UTF8String];
 }
 
+// (a tab group's value is its selected item, whose description holds an address that changes every run)
+static const char *valued(id value) {
+    if ([value respondsToSelector:@selector(tabState)]) {
+        return [[value label] UTF8String];
+    }
+    return text(value);
+}
+
 // (a tab view's items are not views: they answer only the older, attribute-named questions)
 static void walk(id element, int depth) {
     if (![element respondsToSelector:@selector(accessibilityRole)]) {
@@ -105,7 +113,7 @@ static void walk(id element, int depth) {
     }
     say("%*s%s role %s subrole %s title [%s] value [%s] label [%s]\n", depth * 2, "", [[element className] UTF8String],
            text([element accessibilityRole]), text([element accessibilitySubrole]), text([element accessibilityTitle]),
-           text([element accessibilityValue]), text([element accessibilityLabel]));
+           valued([element accessibilityValue]), text([element accessibilityLabel]));
     NSArray *children = [element accessibilityChildren];
     for (NSUInteger at = 0; depth < 4 && at < [children count]; at++) {
         walk([children objectAtIndex:at], depth + 1);
