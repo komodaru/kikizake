@@ -65,6 +65,22 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_stations_desktops_api.rs": {
+        "window_station_and_desktop_enumeration_execute": """
+            EnumWindowStationsW EnumWindowStationsA GetProcessWindowStation EnumDesktopsW EnumDesktopsA
+            GetThreadDesktop OpenWindowStationW CloseWindowStation OpenWindowStationA OpenDesktopW
+            CloseDesktop OpenDesktopA OpenInputDesktop
+        """,
+        "created_desktop_information_and_thread_assignment_execute": """
+            CreateDesktopW GetUserObjectInformationW CreateDesktopA GetUserObjectInformationA
+            CreateDesktopExW CreateDesktopExA EnumDesktopWindows SetThreadDesktop SwitchDesktop
+            SetProcessWindowStation SetUserObjectInformationW SetUserObjectInformationA CloseDesktop
+        """,
+        "created_window_station_and_broadcast_execute": """
+            CreateWindowStationW CreateWindowStationA CloseWindowStation
+            BroadcastSystemMessageW BroadcastSystemMessageA BroadcastSystemMessageExW BroadcastSystemMessageExA
+        """,
+    },
     "tests/windows_hidpi_api.rs": {
         "dpi_awareness_context_queries_and_thread_override_execute": """
             IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
