@@ -1,0 +1,25 @@
+same center 1
+names: NSWindowDidDeminiaturizeNotification NSWindowWillCloseNotification
+observer held 1 then 1
+post to all
+second heard NSWindowDidMoveNotification: window 1 other 0 info 0
+first heard NSWindowDidMoveNotification: window 1 other 0 info 0
+second heard NSWindowDidMoveNotification: window 1 other 0 info 0
+post with an object
+second heard NSWindowDidMoveNotification: window 0 other 1 info 0
+first heard NSWindowDidMoveNotification: window 0 other 1 info 0
+second heard NSWindowDidMoveNotification: window 0 other 1 info 0
+post filtered, wrong object
+post filtered, right object
+first heard NSWindowDidResizeNotification: window 0 other 1 info 0
+post after removing second
+first heard NSWindowDidMoveNotification: window 1 other 0 info 0
+post after removing both
+made
+visible
+running
+step 1
+should close
+watch heard NSWindowWillCloseNotification: window 1 other 0 info 0
+performClose: returned
+step 2
