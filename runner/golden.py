@@ -5,6 +5,8 @@
     runner/golden.py import <run dir>   <run dir>/<name>/{stdout.txt,exit} -> golden/<name>/
     runner/golden.py verify <golden dir> [suite ...]   validate all required references
     runner/golden.py src <name>         the sha256 of an executor's sources
+    runner/golden.py erases <name> <recorded> <measured>
+                                        succeed if <measured> must not replace <recorded>
 
 src covers the case file, build script and all linked runner modules and headers.
 Every registered reset participates even in suites with no operations from its module.
@@ -126,6 +128,8 @@ if __name__ == "__main__":
                     errors.append(f"{name}: {error}")
         if errors:
             sys.exit("\n".join(errors))
+    elif a[:1] == ["erases"] and len(a) == 4:
+        sys.exit(0 if erases_audio(*a[1:]) else 1)
     elif a[:1] == ["src"] and len(a) == 2:
         print(src_hash(a[1]))
     else:
