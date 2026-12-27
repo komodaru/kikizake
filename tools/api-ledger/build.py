@@ -65,6 +65,95 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_jobobjects_api.rs": {
+        "job_object_lifecycle_and_information_execute": """
+            CreateJobObjectW OpenJobObjectW CreateJobObjectA OpenJobObjectA SetInformationJobObject
+            QueryInformationJobObject AssignProcessToJobObject IsProcessInJob TerminateJobObject
+        """,
+        "job_io_rate_control_jobset_and_handle_access_execute": """
+            SetIoRateControlInformationJobObject QueryIoRateControlInformationJobObject FreeMemoryJobObject
+            CreateJobSet UserHandleGrantAccess
+        """,
+    },
+    "tests/windows_numa_memory_api.rs": {
+        "numa_memory_information_queries_execute": """
+            GetNumaNodeMemoryClosestInitiatorNode GetNumaNodeMemoryReadBandwidth GetNumaNodeMemoryWriteBandwidth
+            GetNumaNodeMemoryReadLatency GetNumaNodeMemoryWriteLatency
+        """,
+    },
+    "tests/windows_recovery_api.rs": {
+        "application_recovery_registration_lifecycle_execute": """
+            RegisterApplicationRecoveryCallback GetApplicationRecoveryCallback UnregisterApplicationRecoveryCallback
+        """,
+        "application_restart_registration_and_settings_execute": """
+            RegisterApplicationRestart GetApplicationRestartSettings UnregisterApplicationRestart
+        """,
+        "recovery_in_progress_and_finished_outside_callback_execute": """
+            ApplicationRecoveryInProgress ApplicationRecoveryFinished
+        """,
+    },
+    "tests/windows_multicast_api.rs": {
+        "mcast_api_startup_enumeration_and_uid_execute": """
+            McastApiStartup McastGenUID McastEnumerateScopes McastRequestAddress McastRenewAddress
+            McastReleaseAddress McastApiCleanup
+        """,
+    },
+    "tests/windows_threading_token_api.rs": {
+        "current_token_helpers_return_pseudo_handles_execute": """
+            GetCurrentProcessToken GetCurrentThreadToken GetCurrentThreadEffectiveToken
+        """,
+    },
+    "tests/windows_services_api.rs": {
+        "scm_enumeration_and_lock_status_execute": """
+            OpenSCManagerW EnumServicesStatusW EnumServicesStatusExW EnumServicesStatusA EnumServicesStatusExA
+            OpenSCManagerA LockServiceDatabase QueryServiceLockStatusW QueryServiceLockStatusA UnlockServiceDatabase
+            CloseServiceHandle
+        """,
+        "service_query_and_display_name_execute": """
+            OpenServiceW QueryServiceStatus QueryServiceStatusEx QueryServiceConfigW QueryServiceConfigA
+            QueryServiceConfig2W QueryServiceConfig2A QueryServiceObjectSecurity GetServiceDisplayNameW
+            GetServiceDisplayNameA GetServiceKeyNameW GetServiceKeyNameA OpenServiceA
+        """,
+        "own_service_lifecycle_and_notifications_execute": """
+            CreateServiceW CreateServiceA DeleteService ChangeServiceConfigW ChangeServiceConfigA
+            ChangeServiceConfig2W ChangeServiceConfig2A EnumDependentServicesW EnumDependentServicesA
+            GetServiceDirectory GetServiceRegistryStateKey GetSharedServiceDirectory GetSharedServiceRegistryStateKey
+            NotifyServiceStatusChangeW NotifyServiceStatusChangeA ControlService ControlServiceExW ControlServiceExA
+            StartServiceW StartServiceA SetServiceBits WaitServiceState SubscribeServiceChangeNotifications
+            UnsubscribeServiceChangeNotifications SetServiceObjectSecurity
+        """,
+        "service_process_apis_fail_outside_service_context_execute": """
+            RegisterServiceCtrlHandlerW RegisterServiceCtrlHandlerA RegisterServiceCtrlHandlerExW
+            RegisterServiceCtrlHandlerExA SetServiceStatus StartServiceCtrlDispatcherW StartServiceCtrlDispatcherA
+            QueryServiceDynamicInformation NotifyBootConfigStatus
+        """,
+    },
+    "tests/windows_eventlog_api.rs": {
+        "legacy_event_log_reading_and_information_execute": """
+            OpenEventLogW GetNumberOfEventLogRecords GetOldestEventLogRecord ReadEventLogW GetEventLogInformation
+            NotifyChangeEventLog CloseEventLog OpenEventLogA ReadEventLogA OpenBackupEventLogW OpenBackupEventLogA
+            ClearEventLogW ClearEventLogA BackupEventLogW BackupEventLogA
+        """,
+        "legacy_event_source_registration_and_reporting_execute": """
+            RegisterEventSourceW ReportEventW DeregisterEventSource RegisterEventSourceA ReportEventA
+        """,
+        "wevtapi_query_render_seek_and_bookmark_execute": """
+            EvtOpenSession EvtQuery EvtNext EvtRender EvtGetEventInfo EvtCreateBookmark EvtUpdateBookmark
+            EvtCreateRenderContext EvtSeek EvtGetQueryInfo EvtOpenLog EvtGetLogInfo EvtClose
+        """,
+        "wevtapi_export_subscribe_and_cancel_execute": """
+            EvtExportLog EvtArchiveExportedLog EvtSubscribe EvtCancel EvtClearLog
+        """,
+        "wevtapi_channel_publisher_and_metadata_enumeration_execute": """
+            EvtOpenChannelEnum EvtNextChannelPath EvtOpenChannelConfig EvtGetChannelConfigProperty
+            EvtSetChannelConfigProperty EvtSaveChannelConfig EvtOpenPublisherEnum EvtNextPublisherId
+            EvtOpenPublisherMetadata EvtGetPublisherMetadataProperty EvtFormatMessage
+        """,
+        "wevtapi_event_metadata_object_array_and_extended_status_execute": """
+            EvtOpenEventMetadataEnum EvtNextEventMetadata EvtGetEventMetadataProperty
+            EvtGetObjectArraySize EvtGetObjectArrayProperty EvtGetExtendedStatus
+        """,
+    },
     "tests/windows_stations_desktops_api.rs": {
         "window_station_and_desktop_enumeration_execute": """
             EnumWindowStationsW EnumWindowStationsA GetProcessWindowStation EnumDesktopsW EnumDesktopsA
