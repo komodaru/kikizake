@@ -5457,6 +5457,168 @@ NATIVE_API_TESTS = {
             IUIAnimationVariableIntegerChangeHandler2_OnIntegerValueChanged
         """,
     },
+    "tests/windows_system_windowsync_com_contracts_api.rs": {
+        "windows_sync_com_contract_vtables_dispatch_all_methods": """
+            IAsynchronousDataRetriever_GetIdParameters IAsynchronousDataRetriever_RegisterCallback IAsynchronousDataRetriever_RevokeCallback IAsynchronousDataRetriever_LoadChangeData
+            IChangeConflict_GetDestinationProviderConflictingChange IChangeConflict_GetSourceProviderConflictingChange IChangeConflict_GetDestinationProviderConflictingData IChangeConflict_GetSourceProviderConflictingData IChangeConflict_GetResolveActionForChange IChangeConflict_SetResolveActionForChange IChangeConflict_GetResolveActionForChangeUnit IChangeConflict_SetResolveActionForChangeUnit
+            IChangeUnitException_GetItemId IChangeUnitException_GetChangeUnitId IChangeUnitException_GetClockVector
+            IChangeUnitListFilterInfo_Initialize IChangeUnitListFilterInfo_GetChangeUnitIdCount IChangeUnitListFilterInfo_GetChangeUnitId
+            ISyncFilterInfo_Serialize
+            IClockVector_GetClockVectorElements IClockVector_GetClockVectorElementCount
+            IClockVectorElement_GetReplicaKey IClockVectorElement_GetTickCount
+            ICombinedFilterInfo_GetFilterCount ICombinedFilterInfo_GetFilterInfo ICombinedFilterInfo_GetFilterCombinationType
+            IConstraintConflict_GetDestinationProviderConflictingChange IConstraintConflict_GetSourceProviderConflictingChange IConstraintConflict_GetDestinationProviderOriginalChange IConstraintConflict_GetDestinationProviderConflictingData IConstraintConflict_GetSourceProviderConflictingData IConstraintConflict_GetDestinationProviderOriginalData IConstraintConflict_GetConstraintResolveActionForChange IConstraintConflict_SetConstraintResolveActionForChange IConstraintConflict_GetConstraintResolveActionForChangeUnit IConstraintConflict_SetConstraintResolveActionForChangeUnit IConstraintConflict_GetConstraintConflictReason IConstraintConflict_IsTemporary
+            IConstructReplicaKeyMap_FindOrAddReplica
+            ICoreFragment_NextColumn ICoreFragment_NextRange ICoreFragment_Reset ICoreFragment_GetColumnCount ICoreFragment_GetRangeCount
+            ICoreFragmentInspector_NextCoreFragments ICoreFragmentInspector_Reset
+            ICustomFilterInfo_GetSyncFilter
+            IDataRetrieverCallback_LoadChangeDataComplete IDataRetrieverCallback_LoadChangeDataError
+            IEnumChangeUnitExceptions_Next IEnumChangeUnitExceptions_Skip IEnumChangeUnitExceptions_Reset IEnumChangeUnitExceptions_Clone
+            IEnumClockVector_Next IEnumClockVector_Skip IEnumClockVector_Reset IEnumClockVector_Clone
+            IEnumFeedClockVector_Next IEnumFeedClockVector_Skip IEnumFeedClockVector_Reset IEnumFeedClockVector_Clone
+            IEnumItemIds_Next
+            IEnumRangeExceptions_Next IEnumRangeExceptions_Skip IEnumRangeExceptions_Reset IEnumRangeExceptions_Clone
+            IEnumSingleItemExceptions_Next IEnumSingleItemExceptions_Skip IEnumSingleItemExceptions_Reset IEnumSingleItemExceptions_Clone
+            IEnumSyncChangeUnits_Next IEnumSyncChangeUnits_Skip IEnumSyncChangeUnits_Reset IEnumSyncChangeUnits_Clone
+            IEnumSyncChanges_Next IEnumSyncChanges_Skip IEnumSyncChanges_Reset IEnumSyncChanges_Clone
+            IEnumSyncProviderConfigUIInfos_Next IEnumSyncProviderConfigUIInfos_Skip IEnumSyncProviderConfigUIInfos_Reset IEnumSyncProviderConfigUIInfos_Clone
+            IEnumSyncProviderInfos_Next IEnumSyncProviderInfos_Skip IEnumSyncProviderInfos_Reset IEnumSyncProviderInfos_Clone
+            IFeedClockVector_GetUpdateCount IFeedClockVector_IsNoConflictsSpecified
+            IFeedClockVectorElement_GetSyncTime IFeedClockVectorElement_GetFlags
+            IFilterKeyMap_GetCount IFilterKeyMap_AddFilter IFilterKeyMap_GetFilter IFilterKeyMap_Serialize
+            IFilterRequestCallback_RequestFilter
+            IFilterTrackingProvider_SpecifyTrackedFilters IFilterTrackingProvider_AddTrackedFilter
+            IFilterTrackingRequestCallback_RequestTrackedFilter
+            IFilterTrackingSyncChangeBuilder_AddFilterChange IFilterTrackingSyncChangeBuilder_SetAllChangeUnitsPresentFlag
+            IForgottenKnowledge_ForgetToVersion
+            ISyncKnowledge_GetOwnerReplicaId ISyncKnowledge_Serialize ISyncKnowledge_SetLocalTickCount ISyncKnowledge_ContainsChange ISyncKnowledge_ContainsChangeUnit ISyncKnowledge_GetScopeVector ISyncKnowledge_GetReplicaKeyMap ISyncKnowledge_Clone ISyncKnowledge_ConvertVersion ISyncKnowledge_MapRemoteToLocal ISyncKnowledge_Union ISyncKnowledge_ProjectOntoItem ISyncKnowledge_ProjectOntoChangeUnit ISyncKnowledge_ProjectOntoRange ISyncKnowledge_ExcludeItem ISyncKnowledge_ExcludeChangeUnit ISyncKnowledge_ContainsKnowledge ISyncKnowledge_FindMinTickCountForReplica ISyncKnowledge_GetRangeExceptions ISyncKnowledge_GetSingleItemExceptions ISyncKnowledge_GetChangeUnitExceptions ISyncKnowledge_FindClockVectorForItem ISyncKnowledge_FindClockVectorForChangeUnit ISyncKnowledge_GetVersion
+            IKnowledgeSyncProvider_BeginSession IKnowledgeSyncProvider_GetSyncBatchParameters IKnowledgeSyncProvider_GetChangeBatch IKnowledgeSyncProvider_GetFullEnumerationChangeBatch IKnowledgeSyncProvider_ProcessChangeBatch IKnowledgeSyncProvider_ProcessFullEnumerationChangeBatch IKnowledgeSyncProvider_EndSession
+            ISyncProvider_GetIdParameters
+            ILoadChangeContext_GetSyncChange ILoadChangeContext_SetRecoverableErrorOnChange ILoadChangeContext_SetRecoverableErrorOnChangeUnit
+            IProviderConverter_Initialize
+            IRangeException_GetClosedRangeStart IRangeException_GetClosedRangeEnd IRangeException_GetClockVector
+            IRecoverableError_GetStage IRecoverableError_GetProvider IRecoverableError_GetChangeWithRecoverableError IRecoverableError_GetRecoverableErrorDataForChange IRecoverableError_GetRecoverableErrorDataForChangeUnit
+            IRecoverableErrorData_Initialize IRecoverableErrorData_GetItemDisplayName IRecoverableErrorData_GetErrorDescription
+            IRegisteredSyncProvider_Init IRegisteredSyncProvider_GetInstanceId IRegisteredSyncProvider_Reset
+            IReplicaKeyMap_LookupReplicaKey IReplicaKeyMap_LookupReplicaId IReplicaKeyMap_Serialize
+            IRequestFilteredSync_SpecifyFilter
+            ISingleItemException_GetItemId ISingleItemException_GetClockVector
+            ISupportFilteredSync_AddFilter
+            ISupportLastWriteTime_GetItemChangeTime ISupportLastWriteTime_GetChangeUnitChangeTime
+            ISyncCallback_OnProgress ISyncCallback_OnChange ISyncCallback_OnConflict ISyncCallback_OnFullEnumerationNeeded ISyncCallback_OnRecoverableError
+            ISyncCallback2_OnChangeApplied ISyncCallback2_OnChangeFailed
+            ISyncChange_GetOwnerReplicaId ISyncChange_GetRootItemId ISyncChange_GetChangeVersion ISyncChange_GetCreationVersion ISyncChange_GetFlags ISyncChange_GetWorkEstimate ISyncChange_GetChangeUnits ISyncChange_GetMadeWithKnowledge ISyncChange_GetLearnedKnowledge ISyncChange_SetWorkEstimate
+            ISyncChangeBatch_BeginUnorderedGroup ISyncChangeBatch_EndUnorderedGroup ISyncChangeBatch_AddLoggedConflict
+            ISyncChangeBatchBase_GetChangeEnumerator ISyncChangeBatchBase_GetIsLastBatch ISyncChangeBatchBase_GetWorkEstimateForBatch ISyncChangeBatchBase_GetRemainingWorkEstimateForSession ISyncChangeBatchBase_BeginOrderedGroup ISyncChangeBatchBase_EndOrderedGroup ISyncChangeBatchBase_AddItemMetadataToGroup ISyncChangeBatchBase_GetLearnedKnowledge ISyncChangeBatchBase_GetPrerequisiteKnowledge ISyncChangeBatchBase_GetSourceForgottenKnowledge ISyncChangeBatchBase_SetLastBatch ISyncChangeBatchBase_SetWorkEstimateForBatch ISyncChangeBatchBase_SetRemainingWorkEstimateForSession ISyncChangeBatchBase_Serialize
+            ISyncChangeBatch2_AddMergeTombstoneMetadataToGroup ISyncChangeBatch2_AddMergeTombstoneLoggedConflict
+            ISyncChangeBatchAdvanced_GetFilterInfo ISyncChangeBatchAdvanced_ConvertFullEnumerationChangeBatchToRegularChangeBatch ISyncChangeBatchAdvanced_GetUpperBoundItemId ISyncChangeBatchAdvanced_GetBatchLevelKnowledgeShouldBeApplied
+            ISyncChangeBatchBase2_SerializeWithOptions
+            ISyncChangeBatchWithFilterKeyMap_GetFilterKeyMap ISyncChangeBatchWithFilterKeyMap_SetFilterKeyMap ISyncChangeBatchWithFilterKeyMap_SetFilterForgottenKnowledge ISyncChangeBatchWithFilterKeyMap_GetFilteredReplicaLearnedKnowledge ISyncChangeBatchWithFilterKeyMap_GetLearnedFilterForgottenKnowledge ISyncChangeBatchWithFilterKeyMap_GetFilteredReplicaLearnedForgottenKnowledge ISyncChangeBatchWithFilterKeyMap_GetFilteredReplicaLearnedForgottenKnowledgeAfterRecoveryComplete ISyncChangeBatchWithFilterKeyMap_GetLearnedFilterForgottenKnowledgeAfterRecoveryComplete
+            ISyncChangeBatchWithPrerequisite_SetPrerequisiteKnowledge ISyncChangeBatchWithPrerequisite_GetLearnedKnowledgeWithPrerequisite ISyncChangeBatchWithPrerequisite_GetLearnedForgottenKnowledge
+            ISyncChangeBuilder_AddChangeUnitMetadata
+            ISyncChangeUnit_GetItemChange ISyncChangeUnit_GetChangeUnitId ISyncChangeUnit_GetChangeUnitVersion
+            ISyncChangeWithFilterKeyMap_GetFilterCount ISyncChangeWithFilterKeyMap_GetFilterChange ISyncChangeWithFilterKeyMap_GetAllChangeUnitsPresentFlag ISyncChangeWithFilterKeyMap_GetFilterForgottenKnowledge ISyncChangeWithFilterKeyMap_GetFilteredReplicaLearnedKnowledge ISyncChangeWithFilterKeyMap_GetLearnedFilterForgottenKnowledge ISyncChangeWithFilterKeyMap_GetFilteredReplicaLearnedForgottenKnowledge ISyncChangeWithFilterKeyMap_GetFilteredReplicaLearnedForgottenKnowledgeAfterRecoveryComplete ISyncChangeWithFilterKeyMap_GetLearnedFilterForgottenKnowledgeAfterRecoveryComplete
+            ISyncChangeWithPrerequisite_GetPrerequisiteKnowledge ISyncChangeWithPrerequisite_GetLearnedKnowledgeWithPrerequisite
+            ISyncConstraintCallback_OnConstraintConflict
+            ISyncDataConverter_ConvertDataRetrieverFromProviderFormat ISyncDataConverter_ConvertDataRetrieverToProviderFormat ISyncDataConverter_ConvertDataFromProviderFormat ISyncDataConverter_ConvertDataToProviderFormat
+            ISyncFilter_IsIdentical ISyncFilter_Serialize
+            ISyncFilterDeserializer_DeserializeSyncFilter
+            ISyncFilterInfo2_GetFlags
+            ISyncFullEnumerationChange_GetLearnedKnowledgeAfterRecoveryComplete ISyncFullEnumerationChange_GetLearnedForgottenKnowledge
+            ISyncFullEnumerationChangeBatch_GetLearnedKnowledgeAfterRecoveryComplete ISyncFullEnumerationChangeBatch_GetClosedLowerBoundItemId ISyncFullEnumerationChangeBatch_GetClosedUpperBoundItemId
+            ISyncFullEnumerationChangeBatch2_AddMergeTombstoneMetadataToGroup
+            ISyncKnowledge2_GetIdParameters ISyncKnowledge2_ProjectOntoColumnSet ISyncKnowledge2_SerializeWithOptions ISyncKnowledge2_GetLowestUncontainedId ISyncKnowledge2_GetInspector ISyncKnowledge2_GetMinimumSupportedVersion ISyncKnowledge2_GetStatistics ISyncKnowledge2_ContainsKnowledgeForItem ISyncKnowledge2_ContainsKnowledgeForChangeUnit ISyncKnowledge2_ProjectOntoKnowledgeWithPrerequisite ISyncKnowledge2_Complement ISyncKnowledge2_IntersectsWithKnowledge ISyncKnowledge2_GetKnowledgeCookie ISyncKnowledge2_CompareToKnowledgeCookie
+            ISyncMergeTombstoneChange_GetWinnerItemId
+            ISyncProviderConfigUI_Init ISyncProviderConfigUI_GetRegisteredProperties ISyncProviderConfigUI_CreateAndRegisterNewSyncProvider ISyncProviderConfigUI_ModifySyncProvider
+            ISyncProviderConfigUIInfo_GetSyncProviderConfigUI
+            IPropertyStore_GetCount IPropertyStore_GetAt IPropertyStore_GetValue IPropertyStore_SetValue IPropertyStore_Commit
+            ISyncProviderInfo_GetSyncProvider
+            ISyncProviderRegistration_CreateSyncProviderConfigUIRegistrationInstance ISyncProviderRegistration_UnregisterSyncProviderConfigUI ISyncProviderRegistration_EnumerateSyncProviderConfigUIs ISyncProviderRegistration_CreateSyncProviderRegistrationInstance ISyncProviderRegistration_UnregisterSyncProvider ISyncProviderRegistration_GetSyncProviderConfigUIInfoforProvider ISyncProviderRegistration_EnumerateSyncProviders ISyncProviderRegistration_GetSyncProviderInfo ISyncProviderRegistration_GetSyncProviderFromInstanceId ISyncProviderRegistration_GetSyncProviderConfigUIInfo ISyncProviderRegistration_GetSyncProviderConfigUIFromInstanceId ISyncProviderRegistration_GetSyncProviderState ISyncProviderRegistration_SetSyncProviderState ISyncProviderRegistration_RegisterForEvent ISyncProviderRegistration_RevokeEvent ISyncProviderRegistration_GetChange
+            ISyncRegistrationChange_GetEvent ISyncRegistrationChange_GetInstanceId
+            ISyncSessionExtendedErrorInfo_GetSyncProviderWithError
+            ISyncSessionState_IsCanceled ISyncSessionState_GetInfoForChangeApplication ISyncSessionState_LoadInfoFromChangeApplication ISyncSessionState_GetForgottenKnowledgeRecoveryRangeStart ISyncSessionState_GetForgottenKnowledgeRecoveryRangeEnd ISyncSessionState_SetForgottenKnowledgeRecoveryRange ISyncSessionState_OnProgress
+            ISyncSessionState2_SetProviderWithError ISyncSessionState2_GetSessionErrorStatus
+            ISynchronousDataRetriever_GetIdParameters ISynchronousDataRetriever_LoadChangeData
+        """,
+    },
+    "tests/windows_storage_vds_com_contracts_api.rs": {
+        "vds_com_contract_vtables_dispatch_all_methods": """
+            IEnumVdsObject_Next IEnumVdsObject_Skip IEnumVdsObject_Reset IEnumVdsObject_Clone
+            IVdsAdmin_RegisterProvider IVdsAdmin_UnregisterProvider
+            IVdsAdvancedDisk_GetPartitionProperties IVdsAdvancedDisk_QueryPartitions IVdsAdvancedDisk_CreatePartition IVdsAdvancedDisk_DeletePartition IVdsAdvancedDisk_ChangeAttributes IVdsAdvancedDisk_AssignDriveLetter IVdsAdvancedDisk_DeleteDriveLetter IVdsAdvancedDisk_GetDriveLetter IVdsAdvancedDisk_FormatPartition IVdsAdvancedDisk_Clean
+            IVdsAdvancedDisk2_ChangePartitionType
+            IVdsAdvancedDisk3_GetProperties IVdsAdvancedDisk3_GetUniqueId
+            IVdsAdviseSink_OnNotify
+            IVdsAsync_Cancel IVdsAsync_Wait IVdsAsync_QueryStatus
+            IVdsController_GetProperties IVdsController_GetSubSystem IVdsController_GetPortProperties IVdsController_FlushCache IVdsController_InvalidateCache IVdsController_Reset IVdsController_QueryAssociatedLuns IVdsController_SetStatus
+            IVdsControllerControllerPort_QueryControllerPorts
+            IVdsControllerPort_GetProperties IVdsControllerPort_GetController IVdsControllerPort_QueryAssociatedLuns IVdsControllerPort_Reset IVdsControllerPort_SetStatus
+            IVdsCreatePartitionEx_CreatePartitionEx
+            IVdsDisk_GetProperties IVdsDisk_GetPack IVdsDisk_GetIdentificationData IVdsDisk_QueryExtents IVdsDisk_ConvertStyle IVdsDisk_SetFlags IVdsDisk_ClearFlags
+            IVdsDisk2_SetSANMode
+            IVdsDisk3_GetProperties2 IVdsDisk3_QueryFreeExtents
+            IVdsDiskOnline_Online IVdsDiskOnline_Offline
+            IVdsDiskPartitionMF_GetPartitionFileSystemProperties IVdsDiskPartitionMF_GetPartitionFileSystemTypeName IVdsDiskPartitionMF_QueryPartitionFileSystemFormatSupport IVdsDiskPartitionMF_FormatPartitionEx
+            IVdsDiskPartitionMF2_FormatPartitionEx2
+            IVdsDrive_GetProperties IVdsDrive_GetSubSystem IVdsDrive_QueryExtents IVdsDrive_SetFlags IVdsDrive_ClearFlags IVdsDrive_SetStatus
+            IVdsDrive2_GetProperties2
+            IVdsHbaPort_GetProperties IVdsHbaPort_SetAllPathStatuses
+            IVdsHwProvider_QuerySubSystems IVdsHwProvider_Reenumerate IVdsHwProvider_Refresh
+            IVdsHwProviderPrivate_QueryIfCreatedLun
+            IVdsHwProviderPrivateMpio_SetAllPathStatusesFromHbaPort
+            IVdsHwProviderStoragePools_QueryStoragePools IVdsHwProviderStoragePools_CreateLunInStoragePool IVdsHwProviderStoragePools_QueryMaxLunCreateSizeInStoragePool
+            IVdsHwProviderType_GetProviderType
+            IVdsHwProviderType2_GetProviderType2
+            IVdsIscsiInitiatorAdapter_GetProperties IVdsIscsiInitiatorAdapter_QueryInitiatorPortals IVdsIscsiInitiatorAdapter_LoginToTarget IVdsIscsiInitiatorAdapter_LogoutFromTarget
+            IVdsIscsiInitiatorPortal_GetProperties IVdsIscsiInitiatorPortal_GetInitiatorAdapter IVdsIscsiInitiatorPortal_SetIpsecTunnelAddress IVdsIscsiInitiatorPortal_GetIpsecSecurity IVdsIscsiInitiatorPortal_SetIpsecSecurity
+            IVdsIscsiPortal_GetProperties IVdsIscsiPortal_GetSubSystem IVdsIscsiPortal_QueryAssociatedPortalGroups IVdsIscsiPortal_SetStatus IVdsIscsiPortal_SetIpsecTunnelAddress IVdsIscsiPortal_GetIpsecSecurity IVdsIscsiPortal_SetIpsecSecurity
+            IVdsIscsiPortalGroup_GetProperties IVdsIscsiPortalGroup_GetTarget IVdsIscsiPortalGroup_QueryAssociatedPortals IVdsIscsiPortalGroup_AddPortal IVdsIscsiPortalGroup_RemovePortal IVdsIscsiPortalGroup_Delete
+            IVdsIscsiPortalLocal_SetIpsecSecurityLocal
+            IVdsIscsiTarget_GetProperties IVdsIscsiTarget_GetSubSystem IVdsIscsiTarget_QueryPortalGroups IVdsIscsiTarget_QueryAssociatedLuns IVdsIscsiTarget_CreatePortalGroup IVdsIscsiTarget_Delete IVdsIscsiTarget_SetFriendlyName IVdsIscsiTarget_SetSharedSecret IVdsIscsiTarget_RememberInitiatorSharedSecret IVdsIscsiTarget_GetConnectedInitiators
+            IVdsLun_GetProperties IVdsLun_GetSubSystem IVdsLun_GetIdentificationData IVdsLun_QueryActiveControllers IVdsLun_Extend IVdsLun_Shrink IVdsLun_QueryPlexes IVdsLun_AddPlex IVdsLun_RemovePlex IVdsLun_Recover IVdsLun_SetMask IVdsLun_Delete IVdsLun_AssociateControllers IVdsLun_QueryHints IVdsLun_ApplyHints IVdsLun_SetStatus IVdsLun_QueryMaxLunExtendSize
+            IVdsLun2_QueryHints2 IVdsLun2_ApplyHints2
+            IVdsLunControllerPorts_AssociateControllerPorts IVdsLunControllerPorts_QueryActiveControllerPorts
+            IVdsLunIscsi_AssociateTargets IVdsLunIscsi_QueryAssociatedTargets
+            IVdsLunMpio_GetPathInfo IVdsLunMpio_GetLoadBalancePolicy IVdsLunMpio_SetLoadBalancePolicy IVdsLunMpio_GetSupportedLbPolicies
+            IVdsLunNaming_SetFriendlyName
+            IVdsLunNumber_GetLunNumber
+            IVdsLunPlex_GetProperties IVdsLunPlex_GetLun IVdsLunPlex_QueryExtents IVdsLunPlex_QueryHints IVdsLunPlex_ApplyHints
+            IVdsMaintenance_StartMaintenance IVdsMaintenance_StopMaintenance IVdsMaintenance_PulseMaintenance
+            IVdsOpenVDisk_Attach IVdsOpenVDisk_Detach IVdsOpenVDisk_DetachAndDelete IVdsOpenVDisk_Compact IVdsOpenVDisk_Merge IVdsOpenVDisk_Expand
+            IVdsPack_GetProperties IVdsPack_GetProvider IVdsPack_QueryVolumes IVdsPack_QueryDisks IVdsPack_CreateVolume IVdsPack_AddDisk IVdsPack_MigrateDisks IVdsPack_ReplaceDisk IVdsPack_RemoveMissingDisk IVdsPack_Recover
+            IVdsPack2_CreateVolume2
+            IVdsProvider_GetProperties
+            IVdsProviderPrivate_GetObject IVdsProviderPrivate_OnLoad IVdsProviderPrivate_OnUnload
+            IVdsProviderSupport_GetVersionSupport
+            IVdsRemovable_QueryMedia IVdsRemovable_Eject
+            IVdsService_IsServiceReady IVdsService_WaitForServiceReady IVdsService_GetProperties IVdsService_QueryProviders IVdsService_QueryMaskedDisks IVdsService_QueryUnallocatedDisks IVdsService_GetObject IVdsService_QueryDriveLetters IVdsService_QueryFileSystemTypes IVdsService_Reenumerate IVdsService_Refresh IVdsService_CleanupObsoleteMountPoints IVdsService_Advise IVdsService_Unadvise IVdsService_Reboot IVdsService_SetFlags IVdsService_ClearFlags
+            IVdsServiceHba_QueryHbaPorts
+            IVdsServiceInitialization_Initialize
+            IVdsServiceIscsi_GetInitiatorName IVdsServiceIscsi_QueryInitiatorAdapters IVdsServiceIscsi_SetIpsecGroupPresharedKey IVdsServiceIscsi_SetAllIpsecTunnelAddresses IVdsServiceIscsi_SetAllIpsecSecurity IVdsServiceIscsi_SetInitiatorSharedSecret IVdsServiceIscsi_RememberTargetSharedSecret
+            IVdsServiceLoader_LoadService
+            IVdsServiceSAN_GetSANPolicy IVdsServiceSAN_SetSANPolicy
+            IVdsServiceSw_GetDiskObject
+            IVdsServiceUninstallDisk_GetDiskIdFromLunInfo IVdsServiceUninstallDisk_UninstallDisks
+            IVdsStoragePool_GetProvider IVdsStoragePool_GetProperties IVdsStoragePool_GetAttributes IVdsStoragePool_QueryDriveExtents IVdsStoragePool_QueryAllocatedLuns IVdsStoragePool_QueryAllocatedStoragePools
+            IVdsSubSystem_GetProperties IVdsSubSystem_GetProvider IVdsSubSystem_QueryControllers IVdsSubSystem_QueryLuns IVdsSubSystem_QueryDrives IVdsSubSystem_GetDrive IVdsSubSystem_Reenumerate IVdsSubSystem_SetControllerStatus IVdsSubSystem_CreateLun IVdsSubSystem_ReplaceDrive IVdsSubSystem_SetStatus IVdsSubSystem_QueryMaxLunCreateSize
+            IVdsSubSystem2_GetProperties2 IVdsSubSystem2_GetDrive2 IVdsSubSystem2_CreateLun2 IVdsSubSystem2_QueryMaxLunCreateSize2
+            IVdsSubSystemImportTarget_GetImportTarget IVdsSubSystemImportTarget_SetImportTarget
+            IVdsSubSystemInterconnect_GetSupportedInterconnects
+            IVdsSubSystemIscsi_QueryTargets IVdsSubSystemIscsi_QueryPortals IVdsSubSystemIscsi_CreateTarget IVdsSubSystemIscsi_SetIpsecGroupPresharedKey
+            IVdsSubSystemNaming_SetFriendlyName
+            IVdsSwProvider_QueryPacks IVdsSwProvider_CreatePack
+            IVdsVDisk_Open IVdsVDisk_GetProperties IVdsVDisk_GetHostVolume IVdsVDisk_GetDeviceName
+            IVdsVdProvider_QueryVDisks IVdsVdProvider_CreateVDisk IVdsVdProvider_AddVDisk IVdsVdProvider_GetDiskFromVDisk IVdsVdProvider_GetVDiskFromDisk
+            IVdsVolume_GetProperties IVdsVolume_GetPack IVdsVolume_QueryPlexes IVdsVolume_Extend IVdsVolume_Shrink IVdsVolume_AddPlex IVdsVolume_BreakPlex IVdsVolume_RemovePlex IVdsVolume_Delete IVdsVolume_SetFlags IVdsVolume_ClearFlags
+            IVdsVolume2_GetProperties2
+            IVdsVolumeMF_GetFileSystemProperties IVdsVolumeMF_Format IVdsVolumeMF_AddAccessPath IVdsVolumeMF_QueryAccessPaths IVdsVolumeMF_QueryReparsePoints IVdsVolumeMF_DeleteAccessPath IVdsVolumeMF_Mount IVdsVolumeMF_Dismount IVdsVolumeMF_SetFileSystemFlags IVdsVolumeMF_ClearFileSystemFlags
+            IVdsVolumeMF2_GetFileSystemTypeName IVdsVolumeMF2_QueryFileSystemFormatSupport IVdsVolumeMF2_FormatEx
+            IVdsVolumeMF3_QueryVolumeGuidPathnames IVdsVolumeMF3_FormatEx2 IVdsVolumeMF3_OfflineVolume
+            IVdsVolumeOnline_Online
+            IVdsVolumePlex_GetProperties IVdsVolumePlex_GetVolume IVdsVolumePlex_QueryExtents IVdsVolumePlex_Repair
+            IVdsVolumeShrink_QueryMaxReclaimableBytes IVdsVolumeShrink_Shrink
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
