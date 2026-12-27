@@ -65,6 +65,21 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_hidpi_api.rs": {
+        "dpi_awareness_context_queries_and_thread_override_execute": """
+            IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
+            AreDpiAwarenessContextsEqual GetAwarenessFromDpiAwarenessContext GetDpiFromDpiAwarenessContext
+            GetThreadDpiHostingBehavior SetThreadDpiHostingBehavior SetThreadDpiAwarenessContext
+        """,
+        "window_monitor_and_system_dpi_queries_execute": """
+            GetDpiForSystem GetDpiForWindow GetSystemDpiForProcess GetWindowDpiAwarenessContext
+            GetWindowDpiHostingBehavior GetDpiForMonitor GetSystemMetricsForDpi AdjustWindowRectExForDpi
+            SystemParametersInfoForDpi LogicalToPhysicalPointForPerMonitorDPI PhysicalToLogicalPointForPerMonitorDPI
+            OpenThemeDataForDpi EnableNonClientDpiScaling GetDialogControlDpiChangeBehavior GetDialogDpiChangeBehavior
+            SetDialogControlDpiChangeBehavior SetDialogDpiChangeBehavior GetProcessDpiAwareness
+            SetProcessDpiAwareness SetProcessDpiAwarenessContext
+        """,
+    },
     "tests/windows_dns_api.rs": {
         "name_validation_comparison_and_write_question_execute": """
             DnsValidateName_A DnsValidateName_W DnsValidateName_UTF8 DnsNameCompare_A DnsNameCompare_W
