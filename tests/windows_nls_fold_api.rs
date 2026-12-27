@@ -88,3 +88,23 @@ fn hangul_jamo_boundaries_determine_the_composed_prefix() {
         }
     }
 }
+
+#[test]
+fn intervening_units_block_hangul_composition_at_their_position() {
+    let separators = [
+        0x0301, 0x034f, 0x200b, 0x200c, 0x200d, 0x2060,
+        0xfe0f, 0x0020, 0x3131, 0x314f, 0x1160, 0x11a7,
+    ];
+    for separator in separators {
+        for index in 0..399u16 {
+            let leading = 0x1100 + index / 21;
+            let vowel = 0x1161 + index % 21;
+            let before_vowel = [leading, separator, vowel, 0x11a8, 0];
+            check_fold(MAP_PRECOMPOSED, &before_vowel, &before_vowel, 5);
+
+            let before_trailing = [leading, vowel, separator, 0x11a8, 0];
+            let composed = [0xac00 + index * 28, separator, 0x11a8, 0];
+            check_fold(MAP_PRECOMPOSED, &before_trailing, &composed, 5);
+        }
+    }
+}
