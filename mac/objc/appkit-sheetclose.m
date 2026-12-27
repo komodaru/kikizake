@@ -48,8 +48,13 @@ __attribute__((objc_root_class))
 - (void)beginSheetModalForWindow:(NSWindow *)window completionHandler:(void (^)(NSInteger code))handler;
 @end
 @interface NSTimer : NSObject
-+ (NSTimer *)scheduledTimerWithTimeInterval:(double)interval target:(id)target selector:(SEL)selector userInfo:(id)info repeats:(BOOL)repeats;
++ (NSTimer *)timerWithTimeInterval:(double)interval target:(id)target selector:(SEL)selector userInfo:(id)info repeats:(BOOL)repeats;
 @end
+@interface NSRunLoop : NSObject
++ (NSRunLoop *)currentRunLoop;
+- (void)addTimer:(NSTimer *)timer forMode:(NSString *)mode;
+@end
+extern NSString *const NSRunLoopCommonModes;
 @interface NSApplication : NSObject
 + (NSApplication *)sharedApplication;
 - (BOOL)setActivationPolicy:(NSInteger)policy;
@@ -79,6 +84,7 @@ static int step;
     [alert setMessageText:@"Close Window"];
     [alert addButtonWithTitle:@"Yes"];
     [alert addButtonWithTitle:@"No"];
+    say("made the alert\n");
     NSObject *captured = held;
     int number = step;
     [alert beginSheetModalForWindow:self completionHandler:^(NSInteger code) {
@@ -103,13 +109,14 @@ static int step;
     say("step %d: visible %d attached %d held %lu\n", step, [window isVisible], [window attachedSheet] != 0, [held retainCount]);
     if (step == 1 || step == 3) {
         [window performClose:0];
+        say("performClose returned: visible %d attached %d\n", [window isVisible], [window attachedSheet] != 0);
     } else if (step == 2) {
         [[[alert buttons] objectAtIndex:1] performClick:0];
     } else if (step == 4) {
         [[[alert buttons] objectAtIndex:0] performClick:0];
         say("after click: visible %d attached %d running %d\n", [window isVisible], [window attachedSheet] != 0,
             [[NSApplication sharedApplication] isRunning]);
-    } else if (step == 8) {
+    } else if (step >= 8) {
         [[NSApplication sharedApplication] terminate:0];
     }
 }
@@ -118,7 +125,9 @@ static int step;
     [window makeKeyAndOrderFront:0];
     held = [[NSObject alloc] init];
     [[NSApplication sharedApplication] activateIgnoringOtherApps:1];
-    [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(step:) userInfo:0 repeats:1];
+    // (in the common modes, so that a sheet that keeps a loop of its own still lets the steps run)
+    NSTimer *timer = [NSTimer timerWithTimeInterval:1.0 target:self selector:@selector(step:) userInfo:0 repeats:1];
+    [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSRunLoopCommonModes];
 }
 @end
 
