@@ -205,6 +205,23 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_creation_attribute_api.rs": {
+        "proc_thread_attribute_lists_initialize_update_and_delete": """
+            InitializeProcThreadAttributeList UpdateProcThreadAttribute DeleteProcThreadAttributeList
+        """,
+        "numa_node_processor_masks_are_reported_in_legacy_and_grouped_forms": """
+            GetNumaNodeProcessorMask2 GetNumaNodeProcessorMaskEx
+        """,
+        "winexec_launches_a_short_lived_command": """
+            WinExec
+        """,
+        "wow64_suspend_thread_suspends_a_wow64_child_thread": """
+            Wow64SuspendThread
+        """,
+        "wow64_suspend_thread_reports_unsupported_or_invalid_use_in_wow64": """
+            Wow64SuspendThread
+        """,
+    },
     "tests/windows_threading_avrt_api.rs": {
         "multimedia_thread_characteristics_and_priorities_round_trip": """
             AvSetMmThreadCharacteristicsA AvQuerySystemResponsiveness AvSetMmThreadPriority
