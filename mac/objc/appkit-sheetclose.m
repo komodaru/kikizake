@@ -70,6 +70,18 @@ int printf(const char *, ...);
 int fflush(void *);
 #define say(...) (printf(__VA_ARGS__), fflush(0))
 
+void (*signal(int number, void (*handler)(int)))(int);
+int backtrace(void **into, int most);
+void backtrace_symbols_fd(void *const *frames, int count, int file);
+void _exit(int status);
+// (the alarm that run.sh sets says where the program was when it did not end by itself)
+static void stuck(int number) {
+    void *frames[64];
+    say("stuck\n");
+    backtrace_symbols_fd(frames, backtrace(frames, 64), 1);
+    _exit(142);
+}
+
 static NSAlert *alert;
 static NSWindow *window;
 static NSObject *held;
@@ -80,7 +92,10 @@ static int step;
 @implementation Window
 - (BOOL)windowShouldClose:(id)sender {
     say("should close: visible %d attached %d held %lu\n", [self isVisible], [self attachedSheet] != 0, [held retainCount]);
-    alert = [[NSAlert alloc] init];
+    alert = [NSAlert alloc];
+    say("allocated\n");
+    alert = [alert init];
+    say("made\n");
     [alert setMessageText:@"Close Window"];
     [alert addButtonWithTitle:@"Yes"];
     [alert addButtonWithTitle:@"No"];
@@ -132,6 +147,7 @@ static int step;
 @end
 
 int main(void) {
+    signal(14, stuck);
     NSApplication *app = [NSApplication sharedApplication];
     [app setActivationPolicy:0];
     [app setDelegate:[[App alloc] init]];
