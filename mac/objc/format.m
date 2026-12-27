@@ -41,6 +41,18 @@ int main(void) {
         show("null-string", [NSString stringWithFormat:@"[%s]", (char *)0]);
         show("high-string", [NSString stringWithFormat:@"[%s]", "\xc3\xa9\x80\xff"]);
         show("high-char", [NSString stringWithFormat:@"[%c]", 0xe9]);
+        char high[129];
+        for (int at = 0; at < 128; at++) {
+            high[at] = (char)(0x80 + at);
+        }
+        high[128] = 0;
+        show("every-high-string", [NSString stringWithFormat:@"%s", high]);
+        for (int at = 0x80; at < 0x100; at += 8) {
+            show("high-chars", [NSString stringWithFormat:@"%c%c%c%c%c%c%c%c", at, at + 1, at + 2, at + 3, at + 4, at + 5, at + 6, at + 7]);
+        }
+        show("high-width", [NSString stringWithFormat:@"[%3s][%-3s][%.1s][%3c][%-3c]", "\x80\x81", "\x80\x81", "\x80\x81", 0xe9, 0xe9]);
+        show("wide-format-width", [NSString stringWithFormat:@"é[%3s][%3d]é", "a", 1]);
+        show("nul-char", [NSString stringWithFormat:@"a%cb", 0]);
         show("unicode-format", [NSString stringWithFormat:@"é€ %d 😀", 1]);
         show("object", [NSString stringWithFormat:@"[%@]", @"abc"]);
         show("object-wide", [NSString stringWithFormat:@"[%@]", [NSString stringWithUTF8String:"é€😀"]]);
