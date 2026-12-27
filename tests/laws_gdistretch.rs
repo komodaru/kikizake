@@ -751,6 +751,58 @@ fn large_mixed_word_formats() {
     });
 }
 
+/// Windows x86 (#655). Compare palette indices, including reversed gray ramps.
+#[test]
+fn large_mixed_indexed_output() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let rgb = |i: u32| ((i * 73 + 11) % 256) << 16 | ((i * 29 + 62) % 256) << 8 | (i * 137 + 51) % 256;
+        for (w, h, dw, dh, pattern, four, eight) in [
+            (49, 48, 36, 96, 1, 28200930u64, 477113394u64),
+            (48, 64, 96, 32, 0, 29382365, 590850674),
+            (129, 128, 96, 256, 19, 2724623325, 41013302519),
+            (129, 128, 96, 256, 20, 2444652654, 40250280221),
+        ] {
+            let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+            let mut seed = 17u32;
+            for y in 0..h {
+                for x in 0..w {
+                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                    let index = match pattern {
+                        0 => seed >> 24,
+                        1 => (x + y).unsigned_abs() % 2,
+                        period => (x + 3 * y).unsigned_abs() % period,
+                    };
+                    src.set(x, y, rgb(index));
+                }
+            }
+            for (bits, expected) in [(4, four), (8, eight)] {
+                let last = (1u32 << bits) - 1;
+                let pal = (0..=last).map(|i| match pattern {
+                    0 => i * (255 / last) * 65793,
+                    19 => (last - i) * (255 / last) * 65793,
+                    _ => rgb(i),
+                }).collect();
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(dw, dh, bits, false, true, pal));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src.clone()));
+                assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020).unwrap());
+                let dst = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..dh {
+                    for x in 0..dw {
+                        weighted += u64::from(dst.get(x, y)) * u64::try_from(y * dw + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, expected, "{bits} bits, {w}x{h}, pattern {pattern}");
+            }
+        }
+    });
+}
+
 /// Windows x86, #655. The 1- and 4-bit checker passes through correction
 /// even below 16384 pixels. The 8-bit input follows the expanded RGB image.
 #[test]
