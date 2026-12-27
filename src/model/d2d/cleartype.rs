@@ -248,6 +248,7 @@ pub fn triangle_shear_lit(u: u8, v: u8, step: i8) -> Option<bool> {
         return None;
     }
     // Largest singular value <= 37.5. Double both em vectors for an integer test.
-    let margin = |x| 75_i32.pow(2) - (2 * i32::from(x)).pow(2);
-    Some((75 * i32::from(step)).pow(2) <= margin(u) * margin(v))
+    let margin = |x| 75_i32.pow(2).checked_sub(i32::from(x).checked_mul(2)?.checked_pow(2)?);
+    let shear = i32::from(step).checked_mul(75)?.checked_pow(2)?;
+    Some(shear <= margin(u)?.checked_mul(margin(v)?)?)
 }
