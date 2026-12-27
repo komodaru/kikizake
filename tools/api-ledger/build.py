@@ -109,6 +109,22 @@ NATIVE_API_TESTS = {
         """,
         "application_recovery_finished_returns_outside_recovery": "ApplicationRecoveryFinished",
     },
+    "tests/windows_system_restartmanager_api.rs": {
+        "restart_manager_session_registers_queries_filters_and_ends": """
+            RmAddFilter RmEndSession RmGetFilterList RmGetList RmJoinSession RmRegisterResources
+            RmRemoveFilter RmStartSession
+        """,
+        "restart_manager_task_shutdown_and_restart_reject_invalid_sessions": """
+            RmCancelCurrentTask RmRestart RmShutdown
+        """,
+    },
+    "tests/windows_system_snapshot_api.rs": {
+        "process_snapshots_query_duplicate_walk_and_free": """
+            PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
+            PssWalkMarkerCreate PssWalkMarkerFree PssWalkMarkerGetPosition
+            PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
+        """,
+    },
     "tests/windows_storage_operation_api.rs": {
         "operation_recorder_start_and_discard_end_round_trip": "OperationEnd OperationStart",
     },
