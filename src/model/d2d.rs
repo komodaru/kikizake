@@ -3022,10 +3022,12 @@ pub struct DrawState {
     pub m: M,
     pub aa: Antialias,
     pub tags: (u64, u64),
+    /// D2D1_TEXT_ANTIALIAS_MODE (0 DEFAULT, 1 CLEARTYPE, 2 GRAYSCALE, 3 ALIASED)
+    pub text: u32,
 }
 
 /// a new target's state, and a never saved block's
-pub const FRESH: DrawState = DrawState { m: IDENTITY, aa: Antialias::PerPrimitive, tags: (0, 0) };
+pub const FRESH: DrawState = DrawState { m: IDENTITY, aa: Antialias::PerPrimitive, tags: (0, 0), text: 0 };
 
 const MAX_BITMAP_SIZE: u32 = 8_388_608;
 // The rasterizer materializes the full surface and snapshots it for clips and layers.
@@ -3853,7 +3855,7 @@ impl D2d {
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" => self.draw(op, out)?,
-            "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
+            "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2textaa" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" | "d2drawrect" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
@@ -4007,6 +4009,21 @@ impl D2d {
                 } else {
                     out.push("flush 00000000 0 0".into());
                 }
+            }
+            "d2textaa" => {
+                want(2)?;
+                let mode = match t.get(1).map(String::as_str) {
+                    Some("get") => None,
+                    Some("0") => Some(0),
+                    Some("1") => Some(1),
+                    Some("2") => Some(2),
+                    Some("3") => Some(3),
+                    _ => return Err(Fail::Bad),
+                };
+                let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
+                hit(clause::D2D_RT_TEXTAA);
+                tg.st.text = mode.unwrap_or(tg.st.text);
+                out.push(format!("textaa {}", tg.st.text));
             }
             "d2state" => {
                 let save = match t.get(1).map(String::as_str) {

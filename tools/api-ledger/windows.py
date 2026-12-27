@@ -199,6 +199,7 @@ D2D_RULES = [
     ("d2dpi", r"info size", "ID2D1RenderTarget_SetDpi"),
     ("d2tags", r"flush", "ID2D1RenderTarget_SetTags"),
     ("d2flush", r"flush", "ID2D1RenderTarget_Flush"),
+    ("d2textaa", r"textaa", "ID2D1RenderTarget_SetTextAntialiasMode ID2D1RenderTarget_GetTextAntialiasMode"),
     ("d2clip", r"px", "ID2D1RenderTarget_PushAxisAlignedClip"),
     ("d2unclip", r"px", "ID2D1RenderTarget_PopAxisAlignedClip"),
     ("d2layer", r"px", "ID2D1RenderTarget_CreateLayer ID2D1RenderTarget_PushLayer"),
@@ -800,37 +801,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "ea77c21d14cf0167368e81800657c34d9fca8e7a74de3ad58c920dcf3e6c0587",
+        "1634938c9b084c8d11e39c6e96bc7754922b3ad3864948e512e3a72fac3ecf01",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "ea77c21d14cf0167368e81800657c34d9fca8e7a74de3ad58c920dcf3e6c0587",
+        "1634938c9b084c8d11e39c6e96bc7754922b3ad3864948e512e3a72fac3ecf01",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "f6087508e38c4f90e1cbbbbf2882663b3dc17f261064b73d48a42b8afd688322",
+        "c97e203f3e59b8f852d513b43d2d33b6673d1a29d844920d786f7cab9682ae4c",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "0f1a04336f3e9e2ee73878312d6516163dc9c80bc2bbbe0a9ec70df167a64955",
+        "1de0ca2acc5039c271c06fb8c49227ef5792e1b4da3670cf3fe99eed573cca48",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "0f1a04336f3e9e2ee73878312d6516163dc9c80bc2bbbe0a9ec70df167a64955",
+        "1de0ca2acc5039c271c06fb8c49227ef5792e1b4da3670cf3fe99eed573cca48",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "720bda60f796f7c3bd0c2b1e46ba372e33cbf99ffb0bb847c0411c69ae03cfc5",
+        "76b59782341a143edd7774bd14754887022993b233e3fa325bb28ff5d60cf4f2",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -838,7 +839,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "e040a97f406492261274caee582b56b494e15482475bacc3254bd45d2419b67c",
+        "7dcfcc0b2c779647f9de0e7ecbb0a07d7d7472badf6e814f7bec46d2416e5ad4",
         (),
     ),
 }

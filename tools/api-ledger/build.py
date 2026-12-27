@@ -22,7 +22,7 @@ BASE = "https://github.com/komodaru/kikizake/blob/"
 TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録要確認", "実機結果あり"]
 REVIEWED = {
     "gdiplus": "c2a0ab57fc81610fd2c37c242ec0c0b5871ac5526c931070408c10568940242b",
-    "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
+    "d2d": "ec51f18d1f2feabbc360b690c849191b8d467932092691e22a1d13aad1679f81",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
     "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
     "d3d9video": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",

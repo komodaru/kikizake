@@ -1377,6 +1377,26 @@ fn flush_reports_first_fault_with_captured_tags_and_clears_it() {
 }
 
 
+/// The text antialias mode reads back as last set, a fresh target and a block that was never saved
+/// hold the default (0), and a saved block brings back the mode it was saved with, for every pair of
+/// modes; setting one leaves the geometry antialias mode alone.
+#[test]
+fn text_antialias_mode_reads_back_and_travels_with_the_state_block() {
+    for saved in 0..4 {
+        for current in 0..4 {
+            let out = run(&format!(
+                "d2target 2 2\nd2textaa get\nd2aa aliased\nd2textaa {saved}\nd2state save\nd2textaa {current}\nd2textaa get\nd2state restore\nd2textaa get\nd2info\n"
+            ));
+            let got: Vec<&str> = out.iter().filter(|line| line.starts_with("textaa ")).map(String::as_str).collect();
+            let want = [0, saved, current, current, saved].map(|mode| format!("textaa {mode}"));
+            assert_eq!(got, want, "saved {saved}, current {current}: {out:?}");
+            assert!(out.iter().any(|line| line.starts_with("info ") && line.contains(" aa 1 ")), "{out:?}");
+        }
+        let out = run(&format!("d2target 2 2\nd2textaa {saved}\nd2state restore\nd2textaa get\n"));
+        assert_eq!(out.last().map(String::as_str), Some("textaa 0"), "restore without a save, after {saved}: {out:?}");
+    }
+}
+
 fn extend_index_reference(mode: &str, i: i64, n: i64) -> usize {
     let k = match mode {
         "clamp" => i.clamp(0, n - 1),
