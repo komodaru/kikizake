@@ -121,3 +121,51 @@ fn i8_limits_depend_on_source_type() {
         }
     }
 }
+
+#[test]
+fn decimal_scale_changes_i8_conversion() {
+    #[link(name = "oleaut32")]
+    unsafe extern "system" {
+        fn VarR8FromDec(value: *const Decimal, out: *mut f64) -> i32;
+        fn VarI8FromR8(value: f64, out: *mut i64) -> i32;
+    }
+    for scale in 0u8..=28 {
+        let unit = 10_u128.pow(u32::from(scale));
+        for magnitude in [1_u128, 2, 1 << 31, 1 << 52, 1 << 62, 1 << 63] {
+            if magnitude > ((1_u128 << 96) - 1) / unit {
+                continue;
+            }
+            for step in [-1_i128, 0, 1] {
+                let coefficient = (magnitude * unit).checked_add_signed(step).unwrap();
+                for sign in [0, 0x80] {
+                    let decimal = Decimal {
+                        reserved: 0, scale, sign,
+                        high: u32::try_from(coefficient >> 64).unwrap(),
+                        low: u64::try_from(coefficient & u128::from(u64::MAX)).unwrap(),
+                    };
+                    let mut actual = 123_i64;
+                    let mut via = 123_i64;
+                    let mut real = 0.0;
+                    // SAFETY: both conversions use a valid 96-bit decimal and live outputs.
+                    let (direct, through_double) = unsafe {
+                        let direct = VarI8FromDec(&raw const decimal, &raw mut actual);
+                        assert_eq!(VarR8FromDec(&raw const decimal, &raw mut real), 0);
+                        (direct, VarI8FromR8(real, &raw mut via))
+                    };
+                    if scale != 0 {
+                        assert_eq!((direct, actual), (through_double, via));
+                    } else {
+                        let n = i128::from(decimal.low);
+                        let integer = if sign == 0 { n } else { -n };
+                        let expected = i64::try_from(integer).map_or((OVERFLOW, 123), |i| (0, i));
+                        assert_eq!((direct, actual), expected);
+                    }
+                    if sign == 0 && magnitude == 1 << 62 && step == 0 {
+                        let expected = if scale == 0 { (0, 1_i64 << 62) } else { (OVERFLOW, 123) };
+                        assert_eq!((direct, actual), expected);
+                    }
+                }
+            }
+        }
+    }
+}

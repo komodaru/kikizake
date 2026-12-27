@@ -90,6 +90,7 @@ NATIVE_API_TESTS = {
             VarI1FromR8 VarUI1FromR8 VarI2FromR8 VarUI2FromR8
             VarI4FromR8 VarUI4FromR8 VarI8FromR8 VarUI8FromR8
         """,
+        "decimal_scale_changes_i8_conversion": "VarI8FromDec VarR8FromDec VarI8FromR8",
         "i8_limits_depend_on_source_type": "VarI8FromUI8 VarI8FromDec",
         "signed_i8_binary_neighbors": "VarI8FromR4 VarI8FromR8",
     },
