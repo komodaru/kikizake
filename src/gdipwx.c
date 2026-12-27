@@ -13,10 +13,10 @@ IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
 static unsigned char source[24 * 16 * 8];
-static DWORD canvas[48 * 40], palette[2 + 256];
+static DWORD canvas[48 * 40];
 void entry(void) {
     /* 色の並び、1 行のバイト数 */
-    static const DWORD FORMS[6][2] = {{0x21005, 48}, {0x21006, 48}, {0x61007, 48}, {0x10180c, 144}, {0x34400d, 192}, {0x1a400e, 192}};
+    static const DWORD FORMS[6][2] = {{0x21005, 48}, {0x21006, 48}, {0x61007, 48}, {0x10300c, 144}, {0x34400d, 192}, {0x1c400e, 192}};
     static const int MODES[5] = {5, 3, 4, 6, 7};
     static const int SIZES[3][2] = {{24, 16}, {40, 30}, {10, 7}};
     DWORD token; int f, m, z, i;
