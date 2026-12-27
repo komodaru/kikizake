@@ -825,3 +825,61 @@ fn gdi_bitmaps_dibs_and_palettes_execute() {
         }
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_rounds_translation_and_rebuilds_bands() {
+    // Integer multiples of 2^-24 cover both the coarse grid and values beside half pixels.
+    let unit = 1 << 24;
+    let round = |v: i32| v.signum() * ((v.abs() + unit / 2) / unit);
+    let grid = (-129..=129).map(|i| i * (unit / 64));
+    let near = (-8_i32..=8).map(|i| (if i < 0 { -unit / 2 } else { unit / 2 }) + i.abs() - 4);
+    for step in 0..=1 {
+        for tail in 0..=2 {
+            for x in [-3, 0, 3] {
+                let right = x + 2 + step;
+                let points = [
+                    (x, -2), (x + 2, -2), (x + 2, -1), (right, -1),
+                    (right, 2), (x, 2), (x, -2), (x, 2 + tail),
+                ].map(|(x, y)| POINT { x, y });
+                unsafe {
+                    let src = wg::CreatePolygonRgn(points.as_ptr(), 8, wg::ALTERNATE as i32);
+                    assert!(!src.is_null());
+                    let size = wg::GetRegionData(src, 0, std::ptr::null_mut());
+                    assert_ne!(size, 0);
+                    let mut data = vec![0u32; (size as usize).div_ceil(4)];
+                    let raw = data.as_mut_ptr().cast();
+                    assert_eq!(wg::GetRegionData(src, size, raw), size);
+                    assert_ne!(wg::DeleteObject(src.cast()), 0);
+                    let top = wg::CreateRectRgn(x, -2, x + 2, -1);
+                    let bottom = wg::CreateRectRgn(x, -1, right, 2);
+                    assert!(!top.is_null() && !bottom.is_null());
+                    assert_eq!(wg::CombineRgn(top, top, bottom, wg::RGN_OR), 2 + step);
+                    assert_ne!(wg::DeleteObject(bottom.cast()), 0);
+                    for i in grid.clone().chain(near.clone()) {
+                        for (a, b) in [(i, 0), (0, -i), (i, -i)] {
+                            let m = wg::XFORM {
+                                eM11: 1.0, eM12: 0.0, eM21: 0.0, eM22: 1.0,
+                                eDx: a as f32 / unit as f32, eDy: b as f32 / unit as f32,
+                            };
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            assert!(!dst.is_null());
+                            let mut bounds = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+                            assert_eq!(wg::GetRgnBox(dst, &raw mut bounds), 2 + step);
+                            let (dx, dy) = (round(a), round(b));
+                            assert_eq!(
+                                (bounds.left, bounds.top, bounds.right, bounds.bottom),
+                                (x + dx, -2 + dy, right + dx, 2 + dy),
+                                "step={step} tail={tail} x={x} a={a} b={b}"
+                            );
+                            assert_eq!(wg::OffsetRgn(dst, -dx, -dy), 2 + step);
+                            assert_ne!(wg::EqualRgn(dst, top), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                    assert_ne!(wg::DeleteObject(top.cast()), 0);
+                }
+            }
+        }
+    }
+}
