@@ -112,6 +112,16 @@ NATIVE_API_TESTS = {
             VarBoolFromUI2 VarR4FromUI2 VarR8FromUI2 VarCyFromUI2 VarDecFromUI2
         """,
     },
+    "tests/windows_prop_vectors.rs": {
+        "integer_vector_type_and_capacity": """
+            InitPropVariantFromInt16Vector PropVariantToInt16Vector PropVariantToInt16VectorAlloc PropVariantGetInt16Elem
+            InitPropVariantFromUInt16Vector PropVariantToUInt16Vector PropVariantToUInt16VectorAlloc PropVariantGetUInt16Elem
+            InitPropVariantFromInt32Vector PropVariantToInt32Vector PropVariantToInt32VectorAlloc PropVariantGetInt32Elem
+            InitPropVariantFromUInt32Vector PropVariantToUInt32Vector PropVariantToUInt32VectorAlloc PropVariantGetUInt32Elem
+            InitPropVariantFromInt64Vector PropVariantToInt64Vector PropVariantToInt64VectorAlloc PropVariantGetInt64Elem
+            InitPropVariantFromUInt64Vector PropVariantToUInt64Vector PropVariantToUInt64VectorAlloc PropVariantGetUInt64Elem
+        """,
+    },
     "tests/windows_props_numeric.rs": {
         "scalar_ranges_and_defaults": """
             VariantToInt16 VariantToInt16WithDefault
