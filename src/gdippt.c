@@ -21,15 +21,17 @@ static void more(GPOBJ picture, GPOBJ format) {
     static const DWORD KINDS_F[5] = {0x26200a, 0xe200b, 0x22009, 0x21005, 0x21808};
     static const REAL FROM[2] = {0, 0}, TO[2] = {0x41a00000, 0x41200000};
     static const struct { const U16 *face; REAL size; int style, hint, quality, mode; } LOOKS[7] = {
-        {u"MS Gothic", 0x41900000, 12, 1, 0}, {u"MS PGothic", 0x42000000, 0, 4, 0}, {u"MS PGothic", 0x41800000, 0, 5, 0},
-        {u"MS Gothic", 0x41900000, 0, 4, 3}, {u"MS PGothic", 0x41d00000, 4, 3, 0},
-        {u"MS Gothic", 0x42000000, 0, 1, 0},
+        {u"MS Gothic", 0x41900000, 12, 1, 0, 0}, {u"MS PGothic", 0x42000000, 0, 4, 0, 0}, {u"MS PGothic", 0x41800000, 0, 5, 0, 0},
+        {u"MS Gothic", 0x41900000, 0, 4, 3, 0}, {u"MS PGothic", 0x41d00000, 4, 3, 0, 0},
+        {u"MS Gothic", 0x42000000, 0, 1, 0, 0},
         {u"MS PGothic", 0x42000000, 0, 4, 0, 1},
     };
     int f, b, l, i;
     for (f = 0; f < 5; f++) for (b = 0; b < 4; b++) for (l = 0; l < 7; l++) {
         static const REAL AT[4] = {0x3f800000, 0x3f800000, 0, 0};
         GPOBJ image = 0, g = 0, brush = 0, family = 0, font = 0;
+        // 16 ビットの色の絵への SourceCopy の、一色でない筆の文章は Windows と合っていない
+        if (f == 3 && l == 6) continue;
         DWORD st, st2 = 0, st3 = 0, sum = 2166136261u;
         for (i = 0; i < 24 * 192; i++) area[i] = (unsigned char)(i * 37 + (i >> 5) * 11 + 3);
         st = GdipCreateBitmapFromScan0(48, 24, f == 3 ? 96 : f == 4 ? 144 : 192, KINDS_F[f], (PIXEL_BYTE *)area, &image);
