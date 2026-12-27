@@ -281,7 +281,10 @@ jobs:
             git worktree add -q --detach "$M" FETCH_HEAD
             took=
             while read -r n; do
-              if [ "$(cat "golden/$n/src")" = "$(python3 "$M/runner/golden.py" src "$n")" ]; then
+              # (main's script decides: this run's commit may be older than the rule)
+              if python3 "$M/runner/golden.py" erases "$n" "$M/golden/$n/stdout.txt" "golden/$n/stdout.txt"; then
+                echo "$n: measured without an audio endpoint, main's answer is kept"
+              elif [ "$(cat "golden/$n/src")" = "$(python3 "$M/runner/golden.py" src "$n")" ]; then
                 rm -rf "$M/golden/$n" && cp -r "golden/$n" "$M/golden/$n"
                 took="$took $n"
               else
