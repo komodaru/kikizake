@@ -22,6 +22,7 @@ import opengl_buffers
 import opengl_state
 import d3d10refl_results
 import dwrite_results
+import gdipfont_results
 import mfdxgi_results
 import mfengine_results
 import mfreader_results
@@ -71,6 +72,7 @@ import gdi_images
 import gl_results
 
 X86_PROBES = {
+    "gdipfont": (gdipfont_results.SOURCE, gdipfont_results.bind),
     "dwfont": (dwrite_results.FONT_SOURCE, dwrite_results.font),
     "dwritelayout": (dwrite_results.LAYOUT_SOURCE, dwrite_results.layout),
     "d3d10refl": (d3d10refl_results.SOURCE, d3d10refl_results.bind),
