@@ -41,7 +41,7 @@ int main(void) {
         show("null-string", [NSString stringWithFormat:@"[%s]", (char *)0]);
         show("high-string", [NSString stringWithFormat:@"[%s]", "\xc3\xa9\x80\xff"]);
         show("high-char", [NSString stringWithFormat:@"[%c]", 0xe9]);
-        char high[129];
+        static char high[129];
         for (int at = 0; at < 128; at++) {
             high[at] = (char)(0x80 + at);
         }
