@@ -8194,4 +8194,587 @@ memfont 1
 tm 1 h 60 asc 41 desc 19 int 22 ext 0 ave 33 max 40 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
 widths 1 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33 33
 extent 1 198 60
+case edge-0-0
+memfont 1
+tm 1 h 4 asc 4 desc 0 int 0 ext 2 ave 2 max 3 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 3 1 0 0 0 0
+abc 1 1,2,0 2,2,-3 1,2,-3 1,2,-3 1,2,-3 1,2,-3
+case edge-0-1
+memfont 1
+tm 1 h 4 asc 4 desc 0 int 0 ext 2 ave 2 max 3 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 3 1 0 0 0 0
+abc 1 1,3,-1 2,2,-3 1,3,-4 1,3,-4 1,3,-4 1,3,-4
+case edge-1-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 2 2 2 2
+abc 1 0,1,-1 0,1,0 1,1,0 1,1,0 1,1,0 1,1,0
+case edge-1-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 2 2 2 2
+abc 1 0,1,-1 0,1,0 1,1,0 1,1,0 1,1,0 1,1,0
+case edge-2-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 0 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-2-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 0 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 0,2,-2 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-3-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 2 2 2 2
+abc 1 0,1,-1 0,1,1 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-3-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 2 2 2 2
+abc 1 0,1,-1 0,1,1 0,2,0 0,2,0 0,2,0 0,2,0
+case edge-4-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-4-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,2,-1 0,2,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-5-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 0 1 1 1 1
+abc 1 0,1,0 0,1,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-5-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 0 1 1 1 1
+abc 1 0,1,0 0,2,-2 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-6-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 1 1 1 1
+abc 1 0,1,1 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-6-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 1 1 1 1
+abc 1 0,1,1 0,2,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-7-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 0 2 2 2 2
+abc 1 1,1,-1 0,1,-1 0,2,0 0,2,0 0,2,0 0,2,0
+case edge-7-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 0 2 2 2 2
+abc 1 1,1,-1 0,1,-1 0,2,0 0,2,0 0,2,0 0,2,0
+case edge-8-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 2 2 2 2
+abc 1 0,2,-1 1,1,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-8-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 2 2 2 2
+abc 1 0,2,-1 1,1,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-9-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 2 1 1 1 1 1
+abc 1 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-9-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 2 1 1 1 1 1
+abc 1 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-10-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 0 0 0 0
+abc 1 0,1,-1 0,1,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-10-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 0 0 0 0
+abc 1 0,1,-1 0,2,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-11-0
+memfont 1
+tm 1 h 9 asc 9 desc 0 int 0 ext 4 ave 3 max 8 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 3 5 2 2 2 2
+abc 1 1,6,-4 -1,5,1 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-11-1
+memfont 1
+tm 1 h 9 asc 9 desc 0 int 0 ext 4 ave 3 max 8 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 3 5 2 2 2 2
+abc 1 0,9,-6 0,5,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-12-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,2,-1 0,2,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-12-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,2,-1 1,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-13-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 2 1 2 2 2 2
+abc 1 1,1,0 0,1,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-13-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 2 1 2 2 2 2
+abc 1 1,1,0 0,1,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-14-0
+memfont 1
+tm 1 h 5 asc 5 desc 0 int 1 ext 0 ave 3 max 5 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 3 3 3 3
+abc 1 -1,3,-1 0,3,-1 0,1,2 0,1,2 0,1,2 0,1,2
+case edge-14-1
+memfont 1
+tm 1 h 5 asc 5 desc 0 int 1 ext 0 ave 3 max 5 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 3 3 3 3
+abc 1 0,3,-2 0,3,-1 0,1,2 0,1,2 0,1,2 0,1,2
+case edge-15-0
+memfont 1
+tm 1 h 3 asc 3 desc 0 int 0 ext 2 ave 2 max 3 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 1 1 1 1
+abc 1 0,1,1 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-15-1
+memfont 1
+tm 1 h 3 asc 3 desc 0 int 0 ext 2 ave 2 max 3 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 1 1 1 1
+abc 1 0,1,1 0,1,1 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-16-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,2,-1 0,2,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-16-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,2,-1 0,2,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-17-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,1,0 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-17-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,1,0 1,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-18-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,1,0 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-18-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 1 1 1 1
+abc 1 0,1,0 0,1,1 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-19-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 1,1,-2 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-19-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 1,1,-2 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-20-0
+memfont 1
+tm 1 h 3 asc 3 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 2 2 2 2
+abc 1 0,2,-1 0,2,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-20-1
+memfont 1
+tm 1 h 3 asc 3 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 2 2 2 2
+abc 1 1,1,-1 0,2,0 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-21-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 1 1 1 1
+abc 1 0,1,-1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-21-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 1 1 1 1
+abc 1 0,1,-1 0,1,0 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-22-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,2,-1 1,1,-1 1,1,-2 1,1,-2 1,1,-2 1,1,-2
+case edge-22-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,2,-1 1,1,-1 1,1,-2 1,1,-2 1,1,-2 1,1,-2
+case edge-23-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 1 1 1 1
+abc 1 0,1,-1 1,1,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-23-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 1 1 1 1
+abc 1 0,1,-1 1,1,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-24-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 0 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 1,1,-2 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-24-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 0 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 0 0 0 0 0 0
+abc 1 0,1,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-25-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 2 2 2 2
+abc 1 0,1,-1 1,1,-1 0,2,0 0,2,0 0,2,0 0,2,0
+case edge-25-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 1 2 2 2 2
+abc 1 0,1,-1 1,1,-1 0,2,0 0,2,0 0,2,0 0,2,0
+case edge-26-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,1,0 1,1,-2 1,1,-2 1,1,-2 1,1,-2
+case edge-26-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,1,0 1,1,-2 1,1,-2 1,1,-2 1,1,-2
+case edge-27-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 1,1,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-27-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-28-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,1,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-28-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,1,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-29-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 1 1 1 1
+abc 1 0,1,-1 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-29-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 1 1 1 1
+abc 1 1,1,-2 0,1,1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-30-0
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 0 0 0 0
+abc 1 0,1,1 0,2,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-30-1
+memfont 1
+tm 1 h 2 asc 1 desc 1 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 2 2 0 0 0 0
+abc 1 0,1,1 0,2,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-31-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,1,0 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-31-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 0 0 0 0
+abc 1 0,1,0 0,2,-1 0,1,-1 0,1,-1 0,1,-1 0,1,-1
+case edge-32-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-32-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 0,1,0 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-33-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 1,1,-1 1,1,-1 0,1,0 0,1,0 0,1,0 0,1,0
+case edge-33-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 0,1,0 1,1,-1 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-34-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 1,1,-1 0,1,0 1,1,-1 1,1,-1 1,1,-1 1,1,-1
+case edge-34-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 1 1 1 1 1
+abc 1 1,1,-1 0,1,0 1,1,-1 1,1,-1 1,1,-1 1,1,-1
+case edge-35-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 0 1 1 1 1
+abc 1 1,1,-2 1,1,-2 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-35-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 0 1 1 1 1
+abc 1 1,1,-2 1,1,-2 0,2,-1 0,2,-1 0,2,-1 0,2,-1
+case edge-36-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 0,1,1 0,2,0 1,1,0 1,1,0 1,1,0 1,1,0
+case edge-36-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 0,1,1 1,1,0 1,1,0 1,1,0 1,1,0 1,1,0
+case edge-37-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 1 1 1 1
+abc 1 0,1,-1 0,1,1 1,1,-1 1,1,-1 1,1,-1 1,1,-1
+case edge-37-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 0 ave 1 max 1 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 2 1 1 1 1
+abc 1 0,1,-1 0,1,1 1,1,-1 1,1,-1 1,1,-1 1,1,-1
+case edge-38-0
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 1,1,0 0,1,1 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-38-1
+memfont 1
+tm 1 h 1 asc 1 desc 0 int -1 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 1,1,0 0,1,1 0,1,1 0,1,1 0,1,1 0,1,1
+case edge-39-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 0 0 0 0
+abc 1 0,1,0 1,1,0 0,2,-2 0,2,-2 0,2,-2 0,2,-2
+case edge-39-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 0 ave 1 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 1 2 0 0 0 0
+abc 1 0,1,0 1,1,0 0,2,-2 0,2,-2 0,2,-2 0,2,-2
+case edge-40-0
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 0,1,1 0,1,1 1,1,0 1,1,0 1,1,0 1,1,0
+case edge-40-1
+memfont 1
+tm 1 h 2 asc 2 desc 0 int 0 ext 1 ave 2 max 2 weight 400 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 2 2 2 2 2 2
+abc 1 0,1,1 0,2,0 1,1,0 1,1,0 1,1,0 1,1,0
+case thick-0-0
+memfont 1
+tm 1 h 26 asc 26 desc 0 int -26 ext 0 ave 24 max 60 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 27 40 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 14 8 40 53 11 37
+abc 1 -6,43,-10 3,50,-13 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 0,53,-16 13,30,-29 16,34,-42 -6,37,9 25,6,22 -3,34,-20 0,53,-16
+case thick-0-1
+memfont 1
+tm 1 h 26 asc 26 desc 0 int -26 ext 0 ave 24 max 60 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 27 40 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 14 8 40 53 11 37
+abc 1 -6,54,-21 3,58,-21 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 -4,63,-22 17,42,-45 19,41,-52 -6,46,0 27,18,8 -5,49,-33 -4,63,-22
+case thick-1-0
+memfont 1
+tm 1 h 41 asc 41 desc 0 int -10 ext 41 ave 30 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 17 26 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17 39 17 52 33 52 17
+abc 1 6,37,-26 -6,30,2 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,27,-13 3,30,6 3,24,-10 12,31,9 0,30,3 12,31,9 3,27,-13
+case thick-1-1
+memfont 1
+tm 1 h 41 asc 41 desc 0 int -10 ext 41 ave 30 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 17 26 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17 39 17 52 33 52 17
+case thick-2-0
+memfont 1
+tm 1 h 75 asc 64 desc 11 int 19 ext 0 ave 38 max 56 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 54 charset 0
+widths 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+abc 1 5,28,-33 4,23,-27 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 5,16,-21 0,17,-17 12,19,-31 -4,45,-41 16,30,-46 27,25,-52 5,16,-21
+case thick-2-1
+memfont 1
+tm 1 h 75 asc 64 desc 11 int 19 ext 0 ave 38 max 56 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 54 charset 0
+widths 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+abc 1 1,37,-38 7,32,-39 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 2,25,-27 4,30,-34 14,27,-41 -6,46,-40 24,34,-58 32,35,-67 2,25,-27
+case thick-3-0
+memfont 1
+tm 1 h 51 asc 51 desc 0 int -3 ext 40 ave 28 max 51 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 53 0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 17 12 23 46 42 44
+abc 1 -6,47,12 11,23,-34 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -6,33,17 -1,37,-19 -5,5,12 -1,34,-10 0,1,45 -4,49,-3 -6,33,17
+case thick-3-1
+memfont 1
+tm 1 h 51 asc 51 desc 0 int -3 ext 40 ave 28 max 51 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 53 0 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 17 12 23 46 42 44
+case thick-4-0
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -17 ext 29 ave 23 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 17 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 22 58 0 57 0
+abc 1 -6,12,11 5,27,-24 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 4,24,-28 -7,20,-13 2,7,13 -6,43,21 28,20,-48 -5,44,18 4,24,-28
+case thick-4-1
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -17 ext 29 ave 23 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 17 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 22 58 0 57 0
+abc 1 -7,20,4 9,37,-38 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 2,39,-41 -1,28,-27 -1,12,11 -6,54,10 32,27,-59 -6,54,9 2,39,-41
+case thick-5-0
+memfont 1
+tm 1 h 43 asc 43 desc 0 int -17 ext 14 ave 31 max 57 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 17 49 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 21 37 58 39 46 13
+abc 1 -6,57,-34 8,30,11 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 4,30,-21 -3,50,-26 -6,51,-8 19,23,16 -1,36,4 14,11,21 4,30,-21
+case thick-5-1
+memfont 1
+tm 1 h 43 asc 43 desc 0 int -17 ext 14 ave 31 max 57 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 17 49 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 21 37 58 39 46 13
+case thick-6-0
+memfont 1
+tm 1 h 68 asc 56 desc 12 int 15 ext 10 ave 38 max 56 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 54 charset 0
+widths 1 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+abc 1 -6,8,42 3,38,3 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 18,22,4 3,39,2 8,42,-6 -7,44,7 12,28,4 0,23,21 18,22,4
+case thick-6-1
+memfont 1
+tm 1 h 68 asc 56 desc 12 int 15 ext 10 ave 38 max 56 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 54 charset 0
+widths 1 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+abc 1 -8,10,42 3,52,-11 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 25,26,-7 -1,45,0 14,39,-9 -3,39,8 17,28,-1 -4,39,9 25,26,-7
+case thick-7-0
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -15 ext 0 ave 34 max 47 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 36 45 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 48 20 53 43 54 37
+abc 1 -1,30,7 -5,41,9 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,26,17 -6,27,27 -1,41,-20 10,19,24 1,32,10 16,18,20 -6,26,17
+case thick-7-1
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -15 ext 0 ave 34 max 47 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 36 45 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 48 20 53 43 54 37
+case thick-8-0
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -14 ext 16 ave 21 max 51 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 26 32 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 21 0 0 41 29 31
+abc 1 -6,22,10 3,42,-13 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 8,20,3 7,29,-15 17,19,-36 17,14,-31 -6,20,27 -6,34,1 8,20,3
+case thick-8-1
+memfont 1
+tm 1 h 40 asc 40 desc 0 int -14 ext 16 ave 21 max 51 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 26 32 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 21 0 0 41 29 31
+abc 1 -7,26,7 4,54,-26 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 9,32,-10 3,40,-22 21,24,-45 23,27,-50 -2,26,17 -2,31,0 9,32,-10
+case thick-9-0
+memfont 1
+tm 1 h 42 asc 42 desc 0 int -15 ext 37 ave 35 max 58 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 0 20 57 57 57 57 57 57 57 57 57 57 57 57 57 57 57 56 28 18 56 32 57
+abc 1 13,11,-24 3,15,2 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 3,24,30 1,27,28 28,11,-11 -1,21,-2 12,23,21 18,34,-20 3,24,30
+case thick-9-1
+memfont 1
+tm 1 h 42 asc 42 desc 0 int -15 ext 37 ave 35 max 58 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 0 20 57 57 57 57 57 57 57 57 57 57 57 57 57 57 57 56 28 18 56 32 57
+case thick-10-0
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -11 ext 24 ave 35 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 50 55 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 10 39 53 57 0 25
+abc 1 0,1,49 0,40,15 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 12,17,-4 -1,25,-14 -6,53,-8 1,40,12 0,10,47 -6,8,-2 12,17,-4
+case thick-10-1
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -11 ext 24 ave 35 max 55 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 50 55 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 10 39 53 57 0 25
+case thick-11-0
+memfont 1
+tm 1 h 32 asc 32 desc 0 int -22 ext 17 ave 29 max 50 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 35 49 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 22 44 32 10 17 20
+abc 1 10,34,-9 14,26,9 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 3,33,-16 2,29,-9 2,19,23 7,25,0 -5,36,-21 -3,14,6 3,33,-16
+case thick-11-1
+memfont 1
+tm 1 h 32 asc 32 desc 0 int -22 ext 17 ave 29 max 50 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 35 49 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 22 44 32 10 17 20
+abc 1 9,39,-13 14,33,2 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 5,49,-34 6,44,-28 6,28,10 3,38,-9 -4,44,-30 2,22,-7 5,49,-34
+case thick-12-0
+memfont 1
+tm 1 h 64 asc 55 desc 9 int 6 ext 2 ave 34 max 50 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 45 38 26 26 26 26 26 26 26 26 26 26 26 26 26 26 26 10 23 31 54 16 26
+abc 1 -6,29,22 14,10,14 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -5,20,11 -2,16,-4 -4,20,7 13,24,-6 9,9,36 18,3,-5 -5,20,11
+case thick-12-1
+memfont 1
+tm 1 h 64 asc 55 desc 9 int 6 ext 2 ave 34 max 50 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 45 38 26 26 26 26 26 26 26 26 26 26 26 26 26 26 26 10 23 31 54 16 26
+abc 1 -5,46,4 11,28,-1 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 -4,22,8 6,19,-15 -5,28,0 17,35,-21 7,18,29 21,10,-15 -4,22,8
+case thick-13-0
+memfont 1
+tm 1 h 48 asc 48 desc 0 int -13 ext 0 ave 28 max 62 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 19 23 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 51 60 17 38 28 0
+abc 1 24,5,-10 0,37,-14 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -1,38,-37 -3,44,10 25,20,15 -6,54,-31 -3,23,18 24,20,-16 -1,38,-37
+case thick-13-1
+memfont 1
+tm 1 h 48 asc 48 desc 0 int -13 ext 0 ave 28 max 62 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 19 23 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 51 60 17 38 28 0
+abc 1 34,5,-20 -3,51,-25 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 -1,61,-60 4,57,-10 25,24,11 -1,64,-46 2,34,2 29,21,-22 -1,61,-60
+case thick-14-0
+memfont 1
+tm 1 h 49 asc 49 desc 0 int -3 ext 26 ave 30 max 63 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 24 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 8 17 47 14 37
+abc 1 3,9,12 6,50,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 25,31,-19 -6,21,22 -6,43,-29 0,50,-33 -6,27,26 3,31,-20 25,31,-19
+case thick-14-1
+memfont 1
+tm 1 h 49 asc 49 desc 0 int -3 ext 26 ave 30 max 63 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 24 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 37 8 17 47 14 37
+case thick-15-0
+memfont 1
+tm 1 h 70 asc 58 desc 12 int 16 ext 11 ave 39 max 58 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 54 charset 0
+widths 1 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38
+abc 1 -4,28,14 9,28,1 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 6,25,7 19,34,-15 -6,40,4 -6,22,22 16,9,13 10,13,15 6,25,7
+case thick-15-1
+memfont 1
+tm 1 h 70 asc 58 desc 12 int 16 ext 11 ave 39 max 58 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 54 charset 0
+widths 1 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38 38
+abc 1 -4,35,7 15,38,-15 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 13,38,-13 15,57,-34 -2,40,0 -1,31,8 21,16,1 13,17,8 13,38,-13
+case thick-16-0
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -12 ext 39 ave 36 max 61 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 6 charset 0
+widths 1 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36
+abc 1 13,21,2 11,24,1 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 5,29,2 8,46,-18 0,1,35 18,22,-4 -2,32,6 27,20,-11 5,29,2
+case thick-16-1
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -12 ext 39 ave 36 max 61 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 6 charset 0
+widths 1 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36 36
+abc 1 22,23,-9 8,42,-14 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 12,37,-13 6,62,-32 0,1,35 18,30,-12 6,36,-6 27,30,-21 12,37,-13
+case thick-17-0
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -15 ext 23 ave 31 max 73 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 0 ul 0 st 0 pitch 7 charset 0
+widths 1 31 58 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 16 50 35 35 46 27
+abc 1 -7,61,-23 7,28,23 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 4,16,7 7,25,-16 -7,72,-15 0,1,34 -7,53,-11 -7,46,7 4,16,7
+case thick-17-1
+memfont 1
+tm 1 h 45 asc 45 desc 0 int -15 ext 23 ave 31 max 73 weight 700 over 0 dig 96 96 chars 30 255 31 32 it 255 ul 0 st 0 pitch 7 charset 0
+widths 1 31 58 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 16 50 35 35 46 27
+abc 1 -6,75,-38 6,36,16 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 1,31,-5 10,36,-30 -5,68,-13 0,1,34 2,51,-18 -4,56,-6 1,31,-5
 done
