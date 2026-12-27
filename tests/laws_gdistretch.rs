@@ -751,25 +751,36 @@ fn large_mixed_word_formats() {
     });
 }
 
-/// Windows x86 (#655). Preserve the gray byte before filtering in both orientations.
+/// Windows x86 (#655). Compare gray conversion before filtering and
+/// distinguish point sampling from filtering on both sides of 16384.
 #[test]
-fn large_mixed_mono_half() {
+fn large_mixed_mono() {
     use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
-        enum Pattern { Gray, Color, Solid, Noise, Checker }
-        for (n, m, pattern, horizontal, vertical) in [
-            (64, 37, Pattern::Gray, 1402448u64, 1419808u64),
-            (128, 48, Pattern::Color, 9016416, 9026400),
-            (128, 128, Pattern::Solid, 13725568, 14008192),
-            (130, 128, Pattern::Noise, 60589173, 59413742),
-            (64, 257, Pattern::Checker, 67638288, 68435568),
+        enum Pattern { Gray, Color, Solid, Noise, Checker, Ramp }
+        for (w, h, dw, dh, pattern, expected) in [
+            (64, 37, 32, 74, Pattern::Gray, 1402448u64),
+            (37, 64, 74, 32, Pattern::Gray, 1419808),
+            (128, 48, 64, 96, Pattern::Color, 9016416),
+            (48, 128, 96, 64, Pattern::Color, 9026400),
+            (128, 128, 64, 256, Pattern::Solid, 13725568),
+            (128, 128, 256, 64, Pattern::Solid, 14008192),
+            (130, 128, 65, 256, Pattern::Noise, 60589173),
+            (128, 130, 256, 65, Pattern::Noise, 59413742),
+            (64, 257, 32, 514, Pattern::Checker, 67638288),
+            (257, 64, 514, 32, Pattern::Checker, 68435568),
+            (64, 37, 48, 74, Pattern::Checker, 3126672),
+            (130, 128, 97, 256, Pattern::Checker, 155430624),
+            (128, 128, 42, 256, Pattern::Noise, 24440073),
+            (128, 48, 87, 96, Pattern::Noise, 15192252),
+            (48, 128, 49, 127, Pattern::Noise, 8402997),
+            (128, 128, 96, 256, Pattern::Ramp, 134713280),
+            (128, 130, 256, 87, Pattern::Ramp, 112020160),
+            (128, 130, 256, 88, Pattern::Ramp, 110289424),
         ] {
-            for (w, h, dw, dh, expected) in [
-                (n, m, n / 2, m * 2, horizontal),
-                (m, n, m * 2, n / 2, vertical),
-            ] {
-                let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+            for bits in [24, 32] {
+                let mut src = Surf::new(w, h, bits, false, true, Vec::new());
                 let mut seed = 81u32;
                 for y in 0..h {
                     for x in 0..w {
@@ -780,6 +791,7 @@ fn large_mixed_mono_half() {
                             Pattern::Color => if u % 2 == 0 { 0xded8eb } else { 0x5b2031 },
                             Pattern::Solid => 0x5b2031,
                             Pattern::Noise => seed >> 8,
+                            Pattern::Ramp => ((17 * u + 3).unsigned_abs() % 20) * 252 / 19 * 65793,
                             Pattern::Checker => (x + y).unsigned_abs() % 2 * 0xffffff,
                         };
                         src.set(x, y, c);
@@ -798,7 +810,7 @@ fn large_mixed_mono_half() {
                         weighted += u64::from(dst.get(x, y)) * u64::try_from(y * dw + x + 1).unwrap();
                     }
                 }
-                assert_eq!(weighted, expected, "{w}x{h} to {dw}x{dh}");
+                assert_eq!(weighted, expected, "{bits} bits, {w}x{h} to {dw}x{dh}");
             }
         }
     });
