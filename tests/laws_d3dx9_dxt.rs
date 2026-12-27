@@ -4,6 +4,7 @@
 //! every texel of a block through x9load.
 use kikizake::model::d3dx9::{dxt3_alpha, dxt5_alpha, dxt_colour};
 
+#[path = "../crates/convert/tests/every/mod.rs"]
 mod every;
 use every::all_u32;
 

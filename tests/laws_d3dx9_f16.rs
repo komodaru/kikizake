@@ -4,6 +4,7 @@
 //! integer arithmetic on the float's exact value, apart from the f32 the routines compute in.
 use kikizake::model::d3dx9::{f16_one, f16_sse, f16_to_f32, f16_x64, f16_x64_tail};
 
+#[path = "../crates/convert/tests/every/mod.rs"]
 mod every;
 use every::all_u32;
 

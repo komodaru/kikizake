@@ -9,6 +9,7 @@ use kikizake::model::dxgi_format::{channels, Enc};
 use kikizake::model::dxgiconv::{bc1_codes, bc3_alpha, bc4_code, bc4_snorm_code, decode, decode_block, encode, f32_store, from_small_float, int_clear, srgb8, srgb_read, Unorm12, SRGB_READ};
 use kikizake::model::dxgifmt::{format, Format};
 
+#[path = "../crates/convert/tests/every/mod.rs"]
 mod every;
 use every::all_u32;
 
