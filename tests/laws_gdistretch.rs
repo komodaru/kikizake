@@ -765,7 +765,8 @@ fn large_mixed_indexed_input() {
             (129, 128, 96, 256, 19, [0x3182ddaf19cc0, 0x7837872d3a6fc, 0x8293dec3d0dbc]),
             (129, 128, 96, 256, 20, [0x3657b7e868000, 0x7f306e2cea2c0, 0x844ea5e00e54a]),
         ] {
-            for (bits, expected) in [1, 4, 8].into_iter().zip(totals) {
+            let [mono, four, eight] = totals;
+            for (bits, expected) in [(1, mono), (4, four), (8, eight)] {
                 let mask = (1u32 << bits) - 1;
                 let pal = (0..=mask).map(|i| {
                     ((i * 73 + 11) % 256) << 16 | ((i * 29 + 62) % 256) << 8 | (i * 137 + 51) % 256
