@@ -65,6 +65,24 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_library_loader_api.rs": {
+        "dll_directories_and_module_handles_execute": """
+            AddDllDirectory RemoveDllDirectory SetDllDirectoryA SetDllDirectoryW GetDllDirectoryA GetDllDirectoryW
+            SetDefaultDllDirectories GetModuleHandleA GetModuleHandleW GetModuleHandleExA GetModuleHandleExW
+            GetModuleFileNameA GetModuleFileNameW LoadLibraryA LoadLibraryW GetProcAddress DisableThreadLibraryCalls
+            FreeLibrary LoadLibraryExA LoadLibraryExW QueryOptionalDelayLoadedAPI LoadPackagedLibrary
+        """,
+        "resource_update_enumeration_and_loading_roundtrip": """
+            BeginUpdateResourceA BeginUpdateResourceW UpdateResourceA UpdateResourceW EndUpdateResourceA EndUpdateResourceW
+            FindResourceA FindResourceW FindResourceExA FindResourceExW SizeofResource LoadResource LockResource FreeResource
+            EnumResourceTypesA EnumResourceTypesW EnumResourceTypesExA EnumResourceTypesExW
+            EnumResourceNamesA EnumResourceNamesW EnumResourceNamesExA EnumResourceNamesExW
+            EnumResourceLanguagesA EnumResourceLanguagesW EnumResourceLanguagesExA EnumResourceLanguagesExW
+        """,
+        "free_library_and_exit_thread_exits_thread_and_legacy_loadmodule_executes": """
+            FreeLibraryAndExitThread LoadModule
+        """,
+    },
     "tests/windows_system_information_api.rs": {
         "system_info_version_time_and_memory_queries_execute": """
             GetSystemInfo GetNativeSystemInfo GetSystemTime GetLocalTime GetSystemTimeAsFileTime
