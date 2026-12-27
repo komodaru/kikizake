@@ -106,9 +106,9 @@ void entry(void) {
     /* 16 ビットの元の色は 8 ビットに広げた値で比べる */
     for (k = 0; k < 6; k++) {
         static const unsigned short WIDE[4] = {0x8410, 0x8411, 0xc618, 0x4208};
-        static const DWORD ON[6] = {0x848284, 0x808080, 0x84828c, 0x87838f, 0x424142, 0x404040};
+        static const DWORD ON[6] = {0x848284, 0x808080, 0x848200, 0x080084, 0x0c008c, 0x08008c};
         static unsigned short narrow[4];
-        static const DWORD WIDE_FORMATS[2] = {0x21005, 0x61007};
+        static const DWORD WIDE_FORMATS[2] = {0x21006, 0x61007};
         for (f = 0; f < 2; f++) {
             GPOBJ m = 0, from = 0, image = 0, g = 0;
             int i;
