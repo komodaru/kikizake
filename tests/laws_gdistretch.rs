@@ -3178,3 +3178,69 @@ fn large_halftone_extended_formats() {
         }
     });
 }
+
+/// Windows x86, CP932, #655. Hash each visible row without stride padding.
+/// Quantizing an already mirrored RGB row differs from reversing 16-bit words.
+#[test]
+fn mixed_color_reflections() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let formats = [(16, false), (16, true), (24, false), (32, false)];
+        let expected = [
+            [0x4dc16948, 0x2b99fc02, 0x096b9d7c, 0x096b9d7c],
+            [0x4a5279a6, 0xc161eb90, 0x9e70346f, 0x9e70346f],
+            [0x18e01c00, 0x51759080, 0xf5740ec0, 0xf5740ec0],
+            [0xf9eb9940, 0x3e8d3b80, 0xc9c54d3c, 0xc9c54d3c],
+        ];
+        let axis = |n: i32, reverse| if reverse { (n - 1, -n) } else { (0, n) };
+        for ((out, dst565), row) in zip_eq(formats, expected) {
+            for ((depth, src565), want) in zip_eq(formats, row) {
+                let mut hash = 0u32;
+                for stripes in [false, true] {
+                    let mut src = Surf::new(49, 48, depth, src565, true, Vec::new());
+                    let mut seed = 123u32;
+                    for y in 0..48 {
+                        for x in 0..49 {
+                            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                            let v = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
+                            src.set(x, y, if depth == 16 && !src565 { v & 32767 } else { v });
+                        }
+                    }
+                    for (w, h) in [(98, 24), (98, 32), (98, 36), (24, 96), (32, 96), (37, 96)] {
+                        let draw = |source: u8, target: u8| {
+                            let mut g = Gdi::new();
+                            let mut dst = Slot::new(Surf::new(w, h, out, dst565, true, Vec::new()));
+                            dst.mode = 4;
+                            g.slots[0] = Some(dst);
+                            g.slots[1] = Some(Slot::new(src.clone()));
+                            let (sx, sw) = axis(49, source & 1 != 0);
+                            let (sy, sh) = axis(48, source & 2 != 0);
+                            let (dx, dw) = axis(w, target & 1 != 0);
+                            let (dy, dh) = axis(h, target & 2 != 0);
+                            assert!(g.stretch(0, dx, dy, dw, dh, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                            g.slots[0].take().unwrap().s
+                        };
+                        let base = draw(0, 0);
+                        for flip in 0..4 {
+                            let image = draw(flip, 0);
+                            let dest = draw(0, flip);
+                            let cancel = draw(flip, flip);
+                            for y in 0..h {
+                                for x in 0..w {
+                                    let pixel = image.get(x, y);
+                                    assert_eq!(dest.get(x, y), pixel);
+                                    assert_eq!(cancel.get(x, y), base.get(x, y));
+                                    for byte in pixel.to_le_bytes().into_iter().take(usize::try_from(out / 8).unwrap()) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                assert_eq!(hash, want, "{depth} {src565} to {out} {dst565}");
+            }
+        }
+    });
+}
