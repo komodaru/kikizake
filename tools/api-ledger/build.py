@@ -112,6 +112,22 @@ NATIVE_API_TESTS = {
             VarBoolFromUI2 VarR4FromUI2 VarR8FromUI2 VarCyFromUI2 VarDecFromUI2
         """,
     },
+    "tests/windows_props_numeric.rs": {
+        "scalar_ranges_and_defaults": """
+            VariantToInt16 VariantToInt16WithDefault
+            VariantToUInt16 VariantToUInt16WithDefault
+            VariantToInt32 VariantToInt32WithDefault
+            VariantToUInt32 VariantToUInt32WithDefault
+            VariantToInt64 VariantToInt64WithDefault
+            VariantToUInt64 VariantToUInt64WithDefault
+            PropVariantToInt16 PropVariantToInt16WithDefault
+            PropVariantToUInt16 PropVariantToUInt16WithDefault
+            PropVariantToInt32 PropVariantToInt32WithDefault
+            PropVariantToUInt32 PropVariantToUInt32WithDefault
+            PropVariantToInt64 PropVariantToInt64WithDefault
+            PropVariantToUInt64 PropVariantToUInt64WithDefault
+        """,
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
