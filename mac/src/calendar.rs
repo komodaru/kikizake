@@ -94,7 +94,7 @@ fn week(fields: &Fields) -> (i64, i64) {
     let from_monday = fields.weekday.saturating_add(6) % 7;
     let thursday = seconds(fields).saturating_add(3_i64.saturating_sub(from_monday).saturating_mul(DAY));
     let thursday = broken_down(thursday);
-    (thursday.year, thursday.yearday / 7 + 1)
+    (thursday.year, (thursday.yearday / 7).saturating_add(1))
 }
 
 fn name(names: &[&str], at: i64) -> String {
