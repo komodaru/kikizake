@@ -31,7 +31,7 @@ static void paint(DWORD *to, GPOBJ font, GPOBJ format, int hint, const U16 *text
 }
 
 void entry(void) {
-    static const U16 *const NAMES[3] = {u"MS Gothic", u"MS PGothic", u"MS UI Gothic"};
+    static const U16 *const NAMES[1] = {u"MS Gothic"};
     static const REAL SIZES[6] = {0x41300000, 0x41400000, 0x41600000, 0x41800000, 0x41c00000, 0x42100000};
     static const int HINTS[5] = {0, 1, 3, 4, 5};
     static const U16 *const WITH[5] = {u"&File gq", u"Sa&ve as", u"Ai&gl &q", u"A&&B &C", u"Ex&it\nO&pen"};
@@ -39,7 +39,7 @@ void entry(void) {
     DWORD token; int f, s, h, t, typo, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    for (f = 0; f < 3; f++) for (s = 0; s < 6; s++) for (typo = 0; typo < 2; typo++) for (h = 0; h < 5; h++) for (t = 0; t < 5; t++) {
+    for (f = 0; f < 1; f++) for (s = 0; s < 6; s++) for (typo = 0; typo < 2; typo++) for (h = 0; h < 5; h++) for (t = 0; t < 5; t++) {
         GPOBJ family = 0, font = 0, base = 0, shows = 0, none = 0;
         DWORD sum = 2166136261u;
         if (t == 2 || t == 3 || (t == 4 && !(h == 1 && typo == 0))) continue;
@@ -55,12 +55,7 @@ void entry(void) {
         paint(area, font, shows, HINTS[h], WITH[t]); say(" ");
         paint(plain, font, none, HINTS[h], WITHOUT[t]); say(" ");
         for (i = 0; i < W * H; i++) sum = (sum ^ area[i]) * 16777619u;
-        say_hex(sum); sum = 2166136261u; for (i = 0; i < W * H; i++) sum = (sum ^ plain[i]) * 16777619u; say(" "); say_hex(sum); end_line();
-        if (f && h == 1) { int x, y; for (y = 0; y < H; y++) {
-            int first = -1, last = -1, count = 0;
-            for (x = 0; x < W; x++) if (area[y * W + x] != plain[y * W + x]) { if (first < 0) first = x; last = x; count++; }
-            if (count) { say("r "); say_hex(y); say(" "); say_hex(first); say(" "); say_hex(last); say(" "); say_hex(count); end_line(); }
-        } }
+        say_hex(sum); end_line();
     }
     GdiplusShutdown(token);
     gp_flush();
