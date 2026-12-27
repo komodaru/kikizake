@@ -18,7 +18,7 @@ void entry(void) {
     static const DWORD KINDS_F[3] = {0x26200a, 0xe200b, 0x22009};
     static const REAL FROM[2] = {0, 0}, TO[2] = {0x41a00000, 0x41200000};
     DWORD token; int f, b, h, i;
-    GPOBJ family = 0, font = 0, format = 0, pattern = 0, picture = 0;
+    GPOBJ family = 0, font = 0, format = 0, picture = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     GdipCreateFontFamilyFromName(u"MS Gothic", 0, &family);
@@ -26,7 +26,8 @@ void entry(void) {
     GdipStringFormatGetGenericTypographic(&format);
     for (i = 0; i < 64; i++) tile[i] = (unsigned char)(i * 53 + 7);
     GdipCreateBitmapFromScan0(4, 4, 16, 0x26200a, (PIXEL_BYTE *)tile, &picture);
-    for (f = 0; f < 3; f++) for (b = 0; b < 6; b++) for (h = 0; h < 6; h++) {
+    for (f = 0; f < 3; f++) for (b = 0; b < 6; b++) for (h = 1; h < 6; h += 2) {
+        if (!((f == 0 && b == 0) || (f == 2 && (b == 0 || b == 3 || b == 4)))) continue;
         static const REAL AT[4] = {0x3f800000, 0x3f800000, 0, 0};
         GPOBJ image = 0, g = 0, brush = 0;
         DWORD st, st2 = 0, st3 = 0, sum = 2166136261u;
@@ -45,6 +46,7 @@ void entry(void) {
         say("f "); say_hex(f << 8 | b << 4 | h); say(" "); say_status(st); say(" "); say_status(st2); say(" "); say_status(st3);
         for (i = 0; i < 24 * 192; i++) sum = (sum ^ area[i]) * 16777619u;
         say(" "); say_hex(sum); end_line();
+        for (i = 0; i < 24 * 48; i++) { say_hex(((DWORD *)area)[i]); say(" "); if (i % 48 == 47) end_line(); }
     }
     GdiplusShutdown(token);
     gp_flush();
