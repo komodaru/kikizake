@@ -969,7 +969,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 399] = [
+const CASES: [(&str, &[Step]); 416] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1353,7 +1353,11 @@ const CASES: [(&str, &[Step]); 399] = [
     ("realpath_missing", &[Step::Resolve(Some("/private/tmp/kikizake-none"), true), Step::Resolve(Some("/tmp/kikizake-none/x"), true), Step::Resolve(Some("/tmp/kikizake-none"), false), Step::Resolve(Some(""), true), Step::Resolve(None, true), Step::Resolve(Some("/kikizake-none/.."), true), Step::Resolve(Some("kikizake-none"), false)]),
     ("realpath_case", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some("/PRIVATE/Tmp"), true), Step::Resolve(Some("/TMP"), false), Step::Resolve(Some("/private/tmp/KIKIZAKE-Dynamic-Stream"), true)]),
     ("realpath_file", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some(FILE_NAME), true), Step::Resolve(Some("/tmp/kikizake-dynamic-stream"), false), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/x"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/.."), true)]),
-    ("strptime_0", &[Step::Parsed("2024-03-05T14:30:59Z", "%Y-%m-%dT%H:%M:%SZ"), Step::Parsed("2024-03-05 14:30:59", "%Y-%m-%d %H:%M:%S"), Step::Parsed("2000-02-29", "%F"), Step::Parsed("2023-02-29", "%F"), Step::Parsed("2024-12-31", "%Y-%m-%d")]),
+    ("strptime_iso_0", &[Step::Parsed("2024-03-05T14:30:59Z", "%Y-%m-%dT%H:%M:%SZ")]),
+    ("strptime_iso_1", &[Step::Parsed("2024-03-05 14:30:59", "%Y-%m-%d %H:%M:%S")]),
+    ("strptime_iso_2", &[Step::Parsed("2000-02-29", "%F")]),
+    ("strptime_iso_3", &[Step::Parsed("2023-02-29", "%F")]),
+    ("strptime_iso_4", &[Step::Parsed("2024-12-31", "%Y-%m-%d")]),
     ("strptime_1", &[Step::Parsed("Tue Mar 5", "%a %b %d"), Step::Parsed("tuesday MARCH 05", "%A %B %e"), Step::Parsed("Sun", "%a"), Step::Parsed("Janu", "%b"), Step::Parsed("Xyz", "%a")]),
     ("strptime_2", &[Step::Parsed("  2024", "%Y"), Step::Parsed("2024  x", "%Y x"), Step::Parsed("12:34", "%H : %M"), Step::Parsed("1234", "%H%M"), Step::Parsed("a%b", "a%%b")]),
     ("strptime_3", &[Step::Parsed("24", "%H"), Step::Parsed("23", "%k"), Step::Parsed("13", "%m"), Step::Parsed("0", "%d"), Step::Parsed("32", "%d")]),
@@ -1369,6 +1373,19 @@ const CASES: [(&str, &[Step]); 399] = [
     ("strptime_13", &[Step::Parsed("24", "%Ey"), Step::Parsed("05", "%Od"), Step::Parsed("  5", "%e"), Step::Parsed(" 5", "%d"), Step::Parsed("005", "%d")]),
     ("strptime_14", &[Step::Parsed("2024-13-01", "%Y-%m-%d"), Step::Parsed("March", "%h"), Step::Parsed("mar", "%B"), Step::Parsed("12 13", "%H%t%M"), Step::Parsed("2024", "%G")]),
     ("strptime_15", &[Step::Parsed("10", "%g"), Step::Parsed("10", "%V"), Step::Parsed("2024 366", "%Y %j"), Step::Parsed("2023 366", "%Y %j"), Step::Parsed("31 2 2023", "%d %m %Y")]),
+    ("strptime_more_0", &[Step::Parsed("x", "%Y"), Step::Parsed("+5", "%Y"), Step::Parsed("  2024-03", "%Y-%m"), Step::Parsed("-", "%Y"), Step::Parsed("x", "%y")]),
+    ("strptime_more_1", &[Step::Parsed("x", "%m"), Step::Parsed("x", "%d"), Step::Parsed("x", "%H"), Step::Parsed("x", "%j"), Step::Parsed("x", "%C")]),
+    ("strptime_more_2", &[Step::Parsed(" 5", "%m"), Step::Parsed(" 5", "%H"), Step::Parsed(" 5", "%y"), Step::Parsed(" 5", "%M"), Step::Parsed("5", "%y")]),
+    ("strptime_more_3", &[Step::Parsed("x", "%S"), Step::Parsed("x", "%I"), Step::Parsed("x", "%U"), Step::Parsed("x", "%w"), Step::Parsed("x", "%s")]),
+    ("strptime_more_4", &[Step::Parsed("5", "%C"), Step::Parsed("0", "%j"), Step::Parsed("54", "%U"), Step::Parsed("53", "%W"), Step::Parsed("123", "%m")]),
+    ("strptime_more_5", &[Step::Parsed("pM", "%p"), Step::Parsed("mArCh 1", "%b %d"), Step::Parsed("Tues", "%a"), Step::Parsed("a  b", "a b"), Step::Parsed("ab", "a b")]),
+    ("strptime_more_6", &[Step::Parsed("x", "x "), Step::Parsed("x  ", "x"), Step::Parsed("  ", "%n"), Step::Parsed("5", "%e"), Step::Parsed("31", "%k")]),
+    ("strptime_more_7", &[Step::Parsed("-1", "%s"), Step::Parsed("2024-03-05T14:30:59+0900", "%Y-%m-%dT%H:%M:%S%z"), Step::Parsed("2024-03-05T14:30:59-0530", "%Y-%m-%dT%H:%M:%S%z")]),
+    ("strptime_more_8", &[Step::Parsed("2024-03-05 14:30:59 +09:00", "%Y-%m-%d %H:%M:%S %z"), Step::Parsed("2024-03-05 14:30:59 +09", "%Y-%m-%d %H:%M:%S %z"), Step::Parsed("2024-03-05 14:30:59 Z", "%Y-%m-%d %H:%M:%S %z")]),
+    ("strptime_more_9", &[Step::Parsed("2024-03-05 14:30:59 GMT", "%Y-%m-%d %H:%M:%S %Z"), Step::Parsed("2024-03-05 14:30:59 UTC", "%Y-%m-%d %H:%M:%S %Z"), Step::Parsed("2024-03-05 14:30:59 gmt", "%Y-%m-%d %H:%M:%S %Z")]),
+    ("strptime_more_10", &[Step::Parsed("2024 03", "%Y %m"), Step::Parsed("03 05", "%m %d"), Step::Parsed("2024 05", "%Y %d"), Step::Parsed("2024 Tue 03 05", "%Y %a %m %d"), Step::Parsed("Mon 2024 060", "%a %Y %j")]),
+    ("strptime_more_11", &[Step::Parsed("2024 10", "%Y %U"), Step::Parsed("10 1", "%U %w"), Step::Parsed("2024 0 0", "%Y %U %w"), Step::Parsed("2024 53 6", "%Y %U %w"), Step::Parsed("2023 0 1", "%Y %W %w")]),
+    ("strptime_more_12", &[Step::Parsed("24 03 05", "%y %m %d"), Step::Parsed("1969-12-31", "%Y-%m-%d"), Step::Parsed("1600-02-29", "%Y-%m-%d"), Step::Parsed("0001-01-01", "%Y-%m-%d"), Step::Parsed("9999-12-31", "%Y-%m-%d")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
