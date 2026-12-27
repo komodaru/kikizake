@@ -1870,11 +1870,20 @@ impl Gdi {
             // MEASURED (issue #655's impulse and kernel probes): a mixed enlarge-and-reduce
             // stretch reduces the shrinking axis first, sharpens each axis at the sampled
             // resolution and only then enlarges — but only when the reduction is steep enough
-            // (1.5 source pixels per pixel, or the other axis doubling against a halving one);
-            // a milder one picks single source pixels. The colour-count scan that decides
-            // the filtered branch of sources over 2304 pixels is unmeasured here.
+            // (1.5 source pixels per pixel, or the other axis doubling against a halving one).
+            // On large sources the mild case also checks the productive rows (#655).
             if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
-                return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+                // The first point-sampled length rounds 0.668 * n down on ties.
+                // Larger checkerboards exhibit a separate smoothing pass (#655).
+                let (n, m) = if w < sw { (sw, w) } else { (sh, h) };
+                let point = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
+                    && i64::from(sw).wrapping_mul(i64::from(sh)) <= 16384
+                    && i64::from(m).wrapping_mul(1000).wrapping_add(500) >= i64::from(n).wrapping_mul(668)
+                    && src.bpp == 32 && dest.s.bpp == 32 && rop == 0xcc0020
+                    && mixed_sampling(sw, sh, w, h) == MixedSampling::Point;
+                if !point || (large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh }).interpolates() {
+                    return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+                }
             }
             return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, small_mixed);
         }

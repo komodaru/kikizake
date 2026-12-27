@@ -423,6 +423,139 @@ fn stretch_to(src: Surf, w: i32, h: i32, dw: i32, dh: i32) -> Surf {
     g.slots[0].take().unwrap().s
 }
 
+/// Windows x86 (#655): the shrinking axis takes the last centre at or
+/// before the far edge. Count those centres independently of the sampler.
+#[test]
+fn large_mixed_point_positions() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let color = |x: i32, y: i32| {
+            let i = (x * 13 + y * 37 + x * y * 3).unsigned_abs() % 113;
+            0x100000 | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64)
+        };
+        for (n, m, u) in [(49, 36, 96), (52, 39, 85), (61, 48, 97), (70, 66, 121)] {
+            let reduced: Vec<_> = (0..m).map(|i| {
+                (0..n).rfind(|j| (2 * j + 1) * m <= 2 * (i + 1) * n).unwrap()
+            }).collect();
+            let expanded: Vec<_> = (0..u).map(|i| {
+                (0..48).find(|j| 2 * (j + 1) * u >= (2 * i + 1) * 48).unwrap()
+            }).collect();
+            for vertical in [false, true] {
+                let axes = |x, y| if vertical { (y, x) } else { (x, y) };
+                let (sw, sh) = axes(n, 48);
+                let (dw, dh) = axes(m, u);
+                let mut src = Surf::new(sw, sh, 32, false, true, Vec::new());
+                for y in 0..sh {
+                    for x in 0..sw {
+                        src.set(x, y, color(x, y));
+                    }
+                }
+                let dst = stretch_to(src, dw, dh, dw, dh);
+                for (j, &b) in expanded.iter().enumerate() {
+                    for (i, &a) in reduced.iter().enumerate() {
+                        let (x, y) = axes(i32::try_from(i).unwrap(), i32::try_from(j).unwrap());
+                        let (sx, sy) = axes(a, b);
+                        assert_eq!(dst.get(x, y), color(sx, sy), "{sw}x{sh} at {x},{y}");
+                    }
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_productive_rows() {
+    use kikizake::model::{Fail, Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h) in [(49, 48), (48, 49)] {
+            for count in 293..=298 {
+                for shift in 0..=3 {
+                    let mut g = Gdi::new();
+                    let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+                    for y in 0..h {
+                        for x in 0..w {
+                            let i = (y * w + x - shift).max(0).unsigned_abs() % count;
+                            src.set(x, y, ((16 + i / 256) << 16) | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64));
+                        }
+                    }
+                    g.slots[1] = Some(Slot::new(src));
+                    for (dw, dh) in [(2 * w, 36), (36, 2 * h)] {
+                        let mut dst = Slot::new(Surf::new(dw, dh, 32, false, true, Vec::new()));
+                        dst.mode = 4;
+                        g.slots[0] = Some(dst);
+                        let result = g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020);
+                        if count > 294 && (w == 48 || shift > 0) {
+                            assert!(matches!(result, Err(Fail::Unmodeled(_))));
+                        } else {
+                            assert!(result.unwrap());
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_shrink_threshold() {
+    use kikizake::model::{Fail, Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        // First point result on alternating rows, including exact half ties.
+        for (n, first) in [(125, 83), (128, 86), (375, 250), (577, 385), (1154, 771), (2305, 1540)] {
+            let w = 2304 / n + 1;
+            let mut src = Surf::new(w, n, 32, false, true, Vec::new());
+            for y in 0..n {
+                for x in 0..w {
+                    src.set(x, y, if y % 2 == 0 { 0x100040 } else { 0x104965 });
+                }
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            for m in [first - 1, first] {
+                let mut dst = Slot::new(Surf::new(2 * w, m, 32, false, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                let result = g.stretch(0, 0, 0, 2 * w, m, 1, 0, 0, w, n, 0xcc0020);
+                if m == first {
+                    assert!(result.unwrap());
+                } else {
+                    assert!(matches!(result, Err(Fail::Unmodeled(_))));
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_checkerboard_limit() {
+    use kikizake::model::{Fail, Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h, dw, dh) in [(128, 128, 127, 130), (145, 113, 144, 114)] {
+            let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+            for y in 0..h {
+                for x in 0..w {
+                    src.set(x, y, if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 });
+                }
+            }
+            let mut dst = Slot::new(Surf::new(dw, dh, 32, false, true, Vec::new()));
+            dst.mode = 4;
+            let mut g = Gdi::new();
+            g.slots[0] = Some(dst);
+            g.slots[1] = Some(Slot::new(src));
+            let result = g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020);
+            if w == 128 {
+                assert!(result.unwrap());
+            } else {
+                assert!(matches!(result, Err(Fail::Unmodeled(_))));
+            }
+        }
+    });
+}
+
 /// Windows x86, halfrows and halfposition: number of productive rows,
 /// order of the overflow, and the special RGB key for red equal to blue.
 #[test]
