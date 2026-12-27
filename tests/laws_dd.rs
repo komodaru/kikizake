@@ -760,6 +760,45 @@ fn specular_and_fog_are_the_byte_arithmetic() {
     }
 }
 
+/// vertex fog over every depth of the d3dxyz command (z in thousandths) and every quarter-step
+/// start, end and density: linear is 1 before the start, else 0 past the end, else the share of
+/// the range left; the exponential modes start at 1; no mode ever grows with depth when the start
+/// is not past the end
+#[test]
+fn vertex_fog_follows_the_depth() {
+    use kikizake::model::d3d7::vertex_fog;
+    let quarters = [0.0f32, 0.25, 0.5, 0.75, 1.0];
+    for start in quarters {
+        for end in quarters {
+            for density in [0.0f32, 1.0, 2.0, 3.0] {
+                let mut before = [255u8; 3];
+                for millis in 0..=1000u16 {
+                    let z = f32::from(millis) / 1000.0;
+                    let got = [1, 2, 3].map(|mode| vertex_fog(mode, [start, end, density], z).unwrap());
+                    let near = |want: f64, got: u8| (f64::from(got) - want * 255.0).abs() <= 0.501;
+                    let exp = f64::from(-density * z);
+                    assert!(near(exp.exp(), got[0]), "exp {density} {z}: {}", got[0]);
+                    assert!(near((-(exp * exp)).exp(), got[1]), "exp2 {density} {z}: {}", got[1]);
+                    if z < start {
+                        assert_eq!(got[2], 255, "{start} {end} {z}");
+                    } else if z > end {
+                        assert_eq!(got[2], 0, "{start} {end} {z}");
+                    } else if start < end {
+                        let share = (f64::from(end) - f64::from(z)) / (f64::from(end) - f64::from(start));
+                        assert!(near(share, got[2]), "{start} {end} {z}: {}", got[2]);
+                    }
+                    let kept = if start < end { 3 } else { 2 };
+                    for mode in 0..kept {
+                        assert!(got[mode] <= before[mode], "mode {} {start} {end} {density} {z}", mode + 1);
+                    }
+                    before = got;
+                }
+            }
+        }
+    }
+    assert!(vertex_fog(0, [0.0, 1.0, 1.0], 0.5).is_err());
+}
+
 /// the HAL's channel quantization and Clear's alpha bits: every value of every channel on every
 /// target format, with triangle pixels dropping alpha because the rounded color helper has none.
 #[test]
