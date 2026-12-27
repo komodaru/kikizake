@@ -1780,8 +1780,15 @@ impl Gdi {
             }
             && !outside;
         let small_mixed = (small_mixed || reversed_row) && !outside;
+        let indexed_mixed = dest.s.bpp == 32 && match src.bpp {
+            1 => src.pal.len() == 2,
+            4 => src.pal.len() == 16,
+            8 => src.pal.len() == 256,
+            _ => false,
+        };
         let large_mixed = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
-            && matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32) && rop == 0xcc0020
+            && (indexed_mixed || (matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32)))
+            && rop == 0xcc0020
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && ((w > sw && sh > h) || (h > sh && sw > w));
         if outside || (!large && !large_mixed && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
@@ -1882,7 +1889,7 @@ impl Gdi {
                     MixedSampling::Filter
                 } else {
                     let reducing = i64::from(w).wrapping_mul(i64::from(h)) < source_area;
-                    if source_area > 16384 {
+                    if source_area > 16384 || matches!(src.bpp, 1 | 4) {
                         match source.sampled_colors() {
                             0..=19 if !reducing => MixedSampling::Point,
                             0..=20 => MixedSampling::FilterAfterDespeckle,
@@ -1897,7 +1904,7 @@ impl Gdi {
             } else {
                 mixed_sampling(sw, sh, w, h)
             };
-            let correct_source = small_mixed || source_area > 16384;
+            let correct_source = small_mixed || source_area > 16384 || (large_mixed && matches!(src.bpp, 1 | 4));
             return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, correct_source, sampling);
         }
         let mut xw = halftone_axis(sw, w);

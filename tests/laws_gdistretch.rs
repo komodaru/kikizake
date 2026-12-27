@@ -751,6 +751,52 @@ fn large_mixed_word_formats() {
     });
 }
 
+/// Windows x86, #655. The 1- and 4-bit checker passes through correction
+/// even below 16384 pixels. The 8-bit input follows the expanded RGB image.
+#[test]
+fn large_mixed_indexed_input() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h, dw, dh, pattern, totals) in [
+            (49, 48, 36, 96, 1, [0x1132d961ea00u64, 0x1132d961ea00, 0x1108f34fb020]),
+            (64, 48, 32, 96, 0, [0xf650aaca107, 0x1fc4d305841a, 0x2412914d9923]),
+            (128, 128, 96, 256, 0, [0x3234b8351cee6, 0x7cb11f84bf880, 0x8f443afd8c638]),
+            (129, 128, 96, 256, 19, [0x3182ddaf19cc0, 0x7837872d3a6fc, 0x8293dec3d0dbc]),
+            (129, 128, 96, 256, 20, [0x3657b7e868000, 0x7f306e2cea2c0, 0x844ea5e00e54a]),
+        ] {
+            let [mono, four, eight] = totals;
+            for (bits, expected) in [(1, mono), (4, four), (8, eight)] {
+                let mask = (1u32 << bits) - 1;
+                let pal = (0..=mask).map(|i| {
+                    ((i * 73 + 11) % 256) << 16 | ((i * 29 + 62) % 256) << 8 | (i * 137 + 51) % 256
+                }).collect();
+                let mut src = Surf::new(w, h, bits, false, true, pal);
+                let mut seed = 17u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let index = match pattern {
+                            0 => seed >> 24,
+                            1 => (x + y).unsigned_abs() % 2,
+                            period => (x + 3 * y).unsigned_abs() % period,
+                        };
+                        src.set(x, y, index & mask);
+                    }
+                }
+                let dst = stretch_to(src, dw, dh, dw, dh);
+                let mut weighted = 0u64;
+                for y in 0..dh {
+                    for x in 0..dw {
+                        weighted += u64::from(dst.get(x, y)) * u64::try_from(y * dw + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, expected, "{bits} bits, {w}x{h}, pattern {pattern}");
+            }
+        }
+    });
+}
+
 /// Windows x86, halfrows and halfposition: number of productive rows,
 /// order of the overflow, and the special RGB key for red equal to blue.
 #[test]
