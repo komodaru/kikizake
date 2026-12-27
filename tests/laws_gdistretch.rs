@@ -3031,3 +3031,55 @@ fn color16_to_mono_halftone() {
         }
     });
 }
+
+#[test]
+fn large_halftone_single_axis_formats() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
+        // Hash visible bytes in row order, excluding DWORD padding.
+        for (depth, out, rgb565, expected) in [
+            (16, 24, true, 0xb1f70dc8), (16, 32, false, 0x4d5083e6),
+            (24, 16, true, 0x414c78f4), (32, 16, false, 0x79819f17),
+            (16, 24, false, 0xbad9d560), (16, 32, true, 0x46b1ff68),
+            (24, 16, false, 0x79819f17), (32, 16, true, 0x414c78f4),
+        ] {
+            let mut hash = 0_u32;
+            for stripes in [false, true] {
+                let mut src = Surf::new(49, 48, depth, depth == 16 && rgb565, true, Vec::new());
+                let mut seed = 123_u32;
+                for y in 0..48 {
+                    for x in 0..49 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let pixel = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
+                        src.set(x, y, if depth == 16 && !rgb565 { pixel & 32767 } else { pixel });
+                    }
+                }
+                for vertical in [false, true] {
+                    for (ratio, extra) in [(8, 0), (8, 1), (12, 0), (16, 0)] {
+                        let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
+                        for flip in [false, true] {
+                            let mut g = Gdi::new();
+                            let mut dst = Slot::new(Surf::new(w, h, out, out == 16 && rgb565, true, Vec::new()));
+                            dst.mode = 4;
+                            g.slots[0] = Some(dst);
+                            g.slots[1] = Some(Slot::new(src.clone()));
+                            let (sx, sw) = if flip { (48, -49) } else { (0, 49) };
+                            assert!(g.stretch(0, 0, 0, w, h, 1, sx, 0, sw, 48, 0xcc0020).unwrap());
+                            let image = g.slots[0].take().unwrap().s;
+                            for y in 0..h {
+                                for x in 0..w {
+                                    for byte in image.get(x, y).to_le_bytes().into_iter().take(usize::try_from(out / 8).unwrap()) {
+                                        hash = hash.wrapping_mul(31).wrapping_add(u32::from(byte));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, expected, "{depth} {out} {rgb565}");
+        }
+    });
+}
