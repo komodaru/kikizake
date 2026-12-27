@@ -12,12 +12,12 @@ IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *brush);
 IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ g, int hint);
 
-#define W 96
-#define H 48
+#define W 192
+#define H 96
 static DWORD area[W * H], plain[W * H];
 
 static void paint(DWORD *to, GPOBJ font, GPOBJ format, int hint, const U16 *text) {
-    static const REAL AT[4] = {0x40000000, 0x40000000, 0x42b40000, 0x42300000};
+    static const REAL AT[4] = {0x40000000, 0x40000000, 0x43340000, 0x42b40000};
     GPOBJ image = 0, g = 0, brush = 0;
     int i;
     for (i = 0; i < W * H; i++) to[i] = 0xffffffff;
