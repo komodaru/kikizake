@@ -292,7 +292,7 @@ impl super::Run {
             Threading::Many => self.printed("0;0;8;0;0;6;0;0;4;0;0;2;"),
             Threading::Nested => self.printed("0;0;10;0;0;10;"),
             Threading::Deep(depth) if depth < 524_288 => self.printed("0;0;1;"),
-            Threading::Deep(_) => return Some("signal 10".to_owned()),
+            Threading::Deep(_) => return Some("signal 11".to_owned()),
         }
         None
     }
