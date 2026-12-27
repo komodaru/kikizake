@@ -324,3 +324,5 @@ GdipGetImageVerticalResolution@8
 GdipCloneBitmapAreaI@28
 GdipSetImageAttributesColorKeys@20
 GdipSetImageAttributesWrapMode@16
+GdipDrawImagePointsI@16
+GdipDrawImagePointsRectI@48
