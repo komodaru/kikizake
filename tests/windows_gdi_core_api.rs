@@ -887,13 +887,6 @@ fn ext_create_region_rounds_translation_and_rebuilds_bands() {
 #[cfg(target_arch = "x86")]
 #[test]
 fn ext_create_region_scales_edges_before_adding_integer_translation() {
-    // Scale in 64ths, translation in quarters. Ties at a sixteenth go away
-    // from zero, then a half pixel goes toward the greater integer.
-    let edge = |x: i32, scale: i32, shift: i32| {
-        let v = x * scale;
-        let fixed = v.signum() * ((v.abs() + 2) / 4);
-        (fixed + 8).div_euclid(16) + shift.signum() * ((shift.abs() + 2) / 4)
-    };
     for left in -5..=5 {
         for width in 1..=4 {
             for asymmetric in [false, true] {
@@ -918,11 +911,63 @@ fn ext_create_region_scales_edges_before_adding_integer_translation() {
                             let dst = wg::ExtCreateRegion(&raw const m, size, raw);
                             assert!(!dst.is_null());
                             let expected = wg::CreateRectRgn(
-                                edge(left, sx, i), edge(top, sy, -i),
-                                edge(right, sx, i), edge(bottom, sy, -i),
+                                region_edge(left * sx, i), region_edge(top * sy, -i),
+                                region_edge(right * sx, i), region_edge(bottom * sy, -i),
                             );
                             assert!(!expected.is_null());
                             assert_ne!(wg::EqualRgn(dst, expected), 0, "{left} {width} {sx} {sy} {i}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+fn region_edge(v: i32, shift: i32) -> i32 {
+    // The linear part is in 64ths and the translation in quarters.
+    // Round to sixteenths away from zero at ties, then half pixels upward.
+    let fixed = v.signum() * ((v.abs() + 2) / 4);
+    (fixed + 8).div_euclid(16) + shift.signum() * ((shift.abs() + 2) / 4)
+}
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_transforms_all_four_corners() {
+    for left in -2..=2 {
+        for width in 1..=4 {
+            let right = left + width;
+            let corners = [(left, -1), (right, -1), (right, 3), (left, 3)];
+            unsafe {
+                let src = wg::CreateRectRgn(left, -1, right, 3);
+                assert!(!src.is_null());
+                let mut data = [0u32; 12];
+                let size = std::mem::size_of_val(&data) as u32;
+                let raw = data.as_mut_ptr().cast();
+                assert_eq!(wg::GetRegionData(src, size, raw), size);
+                assert_ne!(wg::DeleteObject(src.cast()), 0);
+                for s in (-64..=64).filter(|&v| v != 0) {
+                    for (a, b, c) in [(64, 0, -s), (64, s, 0), (0, s, -s), (64, s, -s)] {
+                        for i in [-2, 0, 2] {
+                            if i != 0 && s % 16 != 0 {
+                                continue;
+                            }
+                            let m = wg::XFORM {
+                                eM11: a as f32 / 64.0, eM12: b as f32 / 64.0,
+                                eM21: c as f32 / 64.0, eM22: a as f32 / 64.0,
+                                eDx: i as f32 / 4.0, eDy: -i as f32 / 4.0,
+                            };
+                            let points = corners.map(|(x, y)| POINT {
+                                x: region_edge(a * x + c * y, i),
+                                y: region_edge(b * x + a * y, -i),
+                            });
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            let expected = wg::CreatePolygonRgn(points.as_ptr(), 4, wg::ALTERNATE as i32);
+                            assert!(!dst.is_null() && !expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{left} {width} {a} {b} {c} {i}");
                             assert_ne!(wg::DeleteObject(expected.cast()), 0);
                             assert_ne!(wg::DeleteObject(dst.cast()), 0);
                         }
