@@ -75,7 +75,7 @@ static void kept(const char *name, NSTimer *timer) {
     slow++;
     printf("slow %ld at %ld\n", slow, tenths());
     if (slow == 1) {
-        usleep(700000);
+        usleep(2500000);
     }
     if (slow == 5) {
         [timer invalidate];
