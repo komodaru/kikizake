@@ -56,6 +56,11 @@ void entry(void) {
         paint(plain, font, none, HINTS[h], WITHOUT[t]); say(" ");
         for (i = 0; i < W * H; i++) sum = (sum ^ area[i]) * 16777619u;
         say_hex(sum); sum = 2166136261u; for (i = 0; i < W * H; i++) sum = (sum ^ plain[i]) * 16777619u; say(" "); say_hex(sum); end_line();
+        if (f && h == 1) { int x, y; for (y = 0; y < H; y++) {
+            int first = -1, last = -1, count = 0;
+            for (x = 0; x < W; x++) if (area[y * W + x] != plain[y * W + x]) { if (first < 0) first = x; last = x; count++; }
+            if (count) { say("r "); say_hex(y); say(" "); say_hex(first); say(" "); say_hex(last); say(" "); say_hex(count); end_line(); }
+        } }
     }
     GdiplusShutdown(token);
     gp_flush();
