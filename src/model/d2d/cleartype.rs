@@ -209,13 +209,21 @@ pub enum OutlineCoverage {
     OpaqueText,
 }
 
-impl Ink {
-    /// The decision precedes conversion to an eight-bit alpha (#758).
+/// A uniform gradient or bitmap still uses the path coverage (#758).
+#[derive(Clone, Copy, Debug)]
+pub enum OutlineBrush {
+    Solid(Ink),
+    LinearGradient,
+    RadialGradient,
+    Bitmap,
+}
+
+impl OutlineBrush {
+    /// The decision precedes conversion to an eight-bit alpha.
     pub fn grayscale_outline(self) -> OutlineCoverage {
-        if self.opacity < 1.0 {
-            OutlineCoverage::FilledPath
-        } else {
-            OutlineCoverage::OpaqueText
+        match self {
+            Self::Solid(ink) if ink.opacity >= 1.0 => OutlineCoverage::OpaqueText,
+            Self::Solid(_) | Self::LinearGradient | Self::RadialGradient | Self::Bitmap => OutlineCoverage::FilledPath,
         }
     }
 }

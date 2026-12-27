@@ -276,6 +276,7 @@ fn software_dc_text_antialiasing() {
 /// its rounded alpha byte is 255. Both alpha inputs participate.
 #[test]
 fn outline_opacity_boundary() {
+    use kikizake::model::d2d::cleartype::OutlineBrush;
     use kikizake::model::d2d::cleartype::OutlineCoverage::{FilledPath, OpaqueText};
     let below = f32::from_bits(0x3f7f_ffff);
     let values = [0.0, 0.5, 254.0 / 255.0, below, 1.0];
@@ -285,8 +286,11 @@ fn outline_opacity_boundary() {
             for [r, g, b] in [[223, 87, 15], [49, 102, 225]] {
                 let channel = |v: u8| f32::from(v) / 255.0;
                 let ink = Ink::new([channel(r), channel(g), channel(b), alpha], opacity).unwrap();
-                assert_eq!(ink.grayscale_outline(), expected, "alpha {i}, opacity {j}");
+                assert_eq!(OutlineBrush::Solid(ink).grayscale_outline(), expected, "alpha {i}, opacity {j}");
             }
         }
+    }
+    for brush in [OutlineBrush::LinearGradient, OutlineBrush::RadialGradient, OutlineBrush::Bitmap] {
+        assert_eq!(brush.grayscale_outline(), FilledPath);
     }
 }

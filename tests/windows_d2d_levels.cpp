@@ -137,6 +137,44 @@ struct Probe {
         ++rows;
     }
 
+    ComPtr<ID2D1Brush> outline_brush(int kind, unsigned ink, float v) {
+        ComPtr<ID2D1Brush> result;
+        if (kind <= 1) {
+            ComPtr<ID2D1SolidColorBrush> solid;
+            check(target->CreateSolidColorBrush(D2D1::ColorF(ink, kind == 0 ? v : 1.f), &solid));
+            result = solid;
+        } else if (kind <= 5) {
+            D2D1_GRADIENT_STOP stops[] = {
+                {0, D2D1::ColorF(ink)}, {1, D2D1::ColorF(kind <= 3 ? ink : 0x4090c0u)}
+            };
+            ComPtr<ID2D1GradientStopCollection> colors;
+            check(target->CreateGradientStopCollection(stops, 2, &colors));
+            if (kind == 2 || kind == 4) {
+                ComPtr<ID2D1LinearGradientBrush> linear;
+                check(target->CreateLinearGradientBrush(
+                    D2D1::LinearGradientBrushProperties({0, 0}, {48, 0}), colors.Get(), &linear));
+                result = linear;
+            } else {
+                ComPtr<ID2D1RadialGradientBrush> radial;
+                check(target->CreateRadialGradientBrush(
+                    D2D1::RadialGradientBrushProperties({24, 24}, {0, 0}, 24, 24), colors.Get(), &radial));
+                result = radial;
+            }
+        } else {
+            DWORD texels[] = {0xff000000u | ink, 0xff4090c0u};
+            ComPtr<ID2D1Bitmap> bitmap;
+            auto props = D2D1::BitmapProperties(
+                D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+            check(target->CreateBitmap(D2D1::SizeU(kind == 6 ? 1 : 2, 1), texels, 8, props, &bitmap));
+            ComPtr<ID2D1BitmapBrush> tiled;
+            check(target->CreateBitmapBrush(bitmap.Get(),
+                D2D1::BitmapBrushProperties(D2D1_EXTEND_MODE_WRAP, D2D1_EXTEND_MODE_WRAP), &tiled));
+            result = tiled;
+        }
+        result->SetOpacity(kind == 0 ? 1.f : v);
+        return result;
+    }
+
     void outline(ID2D1Factory *factory) {
         ComPtr<ID2D1PathGeometry> path;
         ComPtr<ID2D1GeometrySink> sink;
@@ -147,15 +185,16 @@ struct Probe {
         check(sink->Close());
         params(DWRITE_PIXEL_GEOMETRY_RGB, 10, 0, 0.5f, DWRITE_RENDERING_MODE_OUTLINE);
         target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-        ComPtr<ID2D1SolidColorBrush> brush;
-        check(target->CreateSolidColorBrush(D2D1::ColorF(0u), &brush));
+        // Move the outline only. Moving the DC also shifts a patterned brush.
+        ComPtr<ID2D1TransformedGeometry> placed;
+        const auto translation = D2D1::Matrix3x2F::Translation(6, 32);
+        check(factory->CreateTransformedGeometry(path.Get(), &translation, &placed));
         for (auto aa : {D2D1_TEXT_ANTIALIAS_MODE_DEFAULT, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE}) {
             target->SetTextAntialiasMode(aa);
             for (int inverse : {0, 1}) {
-                for (int kind : {0, 1}) {
+                for (int kind = 0; kind < 8; ++kind) {
                     for (float v : {0.f, 127/255.f, 254/255.f, 0x1.fffffep-1f, 1.f}) {
-                        brush->SetColor(D2D1::ColorF(inverse ? 0u : 0xffffffu, kind ? 1.f : v));
-                        brush->SetOpacity(kind ? v : 1.f);
+                        auto brush = outline_brush(kind, inverse ? 0u : 0xffffffu, v);
                         DWORD text[48 * 48];
                         for (int route : {0, 1}) {
                             target->BeginDraw();
@@ -163,9 +202,7 @@ struct Probe {
                             if (route == 0) {
                                 target->DrawGlyphRun({6, 32}, &run, brush.Get(), DWRITE_MEASURING_MODE_NATURAL);
                             } else {
-                                target->SetTransform(D2D1::Matrix3x2F::Translation(6, 32));
-                                target->FillGeometry(path.Get(), brush.Get());
-                                target->SetTransform(D2D1::Matrix3x2F::Identity());
+                                target->FillGeometry(placed.Get(), brush.Get());
                             }
                             check(target->EndDraw());
                             if (!GdiFlush())
@@ -376,7 +413,7 @@ std::string capture(Mode mode, const wchar_t *path) {
         probe.grid();
     else
         probe.fixed_colors(mode);
-    if (probe.rows != (mode == Mode::Outline ? 40 : mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
+    if (probe.rows != (mode == Mode::Outline ? 160 : mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
         throw "incomplete measurement";
     target.Reset();
     face.Reset();
