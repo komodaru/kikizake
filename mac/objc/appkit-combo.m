@@ -52,6 +52,7 @@ __attribute__((objc_root_class))
 - (void)setIsVisible:(BOOL)visible;
 - (void)makeMainWindow;
 - (NSInteger)windowNumber;
+- (NSRect)frame;
 - (BOOL)isKeyWindow;
 - (BOOL)isMainWindow;
 @end
@@ -137,12 +138,28 @@ typedef struct {
 } Point;
 @interface NSEvent : NSObject
 + (NSEvent *)keyEventWithType:(NSUInteger)type location:(NSPoint)location modifierFlags:(NSUInteger)flags timestamp:(double)time windowNumber:(NSInteger)window context:(id)context characters:(NSString *)characters charactersIgnoringModifiers:(NSString *)plain isARepeat:(BOOL)repeated keyCode:(unsigned short)code;
++ (NSEvent *)mouseEventWithType:(NSUInteger)type location:(NSPoint)location modifierFlags:(NSUInteger)flags timestamp:(double)time windowNumber:(NSInteger)window context:(id)context eventNumber:(NSInteger)number clickCount:(NSInteger)clicks pressure:(float)pressure;
+@end
+typedef struct {
+    double width, height;
+} NSSize;
+@interface NSValue : NSObject
+- (NSPoint)pointValue;
+- (NSSize)sizeValue;
+@end
+@interface NSScreen : NSObject
++ (NSScreen *)mainScreen;
+- (NSRect)frame;
 @end
 static void key(NSApplication *app, NSInteger window, NSString *characters, unsigned short code) {
     for (NSUInteger type = 10; type <= 11; type++) {
         [app postEvent:[NSEvent keyEventWithType:type location:(NSPoint){0, 0} modifierFlags:0 timestamp:0 windowNumber:window context:0 characters:characters charactersIgnoringModifiers:characters isARepeat:0 keyCode:code]
                atStart:0];
     }
+}
+static void mouse(NSApplication *app, NSInteger window, NSUInteger type, NSPoint at) {
+    [app postEvent:[NSEvent mouseEventWithType:type location:at modifierFlags:0 timestamp:0 windowNumber:window context:0 eventNumber:0 clickCount:1 pressure:1]
+           atStart:0];
 }
 static id found(id element, NSString *role) {
     if (![element respondsToSelector:@selector(accessibilityRole)]) {
@@ -160,9 +177,12 @@ static id found(id element, NSString *role) {
     }
     return 0;
 }
+static void later(double seconds, id target, SEL selector);
 @interface Target (Open)
 - (void)choose:(id)timer;
 - (void)report:(id)timer;
+- (void)click:(id)timer;
+- (void)clicked:(id)timer;
 @end
 @implementation Target (Open)
 - (void)choose:(id)timer {
@@ -178,6 +198,40 @@ static id found(id element, NSString *role) {
 }
 - (void)report:(id)timer {
     show("later", opened);
+    say("list left: %d\n", found([[opened accessibilityChildren] objectAtIndex:0], @"AXList") != 0);
+    [opened selectItemAtIndex:0];
+    fired = 0;
+    say("open again, then click item 2\n");
+    later(1.0, self, @selector(click:));
+    later(3.0, self, @selector(clicked:));
+    [found([[opened accessibilityChildren] objectAtIndex:0], @"AXButton") accessibilityPerformAction:@"AXPress"];
+}
+- (void)click:(id)timer {
+    NSApplication *app = [NSApplication sharedApplication];
+    id list = found([[opened accessibilityChildren] objectAtIndex:0], @"AXList");
+    id item = [[list accessibilityChildren] objectAtIndex:1];
+    NSPoint at = [[item accessibilityAttributeValue:@"AXPosition"] pointValue];
+    NSSize size = [[item accessibilityAttributeValue:@"AXSize"] sizeValue];
+    say("item 1 size %g %g\n", size.width, size.height);
+    NSArray *windows = [app windows];
+    for (NSUInteger index = 0; index < [windows count]; index++) {
+        NSWindow *each = [windows objectAtIndex:index];
+        NSRect frame = [each frame];
+        NSPoint screen = {at.x + size.width / 2, at.y + size.height / 2};
+        // (accessibility counts down from the top of the screen, a window up from its bottom)
+        screen.y = [[NSScreen mainScreen] frame].height - screen.y;
+        if (index != 0 && screen.x >= frame.x && screen.x < frame.x + frame.width && screen.y >= frame.y && screen.y < frame.y + frame.height) {
+            NSPoint inside = {screen.x - frame.x, screen.y - frame.y};
+            say("click in the list's window\n");
+            mouse(app, [each windowNumber], 1, inside);
+            mouse(app, [each windowNumber], 2, inside);
+            return;
+        }
+    }
+    say("no window holds the item\n");
+}
+- (void)clicked:(id)timer {
+    show("clicked", opened);
     say("list left: %d\n", found([[opened accessibilityChildren] objectAtIndex:0], @"AXList") != 0);
     exit(0);
 }
