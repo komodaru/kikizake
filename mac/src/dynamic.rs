@@ -13,6 +13,9 @@ use crate::macho::described;
 use crate::math;
 use crate::strptime;
 
+mod threading;
+use threading::Threading;
+
 /// Where the file is put, before the slide.
 const BASE: u64 = 0x1_0000_0000;
 /// Where the code is in the file, and the slots, and `__LINKEDIT`.
@@ -234,10 +237,12 @@ enum Function {
     Vsnprintf,
     Realpath,
     Strptime,
+    PthreadCreate,
+    PthreadJoin,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 130] = [
+const FUNCTIONS: [(Function, &str); 132] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -311,6 +316,8 @@ const FUNCTIONS: [(Function, &str); 130] = [
     (Function::Vsnprintf, "_vsnprintf"),
     (Function::Realpath, "_realpath$DARWIN_EXTSN"),
     (Function::Strptime, "_strptime"),
+    (Function::PthreadCreate, "_pthread_create"),
+    (Function::PthreadJoin, "_pthread_join"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -370,9 +377,9 @@ const FUNCTIONS: [(Function, &str); 130] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 130;
-const MISSING_SLOT: u32 = 131;
-const SLOT_COUNT: usize = 132;
+const TEXT_SLOT: u32 = 132;
+const MISSING_SLOT: u32 = 133;
+const SLOT_COUNT: usize = 134;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -398,6 +405,8 @@ enum Step {
     /// strptime of the text by the format into a struct tm whose every byte is 1: print how far it
     /// read (-1 for NULL), the nine fields and tm_gmtoff
     Parsed(&'static str, &'static str),
+    /// threads made and joined
+    Threads(Threading),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -970,7 +979,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 516] = [
+static CASES: [(&str, &[Step]); 533] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1487,6 +1496,23 @@ static CASES: [(&str, &[Step]); 516] = [
     ("strptime_width_1", &[Step::Parsed("2024 0 3", "%Y %U %w"), Step::Parsed("12", "%I%p")]),
     ("strptime_width_2", &[Step::Parsed("54", "%V"), Step::Parsed("00", "%V"), Step::Parsed("53", "%V")]),
     ("strptime_width_2b", &[Step::Parsed("0", "%u"), Step::Parsed("+0900 x", "%z y")]),
+    ("thread_value", &[Step::Threads(Threading::Value)]),
+    ("thread_twice", &[Step::Threads(Threading::Twice)]),
+    ("thread_junk_0", &[Step::Threads(Threading::Junk(0))]),
+    ("thread_junk_1", &[Step::Threads(Threading::Junk(4096))]),
+    ("thread_errno", &[Step::Threads(Threading::Errno)]),
+    ("thread_keys", &[Step::Threads(Threading::Keys)]),
+    ("thread_again", &[Step::Threads(Threading::Again)]),
+    ("thread_order", &[Step::Threads(Threading::Order)]),
+    ("thread_exit", &[Step::Threads(Threading::Exit)]),
+    ("thread_many", &[Step::Threads(Threading::Many)]),
+    ("thread_nested", &[Step::Threads(Threading::Nested)]),
+    ("thread_own", &[Step::Threads(Threading::Own)]),
+    ("thread_both", &[Step::Threads(Threading::Both)]),
+    ("thread_deep_0", &[Step::Threads(Threading::Deep(409_600))]),
+    ("thread_deep_1", &[Step::Threads(Threading::Deep(520_000))]),
+    ("thread_deep_2", &[Step::Threads(Threading::Deep(540_000))]),
+    ("thread_deep_3", &[Step::Threads(Threading::Deep(8_388_608))]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -2716,6 +2742,7 @@ impl Code {
             Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
             Step::Resolve(path, buffered) => self.resolve(path, buffered),
             Step::Parsed(input, format) => self.parsed(input, format),
+            Step::Threads(what) => self.threading(what),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -4219,6 +4246,7 @@ impl Run {
                 self.printed(&text);
             }
             Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
+            Step::Threads(what) => return self.threaded(what),
             Step::Resolve(path, buffered) => {
                 let text = resolved(path, buffered);
                 self.printed(&text);
