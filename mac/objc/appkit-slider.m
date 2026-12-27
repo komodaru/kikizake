@@ -211,5 +211,60 @@ int main(void) {
     [progress setMaxValue:100];
     bar("max 100", progress);
     ax("determinate", progress);
+    [made setEnabled:1];
+    printf("cell ax set the same\n");
+    [[made cell] setAccessibilityValue:[NSNumber numberWithDouble:1]];
+    show(" after", made);
+    static const double wide[] = {1234567.5, 100000, 1000000, 0.0000123456789, 100.5, 123456.7, -0.25};
+    [made setMinValue:-10000000];
+    [made setMaxValue:10000000];
+    for (int at = 0; at < 7; at++) {
+        [made setDoubleValue:wide[at]];
+        show("wide", made);
+    }
+    NSSlider *three = [[NSSlider alloc] initWithFrame:(NSRect){0, 0, 200, 40}];
+    [three setNumberOfTickMarks:3];
+    [three setAllowsTickMarkValuesOnly:1];
+    static const double ties[] = {0.25, 0.75, 0.2500001, 0.7499999};
+    for (int at = 0; at < 4; at++) {
+        [three setDoubleValue:ties[at]];
+        printf("three ticks %.17g -> %.17g\n", ties[at], [three doubleValue]);
+    }
+    [three setMaxValue:10];
+    show("three ticks, max 10", three);
+    [three setDoubleValue:7.5];
+    show("three ticks, 7.5", three);
+    [three setMaxValue:20];
+    show("three ticks, max 20", three);
+    [three setNumberOfTickMarks:6];
+    show("six ticks", three);
+    [three setNumberOfTickMarks:2];
+    show("two ticks", three);
+    [three setNumberOfTickMarks:1];
+    show("one tick", three);
+    [three setNumberOfTickMarks:0];
+    show("no ticks", three);
+    [three setDoubleValue:3];
+    show("no ticks, 3", three);
+    NSSlider *empty = [[NSSlider alloc] initWithFrame:(NSRect){0, 0, 200, 20}];
+    [empty setMaxValue:-5];
+    show("max -5", empty);
+    [empty setDoubleValue:-2];
+    show("set -2", empty);
+    [empty setDoubleValue:7];
+    show("set 7", empty);
+    NSProgressIndicator *other = [[NSProgressIndicator alloc] initWithFrame:(NSRect){0, 0, 200, 20}];
+    [other setDoubleValue:150];
+    bar("indeterminate 150", other);
+    [other setIndeterminate:0];
+    bar("then determinate", other);
+    [other setIndeterminate:0];
+    bar("determinate again", other);
+    [other setMinValue:120];
+    bar("min 120", other);
+    ax("over", other);
+    [other setMaxValue:120];
+    bar("max 120", other);
+    ax("empty range", other);
     return 0;
 }
