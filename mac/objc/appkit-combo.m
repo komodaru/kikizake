@@ -17,6 +17,8 @@ __attribute__((objc_root_class))
 }
 + (instancetype)alloc;
 - (instancetype)init;
++ (Class)class;
+- (BOOL)isKindOfClass:(Class)other;
 - (NSString *)description;
 - (NSString *)className;
 - (NSString *)accessibilityRole;
@@ -45,6 +47,8 @@ __attribute__((objc_root_class))
 - (instancetype)initWithFrame:(NSRect)frame;
 - (void)addSubview:(NSView *)view;
 - (NSArray *)subviews;
+- (NSRect)convertRect:(NSRect)rect toView:(NSView *)view;
+- (id)window;
 @end
 @interface NSWindow : NSObject
 - (instancetype)initWithContentRect:(NSRect)rect styleMask:(NSUInteger)style backing:(NSUInteger)backing defer:(BOOL)defer;
@@ -53,6 +57,7 @@ __attribute__((objc_root_class))
 - (void)makeMainWindow;
 - (NSInteger)windowNumber;
 - (NSRect)frame;
+- (BOOL)isVisible;
 - (BOOL)isKeyWindow;
 - (BOOL)isMainWindow;
 @end
@@ -161,6 +166,23 @@ static void mouse(NSApplication *app, NSInteger window, NSUInteger type, NSPoint
     [app postEvent:[NSEvent mouseEventWithType:type location:at modifierFlags:0 timestamp:0 windowNumber:window context:0 eventNumber:0 clickCount:1 pressure:1]
            atStart:0];
 }
+@interface NSTableView : NSView
+- (NSRect)rectOfRow:(NSInteger)row;
+- (NSInteger)numberOfRows;
+@end
+static NSTableView *table_in(NSView *view) {
+    if ([view isKindOfClass:[NSTableView class]]) {
+        return (NSTableView *)view;
+    }
+    NSArray *below = [view subviews];
+    for (NSUInteger at = 0; at < [below count]; at++) {
+        NSTableView *inside = table_in([below objectAtIndex:at]);
+        if (inside != 0) {
+            return inside;
+        }
+    }
+    return 0;
+}
 static id found(id element, NSString *role) {
     if (![element respondsToSelector:@selector(accessibilityRole)]) {
         return 0;
@@ -181,6 +203,7 @@ static void later(double seconds, id target, SEL selector);
 @interface Target (Open)
 - (void)choose:(id)timer;
 - (void)report:(id)timer;
+- (void)open:(id)timer;
 - (void)click:(id)timer;
 - (void)clicked:(id)timer;
 @end
@@ -202,33 +225,28 @@ static void later(double seconds, id target, SEL selector);
     [opened selectItemAtIndex:0];
     fired = 0;
     say("open again, then click item 2\n");
-    later(1.0, self, @selector(click:));
-    later(3.0, self, @selector(clicked:));
+    later(1.0, self, @selector(open:));
+    later(3.0, self, @selector(click:));
+    later(5.0, self, @selector(clicked:));
+}
+- (void)open:(id)timer {
     [found([[opened accessibilityChildren] objectAtIndex:0], @"AXButton") accessibilityPerformAction:@"AXPress"];
 }
 - (void)click:(id)timer {
     NSApplication *app = [NSApplication sharedApplication];
-    id list = found([[opened accessibilityChildren] objectAtIndex:0], @"AXList");
-    id item = [[list accessibilityChildren] objectAtIndex:1];
-    NSPoint at = [[item accessibilityAttributeValue:@"AXPosition"] pointValue];
-    NSSize size = [[item accessibilityAttributeValue:@"AXSize"] sizeValue];
-    say("item 1 size %g %g\n", size.width, size.height);
     NSArray *windows = [app windows];
     for (NSUInteger index = 0; index < [windows count]; index++) {
-        NSWindow *each = [windows objectAtIndex:index];
-        NSRect frame = [each frame];
-        NSPoint screen = {at.x + size.width / 2, at.y + size.height / 2};
-        // (accessibility counts down from the top of the screen, a window up from its bottom)
-        screen.y = [[NSScreen mainScreen] frame].height - screen.y;
-        if (index != 0 && screen.x >= frame.x && screen.x < frame.x + frame.width && screen.y >= frame.y && screen.y < frame.y + frame.height) {
-            NSPoint inside = {screen.x - frame.x, screen.y - frame.y};
-            say("click in the list's window\n");
-            mouse(app, [each windowNumber], 1, inside);
-            mouse(app, [each windowNumber], 2, inside);
+        NSTableView *table = table_in([[windows objectAtIndex:index] contentView]);
+        if (table != 0 && [[windows objectAtIndex:index] isVisible]) {
+            NSRect row = [table convertRect:[table rectOfRow:1] toView:0];
+            NSPoint inside = {row.x + row.width / 2, row.y + row.height / 2};
+            say("click row 1 of %ld\n", [table numberOfRows]);
+            mouse(app, [[table window] windowNumber], 1, inside);
+            mouse(app, [[table window] windowNumber], 2, inside);
             return;
         }
     }
-    say("no window holds the item\n");
+    say("no list is showing\n");
 }
 - (void)clicked:(id)timer {
     show("clicked", opened);
