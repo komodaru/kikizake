@@ -73,6 +73,38 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_variant_api.rs": {
+        "variant_core_copy_change_compare_and_dates": """
+            DosDateTimeToVariantTime SystemTimeToVariantTime VariantChangeType VariantChangeTypeEx VariantClear
+            VariantCompare VariantCopy VariantCopyInd VariantInit VariantTimeToDosDateTime
+            VariantTimeToSystemTime
+        """,
+        "variant_propsys_init_and_convert_roundtrips": """
+            InitVariantFromBooleanArray InitVariantFromBuffer InitVariantFromDoubleArray
+            InitVariantFromFileTime InitVariantFromGUIDAsString InitVariantFromInt16Array
+            InitVariantFromInt32Array InitVariantFromInt64Array InitVariantFromStringArray
+            InitVariantFromUInt16Array InitVariantFromUInt32Array InitVariantFromUInt64Array
+            VariantGetBooleanElem VariantGetDoubleElem VariantGetElementCount VariantGetInt16Elem
+            VariantGetInt32Elem VariantGetInt64Elem VariantGetStringElem VariantGetUInt16Elem
+            VariantGetUInt32Elem VariantGetUInt64Elem VariantToBoolean VariantToBooleanWithDefault
+            VariantToBuffer VariantToDouble VariantToDoubleWithDefault VariantToFileTime VariantToGUID
+            VariantToInt16 VariantToInt16WithDefault VariantToInt32 VariantToInt32WithDefault VariantToInt64
+            VariantToInt64WithDefault VariantToStringAlloc VariantToStringWithDefault VariantToUInt16
+            VariantToUInt16WithDefault VariantToUInt32 VariantToUInt32WithDefault VariantToUInt64
+            VariantToUInt64WithDefault
+        """,
+        "variant_array_conversions_and_rpc_marshalling": """
+            ClearVariantArray InitVariantFromFileTimeArray InitVariantFromResource
+            InitVariantFromVariantArrayElem VARIANT_UserFree VARIANT_UserFree64 VARIANT_UserMarshal
+            VARIANT_UserMarshal64 VARIANT_UserSize VARIANT_UserSize64 VARIANT_UserUnmarshal
+            VARIANT_UserUnmarshal64 VariantToBooleanArray VariantToBooleanArrayAlloc VariantToDosDateTime
+            VariantToDoubleArray VariantToDoubleArrayAlloc VariantToInt16Array VariantToInt16ArrayAlloc
+            VariantToInt32Array VariantToInt32ArrayAlloc VariantToInt64Array VariantToInt64ArrayAlloc
+            VariantToString VariantToStringArray VariantToStringArrayAlloc VariantToUInt16Array
+            VariantToUInt16ArrayAlloc VariantToUInt32Array VariantToUInt32ArrayAlloc VariantToUInt64Array
+            VariantToUInt64ArrayAlloc
+        """,
+    },
     "tests/windows_power_api.rs": {
         "power_legacy_schemes_capabilities_and_policies": """
             CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
