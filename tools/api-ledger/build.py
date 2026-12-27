@@ -73,6 +73,9 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_tci_api.rs": {
+        "signature_subsets_and_output_preservation": "TranslateCharsetInfo",
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage

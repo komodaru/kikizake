@@ -56,6 +56,7 @@ import gdip_results
 import collate_results
 import casemap_results
 import nls_results
+import tci_results
 import wicconv_results
 import wicmeta_results
 import ini_results
@@ -109,6 +110,7 @@ X86_PROBES = {
     "collate": (collate_results.SOURCE, collate_results.bind),
     "casemap": (casemap_results.SOURCE, casemap_results.bind),
     "nls": (nls_results.SOURCE, nls_results.bind),
+    "tci": (tci_results.SOURCE, tci_results.bind),
     "wicconv": (wicconv_results.SOURCE, wicconv_results.bind),
     "wicmeta": (wicmeta_results.SOURCE, wicmeta_results.bind),
     "ini": (ini_results.SOURCE, ini_results.bind),
