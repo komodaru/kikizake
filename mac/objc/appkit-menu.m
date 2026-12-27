@@ -161,7 +161,6 @@ int main(void) {
     say("key %d main %d new target %d\n", [window isKeyWindow], [window isMainWindow], [app targetForAction:@selector(fileNew:)] != 0);
     [file update];
     [first update];
-    [app setWindowsMenu:file];
     list(bar, 0);
     say("perform New\n");
     [file performActionForItemAtIndex:0];

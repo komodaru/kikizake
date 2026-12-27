@@ -22,7 +22,7 @@ one: items 1 selected [tabPage1] index 0 subviews 2
 three: items 3 selected [tabPage1] index 1 subviews 2
 states 0 1 1 views 1 1
 shown: items 3 selected [tabPage1] index 1 subviews 2
-NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage1': 0x6000011297a0>] label [nil]
+NSTabView role AXTabGroup subrole nil title [nil] value [tabPage1] label [nil]
   NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage1] value [1] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage2] value [0] description [nil]
@@ -33,19 +33,19 @@ pressed child 1
 pressed: items 3 selected [tabPage1] index 1 subviews 2
 pressed child 2
 pressed: items 3 selected [tabPage2] index 2 subviews 2
-NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+NSTabView role AXTabGroup subrole nil title [nil] value [tabPage2] label [nil]
   NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
   NSButtonCell role AXButton subrole nil title [On page 2] value [nil] label [On page 2]
 selected 2: items 3 selected [tabPage2] index 2 subviews 2
-NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+NSTabView role AXTabGroup subrole nil title [nil] value [tabPage2] label [nil]
   NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
   NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
   NSButtonCell role AXButton subrole nil title [On page 2] value [nil] label [On page 2]
 NSView role AXUnknown subrole nil title [nil] value [nil] label [nil]
-  NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+  NSTabView role AXTabGroup subrole nil title [nil] value [tabPage2] label [nil]
     NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
     NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
     NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
