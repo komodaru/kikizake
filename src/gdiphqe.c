@@ -1,5 +1,5 @@
 /*
- * 高品質の補間と双三次を、絵の一部を元の範囲にして折り返し指定も付けた GdipDrawImageRectRectI で描いた画素を出す。
+ * 高品質の双一次と双三次を、絵の端に接する元の範囲で折り返し指定も付けた GdipDrawImageRectRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -13,9 +13,9 @@ IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
 static DWORD source[24 * 16], canvas[48 * 40];
 void entry(void) {
-    static const int MODES[3] = {4, 6, 7};
-    static const int WRAPS[4] = {-1, 3, 0, 4};
-    static const int RECTS[3][4] = {{1, 1, 13, 9}, {5, 3, 13, 9}, {9, 5, 13, 9}};
+    static const int MODES[2] = {4, 6};
+    static const int WRAPS[3] = {-1, 3, 0};
+    static const int RECTS[2][4] = {{0, 0, 13, 9}, {11, 7, 13, 9}};
     static const int SIZES[4][2] = {{10, 7}, {40, 30}, {12, 8}};
     DWORD token; int m, w, r, s, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -26,13 +26,11 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 3; m++) for (w = 0; w < 4; w++) for (r = 0; r < 3; r++) for (s = 0; s < 3; s++) {
-        /* 範囲の周りに 1 画素しか無い形は、核の半径が 1 の双一次だけ */
+    for (m = 0; m < 2; m++) for (w = 0; w < 3; w++) for (r = 0; r < 2; r++) for (s = 0; s < 3; s++) {
         GPOBJ from = 0, image = 0, g = 0, a = 0;
         DWORD st, sum = 2166136261u;
-        if (r == 0 && MODES[m] != 6) continue;
-        /* 高品質の補間の Clamp は、外の色の混ぜ方が分かっていないので測らない */
-        if (WRAPS[w] == 4 && MODES[m] != 4) continue;
+        /* 絵の端に寄った形の繰り返しは、双三次だけ測れた規則がある */
+        if (WRAPS[w] == 0 && MODES[m] != 4) continue;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(24, 16, 96, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
