@@ -232,10 +232,11 @@ enum Function {
     Pathconf,
     Vsnprintf,
     Realpath,
+    Strptime,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 129] = [
+const FUNCTIONS: [(Function, &str); 130] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -308,6 +309,7 @@ const FUNCTIONS: [(Function, &str); 129] = [
     (Function::Pathconf, "_pathconf"),
     (Function::Vsnprintf, "_vsnprintf"),
     (Function::Realpath, "_realpath$DARWIN_EXTSN"),
+    (Function::Strptime, "_strptime"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -367,9 +369,9 @@ const FUNCTIONS: [(Function, &str); 129] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 129;
-const MISSING_SLOT: u32 = 130;
-const SLOT_COUNT: usize = 131;
+const TEXT_SLOT: u32 = 130;
+const MISSING_SLOT: u32 = 131;
+const SLOT_COUNT: usize = 132;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -392,6 +394,9 @@ enum Step {
     /// realpath of the path (None for NULL), into a buffer of the caller's when the flag is set:
     /// print what it gave, errno when that is NULL, and then the caller's buffer
     Resolve(Option<&'static str>, bool),
+    /// strptime of the text by the format into a struct tm whose every byte is 1: print how far it
+    /// read (-1 for NULL), the nine fields and tm_gmtoff
+    Parsed(&'static str, &'static str),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -964,7 +969,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 383] = [
+const CASES: [(&str, &[Step]); 399] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1348,6 +1353,22 @@ const CASES: [(&str, &[Step]); 383] = [
     ("realpath_missing", &[Step::Resolve(Some("/private/tmp/kikizake-none"), true), Step::Resolve(Some("/tmp/kikizake-none/x"), true), Step::Resolve(Some("/tmp/kikizake-none"), false), Step::Resolve(Some(""), true), Step::Resolve(None, true), Step::Resolve(Some("/kikizake-none/.."), true), Step::Resolve(Some("kikizake-none"), false)]),
     ("realpath_case", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some("/PRIVATE/Tmp"), true), Step::Resolve(Some("/TMP"), false), Step::Resolve(Some("/private/tmp/KIKIZAKE-Dynamic-Stream"), true)]),
     ("realpath_file", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some(FILE_NAME), true), Step::Resolve(Some("/tmp/kikizake-dynamic-stream"), false), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/x"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/.."), true)]),
+    ("strptime_0", &[Step::Parsed("2024-03-05T14:30:59Z", "%Y-%m-%dT%H:%M:%SZ"), Step::Parsed("2024-03-05 14:30:59", "%Y-%m-%d %H:%M:%S"), Step::Parsed("2000-02-29", "%F"), Step::Parsed("2023-02-29", "%F"), Step::Parsed("2024-12-31", "%Y-%m-%d")]),
+    ("strptime_1", &[Step::Parsed("Tue Mar 5", "%a %b %d"), Step::Parsed("tuesday MARCH 05", "%A %B %e"), Step::Parsed("Sun", "%a"), Step::Parsed("Janu", "%b"), Step::Parsed("Xyz", "%a")]),
+    ("strptime_2", &[Step::Parsed("  2024", "%Y"), Step::Parsed("2024  x", "%Y x"), Step::Parsed("12:34", "%H : %M"), Step::Parsed("1234", "%H%M"), Step::Parsed("a%b", "a%%b")]),
+    ("strptime_3", &[Step::Parsed("24", "%H"), Step::Parsed("23", "%k"), Step::Parsed("13", "%m"), Step::Parsed("0", "%d"), Step::Parsed("32", "%d")]),
+    ("strptime_4", &[Step::Parsed("60", "%M"), Step::Parsed("61", "%S"), Step::Parsed("60", "%S"), Step::Parsed("0", "%I"), Step::Parsed("13", "%l")]),
+    ("strptime_5", &[Step::Parsed("03/05/24", "%D"), Step::Parsed("14:30", "%R"), Step::Parsed("14:30:59", "%T"), Step::Parsed("02:30:59 PM", "%r"), Step::Parsed("12 AM", "%I %p")]),
+    ("strptime_6", &[Step::Parsed("12 pm", "%I %p"), Step::Parsed("Tue Mar  5 14:30:59 2024", "%c"), Step::Parsed("03/05/24", "%x"), Step::Parsed("14:30:59", "%X"), Step::Parsed("PM 3", "%p %I")]),
+    ("strptime_7", &[Step::Parsed("68", "%y"), Step::Parsed("69", "%y"), Step::Parsed("20", "%C"), Step::Parsed("2024", "%C%y"), Step::Parsed("99999", "%Y")]),
+    ("strptime_8", &[Step::Parsed("-1", "%Y"), Step::Parsed("5", "%Y"), Step::Parsed("2024 060", "%Y %j"), Step::Parsed("366", "%j"), Step::Parsed("367", "%j")]),
+    ("strptime_9", &[Step::Parsed("2024 10 1", "%Y %U %w"), Step::Parsed("2024 10 3", "%Y %W %u"), Step::Parsed("3", "%w"), Step::Parsed("7", "%u"), Step::Parsed("7", "%w")]),
+    ("strptime_10", &[Step::Parsed("+0900", "%z"), Step::Parsed("-05:30", "%z"), Step::Parsed("Z", "%z"), Step::Parsed("GMT", "%Z"), Step::Parsed("UTC", "%Z")]),
+    ("strptime_11", &[Step::Parsed("JST", "%Z"), Step::Parsed("0", "%s"), Step::Parsed("1700000000", "%s"), Step::Parsed("abc", "%q"), Step::Parsed("abc", "%")]),
+    ("strptime_12", &[Step::Parsed("2024-03", "%Y-%m-%d"), Step::Parsed("", "%Y"), Step::Parsed("x", ""), Step::Parsed("12\n\t34", "%H%n%M"), Step::Parsed("12:34 rest", "%H:%M")]),
+    ("strptime_13", &[Step::Parsed("24", "%Ey"), Step::Parsed("05", "%Od"), Step::Parsed("  5", "%e"), Step::Parsed(" 5", "%d"), Step::Parsed("005", "%d")]),
+    ("strptime_14", &[Step::Parsed("2024-13-01", "%Y-%m-%d"), Step::Parsed("March", "%h"), Step::Parsed("mar", "%B"), Step::Parsed("12 13", "%H%t%M"), Step::Parsed("2024", "%G")]),
+    ("strptime_15", &[Step::Parsed("10", "%g"), Step::Parsed("10", "%V"), Step::Parsed("2024 366", "%Y %j"), Step::Parsed("2023 366", "%Y %j"), Step::Parsed("31 2 2023", "%d %m %Y")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1717,6 +1738,27 @@ impl Code {
     fn shown_word(&mut self, at: u8) {
         self.put(&[0x48, 0x63, 0x74, 0x24, at]); // movsxd rsi, dword [rsp+at]
         self.show(b"%ld,");
+    }
+
+    /// The frame of calendar_room: the text's address at [rsp], the struct tm at [rsp+8]
+    fn parsed(&mut self, input: &str, format: &str) {
+        self.calendar_room();
+        // lea rdi, [rsp+8]; mov rax, 0x01..01; mov ecx, 7; rep stosq
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08, 0x48, 0xB8, 1, 1, 1, 1, 1, 1, 1, 1, 0xB9, 7, 0, 0, 0, 0xF3, 0x48, 0xAB]);
+        self.text(0x3D, input.as_bytes());
+        self.put(&[0x48, 0x89, 0x3C, 0x24]); // mov [rsp], rdi
+        self.text(0x35, format.as_bytes());
+        self.put(&[0x48, 0x8D, 0x54, 0x24, 0x08]); // lea rdx, [rsp+8]
+        self.call(Function::Strptime);
+        // mov rsi, -1; test rax, rax; jz +7; mov rsi, rax; sub rsi, [rsp]
+        self.put(&[0x48, 0xC7, 0xC6, 0xFF, 0xFF, 0xFF, 0xFF, 0x48, 0x85, 0xC0, 0x74, 0x07, 0x48, 0x89, 0xC6, 0x48, 0x2B, 0x34, 0x24]);
+        self.show(b"%ld:");
+        for at in 0..9_u8 {
+            self.shown_word(at.saturating_mul(4).saturating_add(8));
+        }
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x30]); // mov rsi, [rsp+48]: tm_gmtoff
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
     /// timegm of [rsp+8], printed, then the nine fields
@@ -2555,6 +2597,7 @@ impl Code {
             Step::PathConf(path, name) => self.path_conf(path, name),
             Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
             Step::Resolve(path, buffered) => self.resolve(path, buffered),
+            Step::Parsed(input, format) => self.parsed(input, format),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -4057,6 +4100,7 @@ impl Run {
                 let text = path_conf(path, name);
                 self.printed(&text);
             }
+            Step::Parsed(..) => {}
             Step::Resolve(path, buffered) => {
                 let text = resolved(path, buffered);
                 self.printed(&text);
