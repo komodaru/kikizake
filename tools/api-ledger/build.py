@@ -298,6 +298,20 @@ NATIVE_API_TESTS = {
             WebSocketGetAction WebSocketGetGlobalProperty WebSocketReceive WebSocketSend
         """,
     },
+    "tests/windows_ui_hidpi_api.rs": {
+        "hi_dpi_process_thread_window_dialog_theme_and_monitor_queries_execute": """
+            AdjustWindowRectExForDpi AreDpiAwarenessContextsEqual EnableNonClientDpiScaling
+            GetAwarenessFromDpiAwarenessContext GetDialogControlDpiChangeBehavior
+            GetDialogDpiChangeBehavior GetDpiAwarenessContextForProcess GetDpiForMonitor
+            GetDpiForSystem GetDpiForWindow GetDpiFromDpiAwarenessContext GetProcessDpiAwareness
+            GetSystemDpiForProcess GetSystemMetricsForDpi GetThreadDpiAwarenessContext
+            GetThreadDpiHostingBehavior GetWindowDpiAwarenessContext GetWindowDpiHostingBehavior
+            IsValidDpiAwarenessContext LogicalToPhysicalPointForPerMonitorDPI OpenThemeDataForDpi
+            PhysicalToLogicalPointForPerMonitorDPI SetDialogControlDpiChangeBehavior
+            SetDialogDpiChangeBehavior SetProcessDpiAwareness SetProcessDpiAwarenessContext
+            SetThreadDpiAwarenessContext SetThreadDpiHostingBehavior SystemParametersInfoForDpi
+        """,
+    },
     "tests/windows_pipes_api.rs": {
         "anonymous_pipe_peek_info_and_roundtrip_execute": """
             CreatePipe PeekNamedPipe GetNamedPipeInfo
