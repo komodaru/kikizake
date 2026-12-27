@@ -1814,7 +1814,7 @@ impl Gdi {
         let indexed_pair = indexed_mixed
             || (src.bpp == 32 && matches!((dest.s.bpp, dest.s.pal.len()), (4, 16) | (8, 256)));
         let large_mixed = super::arch() == 32 && k != ks && !outside
-            && (color_pair || (indexed_pair && !flipx && !flipy))
+            && (color_pair || indexed_pair)
             && rop == 0xcc0020
             && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
             && ((w > sw && sh > h) || (h > sh && sw > w));
