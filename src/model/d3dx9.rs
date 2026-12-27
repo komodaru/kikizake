@@ -617,6 +617,7 @@ pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
 /// a value into an n-bit signed channel (D3DX9.LOAD.SIGNED, MEASURED load-*-signed): clamped
 /// to -1..1 (a NaN 1, as into unorm channels: load-R32F-signed), times 2^(n-1) - 1 plus 1/2
 /// truncated toward 0, the channel's two's complement
+#[inline]
 pub fn snorm_write(v: f32, bits: u32) -> u64 {
     // |v| <= 2^-bits bounds the exact f32 product by 0.5 - 2^-bits;
     // adding 0.5 stays in [0, 1) and truncates to zero.
