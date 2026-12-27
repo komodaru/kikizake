@@ -11,6 +11,7 @@ use std::collections::VecDeque;
 use crate::calendar::{self, Fields};
 use crate::macho::described;
 use crate::math;
+use crate::strptime;
 
 /// Where the file is put, before the slide.
 const BASE: u64 = 0x1_0000_0000;
@@ -969,7 +970,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 454] = [
+const CASES: [(&str, &[Step]); 455] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1424,6 +1425,7 @@ const CASES: [(&str, &[Step]); 454] = [
     ("strptime_last_10", &[Step::Parsed("2024 10 3", "%Y %U %u"), Step::Parsed("2024 10", "%Y %W")]),
     ("strptime_width_0", &[Step::Parsed("   1", "%e"), Step::Parsed("    1", "%e"), Step::Parsed("-12", "%y"), Step::Parsed("-12", "%C"), Step::Parsed("123", "%y")]),
     ("strptime_width_1", &[Step::Parsed("2024 0 3", "%Y %U %w"), Step::Parsed("12", "%I%p")]),
+    ("strptime_width_2", &[Step::Parsed("54", "%V"), Step::Parsed("00", "%V"), Step::Parsed("53", "%V"), Step::Parsed("0", "%u"), Step::Parsed("+0900 x", "%z y")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -4155,7 +4157,7 @@ impl Run {
                 let text = path_conf(path, name);
                 self.printed(&text);
             }
-            Step::Parsed(..) => {}
+            Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
             Step::Resolve(path, buffered) => {
                 let text = resolved(path, buffered);
                 self.printed(&text);
