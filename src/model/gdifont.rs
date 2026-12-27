@@ -263,17 +263,20 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     let large_upright = z.slant == Slant::Upright && ((-200..=-41).contains(&f.height) || (cell_request && z.ppem <= 251));
     // The outline loses a pixel at 51 ppem and every 50 ppem after that. The cell,
     // advance and font-wide bound keep the original scale.
-    let grow = if large_upright && z.bold == Weight::Bold {
+    // MEASURED: a large bold italic loses the pixel across only; the shear keeps the height (thick-*).
+    let large_italic = z.slant == Slant::Italic && ((-200..=-41).contains(&f.height) || ((1..=60).contains(&f.height) && z.ppem <= 251));
+    let grow = if (large_upright || large_italic) && z.bold == Weight::Bold {
         z.ppem.checked_sub(1)? / 50
     } else {
         0
     };
-    let font_right = if grow > 0 || (cell_request && z.bold == Weight::Bold) {
+    let font_right = if (large_upright && grow > 0) || (cell_request && z.bold == Weight::Bold) {
         let xmax = i64::from(p.head_box.2).checked_mul(z.scale.num)?.checked_mul(16)?;
         Some(ceil(rnd(xmax, z.scale.den), 16).checked_add(1)?)
     } else {
         None
     };
+    let full = z;
     let z = Sized { ppem: z.ppem.checked_sub(grow)?, ..z };
     // MEASURED: italics compare the same pixel rows as uprights (edge-*).
     let rows_compared = (-200..=-41).contains(&f.height) || f.height == -1 || ((1..=60).contains(&f.height) && z.ppem <= 251);
@@ -294,7 +297,7 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
         Slant::Upright => (z.q(x0), z.q(x1)),
         Slant::Italic => {
             let (_, contours) = p.glyphs.get(crate::ttf::glyph_of(p, c) as usize)?.as_ref()?;
-            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.point(x as i64, y as i64).0).collect();
+            let xs: Vec<i64> = contours.iter().flatten().map(|&(x, y)| z.q(i64::from(x)).saturating_add(shear(full.q(i64::from(y))))).collect();
             (*xs.iter().min()?, *xs.iter().max()?)
         }
     };

@@ -175,7 +175,10 @@ end", mem_font(0x7e47_3006, *h, *wt, *it));
     ];
     for (i, (face, h)) in thick.iter().enumerate() {
         for it in [0, 1] {
-            writeln!(s, "case thick-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 48 70\nabc 0 48 70\nend", mem_font(0x5eed_0000 | face, *h, 700, it));
+            // (these fonts' italic boxes are cut at the font's sides, GDI.TEXT.ITALIC)
+            let cut = it == 1 && [840, 46, 74, 109, 137, 143, 179].contains(face);
+            let abc = if cut { "" } else { "abc 0 48 70\n" };
+            writeln!(s, "case thick-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 48 70\n{abc}end", mem_font(0x5eed_0000 | face, *h, 700, it));
         }
     }
     s
