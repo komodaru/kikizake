@@ -86,12 +86,25 @@ static const char *text(id value) {
 - (void)setHelpMenu:(NSMenu *)menu;
 - (void)setServicesMenu:(NSMenu *)menu;
 - (id)targetForAction:(SEL)action;
+- (BOOL)setActivationPolicy:(NSInteger)policy;
+- (void)activateIgnoringOtherApps:(BOOL)flag;
+- (void)finishLaunching;
 @end
 @interface NSProcessInfo : NSObject
 + (NSProcessInfo *)processInfo;
 - (NSString *)processName;
 @end
 void NSLog(NSString *format, ...);
+@interface NSDate : NSObject
++ (NSDate *)dateWithTimeIntervalSinceNow:(double)seconds;
+@end
+@interface NSRunLoop : NSObject
++ (NSRunLoop *)currentRunLoop;
+- (void)runUntilDate:(NSDate *)date;
+@end
+@interface NSWindow (Order)
+- (void)makeKeyAndOrderFront:(id)sender;
+@end
 @interface Window : NSWindow
 @end
 @implementation Window
@@ -149,6 +162,18 @@ int main(void) {
     [file update];
     [first update];
     [app setWindowsMenu:file];
+    list(bar, 0);
+    say("perform New\n");
+    [file performActionForItemAtIndex:0];
+    say("perform Open\n");
+    [file performActionForItemAtIndex:1];
+    say("policy %d\n", [app setActivationPolicy:0]);
+    [app finishLaunching];
+    [app activateIgnoringOtherApps:1];
+    [window makeKeyAndOrderFront:0];
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.0]];
+    say("key %d main %d new target %d\n", [window isKeyWindow], [window isMainWindow], [app targetForAction:@selector(fileNew:)] != 0);
+    [file update];
     list(bar, 0);
     say("perform New\n");
     [file performActionForItemAtIndex:0];

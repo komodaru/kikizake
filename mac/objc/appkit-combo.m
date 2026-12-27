@@ -59,7 +59,20 @@ static const char *text(id value) {
 }
 @interface NSApplication : NSObject
 + (NSApplication *)sharedApplication;
+- (BOOL)setActivationPolicy:(NSInteger)policy;
+- (void)activateIgnoringOtherApps:(BOOL)flag;
+- (NSArray *)windows;
+- (void)stop:(id)sender;
 @end
+typedef struct __CFRunLoop *CFRunLoopRef;
+@interface NSTimer : NSObject
++ (NSTimer *)timerWithTimeInterval:(double)interval target:(id)target selector:(SEL)selector userInfo:(id)info repeats:(BOOL)repeats;
+@end
+@interface NSRunLoop : NSObject
++ (NSRunLoop *)currentRunLoop;
+- (void)addTimer:(NSTimer *)timer forMode:(NSString *)mode;
+@end
+extern NSString *const NSRunLoopCommonModes;
 @interface NSComboBox : NSView
 - (void)addItemWithObjectValue:(id)value;
 - (void)setTarget:(id)target;
@@ -79,6 +92,7 @@ static const char *text(id value) {
 @end
 static int fired;
 @interface Target : NSObject
+- (void)choose:(id)timer;
 @end
 @implementation Target
 - (void)changed:(id)sender {
@@ -102,6 +116,42 @@ static void walk(id element, int depth) {
     }
 }
 
+@interface Target (Open)
+- (void)openList:(id)timer;
+@end
+static NSComboBox *opened;
+@implementation Target (Open)
+- (void)openList:(id)timer {
+    say("list open: expanded %d\n", [opened isAccessibilityExpanded]);
+    NSArray *children = [opened accessibilityChildren];
+    for (NSUInteger at = 0; at < [children count]; at++) {
+        walk([children objectAtIndex:at], 1);
+    }
+    for (NSUInteger at = 0; at < [children count]; at++) {
+        id child = [children objectAtIndex:at];
+        if (![child respondsToSelector:@selector(accessibilityRole)]) {
+            continue;
+        }
+        NSArray *rows = [child accessibilityChildren];
+        for (NSUInteger down = 0; down < [rows count]; down++) {
+            id row = [rows objectAtIndex:down];
+            if (![row respondsToSelector:@selector(accessibilityRole)]) {
+                continue;
+            }
+            NSArray *cells = [row accessibilityChildren];
+            id chosen = [cells count] > 2 ? [cells objectAtIndex:2] : 0;
+            if (chosen != 0) {
+                say("press row 2: %d\n", [chosen accessibilityPerformPress]);
+                return;
+            }
+        }
+        if ([rows count] > 2) {
+            say("press item 2: %d\n", [[rows objectAtIndex:2] accessibilityPerformPress]);
+            return;
+        }
+    }
+}
+@end
 static void show(const char *when, NSComboBox *combo) {
     say("%s: index %ld items %ld value [%s] object [%s] editable %d selectable %d fired %d\n", when, [combo indexOfSelectedItem],
         [combo numberOfItems], [[combo stringValue] UTF8String], text([combo objectValueOfSelectedItem]), [combo isEditable],
@@ -143,5 +193,16 @@ int main(void) {
     for (NSUInteger at = 0; at < [children count]; at++) {
         walk([children objectAtIndex:at], 1);
     }
+    NSApplication *app = [NSApplication sharedApplication];
+    say("policy %d\n", [app setActivationPolicy:0]);
+    [app activateIgnoringOtherApps:1];
+    [combo selectItemAtIndex:0];
+    fired = 0;
+    opened = combo;
+    [[NSRunLoop currentRunLoop] addTimer:[NSTimer timerWithTimeInterval:1.0 target:target selector:@selector(openList:) userInfo:0 repeats:0]
+                                 forMode:NSRunLoopCommonModes];
+    say("open by the button\n");
+    [[[[[combo accessibilityChildren] objectAtIndex:0] accessibilityChildren] objectAtIndex:0] accessibilityPerformAction:@"AXPress"];
+    show("after the list", combo);
     return 0;
 }
