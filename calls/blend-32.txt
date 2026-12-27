@@ -1,4 +1,4 @@
-kikizake calls blend-32 cases 2e4952cdf6351b79 src 65086b30e7f1885a38b089ca501446467337a3b21113c19dc44addc186d6a172 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout differ events 1504968 other 0
+kikizake calls blend-32 cases 2e4952cdf6351b79 src 65086b30e7f1885a38b089ca501446467337a3b21113c19dc44addc186d6a172 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 1504968 other 0
 case constant-0
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -9440,7 +9440,7 @@ SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
 case gradrect8-0-11
-out differ
+out repeated
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3
