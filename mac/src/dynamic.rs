@@ -979,7 +979,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 531] = [
+static CASES: [(&str, &[Step]); 533] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1507,6 +1507,8 @@ static CASES: [(&str, &[Step]); 531] = [
     ("thread_exit", &[Step::Threads(Threading::Exit)]),
     ("thread_many", &[Step::Threads(Threading::Many)]),
     ("thread_nested", &[Step::Threads(Threading::Nested)]),
+    ("thread_own", &[Step::Threads(Threading::Own)]),
+    ("thread_both", &[Step::Threads(Threading::Both)]),
     ("thread_deep_0", &[Step::Threads(Threading::Deep(409_600))]),
     ("thread_deep_1", &[Step::Threads(Threading::Deep(520_000))]),
     ("thread_deep_2", &[Step::Threads(Threading::Deep(540_000))]),

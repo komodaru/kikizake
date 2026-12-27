@@ -26,6 +26,10 @@ pub(super) enum Threading {
     Many,
     /// a thread creates a thread and joins it
     Nested,
+    /// a thread joins itself
+    Own,
+    /// a thread is joined by another thread and then by main, while it still runs
+    Both,
     /// a thread writes this far below its stack pointer
     Deep(u32),
 }
@@ -89,6 +93,21 @@ fn no_answers(code: &mut Code) {
 /// mov ecx, value
 const fn argument(value: u8) -> [u8; 5] {
     [0xB9, value, 0, 0, 0]
+}
+
+/// counts ecx down to 0 from `from`
+fn spin(code: &mut Code, from: u32) {
+    code.put(&[0xB9]); // mov ecx, from
+    code.put(&from.to_le_bytes());
+    code.put(&[0xFF, 0xC9, 0x75, 0xFC]); // dec ecx; jnz back
+}
+
+/// a routine that joins the thread whose pthread_t its argument points to, and returns what
+/// join answered
+fn joining(body: &mut Code) {
+    body.put(&[0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3F, 0x31, 0xF6]); // sub rsp, 8; mov rdi, [rdi]; xor esi, esi
+    body.call(Function::PthreadJoin);
+    body.put(&[0x48, 0x63, 0xC0, 0x48, 0x83, 0xC4, 0x08, 0xC3]); // movsxd rax, eax; add rsp, 8; ret
 }
 
 /// lea rax, [rdi+rdi]; ret
@@ -259,6 +278,23 @@ impl Code {
                 create(self, 0, outer, &argument(0));
                 join(self, 0);
             }
+            Threading::Own => {
+                let start = routine(self, joining);
+                create(self, 0, start, &[0x48, 0x8D, 0x0C, 0x24]); // lea rcx, [rsp]
+                join(self, 0);
+            }
+            Threading::Both => {
+                let slow = routine(self, |body| {
+                    spin(body, 30_000_000);
+                    body.put(&[0xB8, 7, 0, 0, 0, 0xC3]); // mov eax, 7; ret
+                });
+                let other = routine(self, joining);
+                create(self, 16, slow, &argument(0));
+                create(self, 24, other, &[0x48, 0x8D, 0x4C, 0x24, 0x10]); // lea rcx, [rsp+16]
+                spin(self, 3_000_000);
+                join(self, 16);
+                join(self, 24);
+            }
             Threading::Deep(depth) => {
                 let start = routine(self, |body| {
                     body.put(&[0xC6, 0x84, 0x24]); // mov byte [rsp - depth], 1
@@ -291,6 +327,8 @@ impl super::Run {
             }
             Threading::Many => self.printed("0;0;8;0;0;6;0;0;4;0;0;2;"),
             Threading::Nested => self.printed("0;0;10;0;0;10;"),
+            Threading::Own => self.printed("0;0;11;"),
+            Threading::Both => self.printed("0;22;-1;0;0;0;"),
             Threading::Deep(depth) if depth < 524_288 => self.printed("0;0;1;"),
             Threading::Deep(_) => return Some("signal 11".to_owned()),
         }
