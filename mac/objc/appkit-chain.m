@@ -81,11 +81,18 @@ int fflush(void *);
     printf(" window got it\n");
 }
 @end
-@interface Delegate : NSObject
+@interface WindowDelegate : NSObject
 @end
-@implementation Delegate
+@implementation WindowDelegate
 - (void)act:(id)sender {
-    printf(" a delegate got it\n");
+    printf(" window delegate got it\n");
+}
+@end
+@interface AppDelegate : NSObject
+@end
+@implementation AppDelegate
+- (void)act:(id)sender {
+    printf(" app delegate got it\n");
 }
 @end
 static NSApplication *shared;
@@ -116,33 +123,46 @@ static Window *build(void) {
     return made;
 }
 
+static id windowDelegate;
+static id appDelegate;
+
 @interface Script : NSObject
 @end
 @implementation Script
 - (void)running:(id)made {
-    send("running", made);
-    [shared activateIgnoringOtherApps:1];
     [made makeKeyAndOrderFront:0];
+    [shared activateIgnoringOtherApps:1];
     [self performSelector:@selector(activated:) withObject:made afterDelay:2.0];
 }
 - (void)activated:(id)made {
-    send("activated", made);
+    send("activated, no delegates", made);
     [made makeFirstResponder:slider];
     send("slider first", made);
+    [made setDelegate:windowDelegate];
+    [shared setDelegate:appDelegate];
+    send("slider first, delegates", made);
+    [made makeFirstResponder:0];
+    send("window first, delegates", made);
     [shared terminate:0];
 }
 @end
 
 int main(void) {
     shared = [NSApplication sharedApplication];
+    [shared setActivationPolicy:0];
     Window *made = build();
     send("not shown", made);
+    windowDelegate = [[WindowDelegate alloc] init];
+    appDelegate = [[AppDelegate alloc] init];
+    [made setDelegate:windowDelegate];
+    send("window delegate only, not key", made);
+    [made setDelegate:0];
+    [shared setDelegate:appDelegate];
+    send("app delegate only, not key", made);
+    [shared setDelegate:0];
     [made setIsVisible:1];
     [made makeMainWindow];
     send("shown", made);
-    [made setDelegate:[[Delegate alloc] init]];
-    [shared setDelegate:[[Delegate alloc] init]];
-    send("with delegates", made);
     Script *script = [[Script alloc] init];
     [script performSelector:@selector(running:) withObject:made afterDelay:2.0];
     [shared run];
