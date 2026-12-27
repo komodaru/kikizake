@@ -65,6 +65,20 @@ def measurement_error(directory):
     return None
 
 
+# The line each audio suite prints on a machine without an audio endpoint.
+NO_ENDPOINT = {"dsound": "nodev", "xaudio2": "xamaster 80070490 0"}
+
+
+def erases_audio(name, recorded, measured):
+    """Whether importing `measured` would replace an answer from a machine with an audio endpoint
+    by one from a machine without. Such an answer says nothing about the recorded one."""
+    line = NO_ENDPOINT.get(re.sub(r"-(32|64)$", "", name))
+    if line is None or not os.path.isfile(recorded):
+        return False
+    with open(recorded) as old, open(measured) as new:
+        return line not in old.read().splitlines() and line in new.read().splitlines()
+
+
 def reference_error(directory, digest):
     if read(os.path.join(directory, "src")) != digest:
         return "missing or stale source hash"
@@ -87,6 +101,9 @@ if __name__ == "__main__":
                 sys.exit(f"{d}: {error}")
             n = d.removeprefix("kikizake_")
             out = os.path.join(GOLDEN, n)
+            if erases_audio(n, os.path.join(out, "stdout.txt"), os.path.join(run, "stdout.txt")):
+                print(f"{n}: measured without an audio endpoint, the recorded answer is kept", file=sys.stderr)
+                continue
             shutil.rmtree(out, ignore_errors=True)
             os.makedirs(out)
             shutil.copy(os.path.join(run, "stdout.txt"), out)
