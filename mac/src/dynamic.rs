@@ -993,7 +993,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 546] = [
+static CASES: [(&str, &[Step]); 551] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1059,7 +1059,12 @@ static CASES: [(&str, &[Step]); 546] = [
     ("strftime_5", &[Step::Dated(-62009319600, "%U %V %v %w %W %x %X"), Step::Dated(-62009319600, "%y %Y %z %Z %% %+"), Step::Dated(-62009319600, "%s %Ey %Od %q"), Step::Dated(-62009319600, "plain %"), Step::Dated(-62009319600, "")]),
     ("syslog", &[Step::Syslog(8, "one line", false), Step::Puts]),
     ("syslog_format", &[Step::Syslog(6, "%d and %%", true), Step::Puts]),
-    ("syslog_errno", &[Step::BadWrite, Step::Syslog(3, "after %m", false), Step::Errno, Step::BadWrite, Step::Syslog(8, "%d", true), Step::Errno]),
+    ("syslog_errno", &[Step::Syslog(6, "x", false), Step::Errno]),
+    ("syslog_errno_extended", &[Step::Syslog(6, "x", true), Step::Errno]),
+    ("syslog_errno_emergency", &[Step::Syslog(8, "x", false), Step::Errno]),
+    ("syslog_errno_kept", &[Step::BadWrite, Step::Syslog(6, "x", false), Step::Errno]),
+    ("syslog_errno_again", &[Step::Syslog(6, "x", false), Step::BadWrite, Step::Syslog(8, "x", false), Step::Errno]),
+    ("syslog_errno_masked", &[Step::BadWrite, Step::Syslog(7, "x", false), Step::Errno]),
     ("syslog_closed", &[Step::Close(2), Step::Syslog(8, "one line", false), Step::Errno, Step::Puts]),
     ("strftime_zoneless", &[Step::Zoned(0, 3600, false), Step::Zoned(1, 3600, false), Step::Zoned(-1, 3600, false), Step::Zoned(2, 3600, false)]),
     ("strftime_offsets", &[Step::Zoned(0, 0, true), Step::Zoned(0, 3600, true), Step::Zoned(0, -19800, true), Step::Zoned(1, 3600, true), Step::Zoned(-1, 3600, true), Step::Zoned(0, -19800, false), Step::Zoned(1, 0, false)]),
