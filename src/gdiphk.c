@@ -55,7 +55,7 @@ void entry(void) {
         paint(area, font, shows, HINTS[h], WITH[t]); say(" ");
         paint(plain, font, none, HINTS[h], WITHOUT[t]); say(" ");
         for (i = 0; i < W * H; i++) sum = (sum ^ area[i]) * 16777619u;
-        say_hex(sum); end_line();
+        say_hex(sum); sum = 2166136261u; for (i = 0; i < W * H; i++) sum = (sum ^ plain[i]) * 16777619u; say(" "); say_hex(sum); end_line();
     }
     GdiplusShutdown(token);
     gp_flush();
