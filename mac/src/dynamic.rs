@@ -54,6 +54,23 @@ enum Function {
     Isatty,
     AssertRtn,
     Chkstk,
+    PthreadOnce,
+    KeyCreate,
+    SetSpecific,
+    GetSpecific,
+    Rand,
+    Environ,
+    Stat64,
+    Fstat64,
+    FopenExtended,
+    FdopenExtended,
+    Strerror,
+    Perror,
+    Time,
+    Gettimeofday,
+    Maskrune,
+    RuneLocale,
+    ChkstkDirect,
     Puts,
     Putchar,
     Printf,
@@ -114,7 +131,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 90] = [
+const FUNCTIONS: [(Function, &str); 107] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -148,6 +165,23 @@ const FUNCTIONS: [(Function, &str); 90] = [
     (Function::Isatty, "_isatty"),
     (Function::AssertRtn, "___assert_rtn"),
     (Function::Chkstk, "___chkstk_darwin"),
+    (Function::PthreadOnce, "_pthread_once"),
+    (Function::KeyCreate, "_pthread_key_create"),
+    (Function::SetSpecific, "_pthread_setspecific"),
+    (Function::GetSpecific, "_pthread_getspecific"),
+    (Function::Rand, "_rand"),
+    (Function::Environ, "_environ"),
+    (Function::Stat64, "_stat$INODE64"),
+    (Function::Fstat64, "_fstat$INODE64"),
+    (Function::FopenExtended, "_fopen$DARWIN_EXTSN"),
+    (Function::FdopenExtended, "_fdopen$DARWIN_EXTSN"),
+    (Function::Strerror, "_strerror"),
+    (Function::Perror, "_perror"),
+    (Function::Time, "_time"),
+    (Function::Gettimeofday, "_gettimeofday"),
+    (Function::Maskrune, "___maskrune"),
+    (Function::RuneLocale, "__DefaultRuneLocale"),
+    (Function::ChkstkDirect, "____chkstk_darwin"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -207,9 +241,9 @@ const FUNCTIONS: [(Function, &str); 90] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 90;
-const MISSING_SLOT: u32 = 91;
-const SLOT_COUNT: usize = 92;
+const TEXT_SLOT: u32 = 107;
+const MISSING_SLOT: u32 = 108;
+const SLOT_COUNT: usize = 109;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -277,6 +311,35 @@ enum Step {
     Assertion(bool),
     /// ___chkstk_darwin of this many bytes: print RAX and RCX after it
     Probe(u32),
+    /// pthread_once twice with a function that prints: print what each call gave
+    Once,
+    /// two keys of pthread_key_create, their values, and a key that was never made
+    Keys,
+    /// keys until pthread_key_create fails: print how many were made and what it gave
+    AllKeys,
+    /// print rand
+    Random,
+    /// print whether environ is main's envp, and its first entry
+    Environ,
+    /// print what stat$INODE64 and fstat$INODE64 give and the size in each
+    Sizes,
+    /// print whether fopen$DARWIN_EXTSN of the file and fdopen$DARWIN_EXTSN of stdout give a stream
+    Extended,
+    /// print strerror of this number and errno after it
+    Describe(i8),
+    /// perror with this prefix, or with NULL, while errno is ENOENT
+    Complaint(Option<&'static str>),
+    /// time and gettimeofday: print whether they agree with each other and with the time of the
+    /// stream's file, which was just written, and print the zone
+    Clocks,
+    /// print the names and the invalid rune at the start of _DefaultRuneLocale
+    RuneHead,
+    /// print the 256 words of _DefaultRuneLocale from this offset
+    RuneWords(u32),
+    /// print what __maskrune gives of this character with every bit of the mask
+    Masked(i32),
+    /// ____chkstk_darwin of this many bytes: print RAX and RCX after it
+    ProbeDirect(u32),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -632,7 +695,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 250] = [
+const CASES: [(&str, &[Step]); 273] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -662,6 +725,29 @@ const CASES: [(&str, &[Step]); 250] = [
     ("isatty", &[Step::Input("", 1), Step::Terminal(0), Step::Terminal(1), Step::Terminal(9), Step::Terminal(-1)]),
     ("assertion", &[Step::Join, Step::Puts, Step::Assertion(true)]),
     ("assertion_nameless", &[Step::Join, Step::Assertion(false)]),
+    ("once", &[Step::Once]),
+    ("keys", &[Step::Keys]),
+    ("keys_all", &[Step::AllKeys]),
+    ("rand", &[Step::Random, Step::Random, Step::Random, Step::Random]),
+    ("environ", &[Step::Environ]),
+    ("stat_inode64", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(65), Step::Fputc(66), Step::Fclose, Step::Sizes]),
+    ("extended", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Extended]),
+    ("strerror_0", &[Step::Describe(-1), Step::Describe(0), Step::Describe(1), Step::Describe(2), Step::Describe(3), Step::Describe(4), Step::Describe(5), Step::Describe(6), Step::Describe(7), Step::Describe(8), Step::Describe(9), Step::Describe(10), Step::Describe(11), Step::Describe(12)]),
+    ("strerror_1", &[Step::Describe(13), Step::Describe(14), Step::Describe(15), Step::Describe(16), Step::Describe(17), Step::Describe(18), Step::Describe(19), Step::Describe(20), Step::Describe(21), Step::Describe(22), Step::Describe(23), Step::Describe(24), Step::Describe(25), Step::Describe(26)]),
+    ("strerror_2", &[Step::Describe(27), Step::Describe(28), Step::Describe(29), Step::Describe(30), Step::Describe(31), Step::Describe(32), Step::Describe(33), Step::Describe(34), Step::Describe(35), Step::Describe(36), Step::Describe(37), Step::Describe(38), Step::Describe(39), Step::Describe(40)]),
+    ("strerror_3", &[Step::Describe(41), Step::Describe(42), Step::Describe(43), Step::Describe(44), Step::Describe(45), Step::Describe(46), Step::Describe(47), Step::Describe(48), Step::Describe(49), Step::Describe(50), Step::Describe(51), Step::Describe(52), Step::Describe(53), Step::Describe(54)]),
+    ("strerror_4", &[Step::Describe(55), Step::Describe(56), Step::Describe(57), Step::Describe(58), Step::Describe(59), Step::Describe(60), Step::Describe(61), Step::Describe(62), Step::Describe(63), Step::Describe(64), Step::Describe(65), Step::Describe(66), Step::Describe(67), Step::Describe(68)]),
+    ("strerror_5", &[Step::Describe(69), Step::Describe(70), Step::Describe(71), Step::Describe(72), Step::Describe(73), Step::Describe(74), Step::Describe(75), Step::Describe(76), Step::Describe(77), Step::Describe(78), Step::Describe(79), Step::Describe(80), Step::Describe(81), Step::Describe(82)]),
+    ("strerror_6", &[Step::Describe(83), Step::Describe(84), Step::Describe(85), Step::Describe(86), Step::Describe(87), Step::Describe(88), Step::Describe(89), Step::Describe(90), Step::Describe(91), Step::Describe(92), Step::Describe(93), Step::Describe(94), Step::Describe(95), Step::Describe(96)]),
+    ("strerror_7", &[Step::Describe(97), Step::Describe(98), Step::Describe(99), Step::Describe(100), Step::Describe(101), Step::Describe(102), Step::Describe(103), Step::Describe(104), Step::Describe(105), Step::Describe(106), Step::Describe(107), Step::Describe(108), Step::Describe(109)]),
+    ("perror", &[Step::Join, Step::Complaint(Some("x")), Step::Complaint(Some("")), Step::Complaint(None)]),
+    ("clocks", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Clocks]),
+    ("rune_head", &[Step::RuneHead]),
+    ("rune_types", &[Step::RuneWords(60)]),
+    ("rune_lower", &[Step::RuneWords(1084)]),
+    ("rune_upper", &[Step::RuneWords(2108)]),
+    ("maskrune", &[Step::Masked(0), Step::Masked(32), Step::Masked(65), Step::Masked(102), Step::Masked(127), Step::Masked(128), Step::Masked(160), Step::Masked(233), Step::Masked(255), Step::Masked(256), Step::Masked(0x3042), Step::Masked(-1)]),
+    ("chkstk_direct", &[Step::ProbeDirect(8), Step::ProbeDirect(9000)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1051,6 +1137,188 @@ impl Code {
         self.put(&back.wrapping_neg().to_le_bytes());
         self.call(Function::Atexit);
         self.take();
+    }
+
+    /// printf whether RAX is not null
+    fn shown_whether_given(&mut self) {
+        self.put(&[0x31, 0xC9, 0x48, 0x85, 0xC0, 0x0F, 0x95, 0xC1, 0x89, 0xCE]); // xor ecx, ecx; test rax, rax; setne cl; mov esi, ecx
+        self.show(b"%d;");
+    }
+
+    /// printf what a function gave in EAX
+    fn shown_int(&mut self) {
+        self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+        self.show(b"%ld;");
+    }
+
+    /// Twice pthread_once of a control on the stack, with a function that lies behind a jump.
+    fn once(&mut self) {
+        let mut body = Code(Vec::new());
+        // (the place where the body will be, so that its slots are right)
+        let start = self.0.len().saturating_add(5);
+        body.0.resize(start, 0);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.text(0x3D, b"init");
+        body.call(Function::Puts);
+        body.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        let begins = self.0.len();
+        self.put(&function);
+        // sub rsp, 16; mov qword [rsp], PTHREAD_ONCE_INIT's signature; mov qword [rsp+8], 0
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x04, 0x24, 0xBA, 0xBC, 0xB1, 0x30, 0x48, 0xC7, 0x44, 0x24, 0x08, 0, 0, 0, 0]);
+        for _ in 0..2 {
+            self.put(&[0x48, 0x89, 0xE7, 0x48, 0x8D, 0x35]); // mov rdi, rsp; lea rsi, [rip - back]
+            let back = u32::try_from(self.0.len().saturating_add(4).saturating_sub(begins)).unwrap_or(u32::MAX);
+            self.put(&back.wrapping_neg().to_le_bytes());
+            self.call(Function::PthreadOnce);
+            self.shown_int();
+        }
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// pthread_getspecific of the key at `[rsp + at]`
+    fn value_of_key(&mut self, at: u8) {
+        self.put(&[0x48, 0x8B, 0x7C, 0x24, at]); // mov rdi, [rsp + at]
+        self.call(Function::GetSpecific);
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.show(b"%lx;");
+    }
+
+    /// pthread_setspecific of the key at `[rsp + at]`
+    fn set_key(&mut self, at: u8, value: u8) {
+        self.put(&[0x48, 0x8B, 0x7C, 0x24, at, 0xBE, value, 0, 0, 0]); // mov rdi, [rsp + at]; mov esi, value
+        self.call(Function::SetSpecific);
+        self.shown_int();
+    }
+
+    fn keys(&mut self) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        for at in [0, 8] {
+            self.put(&[0x48, 0x8D, 0x7C, 0x24, at, 0x31, 0xF6]); // lea rdi, [rsp + at]; xor esi, esi
+            self.call(Function::KeyCreate);
+            self.shown_int();
+        }
+        // xor eax, eax; mov rcx, [rsp]; cmp rcx, [rsp+8]; setne al; mov esi, eax
+        self.put(&[0x31, 0xC0, 0x48, 0x8B, 0x0C, 0x24, 0x48, 0x3B, 0x4C, 0x24, 0x08, 0x0F, 0x95, 0xC0, 0x89, 0xC6]);
+        self.show(b"%d;");
+        self.value_of_key(0);
+        self.set_key(0, 5);
+        self.set_key(8, 7);
+        self.value_of_key(0);
+        self.value_of_key(8);
+        self.put(&[0xBF, 0xA0, 0x86, 0x01, 0, 0xBE, 1, 0, 0, 0]); // mov edi, 100000; mov esi, 1
+        self.call(Function::SetSpecific);
+        self.shown_int();
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    fn all_keys(&mut self) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x31, 0xED]); // sub rsp, 16; xor ebp, ebp
+        let top = self.0.len();
+        self.put(&[0x48, 0x89, 0xE7, 0x31, 0xF6]); // mov rdi, rsp; xor esi, esi
+        self.call(Function::KeyCreate);
+        // test eax, eax; jne out; inc ebp; cmp ebp, 10000; jae out; jmp top
+        self.put(&[0x85, 0xC0, 0x75, 0x0C, 0xFF, 0xC5, 0x81, 0xFD, 0x10, 0x27, 0, 0, 0x73, 0x02, 0xEB, 0]);
+        let back = top.wrapping_sub(self.0.len()).to_le_bytes();
+        if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
+            *last = low;
+        }
+        self.put(&[0x89, 0x44, 0x24, 0x08, 0x89, 0xEE]); // out: mov [rsp+8], eax; mov esi, ebp
+        self.show(b"%d,");
+        self.put(&[0x8B, 0x74, 0x24, 0x08]); // mov esi, [rsp+8]
+        self.show(b"%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    fn sizes(&mut self) {
+        self.put(&[0x48, 0x81, 0xEC, 0xA0, 0, 0, 0]); // sub rsp, 160
+        self.text(0x3D, STREAM);
+        self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+        self.call(Function::Stat64);
+        self.shown_int();
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x60]); // mov rsi, [rsp + 96]: st_size
+        self.show(b"%ld;");
+        self.text(0x3D, STREAM);
+        self.put(&[0x31, 0xF6]); // xor esi, esi: O_RDONLY
+        self.call(Function::Open);
+        self.put(&[0x89, 0xC7, 0x48, 0x89, 0xE6]); // mov edi, eax; mov rsi, rsp
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x60, 0, 0, 0, 0]); // mov qword [rsp + 96], 0
+        self.call(Function::Fstat64);
+        self.shown_int();
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x60]);
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
+    }
+
+    /// printf 1 when the flags say so (the condition of SETcc), 0 when not
+    fn shown_condition(&mut self, set: u8) {
+        self.put(&[0x0F, set, 0xC1, 0x0F, 0xB6, 0xF1]); // setcc cl; movzx esi, cl
+        self.show(b"%d,");
+    }
+
+    fn clocks(&mut self) {
+        // sub rsp, 208: time's seconds at [rsp], the timeval at [rsp+16], the zone at [rsp+32],
+        // the stat of the file at [rsp+48]
+        self.put(&[0x48, 0x81, 0xEC, 0xD0, 0, 0, 0]);
+        self.text(0x3D, STREAM);
+        self.put(&[0x48, 0x8D, 0x74, 0x24, 0x30]); // lea rsi, [rsp+48]
+        self.call(Function::Stat64);
+        self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+        self.call(Function::Time);
+        self.put(&[0x48, 0x3B, 0x04, 0x24]); // cmp rax, [rsp]
+        self.shown_condition(0x94); // sete
+        // mov rax, [rsp]; sub rax, [rsp+96] (st_mtime); cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x04, 0x24, 0x48, 0x2B, 0x44, 0x24, 0x60, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x20, 0xFF, 0xFF, 0xFF, 0xFF]); // mov qword [rsp+32], -1
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x10, 0x48, 0x8D, 0x74, 0x24, 0x20]); // lea rdi, [rsp+16]; lea rsi, [rsp+32]
+        self.call(Function::Gettimeofday);
+        self.shown_int();
+        // mov rax, [rsp+16]; sub rax, [rsp]; cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x44, 0x24, 0x10, 0x48, 0x2B, 0x04, 0x24, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x81, 0x7C, 0x24, 0x18]); // cmp dword [rsp+24], 1000000
+        self.put(&1_000_000_u32.to_le_bytes());
+        self.shown_condition(0x92); // setb
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x20]); // mov rsi, [rsp+32]
+        self.show(b"%lx;");
+        self.put(&[0x48, 0x81, 0xC4, 0xD0, 0, 0, 0]); // add rsp, 208
+    }
+
+    /// mov rax, the address of _DefaultRuneLocale
+    fn rune_locale(&mut self) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::RuneLocale).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
+    }
+
+    /// printf of the magic (8 bytes), the encoding (a string) and the invalid rune
+    fn rune_head(&mut self) {
+        self.rune_locale();
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.show(b"%.8s,");
+        self.rune_locale();
+        self.put(&[0x48, 0x8D, 0x70, 0x08]); // lea rsi, [rax+8]
+        self.show(b"%.32s,");
+        self.rune_locale();
+        self.put(&[0x8B, 0x70, 0x38]); // mov esi, [rax+56]
+        self.show(b"%x;");
+    }
+
+    /// printf of the 256 words at `from` of _DefaultRuneLocale
+    fn rune_words(&mut self, from: u32) {
+        self.put(&[0x31, 0xED]); // xor ebp, ebp
+        let top = self.0.len();
+        self.rune_locale();
+        self.put(&[0x8B, 0xB4, 0xA8]); // mov esi, [rax + rbp * 4 + from]
+        self.put(&from.to_le_bytes());
+        self.show(b"%x,");
+        self.put(&[0xFF, 0xC5, 0x81, 0xFD, 0, 1, 0, 0, 0x72, 0]); // inc ebp; cmp ebp, 256; jb top
+        let back = top.wrapping_sub(self.0.len()).to_le_bytes();
+        if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
+            *last = low;
+        }
     }
 
     /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
@@ -1606,6 +1874,72 @@ impl Code {
                 self.call(Function::Getc);
                 self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
                 self.show(b"%ld;");
+            }
+            Step::Once => self.once(),
+            Step::Keys => self.keys(),
+            Step::AllKeys => self.all_keys(),
+            Step::Random => {
+                self.call(Function::Rand);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::Environ => {
+                self.stream(0x3D, Function::Environ);
+                self.put(&[0x31, 0xC0, 0x4C, 0x39, 0xF7, 0x0F, 0x94, 0xC0, 0x89, 0xC6]); // xor eax, eax; cmp rdi, r14; sete al; mov esi, eax
+                self.show(b"%d,");
+                self.stream(0x3D, Function::Environ);
+                self.put(&[0x48, 0x8B, 0x37]); // mov rsi, [rdi]
+                self.show(b"%lx;");
+            }
+            Step::Sizes => self.sizes(),
+            Step::Extended => {
+                self.text(0x3D, STREAM);
+                self.text(0x35, b"r");
+                self.call(Function::FopenExtended);
+                self.shown_whether_given();
+                self.edi(1);
+                self.text(0x35, b"w");
+                self.call(Function::FdopenExtended);
+                self.shown_whether_given();
+            }
+            Step::Describe(number) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                let [a, b, c, d] = i32::from(number).to_le_bytes();
+                self.put(&[0xBF, a, b, c, d]); // mov edi, number
+                self.call(Function::Strerror);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s,");
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Complaint(prefix) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 2, 0, 0, 0]); // mov dword [rax], ENOENT
+                match prefix {
+                    Some(prefix) => self.text(0x3D, prefix.as_bytes()),
+                    None => self.put(&[0x31, 0xFF]), // xor edi, edi
+                }
+                self.call(Function::Perror);
+            }
+            Step::Clocks => self.clocks(),
+            Step::RuneHead => self.rune_head(),
+            Step::RuneWords(from) => self.rune_words(from),
+            Step::Masked(character) => {
+                self.put(&[0xBF]);
+                self.put(&character.to_le_bytes()); // mov edi, character
+                self.put(&[0xBE, 0xFF, 0xFF, 0xFF, 0xFF]); // mov esi, -1
+                self.call(Function::Maskrune);
+                self.put(&[0x89, 0xC6]); // mov esi, eax
+                self.show(b"%x;");
+            }
+            Step::ProbeDirect(size) => {
+                self.put(&[0xB9, 0x34, 0x12, 0, 0, 0xB8]); // mov ecx, 0x1234; mov eax, size
+                self.put(&size.to_le_bytes());
+                self.call(Function::ChkstkDirect);
+                self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xCA]); // mov rsi, rax; mov rdx, rcx
+                self.show(b"%lx,%lx;");
             }
             Step::Clear => {
                 self.stream_in();
@@ -2184,6 +2518,8 @@ struct Run {
     kept: bool,
     /// the entry that was put into envp
     environment: Option<&'static str>,
+    /// what rand gave last, 0 before the first call
+    random: u64,
     /// what atexit was given, the last one last
     later: Vec<(&'static str, After)>,
     /// the stream's file, when it is there, and the open stream
@@ -2232,6 +2568,15 @@ const BUFFER: usize = 16384;
 const BIG_PIPE: usize = 65536;
 
 const EBADF: u32 = 9;
+/// where the types start in _DefaultRuneLocale
+const RUNE_TYPES: u32 = 60;
+/// the 768 words of _DefaultRuneLocale from the types on (the types, the lower cases, the upper
+/// cases), in hex as macOS printed them
+const RUNES: &str = include_str!("runes.txt");
+/// macOS's sys_errlist, one message a line in the order of errno (data, not prose: ENOSYS's text
+/// reads like an excuse)
+const MESSAGES: &str = include_str!("errlist.txt");
+
 const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
@@ -2918,6 +3263,71 @@ impl Run {
                 let value = self.pull(1).first().map_or(-1, |byte| i64::from(*byte));
                 self.printed(&format!("{value};"));
             }
+            Step::Once => {
+                self.print(b"init\n");
+                self.printed("0;");
+                self.printed("0;");
+            }
+            // (the keys are new, their values are null until set, and a key never made is EINVAL)
+            Step::Keys => {
+                for text in ["0;", "0;", "1;", "0;", "0;", "0;", "5;", "7;", "22;"] {
+                    self.printed(text);
+                }
+            }
+            // (512 keys, less the ones macOS has for itself; EAGAIN after them)
+            Step::AllKeys => self.printed("510,35;"),
+            Step::Random => {
+                // (Park and Miller's generator, from 1)
+                self.random = self.random.max(1).wrapping_mul(16807) % 0x7FFF_FFFF;
+                self.printed(&format!("{};", self.random));
+            }
+            Step::Environ => {
+                self.printed("1,");
+                self.printed("0;");
+            }
+            Step::Sizes => {
+                let size = self.disk.as_ref().map_or(0, Vec::len);
+                for text in ["0;".to_owned(), format!("{size};"), "0;".to_owned(), format!("{size};")] {
+                    self.printed(&text);
+                }
+            }
+            Step::Extended => {
+                self.printed("1;");
+                self.printed("1;");
+            }
+            Step::Describe(number) => {
+                let known = usize::try_from(number).ok().and_then(|at| MESSAGES.lines().nth(at));
+                let error = if known.is_some() { 0 } else { EINVAL };
+                let text = known.map_or_else(|| format!("Unknown error: {number}"), str::to_owned);
+                self.errno = error;
+                self.printed(&format!("{text},{error};"));
+            }
+            Step::Complaint(prefix) => {
+                self.errno = ENOENT;
+                let line = match prefix {
+                    Some(prefix) if !prefix.is_empty() => format!("{prefix}: No such file or directory\n"),
+                    Some(_) | None => "No such file or directory\n".to_owned(),
+                };
+                self.write(2, line.as_bytes());
+            }
+            // (the zone of the kernel is 0)
+            Step::Clocks => {
+                for text in ["1,", "1,", "0;", "1,", "1,", "0;"] {
+                    self.printed(text);
+                }
+            }
+            Step::RuneHead => self.printed("RuneMagA,NONE,fffd;"),
+            Step::RuneWords(from) => {
+                let skipped = usize::try_from(from.saturating_sub(RUNE_TYPES) / 4).unwrap_or(usize::MAX);
+                for word in RUNES.split_whitespace().skip(skipped).take(256) {
+                    self.printed(&format!("{word},"));
+                }
+            }
+            Step::Masked(character) => {
+                let word = usize::try_from(character).ok().filter(|at| *at < 256).and_then(|at| RUNES.split_whitespace().nth(at));
+                self.printed(&format!("{};", word.unwrap_or("0")));
+            }
+            Step::ProbeDirect(size) => self.printed(&format!("{size:x},1234;")),
             Step::Clear => {
                 if let Some(stream) = self.stream.as_mut() {
                     (stream.ended, stream.failed) = (false, false);
@@ -3629,7 +4039,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, random: 0, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));

@@ -6,6 +6,7 @@ use crate::spec::{clause, open};
 use super::dxgifmt::{Format, Num};
 use super::{Fail, Res};
 use crate::spec::hit;
+use kikizake_convert::int_clear_32;
 
 /// round half to even of a finite non-negative value
 fn rne(x: f64) -> u64 {
@@ -294,18 +295,6 @@ pub fn int_clear(v: f32, n: u32, signed: bool) -> u64 {
     let t = if v.is_nan() { 0.0 } else { f64::from(v).trunc() };
     let (lo, hi) = if signed { (-((1u64 << (n - 1)) as f64), ((1u64 << (n - 1)) - 1) as f64) } else { (0.0, ((1u64 << n) - 1) as f64) };
     (t.clamp(lo, hi) as i64).cast_unsigned() & ((1u64 << n) - 1)
-}
-
-/// Truncated and clamped integer component, for a validated width of 1..=32.
-/// No clause hit here: callers record their own API-specific evidence.
-#[inline]
-pub(super) fn int_clear_32(v: f32, n: u32, signed: bool) -> u64 {
-    let mask = u32::MAX.wrapping_shr(32u32.wrapping_sub(n));
-    if signed {
-        let hi = (mask >> 1).cast_signed();
-        return u64::from((v as i32).clamp(!hi, hi).cast_unsigned() & mask);
-    }
-    u64::from((v as u32).min(mask))
 }
 
 /// one element of `f` holding the color (r, g, b, a) as a render target write or a clear

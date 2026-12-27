@@ -3,6 +3,7 @@
 //! every four chroma bytes an odd pixel is made of, every Y, U, V read back.
 use kikizake::model::d3dx9::{chroma_tap, yuv_rgb, yuy2_bytes};
 
+#[path = "../crates/convert/tests/every/mod.rs"]
 mod every;
 use every::all_u32;
 

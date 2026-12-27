@@ -56,6 +56,13 @@ dependencies = [
 [[package]]
 name = "kikizake"
 version = "0.1.0"
+dependencies = [
+ "kikizake-convert",
+]
+
+[[package]]
+name = "kikizake-convert"
+version = "0.0.0"
 
 [[package]]
 name = "kikizake-fuzz"

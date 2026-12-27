@@ -17,7 +17,7 @@ CARGO = ["cargo", "test", "--locked", "--release"]
 
 # Started first, so that none of them starts last (seconds on the CI runner; a name missing here
 # only starts later, every binary still runs).
-SLOW = ["laws_d3d12_f32", "verification", "laws_conv", "windows", "spec", "laws_dwrite_raster",
+SLOW = ["verification", "laws_conv", "windows", "spec", "laws_dwrite_raster",
         "laws_d3dx9_convert", "laws_d3dx9_dxt", "laws_d3dx9_f16", "laws_dxtenc", "laws_d3dres",
         "compile_fail", "laws_opengl"]
 
