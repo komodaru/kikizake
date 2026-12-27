@@ -627,6 +627,10 @@ enum Step {
     Input(&'static str, u32),
     /// r15 = stdin: the steps of a stream are on it
     UseStdin,
+    /// r15 = stdout (1) or stderr (2): the steps of a stream are on it
+    UseOutput(u8),
+    /// add ferror of the stream
+    TallyFailed,
     /// printf("%ld;") of getchar()
     Getchar,
     /// printf("%ld;") of ungetc(value, the stream)
@@ -979,7 +983,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 533] = [
+static CASES: [(&str, &[Step]); 540] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1163,6 +1167,13 @@ static CASES: [(&str, &[Step]); 533] = [
     ("pieces", &[Step::Wide(3000), Step::Write(1), Step::Wide(3000), Step::Write(1), Step::Wide(12000), Step::Write(1), Step::Wide(3000), Step::Write(1)]),
     ("puts_closed", &[Step::Close(1), Step::Puts, Step::Errno]),
     ("flush_closed", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::Errno]),
+    ("std_flags", &[Step::UseOutput(1), Step::AtEnd, Step::Failed, Step::UseOutput(2), Step::AtEnd, Step::Failed]),
+    ("std_err_closed", &[Step::Join, Step::Close(2), Step::UseOutput(2), Step::Sent("abc"), Step::Failed, Step::AtEnd, Step::Errno, Step::Clear, Step::Failed]),
+    ("std_err_close", &[Step::Join, Step::Puts, Step::UseOutput(2), Step::Fclose, Step::Write(2), Step::Errno, Step::Write(1)]),
+    ("std_out_close", &[Step::Puts, Step::UseOutput(1), Step::Fclose, Step::Write(1), Step::Errno]),
+    ("std_out_close_closed", &[Step::Close(1), Step::UseOutput(1), Step::Fclose, Step::Errno]),
+    ("std_out_failed", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::UseOutput(1), Step::TallyFailed, Step::Errno]),
+    ("std_out_cleared", &[Step::Puts, Step::Close(1), Step::Flush(true), Step::UseOutput(1), Step::Clear, Step::TallyFailed]),
     ("malloc", &[Step::Malloc(1), Step::Nonzero, Step::Aligned, Step::Fill(b'a', 1), Step::Show(1), Step::Free]),
     ("malloc_zero", &[Step::Malloc(0), Step::Nonzero, Step::Aligned, Step::Free]),
     ("malloc_sizes", &[Step::Malloc(100), Step::Aligned, Step::Malloc(5000), Step::Aligned, Step::Malloc(200_000), Step::Aligned, Step::Fill(b'z', 200_000), Step::Show(3)]),
@@ -3080,6 +3091,15 @@ impl Code {
                 self.put(&times.to_le_bytes());
                 self.put(text.as_bytes());
             }
+            Step::UseOutput(fd) => {
+                self.stream(0x3D, if fd == 1 { Function::Stdout } else { Function::Stderr });
+                self.put(&[0x49, 0x89, 0xFF]); // mov r15, rdi
+            }
+            Step::TallyFailed => {
+                self.stream_in();
+                self.call(Function::Ferror);
+                self.take();
+            }
             Step::UseStdin => {
                 self.stream(0x3D, Function::Stdin);
                 self.put(&[0x49, 0x89, 0xFF]); // mov r15, rdi
@@ -3356,6 +3376,10 @@ struct Run {
     /// the stream's file, when it is there, and the open stream
     disk: Option<Vec<u8>>,
     stream: Option<Stream>,
+    /// the descriptor of stdout or stderr when the steps of a stream are on it, and the ferror
+    /// flags of the two
+    output: Option<u8>,
+    failed: [bool; 2],
     /// standard input, and how much of its pipe was read
     input: Vec<u8>,
     taken: usize,
@@ -3467,6 +3491,41 @@ impl Run {
     }
 
     /// Writes what stdout holds; 0, or -1 when its descriptor is closed.
+    /// The ferror flag of the standard stream that the steps are on.
+    fn flag(&mut self) -> Option<&mut bool> {
+        let at = usize::from(self.output?.checked_sub(1)?);
+        self.failed.get_mut(at)
+    }
+
+    /// fputs on stdout or stderr: what it answers.
+    fn sent(&mut self, fd: u8, text: &[u8]) -> u32 {
+        if fd == 1 {
+            self.print(text);
+        } else if self.pipe.contains(&fd) {
+            self.write(fd, text);
+        } else {
+            self.errno = EBADF;
+            if let Some(flag) = self.flag() {
+                *flag = true;
+            }
+            return u32::MAX;
+        }
+        u32::try_from(text.len()).unwrap_or(u32::MAX)
+    }
+
+    /// fclose of stdout or stderr: it writes what is held and closes the descriptor.
+    fn closed(&mut self, fd: u8) -> u32 {
+        if fd == 1 {
+            self.flush();
+        }
+        if !self.pipe.contains(&fd) {
+            self.errno = EBADF;
+            return u32::MAX;
+        }
+        self.pipe.retain(|open| *open != fd);
+        0
+    }
+
     fn flush(&mut self) -> u32 {
         let held = std::mem::take(&mut self.held);
         if held.is_empty() {
@@ -3474,6 +3533,9 @@ impl Run {
         }
         let open = self.pipe.contains(&1);
         self.write(1, &held);
+        if !open && let Some(failed) = self.failed.first_mut() {
+            *failed = true;
+        }
         if open { 0 } else { u32::MAX }
     }
 
@@ -4045,7 +4107,10 @@ impl Run {
             // (0, 1 and 2 are taken)
             Step::Fileno => self.add(3),
             Step::Sent(text) => {
-                let gave = self.send(text.as_bytes(), text.len());
+                let gave = match self.output {
+                    Some(fd) => self.sent(fd, text.as_bytes()),
+                    None => self.send(text.as_bytes(), text.len()),
+                };
                 self.add(gave);
             }
             Step::Filled(count) => {
@@ -4068,8 +4133,13 @@ impl Run {
                 self.rewind();
             }
             Step::Fclose => {
-                self.empty();
-                self.stream = None;
+                if let Some(fd) = self.output {
+                    let gave = self.closed(fd);
+                    self.add(gave);
+                } else {
+                    self.empty();
+                    self.stream = None;
+                }
             }
             Step::Peek => {
                 let disk = self.disk.clone().unwrap_or_default();
@@ -4131,12 +4201,23 @@ impl Run {
                 self.printed(&format!("{};", u8::from(ended)));
             }
             Step::Failed => {
-                let failed = self.stream.as_ref().is_some_and(|stream| stream.failed);
+                let failed = match self.flag() {
+                    Some(flag) => *flag,
+                    None => self.stream.as_ref().is_some_and(|stream| stream.failed),
+                };
                 self.printed(&format!("{};", u8::from(failed)));
             }
             Step::Later(name, after) => self.later.push((name, after)),
             Step::Input(text, times) => self.input = text.repeat(usize::try_from(times).unwrap_or(usize::MAX)).into_bytes(),
-            Step::UseStdin => self.stream = Some(Stream::new(Target::Input, false)),
+            Step::UseStdin => {
+                self.output = None;
+                self.stream = Some(Stream::new(Target::Input, false));
+            }
+            Step::UseOutput(fd) => self.output = Some(fd),
+            Step::TallyFailed => {
+                let failed = u32::from(self.flag().is_some_and(|flag| *flag));
+                self.add(failed);
+            }
             Step::Getchar => {
                 let value = self.pull(1).first().map_or(-1, |byte| i64::from(*byte));
                 self.printed(&format!("{value};"));
@@ -4291,7 +4372,9 @@ impl Run {
                 self.printed(&format!("{text};"));
             }
             Step::Clear => {
-                if let Some(stream) = self.stream.as_mut() {
+                if let Some(flag) = self.flag() {
+                    *flag = false;
+                } else if let Some(stream) = self.stream.as_mut() {
                     (stream.ended, stream.failed) = (false, false);
                 }
             }
@@ -5001,7 +5084,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, output: None, failed: [false; 2], input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));
