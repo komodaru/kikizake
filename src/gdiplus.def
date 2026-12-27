@@ -310,10 +310,11 @@ GdipDrawImageRect@24
 GdipDrawImageRectI@24
 GdipDrawImagePointRect@32
 GdipDrawImagePoints@16
-GdipDrawImageRectRect@60
-GdipDrawImageRectRectI@60
+GdipDrawImageRectRect@56
+GdipDrawImageRectRectI@56
 GdipDrawImagePointsRect@40
 GdipSetPixelOffsetMode@8
 GdipSetInterpolationMode@8
 GdipCreateImageAttributes@4
 GdipSetImageAttributesColorMatrix@24
+GdipDisposeImageAttributes@4
