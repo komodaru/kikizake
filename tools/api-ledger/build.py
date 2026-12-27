@@ -65,6 +65,24 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_environment_api.rs": {
+        "environment_variables_strings_and_expansion_roundtrip": """
+            SetEnvironmentVariableA SetEnvironmentVariableW GetEnvironmentVariableA GetEnvironmentVariableW
+            ExpandEnvironmentStringsA ExpandEnvironmentStringsW ExpandEnvironmentStringsForUserA ExpandEnvironmentStringsForUserW
+            CreateEnvironmentBlock DestroyEnvironmentBlock GetEnvironmentStrings GetEnvironmentStringsW
+            FreeEnvironmentStringsA FreeEnvironmentStringsW GetCommandLineA GetCommandLineW SetEnvironmentStringsW
+        """,
+        "current_directory_queries_and_updates_execute": """
+            GetCurrentDirectoryA GetCurrentDirectoryW SetCurrentDirectoryA SetCurrentDirectoryW
+            NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW
+        """,
+        "enclave_apis_fail_closed_without_hardware_or_valid_enclave": """
+            IsEnclaveTypeSupported CreateEnclave InitializeEnclave LoadEnclaveData LoadEnclaveImageA LoadEnclaveImageW
+            DeleteEnclave TerminateEnclave CallEnclave EnclaveGetEnclaveInformation EnclaveGetAttestationReport
+            EnclaveVerifyAttestationReport EnclaveSealData EnclaveUnsealData EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
+            EnclaveEncryptDataForTrustlet EnclaveRestrictContainingProcessAccess EnclaveUsesAttestedKeys
+        """,
+    },
     "tests/windows_library_loader_api.rs": {
         "dll_directories_and_module_handles_execute": """
             AddDllDirectory RemoveDllDirectory SetDllDirectoryA SetDllDirectoryW GetDllDirectoryA GetDllDirectoryW
