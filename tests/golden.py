@@ -9,6 +9,27 @@ import unittest
 
 
 class Golden(unittest.TestCase):
+    def test_deviceless_answer_never_replaces_audio_evidence(self):
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location("runner_golden", root / "runner/golden.py")
+        golden = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(golden)
+        with TemporaryDirectory() as directory:
+            heard, silent = Path(directory) / "heard", Path(directory) / "silent"
+            for suite, line in golden.NO_ENDPOINT.items():
+                heard.write_text("case a\nok\n")
+                silent.write_text(f"case a\n{line}\n")
+                for bits in (32, 64):
+                    name = f"{suite}-{bits}"
+                    self.assertTrue(golden.erases_audio(name, heard, silent))
+                    self.assertFalse(golden.erases_audio(name, silent, heard))
+                    self.assertFalse(golden.erases_audio(name, silent, silent))
+                    self.assertFalse(golden.erases_audio(name, heard, heard))
+                    self.assertFalse(golden.erases_audio(name, Path(directory) / "none", silent))
+            self.assertFalse(golden.erases_audio("gdi-32", heard, silent))
+        for suite, line in golden.NO_ENDPOINT.items():
+            self.assertTrue((root / "cases" / f"{suite}.txt").is_file())
+
     def check_probe_png(self, data, width, height):
         """The PNG representation written and read by probes/golden.py."""
         self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))

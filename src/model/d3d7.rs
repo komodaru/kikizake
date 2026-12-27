@@ -934,9 +934,11 @@ impl D3d7 {
                 }
                 let mut v = [(0i64, 0i64); 3];
                 let mut spec = [0u32; 3];
-                for (k, (p, s)) in v.iter_mut().zip(&mut spec).enumerate() {
-                    *p = (vertex_coord(op, 2 + 3 * k)? + 64, 64 - vertex_coord(op, 3 + 3 * k)?);
-                    let z = n(op, 4 + 3 * k)? as f32 / 1000.0;
+                for ([xi, yi, zi], (p, s)) in [[2, 3, 4], [5, 6, 7], [8, 9, 10]].into_iter().zip(v.iter_mut().zip(&mut spec)) {
+                    let x = vertex_coord(op, xi)?.checked_add(64).ok_or(Fail::Bad)?;
+                    let y = 64i64.checked_sub(vertex_coord(op, yi)?).ok_or(Fail::Bad)?;
+                    *p = (x, y);
+                    let z = f32::from(i16::try_from(n(op, zi)?).ok().ok_or(Fail::Bad)?) / 1000.0;
                     if !(0.0..=1.0).contains(&z) {
                         return Err(Fail::Bad);
                     }
@@ -1033,7 +1035,9 @@ pub fn vertex_fog(mode: u32, [start, end, density]: [f32; 3], z: f32) -> Res<u8>
         3 => (end - z) / (end - start),
         _ => return Err(Fail::Bad),
     };
-    Ok((part * 255.0).round_ties_even().clamp(0.0, 255.0) as u8)
+    let factor = (part * 255.0).round_ties_even().clamp(0.0, 255.0);
+    // (no step compares with NaN, which linear fog gives at start = z = end: 0)
+    Ok((0..=u8::MAX).find(|&k| f32::from(k) >= factor).unwrap_or_default())
 }
 
 /// Clear of the target (and z-buffer) in rectangle r (None: all)
@@ -1793,7 +1797,7 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64,
 
 /// WARP clips vertex attributes with the positions and sets up planes for each fan triangle.
 fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
-    use crate::model::warp::{FanDiffuse, Plane, TriCut, cut_tri, fixed_point};
+    use crate::model::warp::{Plane, TriCut, cut_tri, fixed_point};
 
     let [d0, d1, d2] = tri.c;
     let interpolate_alpha = !st.flat && (st.blend.is_some() || st.alphatest.is_some())
@@ -1837,9 +1841,9 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
             shade(&cover, tri.v.map(fixed_point), attrs)?;
         }
         TriCut::Gone => hit(clause::D3D7_TRI_HW),
-        TriCut::Fan { vertices: poly, diffuse } => {
+        TriCut::Fan { vertices: poly } => {
             hit(clause::D3D7_TRI_HW);
-            if !effects && (!varying_diffuse || matches!(diffuse, FanDiffuse::Original)) {
+            if !effects && !varying_diffuse {
                 let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
                 return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
             }

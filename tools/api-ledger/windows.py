@@ -18,6 +18,7 @@ from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
 import opengl_state
+import d3d10refl_results
 import mfdxgi_results
 import mfengine_results
 import mfreader_results
@@ -67,6 +68,7 @@ import gdi_images
 import gl_results
 
 X86_PROBES = {
+    "d3d10refl": (d3d10refl_results.SOURCE, d3d10refl_results.bind),
     "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
     "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
@@ -789,37 +791,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
+        "ea77c21d14cf0167368e81800657c34d9fca8e7a74de3ad58c920dcf3e6c0587",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "14b293a1807d7e5129080b1058a598d0b5778ab995ce6efeca5a9865a132facc",
+        "ea77c21d14cf0167368e81800657c34d9fca8e7a74de3ad58c920dcf3e6c0587",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "30c82842e448750465e47a8f07ccc1483321b887c7085f1a3693a0262688c68d",
+        "f6087508e38c4f90e1cbbbbf2882663b3dc17f261064b73d48a42b8afd688322",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
+        "0f1a04336f3e9e2ee73878312d6516163dc9c80bc2bbbe0a9ec70df167a64955",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "d3e3d143915e031871bc6867d1b476634bc8d00127c3f5beb319e9b677980e97",
+        "0f1a04336f3e9e2ee73878312d6516163dc9c80bc2bbbe0a9ec70df167a64955",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "2b003c8f99d4e696edfa6aaa9efe1acb948a69833aca3545bbfe12e42286f132",
+        "720bda60f796f7c3bd0c2b1e46ba372e33cbf99ffb0bb847c0411c69ae03cfc5",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -827,7 +829,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "7667c70ebaef673f5bd9a0ecd536e2dfb80a9d06f0c5548838cba1409a0beefb",
+        "e040a97f406492261274caee582b56b494e15482475bacc3254bd45d2419b67c",
         (),
     ),
 }

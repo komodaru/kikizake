@@ -73,6 +73,33 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_devices_serialcommunication_api.rs": {
+        "com_database_open_usage_and_invalid_handle_error_paths_execute": """
+            ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
+            ComDBOpen ComDBReleasePort ComDBResizeDatabase
+        """,
+    },
+    "tests/windows_media_directsound_api.rs": {
+        "directsound_enumeration_creation_device_id_and_full_duplex_paths_execute": """
+            DirectSoundCaptureCreate DirectSoundCaptureCreate8 DirectSoundCaptureEnumerateA
+            DirectSoundCaptureEnumerateW DirectSoundCreate DirectSoundCreate8
+            DirectSoundEnumerateA DirectSoundEnumerateW DirectSoundFullDuplexCreate
+            Windows.Win32.Media.Audio.DirectSound.GetDeviceID
+        """,
+    },
+    "tests/windows_media_xaudio2_api.rs": {
+        "xaudio2_engine_effect_reverb_meter_and_hrtf_factories_execute": """
+            CreateAudioReverb CreateAudioVolumeMeter CreateFX CreateHrtfApo
+            XAudio2CreateWithVersionInfo
+        """,
+    },
+    "tests/windows_data_xmllite_api.rs": {
+        "xmllite_reader_writer_and_encoding_input_output_factories_round_trip": """
+            CreateXmlReader CreateXmlReaderInputWithEncodingCodePage
+            CreateXmlReaderInputWithEncodingName CreateXmlWriter
+            CreateXmlWriterOutputWithEncodingCodePage CreateXmlWriterOutputWithEncodingName
+        """,
+    },
     "tests/windows_foundation_api.rs": {
         "handle_functions_duplicate_compare_and_control_inheritance": """
             CloseHandle CompareObjectHandles DuplicateHandle GetHandleInformation SetHandleInformation
@@ -85,6 +112,12 @@ NATIVE_API_TESTS = {
         "bstr_allocation_pinning_and_reallocation_use_exact_lengths": """
             SysAddRefString SysAllocString SysAllocStringByteLen SysAllocStringLen SysFreeString
             SysReAllocString SysReAllocStringLen SysReleaseString SysStringByteLen SysStringLen
+        """,
+    },
+    "tests/windows_system_antimalware_api.rs": {
+        "amsi_context_session_scans_notification_and_elam_error_path_execute": """
+            AmsiCloseSession AmsiInitialize AmsiNotifyOperation AmsiOpenSession
+            AmsiScanBuffer AmsiScanString AmsiUninitialize InstallELAMCertificateInfo
         """,
     },
     "tests/windows_system_correlation_api.rs": {
@@ -123,6 +156,11 @@ NATIVE_API_TESTS = {
             PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
             PssWalkMarkerCreate PssWalkMarkerFree PssWalkMarkerGetPosition
             PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
+        """,
+    },
+    "tests/windows_system_oobe_api.rs": {
+        "oobe_completion_query_and_wait_registration_execute": """
+            OOBEComplete RegisterWaitUntilOOBECompleted UnregisterWaitUntilOOBECompleted
         """,
     },
     "tests/windows_storage_operation_api.rs": {
@@ -175,6 +213,11 @@ NATIVE_API_TESTS = {
             SystemTimeToTzSpecificLocalTime TzSpecificLocalTimeToSystemTime
             SystemTimeToTzSpecificLocalTimeEx TzSpecificLocalTimeToSystemTimeEx
             LocalSystemTimeToLocalFileTime LocalFileTimeToLocalSystemTime
+        """,
+    },
+    "tests/windows_system_eventnotification_api.rs": {
+        "sens_network_alive_and_destination_quality_queries_execute": """
+            IsDestinationReachableA IsDestinationReachableW IsNetworkAlive
         """,
     },
     "tests/windows_system_io_api.rs": {
@@ -290,6 +333,23 @@ NATIVE_API_TESTS = {
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
         """,
     },
+    "tests/windows_networkmanagement_multicast_api.rs": {
+        "madcap_startup_scopes_uid_and_invalid_lease_requests_execute": """
+            McastApiCleanup McastApiStartup McastEnumerateScopes McastGenUID
+            McastReleaseAddress McastRenewAddress McastRequestAddress
+        """,
+    },
+    "tests/windows_media_directshow_api.rs": {
+        "directshow_error_text_queries_return_ansi_and_wide_messages": """
+            AMGetErrorTextA AMGetErrorTextW
+        """,
+    },
+    "tests/windows_media_timers_api.rs": {
+        "multimedia_timer_caps_period_time_and_callbacks_execute": """
+            timeBeginPeriod timeEndPeriod timeGetDevCaps timeGetSystemTime timeGetTime
+            timeKillEvent timeSetEvent
+        """,
+    },
     "tests/windows_networking_websocket_api.rs": {
         "websocket_client_server_handshake_and_message_round_trip_in_memory": """
             WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
@@ -310,6 +370,30 @@ NATIVE_API_TESTS = {
             PhysicalToLogicalPointForPerMonitorDPI SetDialogControlDpiChangeBehavior
             SetDialogDpiChangeBehavior SetProcessDpiAwareness SetProcessDpiAwarenessContext
             SetThreadDpiAwarenessContext SetThreadDpiHostingBehavior SystemParametersInfoForDpi
+        """,
+    },
+    "tests/windows_ui_input_api.rs": {
+        "raw_input_registration_enumeration_info_and_error_paths_execute": """
+            DefRawInputProc GetCIMSSM GetCurrentInputMessageSource GetRawInputBuffer
+            GetRawInputData GetRawInputDeviceInfoA GetRawInputDeviceInfoW GetRawInputDeviceList
+            GetRegisteredRawInputDevices RegisterRawInputDevices
+        """,
+    },
+    "tests/windows_ui_input_touch_api.rs": {
+        "touch_registration_gesture_configuration_and_invalid_input_handles_execute": """
+            CloseGestureInfoHandle CloseTouchInputHandle GetGestureConfig GetGestureExtraArgs
+            GetGestureInfo GetTouchInputInfo IsTouchWindow RegisterTouchWindow SetGestureConfig
+            UnregisterTouchWindow
+        """,
+    },
+    "tests/windows_ui_magnification_api.rs": {
+        "magnification_control_fullscreen_input_filter_transform_and_callback_execute": """
+            MagGetColorEffect MagGetFullscreenColorEffect MagGetFullscreenTransform
+            MagGetImageScalingCallback MagGetInputTransform MagGetWindowFilterList
+            MagGetWindowSource MagGetWindowTransform MagInitialize MagSetColorEffect
+            MagSetFullscreenColorEffect MagSetFullscreenTransform MagSetImageScalingCallback
+            MagSetInputTransform MagSetWindowFilterList MagSetWindowSource MagSetWindowTransform
+            MagShowSystemCursor MagUninitialize
         """,
     },
     "tests/windows_pipes_api.rs": {
