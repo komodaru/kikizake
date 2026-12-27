@@ -5619,6 +5619,146 @@ NATIVE_API_TESTS = {
             IVdsVolumeShrink_QueryMaxReclaimableBytes IVdsVolumeShrink_Shrink
         """,
     },
+    "tests/windows_system_contacts_com_contracts_api.rs": {
+        "contacts_com_contract_vtables_dispatch_all_methods": """
+            IContact_GetContactID IContact_GetPath IContact_CommitChanges
+            IContactAggregationAggregate_Save IContactAggregationAggregate_GetComponentItems IContactAggregationAggregate_Link IContactAggregationAggregate_get_Groups IContactAggregationAggregate_get_AntiLink IContactAggregationAggregate_put_AntiLink IContactAggregationAggregate_get_FavoriteOrder IContactAggregationAggregate_put_FavoriteOrder IContactAggregationAggregate_get_Id
+            IContactAggregationAggregateCollection_FindFirst IContactAggregationAggregateCollection_FindFirstByAntiLinkId IContactAggregationAggregateCollection_FindNext IContactAggregationAggregateCollection_get_Count
+            IContactAggregationContact_Delete IContactAggregationContact_Save IContactAggregationContact_MoveToAggregate IContactAggregationContact_Unlink IContactAggregationContact_get_AccountId IContactAggregationContact_put_AccountId IContactAggregationContact_get_AggregateId IContactAggregationContact_get_Id IContactAggregationContact_get_IsMe IContactAggregationContact_get_IsExternal IContactAggregationContact_get_NetworkSourceId IContactAggregationContact_put_NetworkSourceId IContactAggregationContact_get_NetworkSourceIdString IContactAggregationContact_put_NetworkSourceIdString IContactAggregationContact_get_RemoteObjectId IContactAggregationContact_put_RemoteObjectId IContactAggregationContact_get_SyncIdentityHash IContactAggregationContact_put_SyncIdentityHash
+            IContactAggregationContactCollection_FindFirst IContactAggregationContactCollection_FindNext IContactAggregationContactCollection_FindFirstByIdentityHash IContactAggregationContactCollection_get_Count IContactAggregationContactCollection_FindFirstByRemoteId
+            IContactAggregationGroup_Delete IContactAggregationGroup_Save IContactAggregationGroup_Add IContactAggregationGroup_Remove IContactAggregationGroup_get_Members IContactAggregationGroup_get_GlobalObjectId IContactAggregationGroup_put_GlobalObjectId IContactAggregationGroup_get_Id IContactAggregationGroup_get_Name IContactAggregationGroup_put_Name
+            IContactAggregationGroupCollection_FindFirst IContactAggregationGroupCollection_FindFirstByGlobalObjectId IContactAggregationGroupCollection_FindNext IContactAggregationGroupCollection_get_Count
+            IContactAggregationLink_Delete IContactAggregationLink_Save IContactAggregationLink_get_AccountId IContactAggregationLink_put_AccountId IContactAggregationLink_get_Id IContactAggregationLink_get_IsLinkResolved IContactAggregationLink_put_IsLinkResolved IContactAggregationLink_get_NetworkSourceIdString IContactAggregationLink_put_NetworkSourceIdString IContactAggregationLink_get_RemoteObjectId IContactAggregationLink_put_RemoteObjectId IContactAggregationLink_get_ServerPerson IContactAggregationLink_put_ServerPerson IContactAggregationLink_get_ServerPersonBaseline IContactAggregationLink_put_ServerPersonBaseline IContactAggregationLink_get_SyncIdentityHash IContactAggregationLink_put_SyncIdentityHash
+            IContactAggregationLinkCollection_FindFirst IContactAggregationLinkCollection_FindFirstByRemoteId IContactAggregationLinkCollection_FindNext IContactAggregationLinkCollection_get_Count
+            IContactAggregationManager_GetVersionInfo IContactAggregationManager_CreateOrOpenGroup IContactAggregationManager_CreateExternalContact IContactAggregationManager_CreateServerPerson IContactAggregationManager_CreateServerContactLink IContactAggregationManager_Flush IContactAggregationManager_OpenAggregateContact IContactAggregationManager_OpenContact IContactAggregationManager_OpenServerContactLink IContactAggregationManager_OpenServerPerson IContactAggregationManager_get_Contacts IContactAggregationManager_get_AggregateContacts IContactAggregationManager_get_Groups IContactAggregationManager_get_ServerPersons IContactAggregationManager_get_ServerContactLinks
+            IContactAggregationServerPerson_Delete IContactAggregationServerPerson_Save IContactAggregationServerPerson_get_AggregateId IContactAggregationServerPerson_put_AggregateId IContactAggregationServerPerson_get_AntiLink IContactAggregationServerPerson_put_AntiLink IContactAggregationServerPerson_get_AntiLinkBaseline IContactAggregationServerPerson_put_AntiLinkBaseline IContactAggregationServerPerson_get_FavoriteOrder IContactAggregationServerPerson_put_FavoriteOrder IContactAggregationServerPerson_get_FavoriteOrderBaseline IContactAggregationServerPerson_put_FavoriteOrderBaseline IContactAggregationServerPerson_get_Groups IContactAggregationServerPerson_put_Groups IContactAggregationServerPerson_get_GroupsBaseline IContactAggregationServerPerson_put_GroupsBaseline IContactAggregationServerPerson_get_Id IContactAggregationServerPerson_get_IsTombstone IContactAggregationServerPerson_put_IsTombstone IContactAggregationServerPerson_get_LinkedAggregateId IContactAggregationServerPerson_put_LinkedAggregateId IContactAggregationServerPerson_get_ObjectId IContactAggregationServerPerson_put_ObjectId
+            IContactAggregationServerPersonCollection_FindFirst IContactAggregationServerPersonCollection_FindFirstByServerId IContactAggregationServerPersonCollection_FindFirstByAggregateId IContactAggregationServerPersonCollection_FindFirstByLinkedAggregateId IContactAggregationServerPersonCollection_FindNext IContactAggregationServerPersonCollection_get_Count
+            IContactCollection_Reset IContactCollection_Next IContactCollection_GetCurrent
+            IContactManager_Initialize IContactManager_Load IContactManager_MergeContactIDs IContactManager_GetMeContact IContactManager_SetMeContact IContactManager_GetContactCollection
+            IContactProperties_GetString IContactProperties_GetDate IContactProperties_GetBinary IContactProperties_GetLabels IContactProperties_SetString IContactProperties_SetDate IContactProperties_SetBinary IContactProperties_SetLabels IContactProperties_CreateArrayNode IContactProperties_DeleteProperty IContactProperties_DeleteArrayNode IContactProperties_DeleteLabels IContactProperties_GetPropertyCollection
+            IContactPropertyCollection_Reset IContactPropertyCollection_Next IContactPropertyCollection_GetPropertyName IContactPropertyCollection_GetPropertyType IContactPropertyCollection_GetPropertyVersion IContactPropertyCollection_GetPropertyModificationDate IContactPropertyCollection_GetPropertyArrayElementID
+        """,
+    },
+    "tests/windows_system_dtc_api.rs": {
+        "DtcGetTransactionManager": "DtcGetTransactionManager",
+        "DtcGetTransactionManagerC": "DtcGetTransactionManagerC",
+        "DtcGetTransactionManagerExA": "DtcGetTransactionManagerExA",
+        "DtcGetTransactionManagerExW": "DtcGetTransactionManagerExW",
+    },
+    "tests/windows_system_dtc_com_contracts_api.rs": {
+        "dtc_com_contract_vtables_dispatch_all_methods": """
+            IDtcLuConfigure_Add IDtcLuConfigure_Delete
+            IDtcLuRecoveryFactory_Create
+            IDtcLuRecoveryInitiatedByDtc_GetWork
+            IDtcLuRecoveryInitiatedByDtcStatusWork_HandleCheckLuStatus
+            IDtcLuRecoveryInitiatedByDtcTransWork_GetLogNameSizes IDtcLuRecoveryInitiatedByDtcTransWork_GetOurXln IDtcLuRecoveryInitiatedByDtcTransWork_HandleConfirmationFromOurXln IDtcLuRecoveryInitiatedByDtcTransWork_HandleTheirXlnResponse IDtcLuRecoveryInitiatedByDtcTransWork_HandleErrorFromOurXln IDtcLuRecoveryInitiatedByDtcTransWork_CheckForCompareStates IDtcLuRecoveryInitiatedByDtcTransWork_GetOurTransIdSize IDtcLuRecoveryInitiatedByDtcTransWork_GetOurCompareStates IDtcLuRecoveryInitiatedByDtcTransWork_HandleTheirCompareStatesResponse IDtcLuRecoveryInitiatedByDtcTransWork_HandleErrorFromOurCompareStates IDtcLuRecoveryInitiatedByDtcTransWork_ConversationLost IDtcLuRecoveryInitiatedByDtcTransWork_GetRecoverySeqNum IDtcLuRecoveryInitiatedByDtcTransWork_ObsoleteRecoverySeqNum
+            IDtcLuRecoveryInitiatedByLu_GetObjectToHandleWorkFromLu
+            IDtcLuRecoveryInitiatedByLuWork_HandleTheirXln IDtcLuRecoveryInitiatedByLuWork_GetOurLogNameSize IDtcLuRecoveryInitiatedByLuWork_GetOurXln IDtcLuRecoveryInitiatedByLuWork_HandleConfirmationOfOurXln IDtcLuRecoveryInitiatedByLuWork_HandleTheirCompareStates IDtcLuRecoveryInitiatedByLuWork_HandleConfirmationOfOurCompareStates IDtcLuRecoveryInitiatedByLuWork_HandleErrorFromOurCompareStates IDtcLuRecoveryInitiatedByLuWork_ConversationLost
+            IDtcLuRmEnlistment_Unplug IDtcLuRmEnlistment_BackedOut IDtcLuRmEnlistment_BackOut IDtcLuRmEnlistment_Committed IDtcLuRmEnlistment_Forget IDtcLuRmEnlistment_RequestCommit
+            IDtcLuRmEnlistmentFactory_Create
+            IDtcLuRmEnlistmentSink_AckUnplug IDtcLuRmEnlistmentSink_TmDown IDtcLuRmEnlistmentSink_SessionLost IDtcLuRmEnlistmentSink_BackedOut IDtcLuRmEnlistmentSink_BackOut IDtcLuRmEnlistmentSink_Committed IDtcLuRmEnlistmentSink_Forget IDtcLuRmEnlistmentSink_Prepare IDtcLuRmEnlistmentSink_RequestCommit
+            IDtcLuSubordinateDtc_Unplug IDtcLuSubordinateDtc_BackedOut IDtcLuSubordinateDtc_BackOut IDtcLuSubordinateDtc_Committed IDtcLuSubordinateDtc_Forget IDtcLuSubordinateDtc_Prepare IDtcLuSubordinateDtc_RequestCommit
+            IDtcLuSubordinateDtcFactory_Create
+            IDtcLuSubordinateDtcSink_AckUnplug IDtcLuSubordinateDtcSink_TmDown IDtcLuSubordinateDtcSink_SessionLost IDtcLuSubordinateDtcSink_BackedOut IDtcLuSubordinateDtcSink_BackOut IDtcLuSubordinateDtcSink_Committed IDtcLuSubordinateDtcSink_Forget IDtcLuSubordinateDtcSink_RequestCommit
+            IDtcNetworkAccessConfig_GetAnyNetworkAccess IDtcNetworkAccessConfig_SetAnyNetworkAccess IDtcNetworkAccessConfig_GetNetworkAdministrationAccess IDtcNetworkAccessConfig_SetNetworkAdministrationAccess IDtcNetworkAccessConfig_GetNetworkTransactionAccess IDtcNetworkAccessConfig_SetNetworkTransactionAccess IDtcNetworkAccessConfig_GetNetworkClientAccess IDtcNetworkAccessConfig_SetNetworkClientAccess IDtcNetworkAccessConfig_GetNetworkTIPAccess IDtcNetworkAccessConfig_SetNetworkTIPAccess IDtcNetworkAccessConfig_GetXAAccess IDtcNetworkAccessConfig_SetXAAccess IDtcNetworkAccessConfig_RestartDtcService
+            IDtcNetworkAccessConfig2_GetNetworkInboundAccess IDtcNetworkAccessConfig2_GetNetworkOutboundAccess IDtcNetworkAccessConfig2_SetNetworkInboundAccess IDtcNetworkAccessConfig2_SetNetworkOutboundAccess IDtcNetworkAccessConfig2_GetAuthenticationLevel IDtcNetworkAccessConfig2_SetAuthenticationLevel
+            IDtcNetworkAccessConfig3_GetLUAccess IDtcNetworkAccessConfig3_SetLUAccess
+            IDtcToXaHelper_Close IDtcToXaHelper_TranslateTridToXid
+            IDtcToXaHelperFactory_Create
+            IDtcToXaHelperSinglePipe_XARMCreate IDtcToXaHelperSinglePipe_ConvertTridToXID IDtcToXaHelperSinglePipe_EnlistWithRM IDtcToXaHelperSinglePipe_ReleaseRMCookie
+            IDtcToXaMapper_RequestNewResourceManager IDtcToXaMapper_TranslateTridToXid IDtcToXaMapper_EnlistResourceManager IDtcToXaMapper_ReleaseResourceManager
+            IGetDispenser_GetDispenser
+            IKernelTransaction_GetHandle
+            ILastResourceManager_TransactionCommitted ILastResourceManager_RecoveryDone
+            IPrepareInfo_GetPrepareInfoSize IPrepareInfo_GetPrepareInfo
+            IPrepareInfo2_GetPrepareInfoSize IPrepareInfo2_GetPrepareInfo
+            IRMHelper_RMCount IRMHelper_RMInfo
+            IResourceManager_Enlist IResourceManager_Reenlist IResourceManager_ReenlistmentComplete IResourceManager_GetDistributedTransactionManager
+            IResourceManager2_Enlist2 IResourceManager2_Reenlist2
+            IResourceManagerFactory_Create
+            IResourceManagerFactory2_CreateEx
+            IResourceManagerRejoinable_Rejoin
+            IResourceManagerSink_TMDown
+            ITipHelper_Pull ITipHelper_PullAsync ITipHelper_GetLocalTmUrl
+            ITipPullSink_PullComplete
+            ITipTransaction_Push ITipTransaction_GetTransactionUrl
+            ITmNodeName_GetNodeNameSize ITmNodeName_GetNodeName
+            ITransaction_Commit ITransaction_Abort ITransaction_GetTransactionInfo
+            ITransaction2_GetTransactionInfo2
+            ITransactionCloner_CloneWithCommitDisabled
+            ITransactionDispenser_GetOptionsObject ITransactionDispenser_BeginTransaction
+            ITransactionEnlistmentAsync_PrepareRequestDone ITransactionEnlistmentAsync_CommitRequestDone ITransactionEnlistmentAsync_AbortRequestDone
+            ITransactionExport_Export ITransactionExport_GetTransactionCookie
+            ITransactionExportFactory_GetRemoteClassId ITransactionExportFactory_Create
+            ITransactionImport_Import
+            ITransactionImportWhereabouts_GetWhereaboutsSize ITransactionImportWhereabouts_GetWhereabouts
+            ITransactionLastEnlistmentAsync_TransactionOutcome
+            ITransactionLastResourceAsync_DelegateCommit ITransactionLastResourceAsync_ForgetRequest
+            ITransactionOptions_SetOptions ITransactionOptions_GetOptions
+            ITransactionOutcomeEvents_Committed ITransactionOutcomeEvents_Aborted ITransactionOutcomeEvents_HeuristicDecision ITransactionOutcomeEvents_Indoubt
+            ITransactionPhase0EnlistmentAsync_Enable ITransactionPhase0EnlistmentAsync_WaitForEnlistment ITransactionPhase0EnlistmentAsync_Phase0Done ITransactionPhase0EnlistmentAsync_Unenlist ITransactionPhase0EnlistmentAsync_GetTransaction
+            ITransactionPhase0Factory_Create
+            ITransactionPhase0NotifyAsync_Phase0Request ITransactionPhase0NotifyAsync_EnlistCompleted
+            ITransactionReceiver_UnmarshalPropagationToken ITransactionReceiver_GetReturnTokenSize ITransactionReceiver_MarshalReturnToken ITransactionReceiver_Reset
+            ITransactionReceiverFactory_Create
+            ITransactionResource_PrepareRequest ITransactionResource_CommitRequest ITransactionResource_AbortRequest ITransactionResource_TMDown
+            ITransactionResourceAsync_PrepareRequest ITransactionResourceAsync_CommitRequest ITransactionResourceAsync_AbortRequest ITransactionResourceAsync_TMDown
+            ITransactionTransmitter_Set ITransactionTransmitter_GetPropagationTokenSize ITransactionTransmitter_MarshalPropagationToken ITransactionTransmitter_UnmarshalReturnToken ITransactionTransmitter_Reset
+            ITransactionTransmitterFactory_Create
+            ITransactionVoterBallotAsync2_VoteRequestDone
+            ITransactionVoterFactory2_Create
+            ITransactionVoterNotifyAsync2_VoteRequest
+            IXAConfig_Initialize IXAConfig_Terminate
+            IXAObtainRMInfo_ObtainRMInfo
+            IXATransLookup_Lookup
+            IXATransLookup2_Lookup
+        """,
+    },
+    "tests/windows_network_mobile_broadband_com_contracts_api.rs": {
+        "mobile_broadband_com_contract_vtables_dispatch_all_methods": """
+            IMbnConnection_get_ConnectionID IMbnConnection_get_InterfaceID IMbnConnection_Connect IMbnConnection_Disconnect IMbnConnection_GetConnectionState IMbnConnection_GetVoiceCallState IMbnConnection_GetActivationNetworkError
+            IMbnConnectionContext_GetProvisionedContexts IMbnConnectionContext_SetProvisionedContext
+            IMbnConnectionContextEvents_OnProvisionedContextListChange IMbnConnectionContextEvents_OnSetProvisionedContextComplete
+            IMbnConnectionEvents_OnConnectComplete IMbnConnectionEvents_OnDisconnectComplete IMbnConnectionEvents_OnConnectStateChange IMbnConnectionEvents_OnVoiceCallStateChange
+            IMbnConnectionManager_GetConnection IMbnConnectionManager_GetConnections
+            IMbnConnectionManagerEvents_OnConnectionArrival IMbnConnectionManagerEvents_OnConnectionRemoval
+            IMbnConnectionProfile_GetProfileXmlData IMbnConnectionProfile_UpdateProfile IMbnConnectionProfile_Delete
+            IMbnConnectionProfileEvents_OnProfileUpdate
+            IMbnConnectionProfileManager_GetConnectionProfiles IMbnConnectionProfileManager_GetConnectionProfile IMbnConnectionProfileManager_CreateConnectionProfile
+            IMbnConnectionProfileManagerEvents_OnConnectionProfileArrival IMbnConnectionProfileManagerEvents_OnConnectionProfileRemoval
+            IMbnDeviceService_QuerySupportedCommands IMbnDeviceService_OpenCommandSession IMbnDeviceService_CloseCommandSession IMbnDeviceService_SetCommand IMbnDeviceService_QueryCommand IMbnDeviceService_OpenDataSession IMbnDeviceService_CloseDataSession IMbnDeviceService_WriteData IMbnDeviceService_get_InterfaceID IMbnDeviceService_get_DeviceServiceID IMbnDeviceService_get_IsCommandSessionOpen IMbnDeviceService_get_IsDataSessionOpen
+            IMbnDeviceServiceStateEvents_OnSessionsStateChange
+            IMbnDeviceServicesContext_EnumerateDeviceServices IMbnDeviceServicesContext_GetDeviceService IMbnDeviceServicesContext_get_MaxCommandSize IMbnDeviceServicesContext_get_MaxDataSize
+            IMbnDeviceServicesEvents_OnQuerySupportedCommandsComplete IMbnDeviceServicesEvents_OnOpenCommandSessionComplete IMbnDeviceServicesEvents_OnCloseCommandSessionComplete IMbnDeviceServicesEvents_OnSetCommandComplete IMbnDeviceServicesEvents_OnQueryCommandComplete IMbnDeviceServicesEvents_OnEventNotification IMbnDeviceServicesEvents_OnOpenDataSessionComplete IMbnDeviceServicesEvents_OnCloseDataSessionComplete IMbnDeviceServicesEvents_OnWriteDataComplete IMbnDeviceServicesEvents_OnReadData IMbnDeviceServicesEvents_OnInterfaceStateChange
+            IMbnDeviceServicesManager_GetDeviceServicesContext
+            IMbnInterface_get_InterfaceID IMbnInterface_GetInterfaceCapability IMbnInterface_GetSubscriberInformation IMbnInterface_GetReadyState IMbnInterface_InEmergencyMode IMbnInterface_GetHomeProvider IMbnInterface_GetPreferredProviders IMbnInterface_SetPreferredProviders IMbnInterface_GetVisibleProviders IMbnInterface_ScanNetwork IMbnInterface_GetConnection
+            IMbnInterfaceEvents_OnInterfaceCapabilityAvailable IMbnInterfaceEvents_OnSubscriberInformationChange IMbnInterfaceEvents_OnReadyStateChange IMbnInterfaceEvents_OnEmergencyModeChange IMbnInterfaceEvents_OnHomeProviderAvailable IMbnInterfaceEvents_OnPreferredProvidersChange IMbnInterfaceEvents_OnSetPreferredProvidersComplete IMbnInterfaceEvents_OnScanNetworkComplete
+            IMbnInterfaceManager_GetInterface IMbnInterfaceManager_GetInterfaces
+            IMbnInterfaceManagerEvents_OnInterfaceArrival IMbnInterfaceManagerEvents_OnInterfaceRemoval
+            IMbnMultiCarrier_SetHomeProvider IMbnMultiCarrier_GetPreferredProviders IMbnMultiCarrier_GetVisibleProviders IMbnMultiCarrier_GetSupportedCellularClasses IMbnMultiCarrier_GetCurrentCellularClass IMbnMultiCarrier_ScanNetwork
+            IMbnMultiCarrierEvents_OnSetHomeProviderComplete IMbnMultiCarrierEvents_OnCurrentCellularClassChange IMbnMultiCarrierEvents_OnPreferredProvidersChange IMbnMultiCarrierEvents_OnScanNetworkComplete IMbnMultiCarrierEvents_OnInterfaceCapabilityChange
+            IMbnPin_get_PinType IMbnPin_get_PinFormat IMbnPin_get_PinLengthMin IMbnPin_get_PinLengthMax IMbnPin_get_PinMode IMbnPin_Enable IMbnPin_Disable IMbnPin_Enter IMbnPin_Change IMbnPin_Unblock IMbnPin_GetPinManager
+            IMbnPinEvents_OnEnableComplete IMbnPinEvents_OnDisableComplete IMbnPinEvents_OnEnterComplete IMbnPinEvents_OnChangeComplete IMbnPinEvents_OnUnblockComplete
+            IMbnPinManager_GetPinList IMbnPinManager_GetPin IMbnPinManager_GetPinState
+            IMbnPinManagerEvents_OnPinListAvailable IMbnPinManagerEvents_OnGetPinStateComplete
+            IMbnRadio_get_SoftwareRadioState IMbnRadio_get_HardwareRadioState IMbnRadio_SetSoftwareRadioState
+            IMbnRadioEvents_OnRadioStateChange IMbnRadioEvents_OnSetSoftwareRadioStateComplete
+            IMbnRegistration_GetRegisterState IMbnRegistration_GetRegisterMode IMbnRegistration_GetProviderID IMbnRegistration_GetProviderName IMbnRegistration_GetRoamingText IMbnRegistration_GetAvailableDataClasses IMbnRegistration_GetCurrentDataClass IMbnRegistration_GetRegistrationNetworkError IMbnRegistration_GetPacketAttachNetworkError IMbnRegistration_SetRegisterMode
+            IMbnRegistrationEvents_OnRegisterModeAvailable IMbnRegistrationEvents_OnRegisterStateChange IMbnRegistrationEvents_OnPacketServiceStateChange IMbnRegistrationEvents_OnSetRegisterModeComplete
+            IMbnServiceActivation_Activate
+            IMbnServiceActivationEvents_OnActivationComplete
+            IMbnSignal_GetSignalStrength IMbnSignal_GetSignalError
+            IMbnSignalEvents_OnSignalStateChange
+            IMbnSms_GetSmsConfiguration IMbnSms_SetSmsConfiguration IMbnSms_SmsSendPdu IMbnSms_SmsSendCdma IMbnSms_SmsSendCdmaPdu IMbnSms_SmsRead IMbnSms_SmsDelete IMbnSms_GetSmsStatus
+            IMbnSmsConfiguration_get_ServiceCenterAddress IMbnSmsConfiguration_put_ServiceCenterAddress IMbnSmsConfiguration_get_MaxMessageIndex IMbnSmsConfiguration_get_CdmaShortMsgSize IMbnSmsConfiguration_get_SmsFormat IMbnSmsConfiguration_put_SmsFormat
+            IMbnSmsEvents_OnSmsConfigurationChange IMbnSmsEvents_OnSetSmsConfigurationComplete IMbnSmsEvents_OnSmsSendComplete IMbnSmsEvents_OnSmsReadComplete IMbnSmsEvents_OnSmsNewClass0Message IMbnSmsEvents_OnSmsDeleteComplete IMbnSmsEvents_OnSmsStatusChange
+            IMbnSmsReadMsgPdu_get_Index IMbnSmsReadMsgPdu_get_Status IMbnSmsReadMsgPdu_get_PduData IMbnSmsReadMsgPdu_get_Message
+            IMbnSmsReadMsgTextCdma_get_Index IMbnSmsReadMsgTextCdma_get_Status IMbnSmsReadMsgTextCdma_get_Address IMbnSmsReadMsgTextCdma_get_Timestamp IMbnSmsReadMsgTextCdma_get_EncodingID IMbnSmsReadMsgTextCdma_get_LanguageID IMbnSmsReadMsgTextCdma_get_SizeInCharacters IMbnSmsReadMsgTextCdma_get_Message
+            IMbnSubscriberInformation_get_SubscriberID IMbnSubscriberInformation_get_SimIccID IMbnSubscriberInformation_get_TelephoneNumbers
+            IMbnVendorSpecificEvents_OnEventNotification IMbnVendorSpecificEvents_OnSetVendorSpecificComplete
+            IMbnVendorSpecificOperation_SetVendorSpecific
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
