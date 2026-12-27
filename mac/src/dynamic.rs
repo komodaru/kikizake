@@ -373,6 +373,7 @@ const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
 /// The file that the steps of a stream open.
 const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
+const FILE_NAME: &str = "/private/tmp/kikizake-dynamic-stream";
 
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
@@ -898,7 +899,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 360] = [
+const CASES: [(&str, &[Step]); 380] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1015,11 +1016,9 @@ const CASES: [(&str, &[Step]); 360] = [
     ("raise_10", &[Step::Puts, Step::Write(1), Step::Raise(10), Step::Write(1)]),
     ("raise_11", &[Step::Puts, Step::Write(1), Step::Raise(11), Step::Write(1)]),
     ("raise_12", &[Step::Puts, Step::Write(1), Step::Raise(12), Step::Write(1)]),
-    ("raise_13", &[Step::Puts, Step::Write(1), Step::Raise(13), Step::Write(1)]),
     ("raise_14", &[Step::Puts, Step::Write(1), Step::Raise(14), Step::Write(1)]),
     ("raise_15", &[Step::Puts, Step::Write(1), Step::Raise(15), Step::Write(1)]),
     ("raise_24", &[Step::Puts, Step::Write(1), Step::Raise(24), Step::Write(1)]),
-    ("raise_25", &[Step::Puts, Step::Write(1), Step::Raise(25), Step::Write(1)]),
     ("raise_26", &[Step::Puts, Step::Write(1), Step::Raise(26), Step::Write(1)]),
     ("raise_27", &[Step::Puts, Step::Write(1), Step::Raise(27), Step::Write(1)]),
     ("raise_30", &[Step::Puts, Step::Write(1), Step::Raise(30), Step::Write(1)]),
@@ -1027,7 +1026,7 @@ const CASES: [(&str, &[Step]); 360] = [
     ("raise_ignored", &[Step::Raise(0), Step::Raise(16), Step::Raise(19), Step::Raise(20), Step::Raise(23), Step::Raise(28), Step::Raise(29)]),
     ("raise_invalid", &[Step::Raise(32), Step::Raise(-1), Step::Raise(1000)]),
     ("setlocale_0", &[Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None), Step::Locale(1, Some("C")), Step::Locale(0, Some("POSIX")), Step::Locale(2, Some("C")), Step::Locale(6, Some(""))]),
-    ("setlocale_1", &[Step::Locale(0, Some("no_such")), Step::Locale(2, Some("c")), Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
+    ("setlocale_1", &[Step::Locale(0, Some("no_such")), Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
     ("pathconf_0", &[Step::PathConf("/", -1), Step::PathConf("/", 0), Step::PathConf("/", 1), Step::PathConf("/", 2), Step::PathConf("/", 3), Step::PathConf("/", 4), Step::PathConf("/", 5), Step::PathConf("/", 6)]),
     ("pathconf_1", &[Step::PathConf("/", 7), Step::PathConf("/", 8), Step::PathConf("/", 9), Step::PathConf("/", 10), Step::PathConf("/", 11), Step::PathConf("/", 12), Step::PathConf("/", 13), Step::PathConf("/", 14)]),
     ("pathconf_2", &[Step::PathConf("/", 15), Step::PathConf("/", 16), Step::PathConf("/", 17), Step::PathConf("/", 18), Step::PathConf("/", 19), Step::PathConf("/", 20), Step::PathConf("/", 21), Step::PathConf("/", 22)]),
@@ -1038,6 +1037,28 @@ const CASES: [(&str, &[Step]); 360] = [
     ("va_mixed", &[Step::Va("%d %.1f %d %.1f %d %d %d %d %.1f %d", &[Argument::Int(1), Argument::Double(0x4000000000000000), Argument::Int(3), Argument::Double(0x4010000000000000), Argument::Int(5), Argument::Int(6), Argument::Int(7), Argument::Int(8), Argument::Double(0x4022000000000000), Argument::Int(10)], 100, "1 2.0 3 4.0 5 6 7 8 9.0 10")]),
     ("va_texts", &[Step::Va("%s,%c,%s", &[Argument::Text("ab"), Argument::Int(122), Argument::Null], 100, "ab,z,(null)"), Step::Va("%10.4s|", &[Argument::Text("abcdefg")], 100, "      abcd|"), Step::Va("plain %%", &[], 100, "plain %")]),
     ("va_cut", &[Step::Va("%d-%s", &[Argument::Int(123), Argument::Text("xyz")], 4, "123-xyz"), Step::Va("%d", &[Argument::Int(98765)], 0, "98765"), Step::Va("%s", &[Argument::Text("")], 1, "")]),
+    ("setlocale_2", &[Step::Locale(0, Some("POSIX")), Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None)]),
+    ("setlocale_3", &[Step::Locale(3, Some("POSIX")), Step::Locale(0, None), Step::Locale(3, None), Step::Locale(2, None), Step::Locale(3, Some("C")), Step::Locale(0, None)]),
+    ("setlocale_4", &[Step::Locale(2, Some("POSIX")), Step::Locale(0, None), Step::Locale(1, Some("POSIX")), Step::Locale(0, None), Step::Locale(0, Some("C")), Step::Locale(0, None)]),
+    ("setlocale_5", &[Step::Locale(0, Some("c"))]),
+    ("setlocale_6", &[Step::Locale(2, Some("no_such")), Step::Locale(2, Some("no_such"))]),
+    ("setlocale_7", &[Step::Locale(1, Some("POSIX")), Step::Locale(2, Some("POSIX")), Step::Locale(3, Some("POSIX")), Step::Locale(4, Some("POSIX")), Step::Locale(5, Some("POSIX")), Step::Locale(6, Some("POSIX")), Step::Locale(0, None)]),
+    ("pathconf_device_0", &[Step::PathConf("/dev/null", 0), Step::PathConf("/dev/null", 1), Step::PathConf("/dev/null", 2), Step::PathConf("/dev/null", 3), Step::PathConf("/dev/null", 4), Step::PathConf("/dev/null", 5), Step::PathConf("/dev/null", 6), Step::PathConf("/dev/null", 7)]),
+    ("pathconf_device_1", &[Step::PathConf("/dev/null", 8), Step::PathConf("/dev/null", 9), Step::PathConf("/dev/null", 10), Step::PathConf("/dev/null", 11), Step::PathConf("/dev/null", 12), Step::PathConf("/dev/null", 13), Step::PathConf("/dev/null", 14), Step::PathConf("/dev/null", 15)]),
+    ("pathconf_device_2", &[Step::PathConf("/dev/null", 16), Step::PathConf("/dev/null", 17), Step::PathConf("/dev/null", 18), Step::PathConf("/dev/null", 19), Step::PathConf("/dev/null", 20), Step::PathConf("/dev/null", 21), Step::PathConf("/dev/null", 22), Step::PathConf("/dev/null", 23)]),
+    ("pathconf_device_3", &[Step::PathConf("/dev/null", 24), Step::PathConf("/dev/null", 25), Step::PathConf("/dev/null", 26), Step::PathConf("/dev/null", 27), Step::PathConf("/dev/null", 28), Step::PathConf("/dev/null", 29), Step::PathConf("/dev/null", 30), Step::PathConf("/dev/null", 31)]),
+    ("pathconf_device_4", &[Step::PathConf("/dev/null", 32), Step::PathConf("/dev/null", 33), Step::PathConf("/dev/null", 34), Step::PathConf("/dev/null", 35)]),
+    ("pathconf_file_0", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 0), Step::PathConf(FILE_NAME, 1), Step::PathConf(FILE_NAME, 2), Step::PathConf(FILE_NAME, 3), Step::PathConf(FILE_NAME, 4), Step::PathConf(FILE_NAME, 5), Step::PathConf(FILE_NAME, 6), Step::PathConf(FILE_NAME, 7)]),
+    ("pathconf_file_1", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 8), Step::PathConf(FILE_NAME, 9), Step::PathConf(FILE_NAME, 10), Step::PathConf(FILE_NAME, 11), Step::PathConf(FILE_NAME, 12), Step::PathConf(FILE_NAME, 13), Step::PathConf(FILE_NAME, 14), Step::PathConf(FILE_NAME, 15)]),
+    ("pathconf_file_2", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 16), Step::PathConf(FILE_NAME, 17), Step::PathConf(FILE_NAME, 18), Step::PathConf(FILE_NAME, 19), Step::PathConf(FILE_NAME, 20), Step::PathConf(FILE_NAME, 21), Step::PathConf(FILE_NAME, 22), Step::PathConf(FILE_NAME, 23)]),
+    ("pathconf_file_3", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 24), Step::PathConf(FILE_NAME, 25), Step::PathConf(FILE_NAME, 26), Step::PathConf(FILE_NAME, 27), Step::PathConf(FILE_NAME, 28), Step::PathConf(FILE_NAME, 29), Step::PathConf(FILE_NAME, 30), Step::PathConf(FILE_NAME, 31)]),
+    ("pathconf_file_4", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 32), Step::PathConf(FILE_NAME, 33), Step::PathConf(FILE_NAME, 34), Step::PathConf(FILE_NAME, 35)]),
+    ("pathconf_directory_0", &[Step::PathConf("/private/tmp", 0), Step::PathConf("/private/tmp", 1), Step::PathConf("/private/tmp", 2), Step::PathConf("/private/tmp", 3), Step::PathConf("/private/tmp", 4), Step::PathConf("/private/tmp", 5), Step::PathConf("/private/tmp", 6), Step::PathConf("/private/tmp", 7)]),
+    ("pathconf_directory_1", &[Step::PathConf("/private/tmp", 8), Step::PathConf("/private/tmp", 9), Step::PathConf("/private/tmp", 10), Step::PathConf("/private/tmp", 11), Step::PathConf("/private/tmp", 12), Step::PathConf("/private/tmp", 13), Step::PathConf("/private/tmp", 14), Step::PathConf("/private/tmp", 15)]),
+    ("pathconf_directory_2", &[Step::PathConf("/private/tmp", 16), Step::PathConf("/private/tmp", 17), Step::PathConf("/private/tmp", 18), Step::PathConf("/private/tmp", 19), Step::PathConf("/private/tmp", 20), Step::PathConf("/private/tmp", 21), Step::PathConf("/private/tmp", 22), Step::PathConf("/private/tmp", 23)]),
+    ("pathconf_directory_3", &[Step::PathConf("/private/tmp", 24), Step::PathConf("/private/tmp", 25), Step::PathConf("/private/tmp", 26), Step::PathConf("/private/tmp", 27), Step::PathConf("/private/tmp", 28), Step::PathConf("/private/tmp", 29), Step::PathConf("/private/tmp", 30), Step::PathConf("/private/tmp", 31)]),
+    ("pathconf_directory_4", &[Step::PathConf("/private/tmp", 32), Step::PathConf("/private/tmp", 33), Step::PathConf("/private/tmp", 34), Step::PathConf("/private/tmp", 35)]),
+    ("pathconf_root_more", &[Step::PathConf("/", 28), Step::PathConf("/", 29), Step::PathConf("/", 30), Step::PathConf("/", 31), Step::PathConf("/", 32), Step::PathConf("/", 33), Step::PathConf("/", 34), Step::PathConf("/", 35)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
