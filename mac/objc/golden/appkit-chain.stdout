@@ -1,0 +1,34 @@
+not shown: visible 0 key 0 main 0 active 0 app key 0 app main 0
+click
+set
+window delegate only, not key: visible 0 key 0 main 0 active 0 app key 0 app main 0
+click
+set
+app delegate only, not key: visible 0 key 0 main 0 active 0 app key 0 app main 0
+click
+ app delegate got it
+set
+ app delegate got it
+shown: visible 1 key 0 main 0 active 0 app key 0 app main 0
+click
+set
+activated, no delegates: visible 1 key 1 main 1 active 1 app key 1 app main 1
+click
+ window got it
+set
+ window got it
+slider first: visible 1 key 1 main 1 active 1 app key 1 app main 1
+click
+ superview got it
+set
+ superview got it
+slider first, delegates: visible 1 key 1 main 1 active 1 app key 1 app main 1
+click
+ superview got it
+set
+ superview got it
+window first, delegates: visible 1 key 1 main 1 active 1 app key 1 app main 1
+click
+ window got it
+set
+ window got it
