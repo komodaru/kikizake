@@ -186,3 +186,111 @@ fn subnormal_strength_uses_the_positive_path() {
     }
     assert!(recorded.next().is_none());
 }
+
+/// Windows x86 (#758), triangle at 32 ppem, RGB pixel (15, 20).
+/// The two adjacent levels in the last rows reverse the red step in mode 5.
+#[test]
+fn natural_and_symmetric_level_boundaries() {
+    use kikizake::model::d2d::cleartype::{level_mask, natural_mask};
+    let samples = rows(1);
+    assert_eq!(samples[2], [1, 3, 5]);
+    for (bits, natural, symmetric) in [
+        (0x3c40_c0b1, [127, 128, 128], [126, 128, 128]),
+        (0x3d40_c0c0, [124, 128, 132], [123, 128, 131]),
+        (0x3d40_c0c1, [124, 128, 132], [124, 128, 131]),
+    ] {
+        let level = f32::from_bits(bits);
+        assert_eq!(natural_mask(samples[2], level), Some(natural));
+        assert_eq!(level_mask(samples, level), Some(symmetric));
+    }
+    assert_eq!(natural_mask([0, 3, 6], 0.0), Some([128; 3]));
+    assert_eq!(natural_mask([0, 3, 6], 1.0), Some([0, 128, 255]));
+    assert_eq!(natural_mask([0, 3, 7], 1.0), None);
+    for level in [f32::NAN, -1.0, 1.01, f32::INFINITY] {
+        assert_eq!(natural_mask(samples[2], level), None);
+    }
+}
+
+/// Weighted RGB bytes in the order emitted by windows_d2d_levels --boundary.
+#[test]
+fn boundary_sweep() {
+    use kikizake::model::d2d::cleartype::{level_mask, natural_mask};
+    let mut levels = vec![0.0_f32, 0.125, 0.25, 0.5, 0.75, 0.875, 1.0];
+    for k in 1u8..85 {
+        let bits = (f32::from(k) / 85.0).to_bits();
+        for delta in [-16, -2, -1, 0, 1, 2, 16] {
+            levels.push(f32::from_bits(bits.checked_add_signed(delta).unwrap()));
+        }
+    }
+    assert_eq!(levels.len(), 595);
+    for (natural, bgr, expected) in [
+        (true, false, 54874134643u64),
+        (true, true, 54873527613),
+        (false, false, 54743271368),
+        (false, true, 54742664312),
+    ] {
+        let mut weight = 0u64;
+        let mut total = 0u64;
+        for &level in &levels {
+            for j in 0..18 {
+                let samples = rows(j);
+                let mut mask = if natural {
+                    natural_mask(samples[2], level).unwrap()
+                } else {
+                    level_mask(samples, level).unwrap()
+                };
+                if bgr {
+                    mask.reverse();
+                }
+                for value in mask {
+                    weight += 1;
+                    total += weight * u64::from(value);
+                }
+            }
+        }
+        assert_eq!(total, expected);
+    }
+}
+
+/// Each cell has 45 measurements (three geometries, fifteen strengths).
+#[test]
+fn software_dc_text_antialiasing() {
+    use kikizake::model::d2d::cleartype::{Rendering, TextAa, TextOutcome};
+    use TextOutcome::{Aliased, ClearType, Grayscale, InvalidArgument};
+    let filtered = [ClearType, ClearType, Grayscale, InvalidArgument];
+    for (mode, expected) in [
+        (Rendering::Default, [ClearType, ClearType, Grayscale, Aliased]),
+        (Rendering::Aliased, [Aliased, InvalidArgument, InvalidArgument, Aliased]),
+        (Rendering::GdiClassic, filtered),
+        (Rendering::GdiNatural, filtered),
+        (Rendering::Natural, filtered),
+        (Rendering::NaturalSymmetric, filtered),
+        (Rendering::Outline, [Grayscale, InvalidArgument, Grayscale, Aliased]),
+    ] {
+        let requests = [TextAa::Default, TextAa::ClearType, TextAa::Grayscale, TextAa::Aliased];
+        assert_eq!(requests.map(|aa| mode.text_outcome(aa)), expected, "{mode:?}");
+    }
+}
+
+/// The last float before one still selects the filled path, even though
+/// its rounded alpha byte is 255. Both alpha inputs participate.
+#[test]
+fn outline_opacity_boundary() {
+    use kikizake::model::d2d::cleartype::OutlineBrush;
+    use kikizake::model::d2d::cleartype::OutlineCoverage::{FilledPath, OpaqueText};
+    let below = f32::from_bits(0x3f7f_ffff);
+    let values = [0.0, 0.5, 254.0 / 255.0, below, 1.0];
+    for (i, alpha) in values.into_iter().enumerate() {
+        for (j, opacity) in values.into_iter().enumerate() {
+            let expected = if (i, j) == (4, 4) { OpaqueText } else { FilledPath };
+            for [r, g, b] in [[223, 87, 15], [49, 102, 225]] {
+                let channel = |v: u8| f32::from(v) / 255.0;
+                let ink = Ink::new([channel(r), channel(g), channel(b), alpha], opacity).unwrap();
+                assert_eq!(OutlineBrush::Solid(ink).grayscale_outline(), expected, "alpha {i}, opacity {j}");
+            }
+        }
+    }
+    for brush in [OutlineBrush::LinearGradient, OutlineBrush::RadialGradient, OutlineBrush::Bitmap] {
+        assert_eq!(brush.grayscale_outline(), FilledPath);
+    }
+}

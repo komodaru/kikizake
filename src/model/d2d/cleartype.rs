@@ -1,5 +1,5 @@
 //! Direct2D software target, opaque RGB. Ink::over uses gamma 1.8 and contrast 0.5.
-//! Coverage is the RGB triplet from DirectWrite NATURAL_SYMMETRIC.
+//! Coverage uses three six-sample windows in DirectWrite RGB order.
 #[derive(Clone, Copy, Debug)]
 pub struct Ink {
     color: [f32; 3],
@@ -112,6 +112,19 @@ impl Ink {
     }
 }
 
+/// NATURAL (mode 4) uses one scanline. Multiplication by 255 and division
+/// by six round separately in binary32, unlike NATURAL_SYMMETRIC (#758).
+pub fn natural_mask(row: [u8; 3], level: f32) -> Option<[u8; 3]> {
+    if !(0.0..=1.0).contains(&level) || row.iter().any(|&count| count > 6) {
+        return None;
+    }
+    let [red, green, blue] = row;
+    let center = f32::from(green);
+    let mix = |count| f32::from(count) * level + center * (1.0 - level);
+    Some([mix(red), center, mix(blue)].map(|value| super::rnd_up(value * 255.0 / 6.0)))
+}
+
+/// NATURAL_SYMMETRIC (mode 5).
 /// Five scanlines with counts for three six-sample windows per line.
 /// The level is the single-precision value passed to DirectWrite.
 pub fn level_mask(rows: [[u8; 3]; 5], level: f32) -> Option<[u8; 3]> {
@@ -141,4 +154,76 @@ pub fn level_mask(rows: [[u8; 3]; 5], level: f32) -> Option<[u8; 3]> {
         *out = u8::try_from(count.checked_mul(255)?.checked_add(108)? / 216).ok()?;
     }
     Some(result)
+}
+
+/// Legacy DWRITE_RENDERING_MODE values accepted by CreateCustomRenderingParams.
+#[derive(Clone, Copy, Debug)]
+pub enum Rendering {
+    Default,
+    Aliased,
+    GdiClassic,
+    GdiNatural,
+    Natural,
+    NaturalSymmetric,
+    Outline,
+}
+
+/// Requested text antialiasing for an opaque software DC.
+#[derive(Clone, Copy, Debug)]
+pub enum TextAa {
+    Default,
+    ClearType,
+    Grayscale,
+    Aliased,
+}
+
+/// Explicit setting with the same pixels, or the deferred EndDraw error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextOutcome {
+    ClearType,
+    Grayscale,
+    Aliased,
+    InvalidArgument,
+}
+
+impl Rendering {
+    /// DrawGlyphRun, natural measuring mode, opaque BGRA software DC (#758).
+    pub fn text_outcome(self, aa: TextAa) -> TextOutcome {
+        use TextOutcome as Out;
+        match (self, aa) {
+            (Self::Aliased, TextAa::Default | TextAa::Aliased) => Out::Aliased,
+            (Self::Aliased, _) | (Self::Outline, TextAa::ClearType) => Out::InvalidArgument,
+            (Self::Outline, TextAa::Default) | (_, TextAa::Grayscale) => Out::Grayscale,
+            (Self::Default | Self::Outline, TextAa::Aliased) => Out::Aliased,
+            (_, TextAa::Aliased) => Out::InvalidArgument,
+            (_, TextAa::Default | TextAa::ClearType) => Out::ClearType,
+        }
+    }
+}
+
+/// Coverage source for OUTLINE with grayscale text on the opaque software DC.
+/// The opaque text mask is distinct from the coverage of a filled path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutlineCoverage {
+    FilledPath,
+    OpaqueText,
+}
+
+/// A uniform gradient or bitmap still uses the path coverage (#758).
+#[derive(Clone, Copy, Debug)]
+pub enum OutlineBrush {
+    Solid(Ink),
+    LinearGradient,
+    RadialGradient,
+    Bitmap,
+}
+
+impl OutlineBrush {
+    /// The decision precedes conversion to an eight-bit alpha.
+    pub fn grayscale_outline(self) -> OutlineCoverage {
+        match self {
+            Self::Solid(ink) if ink.opacity >= 1.0 => OutlineCoverage::OpaqueText,
+            Self::Solid(_) | Self::LinearGradient | Self::RadialGradient | Self::Bitmap => OutlineCoverage::FilledPath,
+        }
+    }
 }

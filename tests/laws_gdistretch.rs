@@ -751,6 +751,132 @@ fn large_mixed_word_formats() {
     });
 }
 
+/// Windows x86 (#655). Compare gray conversion before filtering and
+/// distinguish point sampling from filtering on both sides of 16384.
+#[test]
+fn large_mixed_mono() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        enum Pattern { Gray, Color, Solid, Noise, Checker, Ramp }
+        for (w, h, dw, dh, pattern, expected) in [
+            (64, 37, 32, 74, Pattern::Gray, 1402448u64),
+            (37, 64, 74, 32, Pattern::Gray, 1419808),
+            (128, 48, 64, 96, Pattern::Color, 9016416),
+            (48, 128, 96, 64, Pattern::Color, 9026400),
+            (128, 128, 64, 256, Pattern::Solid, 13725568),
+            (128, 128, 256, 64, Pattern::Solid, 14008192),
+            (130, 128, 65, 256, Pattern::Noise, 60589173),
+            (128, 130, 256, 65, Pattern::Noise, 59413742),
+            (64, 257, 32, 514, Pattern::Checker, 67638288),
+            (257, 64, 514, 32, Pattern::Checker, 68435568),
+            (64, 37, 48, 74, Pattern::Checker, 3126672),
+            (130, 128, 97, 256, Pattern::Checker, 155430624),
+            (128, 128, 42, 256, Pattern::Noise, 24440073),
+            (128, 48, 87, 96, Pattern::Noise, 15192252),
+            (48, 128, 49, 127, Pattern::Noise, 8402997),
+            (128, 128, 96, 256, Pattern::Ramp, 134713280),
+            (128, 130, 256, 87, Pattern::Ramp, 112020160),
+            (128, 130, 256, 88, Pattern::Ramp, 110289424),
+        ] {
+            for bits in [24, 32] {
+                let mut src = Surf::new(w, h, bits, false, true, Vec::new());
+                let mut seed = 81u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        let u = if dw > w { y } else { x };
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let c = match pattern {
+                            Pattern::Gray => if u % 2 == 0 { 0xfcfcfc } else { 0 },
+                            Pattern::Color => if u % 2 == 0 { 0xded8eb } else { 0x5b2031 },
+                            Pattern::Solid => 0x5b2031,
+                            Pattern::Noise => seed >> 8,
+                            Pattern::Ramp => ((17 * u + 3).unsigned_abs() % 20) * 252 / 19 * 65793,
+                            Pattern::Checker => (x + y).unsigned_abs() % 2 * 0xffffff,
+                        };
+                        src.set(x, y, c);
+                    }
+                }
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(dw, dh, 1, false, true, vec![0, 0xffffff]));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src));
+                assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020).unwrap());
+                let dst = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..dh {
+                    for x in 0..dw {
+                        weighted += u64::from(dst.get(x, y)) * u64::try_from(y * dw + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, expected, "{bits} bits, {w}x{h} to {dw}x{dh}");
+            }
+        }
+    });
+}
+
+/// Windows x86 (#655). Moving the destination by one screen period
+/// preserves every index. Swapping the two colors complements each bit.
+#[test]
+fn large_mixed_mono_origin() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut src = Surf::new(64, 37, 24, false, true, Vec::new());
+        let mut seed = 81u32;
+        for y in 0..37 {
+            for x in 0..64 {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, seed >> 8);
+            }
+        }
+        let mut reference = Vec::new();
+        for (ox, oy, brush, expected) in [
+            (0, 0, (0, 0), 1204985u64),
+            (7, 13, (0, 0), 1202920),
+            (16, 16, (0, 0), 1204985),
+            (19, 35, (0, 0), 1199419),
+            (7, 13, (7, 13), 1204985),
+            (7, 13, (-7, 13), 1230229),
+            (7, 13, (17, -3), 1232591),
+        ] {
+            let mut normal = Vec::new();
+            for reversed in [false, true] {
+                let pal = if reversed { vec![0xffffff, 0] } else { vec![0, 0xffffff] };
+                let mut dst = Slot::new(Surf::new(52, 110, 1, false, true, pal));
+                dst.mode = 4;
+                dst.org = brush;
+                let mut g = Gdi::new();
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src.clone()));
+                assert!(g.stretch(0, ox, oy, 32, 74, 1, 0, 0, 64, 37, 0xcc0020).unwrap());
+                let dst = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..74 {
+                    for x in 0..32 {
+                        let bit = dst.get(x + ox, y + oy);
+                        if reversed {
+                            assert_eq!(Some(&(bit ^ 1)), normal.get(usize::try_from(y * 32 + x).unwrap()));
+                        } else {
+                            normal.push(bit);
+                            weighted += u64::from(bit) * u64::try_from(y * 32 + x + 1).unwrap();
+                        }
+                    }
+                }
+                if !reversed {
+                    assert_eq!(weighted, expected);
+                }
+            }
+            if ox == 0 {
+                reference = normal;
+            } else if ox == 16 || brush == (ox, oy) {
+                assert_eq!(normal, reference);
+            }
+        }
+    });
+}
+
 /// Windows x86 (#655). Compare palette indices, including reversed gray ramps.
 #[test]
 fn large_mixed_indexed_output() {
