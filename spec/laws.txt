@@ -153,6 +153,7 @@ tests/laws_gdiround.rs::round_rect_region_is_the_clause_figure exhaustive GDI.RG
 tests/laws_gdiloose.rs::polygon_bound_is_loose_only_off_the_fast_figures exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4 in ALTERNATE mode
 tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.RGN.LOOSE | every pair of triangles from the set
 tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE | every triangle of 28.4 corners on the grid
+tests/laws_gdiloose.rs::equal_regions_include_the_bound exhaustive GDI.RGN.LOOSE | rectangles and two-band steps, both fill modes, all pairs of retraced tails 0..=5
 tests/laws_gdiloose.rs::single_rectangle_with_empty_rows exhaustive GDI.RGN.LOOSE | both fill modes, widths and heights 1..=8, retraced tails 0..=5
 tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4
 tests/laws_gdifont.rs::abc_bold_limit native GDI.TEXT.ABC
