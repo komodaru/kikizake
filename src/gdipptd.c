@@ -24,7 +24,7 @@ static void more(GPOBJ picture, GPOBJ format) {
         {u"MS Gothic", 0x41900000, 0, 4, 3}, {u"MS PGothic", 0x41d00000, 4, 3, 0},
     };
     int f, b, l, i;
-    for (f = 0; f < 5; f++) for (b = 0; b < 4; b++) for (l = 0; l < 5; l++) {
+    for (f = 3; f < 4; f++) for (b = 0; b < 4; b++) for (l = 0; l < 2; l++) {
         static const REAL AT[4] = {0x3f800000, 0x3f800000, 0, 0};
         GPOBJ image = 0, g = 0, brush = 0, family = 0, font = 0;
         DWORD st, st2 = 0, st3 = 0, sum = 2166136261u;
@@ -43,7 +43,9 @@ static void more(GPOBJ picture, GPOBJ format) {
         GdipDeleteGraphics(g);
         say("m "); say_hex(f << 8 | b << 4 | l); say(" "); say_status(st); say(" "); say_status(st2); say(" "); say_status(st3);
         for (i = 0; i < 24 * 192; i++) sum = (sum ^ area[i]) * 16777619u;
-        say(" "); say_hex(sum); end_line(); gp_flush();
+        say(" "); say_hex(sum); end_line();
+        for (i = 0; i < 24 * 48; i++) { say_hex(((unsigned short *)area)[i]); say(" "); if (i % 48 == 47) end_line(); }
+        gp_flush();
     }
 }
 
@@ -59,7 +61,7 @@ void entry(void) {
     GdipStringFormatGetGenericTypographic(&format);
     for (i = 0; i < 64; i++) tile[i] = (unsigned char)(i * 53 + 7);
     GdipCreateBitmapFromScan0(4, 4, 16, 0x26200a, (PIXEL_BYTE *)tile, &picture);
-    for (f = 0; f < 3; f++) for (b = 0; b < 6; b++) for (h = 0; h < 6; h++) {
+    for (f = 0; f < 0; f++) for (b = 0; b < 6; b++) for (h = 0; h < 6; h++) {
         static const REAL AT[4] = {0x3f800000, 0x3f800000, 0, 0};
         GPOBJ image = 0, g = 0, brush = 0;
         DWORD st, st2 = 0, st3 = 0, sum = 2166136261u;
