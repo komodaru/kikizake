@@ -231,10 +231,11 @@ enum Function {
     Setlocale,
     Pathconf,
     Vsnprintf,
+    Realpath,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 128] = [
+const FUNCTIONS: [(Function, &str); 129] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -306,6 +307,7 @@ const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Setlocale, "_setlocale"),
     (Function::Pathconf, "_pathconf"),
     (Function::Vsnprintf, "_vsnprintf"),
+    (Function::Realpath, "_realpath$DARWIN_EXTSN"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -365,9 +367,9 @@ const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 128;
-const MISSING_SLOT: u32 = 129;
-const SLOT_COUNT: usize = 130;
+const TEXT_SLOT: u32 = 129;
+const MISSING_SLOT: u32 = 130;
+const SLOT_COUNT: usize = 131;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -387,6 +389,9 @@ enum Step {
     /// vsnprintf into this many bytes, of a va_list that stands after one argument: print the
     /// text (which is here the C standard's), what it gave, and where the va_list stands
     Va(&'static str, &'static [Argument], u8, &'static str),
+    /// realpath of the path (None for NULL), into a buffer of the caller's when the flag is set:
+    /// print what it gave, errno when that is NULL, and then the caller's buffer
+    Resolve(Option<&'static str>, bool),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -880,6 +885,49 @@ fn libm(function: Libm, first: u64, second: u64, third: u64) -> (u64, u64) {
     (value.to_bits(), 0)
 }
 
+/// The directories that the cases of realpath walk, the links that macOS has at its root, and
+/// the one file that a case makes before it asks.
+const DIRECTORIES: [&str; 5] = ["/private", "/private/tmp", "/private/var", "/private/var/tmp", "/usr"];
+const LINKS: [(&str, &str); 2] = [("/tmp", "/private/tmp"), ("/var", "/private/var")];
+
+/// The path that realpath walked to, or errno and how far it got (what it leaves in the
+/// caller's buffer).
+fn walked(path: &str) -> Result<String, (u32, String)> {
+    let Some(rest) = path.strip_prefix('/') else { return Err((ENOENT, String::new())) };
+    let mut done = String::new();
+    for component in rest.split('/') {
+        if done == FILE_NAME {
+            return Err((ENOTDIR, done));
+        }
+        match component {
+            "" | "." => {}
+            ".." => done.truncate(done.rfind('/').unwrap_or_default()),
+            name => {
+                let next = format!("{done}/{name}");
+                let spelled = |known: &&str| known.eq_ignore_ascii_case(&next);
+                if let Some((_, target)) = LINKS.iter().find(|(link, _)| spelled(link)) {
+                    done = (*target).to_owned();
+                } else if let Some(known) = DIRECTORIES.iter().chain([&FILE_NAME]).find(|known| spelled(known)) {
+                    done = (*known).to_owned();
+                } else {
+                    return Err((ENOENT, next));
+                }
+            }
+        }
+    }
+    Ok(if done.is_empty() { "/".to_owned() } else { done })
+}
+
+/// what realpath gave and errno, then the caller's buffer
+fn resolved(path: Option<&str>, buffered: bool) -> String {
+    let (answer, buffer) = match path.map(walked) {
+        None => (format!("(null),{EINVAL};"), String::new()),
+        Some(Ok(path)) => (format!("{path},0;"), path),
+        Some(Err((errno, reached))) => (format!("(null),{errno};"), reached),
+    };
+    if buffered { format!("{answer}[{buffer}];") } else { answer }
+}
+
 /// what pathconf of this file system answers, and errno
 fn path_conf(path: &str, name: i32) -> String {
     let value = match (path, name) {
@@ -915,7 +963,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 378] = [
+const CASES: [(&str, &[Step]); 383] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1294,6 +1342,11 @@ const CASES: [(&str, &[Step]); 378] = [
     ("socket_select_times", &[Step::Net(&[Net::SelectFor(0, 999_999), Net::SelectFor(0, 1_000_000), Net::SelectFor(0, -1), Net::SelectFor(-1, 0), Net::SelectFor(1, 0)])]),
     ("stdin_poll", &[Step::Input("ab", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0)]), Step::ReadInput(8), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN)], 1000)])]),
     ("stdin_poll_empty", &[Step::Input("", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Input, 0)], 0)])]),
+    ("realpath_links", &[Step::Resolve(Some("/tmp"), false), Step::Resolve(Some("/tmp/."), true), Step::Resolve(Some("/tmp/.."), true), Step::Resolve(Some("/var/tmp"), false), Step::Resolve(Some("/var/tmp/../tmp"), true)]),
+    ("realpath_dots", &[Step::Resolve(Some("/"), true), Step::Resolve(Some("//usr///"), true), Step::Resolve(Some("/usr/.."), true), Step::Resolve(Some("/.."), false), Step::Resolve(Some("/private/./tmp/../tmp"), true)]),
+    ("realpath_missing", &[Step::Resolve(Some("/private/tmp/kikizake-none"), true), Step::Resolve(Some("/tmp/kikizake-none/x"), true), Step::Resolve(Some("/tmp/kikizake-none"), false), Step::Resolve(Some(""), true), Step::Resolve(None, true), Step::Resolve(Some("/kikizake-none/.."), true), Step::Resolve(Some("kikizake-none"), false)]),
+    ("realpath_case", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some("/PRIVATE/Tmp"), true), Step::Resolve(Some("/TMP"), false), Step::Resolve(Some("/private/tmp/KIKIZAKE-Dynamic-Stream"), true)]),
+    ("realpath_file", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some(FILE_NAME), true), Step::Resolve(Some("/tmp/kikizake-dynamic-stream"), false), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/x"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/.."), true)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -2218,6 +2271,33 @@ impl Code {
         self.put(&[0x48, 0x83, 0xC4, 0x10]);
     }
 
+    /// The frame: the buffer of PATH_MAX bytes at rsp, what realpath gave at rsp+1024.
+    fn resolve(&mut self, path: Option<&str>, buffered: bool) {
+        self.put(&[0x48, 0x81, 0xEC, 0x20, 0x04, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 1056; mov byte [rsp], 0
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        match path {
+            Some(path) => self.text(0x3D, path.as_bytes()),
+            None => self.put(&[0x31, 0xFF]), // xor edi, edi
+        }
+        if buffered {
+            self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+        } else {
+            self.put(&[0x31, 0xF6]); // xor esi, esi
+        }
+        self.call(Function::Realpath);
+        self.keep(1024);
+        self.call(Function::Error);
+        // mov edx, [rax]; mov rsi, [rsp+1024]; test rsi, rsi; je +2; xor edx, edx
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0xB4, 0x24, 0, 4, 0, 0, 0x48, 0x85, 0xF6, 0x74, 0x02, 0x31, 0xD2]);
+        self.show(b"%s,%d;");
+        if buffered {
+            self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+            self.show(b"[%s];");
+        }
+        self.put(&[0x48, 0x81, 0xC4, 0x20, 0x04, 0, 0]);
+    }
+
     /// The frame: the buffer at rsp, the va_list at rsp+128, the save area at rsp+256.
     fn va(&mut self, pattern: &str, arguments: &[Argument], size: u8) {
         self.put(&[0x48, 0x81, 0xEC, 0, 2, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 512; mov byte [rsp], 0
@@ -2473,6 +2553,7 @@ impl Code {
             Step::Locale(category, name) => self.locale(category, name),
             Step::PathConf(path, name) => self.path_conf(path, name),
             Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
+            Step::Resolve(path, buffered) => self.resolve(path, buffered),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -3146,6 +3227,7 @@ const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
 const EINVAL: u32 = 22;
+const ENOTDIR: u32 = 20;
 const ENOTTY: u32 = 25;
 const ERANGE: u32 = 34;
 /// The path that runner/loads.py executes begins so.
@@ -3972,6 +4054,10 @@ impl Run {
             }
             Step::PathConf(path, name) => {
                 let text = path_conf(path, name);
+                self.printed(&text);
+            }
+            Step::Resolve(path, buffered) => {
+                let text = resolved(path, buffered);
                 self.printed(&text);
             }
             Step::Va(_, arguments, size, expected) => {
