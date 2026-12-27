@@ -30,6 +30,7 @@ __attribute__((objc_root_class))
 - (BOOL)respondsToSelector:(SEL)selector;
 - (id)accessibilityAttributeValue:(NSString *)attribute;
 - (void)accessibilityPerformAction:(NSString *)action;
+- (id)accessibilityActionNames;
 - (NSString *)accessibilityRoleDescription;
 @end
 @interface NSString : NSObject
@@ -154,9 +155,9 @@ static id found(id element, NSString *role) {
     id list = found([[opened accessibilityChildren] objectAtIndex:0], @"AXList");
     say("list open: expanded %d list %d\n", [opened isAccessibilityExpanded], list != 0);
     id item = [[list accessibilityChildren] objectAtIndex:2];
-    say("item selectors: press %d action %d selected %d\n", [item respondsToSelector:@selector(accessibilityPerformPress)],
-        [item respondsToSelector:@selector(accessibilityPerformAction:)], [item respondsToSelector:@selector(setAccessibilitySelected:)]);
-    say("press item 2: %d\n", [item accessibilityPerformPress]);
+    say("item actions [%s] list actions [%s]\n", text([item accessibilityActionNames]), text([list accessibilityActionNames]));
+    say("item role %s value [%s]\n", text([item accessibilityAttributeValue:@"AXRole"]), text([item accessibilityAttributeValue:@"AXValue"]));
+    [item accessibilityPerformAction:@"AXPress"];
     show("after press", opened);
 }
 - (void)report:(id)timer {
