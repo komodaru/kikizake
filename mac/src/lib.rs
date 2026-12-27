@@ -5,6 +5,7 @@ pub mod math;
 pub mod dynamic;
 pub mod generate;
 pub mod load;
+pub mod strptime;
 pub mod macho;
 pub mod model;
 pub mod run;
