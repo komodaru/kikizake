@@ -76,6 +76,8 @@ tests/laws_gdistretch.rs::color16_to_mono_halftone exhaustive GDI.STRETCH.HALFTO
 tests/laws_gdistretch.rs::palette8_to_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 20592 extent tuples in 1..12 with at least one axis changing, default 3:3:2 input with and without a forced central checker
 tests/laws_gdistretch.rs::vga_reduced_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 14652 extent tuples in 1..12 with at least one shrinking axis, default 4 bpp input with and without a forced central checker
 tests/laws_gdistretch.rs::vga_mono_halftone exhaustive GDI.STRETCH.HALFTONE.VGAMONO | x86, all 16 solid colors and 256 checker pairs across 256 phases, all 65536 2x2 inputs to 4x6 and one fixed-seed image per growing extent tuple in 1..12
+tests/laws_gdistretch.rs::partial_halftone_intervals exhaustive GDI.STRETCH.HALFTONE.PARTIAL | x86 32 bpp position colors on a 2 to 3 pixel strip, both axes and all signs, source length n=2..6 crossing or beyond the DIB edge, destination m=n+1..13, normalized origins -n..2 and -m..3
+tests/laws_gdistretch.rs::partial_halftone_enlargement native GDI.STRETCH.HALFTONE.PARTIAL
 tests/laws_gdistretch.rs::small_mono_halftone native GDI.STRETCH.HALFTONE.MONO
 tests/laws_gdistretch.rs::mono_region_reduction native GDI.STRETCH.HALFTONE.MONO
 tests/laws_gdistretch.rs::nonmixed_mono_halftone exhaustive GDI.STRETCH.HALFTONE.MONO | x86, all 12024 nonmixed extent tuples in 1..12, one fixed-seed monochrome image and destination offset per tuple

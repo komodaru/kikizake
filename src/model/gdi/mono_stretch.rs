@@ -132,6 +132,12 @@ fn gray16(pixel: u32, green6: bool) -> Option<u8> {
     u8::try_from(r.wrapping_add(g).wrapping_add(b) / 1250).ok()
 }
 
+/// A point sample from a partially visible RGB565 enlargement.
+pub(super) fn screen565(pixel: u32, x: i32, y: i32) -> Option<u32> {
+    let v = i64::from(gray16(pixel, true)?);
+    Some(u32::from(((v << 4) | (v >> 4)) >= threshold(x, y)))
+}
+
 // The 256 default 3:3:2 entries reproduce the solid, black-checker
 // and white-checker screens with the existing brush weights (#655).
 fn gray332(rgb: u32) -> Option<u8> {
