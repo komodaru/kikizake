@@ -3,7 +3,7 @@
 //! models' own functions are called, so a proof fails when the model breaks the clause.
 #![cfg(kani)]
 
-use crate::model::{d3d7::{tri_z, Depth}, gdi::sample, gdiblend::alpha, gdixform::page};
+use crate::model::{d3d7::{tri_z, Depth}, gdi::sample, gdiblend::{alpha, mix}, gdixform::page};
 
 fn ch(v: u32, i: u32) -> u32 {
     v >> (8 * i) & 255
@@ -24,22 +24,27 @@ fn stretch_samples_the_source_in_order() {
 }
 
 /// GDI.ALPHA.CONSTANT / ROUND: with a constant alpha each channel lies between the source's and
-/// the destination's, 255 gives the source and 0 the destination
+/// the destination's, 255 gives the source and 0 the destination. A channel of the pixel is `mix`
+/// of the two channels, and `mix` has the property for every byte: one proof over four channels of
+/// 32 bit pixels took 251 s, these two parts together say the same.
 #[kani::proof]
-fn constant_alpha_lies_between() {
+fn constant_alpha_mixes_each_channel() {
     let (s, d, sca): (u32, u32, u32) = (kani::any(), kani::any(), kani::any());
     kani::assume(sca <= 255);
     let r = alpha(s, d, sca, false);
     for i in 0..4 {
-        let (x, y, z) = (ch(s, i), ch(d, i), ch(r, i));
-        assert!(z >= x.min(y) && z <= x.max(y));
-        if sca == 255 {
-            assert!(z == x);
-        }
-        if sca == 0 {
-            assert!(z == y);
-        }
+        assert!(ch(r, i) == mix(ch(s, i), ch(d, i), sca));
     }
+}
+
+#[kani::proof]
+fn constant_alpha_lies_between() {
+    let (x, y, sca): (u32, u32, u32) = (kani::any(), kani::any(), kani::any());
+    kani::assume(x <= 255 && y <= 255 && sca <= 255);
+    let z = mix(x, y, sca);
+    assert!(z >= x.min(y) && z <= x.max(y));
+    assert!(sca != 255 || z == x);
+    assert!(sca != 0 || z == y);
 }
 
 /// GDI.ALPHA.OPAQUE: a per-pixel source of alpha 255 blends as the constant alpha alone

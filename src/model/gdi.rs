@@ -74,6 +74,29 @@ enum MixedSampling {
     Filter,
 }
 
+fn large_mixed_sampling(source: large_double::Source<'_>, w: i32, h: i32) -> MixedSampling {
+    let (sw, sh) = (source.width, source.height);
+    let source_area = i64::from(sw).wrapping_mul(i64::from(sh));
+    // #655: the first mild length rounds 0.668 * n down on ties.
+    let (n, m) = if w < sw { (sw, w) } else { (sh, h) };
+    if i64::from(m).wrapping_mul(1000).wrapping_add(500) < i64::from(n).wrapping_mul(668) {
+        MixedSampling::Filter
+    } else {
+        let reducing = i64::from(w).wrapping_mul(i64::from(h)) < source_area;
+        if source_area > 16384 || matches!(source.image.bpp, 1 | 4) {
+            match source.sampled_colors() {
+                0..=19 if !reducing => MixedSampling::Point,
+                0..=20 => MixedSampling::FilterAfterDespeckle,
+                _ => MixedSampling::Filter,
+            }
+        } else if reducing || source.productive_rows(20) {
+            MixedSampling::Filter
+        } else {
+            MixedSampling::Point
+        }
+    }
+}
+
 fn mixed_sampling(sw: i32, sh: i32, w: i32, h: i32) -> MixedSampling {
     // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
     // a 2-row source reduced to one row point-samples instead, strict inequality only
@@ -1690,7 +1713,7 @@ impl Gdi {
             return Ok(false);
         }
         if super::arch() == 32 && k != ks && rop == 0xcc0020
-            && let Some((left, top, image)) = mono_stretch::transfer(src, (sx, sy, sw, sh), &dest.s, (x, y, w, h))
+            && let Some((left, top, image)) = mono_stretch::transfer(src, (sx, sy, sw, sh), dest, (x, y, w, h))
         {
             let area = (left, top, image.w, image.h);
             let temp = Slot::new(image);
@@ -1780,8 +1803,19 @@ impl Gdi {
             }
             && !outside;
         let small_mixed = (small_mixed || reversed_row) && !outside;
-        // Palette lookup and 16-bit expansion are verified here only for in-bounds large enlargements.
-        if outside || (!large && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
+        let indexed_mixed = dest.s.bpp == 32 && match src.bpp {
+            1 => src.pal.len() == 2,
+            4 => src.pal.len() == 16,
+            8 => src.pal.len() == 256,
+            _ => false,
+        };
+        let large_mixed = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
+            && (indexed_mixed || (src.bpp == 32 && matches!((dest.s.bpp, dest.s.pal.len()), (4, 16) | (8, 256)))
+                || (matches!(src.bpp, 16 | 24 | 32) && matches!(dest.s.bpp, 16 | 24 | 32)))
+            && rop == 0xcc0020
+            && i64::from(sw).wrapping_mul(i64::from(sh)) > 2304
+            && ((w > sw && sh > h) || (h > sh && sw > w));
+        if outside || (!large && !large_mixed && !word_rop && !small && !small_reduction && !small_mixed && !small_packed && !matches!(src.bpp, 24 | 32)) {
             super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
         }
         hit(clause::GDI_STRETCH_HALFTONE);
@@ -1867,16 +1901,17 @@ impl Gdi {
         }
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {
-            // MEASURED (issue #655's impulse and kernel probes): a mixed enlarge-and-reduce
-            // stretch reduces the shrinking axis first, sharpens each axis at the sampled
-            // resolution and only then enlarges — but only when the reduction is steep enough
-            // (1.5 source pixels per pixel, or the other axis doubling against a halving one);
-            // a milder one picks single source pixels. The colour-count scan that decides
-            // the filtered branch of sources over 2304 pixels is unmeasured here.
-            if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
-                return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
-            }
-            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, small_mixed);
+            let source_area = i64::from(sw).wrapping_mul(i64::from(sh));
+            let sampling = if source_area > 2304 {
+                if !large_mixed {
+                    return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+                }
+                large_mixed_sampling(large_double::Source { image: src, x: sx, y: sy, width: sw, height: sh }, w, h)
+            } else {
+                mixed_sampling(sw, sh, w, h)
+            };
+            let correct_source = small_mixed || source_area > 16384 || (large_mixed && matches!(src.bpp, 1 | 4));
+            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, correct_source, sampling);
         }
         let mut xw = halftone_axis(sw, w);
         let mut yw = halftone_axis(sh, h);
@@ -2241,7 +2276,7 @@ impl Gdi {
     /// engine picks single source pixels (the one at the footprint's right edge on the
     /// shrinking axis).
     #[allow(clippy::too_many_arguments)]
-    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool, small_mixed: bool) -> Res<bool> {
+    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool, correct_source: bool, sampling: MixedSampling) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
         // MEASURED (mixed flip probes): mirrored mixed transfers are the unflipped output
@@ -2253,10 +2288,9 @@ impl Gdi {
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
-        let sampling = mixed_sampling(sw, sh, w, h);
         if sampling == MixedSampling::Point {
             let mut corrected = Vec::new();
-            if small_mixed {
+            if correct_source {
                 for row in 0..sh {
                     for col in 0..sw {
                         corrected.push(halftone_srcbytes(src, sxq(col), syq(row)));
@@ -2433,10 +2467,8 @@ impl Gdi {
                 }
             }
         }
-        // the despeckle is the small sources' first step: above 2,304 pixels the mild case
-        // is the plain reduced engine instead (MEASURED, issue #655)
-        if sampling == MixedSampling::FilterAfterDespeckle && swu.wrapping_mul(shu) <= 2304 {
-            if small_mixed {
+        if sampling == MixedSampling::FilterAfterDespeckle {
+            if correct_source {
                 despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
             } else {
                 halftone_despeckle(&mut rect, swu, shu);
@@ -2499,8 +2531,15 @@ impl Gdi {
         }
         // enlarge: a single 2D sum over both axes' taps at Q^2 scale, rounded half up at the end
         // (a mirrored transfer reverses the output sequence — the taps, not the reads)
-        let mut xt = halftone_enlarge_axis(sample_w, w);
-        let mut yt = halftone_enlarge_axis(sample_h, h);
+        let taps = |n, m| {
+            if swu.wrapping_mul(shu) > 2304 && n != m {
+                large_double::mixed_taps(n, m).ok_or(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC))
+            } else {
+                Ok(halftone_enlarge_axis(n, m))
+            }
+        };
+        let mut xt = taps(sample_w, w)?;
+        let mut yt = taps(sample_h, h)?;
         if flipx {
             xt.reverse();
         }

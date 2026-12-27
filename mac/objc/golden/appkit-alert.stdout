@@ -1,0 +1,50 @@
+launched
+step 1
+click behind with no sheet
+new: message [] informative [] style 0 buttons 1
+added: [OK] tag 1000 key 13, [Cancel] tag 1001
+begun: buttons 2
+first [OK] tag 1000 enabled 1
+after begin: attached 1 of alert 1 key sheet window key 0 main 1
+  sheet 1 parent 1 visible 1 title []
+behind pressed
+step 2
+later: attached 1 of alert 1 key sheet window key 0 main 1
+  sheet 1 parent 1 visible 1 title []
+_NSAlertPanel role AXSheet subrole nil title [nil] value [nil] label [alert]
+  NSImageCell role AXImage subrole nil title [nil] value [nil] label []
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [Message] label [nil]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [Hello, World!] label [nil]
+  _NSAlertButtonCell role AXButton subrole nil title [Cancel] value [nil] label [Cancel]
+  _NSAlertButtonCell role AXButton subrole nil title [OK] value [nil] label [OK]
+click behind the sheet
+performClick behind the sheet
+behind pressed
+behind pressed
+press behind the sheet 0
+close behind the sheet
+visible 1
+still: attached 1 of alert 1 key sheet window key 0 main 1
+  sheet 1 parent 1 visible 1 title []
+step 3
+press second
+handler 1001 attached 1
+after press: attached 0 of alert 0 key window window key 1 main 1
+step 4
+later: attached 0 of alert 0 key window window key 1 main 1
+new: message [] informative [] style 0 buttons 1
+begun: buttons 1
+first [OK] tag 0 enabled 1
+after begin: attached 1 of alert 1 key sheet window key 0 main 1
+  sheet 1 parent 1 visible 1 title []
+step 5
+_NSAlertPanel role AXSheet subrole nil title [nil] value [nil] label [alert]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [] label [nil]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [] label [nil]
+  _NSAlertButtonCell role AXButton subrole nil title [OK] value [nil] label [OK]
+press first
+handler 0 attached 1
+answered 0
+after press: attached 0 of alert 0 key window window key 1 main 1
+step 6
+later: attached 0 of alert 0 key window window key 1 main 1

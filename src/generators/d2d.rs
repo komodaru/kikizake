@@ -516,6 +516,9 @@ fn target(s: &mut String, r: &mut XorShift32) {
     writeln!(s, "case info-1\nd2target 8 4\nd2aa aliased\nd2xform 1 2 3 4 5 6\nd2tags 5 6\nd2info\nd2flush\nd2info\nend");
     writeln!(s, "case state-0\nd2target 8 4\nd2xform 2 0 0 2 1 1\nd2aa aliased\nd2tags 3 4\nd2state save\nd2xform 1 0 0 1 0 0\nd2aa per\nd2tags 0 0\nd2info\nd2state restore\nd2info\nend");
     writeln!(s, "case state-1\nd2target 8 4\nd2state restore\nd2info\nend");
+    writeln!(s, "case textaa-0\nd2target 8 4\nd2textaa get\nd2textaa 1\nd2textaa 2\nd2textaa 3\nd2textaa 0\nend");
+    writeln!(s, "case textaa-1\nd2target 8 4\nd2textaa 2\nd2state save\nd2textaa 3\nd2state restore\nd2textaa get\nend");
+    writeln!(s, "case textaa-2\nd2target 8 4\nd2textaa 1\nd2state restore\nd2textaa get\nend");
     // axis-aligned clips on fractions, both modes
     for i in 0..12 {
         let e = |r: &mut XorShift32, lo: i64, hi: i64| fmt(r.range(lo * 8, hi * 8) as f64 / 8.0);

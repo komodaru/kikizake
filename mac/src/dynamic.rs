@@ -8,7 +8,9 @@
 use std::cmp::Ordering;
 use std::collections::VecDeque;
 
+use crate::calendar::{self, Fields};
 use crate::macho::described;
+use crate::math;
 
 /// Where the file is put, before the slide.
 const BASE: u64 = 0x1_0000_0000;
@@ -17,6 +19,86 @@ const CODE: u64 = 0x800;
 const SLOTS: u64 = 0x1000;
 const LINKEDIT: u64 = 0x2000;
 const PAGE: u64 = 0x1000;
+
+/// The functions of libm that the cases call.
+#[derive(Clone, Copy, Debug)]
+enum Libm {
+    Fma,
+    Fmod,
+    Remainder,
+    Frexp,
+    Ldexp,
+    Scalbln,
+    Scalb,
+    Modf,
+    Nextafter,
+    Nexttoward,
+    Fdim,
+    Logb,
+}
+
+impl Libm {
+    const fn function(self) -> Function {
+        match self {
+            Libm::Fma => Function::Fma,
+            Libm::Fmod => Function::Fmod,
+            Libm::Remainder => Function::Remainder,
+            Libm::Frexp => Function::Frexp,
+            Libm::Ldexp => Function::Ldexp,
+            Libm::Scalbln => Function::Scalbln,
+            Libm::Scalb => Function::Scalb,
+            Libm::Modf => Function::Modf,
+            Libm::Nextafter => Function::Nextafter,
+            Libm::Nexttoward => Function::Nexttoward,
+            Libm::Fdim => Function::Fdim,
+            Libm::Logb => Function::Logb,
+        }
+    }
+}
+
+/// An argument behind a va_list.
+#[derive(Clone, Copy, Debug)]
+enum Argument {
+    Int(i64),
+    Double(u64),
+    Text(&'static str),
+    Null,
+}
+
+/// Where the arguments of a va_list lie: in the registers' save area (the general ones up to
+/// 48, the vector ones up to 176), and past it on the stack.
+#[derive(Clone, Copy)]
+struct Places {
+    general: u32,
+    vector: u32,
+    overflow: u32,
+}
+
+impl Places {
+    const fn start() -> Places {
+        Places { general: 8, vector: 48, overflow: 0 }
+    }
+
+    /// Takes the place of the next argument: its offset from the start of the save area.
+    const fn next(&mut self, argument: Argument) -> u32 {
+        let (register, size, end) = match argument {
+            Argument::Double(_) => (&mut self.vector, 16, 176),
+            Argument::Int(_) | Argument::Text(_) | Argument::Null => (&mut self.general, 8, 48),
+        };
+        if *register < end {
+            let at = *register;
+            *register = register.saturating_add(size);
+            at
+        } else {
+            let at = self.overflow.saturating_add(OVERFLOW_AREA);
+            self.overflow = self.overflow.saturating_add(8);
+            at
+        }
+    }
+}
+
+/// Where the arguments on the stack start, counted from the save area.
+const OVERFLOW_AREA: u32 = 192;
 
 /// What the slot of a function that `main` calls holds: libSystem's address of the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +136,40 @@ enum Function {
     Isatty,
     AssertRtn,
     Chkstk,
+    PthreadOnce,
+    KeyCreate,
+    SetSpecific,
+    GetSpecific,
+    Rand,
+    Environ,
+    Stat64,
+    Fstat64,
+    FopenExtended,
+    FdopenExtended,
+    Strerror,
+    Perror,
+    Time,
+    Gettimeofday,
+    Maskrune,
+    RuneLocale,
+    ChkstkDirect,
+    Gmtime,
+    Localtime,
+    Timegm,
+    Strftime,
+    Dirname,
+    Fma,
+    Fmod,
+    Remainder,
+    Frexp,
+    Ldexp,
+    Scalbln,
+    Scalb,
+    Modf,
+    Nextafter,
+    Nexttoward,
+    Fdim,
+    Logb,
     Puts,
     Putchar,
     Printf,
@@ -111,10 +227,14 @@ enum Function {
     Shutdown,
     Poll,
     Select,
+    Raise,
+    Setlocale,
+    Pathconf,
+    Vsnprintf,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 90] = [
+const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -148,6 +268,44 @@ const FUNCTIONS: [(Function, &str); 90] = [
     (Function::Isatty, "_isatty"),
     (Function::AssertRtn, "___assert_rtn"),
     (Function::Chkstk, "___chkstk_darwin"),
+    (Function::PthreadOnce, "_pthread_once"),
+    (Function::KeyCreate, "_pthread_key_create"),
+    (Function::SetSpecific, "_pthread_setspecific"),
+    (Function::GetSpecific, "_pthread_getspecific"),
+    (Function::Rand, "_rand"),
+    (Function::Environ, "_environ"),
+    (Function::Stat64, "_stat$INODE64"),
+    (Function::Fstat64, "_fstat$INODE64"),
+    (Function::FopenExtended, "_fopen$DARWIN_EXTSN"),
+    (Function::FdopenExtended, "_fdopen$DARWIN_EXTSN"),
+    (Function::Strerror, "_strerror"),
+    (Function::Perror, "_perror"),
+    (Function::Time, "_time"),
+    (Function::Gettimeofday, "_gettimeofday"),
+    (Function::Maskrune, "___maskrune"),
+    (Function::RuneLocale, "__DefaultRuneLocale"),
+    (Function::ChkstkDirect, "____chkstk_darwin"),
+    (Function::Gmtime, "_gmtime_r"),
+    (Function::Localtime, "_localtime_r"),
+    (Function::Timegm, "_timegm"),
+    (Function::Strftime, "_strftime"),
+    (Function::Dirname, "_dirname"),
+    (Function::Fma, "_fma"),
+    (Function::Fmod, "_fmod"),
+    (Function::Remainder, "_remainder"),
+    (Function::Frexp, "_frexp"),
+    (Function::Ldexp, "_ldexp"),
+    (Function::Scalbln, "_scalbln"),
+    (Function::Scalb, "_scalb"),
+    (Function::Modf, "_modf"),
+    (Function::Nextafter, "_nextafter"),
+    (Function::Nexttoward, "_nexttoward"),
+    (Function::Fdim, "_fdim"),
+    (Function::Logb, "_logb"),
+    (Function::Raise, "_raise"),
+    (Function::Setlocale, "_setlocale"),
+    (Function::Pathconf, "_pathconf"),
+    (Function::Vsnprintf, "_vsnprintf"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -207,18 +365,30 @@ const FUNCTIONS: [(Function, &str); 90] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 90;
-const MISSING_SLOT: u32 = 91;
-const SLOT_COUNT: usize = 92;
+const TEXT_SLOT: u32 = 128;
+const MISSING_SLOT: u32 = 129;
+const SLOT_COUNT: usize = 130;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
 /// The file that the steps of a stream open.
 const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
+const FILE_NAME: &str = "/private/tmp/kikizake-dynamic-stream";
 
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
 enum Step {
+    /// raise of this signal: print what it gave and errno, if it comes back
+    Raise(i32),
+    /// setlocale of the category to the name: print what it gave, and errno when that is NULL
+    Locale(i32, Option<&'static str>),
+    /// pathconf of the path and this name: print what it gave and errno
+    PathConf(&'static str, i32),
+    /// vsnprintf into this many bytes, of a va_list that stands after one argument: print the
+    /// text (which is here the C standard's), what it gave, and where the va_list stands
+    Va(&'static str, &'static [Argument], u8, &'static str),
+    /// a function of libm on the bits of its arguments, then errno
+    Math(Libm, u64, u64, u64),
     /// write(fd, the text)
     Write(u8),
     /// add RSP & 15 as `main` was entered
@@ -277,6 +447,51 @@ enum Step {
     Assertion(bool),
     /// ___chkstk_darwin of this many bytes: print RAX and RCX after it
     Probe(u32),
+    /// pthread_once twice with a function that prints: print what each call gave
+    Once,
+    /// two keys of pthread_key_create, their values, and a key that was never made
+    Keys,
+    /// keys until pthread_key_create fails: print how many were made and what it gave
+    AllKeys,
+    /// print rand
+    Random,
+    /// print whether environ is main's envp, and its first entry
+    Environ,
+    /// print what stat$INODE64 and fstat$INODE64 give and the size in each
+    Sizes,
+    /// print whether fopen$DARWIN_EXTSN of the file and fdopen$DARWIN_EXTSN of stdout give a stream
+    Extended,
+    /// print strerror of this number and errno after it
+    Describe(i8),
+    /// perror with this prefix, or with NULL, while errno is ENOENT
+    Complaint(Option<&'static str>),
+    /// time and gettimeofday: print whether they agree with each other and with the time of the
+    /// stream's file, which was just written, and print the zone
+    Clocks,
+    /// print the names and the invalid rune at the start of _DefaultRuneLocale
+    RuneHead,
+    /// print the 256 words of _DefaultRuneLocale from this offset
+    RuneWords(u32),
+    /// print what __maskrune gives of this character with every bit of the mask
+    Masked(i32),
+    /// ____chkstk_darwin of this many bytes: print RAX and RCX after it
+    ProbeDirect(u32),
+    /// gmtime_r (or localtime_r) of this time: print the fields, the offset, the zone and what
+    /// timegm makes of them
+    Broken(i64, bool),
+    /// timegm of these seconds, minutes, hours, day, month and year since 1900: print the time
+    /// and the fields it leaves
+    Normalized([i32; 6]),
+    /// the same, with errno after it
+    Refused([i32; 6]),
+    /// strftime of the gmtime_r of this time: print the text and the length
+    Dated(i64, &'static str),
+    /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff (mktime ignores it)
+    Sought(i64, i32),
+    /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
+    Cramped(u8),
+    /// print the dirname of the path, or of NULL
+    Parent(Option<&'static str>),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -632,7 +847,75 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 250] = [
+/// EOVERFLOW
+const OVERFLOW: i32 = 84;
+
+/// what the function of libm answers, and what it stores through its pointer
+fn libm(function: Libm, first: u64, second: u64, third: u64) -> (u64, u64) {
+    let [x, y, z] = [first, second, third].map(f64::from_bits);
+    let n = i64::from_le_bytes(second.to_le_bytes());
+    let value = match function {
+        Libm::Fma => x.mul_add(y, z),
+        Libm::Fmod => math::fmod(x, y),
+        Libm::Remainder => math::remainder(x, y),
+        Libm::Frexp => {
+            let (mantissa, exponent) = math::frexp(x);
+            let [a, b, c, d, ..] = exponent.to_le_bytes();
+            return (mantissa.to_bits(), u64::from(u32::from_le_bytes([a, b, c, d])));
+        }
+        Libm::Modf => {
+            let (fraction, whole) = math::modf(x);
+            return (fraction.to_bits(), whole.to_bits());
+        }
+        Libm::Ldexp | Libm::Scalbln => math::ldexp(x, n),
+        Libm::Scalb => math::scalb(x, y),
+        Libm::Nextafter => math::nextafter(x, y),
+        Libm::Nexttoward => {
+            let [low, high, ..] = third.to_le_bytes();
+            math::nexttoward(x, second, u16::from_le_bytes([low, high]))
+        }
+        Libm::Fdim => math::fdim(x, y),
+        Libm::Logb => math::logb(x),
+    };
+    (value.to_bits(), 0)
+}
+
+/// what pathconf of this file system answers, and errno
+fn path_conf(path: &str, name: i32) -> String {
+    let value = match (path, name) {
+        ("" | "/no/such", _) => return "-1,2;".to_owned(),
+        // (devfs)
+        ("/dev/null", 1) => Some(32767),
+        ("/dev/null", 2 | 3) => Some(1024),
+        ("/dev/null", 6) => Some(512),
+        ("/dev/null", 7) => Some(200_112),
+        ("/dev/null", 9 | 24) => Some(255),
+        ("/dev/null", 13 | 14 | 19 | 25) => Some(0),
+        ("/dev/null", 15..=17) => Some(1),
+        ("/dev/null", 20 | 22 | 23) => Some(4096),
+        ("/dev/null", 21) => Some(65536),
+        ("/dev/null", 26) => Some(31),
+        ("/dev/null", _) => None,
+        // (APFS, a directory or a regular file)
+        (_, 1) => Some(32767),
+        (_, 4 | 10 | 24) => Some(255),
+        (_, 5) => Some(1024),
+        (_, 6) => Some(512),
+        (_, 7 | 8) => Some(200_112),
+        (_, 11 | 14 | 19 | 25) => Some(0),
+        (_, 12 | 13 | 15..=17) => Some(1),
+        (_, 18 | 26) => Some(56),
+        (_, 20 | 22 | 23 | 27) => Some(4096),
+        (_, 21) => Some(65536),
+        _ => None,
+    };
+    match value {
+        Some(value) => format!("{value},0;"),
+        None => format!("-1,{EINVAL};"),
+    }
+}
+
+const CASES: [(&str, &[Step]); 378] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -662,6 +945,134 @@ const CASES: [(&str, &[Step]); 250] = [
     ("isatty", &[Step::Input("", 1), Step::Terminal(0), Step::Terminal(1), Step::Terminal(9), Step::Terminal(-1)]),
     ("assertion", &[Step::Join, Step::Puts, Step::Assertion(true)]),
     ("assertion_nameless", &[Step::Join, Step::Assertion(false)]),
+    ("once", &[Step::Once]),
+    ("keys", &[Step::Keys]),
+    ("keys_all", &[Step::AllKeys]),
+    ("rand", &[Step::Random, Step::Random, Step::Random, Step::Random]),
+    ("environ", &[Step::Environ]),
+    ("stat_inode64", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(65), Step::Fputc(66), Step::Fclose, Step::Sizes]),
+    ("extended", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Extended]),
+    ("strerror_0", &[Step::Describe(-1), Step::Describe(0), Step::Describe(1), Step::Describe(2), Step::Describe(3), Step::Describe(4), Step::Describe(5), Step::Describe(6), Step::Describe(7), Step::Describe(8), Step::Describe(9), Step::Describe(10), Step::Describe(11), Step::Describe(12)]),
+    ("strerror_1", &[Step::Describe(13), Step::Describe(14), Step::Describe(15), Step::Describe(16), Step::Describe(17), Step::Describe(18), Step::Describe(19), Step::Describe(20), Step::Describe(21), Step::Describe(22), Step::Describe(23), Step::Describe(24), Step::Describe(25), Step::Describe(26)]),
+    ("strerror_2", &[Step::Describe(27), Step::Describe(28), Step::Describe(29), Step::Describe(30), Step::Describe(31), Step::Describe(32), Step::Describe(33), Step::Describe(34), Step::Describe(35), Step::Describe(36), Step::Describe(37), Step::Describe(38), Step::Describe(39), Step::Describe(40)]),
+    ("strerror_3", &[Step::Describe(41), Step::Describe(42), Step::Describe(43), Step::Describe(44), Step::Describe(45), Step::Describe(46), Step::Describe(47), Step::Describe(48), Step::Describe(49), Step::Describe(50), Step::Describe(51), Step::Describe(52), Step::Describe(53), Step::Describe(54)]),
+    ("strerror_4", &[Step::Describe(55), Step::Describe(56), Step::Describe(57), Step::Describe(58), Step::Describe(59), Step::Describe(60), Step::Describe(61), Step::Describe(62), Step::Describe(63), Step::Describe(64), Step::Describe(65), Step::Describe(66), Step::Describe(67), Step::Describe(68)]),
+    ("strerror_5", &[Step::Describe(69), Step::Describe(70), Step::Describe(71), Step::Describe(72), Step::Describe(73), Step::Describe(74), Step::Describe(75), Step::Describe(76), Step::Describe(77), Step::Describe(78), Step::Describe(79), Step::Describe(80), Step::Describe(81), Step::Describe(82)]),
+    ("strerror_6", &[Step::Describe(83), Step::Describe(84), Step::Describe(85), Step::Describe(86), Step::Describe(87), Step::Describe(88), Step::Describe(89), Step::Describe(90), Step::Describe(91), Step::Describe(92), Step::Describe(93), Step::Describe(94), Step::Describe(95), Step::Describe(96)]),
+    ("strerror_7", &[Step::Describe(97), Step::Describe(98), Step::Describe(99), Step::Describe(100), Step::Describe(101), Step::Describe(102), Step::Describe(103), Step::Describe(104), Step::Describe(105), Step::Describe(106), Step::Describe(107), Step::Describe(108), Step::Describe(109)]),
+    ("perror", &[Step::Join, Step::Complaint(Some("x")), Step::Complaint(Some("")), Step::Complaint(None)]),
+    ("clocks", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Clocks]),
+    ("rune_head", &[Step::RuneHead]),
+    ("rune_types", &[Step::RuneWords(60)]),
+    ("rune_lower", &[Step::RuneWords(1084)]),
+    ("rune_upper", &[Step::RuneWords(2108)]),
+    ("maskrune", &[Step::Masked(0), Step::Masked(32), Step::Masked(65), Step::Masked(102), Step::Masked(127), Step::Masked(128), Step::Masked(160), Step::Masked(233), Step::Masked(255), Step::Masked(256), Step::Masked(0x3042), Step::Masked(-1)]),
+    ("chkstk_direct", &[Step::ProbeDirect(8), Step::ProbeDirect(9000)]),
+    ("gmtime_a", &[Step::Broken(0, false), Step::Broken(1, false), Step::Broken(-1, false), Step::Broken(951782400, false)]),
+    ("gmtime_b", &[Step::Broken(1609459199, false), Step::Broken(1735516800, false), Step::Broken(-2208988800, false), Step::Broken(253402300800, false)]),
+    ("localtime", &[Step::Broken(-62009366400, true), Step::Broken(2147483648, true), Step::Broken(0, true), Step::Broken(951782400, true)]),
+    ("timegm_a", &[Step::Normalized([0, 0, 0, 1, 0, 70]), Step::Normalized([61, 0, 0, 1, 0, 70]), Step::Normalized([0, 0, 25, 31, 11, 99])]),
+    ("timegm_b", &[Step::Normalized([0, 0, 0, 0, 2, 100]), Step::Normalized([-1, -1, -1, 1, 13, 101]), Step::Normalized([0, 0, 0, 400, -1, 124])]),
+    ("strftime_0", &[Step::Dated(1735516799, "%a %A %b %B %h"), Step::Dated(1735516799, "%c"), Step::Dated(1735516799, "%C %d %D %e %F %g %G"), Step::Dated(1735516799, "%H %I %j %k %l %m %M %n %p"), Step::Dated(1735516799, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_1", &[Step::Dated(1735516799, "%U %V %v %w %W %x %X"), Step::Dated(1735516799, "%y %Y %z %Z %% %+"), Step::Dated(1735516799, "%s %Ey %Od %q"), Step::Dated(1735516799, "plain %"), Step::Dated(1735516799, "")]),
+    ("strftime_2", &[Step::Dated(45296, "%a %A %b %B %h"), Step::Dated(45296, "%c"), Step::Dated(45296, "%C %d %D %e %F %g %G"), Step::Dated(45296, "%H %I %j %k %l %m %M %n %p"), Step::Dated(45296, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_3", &[Step::Dated(45296, "%U %V %v %w %W %x %X"), Step::Dated(45296, "%y %Y %z %Z %% %+"), Step::Dated(45296, "%s %Ey %Od %q"), Step::Dated(45296, "plain %"), Step::Dated(45296, "")]),
+    ("strftime_4", &[Step::Dated(-62009319600, "%a %A %b %B %h"), Step::Dated(-62009319600, "%c"), Step::Dated(-62009319600, "%C %d %D %e %F %g %G"), Step::Dated(-62009319600, "%H %I %j %k %l %m %M %n %p"), Step::Dated(-62009319600, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_5", &[Step::Dated(-62009319600, "%U %V %v %w %W %x %X"), Step::Dated(-62009319600, "%y %Y %z %Z %% %+"), Step::Dated(-62009319600, "%s %Ey %Od %q"), Step::Dated(-62009319600, "plain %"), Step::Dated(-62009319600, "")]),
+    ("strftime_weeks", &[Step::Dated(1609459200, "%G-W%V %g %U %W %j"), Step::Dated(1451606400, "%G-W%V %g %U %W %j"), Step::Dated(1388534400, "%G-W%V %g %U %W %j"), Step::Dated(1293840000, "%G-W%V %g %U %W %j"), Step::Dated(1262304000, "%G-W%V %g %U %W %j"), Step::Dated(1104537600, "%G-W%V %g %U %W %j"), Step::Dated(978220800, "%G-W%V %g %U %W %j")]),
+    ("strftime_cramped", &[Step::Cramped(11), Step::Cramped(10), Step::Cramped(4), Step::Cramped(0)]),
+    ("dirname", &[Step::Parent(None), Step::Parent(Some("")), Step::Parent(Some("/")), Step::Parent(Some("//")), Step::Parent(Some("a")), Step::Parent(Some("a/")), Step::Parent(Some("/a")), Step::Parent(Some("a/b")), Step::Parent(Some("/a//b//")), Step::Parent(Some("./x")), Step::Parent(Some("..")), Step::Parent(Some("a/b/c"))]),
+    ("timegm_early_0", &[Step::Refused([0, 0, 0, 1, 0, 0]), Step::Refused([-1, 0, 0, 1, 0, 0]), Step::Refused([59, 59, 23, 31, 11, -1]), Step::Refused([0, 0, 0, 1, 12, -1])]),
+    ("timegm_early_1", &[Step::Refused([0, 0, 0, 1, -1, 0]), Step::Refused([0, 0, 24, 31, 11, -1]), Step::Refused([0, 0, 0, 400, 0, -1]), Step::Refused([0, 0, 0, 1, 0, -1895])]),
+    ("timegm_errno", &[Step::Refused([0, 0, 0, 1, 0, 100]), Step::Refused([0, 0, 0, 1, 0, 70]), Step::Refused([0, 0, 0, 19, 0, 138]), Step::Refused([61, 0, 0, 1, 0, 1])]),
+    ("timegm_edge_a", &[Step::Refused([60, 59, 23, 31, 11, -1]), Step::Refused([-60, 0, 0, 1, 0, 0]), Step::Refused([0, 60, 23, 31, 11, -1]), Step::Refused([0, -1, 0, 1, 0, 0])]),
+    ("timegm_edge_b", &[Step::Refused([0, 0, 0, 1, 0, 2147483647]), Step::Refused([0, 0, 0, 1, 0, 2147481747]), Step::Refused([0, 0, 0, 1, 0, 2147481748]), Step::Refused([0, 0, 0, 1, 12, 2147481747])]),
+    ("timegm_edge_c", &[Step::Refused([0, 0, 0, 1, 12, 2147483647]), Step::Refused([61, 59, 23, 31, 11, -1]), Step::Refused([-3600, 0, 0, 1, 0, 0]), Step::Refused([-1, -1, 0, 1, 0, 0])]),
+    ("strftime_seconds", &[Step::Sought(1735516799, 0), Step::Sought(1735516799, 3600), Step::Sought(-62009319600, 0), Step::Sought(-2208988801, 0)]),
+    ("fma_0", &[Step::Math(Libm::Fma, 0x3FB999999999999A, 0x4024000000000000, 0xBFF0000000000000), Step::Math(Libm::Fma, 0x3FF8000000000000, 0x4000000000000000, 0x3FD0000000000000), Step::Math(Libm::Fma, 0x7FEFFFFFFFFFFFFF, 0x4000000000000000, 0xFFEFFFFFFFFFFFFF), Step::Math(Libm::Fma, 0x0000000000000001, 0x3FE0000000000000, 0x0000000000000001), Step::Math(Libm::Fma, 0x7FF0000000000000, 0, 0x3FF0000000000000), Step::Math(Libm::Fma, 0x7FF0000000000000, 0x3FF0000000000000, 0xFFF0000000000000), Step::Math(Libm::Fma, 0, 0xBFF0000000000000, 0), Step::Math(Libm::Fma, 0x8000000000000000, 0x3FF0000000000000, 0x8000000000000000)]),
+    ("fma_1", &[Step::Math(Libm::Fma, 0x7FF8000000000123, 0x3FF0000000000000, 0x3FF0000000000000), Step::Math(Libm::Fma, 0x3FF0000000000000, 0xFFF8000000000456, 0x3FF0000000000000), Step::Math(Libm::Fma, 0x3FF0000000000000, 0x3FF0000000000000, 0x7FF8000000000123), Step::Math(Libm::Fma, 0x7FF8000000000123, 0xFFF8000000000456, 0x7FF0000000000789), Step::Math(Libm::Fma, 0x7FF0000000000789, 0x3FF0000000000000, 0xFFF8000000000456), Step::Math(Libm::Fma, 0, 0x7FF0000000000000, 0x7FF8000000000123), Step::Math(Libm::Fma, 0x0010000000000000, 0x0010000000000000, 0x0010000000000000), Step::Math(Libm::Fma, 0x4008000000000000, 0x3FD5555555555555, 0xBFF0000000000000)]),
+    ("fmod_0", &[Step::Math(Libm::Fmod, 0x4016000000000000, 0x4000000000000000, 0), Step::Math(Libm::Fmod, 0xC016000000000000, 0x4000000000000000, 0), Step::Math(Libm::Fmod, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Libm::Fmod, 0x401C000000000000, 0x4000000000000000, 0), Step::Math(Libm::Fmod, 0x4014000000000000, 0x4000000000000000, 0), Step::Math(Libm::Fmod, 0x7E37E43C8800759C, 0x4008000000000000, 0), Step::Math(Libm::Fmod, 0x4018000000000000, 0xC008000000000000, 0), Step::Math(Libm::Fmod, 0xC018000000000000, 0x4008000000000000, 0)]),
+    ("fmod_1", &[Step::Math(Libm::Fmod, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Fmod, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Fmod, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Fmod, 0, 0x3FF0000000000000, 0), Step::Math(Libm::Fmod, 0x8000000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Fmod, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Libm::Fmod, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Libm::Fmod, 0x7FF8000000000123, 0xFFF8000000000456, 0)]),
+    ("fmod_2", &[Step::Math(Libm::Fmod, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Libm::Fmod, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Libm::Fmod, 0x7FEFFFFFFFFFFFFF, 0x00000000000017B8, 0), Step::Math(Libm::Fmod, 0x000FFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Libm::Fmod, 0x7FEFFFFFFFFFFFFF, 0x7FEFFFFFFFFFFFFF, 0), Step::Math(Libm::Fmod, 0x7FEAB36D48E1ACF0, 0x7FE1CCF385EBC8A0, 0), Step::Math(Libm::Fmod, 0x0000000000000003, 0x0000000000000002, 0), Step::Math(Libm::Fmod, 0x7FF0000000000000, 0, 0)]),
+    ("remainder_0", &[Step::Math(Libm::Remainder, 0x4016000000000000, 0x4000000000000000, 0), Step::Math(Libm::Remainder, 0xC016000000000000, 0x4000000000000000, 0), Step::Math(Libm::Remainder, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Libm::Remainder, 0x401C000000000000, 0x4000000000000000, 0), Step::Math(Libm::Remainder, 0x4014000000000000, 0x4000000000000000, 0), Step::Math(Libm::Remainder, 0x7E37E43C8800759C, 0x4008000000000000, 0), Step::Math(Libm::Remainder, 0x4018000000000000, 0xC008000000000000, 0), Step::Math(Libm::Remainder, 0xC018000000000000, 0x4008000000000000, 0)]),
+    ("remainder_1", &[Step::Math(Libm::Remainder, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Remainder, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Remainder, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Remainder, 0, 0x3FF0000000000000, 0), Step::Math(Libm::Remainder, 0x8000000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Remainder, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Libm::Remainder, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Libm::Remainder, 0x7FF8000000000123, 0xFFF8000000000456, 0)]),
+    ("remainder_2", &[Step::Math(Libm::Remainder, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Libm::Remainder, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Libm::Remainder, 0x7FEFFFFFFFFFFFFF, 0x00000000000017B8, 0), Step::Math(Libm::Remainder, 0x000FFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Libm::Remainder, 0x7FEFFFFFFFFFFFFF, 0x7FEFFFFFFFFFFFFF, 0), Step::Math(Libm::Remainder, 0x7FEAB36D48E1ACF0, 0x7FE1CCF385EBC8A0, 0), Step::Math(Libm::Remainder, 0x0000000000000003, 0x0000000000000002, 0), Step::Math(Libm::Remainder, 0x7FF0000000000000, 0, 0)]),
+    ("frexp_0", &[Step::Math(Libm::Frexp, 0, 0, 0), Step::Math(Libm::Frexp, 0x8000000000000000, 0, 0), Step::Math(Libm::Frexp, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Frexp, 0xC004000000000000, 0, 0), Step::Math(Libm::Frexp, 0x4020000000000000, 0, 0), Step::Math(Libm::Frexp, 0x0000000000000001, 0, 0), Step::Math(Libm::Frexp, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Libm::Frexp, 0x0010000000000000, 0, 0)]),
+    ("frexp_1", &[Step::Math(Libm::Frexp, 0x7FEFFFFFFFFFFFFF, 0, 0), Step::Math(Libm::Frexp, 0x7FF0000000000000, 0, 0), Step::Math(Libm::Frexp, 0xFFF0000000000000, 0, 0), Step::Math(Libm::Frexp, 0x7FF8000000000123, 0, 0), Step::Math(Libm::Frexp, 0xFFF8000000000456, 0, 0), Step::Math(Libm::Frexp, 0x7FF0000000000789, 0, 0), Step::Math(Libm::Frexp, 0x3FE8000000000000, 0, 0), Step::Math(Libm::Frexp, 0x800012688B70E62B, 0, 0)]),
+    ("modf_0", &[Step::Math(Libm::Modf, 0, 0, 0), Step::Math(Libm::Modf, 0x8000000000000000, 0, 0), Step::Math(Libm::Modf, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Modf, 0xC004000000000000, 0, 0), Step::Math(Libm::Modf, 0x4020000000000000, 0, 0), Step::Math(Libm::Modf, 0x0000000000000001, 0, 0), Step::Math(Libm::Modf, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Libm::Modf, 0x0010000000000000, 0, 0)]),
+    ("modf_1", &[Step::Math(Libm::Modf, 0xC00E000000000000, 0, 0), Step::Math(Libm::Modf, 0x4330000000000001, 0, 0), Step::Math(Libm::Modf, 0x7FF0000000000000, 0, 0), Step::Math(Libm::Modf, 0xFFF0000000000000, 0, 0), Step::Math(Libm::Modf, 0x7FF8000000000123, 0, 0), Step::Math(Libm::Modf, 0xFFF8000000000456, 0, 0), Step::Math(Libm::Modf, 0x7FF0000000000789, 0, 0), Step::Math(Libm::Modf, 0xBFD0000000000000, 0, 0)]),
+    ("logb_0", &[Step::Math(Libm::Logb, 0, 0, 0), Step::Math(Libm::Logb, 0x8000000000000000, 0, 0), Step::Math(Libm::Logb, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Logb, 0xC004000000000000, 0, 0), Step::Math(Libm::Logb, 0x4020000000000000, 0, 0), Step::Math(Libm::Logb, 0x0000000000000001, 0, 0), Step::Math(Libm::Logb, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Libm::Logb, 0x0010000000000000, 0, 0)]),
+    ("logb_1", &[Step::Math(Libm::Logb, 0x7FEFFFFFFFFFFFFF, 0, 0), Step::Math(Libm::Logb, 0x7FF0000000000000, 0, 0), Step::Math(Libm::Logb, 0xFFF0000000000000, 0, 0), Step::Math(Libm::Logb, 0x7FF8000000000123, 0, 0), Step::Math(Libm::Logb, 0xFFF8000000000456, 0, 0), Step::Math(Libm::Logb, 0x7FF0000000000789, 0, 0), Step::Math(Libm::Logb, 0x3FE8000000000000, 0, 0), Step::Math(Libm::Logb, 0x800012688B70E62B, 0, 0)]),
+    ("ldexp_0", &[Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0x0000000000000003, 0), Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCE, 0), Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Ldexp, 0x3FF8000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Ldexp, 0x4008000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Ldexp, 0x7FEFFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Libm::Ldexp, 0x7FEFFFFFFFFFFFFF, 0xFFFFFFFFFFFFF7CE, 0), Step::Math(Libm::Ldexp, 0x0000000000000001, 0x0000000000000831, 0)]),
+    ("ldexp_1", &[Step::Math(Libm::Ldexp, 0x0010000000000000, 0xFFFFFFFFFFFFFFFF, 0), Step::Math(Libm::Ldexp, 0x000FFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF, 0), Step::Math(Libm::Ldexp, 0x8000000000000000, 0x0000000000000005, 0), Step::Math(Libm::Ldexp, 0x7FF0000000000000, 0xFFFFFFFFFFFFFFFB, 0), Step::Math(Libm::Ldexp, 0x7FF8000000000123, 0x0000000000000003, 0), Step::Math(Libm::Ldexp, 0x7FF0000000000789, 0, 0), Step::Math(Libm::Ldexp, 0xBFF4000000000000, 0x0000000000000400, 0), Step::Math(Libm::Ldexp, 0x0000000000000001, 0xFFFFFFFFFFFFFFFF, 0)]),
+    ("ldexp_2", &[Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0x00000000000003FF, 0), Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0x0000000000000400, 0), Step::Math(Libm::Ldexp, 0x3FFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFC01, 0), Step::Math(Libm::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFEC78, 0)]),
+    ("scalbln_0", &[Step::Math(Libm::Scalbln, 0x3FF0000000000000, 0x0000000000000003, 0), Step::Math(Libm::Scalbln, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCE, 0), Step::Math(Libm::Scalbln, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Scalbln, 0x3FF8000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Scalbln, 0x4008000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Libm::Scalbln, 0x7FEFFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Libm::Scalbln, 0x7FEFFFFFFFFFFFFF, 0xFFFFFFFFFFFFF7CE, 0), Step::Math(Libm::Scalbln, 0x0000000000000001, 0x0000000000000831, 0)]),
+    ("scalbln_1", &[Step::Math(Libm::Scalbln, 0x3FF0000000000000, 0x0000010000000000, 0), Step::Math(Libm::Scalbln, 0x3FF0000000000000, 0xFFFFFF0000000000, 0), Step::Math(Libm::Scalbln, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0), Step::Math(Libm::Scalbln, 0x0000000000000001, 0x7FFFFFFFFFFFFFFF, 0)]),
+    ("scalb_0", &[Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x4008000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x3FE0000000000000, 0), Step::Math(Libm::Scalb, 0x4000000000000000, 0xBFF0000000000000, 0), Step::Math(Libm::Scalb, 0, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Libm::Scalb, 0xBFF0000000000000, 0x7FF0000000000000, 0)]),
+    ("scalb_1", &[Step::Math(Libm::Scalb, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Libm::Scalb, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Libm::Scalb, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x7E37E43C8800759C, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xFE37E43C8800759C, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0x3FE0000000000000, 0), Step::Math(Libm::Scalb, 0, 0x3FE0000000000000, 0)]),
+    ("nextafter_0", &[Step::Math(Libm::Nextafter, 0x3FF0000000000000, 0x4000000000000000, 0), Step::Math(Libm::Nextafter, 0x3FF0000000000000, 0, 0), Step::Math(Libm::Nextafter, 0xBFF0000000000000, 0, 0), Step::Math(Libm::Nextafter, 0, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0, 0xBFF0000000000000, 0), Step::Math(Libm::Nextafter, 0x8000000000000000, 0, 0), Step::Math(Libm::Nextafter, 0, 0x8000000000000000, 0), Step::Math(Libm::Nextafter, 0x3FF0000000000000, 0x3FF0000000000000, 0)]),
+    ("nextafter_1", &[Step::Math(Libm::Nextafter, 0x7FEFFFFFFFFFFFFF, 0x7FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x0000000000000001, 0, 0), Step::Math(Libm::Nextafter, 0x8000000000000001, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x0010000000000000, 0, 0), Step::Math(Libm::Nextafter, 0x000FFFFFFFFFFFFF, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x3FF0000000000000, 0xFFF8000000000456, 0)]),
+    ("nextafter_2", &[Step::Math(Libm::Nextafter, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Libm::Nextafter, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Libm::Nextafter, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Libm::Nextafter, 0xFFF0000000000000, 0, 0)]),
+    ("fdim_0", &[Step::Math(Libm::Fdim, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Libm::Fdim, 0x4008000000000000, 0x4014000000000000, 0), Step::Math(Libm::Fdim, 0x8000000000000000, 0, 0), Step::Math(Libm::Fdim, 0, 0x8000000000000000, 0), Step::Math(Libm::Fdim, 0x7FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Fdim, 0xFFF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Fdim, 0x7FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Libm::Fdim, 0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF, 0)]),
+    ("fdim_1", &[Step::Math(Libm::Fdim, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Libm::Fdim, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Libm::Fdim, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Libm::Fdim, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Libm::Fdim, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Libm::Fdim, 0x3FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Libm::Fdim, 0xFFF0000000000000, 0xFFF0000000000000, 0), Step::Math(Libm::Fdim, 0x0000000000000001, 0x000FFFFFFFFFFFFF, 0)]),
+    ("nexttoward_0", &[Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0x8000000000000001, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0xFFFFFFFFFFFFFFFF, 0x0000000000003FFE), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000004000), Step::Math(Libm::Nexttoward, 0, 0, 0x0000000000008000), Step::Math(Libm::Nexttoward, 0x8000000000000000, 0, 0), Step::Math(Libm::Nexttoward, 0, 0x0000000000000001, 0), Step::Math(Libm::Nexttoward, 0, 0x0000000000000001, 0x0000000000008000)]),
+    ("nexttoward_1", &[Step::Math(Libm::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x00000000000043FF), Step::Math(Libm::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Libm::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Libm::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x00000000000043FF), Step::Math(Libm::Nexttoward, 0xBFF0000000000000, 0x8000000000000001, 0x000000000000BFFF), Step::Math(Libm::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCD), Step::Math(Libm::Nexttoward, 0x0000000000000001, 0x8000000000000001, 0x0000000000003BCD), Step::Math(Libm::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCC)]),
+    ("nexttoward_2", &[Step::Math(Libm::Nexttoward, 0x7FF8000000000123, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0xC00000000002A800, 0x0000000000007FFF), Step::Math(Libm::Nexttoward, 0x7FF0000000000789, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x000000000000FFFF)]),
+    ("scalb_2", &[Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x400599999999999A, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xC00599999999999A, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x3FF8000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x4004000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xBFF8000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x3FE8000000000000, 0), Step::Math(Libm::Scalb, 0x4008000000000000, 0xBFE8000000000000, 0), Step::Math(Libm::Scalb, 0x0000000000000001, 0x3FE0000000000000, 0)]),
+    ("scalb_3", &[Step::Math(Libm::Scalb, 0, 0x7FF8000000000123, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0x7FF8000000000123, 0), Step::Math(Libm::Scalb, 0x8000000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0xFFF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0, 0xFFF0000000000000, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0x7FEFFFFFFFFFFFFF, 0x3FE0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x7FF0000000000789, 0)]),
+    ("raise_1", &[Step::Puts, Step::Write(1), Step::Raise(1), Step::Write(1)]),
+    ("raise_2", &[Step::Puts, Step::Write(1), Step::Raise(2), Step::Write(1)]),
+    ("raise_3", &[Step::Puts, Step::Write(1), Step::Raise(3), Step::Write(1)]),
+    ("raise_4", &[Step::Puts, Step::Write(1), Step::Raise(4), Step::Write(1)]),
+    ("raise_5", &[Step::Puts, Step::Write(1), Step::Raise(5), Step::Write(1)]),
+    ("raise_6", &[Step::Puts, Step::Write(1), Step::Raise(6), Step::Write(1)]),
+    ("raise_7", &[Step::Puts, Step::Write(1), Step::Raise(7), Step::Write(1)]),
+    ("raise_8", &[Step::Puts, Step::Write(1), Step::Raise(8), Step::Write(1)]),
+    ("raise_9", &[Step::Puts, Step::Write(1), Step::Raise(9), Step::Write(1)]),
+    ("raise_10", &[Step::Puts, Step::Write(1), Step::Raise(10), Step::Write(1)]),
+    ("raise_11", &[Step::Puts, Step::Write(1), Step::Raise(11), Step::Write(1)]),
+    ("raise_12", &[Step::Puts, Step::Write(1), Step::Raise(12), Step::Write(1)]),
+    ("raise_14", &[Step::Puts, Step::Write(1), Step::Raise(14), Step::Write(1)]),
+    ("raise_15", &[Step::Puts, Step::Write(1), Step::Raise(15), Step::Write(1)]),
+    ("raise_24", &[Step::Puts, Step::Write(1), Step::Raise(24), Step::Write(1)]),
+    ("raise_26", &[Step::Puts, Step::Write(1), Step::Raise(26), Step::Write(1)]),
+    ("raise_27", &[Step::Puts, Step::Write(1), Step::Raise(27), Step::Write(1)]),
+    ("raise_30", &[Step::Puts, Step::Write(1), Step::Raise(30), Step::Write(1)]),
+    ("raise_31", &[Step::Puts, Step::Write(1), Step::Raise(31), Step::Write(1)]),
+    ("raise_ignored", &[Step::Raise(0), Step::Raise(16), Step::Raise(19), Step::Raise(20), Step::Raise(23), Step::Raise(28), Step::Raise(29)]),
+    ("raise_invalid", &[Step::Raise(32), Step::Raise(-1), Step::Raise(1000)]),
+    ("setlocale_0", &[Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None), Step::Locale(1, Some("C")), Step::Locale(0, Some("POSIX")), Step::Locale(2, Some("C")), Step::Locale(6, Some(""))]),
+    ("setlocale_1", &[Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
+    ("pathconf_0", &[Step::PathConf("/", -1), Step::PathConf("/", 0), Step::PathConf("/", 1), Step::PathConf("/", 2), Step::PathConf("/", 3), Step::PathConf("/", 4), Step::PathConf("/", 5), Step::PathConf("/", 6)]),
+    ("pathconf_1", &[Step::PathConf("/", 7), Step::PathConf("/", 8), Step::PathConf("/", 9), Step::PathConf("/", 10), Step::PathConf("/", 11), Step::PathConf("/", 12), Step::PathConf("/", 13), Step::PathConf("/", 14)]),
+    ("pathconf_2", &[Step::PathConf("/", 15), Step::PathConf("/", 16), Step::PathConf("/", 17), Step::PathConf("/", 18), Step::PathConf("/", 19), Step::PathConf("/", 20), Step::PathConf("/", 21), Step::PathConf("/", 22)]),
+    ("pathconf_3", &[Step::PathConf("/", 23), Step::PathConf("/", 24), Step::PathConf("/", 25), Step::PathConf("/", 26), Step::PathConf("/", 27)]),
+    ("pathconf_other", &[Step::PathConf("/dev/null", 5), Step::PathConf("/dev/null", 4), Step::PathConf("/no/such", 5), Step::PathConf("", 5), Step::PathConf("/no/such", 0), Step::PathConf("/", 100), Step::PathConf("/usr", 5), Step::PathConf(".", 4)]),
+    ("va_ints", &[Step::Va("%d %ld %u", &[Argument::Int(-5), Argument::Int(1099511627776), Argument::Int(7)], 100, "-5 1099511627776 7"), Step::Va("%x|%5d|%-5d|", &[Argument::Int(255), Argument::Int(42), Argument::Int(42)], 100, "ff|   42|42   |"), Step::Va("%d%d%d%d%d%d%d%d", &[Argument::Int(1), Argument::Int(2), Argument::Int(3), Argument::Int(4), Argument::Int(5), Argument::Int(6), Argument::Int(7), Argument::Int(8)], 100, "12345678")]),
+    ("va_doubles", &[Step::Va("%.2f %f %g", &[Argument::Double(0x3FF8000000000000), Argument::Double(0xBFD0000000000000), Argument::Double(0x4415AF1D78B58C40)], 100, "1.50 -0.250000 1e+20"), Step::Va("%g%g%g%g%g%g%g%g%g%g", &[Argument::Double(0x0000000000000000), Argument::Double(0x3FF0000000000000), Argument::Double(0x4000000000000000), Argument::Double(0x4008000000000000), Argument::Double(0x4010000000000000), Argument::Double(0x4014000000000000), Argument::Double(0x4018000000000000), Argument::Double(0x401C000000000000), Argument::Double(0x4020000000000000), Argument::Double(0x4022000000000000)], 100, "0123456789")]),
+    ("va_mixed", &[Step::Va("%d %.1f %d %.1f %d %d %d %d %.1f %d", &[Argument::Int(1), Argument::Double(0x4000000000000000), Argument::Int(3), Argument::Double(0x4010000000000000), Argument::Int(5), Argument::Int(6), Argument::Int(7), Argument::Int(8), Argument::Double(0x4022000000000000), Argument::Int(10)], 100, "1 2.0 3 4.0 5 6 7 8 9.0 10")]),
+    ("va_texts", &[Step::Va("%s,%c,%s", &[Argument::Text("ab"), Argument::Int(122), Argument::Null], 100, "ab,z,(null)"), Step::Va("%10.4s|", &[Argument::Text("abcdefg")], 100, "      abcd|"), Step::Va("plain %%", &[], 100, "plain %")]),
+    ("va_cut", &[Step::Va("%d-%s", &[Argument::Int(123), Argument::Text("xyz")], 4, "123-xyz"), Step::Va("%d", &[Argument::Int(98765)], 0, "98765"), Step::Va("%s", &[Argument::Text("")], 1, "")]),
+    ("setlocale_2", &[Step::Locale(0, Some("POSIX")), Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None)]),
+    ("setlocale_3", &[Step::Locale(3, Some("POSIX")), Step::Locale(0, None), Step::Locale(3, None), Step::Locale(2, None), Step::Locale(3, Some("C")), Step::Locale(0, None)]),
+    ("setlocale_4", &[Step::Locale(2, Some("POSIX")), Step::Locale(0, None), Step::Locale(1, Some("POSIX")), Step::Locale(0, None), Step::Locale(0, Some("C")), Step::Locale(0, None)]),
+    ("setlocale_7", &[Step::Locale(1, Some("POSIX")), Step::Locale(2, Some("POSIX")), Step::Locale(3, Some("POSIX")), Step::Locale(4, Some("POSIX")), Step::Locale(5, Some("POSIX")), Step::Locale(6, Some("POSIX")), Step::Locale(0, None)]),
+    ("pathconf_device_0", &[Step::PathConf("/dev/null", 0), Step::PathConf("/dev/null", 1), Step::PathConf("/dev/null", 2), Step::PathConf("/dev/null", 3), Step::PathConf("/dev/null", 4), Step::PathConf("/dev/null", 5), Step::PathConf("/dev/null", 6), Step::PathConf("/dev/null", 7)]),
+    ("pathconf_device_1", &[Step::PathConf("/dev/null", 8), Step::PathConf("/dev/null", 9), Step::PathConf("/dev/null", 10), Step::PathConf("/dev/null", 11), Step::PathConf("/dev/null", 12), Step::PathConf("/dev/null", 13), Step::PathConf("/dev/null", 14), Step::PathConf("/dev/null", 15)]),
+    ("pathconf_device_2", &[Step::PathConf("/dev/null", 16), Step::PathConf("/dev/null", 17), Step::PathConf("/dev/null", 18), Step::PathConf("/dev/null", 19), Step::PathConf("/dev/null", 20), Step::PathConf("/dev/null", 21), Step::PathConf("/dev/null", 22), Step::PathConf("/dev/null", 23)]),
+    ("pathconf_device_3", &[Step::PathConf("/dev/null", 24), Step::PathConf("/dev/null", 25), Step::PathConf("/dev/null", 26), Step::PathConf("/dev/null", 27), Step::PathConf("/dev/null", 28), Step::PathConf("/dev/null", 29), Step::PathConf("/dev/null", 30), Step::PathConf("/dev/null", 31)]),
+    ("pathconf_device_4", &[Step::PathConf("/dev/null", 32), Step::PathConf("/dev/null", 33), Step::PathConf("/dev/null", 34), Step::PathConf("/dev/null", 35)]),
+    ("pathconf_file_0", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 0), Step::PathConf(FILE_NAME, 1), Step::PathConf(FILE_NAME, 2), Step::PathConf(FILE_NAME, 3), Step::PathConf(FILE_NAME, 4), Step::PathConf(FILE_NAME, 5), Step::PathConf(FILE_NAME, 6), Step::PathConf(FILE_NAME, 7)]),
+    ("pathconf_file_1", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 8), Step::PathConf(FILE_NAME, 9), Step::PathConf(FILE_NAME, 10), Step::PathConf(FILE_NAME, 11), Step::PathConf(FILE_NAME, 12), Step::PathConf(FILE_NAME, 13), Step::PathConf(FILE_NAME, 14), Step::PathConf(FILE_NAME, 15)]),
+    ("pathconf_file_2", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 16), Step::PathConf(FILE_NAME, 17), Step::PathConf(FILE_NAME, 18), Step::PathConf(FILE_NAME, 19), Step::PathConf(FILE_NAME, 20), Step::PathConf(FILE_NAME, 21), Step::PathConf(FILE_NAME, 22), Step::PathConf(FILE_NAME, 23)]),
+    ("pathconf_file_3", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 24), Step::PathConf(FILE_NAME, 25), Step::PathConf(FILE_NAME, 26), Step::PathConf(FILE_NAME, 27), Step::PathConf(FILE_NAME, 28), Step::PathConf(FILE_NAME, 29), Step::PathConf(FILE_NAME, 30), Step::PathConf(FILE_NAME, 31)]),
+    ("pathconf_file_4", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::PathConf(FILE_NAME, 32), Step::PathConf(FILE_NAME, 33), Step::PathConf(FILE_NAME, 34), Step::PathConf(FILE_NAME, 35)]),
+    ("pathconf_directory_0", &[Step::PathConf("/private/tmp", 0), Step::PathConf("/private/tmp", 1), Step::PathConf("/private/tmp", 2), Step::PathConf("/private/tmp", 3), Step::PathConf("/private/tmp", 4), Step::PathConf("/private/tmp", 5), Step::PathConf("/private/tmp", 6), Step::PathConf("/private/tmp", 7)]),
+    ("pathconf_directory_1", &[Step::PathConf("/private/tmp", 8), Step::PathConf("/private/tmp", 9), Step::PathConf("/private/tmp", 10), Step::PathConf("/private/tmp", 11), Step::PathConf("/private/tmp", 12), Step::PathConf("/private/tmp", 13), Step::PathConf("/private/tmp", 14), Step::PathConf("/private/tmp", 15)]),
+    ("pathconf_directory_2", &[Step::PathConf("/private/tmp", 16), Step::PathConf("/private/tmp", 17), Step::PathConf("/private/tmp", 18), Step::PathConf("/private/tmp", 19), Step::PathConf("/private/tmp", 20), Step::PathConf("/private/tmp", 21), Step::PathConf("/private/tmp", 22), Step::PathConf("/private/tmp", 23)]),
+    ("pathconf_directory_3", &[Step::PathConf("/private/tmp", 24), Step::PathConf("/private/tmp", 25), Step::PathConf("/private/tmp", 26), Step::PathConf("/private/tmp", 27), Step::PathConf("/private/tmp", 28), Step::PathConf("/private/tmp", 29), Step::PathConf("/private/tmp", 30), Step::PathConf("/private/tmp", 31)]),
+    ("pathconf_directory_4", &[Step::PathConf("/private/tmp", 32), Step::PathConf("/private/tmp", 33), Step::PathConf("/private/tmp", 34), Step::PathConf("/private/tmp", 35)]),
+    ("pathconf_root_more", &[Step::PathConf("/", 28), Step::PathConf("/", 29), Step::PathConf("/", 30), Step::PathConf("/", 31), Step::PathConf("/", 32), Step::PathConf("/", 33), Step::PathConf("/", 34), Step::PathConf("/", 35)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1051,6 +1462,260 @@ impl Code {
         self.put(&back.wrapping_neg().to_le_bytes());
         self.call(Function::Atexit);
         self.take();
+    }
+
+    /// printf whether RAX is not null
+    fn shown_whether_given(&mut self) {
+        self.put(&[0x31, 0xC9, 0x48, 0x85, 0xC0, 0x0F, 0x95, 0xC1, 0x89, 0xCE]); // xor ecx, ecx; test rax, rax; setne cl; mov esi, ecx
+        self.show(b"%d;");
+    }
+
+    /// printf what a function gave in EAX
+    fn shown_int(&mut self) {
+        self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+        self.show(b"%ld;");
+    }
+
+    /// Twice pthread_once of a control on the stack, with a function that lies behind a jump.
+    fn once(&mut self) {
+        let mut body = Code(Vec::new());
+        // (the place where the body will be, so that its slots are right)
+        let start = self.0.len().saturating_add(5);
+        body.0.resize(start, 0);
+        body.put(&[0x48, 0x83, 0xEC, 0x08]); // sub rsp, 8
+        body.text(0x3D, b"init");
+        body.call(Function::Puts);
+        body.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
+        let function = body.0.split_off(start);
+        self.put(&[0xE9]); // jmp past the function
+        self.put(&u32::try_from(function.len()).unwrap_or(u32::MAX).to_le_bytes());
+        let begins = self.0.len();
+        self.put(&function);
+        // sub rsp, 16; mov qword [rsp], PTHREAD_ONCE_INIT's signature; mov qword [rsp+8], 0
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x04, 0x24, 0xBA, 0xBC, 0xB1, 0x30, 0x48, 0xC7, 0x44, 0x24, 0x08, 0, 0, 0, 0]);
+        for _ in 0..2 {
+            self.put(&[0x48, 0x89, 0xE7, 0x48, 0x8D, 0x35]); // mov rdi, rsp; lea rsi, [rip - back]
+            let back = u32::try_from(self.0.len().saturating_add(4).saturating_sub(begins)).unwrap_or(u32::MAX);
+            self.put(&back.wrapping_neg().to_le_bytes());
+            self.call(Function::PthreadOnce);
+            self.shown_int();
+        }
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    /// pthread_getspecific of the key at `[rsp + at]`
+    fn value_of_key(&mut self, at: u8) {
+        self.put(&[0x48, 0x8B, 0x7C, 0x24, at]); // mov rdi, [rsp + at]
+        self.call(Function::GetSpecific);
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.show(b"%lx;");
+    }
+
+    /// pthread_setspecific of the key at `[rsp + at]`
+    fn set_key(&mut self, at: u8, value: u8) {
+        self.put(&[0x48, 0x8B, 0x7C, 0x24, at, 0xBE, value, 0, 0, 0]); // mov rdi, [rsp + at]; mov esi, value
+        self.call(Function::SetSpecific);
+        self.shown_int();
+    }
+
+    fn keys(&mut self) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        for at in [0, 8] {
+            self.put(&[0x48, 0x8D, 0x7C, 0x24, at, 0x31, 0xF6]); // lea rdi, [rsp + at]; xor esi, esi
+            self.call(Function::KeyCreate);
+            self.shown_int();
+        }
+        // xor eax, eax; mov rcx, [rsp]; cmp rcx, [rsp+8]; setne al; mov esi, eax
+        self.put(&[0x31, 0xC0, 0x48, 0x8B, 0x0C, 0x24, 0x48, 0x3B, 0x4C, 0x24, 0x08, 0x0F, 0x95, 0xC0, 0x89, 0xC6]);
+        self.show(b"%d;");
+        self.value_of_key(0);
+        self.set_key(0, 5);
+        self.set_key(8, 7);
+        self.value_of_key(0);
+        self.value_of_key(8);
+        self.put(&[0xBF, 0xA0, 0x86, 0x01, 0, 0xBE, 1, 0, 0, 0]); // mov edi, 100000; mov esi, 1
+        self.call(Function::SetSpecific);
+        self.shown_int();
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    fn all_keys(&mut self) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10, 0x31, 0xED]); // sub rsp, 16; xor ebp, ebp
+        let top = self.0.len();
+        self.put(&[0x48, 0x89, 0xE7, 0x31, 0xF6]); // mov rdi, rsp; xor esi, esi
+        self.call(Function::KeyCreate);
+        // test eax, eax; jne out; inc ebp; cmp ebp, 10000; jae out; jmp top
+        self.put(&[0x85, 0xC0, 0x75, 0x0C, 0xFF, 0xC5, 0x81, 0xFD, 0x10, 0x27, 0, 0, 0x73, 0x02, 0xEB, 0]);
+        let back = top.wrapping_sub(self.0.len()).to_le_bytes();
+        if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
+            *last = low;
+        }
+        self.put(&[0x89, 0x44, 0x24, 0x08, 0x89, 0xEE]); // out: mov [rsp+8], eax; mov esi, ebp
+        self.show(b"%d,");
+        self.put(&[0x8B, 0x74, 0x24, 0x08]); // mov esi, [rsp+8]
+        self.show(b"%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]); // add rsp, 16
+    }
+
+    fn sizes(&mut self) {
+        self.put(&[0x48, 0x81, 0xEC, 0xA0, 0, 0, 0]); // sub rsp, 160
+        self.text(0x3D, STREAM);
+        self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+        self.call(Function::Stat64);
+        self.shown_int();
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x60]); // mov rsi, [rsp + 96]: st_size
+        self.show(b"%ld;");
+        self.text(0x3D, STREAM);
+        self.put(&[0x31, 0xF6]); // xor esi, esi: O_RDONLY
+        self.call(Function::Open);
+        self.put(&[0x89, 0xC7, 0x48, 0x89, 0xE6]); // mov edi, eax; mov rsi, rsp
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x60, 0, 0, 0, 0]); // mov qword [rsp + 96], 0
+        self.call(Function::Fstat64);
+        self.shown_int();
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x60]);
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
+    }
+
+    /// printf 1 when the flags say so (the condition of SETcc), 0 when not
+    fn shown_condition(&mut self, set: u8) {
+        self.put(&[0x0F, set, 0xC1, 0x0F, 0xB6, 0xF1]); // setcc cl; movzx esi, cl
+        self.show(b"%d,");
+    }
+
+    fn clocks(&mut self) {
+        // sub rsp, 208: time's seconds at [rsp], the timeval at [rsp+16], the zone at [rsp+32],
+        // the stat of the file at [rsp+48]
+        self.put(&[0x48, 0x81, 0xEC, 0xD0, 0, 0, 0]);
+        self.text(0x3D, STREAM);
+        self.put(&[0x48, 0x8D, 0x74, 0x24, 0x30]); // lea rsi, [rsp+48]
+        self.call(Function::Stat64);
+        self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+        self.call(Function::Time);
+        self.put(&[0x48, 0x3B, 0x04, 0x24]); // cmp rax, [rsp]
+        self.shown_condition(0x94); // sete
+        // mov rax, [rsp]; sub rax, [rsp+96] (st_mtime); cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x04, 0x24, 0x48, 0x2B, 0x44, 0x24, 0x60, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x20, 0xFF, 0xFF, 0xFF, 0xFF]); // mov qword [rsp+32], -1
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x10, 0x48, 0x8D, 0x74, 0x24, 0x20]); // lea rdi, [rsp+16]; lea rsi, [rsp+32]
+        self.call(Function::Gettimeofday);
+        self.shown_int();
+        // mov rax, [rsp+16]; sub rax, [rsp]; cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x44, 0x24, 0x10, 0x48, 0x2B, 0x04, 0x24, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x81, 0x7C, 0x24, 0x18]); // cmp dword [rsp+24], 1000000
+        self.put(&1_000_000_u32.to_le_bytes());
+        self.shown_condition(0x92); // setb
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x20]); // mov rsi, [rsp+32]
+        self.show(b"%lx;");
+        self.put(&[0x48, 0x81, 0xC4, 0xD0, 0, 0, 0]); // add rsp, 208
+    }
+
+    /// mov rax, the address of _DefaultRuneLocale
+    fn rune_locale(&mut self) {
+        let at = (0_u32..).zip(FUNCTIONS).find(|(_, (known, _))| *known == Function::RuneLocale).map_or(MISSING_SLOT, |(at, _)| at);
+        self.slot(&[0x48, 0x8B, 0x05], at, &[]); // mov rax, [the slot]
+    }
+
+    /// printf of the magic (8 bytes), the encoding (a string) and the invalid rune
+    fn rune_head(&mut self) {
+        self.rune_locale();
+        self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+        self.show(b"%.8s,");
+        self.rune_locale();
+        self.put(&[0x48, 0x8D, 0x70, 0x08]); // lea rsi, [rax+8]
+        self.show(b"%.32s,");
+        self.rune_locale();
+        self.put(&[0x8B, 0x70, 0x38]); // mov esi, [rax+56]
+        self.show(b"%x;");
+    }
+
+    /// printf of the 256 words at `from` of _DefaultRuneLocale
+    fn rune_words(&mut self, from: u32) {
+        self.put(&[0x31, 0xED]); // xor ebp, ebp
+        let top = self.0.len();
+        self.rune_locale();
+        self.put(&[0x8B, 0xB4, 0xA8]); // mov esi, [rax + rbp * 4 + from]
+        self.put(&from.to_le_bytes());
+        self.show(b"%x,");
+        self.put(&[0xFF, 0xC5, 0x81, 0xFD, 0, 1, 0, 0, 0x72, 0]); // inc ebp; cmp ebp, 256; jb top
+        let back = top.wrapping_sub(self.0.len()).to_le_bytes();
+        if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
+            *last = low;
+        }
+    }
+
+    /// sub rsp, 256: the time at [rsp], the struct tm at [rsp+8], a buffer at [rsp+64]
+    fn calendar_room(&mut self) {
+        self.put(&[0x48, 0x81, 0xEC, 0, 1, 0, 0]);
+    }
+
+    /// mov rax, time; mov [rsp], rax; gmtime_r (or localtime_r) of them into [rsp+8]
+    fn fields_of(&mut self, time: i64, local: bool) {
+        self.put(&[0x48, 0xB8]);
+        self.put(&time.to_le_bytes());
+        self.put(&[0x48, 0x89, 0x04, 0x24, 0x48, 0x89, 0xE7, 0x48, 0x8D, 0x74, 0x24, 0x08]); // mov [rsp], rax; mov rdi, rsp; lea rsi, [rsp+8]
+        self.call(if local { Function::Localtime } else { Function::Gmtime });
+    }
+
+    /// printf of the int at [rsp+at]
+    fn shown_word(&mut self, at: u8) {
+        self.put(&[0x48, 0x63, 0x74, 0x24, at]); // movsxd rsi, dword [rsp+at]
+        self.show(b"%ld,");
+    }
+
+    /// timegm of [rsp+8], printed, then the nine fields
+    fn summed_and_shown(&mut self) {
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08]); // lea rdi, [rsp+8]
+        self.call(Function::Timegm);
+        self.put(&[0x48, 0x89, 0xC6]);
+        self.show(b"%ld:");
+        for at in 0..9_u8 {
+            self.shown_word(at.saturating_mul(4).saturating_add(8));
+        }
+    }
+
+    fn broken(&mut self, time: i64, local: bool) {
+        self.calendar_room();
+        self.fields_of(time, local);
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x30]); // mov rsi, [rsp+48]: tm_gmtoff
+        self.show(b"%ld,");
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x38]); // mov rsi, [rsp+56]: tm_zone
+        self.show(b"%s,");
+        self.summed_and_shown();
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]); // add rsp, 256
+    }
+
+    fn normalized(&mut self, fields: [i32; 6]) {
+        self.calendar_room();
+        // (the whole struct is 0 first: the day of the week and of the year are not read)
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08, 0x31, 0xC0, 0xB9, 7, 0, 0, 0, 0xF3, 0x48, 0xAB]); // lea rdi, [rsp+8]; xor eax, eax; mov ecx, 7; rep stosq
+        for (at, field) in (0_u8..).zip(fields) {
+            self.put(&[0xC7, 0x44, 0x24, at.saturating_mul(4).saturating_add(8)]); // mov dword [rsp+at], field
+            self.put(&field.to_le_bytes());
+        }
+        self.summed_and_shown();
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
+    }
+
+    fn dated(&mut self, time: i64, pattern: &str, size: u8, offset: i32) {
+        self.calendar_room();
+        self.fields_of(time, false);
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x30]); // mov qword [rsp+48], offset
+        self.put(&offset.to_le_bytes());
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40, 0xBE, size, 0, 0, 0]); // lea rdi, [rsp+64]; mov esi, size
+        self.text(0x15, pattern.as_bytes());
+        self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x08]); // lea rcx, [rsp+8]
+        self.call(Function::Strftime);
+        self.put(&[0x48, 0x89, 0x04, 0x24]); // mov [rsp], rax
+        // (the text is only there when it fitted)
+        self.put(&[0x48, 0x85, 0xC0, 0x75, 0x05, 0xC6, 0x44, 0x24, 0x40, 0x00]); // test rax, rax; jne +5; mov byte [rsp+64], 0
+        self.put(&[0x48, 0x8D, 0x74, 0x24, 0x40]); // lea rsi, [rsp+64]
+        self.show(b"[%s]");
+        self.put(&[0x48, 0x8B, 0x34, 0x24]); // mov rsi, [rsp]
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
     /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
@@ -1463,6 +2128,134 @@ impl Code {
     }
 
     /// printf(format, rsi)
+    /// errno = 0; the doubles in xmm0..2, the other arguments where the function takes them;
+    /// prints what came back, what was stored through the pointer, and errno
+    fn math(&mut self, function: Libm, first: u64, second: u64, third: u64) {
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+        self.put(&[0x48, 0x83, 0xEC, 0x20, 0x48, 0xC7, 0x04, 0x24, 0, 0, 0, 0]); // sub rsp, 32; mov qword [rsp], 0
+        for (register, value) in [(0xC0_u8, first), (0xC8, second), (0xD0, third)] {
+            self.put(&[0x48, 0xB8]); // mov rax, value
+            self.put(&value.to_le_bytes());
+            self.put(&[0x66, 0x48, 0x0F, 0x6E, register]); // movq xmm, rax
+        }
+        match function {
+            Libm::Frexp | Libm::Modf => self.put(&[0x48, 0x8D, 0x3C, 0x24]), // lea rdi, [rsp]
+            Libm::Ldexp | Libm::Scalbln => {
+                self.put(&[0x48, 0xBF]); // mov rdi, n
+                self.put(&second.to_le_bytes());
+            }
+            Libm::Nexttoward => {
+                self.put(&[0x48, 0xB8]);
+                self.put(&second.to_le_bytes());
+                self.put(&[0x48, 0x89, 0x04, 0x24, 0x48, 0xB8]); // mov [rsp], rax; mov rax, top
+                self.put(&third.to_le_bytes());
+                self.put(&[0x48, 0x89, 0x44, 0x24, 0x08]); // mov [rsp+8], rax
+            }
+            Libm::Fma | Libm::Fmod | Libm::Remainder | Libm::Scalb | Libm::Nextafter | Libm::Fdim | Libm::Logb => {}
+        }
+        self.call(function.function());
+        self.put(&[0x66, 0x0F, 0xD6, 0x44, 0x24, 0x10]); // movq [rsp+16], xmm0
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x08, 0x48, 0x8B, 0x74, 0x24, 0x10, 0x31, 0xD2]); // mov ecx, [rax]; mov rsi, [rsp+16]; xor edx, edx
+        if matches!(function, Libm::Frexp | Libm::Modf) {
+            self.put(&[0x48, 0x8B, 0x14, 0x24]); // mov rdx, [rsp]
+        }
+        self.show(b"%lx,%lx,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x20]);
+    }
+
+    /// mov [rsp + at], rax
+    fn keep(&mut self, at: u32) {
+        self.put(&[0x48, 0x89, 0x84, 0x24]);
+        self.put(&at.to_le_bytes());
+    }
+
+    fn raise(&mut self, signal: i32) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0, 0xBF]); // mov dword [rax], 0; mov edi, signal
+        self.put(&signal.to_le_bytes());
+        self.call(Function::Raise);
+        self.put(&[0x89, 0x04, 0x24]); // mov [rsp], eax
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x10, 0x8B, 0x34, 0x24]); // mov edx, [rax]; mov esi, [rsp]
+        self.show(b"%d,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    fn locale(&mut self, category: i32, name: Option<&str>) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]);
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        match name {
+            Some(name) => self.text(0x35, name.as_bytes()),
+            None => self.put(&[0x31, 0xF6]), // xor esi, esi
+        }
+        self.put(&[0xBF]); // mov edi, category
+        self.put(&category.to_le_bytes());
+        self.call(Function::Setlocale);
+        self.keep(0);
+        self.call(Function::Error);
+        // mov edx, [rax]; mov rsi, [rsp]; test rsi, rsi; je +2; xor edx, edx
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0x34, 0x24, 0x48, 0x85, 0xF6, 0x74, 0x02, 0x31, 0xD2]);
+        self.show(b"%s,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    fn path_conf(&mut self, path: &str, name: i32) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]);
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        self.text(0x3D, path.as_bytes());
+        self.put(&[0xBE]); // mov esi, name
+        self.put(&name.to_le_bytes());
+        self.call(Function::Pathconf);
+        self.keep(0);
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0x34, 0x24]); // mov edx, [rax]; mov rsi, [rsp]
+        self.show(b"%ld,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    /// The frame: the buffer at rsp, the va_list at rsp+128, the save area at rsp+256.
+    fn va(&mut self, pattern: &str, arguments: &[Argument], size: u8) {
+        self.put(&[0x48, 0x81, 0xEC, 0, 2, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 512; mov byte [rsp], 0
+        let mut places = Places::start();
+        for argument in arguments {
+            let at = places.next(*argument).saturating_add(256);
+            match *argument {
+                Argument::Int(value) => {
+                    self.put(&[0x48, 0xB8]); // mov rax, value
+                    self.put(&value.to_le_bytes());
+                }
+                Argument::Double(bits) => {
+                    self.put(&[0x48, 0xB8]);
+                    self.put(&bits.to_le_bytes());
+                }
+                Argument::Text(text) => self.text(0x05, text.as_bytes()),
+                Argument::Null => self.put(&[0x31, 0xC0]), // xor eax, eax
+            }
+            self.keep(at);
+        }
+        // mov dword [rsp+128], 8; mov dword [rsp+132], 48
+        self.put(&[0xC7, 0x84, 0x24, 128, 0, 0, 0, 8, 0, 0, 0, 0xC7, 0x84, 0x24, 132, 0, 0, 0, 48, 0, 0, 0]);
+        self.put(&[0x48, 0x8D, 0x84, 0x24, 0xC0, 0x01, 0, 0]); // lea rax, [rsp+448]
+        self.keep(136);
+        self.put(&[0x48, 0x8D, 0x84, 0x24, 0, 1, 0, 0]); // lea rax, [rsp+256]
+        self.keep(144);
+        self.put(&[0x48, 0x89, 0xE7, 0xBE, size, 0, 0, 0]); // mov rdi, rsp; mov esi, size
+        self.text(0x15, pattern.as_bytes());
+        self.put(&[0x48, 0x8D, 0x8C, 0x24, 128, 0, 0, 0]); // lea rcx, [rsp+128]
+        self.call(Function::Vsnprintf);
+        self.put(&[0x89, 0xC2, 0x48, 0x89, 0xE6]); // mov edx, eax; mov rsi, rsp
+        self.show(b"[%s]%d,");
+        // mov esi, [rsp+128]; mov edx, [rsp+132]; mov rcx, [rsp+136]; lea rax, [rsp+448]; sub rcx, rax
+        self.put(&[0x8B, 0xB4, 0x24, 128, 0, 0, 0, 0x8B, 0x94, 0x24, 132, 0, 0, 0, 0x48, 0x8B, 0x8C, 0x24, 136, 0, 0, 0, 0x48, 0x8D, 0x84, 0x24, 0xC0, 0x01, 0, 0, 0x48, 0x29, 0xC1]);
+        self.show(b"%u,%u,%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 2, 0, 0]);
+    }
+
     fn show(&mut self, format: &[u8]) {
         self.text(0x3D, format);
         self.put(&[0x31, 0xC0]);
@@ -1606,6 +2399,99 @@ impl Code {
                 self.call(Function::Getc);
                 self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
                 self.show(b"%ld;");
+            }
+            Step::Once => self.once(),
+            Step::Keys => self.keys(),
+            Step::AllKeys => self.all_keys(),
+            Step::Random => {
+                self.call(Function::Rand);
+                self.put(&[0x48, 0x63, 0xF0]); // movsxd rsi, eax
+                self.show(b"%ld;");
+            }
+            Step::Environ => {
+                self.stream(0x3D, Function::Environ);
+                self.put(&[0x31, 0xC0, 0x4C, 0x39, 0xF7, 0x0F, 0x94, 0xC0, 0x89, 0xC6]); // xor eax, eax; cmp rdi, r14; sete al; mov esi, eax
+                self.show(b"%d,");
+                self.stream(0x3D, Function::Environ);
+                self.put(&[0x48, 0x8B, 0x37]); // mov rsi, [rdi]
+                self.show(b"%lx;");
+            }
+            Step::Sizes => self.sizes(),
+            Step::Extended => {
+                self.text(0x3D, STREAM);
+                self.text(0x35, b"r");
+                self.call(Function::FopenExtended);
+                self.shown_whether_given();
+                self.edi(1);
+                self.text(0x35, b"w");
+                self.call(Function::FdopenExtended);
+                self.shown_whether_given();
+            }
+            Step::Describe(number) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                let [a, b, c, d] = i32::from(number).to_le_bytes();
+                self.put(&[0xBF, a, b, c, d]); // mov edi, number
+                self.call(Function::Strerror);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s,");
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Complaint(prefix) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 2, 0, 0, 0]); // mov dword [rax], ENOENT
+                match prefix {
+                    Some(prefix) => self.text(0x3D, prefix.as_bytes()),
+                    None => self.put(&[0x31, 0xFF]), // xor edi, edi
+                }
+                self.call(Function::Perror);
+            }
+            Step::Clocks => self.clocks(),
+            Step::RuneHead => self.rune_head(),
+            Step::RuneWords(from) => self.rune_words(from),
+            Step::Masked(character) => {
+                self.put(&[0xBF]);
+                self.put(&character.to_le_bytes()); // mov edi, character
+                self.put(&[0xBE, 0xFF, 0xFF, 0xFF, 0xFF]); // mov esi, -1
+                self.call(Function::Maskrune);
+                self.put(&[0x89, 0xC6]); // mov esi, eax
+                self.show(b"%x;");
+            }
+            Step::ProbeDirect(size) => {
+                self.put(&[0xB9, 0x34, 0x12, 0, 0, 0xB8]); // mov ecx, 0x1234; mov eax, size
+                self.put(&size.to_le_bytes());
+                self.call(Function::ChkstkDirect);
+                self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xCA]); // mov rsi, rax; mov rdx, rcx
+                self.show(b"%lx,%lx;");
+            }
+            Step::Broken(time, local) => self.broken(time, local),
+            Step::Normalized(fields) => self.normalized(fields),
+            Step::Math(function, first, second, third) => self.math(function, first, second, third),
+            Step::Raise(signal) => self.raise(signal),
+            Step::Locale(category, name) => self.locale(category, name),
+            Step::PathConf(path, name) => self.path_conf(path, name),
+            Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
+            Step::Refused(fields) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                self.normalized(fields);
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0),
+            Step::Sought(time, offset) => self.dated(time, "%s", 128, offset),
+            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0),
+            Step::Parent(path) => {
+                match path {
+                    Some(path) => self.text(0x3D, path.as_bytes()),
+                    None => self.put(&[0x31, 0xFF]), // xor edi, edi
+                }
+                self.call(Function::Dirname);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s;");
             }
             Step::Clear => {
                 self.stream_in();
@@ -2184,6 +3070,9 @@ struct Run {
     kept: bool,
     /// the entry that was put into envp
     environment: Option<&'static str>,
+    posix: [bool; 6],
+    /// what rand gave last, 0 before the first call
+    random: u64,
     /// what atexit was given, the last one last
     later: Vec<(&'static str, After)>,
     /// the stream's file, when it is there, and the open stream
@@ -2231,7 +3120,28 @@ const EEXIST: u32 = 17;
 const BUFFER: usize = 16384;
 const BIG_PIPE: usize = 65536;
 
+/// POSIX's dirname
+fn parent(path: &str) -> String {
+    let rooted = path.starts_with('/');
+    let trimmed = path.trim_end_matches('/');
+    let directory = trimmed.rsplit_once('/').map_or("", |(directory, _)| directory.trim_end_matches('/'));
+    match directory {
+        "" if rooted => "/".to_owned(),
+        "" => ".".to_owned(),
+        directory => directory.to_owned(),
+    }
+}
+
 const EBADF: u32 = 9;
+/// where the types start in _DefaultRuneLocale
+const RUNE_TYPES: u32 = 60;
+/// the 768 words of _DefaultRuneLocale from the types on (the types, the lower cases, the upper
+/// cases), in hex as macOS printed them
+const RUNES: &str = include_str!("runes.txt");
+/// macOS's sys_errlist, one message a line in the order of errno (data, not prose: ENOSYS's text
+/// reads like an excuse)
+const MESSAGES: &str = include_str!("errlist.txt");
+
 const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
@@ -2321,6 +3231,60 @@ impl Run {
     }
 
     /// One printf, whose arguments stdio takes as one piece per part.
+    /// timegm of these six fields: what it gives, then the nine fields, which are carried only
+    /// when it takes them. Gives errno: macOS leaves EOVERFLOW behind a call that succeeds
+    fn timegm(&mut self, [second, minute, hour, day, month, year]: [i32; 6]) -> i32 {
+        let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
+        if let Some(answer) = calendar::timegm(&fields) {
+            self.answered(answer, &calendar::broken_down(answer));
+            OVERFLOW
+        } else {
+            self.answered(-1, &fields);
+            0
+        }
+    }
+
+    /// what timegm gives for fields that gmtime_r made, then the nine fields
+    /// setlocale with an empty environment: which of the six categories (collate, ctype,
+    /// monetary, numeric, time, messages) were set to "POSIX" rather than "C"
+    fn locale_of(&mut self, category: i32, name: Option<&str>) -> String {
+        let invalid = format!("(null),{EINVAL};");
+        let Ok(category) = usize::try_from(category) else { return invalid };
+        if category > 6 {
+            return invalid;
+        }
+        if let Some(name) = name {
+            let posix = name == "POSIX";
+            match category.checked_sub(1) {
+                Some(at) => {
+                    if let Some(slot) = self.posix.get_mut(at) {
+                        *slot = posix;
+                    }
+                }
+                None => self.posix = [posix; 6],
+            }
+        }
+        let named = |posix: bool| if posix { "POSIX" } else { "C" };
+        let text = match category.checked_sub(1) {
+            Some(at) => named(self.posix.get(at).copied().unwrap_or(false)).to_owned(),
+            None if self.posix.iter().all(|posix| *posix == self.posix[0]) => named(self.posix[0]).to_owned(),
+            None => self.posix.map(named).join("/"),
+        };
+        format!("{text},0;")
+    }
+
+    fn shown_fields(&mut self, fields: &Fields) {
+        self.answered(calendar::timegm(fields).unwrap_or(-1), fields);
+    }
+
+    /// what a call answered, then the nine fields
+    fn answered(&mut self, answer: i64, fields: &Fields) {
+        self.printed(&format!("{answer}:"));
+        for field in [fields.second, fields.minute, fields.hour, fields.day, fields.month, fields.year.saturating_sub(1900), fields.weekday, fields.yearday, 0] {
+            self.printed(&format!("{field},"));
+        }
+    }
+
     fn printed(&mut self, text: &str) {
         self.print(text.as_bytes());
     }
@@ -2917,6 +3881,129 @@ impl Run {
             Step::GetByGetc => {
                 let value = self.pull(1).first().map_or(-1, |byte| i64::from(*byte));
                 self.printed(&format!("{value};"));
+            }
+            Step::Once => {
+                self.print(b"init\n");
+                self.printed("0;");
+                self.printed("0;");
+            }
+            // (the keys are new, their values are null until set, and a key never made is EINVAL)
+            Step::Keys => {
+                for text in ["0;", "0;", "1;", "0;", "0;", "0;", "5;", "7;", "22;"] {
+                    self.printed(text);
+                }
+            }
+            // (512 keys, less the ones macOS has for itself; EAGAIN after them)
+            Step::AllKeys => self.printed("510,35;"),
+            Step::Random => {
+                // (Park and Miller's generator, from 1)
+                self.random = self.random.max(1).wrapping_mul(16807) % 0x7FFF_FFFF;
+                self.printed(&format!("{};", self.random));
+            }
+            Step::Environ => {
+                self.printed("1,");
+                self.printed("0;");
+            }
+            Step::Sizes => {
+                let size = self.disk.as_ref().map_or(0, Vec::len);
+                for text in ["0;".to_owned(), format!("{size};"), "0;".to_owned(), format!("{size};")] {
+                    self.printed(&text);
+                }
+            }
+            Step::Extended => {
+                self.printed("1;");
+                self.printed("1;");
+            }
+            Step::Describe(number) => {
+                let known = usize::try_from(number).ok().and_then(|at| MESSAGES.lines().nth(at));
+                let error = if known.is_some() { 0 } else { EINVAL };
+                let text = known.map_or_else(|| format!("Unknown error: {number}"), str::to_owned);
+                self.errno = error;
+                self.printed(&format!("{text},{error};"));
+            }
+            Step::Complaint(prefix) => {
+                self.errno = ENOENT;
+                let line = match prefix {
+                    Some(prefix) if !prefix.is_empty() => format!("{prefix}: No such file or directory\n"),
+                    Some(_) | None => "No such file or directory\n".to_owned(),
+                };
+                self.write(2, line.as_bytes());
+            }
+            // (the zone of the kernel is 0)
+            Step::Clocks => {
+                for text in ["1,", "1,", "0;", "1,", "1,", "0;"] {
+                    self.printed(text);
+                }
+            }
+            Step::RuneHead => self.printed("RuneMagA,NONE,fffd;"),
+            Step::RuneWords(from) => {
+                let skipped = usize::try_from(from.saturating_sub(RUNE_TYPES) / 4).unwrap_or(usize::MAX);
+                for word in RUNES.split_whitespace().skip(skipped).take(256) {
+                    self.printed(&format!("{word},"));
+                }
+            }
+            Step::Masked(character) => {
+                let word = usize::try_from(character).ok().filter(|at| *at < 256).and_then(|at| RUNES.split_whitespace().nth(at));
+                self.printed(&format!("{};", word.unwrap_or("0")));
+            }
+            Step::ProbeDirect(size) => self.printed(&format!("{size:x},1234;")),
+            Step::Broken(time, _) => {
+                let fields = calendar::broken_down(time);
+                self.printed("0,");
+                self.printed("UTC,");
+                self.shown_fields(&fields);
+            }
+            Step::Normalized(fields) => {
+                self.timegm(fields);
+            }
+            Step::Dated(time, pattern) => {
+                let text = calendar::format_of(pattern, &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Raise(signal) => match signal {
+                // (the default action of these is to end the process, with what stdio holds lost)
+                1..=15 | 24..=27 | 30 | 31 => return Some(format!("signal {signal}")),
+                0 | 16 | 19 | 20 | 23 | 28 | 29 => self.printed("0,0;"),
+                _ => self.printed("-1,22;"),
+            },
+            Step::Locale(category, name) => {
+                let text = self.locale_of(category, name);
+                self.printed(&text);
+            }
+            Step::PathConf(path, name) => {
+                let text = path_conf(path, name);
+                self.printed(&text);
+            }
+            Step::Va(_, arguments, size, expected) => {
+                let mut places = Places::start();
+                for argument in arguments {
+                    places.next(*argument);
+                }
+                let kept = expected.len().min(usize::from(size).saturating_sub(1));
+                let shown = expected.get(..kept).unwrap_or_default();
+                self.printed(&format!("[{shown}]{},{},{},{};", expected.len(), places.general, places.vector, places.overflow));
+            }
+            Step::Math(function, first, second, third) => {
+                let (result, stored) = libm(function, first, second, third);
+                self.printed(&format!("{result:x},{stored:x},0;"));
+            }
+            Step::Refused(fields) => {
+                let errno = self.timegm(fields);
+                self.printed(&format!("{errno};"));
+            }
+            Step::Sought(time, _) => {
+                let text = calendar::format_of("%s", &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Cramped(size) => {
+                let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));
+                let fits = text.len() < usize::from(size);
+                let shown = if fits { text.as_str() } else { "" };
+                self.printed(&format!("[{shown}]{};", if fits { text.len() } else { 0 }));
+            }
+            Step::Parent(path) => {
+                let text = parent(path.unwrap_or_default());
+                self.printed(&format!("{text};"));
             }
             Step::Clear => {
                 if let Some(stream) = self.stream.as_mut() {
@@ -3629,7 +4716,7 @@ fn read(text: &[u8], base: u32) -> Read {
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
     let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
-    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
+    let mut run = Run { shown: Vec::new(), status: 0, errno: 0, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
     let mut line = end.unwrap_or_else(|| run.exit(run.status));
