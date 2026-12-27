@@ -508,6 +508,9 @@ enum Step {
     Dated(i64, &'static str),
     /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff (mktime ignores it)
     Sought(i64, i32),
+    /// strftime of "%Z|%z" of the gmtime_r of time 0, with this tm_isdst and tm_gmtoff, and
+    /// tm_zone as gmtime_r left it (true) or NULL (false): print the text and the length
+    Zoned(i32, i32, bool),
     /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
     Cramped(u8),
     /// print the dirname of the path, or of NULL
@@ -983,7 +986,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 540] = [
+static CASES: [(&str, &[Step]); 542] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1047,6 +1050,8 @@ static CASES: [(&str, &[Step]); 540] = [
     ("strftime_3", &[Step::Dated(45296, "%U %V %v %w %W %x %X"), Step::Dated(45296, "%y %Y %z %Z %% %+"), Step::Dated(45296, "%s %Ey %Od %q"), Step::Dated(45296, "plain %"), Step::Dated(45296, "")]),
     ("strftime_4", &[Step::Dated(-62009319600, "%a %A %b %B %h"), Step::Dated(-62009319600, "%c"), Step::Dated(-62009319600, "%C %d %D %e %F %g %G"), Step::Dated(-62009319600, "%H %I %j %k %l %m %M %n %p"), Step::Dated(-62009319600, "%r|%R|%S|%t|%T|%u")]),
     ("strftime_5", &[Step::Dated(-62009319600, "%U %V %v %w %W %x %X"), Step::Dated(-62009319600, "%y %Y %z %Z %% %+"), Step::Dated(-62009319600, "%s %Ey %Od %q"), Step::Dated(-62009319600, "plain %"), Step::Dated(-62009319600, "")]),
+    ("strftime_zoneless", &[Step::Zoned(0, 3600, false), Step::Zoned(1, 3600, false), Step::Zoned(-1, 3600, false), Step::Zoned(2, 3600, false)]),
+    ("strftime_offsets", &[Step::Zoned(0, 0, true), Step::Zoned(0, 3600, true), Step::Zoned(0, -19800, true), Step::Zoned(1, 3600, true), Step::Zoned(-1, 3600, true), Step::Zoned(0, -19800, false), Step::Zoned(1, 0, false)]),
     ("strftime_weeks", &[Step::Dated(1609459200, "%G-W%V %g %U %W %j"), Step::Dated(1451606400, "%G-W%V %g %U %W %j"), Step::Dated(1388534400, "%G-W%V %g %U %W %j"), Step::Dated(1293840000, "%G-W%V %g %U %W %j"), Step::Dated(1262304000, "%G-W%V %g %U %W %j"), Step::Dated(1104537600, "%G-W%V %g %U %W %j"), Step::Dated(978220800, "%G-W%V %g %U %W %j")]),
     ("strftime_cramped", &[Step::Cramped(11), Step::Cramped(10), Step::Cramped(4), Step::Cramped(0)]),
     ("dirname", &[Step::Parent(None), Step::Parent(Some("")), Step::Parent(Some("/")), Step::Parent(Some("//")), Step::Parent(Some("a")), Step::Parent(Some("a/")), Step::Parent(Some("/a")), Step::Parent(Some("a/b")), Step::Parent(Some("/a//b//")), Step::Parent(Some("./x")), Step::Parent(Some("..")), Step::Parent(Some("a/b/c"))]),
@@ -1950,11 +1955,18 @@ impl Code {
         self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
-    fn dated(&mut self, time: i64, pattern: &str, size: u8, offset: i32) {
+    fn dated(&mut self, time: i64, pattern: &str, size: u8, offset: i32, zoned: Option<(i32, bool)>) {
         self.calendar_room();
         self.fields_of(time, false);
         self.put(&[0x48, 0xC7, 0x44, 0x24, 0x30]); // mov qword [rsp+48], offset
         self.put(&offset.to_le_bytes());
+        if let Some((isdst, named)) = zoned {
+            if !named {
+                self.put(&[0x48, 0xC7, 0x44, 0x24, 0x38, 0, 0, 0, 0]); // mov qword [rsp+56], 0
+            }
+            self.put(&[0xC7, 0x44, 0x24, 0x28]); // mov dword [rsp+40], isdst
+            self.put(&isdst.to_le_bytes());
+        }
         self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40, 0xBE, size, 0, 0, 0]); // lea rdi, [rsp+64]; mov esi, size
         self.text(0x15, pattern.as_bytes());
         self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x08]); // lea rcx, [rsp+8]
@@ -2762,9 +2774,10 @@ impl Code {
                 self.put(&[0x8B, 0x30]); // mov esi, [rax]
                 self.show(b"%d;");
             }
-            Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0),
-            Step::Sought(time, offset) => self.dated(time, "%s", 128, offset),
-            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0),
+            Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0, None),
+            Step::Sought(time, offset) => self.dated(time, "%s", 128, offset, None),
+            Step::Zoned(isdst, offset, named) => self.dated(0, "%Z|%z", 128, offset, Some((isdst, named))),
+            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0, None),
             Step::Parent(path) => {
                 match path {
                     Some(path) => self.text(0x3D, path.as_bytes()),
@@ -4359,6 +4372,17 @@ impl Run {
             }
             Step::Sought(time, _) => {
                 let text = calendar::format_of("%s", &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Zoned(isdst, _, named) => {
+                // (%Z is tm_zone, or else tzname[tm_isdst != 0]; %z is of the local zone, not of
+                // tm_gmtoff; a negative tm_isdst writes neither of those two)
+                let zone = match (named, isdst) {
+                    (true, _) | (false, 0) => "UTC",
+                    (false, ..0) => "",
+                    (false, 1..) => "   ",
+                };
+                let text = format!("{zone}|{}", if isdst < 0 { "" } else { "+0000" });
                 self.printed(&format!("[{text}]{};", text.len()));
             }
             Step::Cramped(size) => {
