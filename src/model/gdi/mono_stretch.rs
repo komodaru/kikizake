@@ -177,7 +177,8 @@ fn gray_rgb(rgb: u32) -> Option<u8> {
     u8::try_from(red.wrapping_add(green).wrapping_add(blue) >> 8).ok()
 }
 
-pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest: &Surf, (x, y, w, h): (i32, i32, i32, i32)) -> Option<(i32, i32, Surf)> {
+pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), target: &super::Slot, (x, y, w, h): (i32, i32, i32, i32)) -> Option<(i32, i32, Surf)> {
+    let dest = &target.s;
     // A solid 7 and a solid 14 light 180 positions each. A checker
     // with black distinguishes their gray bytes before filtering.
     const VGA_GRAY: [u8; 16] = [0, 29, 58, 87, 11, 40, 69, 178, 99, 76, 150, 226, 29, 105, 179, 255];
@@ -204,13 +205,15 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
     let paletted = !src.ddb && matches!(src.bpp, 4 | 8) && mono(dest)
         && (sw, sh) != (w, h) && src.pal == super::default_palette(src.bpp);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
-    let truecolor = !src.ddb && matches!(src.bpp, 24 | 32) && !src.f565 && mono(dest) && (sw, sh) != (w, h);
+    let reversed = !dest.ddb && dest.bpp == 1 && dest.pal == [0xffffff, 0];
+    let truecolor = !src.ddb && matches!(src.bpp, 24 | 32) && !src.f565
+        && (mono(dest) || reversed) && (sw, sh) != (w, h);
     let large_mixed = truecolor && sw.saturating_mul(sh) > 2304
         && [sw, sh, w, h].iter().all(|v| (1..=1024).contains(v))
         && ((sw > w && h > sh) || (sh > h && w > sw));
     let small = [sw, sh, w, h].iter().all(|v| (1..=12).contains(v));
-    if !(large_mixed || (small && (truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb)))))
-        || x >= 16 || y >= 16 || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
+    if !(large_mixed || (small && !reversed && (truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb)))))
+        || (!large_mixed && (x >= 16 || y >= 16)) || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
         || x >= dest.w || y >= dest.h
     {
         return None;
@@ -300,6 +303,7 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
             pixels.get(pos).map_or(0, |p| i64::from(p[0]))
         }));
     }
+    let (tx, ty) = if large_mixed { (x.wrapping_sub(target.org.0), y.wrapping_sub(target.org.1)) } else { (x, y) };
     let last = if rgb { Pass::Byte } else { Pass::TwelveBits };
     let mut out = Surf::new(w, h, dest.bpp, dest.f565, true, dest.pal.clone());
     for u in 0..du {
@@ -317,7 +321,7 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
             let pixel = if rgb {
                 super::halftone_destbytes(dest, [u8::try_from(value).ok()?; 3], x.wrapping_add(i), y.wrapping_add(j))
             } else {
-                u32::from(value >= threshold(x.wrapping_add(i), y.wrapping_add(j)))
+                u32::from((value >= threshold(tx.wrapping_add(i), ty.wrapping_add(j))) ^ reversed)
             };
             out.set(i, j, pixel);
         }
