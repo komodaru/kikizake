@@ -825,3 +825,283 @@ fn gdi_bitmaps_dibs_and_palettes_execute() {
         }
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_rounds_translation_and_rebuilds_bands() {
+    // Integer multiples of 2^-24 cover both the coarse grid and values beside half pixels.
+    let unit = 1 << 24;
+    let round = |v: i32| v.signum() * ((v.abs() + unit / 2) / unit);
+    let grid = (-129..=129).map(|i| i * (unit / 64));
+    let near = (-8_i32..=8).map(|i| (if i < 0 { -unit / 2 } else { unit / 2 }) + i.abs() - 4);
+    for step in 0..=1 {
+        for tail in 0..=2 {
+            for x in [-3, 0, 3] {
+                let right = x + 2 + step;
+                let points = [
+                    (x, -2), (x + 2, -2), (x + 2, -1), (right, -1),
+                    (right, 2), (x, 2), (x, -2), (x, 2 + tail),
+                ].map(|(x, y)| POINT { x, y });
+                unsafe {
+                    let src = wg::CreatePolygonRgn(points.as_ptr(), 8, wg::ALTERNATE as i32);
+                    assert!(!src.is_null());
+                    let size = wg::GetRegionData(src, 0, std::ptr::null_mut());
+                    assert_ne!(size, 0);
+                    let mut data = vec![0u32; (size as usize).div_ceil(4)];
+                    let raw = data.as_mut_ptr().cast();
+                    assert_eq!(wg::GetRegionData(src, size, raw), size);
+                    assert_ne!(wg::DeleteObject(src.cast()), 0);
+                    let top = wg::CreateRectRgn(x, -2, x + 2, -1);
+                    let bottom = wg::CreateRectRgn(x, -1, right, 2);
+                    assert!(!top.is_null() && !bottom.is_null());
+                    assert_eq!(wg::CombineRgn(top, top, bottom, wg::RGN_OR), 2 + step);
+                    assert_ne!(wg::DeleteObject(bottom.cast()), 0);
+                    for i in grid.clone().chain(near.clone()) {
+                        for (a, b) in [(i, 0), (0, -i), (i, -i)] {
+                            let m = wg::XFORM {
+                                eM11: 1.0, eM12: 0.0, eM21: 0.0, eM22: 1.0,
+                                eDx: a as f32 / unit as f32, eDy: b as f32 / unit as f32,
+                            };
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            assert!(!dst.is_null());
+                            let mut bounds = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+                            assert_eq!(wg::GetRgnBox(dst, &raw mut bounds), 2 + step);
+                            let (dx, dy) = (round(a), round(b));
+                            assert_eq!(
+                                (bounds.left, bounds.top, bounds.right, bounds.bottom),
+                                (x + dx, -2 + dy, right + dx, 2 + dy),
+                                "step={step} tail={tail} x={x} a={a} b={b}"
+                            );
+                            assert_eq!(wg::OffsetRgn(dst, -dx, -dy), 2 + step);
+                            assert_ne!(wg::EqualRgn(dst, top), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                    assert_ne!(wg::DeleteObject(top.cast()), 0);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_scales_edges_before_adding_integer_translation() {
+    for left in -5..=5 {
+        for width in 1..=4 {
+            for asymmetric in [false, true] {
+                let right = left + width;
+                let (top, bottom) = if asymmetric { (-left - 1, 4 - left - width) } else { (left, right) };
+                unsafe {
+                    let src = wg::CreateRectRgn(left, top, right, bottom);
+                    assert!(!src.is_null());
+                    let mut data = [0u32; 12];
+                    let raw = data.as_mut_ptr().cast();
+                    let size = std::mem::size_of_val(&data) as u32;
+                    assert_eq!(wg::GetRegionData(src, size, raw), size);
+                    assert_ne!(wg::DeleteObject(src.cast()), 0);
+                    for sx in (-64_i32..=64).filter(|&s| s != 0) {
+                        let sy = if asymmetric { sx - sx.signum() * 131 } else { sx };
+                        let delta = if asymmetric { 3 } else { 2 };
+                        for i in [-delta, 0, delta] {
+                            let m = wg::XFORM {
+                                eM11: sx as f32 / 64.0, eM12: 0.0, eM21: 0.0,
+                                eM22: sy as f32 / 64.0, eDx: i as f32 / 4.0, eDy: -i as f32 / 4.0,
+                            };
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            assert!(!dst.is_null());
+                            let expected = wg::CreateRectRgn(
+                                region_edge(left * sx, i), region_edge(top * sy, -i),
+                                region_edge(right * sx, i), region_edge(bottom * sy, -i),
+                            );
+                            assert!(!expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{left} {width} {sx} {sy} {i}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+fn region_edge(v: i32, shift: i32) -> i32 {
+    // The linear part is in 64ths and the translation in quarters.
+    // Round to sixteenths away from zero at ties, then half pixels upward.
+    let fixed = v.signum() * ((v.abs() + 2) / 4);
+    (fixed + 8).div_euclid(16) + shift.signum() * ((shift.abs() + 2) / 4)
+}
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_transforms_all_four_corners() {
+    for left in -2..=2 {
+        for width in 1..=4 {
+            let right = left + width;
+            let corners = [(left, -1), (right, -1), (right, 3), (left, 3)];
+            unsafe {
+                let src = wg::CreateRectRgn(left, -1, right, 3);
+                assert!(!src.is_null());
+                let mut data = [0u32; 12];
+                let size = std::mem::size_of_val(&data) as u32;
+                let raw = data.as_mut_ptr().cast();
+                assert_eq!(wg::GetRegionData(src, size, raw), size);
+                assert_ne!(wg::DeleteObject(src.cast()), 0);
+                for s in (-64..=64).filter(|&v| v != 0) {
+                    for (a, b, c) in [(64, 0, -s), (64, s, 0), (0, s, -s), (64, s, -s)] {
+                        for i in [-2, 0, 2] {
+                            if i != 0 && s % 16 != 0 {
+                                continue;
+                            }
+                            let m = wg::XFORM {
+                                eM11: a as f32 / 64.0, eM12: b as f32 / 64.0,
+                                eM21: c as f32 / 64.0, eM22: a as f32 / 64.0,
+                                eDx: i as f32 / 4.0, eDy: -i as f32 / 4.0,
+                            };
+                            let points = corners.map(|(x, y)| POINT {
+                                x: region_edge(a * x + c * y, i),
+                                y: region_edge(b * x + a * y, -i),
+                            });
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            let expected = wg::CreatePolygonRgn(points.as_ptr(), 4, wg::ALTERNATE as i32);
+                            assert!(!dst.is_null() && !expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{left} {width} {a} {b} {c} {i}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_transforms_the_outline_of_adjacent_bands() {
+    for x in -2..=2 {
+        for width in 1..=4 {
+            for dx in -1..=1 {
+                let r = x + width;
+                let outline = [
+                    (x, -2), (r, -2), (r, 1), (r + 1, 1), (r + 1, 3), (x + dx, 3),
+                    (x + dx, 1), (x, 1),
+                ];
+                // A straight left edge has no corner where the two bands meet.
+                let count = if dx == 0 { 6 } else { 8 };
+                unsafe {
+                    let top = wg::CreateRectRgn(x, -2, r, 1);
+                    let bottom = wg::CreateRectRgn(x + dx, 1, r + 1, 3);
+                    assert!(!top.is_null() && !bottom.is_null());
+                    assert_eq!(wg::CombineRgn(top, top, bottom, wg::RGN_OR), 3);
+                    assert_ne!(wg::DeleteObject(bottom.cast()), 0);
+                    let mut data = [0u32; 16];
+                    let size = std::mem::size_of_val(&data) as u32;
+                    let raw = data.as_mut_ptr().cast();
+                    assert_eq!(wg::GetRegionData(top, size, raw), size);
+                    assert_ne!(wg::DeleteObject(top.cast()), 0);
+                    for s in (-8..=8).filter(|&s| s != 0) {
+                        for (a, b, c) in [(8, 0, -s), (8, s, 0), (0, s, -s), (8, s, -s)] {
+                            let m = wg::XFORM {
+                                eM11: a as f32 / 8.0, eM12: b as f32 / 8.0,
+                                eM21: c as f32 / 8.0, eM22: a as f32 / 8.0,
+                                eDx: 0.0, eDy: 0.0,
+                            };
+                            let points = outline.map(|(u, v)| POINT {
+                                x: region_edge(8 * (a * u + c * v), 0),
+                                y: region_edge(8 * (b * u + a * v), 0),
+                            });
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            let expected = wg::CreatePolygonRgn(points.as_ptr(), count, wg::ALTERNATE as i32);
+                            assert!(!dst.is_null() && !expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{x} {width} {dx} {a} {b} {c}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_combines_separate_contours_by_parity() {
+    use winapi::shared::minwindef::HRGN;
+
+    fn transform(src: HRGN, matrix: &wg::XFORM) -> HRGN {
+        unsafe {
+            // A rectangular hole splits its surrounding rectangle into at most four rectangles.
+            let mut data = [0u32; 24];
+            let raw = data.as_mut_ptr().cast();
+            let size = wg::GetRegionData(src, std::mem::size_of_val(&data) as u32, raw);
+            assert_ne!(size, 0);
+            let result = wg::ExtCreateRegion(matrix, size, raw);
+            assert!(!result.is_null());
+            result
+        }
+    }
+
+    let mut overlaps = 0;
+    for x in -2..=2 {
+        for width in 1..=4 {
+            for dx in -1..=1 {
+                let r = x + width;
+                for hole in [false, true] {
+                    if hole && x + dx == r {
+                        continue;
+                    }
+                    unsafe {
+                        let (a, b, op) = if hole {
+                            (wg::CreateRectRgn(x - 2, -3, r + 2, 4), wg::CreateRectRgn(x + dx, -1, r, 2), wg::RGN_DIFF)
+                        } else {
+                            (wg::CreateRectRgn(x, -3, r, 0), wg::CreateRectRgn(x + dx, 1, r + 1, 4), wg::RGN_OR)
+                        };
+                        let src = wg::CreateRectRgn(0, 0, 0, 0);
+                        let check = wg::CreateRectRgn(0, 0, 0, 0);
+                        assert!(!a.is_null() && !b.is_null() && !src.is_null() && !check.is_null());
+                        assert_ne!(wg::CombineRgn(src, a, b, op), wg::RGN_ERROR);
+                        for s in (-8..=8).filter(|&s| s != 0) {
+                            for k in 1..=4 {
+                                let (xx, xy, yx, yy) = match (hole, k) {
+                                    (false, _) => (8, s, 0, k),
+                                    (true, 1) => (8, 0, -s, 8),
+                                    (true, 2) => (8, s, 0, 8),
+                                    (true, 3) => (0, s, -s, 0),
+                                    (true, _) => (8, s, -s, 8),
+                                };
+                                let m = wg::XFORM {
+                                    eM11: xx as f32 / 8.0, eM12: xy as f32 / 8.0,
+                                    eM21: yx as f32 / 8.0, eM22: yy as f32 / 8.0,
+                                    eDx: 0.0, eDy: 0.0,
+                                };
+                                let u = transform(a, &m);
+                                let v = transform(b, &m);
+                                let dst = transform(src, &m);
+                                if !hole {
+                                    let kind = wg::CombineRgn(check, u, v, wg::RGN_AND);
+                                    assert_ne!(kind, wg::RGN_ERROR);
+                                    overlaps += usize::from(kind != 1);
+                                }
+                                let combine = if hole { wg::RGN_DIFF } else { wg::RGN_XOR };
+                                assert_ne!(wg::CombineRgn(check, u, v, combine), wg::RGN_ERROR);
+                                assert_eq!(wg::CombineRgn(check, check, dst, wg::RGN_XOR), 1,
+                                    "hole={hole} x={x} width={width} dx={dx} s={s} k={k}");
+                                for region in [u, v, dst] {
+                                    assert_ne!(wg::DeleteObject(region.cast()), 0);
+                                }
+                            }
+                        }
+                        for region in [a, b, src, check] {
+                            assert_ne!(wg::DeleteObject(region.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(overlaps, 198);
+}

@@ -11,6 +11,10 @@ use std::collections::VecDeque;
 use crate::calendar::{self, Fields};
 use crate::macho::described;
 use crate::math;
+use crate::strptime;
+
+mod threading;
+use threading::Threading;
 
 /// Where the file is put, before the slide.
 const BASE: u64 = 0x1_0000_0000;
@@ -231,10 +235,14 @@ enum Function {
     Setlocale,
     Pathconf,
     Vsnprintf,
+    Realpath,
+    Strptime,
+    PthreadCreate,
+    PthreadJoin,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 128] = [
+const FUNCTIONS: [(Function, &str); 132] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -306,6 +314,10 @@ const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Setlocale, "_setlocale"),
     (Function::Pathconf, "_pathconf"),
     (Function::Vsnprintf, "_vsnprintf"),
+    (Function::Realpath, "_realpath$DARWIN_EXTSN"),
+    (Function::Strptime, "_strptime"),
+    (Function::PthreadCreate, "_pthread_create"),
+    (Function::PthreadJoin, "_pthread_join"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -365,9 +377,9 @@ const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 128;
-const MISSING_SLOT: u32 = 129;
-const SLOT_COUNT: usize = 130;
+const TEXT_SLOT: u32 = 132;
+const MISSING_SLOT: u32 = 133;
+const SLOT_COUNT: usize = 134;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -387,6 +399,14 @@ enum Step {
     /// vsnprintf into this many bytes, of a va_list that stands after one argument: print the
     /// text (which is here the C standard's), what it gave, and where the va_list stands
     Va(&'static str, &'static [Argument], u8, &'static str),
+    /// realpath of the path (None for NULL), into a buffer of the caller's when the flag is set:
+    /// print what it gave, errno when that is NULL, and then the caller's buffer
+    Resolve(Option<&'static str>, bool),
+    /// strptime of the text by the format into a struct tm whose every byte is 1: print how far it
+    /// read (-1 for NULL), the nine fields and tm_gmtoff
+    Parsed(&'static str, &'static str),
+    /// threads made and joined
+    Threads(Threading),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -880,6 +900,50 @@ fn libm(function: Libm, first: u64, second: u64, third: u64) -> (u64, u64) {
     (value.to_bits(), 0)
 }
 
+/// The directories that the cases of realpath walk, the links that macOS has at its root, and
+/// the one file that a case makes before it asks.
+const DIRECTORIES: [&str; 5] = ["/private", "/private/tmp", "/private/var", "/private/var/tmp", "/usr"];
+const LINKS: [(&str, &str); 2] = [("/tmp", "/private/tmp"), ("/var", "/private/var")];
+
+/// The path that realpath walked to, or errno and how far it got (what it leaves in the
+/// caller's buffer).
+fn walked(path: &str) -> Result<String, (u32, String)> {
+    let Some(rest) = path.strip_prefix('/') else { return Err((ENOENT, String::new())) };
+    let mut done = String::new();
+    for component in rest.split('/') {
+        match component {
+            "" | "." => {}
+            ".." => done.truncate(done.rfind('/').unwrap_or_default()),
+            name => {
+                let next = format!("{done}/{name}");
+                // (only a name under a file fails: a slash, `.` or `..` after it does not)
+                if done == FILE_NAME {
+                    return Err((ENOTDIR, next));
+                }
+                let spelled = |known: &&str| known.eq_ignore_ascii_case(&next);
+                if let Some((_, target)) = LINKS.iter().find(|(link, _)| spelled(link)) {
+                    done = (*target).to_owned();
+                } else if let Some(known) = DIRECTORIES.iter().chain([&FILE_NAME]).find(|known| spelled(known)) {
+                    done = (*known).to_owned();
+                } else {
+                    return Err((ENOENT, next));
+                }
+            }
+        }
+    }
+    Ok(if done.is_empty() { "/".to_owned() } else { done })
+}
+
+/// what realpath gave and errno, then the caller's buffer
+fn resolved(path: Option<&str>, buffered: bool) -> String {
+    let (answer, buffer) = match path.map(walked) {
+        None => (format!("(null),{EINVAL};"), String::new()),
+        Some(Ok(path)) => (format!("{path},0;"), path),
+        Some(Err((errno, reached))) => (format!("(null),{errno};"), reached),
+    };
+    if buffered { format!("{answer}[{buffer}];") } else { answer }
+}
+
 /// what pathconf of this file system answers, and errno
 fn path_conf(path: &str, name: i32) -> String {
     let value = match (path, name) {
@@ -915,7 +979,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 378] = [
+static CASES: [(&str, &[Step]); 533] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1294,6 +1358,161 @@ const CASES: [(&str, &[Step]); 378] = [
     ("socket_select_times", &[Step::Net(&[Net::SelectFor(0, 999_999), Net::SelectFor(0, 1_000_000), Net::SelectFor(0, -1), Net::SelectFor(-1, 0), Net::SelectFor(1, 0)])]),
     ("stdin_poll", &[Step::Input("ab", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0)]), Step::ReadInput(8), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN)], 1000)])]),
     ("stdin_poll_empty", &[Step::Input("", 1), Step::Net(&[Net::Poll(&[(Watched::Input, POLLIN | POLLOUT)], 0), Net::Poll(&[(Watched::Input, 0)], 0)])]),
+    ("realpath_links", &[Step::Resolve(Some("/tmp"), false), Step::Resolve(Some("/tmp/."), true), Step::Resolve(Some("/tmp/.."), true), Step::Resolve(Some("/var/tmp"), false), Step::Resolve(Some("/var/tmp/../tmp"), true)]),
+    ("realpath_dots", &[Step::Resolve(Some("/"), true), Step::Resolve(Some("//usr///"), true), Step::Resolve(Some("/usr/.."), true), Step::Resolve(Some("/.."), false), Step::Resolve(Some("/private/./tmp/../tmp"), true)]),
+    ("realpath_missing", &[Step::Resolve(Some("/private/tmp/kikizake-none"), true), Step::Resolve(Some("/tmp/kikizake-none/x"), true), Step::Resolve(Some("/tmp/kikizake-none"), false), Step::Resolve(Some(""), true), Step::Resolve(None, true), Step::Resolve(Some("/kikizake-none/.."), true), Step::Resolve(Some("kikizake-none"), false)]),
+    ("realpath_case", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some("/PRIVATE/Tmp"), true), Step::Resolve(Some("/TMP"), false), Step::Resolve(Some("/private/tmp/KIKIZAKE-Dynamic-Stream"), true)]),
+    ("realpath_file", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Resolve(Some(FILE_NAME), true), Step::Resolve(Some("/tmp/kikizake-dynamic-stream"), false), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/x"), true), Step::Resolve(Some("/private/tmp/kikizake-dynamic-stream/.."), true)]),
+    ("strptime_iso_0", &[Step::Parsed("2024-03-05T14:30:59Z", "%Y-%m-%dT%H:%M:%SZ")]),
+    ("strptime_iso_1", &[Step::Parsed("2024-03-05 14:30:59", "%Y-%m-%d %H:%M:%S")]),
+    ("strptime_iso_2", &[Step::Parsed("2000-02-29", "%F")]),
+    ("strptime_iso_3", &[Step::Parsed("2023-02-29", "%F")]),
+    ("strptime_iso_4", &[Step::Parsed("2024-12-31", "%Y-%m-%d")]),
+    ("strptime_1", &[Step::Parsed("Tue Mar 5", "%a %b %d"), Step::Parsed("tuesday MARCH 05", "%A %B %e"), Step::Parsed("Sun", "%a")]),
+    ("strptime_1b", &[Step::Parsed("Janu", "%b"), Step::Parsed("Xyz", "%a")]),
+    ("strptime_2", &[Step::Parsed("  2024", "%Y"), Step::Parsed("2024  x", "%Y x"), Step::Parsed("12:34", "%H : %M")]),
+    ("strptime_2b", &[Step::Parsed("1234", "%H%M"), Step::Parsed("a%b", "a%%b")]),
+    ("strptime_3", &[Step::Parsed("24", "%H"), Step::Parsed("23", "%k"), Step::Parsed("13", "%m")]),
+    ("strptime_3b", &[Step::Parsed("0", "%d"), Step::Parsed("32", "%d")]),
+    ("strptime_4", &[Step::Parsed("60", "%M"), Step::Parsed("61", "%S"), Step::Parsed("60", "%S")]),
+    ("strptime_4b", &[Step::Parsed("0", "%I"), Step::Parsed("13", "%l")]),
+    ("strptime_5", &[Step::Parsed("03/05/24", "%D"), Step::Parsed("14:30", "%R"), Step::Parsed("14:30:59", "%T")]),
+    ("strptime_5b", &[Step::Parsed("02:30:59 PM", "%r"), Step::Parsed("12 AM", "%I %p")]),
+    ("strptime_6", &[Step::Parsed("12 pm", "%I %p"), Step::Parsed("Tue Mar  5 14:30:59 2024", "%c"), Step::Parsed("03/05/24", "%x")]),
+    ("strptime_6b", &[Step::Parsed("14:30:59", "%X"), Step::Parsed("PM 3", "%p %I")]),
+    ("strptime_7", &[Step::Parsed("68", "%y"), Step::Parsed("69", "%y"), Step::Parsed("20", "%C")]),
+    ("strptime_7b", &[Step::Parsed("2024", "%C%y"), Step::Parsed("99999", "%Y")]),
+    ("strptime_8", &[Step::Parsed("-1", "%Y"), Step::Parsed("5", "%Y"), Step::Parsed("2024 060", "%Y %j")]),
+    ("strptime_8b", &[Step::Parsed("366", "%j"), Step::Parsed("367", "%j")]),
+    ("strptime_9", &[Step::Parsed("2024 10 1", "%Y %U %w"), Step::Parsed("2024 10 3", "%Y %W %u"), Step::Parsed("3", "%w")]),
+    ("strptime_9b", &[Step::Parsed("7", "%u"), Step::Parsed("7", "%w")]),
+    ("strptime_10", &[Step::Parsed("+0900", "%z"), Step::Parsed("-05:30", "%z"), Step::Parsed("Z", "%z")]),
+    ("strptime_10b", &[Step::Parsed("GMT", "%Z"), Step::Parsed("UTC", "%Z")]),
+    ("strptime_11", &[Step::Parsed("JST", "%Z"), Step::Parsed("0", "%s"), Step::Parsed("1700000000", "%s")]),
+    ("strptime_11b", &[Step::Parsed("abc", "%q"), Step::Parsed("abc", "%")]),
+    ("strptime_12", &[Step::Parsed("2024-03", "%Y-%m-%d"), Step::Parsed("", "%Y"), Step::Parsed("x", "")]),
+    ("strptime_12b", &[Step::Parsed("12\n\t34", "%H%n%M"), Step::Parsed("12:34 rest", "%H:%M")]),
+    ("strptime_13", &[Step::Parsed("24", "%Ey"), Step::Parsed("05", "%Od"), Step::Parsed("  5", "%e")]),
+    ("strptime_13b", &[Step::Parsed(" 5", "%d"), Step::Parsed("005", "%d")]),
+    ("strptime_14", &[Step::Parsed("2024-13-01", "%Y-%m-%d"), Step::Parsed("March", "%h"), Step::Parsed("mar", "%B")]),
+    ("strptime_14b", &[Step::Parsed("12 13", "%H%t%M"), Step::Parsed("2024", "%G")]),
+    ("strptime_15", &[Step::Parsed("10", "%g"), Step::Parsed("10", "%V"), Step::Parsed("2024 366", "%Y %j")]),
+    ("strptime_15b", &[Step::Parsed("2023 366", "%Y %j"), Step::Parsed("31 2 2023", "%d %m %Y")]),
+    ("strptime_more_0", &[Step::Parsed("x", "%Y"), Step::Parsed("+5", "%Y"), Step::Parsed("  2024-03", "%Y-%m")]),
+    ("strptime_more_0b", &[Step::Parsed("-", "%Y"), Step::Parsed("x", "%y")]),
+    ("strptime_more_1", &[Step::Parsed("x", "%m"), Step::Parsed("x", "%d"), Step::Parsed("x", "%H")]),
+    ("strptime_more_1b", &[Step::Parsed("x", "%j"), Step::Parsed("x", "%C")]),
+    ("strptime_more_2", &[Step::Parsed(" 5", "%m"), Step::Parsed(" 5", "%H"), Step::Parsed(" 5", "%y")]),
+    ("strptime_more_2b", &[Step::Parsed(" 5", "%M"), Step::Parsed("5", "%y")]),
+    ("strptime_more_3", &[Step::Parsed("x", "%S"), Step::Parsed("x", "%I"), Step::Parsed("x", "%U")]),
+    ("strptime_more_3b", &[Step::Parsed("x", "%w"), Step::Parsed("x", "%s")]),
+    ("strptime_more_4", &[Step::Parsed("5", "%C"), Step::Parsed("0", "%j"), Step::Parsed("54", "%U")]),
+    ("strptime_more_4b", &[Step::Parsed("53", "%W"), Step::Parsed("123", "%m")]),
+    ("strptime_more_5", &[Step::Parsed("pM", "%p"), Step::Parsed("mArCh 1", "%b %d"), Step::Parsed("Tues", "%a")]),
+    ("strptime_more_5b", &[Step::Parsed("a  b", "a b"), Step::Parsed("ab", "a b")]),
+    ("strptime_more_6", &[Step::Parsed("x", "x "), Step::Parsed("x  ", "x"), Step::Parsed("  ", "%n")]),
+    ("strptime_more_6b", &[Step::Parsed("5", "%e"), Step::Parsed("31", "%k")]),
+    ("strptime_more_7", &[Step::Parsed("-1", "%s"), Step::Parsed("2024-03-05T14:30:59+0900", "%Y-%m-%dT%H:%M:%S%z"), Step::Parsed("2024-03-05T14:30:59-0530", "%Y-%m-%dT%H:%M:%S%z")]),
+    ("strptime_more_8", &[Step::Parsed("2024-03-05 14:30:59 +09:00", "%Y-%m-%d %H:%M:%S %z"), Step::Parsed("2024-03-05 14:30:59 +09", "%Y-%m-%d %H:%M:%S %z"), Step::Parsed("2024-03-05 14:30:59 Z", "%Y-%m-%d %H:%M:%S %z")]),
+    ("strptime_more_9", &[Step::Parsed("2024-03-05 14:30:59 GMT", "%Y-%m-%d %H:%M:%S %Z"), Step::Parsed("2024-03-05 14:30:59 UTC", "%Y-%m-%d %H:%M:%S %Z"), Step::Parsed("2024-03-05 14:30:59 gmt", "%Y-%m-%d %H:%M:%S %Z")]),
+    ("strptime_more_10", &[Step::Parsed("2024 03", "%Y %m"), Step::Parsed("03 05", "%m %d"), Step::Parsed("2024 05", "%Y %d")]),
+    ("strptime_more_10b", &[Step::Parsed("2024 Tue 03 05", "%Y %a %m %d"), Step::Parsed("Mon 2024 060", "%a %Y %j")]),
+    ("strptime_more_11", &[Step::Parsed("2024 10", "%Y %U"), Step::Parsed("10 1", "%U %w"), Step::Parsed("2024 0 0", "%Y %U %w")]),
+    ("strptime_more_11b", &[Step::Parsed("2024 53 6", "%Y %U %w"), Step::Parsed("2023 0 1", "%Y %W %w")]),
+    ("strptime_more_12", &[Step::Parsed("24 03 05", "%y %m %d"), Step::Parsed("1969-12-31", "%Y-%m-%d"), Step::Parsed("1600-02-29", "%Y-%m-%d")]),
+    ("strptime_more_12b", &[Step::Parsed("0001-01-01", "%Y-%m-%d"), Step::Parsed("9999-12-31", "%Y-%m-%d")]),
+    ("strptime_edge_0", &[Step::Parsed("", "%d"), Step::Parsed(" 1", "%d"), Step::Parsed("-1", "%d")]),
+    ("strptime_edge_0b", &[Step::Parsed("", "%e"), Step::Parsed(" 1", "%e")]),
+    ("strptime_edge_1", &[Step::Parsed("-1", "%e"), Step::Parsed("", "%j"), Step::Parsed(" 1", "%j")]),
+    ("strptime_edge_1b", &[Step::Parsed("-1", "%j"), Step::Parsed("", "%C")]),
+    ("strptime_edge_2", &[Step::Parsed(" 1", "%C"), Step::Parsed("-1", "%C"), Step::Parsed("", "%m")]),
+    ("strptime_edge_2b", &[Step::Parsed(" 1", "%m"), Step::Parsed("-1", "%m")]),
+    ("strptime_edge_3", &[Step::Parsed("", "%H"), Step::Parsed(" 1", "%H"), Step::Parsed("-1", "%H")]),
+    ("strptime_edge_3b", &[Step::Parsed("", "%k"), Step::Parsed(" 1", "%k")]),
+    ("strptime_edge_4", &[Step::Parsed("-1", "%k"), Step::Parsed("", "%I"), Step::Parsed(" 1", "%I")]),
+    ("strptime_edge_4b", &[Step::Parsed("-1", "%I"), Step::Parsed("", "%l")]),
+    ("strptime_edge_5", &[Step::Parsed(" 1", "%l"), Step::Parsed("-1", "%l"), Step::Parsed("", "%M")]),
+    ("strptime_edge_5b", &[Step::Parsed(" 1", "%M"), Step::Parsed("-1", "%M")]),
+    ("strptime_edge_6", &[Step::Parsed("", "%S"), Step::Parsed(" 1", "%S"), Step::Parsed("-1", "%S")]),
+    ("strptime_edge_6b", &[Step::Parsed("", "%y"), Step::Parsed(" 1", "%y")]),
+    ("strptime_edge_7", &[Step::Parsed("-1", "%y"), Step::Parsed("", "%Y"), Step::Parsed(" 1", "%Y")]),
+    ("strptime_edge_7b", &[Step::Parsed("-1", "%Y"), Step::Parsed("", "%U")]),
+    ("strptime_edge_8", &[Step::Parsed(" 1", "%U"), Step::Parsed("-1", "%U"), Step::Parsed("", "%W")]),
+    ("strptime_edge_8b", &[Step::Parsed(" 1", "%W"), Step::Parsed("-1", "%W")]),
+    ("strptime_edge_9", &[Step::Parsed("", "%V"), Step::Parsed(" 1", "%V"), Step::Parsed("-1", "%V")]),
+    ("strptime_edge_9b", &[Step::Parsed("", "%w"), Step::Parsed(" 1", "%w")]),
+    ("strptime_edge_10", &[Step::Parsed("-1", "%w"), Step::Parsed("", "%u"), Step::Parsed(" 1", "%u")]),
+    ("strptime_edge_10b", &[Step::Parsed("-1", "%u"), Step::Parsed("", "%s")]),
+    ("strptime_edge_11", &[Step::Parsed(" 1", "%s"), Step::Parsed("-1", "%s"), Step::Parsed("", "%p")]),
+    ("strptime_edge_11b", &[Step::Parsed(" 1", "%p"), Step::Parsed("-1", "%p")]),
+    ("strptime_edge_12", &[Step::Parsed("", "%a"), Step::Parsed(" 1", "%a"), Step::Parsed("-1", "%a")]),
+    ("strptime_edge_12b", &[Step::Parsed("", "%b"), Step::Parsed(" 1", "%b")]),
+    ("strptime_edge_13", &[Step::Parsed("-1", "%b"), Step::Parsed("", "%z"), Step::Parsed(" 1", "%z")]),
+    ("strptime_edge_13b", &[Step::Parsed("-1", "%z"), Step::Parsed("", "%Z")]),
+    ("strptime_edge_14", &[Step::Parsed(" 1", "%Z"), Step::Parsed("-1", "%Z"), Step::Parsed("", "%D")]),
+    ("strptime_edge_14b", &[Step::Parsed("", "%R"), Step::Parsed("", "%T")]),
+    ("strptime_edge_15", &[Step::Parsed("", "%r"), Step::Parsed("", "%F"), Step::Parsed("", "%c")]),
+    ("strptime_edge_15b", &[Step::Parsed("", "%x"), Step::Parsed("", "%X")]),
+    ("strptime_edge_16", &[Step::Parsed("+1", "%y"), Step::Parsed("+1", "%m"), Step::Parsed("0", "%m")]),
+    ("strptime_edge_16b", &[Step::Parsed("0", "%y"), Step::Parsed("\t 1", "%d")]),
+    ("strptime_edge_17", &[Step::Parsed(" x", "%d"), Step::Parsed("\n 1", "%e"), Step::Parsed("24 20", "%y %C")]),
+    ("strptime_edge_17b", &[Step::Parsed("20 24", "%C %y"), Step::Parsed("19 2024", "%C %Y")]),
+    ("strptime_edge_18", &[Step::Parsed("2024 19", "%Y %C"), Step::Parsed("19 24 5", "%C %Y %y"), Step::Parsed("+900", "%z")]),
+    ("strptime_edge_18b", &[Step::Parsed("+09000", "%z"), Step::Parsed("+9999", "%z")]),
+    ("strptime_edge_19", &[Step::Parsed("-0000", "%z"), Step::Parsed(" +0900", "%z"), Step::Parsed("GMTX", "%Z")]),
+    ("strptime_edge_19b", &[Step::Parsed("Z", "%Z"), Step::Parsed("UTCx", "%Z")]),
+    ("strptime_edge_20", &[Step::Parsed("gMT", "%Z"), Step::Parsed("UT", "%Z"), Step::Parsed(" 5", "%s")]),
+    ("strptime_edge_20b", &[Step::Parsed("+5x", "%s"), Step::Parsed("99999999999999999999", "%s")]),
+    ("strptime_edge_21", &[Step::Parsed(" Tue", "%a"), Step::Parsed(" Mar", "%b"), Step::Parsed("Ma", "%b")]),
+    ("strptime_edge_21b", &[Step::Parsed(" PM", "%p"), Step::Parsed("2024 060 12", "%Y %j %m")]),
+    ("strptime_edge_22", &[Step::Parsed("2024 060 12", "%Y %j %d"), Step::Parsed("2024 12 060", "%Y %m %j"), Step::Parsed("2024 10 3 5", "%Y %U %m %d")]),
+    ("strptime_edge_22b", &[Step::Parsed("13 PM", "%H %p"), Step::Parsed("12 Pm", "%H %p")]),
+    ("strptime_edge_23", &[Step::Parsed("-99999", "%Y"), Step::Parsed("-2024-03-05", "%Y-%m-%d"), Step::Parsed("2024 53 0", "%Y %W %w")]),
+    ("strptime_edge_23b", &[Step::Parsed("2023 0", "%Y %U"), Step::Parsed("2024 0", "%Y %W")]),
+    ("strptime_edge_24", &[Step::Parsed("2024 1", "%Y %U")]),
+    ("strptime_last_0", &[Step::Parsed("\t1", "%d"), Step::Parsed("\t1", "%e"), Step::Parsed("\n1", "%d")]),
+    ("strptime_last_0b", &[Step::Parsed("\n1", "%e"), Step::Parsed("\r1", "%d")]),
+    ("strptime_last_1", &[Step::Parsed("\r1", "%e"), Step::Parsed(" \t1", "%d"), Step::Parsed(" \t1", "%e")]),
+    ("strptime_last_1b", &[Step::Parsed("\t 1", "%d"), Step::Parsed("\t 1", "%e")]),
+    ("strptime_last_2", &[Step::Parsed(" \n1", "%d"), Step::Parsed(" \n1", "%e"), Step::Parsed("\n\n1", "%d")]),
+    ("strptime_last_2b", &[Step::Parsed("\n\n1", "%e"), Step::Parsed("  1", "%d")]),
+    ("strptime_last_3", &[Step::Parsed("  1", "%e"), Step::Parsed("\x0b1", "%d"), Step::Parsed("\x0c1", "%e")]),
+    ("strptime_last_3b", &[Step::Parsed("\t1", "%M"), Step::Parsed("-", "%y")]),
+    ("strptime_last_4", &[Step::Parsed("+", "%C"), Step::Parsed("-x", "%Y"), Step::Parsed("-", "%s")]),
+    ("strptime_last_4b", &[Step::Parsed("- 5", "%y"), Step::Parsed("001", "%j")]),
+    ("strptime_last_5", &[Step::Parsed("0010", "%j"), Step::Parsed("005", "%H"), Step::Parsed("+12ab", "%z")]),
+    ("strptime_last_5b", &[Step::Parsed("+0900 10", "%z %H"), Step::Parsed("+0900x", "%z!")]),
+    ("strptime_last_6", &[Step::Parsed("0 1999", "%s %Y"), Step::Parsed("GMT 10", "%Z %H"), Step::Parsed("10 GMT x", "%H %Z y")]),
+    ("strptime_last_6b", &[Step::Parsed("20 03 05", "%C %m %d"), Step::Parsed("1 2", "%E")]),
+    ("strptime_last_7", &[Step::Parsed("5", "%Eq"), Step::Parsed("5", "%O"), Step::Parsed("%", "%%")]),
+    ("strptime_last_7b", &[Step::Parsed("x", "%%"), Step::Parsed("Sunda", "%A")]),
+    ("strptime_last_8", &[Step::Parsed("Septembe", "%B"), Step::Parsed("5 Tue", "%d %c"), Step::Parsed("2024 5", "%Y %e")]),
+    ("strptime_last_8b", &[Step::Parsed("10 2024", "%j %Y"), Step::Parsed("2024 03 100", "%Y %m %j")]),
+    ("strptime_last_9", &[Step::Parsed("2024 15 200", "%Y %d %j"), Step::Parsed("1969 366", "%Y %j"), Step::Parsed("9999 366", "%Y %j")]),
+    ("strptime_last_9b", &[Step::Parsed("0 1", "%C %j"), Step::Parsed("-1 0", "%Y %U")]),
+    ("strptime_last_10", &[Step::Parsed("2024 10 3", "%Y %U %u"), Step::Parsed("2024 10", "%Y %W")]),
+    ("strptime_width_0", &[Step::Parsed("   1", "%e"), Step::Parsed("    1", "%e"), Step::Parsed("-12", "%y")]),
+    ("strptime_width_0b", &[Step::Parsed("-12", "%C"), Step::Parsed("123", "%y")]),
+    ("strptime_width_1", &[Step::Parsed("2024 0 3", "%Y %U %w"), Step::Parsed("12", "%I%p")]),
+    ("strptime_width_2", &[Step::Parsed("54", "%V"), Step::Parsed("00", "%V"), Step::Parsed("53", "%V")]),
+    ("strptime_width_2b", &[Step::Parsed("0", "%u"), Step::Parsed("+0900 x", "%z y")]),
+    ("thread_value", &[Step::Threads(Threading::Value)]),
+    ("thread_twice", &[Step::Threads(Threading::Twice)]),
+    ("thread_junk_0", &[Step::Threads(Threading::Junk(0))]),
+    ("thread_junk_1", &[Step::Threads(Threading::Junk(4096))]),
+    ("thread_errno", &[Step::Threads(Threading::Errno)]),
+    ("thread_keys", &[Step::Threads(Threading::Keys)]),
+    ("thread_again", &[Step::Threads(Threading::Again)]),
+    ("thread_order", &[Step::Threads(Threading::Order)]),
+    ("thread_exit", &[Step::Threads(Threading::Exit)]),
+    ("thread_many", &[Step::Threads(Threading::Many)]),
+    ("thread_nested", &[Step::Threads(Threading::Nested)]),
+    ("thread_own", &[Step::Threads(Threading::Own)]),
+    ("thread_both", &[Step::Threads(Threading::Both)]),
+    ("thread_deep_0", &[Step::Threads(Threading::Deep(409_600))]),
+    ("thread_deep_1", &[Step::Threads(Threading::Deep(520_000))]),
+    ("thread_deep_2", &[Step::Threads(Threading::Deep(540_000))]),
+    ("thread_deep_3", &[Step::Threads(Threading::Deep(8_388_608))]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -1663,6 +1882,27 @@ impl Code {
     fn shown_word(&mut self, at: u8) {
         self.put(&[0x48, 0x63, 0x74, 0x24, at]); // movsxd rsi, dword [rsp+at]
         self.show(b"%ld,");
+    }
+
+    /// The frame of calendar_room: the text's address at [rsp], the struct tm at [rsp+8]
+    fn parsed(&mut self, input: &str, format: &str) {
+        self.calendar_room();
+        // lea rdi, [rsp+8]; mov rax, 0x01..01; mov ecx, 7; rep stosq
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08, 0x48, 0xB8, 1, 1, 1, 1, 1, 1, 1, 1, 0xB9, 7, 0, 0, 0, 0xF3, 0x48, 0xAB]);
+        self.text(0x3D, input.as_bytes());
+        self.put(&[0x48, 0x89, 0x3C, 0x24]); // mov [rsp], rdi
+        self.text(0x35, format.as_bytes());
+        self.put(&[0x48, 0x8D, 0x54, 0x24, 0x08]); // lea rdx, [rsp+8]
+        self.call(Function::Strptime);
+        // mov rsi, -1; test rax, rax; jz +7; mov rsi, rax; sub rsi, [rsp]
+        self.put(&[0x48, 0xC7, 0xC6, 0xFF, 0xFF, 0xFF, 0xFF, 0x48, 0x85, 0xC0, 0x74, 0x07, 0x48, 0x89, 0xC6, 0x48, 0x2B, 0x34, 0x24]);
+        self.show(b"%ld:");
+        for at in 0..9_u8 {
+            self.shown_word(at.saturating_mul(4).saturating_add(8));
+        }
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x30]); // mov rsi, [rsp+48]: tm_gmtoff
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
     /// timegm of [rsp+8], printed, then the nine fields
@@ -2218,6 +2458,33 @@ impl Code {
         self.put(&[0x48, 0x83, 0xC4, 0x10]);
     }
 
+    /// The frame: the buffer of PATH_MAX bytes at rsp, what realpath gave at rsp+1024.
+    fn resolve(&mut self, path: Option<&str>, buffered: bool) {
+        self.put(&[0x48, 0x81, 0xEC, 0x20, 0x04, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 1056; mov byte [rsp], 0
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        match path {
+            Some(path) => self.text(0x3D, path.as_bytes()),
+            None => self.put(&[0x31, 0xFF]), // xor edi, edi
+        }
+        if buffered {
+            self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+        } else {
+            self.put(&[0x31, 0xF6]); // xor esi, esi
+        }
+        self.call(Function::Realpath);
+        self.keep(1024);
+        self.call(Function::Error);
+        // mov edx, [rax]; mov rsi, [rsp+1024]; test rsi, rsi; je +2; xor edx, edx
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0xB4, 0x24, 0, 4, 0, 0, 0x48, 0x85, 0xF6, 0x74, 0x02, 0x31, 0xD2]);
+        self.show(b"%s,%d;");
+        if buffered {
+            self.put(&[0x48, 0x89, 0xE6]); // mov rsi, rsp
+            self.show(b"[%s];");
+        }
+        self.put(&[0x48, 0x81, 0xC4, 0x20, 0x04, 0, 0]);
+    }
+
     /// The frame: the buffer at rsp, the va_list at rsp+128, the save area at rsp+256.
     fn va(&mut self, pattern: &str, arguments: &[Argument], size: u8) {
         self.put(&[0x48, 0x81, 0xEC, 0, 2, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 512; mov byte [rsp], 0
@@ -2473,6 +2740,9 @@ impl Code {
             Step::Locale(category, name) => self.locale(category, name),
             Step::PathConf(path, name) => self.path_conf(path, name),
             Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
+            Step::Resolve(path, buffered) => self.resolve(path, buffered),
+            Step::Parsed(input, format) => self.parsed(input, format),
+            Step::Threads(what) => self.threading(what),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -3146,6 +3416,7 @@ const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
 const EINVAL: u32 = 22;
+const ENOTDIR: u32 = 20;
 const ENOTTY: u32 = 25;
 const ERANGE: u32 = 34;
 /// The path that runner/loads.py executes begins so.
@@ -3972,6 +4243,12 @@ impl Run {
             }
             Step::PathConf(path, name) => {
                 let text = path_conf(path, name);
+                self.printed(&text);
+            }
+            Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
+            Step::Threads(what) => return self.threaded(what),
+            Step::Resolve(path, buffered) => {
+                let text = resolved(path, buffered);
                 self.printed(&text);
             }
             Step::Va(_, arguments, size, expected) => {

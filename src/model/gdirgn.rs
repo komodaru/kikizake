@@ -249,7 +249,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 "equal" => {
                     let o = g.rgn(op, 2)?;
                     hit(clause::GDI_RGN_EQUAL);
-                    out.push(format!("equal {}", (o.bands == r.bands) as u8));
+                    out.push(format!("equal {}", (o == r) as u8));
                 }
                 _ => {
                     hit(clause::GDI_RGN_DATA);

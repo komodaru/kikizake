@@ -3031,3 +3031,221 @@ fn color16_to_mono_halftone() {
         }
     });
 }
+
+#[derive(Clone, Copy, Debug)]
+enum StretchFormat { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit }
+fn stretch_surface(format: StretchFormat, w: i32, h: i32) -> Surf {
+    use StretchFormat::*;
+    let depth = match format {
+        Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8, OneBit => 1, FourBit => 4,
+    };
+    let palette = match format {
+        Cube => kikizake::model::gdi::default_palette(8),
+        Custom | OneBit | FourBit => (0..(1u32 << depth)).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        Rgb555 | Rgb565 | Rgb24 | Rgb32 => Vec::new(),
+    };
+    Surf::new(w, h, depth, matches!(format, Rgb565), true, palette)
+}
+
+#[test]
+fn large_halftone_extended_formats() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
+        // Hash visible bytes in row order, excluding DWORD padding.
+        use StretchFormat::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
+        for (input, output, expected, clipped, center, tiles) in [
+            (Rgb555, Rgb555, Some(0x0d415182), 0x994bb8db, 0xe06947f6, 0x7fe51ad7),
+            (Rgb555, Rgb565, Some(0x5f9f83e4), 0x5e2449f4, 0x94054264, 0x724ac729),
+            (Rgb565, Rgb555, Some(0xaa8777e2), 0x1dcbb40b, 0x71a3a0de, 0x3ef466d6),
+            (Rgb565, Rgb565, Some(0x97fcb4b8), 0x79a0d740, 0x20321311, 0x0856c785),
+            (Rgb555, Rgb24, Some(0xbad9d560), 0x63deb480, 0xef9c4990, 0x858decc7),
+            (Rgb565, Rgb24, Some(0xb1f70dc8), 0xd3b27904, 0x99375564, 0xd297f458),
+            (Rgb555, Rgb32, Some(0x4d5083e6), 0x39f76510, 0x605b1aa0, 0x726989ed),
+            (Rgb565, Rgb32, Some(0x46b1ff68), 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
+            (Rgb24, Rgb555, Some(0x79819f17), 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (Rgb24, Rgb565, Some(0x414c78f4), 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (Rgb24, Rgb24, Some(0x7d396434), 0x32b547b5, 0xf15106eb, 0x94641401),
+            (Rgb24, Rgb32, Some(0xa91997d6), 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+            (Rgb32, Rgb555, Some(0x79819f17), 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (Rgb32, Rgb565, Some(0x414c78f4), 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (Rgb32, Rgb24, Some(0x7d396434), 0x32b547b5, 0xf15106eb, 0x94641401),
+            (Rgb32, Rgb32, Some(0xa91997d6), 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+            (Cube, Rgb555, None, 0x33cd165c, 0xb53a498a, 0x7db3988c),
+            (Cube, Rgb565, None, 0x4571ae3d, 0xabfaa2fd, 0x1b50d95e),
+            (Cube, Rgb24, None, 0x2c93b3ff, 0xde5ce3ff, 0xa5f0b6ab),
+            (Cube, Rgb32, None, 0x1cb96d81, 0x52a5d2bb, 0xa9dabd7d),
+            (Custom, Rgb555, None, 0x83ed79d0, 0x20b793e9, 0xcd480978),
+            (Custom, Rgb565, None, 0xb1335415, 0x73189af1, 0xb41e6ba0),
+            (Custom, Rgb24, None, 0x4a1064eb, 0x14290499, 0x3907b74d),
+            (Custom, Rgb32, None, 0x21296b3d, 0x613d5d99, 0xe5186e51),
+            (Rgb555, Cube, None, 0xbbd3c1b6, 0x228c970b, 0x8834713c),
+            (Rgb565, Cube, None, 0xa2d952fe, 0xfd66059d, 0x943b22c3),
+            (Rgb24, Cube, None, 0xbea8bf25, 0x4431797b, 0xf969a58d),
+            (Rgb32, Cube, None, 0xbea8bf25, 0x4431797b, 0xf969a58d),
+            (Rgb555, Custom, None, 0x87ea5a55, 0x40c24e9f, 0x2d0af7c4),
+            (Rgb565, Custom, None, 0x8652edf3, 0x9360649b, 0xa5809b53),
+            (Rgb24, Custom, None, 0x89dbb739, 0x1b1beab4, 0xc2eb8c32),
+            (Rgb32, Custom, None, 0x89dbb739, 0x1b1beab4, 0xc2eb8c32),
+            (Cube, Cube, None, 0x29722ca0, 0x14e2efa5, 0x2d7deff1),
+            (Cube, Custom, None, 0x60f13473, 0xeaa72108, 0x310109fb),
+            (Custom, Cube, None, 0x76913cff, 0x9d0409f5, 0xf40abbe2),
+            (Custom, Custom, None, 0x2e6b0392, 0x35ebf0f7, 0x494dadbd),
+            (OneBit, Rgb555, None, 0x74332b0c, 0x816e240a, 0x49793078),
+            (OneBit, Rgb565, None, 0x03d51ba5, 0xda40cf1c, 0xc8b90167),
+            (OneBit, Rgb24, None, 0xab885d30, 0x5a490bb9, 0x0b3a1161),
+            (OneBit, Rgb32, None, 0x768b767c, 0x726cb25f, 0x83af6ebb),
+            (OneBit, Cube, None, 0x6d875c96, 0xb03655d6, 0x3c385735),
+            (FourBit, Rgb555, None, 0x899c9888, 0xc1a414ef, 0xffd607dd),
+            (FourBit, Rgb565, None, 0x18ed7c8f, 0x0a463fb6, 0x0261c240),
+            (FourBit, Rgb24, None, 0xe4b69bef, 0x1102f861, 0x26e94ff1),
+            (FourBit, Rgb32, None, 0xad902ebd, 0x22b21ab5, 0xc4779095),
+            (FourBit, Cube, None, 0xc07bfce8, 0xd4386ab4, 0x37e2a965),
+        ] {
+            let mut hash = 0_u32;
+            let mut both = 0_u32;
+            let mut middle = 0_u32;
+            let mut corners = 0_u32;
+            for stripes in [false, true] {
+                let mut src = stretch_surface(input, 49, 48);
+                let mut seed = 123_u32;
+                for y in 0..48 {
+                    for x in 0..49 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let pixel = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
+                        let mask = match input {
+                            OneBit => 1, FourBit => 15, Rgb555 => 32767,
+                            Cube | Custom => 255, Rgb565 => 65535, Rgb24 | Rgb32 => 0xffffff,
+                        };
+                        src.set(x, y, pixel & mask);
+                    }
+                }
+                let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
+                    let mut g = Gdi::new();
+                    let mut dst = Slot::new(stretch_surface(output, width, height));
+                    dst.mode = 4;
+                    g.slots[0] = Some(dst);
+                    g.slots[1] = Some(Slot::new(src.clone()));
+                    let (sx, sw) = if fx { (48, -49) } else { (0, 49) };
+                    let (sy, sh) = if fy { (47, -48) } else { (0, 48) };
+                    let dx = (width - w) * pos / 2;
+                    let dy = (height - h) * pos / 2;
+                    assert!(g.stretch(0, dx, dy, w, h, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                    let image = g.slots[0].take().unwrap().s;
+                    for y in 0..height {
+                        for x in 0..width {
+                            for byte in image.get(x, y).to_le_bytes().into_iter().take(usize::try_from(image.bpp / 8).unwrap()) {
+                                *digest = digest.wrapping_mul(31).wrapping_add(u32::from(byte));
+                            }
+                        }
+                    }
+                };
+                if expected.is_some() {
+                    for vertical in [false, true] {
+                        for (ratio, extra) in [(8, 0), (8, 1), (12, 0), (16, 0)] {
+                            let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
+                            for flip in [false, true] {
+                                apply(w, h, flip, false, (w, h, 0), &mut hash);
+                            }
+                        }
+                    }
+                }
+                for vertical in [false, true] {
+                    for (ratio, extra) in [(16, 0), (16, 1), (24, 0), (32, 0)] {
+                        let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
+                        for flip in [false, true] {
+                            apply(w, h, flip, false, (48, 48, 1), &mut middle);
+                        }
+                    }
+                }
+                for (w, h, fx, fy) in [(785, 769, false, false), (833, 1488, true, false),
+                    (1519, 816, false, true), (1568, 1536, true, true)] {
+                    for pos in 0..=2 {
+                        apply(w, h, fx, fy, (48, 48, pos), &mut corners);
+                    }
+                }
+                // Clip a two-axis stretch to the top left of a 48 x 48 DIB.
+                apply(393, 385, false, false, (48, 48, 0), &mut both);
+                apply(441, 528, true, false, (48, 48, 0), &mut both);
+                apply(539, 432, false, true, (48, 48, 0), &mut both);
+                apply(784, 768, true, true, (48, 48, 0), &mut both);
+            }
+            assert_eq!(middle, center, "center {input:?} to {output:?}");
+            assert_eq!(corners, tiles, "tiles {input:?} to {output:?}");
+            assert_eq!(both, clipped, "both axes {input:?} to {output:?}");
+            if let Some(want) = expected {
+                assert_eq!(hash, want, "{input:?} to {output:?}");
+            }
+        }
+    });
+}
+
+/// Windows x86, CP932, #655. Hash each visible row without stride padding.
+/// Quantizing an already mirrored RGB row differs from reversing 16-bit words.
+#[test]
+fn mixed_color_reflections() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        use StretchFormat::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
+        let axis = |n: i32, reverse| if reverse { (n - 1, -n) } else { (0, n) };
+        for (input, output, want) in [
+            (Rgb555, Rgb555, 0x31f1b16f), (Rgb565, Rgb555, 0xe3d44d19),
+            (Rgb24, Rgb555, 0x22ca1c27), (Rgb32, Rgb555, 0x22ca1c27),
+            (Rgb555, Rgb565, 0x2459f4af), (Rgb565, Rgb565, 0x830c5eb9),
+            (Rgb24, Rgb565, 0x80c603e7), (Rgb32, Rgb565, 0x80c603e7),
+            (Rgb555, Rgb24, 0x009f4200), (Rgb565, Rgb24, 0x0349e5c0),
+            (Rgb24, Rgb24, 0x9ccb5200), (Rgb32, Rgb24, 0x9ccb5200),
+            (Rgb555, Rgb32, 0x009f4200), (Rgb565, Rgb32, 0x0349e5c0),
+            (Rgb24, Rgb32, 0x9ccb5200), (Rgb32, Rgb32, 0x9ccb5200),
+            (OneBit, Rgb32, 0x664c8f80), (FourBit, Rgb32, 0x1f33f580),
+            (Cube, Rgb32, 0xf12ad4c0), (Custom, Rgb32, 0x86828c80),
+            (Rgb32, FourBit, 0x5c1a8ef2), (Rgb32, Cube, 0x6acd2a88),
+            (Rgb32, Custom, 0x03fa77b4),
+        ] {
+            let mut hash = 0u32;
+            for stripes in [false, true] {
+                let mut src = stretch_surface(input, 49, 48);
+                let mut seed = 123u32;
+                for y in 0..48 {
+                    for x in 0..49 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let v = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
+                        src.set(x, y, if matches!(input, Rgb555) { v & 32767 } else { v });
+                    }
+                }
+                for (w, h) in [(98, 24), (98, 32), (98, 36), (24, 96), (32, 96), (37, 96)] {
+                    let draw = |source: u8, target: u8| {
+                        let mut g = Gdi::new();
+                        let mut dst = Slot::new(stretch_surface(output, w, h));
+                        dst.mode = 4;
+                        g.slots[0] = Some(dst);
+                        g.slots[1] = Some(Slot::new(src.clone()));
+                        let (sx, sw) = axis(49, source & 1 != 0);
+                        let (sy, sh) = axis(48, source & 2 != 0);
+                        let (dx, dw) = axis(w, target & 1 != 0);
+                        let (dy, dh) = axis(h, target & 2 != 0);
+                        assert!(g.stretch(0, dx, dy, dw, dh, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                        g.slots[0].take().unwrap().s
+                    };
+                    let base = draw(0, 0);
+                    for flip in 0..4 {
+                        let image = draw(flip, 0);
+                        let dest = draw(0, flip);
+                        let cancel = draw(flip, flip);
+                        for y in 0..h {
+                            for x in 0..w {
+                                let pixel = image.get(x, y);
+                                assert_eq!(dest.get(x, y), pixel);
+                                assert_eq!(cancel.get(x, y), base.get(x, y));
+                                hash = hash.wrapping_mul(31).wrapping_add(pixel);
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, want, "{input:?} to {output:?}");
+        }
+    });
+}
