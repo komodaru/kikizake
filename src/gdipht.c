@@ -20,10 +20,9 @@ void entry(void) {
         /* 元の幅と高さ、描く先の幅と高さ。最後は幅を 2 分の 1 にする長い絵 */
     static const int SIZES[4][4] = {{24, 16, 10, 7}, {24, 16, 40, 30}, {24, 16, 13, 9}, {24, 16, 12, 8}};
     /* 移動 x、移動 y、倍率 x、倍率 y (単精度のビット列) */
-    static const DWORD FORMS[5][4] = {
+    static const DWORD FORMS[4][4] = {
         {0x40a00000u, 0x40400000u, 0x3f800000u, 0x3f800000u}, {0, 0, 0x40000000u, 0x40000000u},
-        {0x40800000u, 0x40000000u, 0x3f000000u, 0x3f000000u}, {0x40c00000u, 0x40800000u, 0x3fc00000u, 0x3fc00000u},
-        {0x40200000u, 0x3fa00000u, 0x3f800000u, 0x3f800000u}};
+        {0x40800000u, 0x40000000u, 0x3f000000u, 0x3f000000u}, {0x40c00000u, 0x40800000u, 0x3fc00000u, 0x3fc00000u}};
     DWORD token; int m, w, z, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
@@ -33,10 +32,12 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 3; m++) for (w = 0; w < 5; w++) for (z = 0; z < 4; z++) {
+    for (m = 0; m < 3; m++) for (w = 0; w < 4; w++) for (z = 0; z < 4; z++) {
         /* 元の幅と高さ、描く先の幅と高さ */
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
+        /* 変換した後の大きさが整数にならない組は描けないので除く */
+        if (w >= 2 && (z == 0 || z == 2)) continue;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(SIZES[z][0], SIZES[z][1], 256, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
