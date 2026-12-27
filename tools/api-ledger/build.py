@@ -73,6 +73,51 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_console_api.rs": {
+        "console_alloc_attach_and_handle_fundamentals": """
+            AllocConsole AttachConsole CloseConsoleHandle ConsoleControl ConsoleMenuControl
+            DuplicateConsoleHandle GetConsoleInputExeNameA GetConsoleInputExeNameW GetConsoleInputWaitHandle
+            GetConsoleKeyboardLayoutNameA GetConsoleKeyboardLayoutNameW GetConsoleMode GetConsoleProcessList
+            GetConsoleWindow GetNumberOfConsoleMouseButtons GetStdHandle OpenConsoleW SetConsoleInputExeNameA
+            SetConsoleInputExeNameW SetLastConsoleEventActive SetStdHandle SetStdHandleEx VerifyConsoleIoHandle
+        """,
+        "console_screen_buffer_write_read_and_attribute_roundtrips": """
+            CreateConsoleScreenBuffer FillConsoleOutputAttribute FillConsoleOutputCharacterA
+            FillConsoleOutputCharacterW FlushConsoleInputBuffer GetConsoleCursorInfo GetConsoleFontSize
+            GetConsoleScreenBufferInfo GetConsoleScreenBufferInfoEx GetCurrentConsoleFont
+            GetCurrentConsoleFontEx GetLargestConsoleWindowSize ReadConsoleA ReadConsoleOutputA
+            ReadConsoleOutputAttribute ReadConsoleOutputCharacterA ReadConsoleOutputCharacterW
+            ReadConsoleOutputW ReadConsoleW ScrollConsoleScreenBufferA ScrollConsoleScreenBufferW
+            SetConsoleActiveScreenBuffer SetConsoleCursorInfo SetConsoleCursorPosition SetConsoleDisplayMode
+            SetConsoleScreenBufferInfoEx SetConsoleScreenBufferSize SetConsoleTextAttribute
+            SetConsoleWindowInfo SetCurrentConsoleFontEx WriteConsoleA WriteConsoleInputW WriteConsoleOutputA
+            WriteConsoleOutputAttribute WriteConsoleOutputCharacterA WriteConsoleOutputCharacterW
+            WriteConsoleOutputW WriteConsoleW
+        """,
+        "console_input_events_aliases_history_titles_and_modes": """
+            AddConsoleAliasA AddConsoleAliasW ExpungeConsoleCommandHistoryA ExpungeConsoleCommandHistoryW
+            GenerateConsoleCtrlEvent GetConsoleAliasA GetConsoleAliasExesA GetConsoleAliasExesLengthA
+            GetConsoleAliasExesLengthW GetConsoleAliasExesW GetConsoleAliasW GetConsoleAliasesA
+            GetConsoleAliasesLengthA GetConsoleAliasesLengthW GetConsoleAliasesW GetConsoleCP
+            GetConsoleCommandHistoryA GetConsoleCommandHistoryLengthA GetConsoleCommandHistoryLengthW
+            GetConsoleCommandHistoryW GetConsoleDisplayMode GetConsoleHistoryInfo GetConsoleOriginalTitleA
+            GetConsoleOriginalTitleW GetConsoleOutputCP GetConsoleSelectionInfo GetConsoleTitleA
+            GetConsoleTitleW GetNumberOfConsoleInputEvents PeekConsoleInputA PeekConsoleInputW
+            ReadConsoleInputA ReadConsoleInputW SetConsoleCP SetConsoleCtrlHandler SetConsoleHistoryInfo
+            SetConsoleMode SetConsoleNumberOfCommandsA SetConsoleNumberOfCommandsW SetConsoleOutputCP
+            SetConsoleTitleA SetConsoleTitleW WriteConsoleInputA
+        """,
+        "console_pseudoconsole_roundtrip_and_legacy_surface": """
+            AllocConsoleWithOptions ClosePseudoConsole CreatePseudoConsole FreeConsole GetConsoleCharType
+            GetConsoleCursorMode GetConsoleFontInfo GetConsoleHardwareState GetConsoleNlsMode
+            GetNumberOfConsoleFonts InvalidateConsoleDIBits ReadConsoleInputExA ReadConsoleInputExW
+            RegisterConsoleIME RegisterConsoleOS2 RegisterConsoleVDM ReleasePseudoConsole ResizePseudoConsole
+            SetConsoleCursor SetConsoleCursorMode SetConsoleFont SetConsoleHardwareState SetConsoleIcon
+            SetConsoleKeyShortcuts SetConsoleLocalEUDC SetConsoleMenuClose SetConsoleNlsMode
+            SetConsoleOS2OemFormat SetConsolePalette ShowConsoleCursor UnregisterConsoleIME VDMConsoleOperation
+            WriteConsoleInputVDMA WriteConsoleInputVDMW
+        """,
+    },
     "tests/windows_dns_api.rs": {
         "name_validation_comparison_and_write_question_execute": """
             DnsValidateName_A DnsValidateName_W DnsValidateName_UTF8 DnsNameCompare_A DnsNameCompare_W
