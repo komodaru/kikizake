@@ -109,9 +109,17 @@ def run(binaries, root, workers, out, arguments={}):
     return sorted(failed)
 
 
+def cargo(event):
+    """cargo test for the workflow run of `event`: a pull request builds this crate at the first
+    optimization level (a fifth less time to build, and the tests it runs are the light ones),
+    the dependencies as main does, so that its cache of them still serves"""
+    return CARGO + (["--config", "profile.release.package.kikizake.opt-level=1"] if event == "pull_request" else [])
+
+
 def main():
     root = os.getcwd()
-    build = subprocess.run(CARGO + ["--no-run", "--message-format=json-render-diagnostics"],
+    test = cargo(os.environ.get("GITHUB_EVENT_NAME"))
+    build = subprocess.run(test + ["--no-run", "--message-format=json-render-diagnostics"],
                            stdout=subprocess.PIPE, text=True)
     if build.returncode != 0:
         return build.returncode
@@ -130,7 +138,7 @@ def main():
                                  stdout=subprocess.PIPE, text=True, check=True).stdout.split()
         binaries, arguments = without_heavy(binaries, HEAVY, changed)
     failed = run(binaries, root, os.cpu_count() or 1, sys.stdout.buffer, arguments)
-    docs = subprocess.run(CARGO + ["--doc"]).returncode
+    docs = subprocess.run(test + ["--doc"]).returncode
     print(f"{len(binaries)} test binaries, {len(failed)} failed{': ' if failed else ''}{' '.join(failed)}")
     return 1 if failed or docs != 0 else 0
 

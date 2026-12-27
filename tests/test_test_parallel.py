@@ -34,6 +34,9 @@ def main():
     assert test_parallel.without_heavy(binaries, heavy, []) == ([("b", "/b"), ("c", "/c")], {"b": ["--exact", "--skip", "slow"]})
     assert test_parallel.without_heavy(binaries, heavy, ["tests/a.rs", "tests/b.rs"]) == (binaries, {})
 
+    assert test_parallel.cargo("push") == test_parallel.CARGO
+    assert test_parallel.cargo("pull_request")[-1] == "profile.release.package.kikizake.opt-level=1"
+
     with tempfile.TemporaryDirectory() as root:
         def script(name, body):
             path = os.path.join(root, name)
