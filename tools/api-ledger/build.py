@@ -65,6 +65,36 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_dns_api.rs": {
+        "name_validation_comparison_and_write_question_execute": """
+            DnsValidateName_A DnsValidateName_W DnsValidateName_UTF8 DnsNameCompare_A DnsNameCompare_W
+            DnsWriteQuestionToBuffer_W DnsWriteQuestionToBuffer_UTF8
+        """,
+        "wire_message_extraction_and_record_set_operations_execute": """
+            DnsExtractRecordsFromMessage_W DnsExtractRecordsFromMessage_UTF8 DnsFree DnsRecordCopyEx
+            DnsRecordCompare DnsRecordSetCopyEx DnsRecordSetCompare DnsRecordSetDetach
+        """,
+        "live_queries_config_and_context_handles_execute": """
+            DnsQuery_W DnsQuery_A DnsQuery_UTF8 DnsQueryEx DnsQueryRaw DnsQueryRawResultFree DnsCancelQuery DnsCancelQueryRaw
+            DnsQueryConfig DnsAcquireContextHandle_W DnsAcquireContextHandle_A DnsReleaseContextHandle
+            DnsModifyRecordsInSet_A DnsModifyRecordsInSet_W DnsModifyRecordsInSet_UTF8
+            DnsReplaceRecordSetA DnsReplaceRecordSetW DnsReplaceRecordSetUTF8
+        """,
+        "service_instances_browse_resolve_and_multicast_execute": """
+            DnsServiceConstructInstance DnsServiceCopyInstance DnsServiceFreeInstance DnsServiceBrowse
+            DnsServiceBrowseCancel DnsServiceRegister DnsServiceDeRegister DnsServiceRegisterCancel
+            DnsServiceResolve DnsServiceResolveCancel DnsStartMulticastQuery DnsStopMulticastQuery
+            DnsIsFlatRecord
+        """,
+        "proxy_connection_and_application_settings_execute": """
+            DnsGetProxyInformation DnsFreeProxyName DnsConnectionGetNameList DnsConnectionFreeNameList
+            DnsConnectionGetProxyInfo DnsConnectionFreeProxyInfo DnsConnectionGetProxyInfoForHostUrl
+            DnsConnectionGetProxyInfoForHostUrlEx DnsConnectionFreeProxyInfoEx DnsConnectionGetProxyList
+            DnsConnectionFreeProxyList DnsConnectionSetProxyInfo DnsConnectionDeleteProxyInfo
+            DnsConnectionSetPolicyEntries DnsConnectionDeletePolicyEntries DnsConnectionUpdateIfIndexTable
+            DnsGetApplicationSettings DnsSetApplicationSettings DnsFreeCustomServers
+        """,
+    },
     "tests/windows_environment_api.rs": {
         "environment_variables_strings_and_expansion_roundtrip": """
             SetEnvironmentVariableA SetEnvironmentVariableW GetEnvironmentVariableA GetEnvironmentVariableW
