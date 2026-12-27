@@ -239,3 +239,15 @@ pub fn triangle_aliased_edge(ppem: u8) -> Option<u16> {
     ];
     FIRST.get(usize::from(ppem.checked_sub(10)?)).copied()
 }
+
+/// White at the half-pixel right edge of fixture glyph 1, two rows above the baseline.
+/// The transformed em vectors are (u, step/2) and (0, v), in pixels.
+pub fn triangle_shear_lit(u: u8, v: u8, step: i8) -> Option<bool> {
+    let measured = |x| matches!(x, 24 | 28 | 32 | 36 | 37);
+    if !measured(u) || !measured(v) || !(-48..=48).contains(&step) {
+        return None;
+    }
+    // Largest singular value <= 37.5. Double both em vectors for an integer test.
+    let margin = |x| 75_i32.pow(2) - (2 * i32::from(x)).pow(2);
+    Some((75 * i32::from(step)).pow(2) <= margin(u) * margin(v))
+}

@@ -1,6 +1,7 @@
 // Windows x86, C++17. Build with -municode -ld2d1 -ldwrite -lgdi32 -luuid -lbcrypt.
-// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--edges|--outline|--text-aa|--boundary|--tiny <absolute path to triangle.ttf>
+// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--shear|--edges|--outline|--text-aa|--boundary|--tiny <absolute path to triangle.ttf>
 // Decode tests/fixtures/d2d-triangle.hex first. Only that exact input is accepted.
+// --shear emits u, v, twice the vertical shear per em, text RGB and fill RGB.
 // --edges emits ppem, phase in 1/1024 px, text RGB and fill RGB.
 // --outline reports a pair of pixels and a difference count. Other rows end with 18 RRGGBB pixels, except --text-aa (36 on success, none on failure).
 #define _WIN32_WINNT 0x0A00
@@ -23,7 +24,7 @@
 using Microsoft::WRL::ComPtr;
 
 namespace {
-enum class Mode { Levels, Zero, Grid, Edges, Outline, TextAA, Boundary, Tiny };
+enum class Mode { Levels, Zero, Grid, Shear, Edges, Outline, TextAA, Boundary, Tiny };
 
 void check(HRESULT hr) {
     if (FAILED(hr))
@@ -174,6 +175,51 @@ struct Probe {
         }
         result->SetOpacity(kind == 0 ? 1.f : v);
         return result;
+    }
+
+    void shear(ID2D1Factory *factory) {
+        params(DWRITE_PIXEL_GEOMETRY_RGB, 10, 0, 0.5f, DWRITE_RENDERING_MODE_OUTLINE);
+        target->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_ALIASED);
+        target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_ALIASED);
+        auto brush = outline_brush(0, 0xffffffu, 1.f);
+        ComPtr<ID2D1PathGeometry> path;
+        ComPtr<ID2D1GeometrySink> sink;
+        check(factory->CreatePathGeometry(&path));
+        check(path->Open(&sink));
+        check(run.fontFace->GetGlyphRunOutline(run.fontEmSize, run.glyphIndices, run.glyphAdvances,
+            run.glyphOffsets, run.glyphCount, FALSE, FALSE, sink.Get()));
+        check(sink->Close());
+        for (int u : {24, 28, 32, 36, 37}) {
+            int column = 6 + u * 5 / 8;
+            for (int v : {24, 28, 32, 36, 37}) {
+                for (int step = -48; step <= 48; ++step) {
+                    // Keep the lower right vertex at (column + 0.5, 32).
+                    float slope = step / 64.f;
+                    target->SetTransform(D2D1::Matrix3x2F(u/32.f, slope, 0, v/32.f,
+                        column + 0.5f - u * 0.625f, 32 - 20 * slope));
+                    unsigned sample[2];
+                    for (int route : {0, 1}) {
+                        target->BeginDraw();
+                        target->Clear(D2D1::ColorF(0u));
+                        if (route == 0)
+                            target->DrawGlyphRun({0, 0}, &run, brush.Get(), DWRITE_MEASURING_MODE_NATURAL);
+                        else
+                            target->FillGeometry(path.Get(), brush.Get());
+                        check(target->EndDraw());
+                        if (!GdiFlush())
+                            throw "cannot flush DIB";
+                        sample[route] = pixels[30 * 48 + column] & 0xffffffUL;
+                    }
+                    char line[64];
+                    int n = std::snprintf(line, sizeof line, "%d %d %d %06x %06x\n",
+                        u, v, step, sample[0], sample[1]);
+                    if (n < 0 || size_t(n) >= sizeof line)
+                        throw "invalid shear row";
+                    output.append(line, size_t(n));
+                    ++rows;
+                }
+            }
+        }
     }
 
     void edges(ID2D1Factory *factory) {
@@ -449,7 +495,9 @@ std::string capture(Mode mode, const wchar_t *path) {
     check(factory->CreateDCRenderTarget(&props, &target));
     surface.bind(target.Get());
     Probe probe{dw.Get(), target.Get(), run, static_cast<const DWORD *>(surface.bits), {}};
-    if (mode == Mode::Edges)
+    if (mode == Mode::Shear)
+        probe.shear(factory.Get());
+    else if (mode == Mode::Edges)
         probe.edges(factory.Get());
     else if (mode == Mode::Outline)
         probe.outline(factory.Get());
@@ -461,7 +509,7 @@ std::string capture(Mode mode, const wchar_t *path) {
         probe.grid();
     else
         probe.fixed_colors(mode);
-    if (probe.rows != (mode == Mode::Edges ? 32768 : mode == Mode::Outline ? 160 : mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
+    if (probe.rows != (mode == Mode::Shear ? 2425 : mode == Mode::Edges ? 32768 : mode == Mode::Outline ? 160 : mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
         throw "incomplete measurement";
     target.Reset();
     face.Reset();
@@ -474,7 +522,7 @@ std::string capture(Mode mode, const wchar_t *path) {
 int wmain(int argc, wchar_t **argv) {
     try {
         if (argc != 3)
-            throw "expected --edges, --levels, --outline, --text-aa, --boundary, --tiny, --zero or --grid and an absolute triangle path";
+            throw "expected --shear, --edges, --levels, --outline, --text-aa, --boundary, --tiny, --zero or --grid and an absolute triangle path";
         Mode mode;
         if (!std::wcscmp(argv[1], L"--levels"))
             mode = Mode::Levels;
@@ -482,6 +530,8 @@ int wmain(int argc, wchar_t **argv) {
             mode = Mode::Zero;
         else if (!std::wcscmp(argv[1], L"--grid"))
             mode = Mode::Grid;
+        else if (!std::wcscmp(argv[1], L"--shear"))
+            mode = Mode::Shear;
         else if (!std::wcscmp(argv[1], L"--edges"))
             mode = Mode::Edges;
         else if (!std::wcscmp(argv[1], L"--outline"))

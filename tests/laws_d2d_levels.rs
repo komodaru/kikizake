@@ -315,3 +315,30 @@ fn aliased_triangle_vertical_edge() {
     assert_eq!(triangle_aliased_edge(9), None);
     assert_eq!(triangle_aliased_edge(42), None);
 }
+
+#[test]
+fn aliased_triangle_under_vertical_shear() {
+    use kikizake::model::d2d::cleartype::triangle_shear_lit;
+    let mut rows = include_str!("fixtures/d2d-shear-x86-cp932.txt").lines();
+    let sizes = [24, 28, 32, 36, 37];
+    for u in sizes {
+        for v in sizes {
+            for step in -48..=48 {
+                let mut fields = rows.next().unwrap().split_ascii_whitespace();
+                assert_eq!(number(&mut fields), usize::from(u));
+                assert_eq!(number(&mut fields), usize::from(v));
+                assert_eq!(fields.next().unwrap().parse::<i8>().unwrap(), step);
+                let lit = triangle_shear_lit(u, v, step).unwrap();
+                let text = if lit { "ffffff" } else { "000000" };
+                assert_eq!(fields.next(), Some(text), "{u} {v} {step}");
+                assert_eq!(fields.next(), Some("000000"));
+                assert!(fields.next().is_none());
+            }
+        }
+    }
+    assert!(rows.next().is_none());
+    assert_eq!(triangle_shear_lit(25, 32, 0), None);
+    assert_eq!(triangle_shear_lit(32, 38, 0), None);
+    assert_eq!(triangle_shear_lit(32, 32, -49), None);
+    assert_eq!(triangle_shear_lit(32, 32, 49), None);
+}
