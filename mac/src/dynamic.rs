@@ -8,6 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::VecDeque;
 
+use crate::calendar::{self, Fields};
 use crate::macho::described;
 
 /// Where the file is put, before the slide.
@@ -71,6 +72,11 @@ enum Function {
     Maskrune,
     RuneLocale,
     ChkstkDirect,
+    Gmtime,
+    Localtime,
+    Timegm,
+    Strftime,
+    Dirname,
     Puts,
     Putchar,
     Printf,
@@ -131,7 +137,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 107] = [
+const FUNCTIONS: [(Function, &str); 112] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -182,6 +188,11 @@ const FUNCTIONS: [(Function, &str); 107] = [
     (Function::Maskrune, "___maskrune"),
     (Function::RuneLocale, "__DefaultRuneLocale"),
     (Function::ChkstkDirect, "____chkstk_darwin"),
+    (Function::Gmtime, "_gmtime_r"),
+    (Function::Localtime, "_localtime_r"),
+    (Function::Timegm, "_timegm"),
+    (Function::Strftime, "_strftime"),
+    (Function::Dirname, "_dirname"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -241,9 +252,9 @@ const FUNCTIONS: [(Function, &str); 107] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 107;
-const MISSING_SLOT: u32 = 108;
-const SLOT_COUNT: usize = 109;
+const TEXT_SLOT: u32 = 112;
+const MISSING_SLOT: u32 = 113;
+const SLOT_COUNT: usize = 114;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -340,6 +351,22 @@ enum Step {
     Masked(i32),
     /// ____chkstk_darwin of this many bytes: print RAX and RCX after it
     ProbeDirect(u32),
+    /// gmtime_r (or localtime_r) of this time: print the fields, the offset, the zone and what
+    /// timegm makes of them
+    Broken(i64, bool),
+    /// timegm of these seconds, minutes, hours, day, month and year since 1900: print the time
+    /// and the fields it leaves
+    Normalized([i32; 6]),
+    /// the same, with errno after it
+    Refused([i32; 6]),
+    /// strftime of the gmtime_r of this time: print the text and the length
+    Dated(i64, &'static str),
+    /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff (mktime ignores it)
+    Sought(i64, i32),
+    /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
+    Cramped(u8),
+    /// print the dirname of the path, or of NULL
+    Parent(Option<&'static str>),
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -695,7 +722,10 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 273] = [
+/// EOVERFLOW
+const OVERFLOW: i32 = 84;
+
+const CASES: [(&str, &[Step]); 294] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -748,6 +778,27 @@ const CASES: [(&str, &[Step]); 273] = [
     ("rune_upper", &[Step::RuneWords(2108)]),
     ("maskrune", &[Step::Masked(0), Step::Masked(32), Step::Masked(65), Step::Masked(102), Step::Masked(127), Step::Masked(128), Step::Masked(160), Step::Masked(233), Step::Masked(255), Step::Masked(256), Step::Masked(0x3042), Step::Masked(-1)]),
     ("chkstk_direct", &[Step::ProbeDirect(8), Step::ProbeDirect(9000)]),
+    ("gmtime_a", &[Step::Broken(0, false), Step::Broken(1, false), Step::Broken(-1, false), Step::Broken(951782400, false)]),
+    ("gmtime_b", &[Step::Broken(1609459199, false), Step::Broken(1735516800, false), Step::Broken(-2208988800, false), Step::Broken(253402300800, false)]),
+    ("localtime", &[Step::Broken(-62009366400, true), Step::Broken(2147483648, true), Step::Broken(0, true), Step::Broken(951782400, true)]),
+    ("timegm_a", &[Step::Normalized([0, 0, 0, 1, 0, 70]), Step::Normalized([61, 0, 0, 1, 0, 70]), Step::Normalized([0, 0, 25, 31, 11, 99])]),
+    ("timegm_b", &[Step::Normalized([0, 0, 0, 0, 2, 100]), Step::Normalized([-1, -1, -1, 1, 13, 101]), Step::Normalized([0, 0, 0, 400, -1, 124])]),
+    ("strftime_0", &[Step::Dated(1735516799, "%a %A %b %B %h"), Step::Dated(1735516799, "%c"), Step::Dated(1735516799, "%C %d %D %e %F %g %G"), Step::Dated(1735516799, "%H %I %j %k %l %m %M %n %p"), Step::Dated(1735516799, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_1", &[Step::Dated(1735516799, "%U %V %v %w %W %x %X"), Step::Dated(1735516799, "%y %Y %z %Z %% %+"), Step::Dated(1735516799, "%s %Ey %Od %q"), Step::Dated(1735516799, "plain %"), Step::Dated(1735516799, "")]),
+    ("strftime_2", &[Step::Dated(45296, "%a %A %b %B %h"), Step::Dated(45296, "%c"), Step::Dated(45296, "%C %d %D %e %F %g %G"), Step::Dated(45296, "%H %I %j %k %l %m %M %n %p"), Step::Dated(45296, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_3", &[Step::Dated(45296, "%U %V %v %w %W %x %X"), Step::Dated(45296, "%y %Y %z %Z %% %+"), Step::Dated(45296, "%s %Ey %Od %q"), Step::Dated(45296, "plain %"), Step::Dated(45296, "")]),
+    ("strftime_4", &[Step::Dated(-62009319600, "%a %A %b %B %h"), Step::Dated(-62009319600, "%c"), Step::Dated(-62009319600, "%C %d %D %e %F %g %G"), Step::Dated(-62009319600, "%H %I %j %k %l %m %M %n %p"), Step::Dated(-62009319600, "%r|%R|%S|%t|%T|%u")]),
+    ("strftime_5", &[Step::Dated(-62009319600, "%U %V %v %w %W %x %X"), Step::Dated(-62009319600, "%y %Y %z %Z %% %+"), Step::Dated(-62009319600, "%s %Ey %Od %q"), Step::Dated(-62009319600, "plain %"), Step::Dated(-62009319600, "")]),
+    ("strftime_weeks", &[Step::Dated(1609459200, "%G-W%V %g %U %W %j"), Step::Dated(1451606400, "%G-W%V %g %U %W %j"), Step::Dated(1388534400, "%G-W%V %g %U %W %j"), Step::Dated(1293840000, "%G-W%V %g %U %W %j"), Step::Dated(1262304000, "%G-W%V %g %U %W %j"), Step::Dated(1104537600, "%G-W%V %g %U %W %j"), Step::Dated(978220800, "%G-W%V %g %U %W %j")]),
+    ("strftime_cramped", &[Step::Cramped(11), Step::Cramped(10), Step::Cramped(4), Step::Cramped(0)]),
+    ("dirname", &[Step::Parent(None), Step::Parent(Some("")), Step::Parent(Some("/")), Step::Parent(Some("//")), Step::Parent(Some("a")), Step::Parent(Some("a/")), Step::Parent(Some("/a")), Step::Parent(Some("a/b")), Step::Parent(Some("/a//b//")), Step::Parent(Some("./x")), Step::Parent(Some("..")), Step::Parent(Some("a/b/c"))]),
+    ("timegm_early_0", &[Step::Refused([0, 0, 0, 1, 0, 0]), Step::Refused([-1, 0, 0, 1, 0, 0]), Step::Refused([59, 59, 23, 31, 11, -1]), Step::Refused([0, 0, 0, 1, 12, -1])]),
+    ("timegm_early_1", &[Step::Refused([0, 0, 0, 1, -1, 0]), Step::Refused([0, 0, 24, 31, 11, -1]), Step::Refused([0, 0, 0, 400, 0, -1]), Step::Refused([0, 0, 0, 1, 0, -1895])]),
+    ("timegm_errno", &[Step::Refused([0, 0, 0, 1, 0, 100]), Step::Refused([0, 0, 0, 1, 0, 70]), Step::Refused([0, 0, 0, 19, 0, 138]), Step::Refused([61, 0, 0, 1, 0, 1])]),
+    ("timegm_edge_a", &[Step::Refused([60, 59, 23, 31, 11, -1]), Step::Refused([-60, 0, 0, 1, 0, 0]), Step::Refused([0, 60, 23, 31, 11, -1]), Step::Refused([0, -1, 0, 1, 0, 0])]),
+    ("timegm_edge_b", &[Step::Refused([0, 0, 0, 1, 0, 2147483647]), Step::Refused([0, 0, 0, 1, 0, 2147481747]), Step::Refused([0, 0, 0, 1, 0, 2147481748]), Step::Refused([0, 0, 0, 1, 12, 2147481747])]),
+    ("timegm_edge_c", &[Step::Refused([0, 0, 0, 1, 12, 2147483647]), Step::Refused([61, 59, 23, 31, 11, -1]), Step::Refused([-3600, 0, 0, 1, 0, 0]), Step::Refused([-1, -1, 0, 1, 0, 0])]),
+    ("strftime_seconds", &[Step::Sought(1735516799, 0), Step::Sought(1735516799, 3600), Step::Sought(-62009319600, 0), Step::Sought(-2208988801, 0)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1319,6 +1370,78 @@ impl Code {
         if let (Some(last), [low, ..]) = (self.0.last_mut(), back) {
             *last = low;
         }
+    }
+
+    /// sub rsp, 256: the time at [rsp], the struct tm at [rsp+8], a buffer at [rsp+64]
+    fn calendar_room(&mut self) {
+        self.put(&[0x48, 0x81, 0xEC, 0, 1, 0, 0]);
+    }
+
+    /// mov rax, time; mov [rsp], rax; gmtime_r (or localtime_r) of them into [rsp+8]
+    fn fields_of(&mut self, time: i64, local: bool) {
+        self.put(&[0x48, 0xB8]);
+        self.put(&time.to_le_bytes());
+        self.put(&[0x48, 0x89, 0x04, 0x24, 0x48, 0x89, 0xE7, 0x48, 0x8D, 0x74, 0x24, 0x08]); // mov [rsp], rax; mov rdi, rsp; lea rsi, [rsp+8]
+        self.call(if local { Function::Localtime } else { Function::Gmtime });
+    }
+
+    /// printf of the int at [rsp+at]
+    fn shown_word(&mut self, at: u8) {
+        self.put(&[0x48, 0x63, 0x74, 0x24, at]); // movsxd rsi, dword [rsp+at]
+        self.show(b"%ld,");
+    }
+
+    /// timegm of [rsp+8], printed, then the nine fields
+    fn summed_and_shown(&mut self) {
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08]); // lea rdi, [rsp+8]
+        self.call(Function::Timegm);
+        self.put(&[0x48, 0x89, 0xC6]);
+        self.show(b"%ld:");
+        for at in 0..9_u8 {
+            self.shown_word(at.saturating_mul(4).saturating_add(8));
+        }
+    }
+
+    fn broken(&mut self, time: i64, local: bool) {
+        self.calendar_room();
+        self.fields_of(time, local);
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x30]); // mov rsi, [rsp+48]: tm_gmtoff
+        self.show(b"%ld,");
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x38]); // mov rsi, [rsp+56]: tm_zone
+        self.show(b"%s,");
+        self.summed_and_shown();
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]); // add rsp, 256
+    }
+
+    fn normalized(&mut self, fields: [i32; 6]) {
+        self.calendar_room();
+        // (the whole struct is 0 first: the day of the week and of the year are not read)
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x08, 0x31, 0xC0, 0xB9, 7, 0, 0, 0, 0xF3, 0x48, 0xAB]); // lea rdi, [rsp+8]; xor eax, eax; mov ecx, 7; rep stosq
+        for (at, field) in (0_u8..).zip(fields) {
+            self.put(&[0xC7, 0x44, 0x24, at.saturating_mul(4).saturating_add(8)]); // mov dword [rsp+at], field
+            self.put(&field.to_le_bytes());
+        }
+        self.summed_and_shown();
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
+    }
+
+    fn dated(&mut self, time: i64, pattern: &str, size: u8, offset: i32) {
+        self.calendar_room();
+        self.fields_of(time, false);
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x30]); // mov qword [rsp+48], offset
+        self.put(&offset.to_le_bytes());
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40, 0xBE, size, 0, 0, 0]); // lea rdi, [rsp+64]; mov esi, size
+        self.text(0x15, pattern.as_bytes());
+        self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x08]); // lea rcx, [rsp+8]
+        self.call(Function::Strftime);
+        self.put(&[0x48, 0x89, 0x04, 0x24]); // mov [rsp], rax
+        // (the text is only there when it fitted)
+        self.put(&[0x48, 0x85, 0xC0, 0x75, 0x05, 0xC6, 0x44, 0x24, 0x40, 0x00]); // test rax, rax; jne +5; mov byte [rsp+64], 0
+        self.put(&[0x48, 0x8D, 0x74, 0x24, 0x40]); // lea rsi, [rsp+64]
+        self.show(b"[%s]");
+        self.put(&[0x48, 0x8B, 0x34, 0x24]); // mov rsi, [rsp]
+        self.show(b"%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
     /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
@@ -1940,6 +2063,28 @@ impl Code {
                 self.call(Function::ChkstkDirect);
                 self.put(&[0x48, 0x89, 0xC6, 0x48, 0x89, 0xCA]); // mov rsi, rax; mov rdx, rcx
                 self.show(b"%lx,%lx;");
+            }
+            Step::Broken(time, local) => self.broken(time, local),
+            Step::Normalized(fields) => self.normalized(fields),
+            Step::Refused(fields) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                self.normalized(fields);
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0),
+            Step::Sought(time, offset) => self.dated(time, "%s", 128, offset),
+            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0),
+            Step::Parent(path) => {
+                match path {
+                    Some(path) => self.text(0x3D, path.as_bytes()),
+                    None => self.put(&[0x31, 0xFF]), // xor edi, edi
+                }
+                self.call(Function::Dirname);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s;");
             }
             Step::Clear => {
                 self.stream_in();
@@ -2567,6 +2712,18 @@ const EEXIST: u32 = 17;
 const BUFFER: usize = 16384;
 const BIG_PIPE: usize = 65536;
 
+/// POSIX's dirname
+fn parent(path: &str) -> String {
+    let rooted = path.starts_with('/');
+    let trimmed = path.trim_end_matches('/');
+    let directory = trimmed.rsplit_once('/').map_or("", |(directory, _)| directory.trim_end_matches('/'));
+    match directory {
+        "" if rooted => "/".to_owned(),
+        "" => ".".to_owned(),
+        directory => directory.to_owned(),
+    }
+}
+
 const EBADF: u32 = 9;
 /// where the types start in _DefaultRuneLocale
 const RUNE_TYPES: u32 = 60;
@@ -2666,6 +2823,32 @@ impl Run {
     }
 
     /// One printf, whose arguments stdio takes as one piece per part.
+    /// timegm of these six fields: what it gives, then the nine fields, which are carried only
+    /// when it takes them. Gives errno: macOS leaves EOVERFLOW behind a call that succeeds
+    fn timegm(&mut self, [second, minute, hour, day, month, year]: [i32; 6]) -> i32 {
+        let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
+        if let Some(answer) = calendar::timegm(&fields) {
+            self.answered(answer, &calendar::broken_down(answer));
+            OVERFLOW
+        } else {
+            self.answered(-1, &fields);
+            0
+        }
+    }
+
+    /// what timegm gives for fields that gmtime_r made, then the nine fields
+    fn shown_fields(&mut self, fields: &Fields) {
+        self.answered(calendar::timegm(fields).unwrap_or(-1), fields);
+    }
+
+    /// what a call answered, then the nine fields
+    fn answered(&mut self, answer: i64, fields: &Fields) {
+        self.printed(&format!("{answer}:"));
+        for field in [fields.second, fields.minute, fields.hour, fields.day, fields.month, fields.year.saturating_sub(1900), fields.weekday, fields.yearday, 0] {
+            self.printed(&format!("{field},"));
+        }
+    }
+
     fn printed(&mut self, text: &str) {
         self.print(text.as_bytes());
     }
@@ -3328,6 +3511,37 @@ impl Run {
                 self.printed(&format!("{};", word.unwrap_or("0")));
             }
             Step::ProbeDirect(size) => self.printed(&format!("{size:x},1234;")),
+            Step::Broken(time, _) => {
+                let fields = calendar::broken_down(time);
+                self.printed("0,");
+                self.printed("UTC,");
+                self.shown_fields(&fields);
+            }
+            Step::Normalized(fields) => {
+                self.timegm(fields);
+            }
+            Step::Dated(time, pattern) => {
+                let text = calendar::format_of(pattern, &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Refused(fields) => {
+                let errno = self.timegm(fields);
+                self.printed(&format!("{errno};"));
+            }
+            Step::Sought(time, _) => {
+                let text = calendar::format_of("%s", &calendar::broken_down(time));
+                self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Cramped(size) => {
+                let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));
+                let fits = text.len() < usize::from(size);
+                let shown = if fits { text.as_str() } else { "" };
+                self.printed(&format!("[{shown}]{};", if fits { text.len() } else { 0 }));
+            }
+            Step::Parent(path) => {
+                let text = parent(path.unwrap_or_default());
+                self.printed(&format!("{text};"));
+            }
             Step::Clear => {
                 if let Some(stream) = self.stream.as_mut() {
                     (stream.ended, stream.failed) = (false, false);
