@@ -883,3 +883,52 @@ fn ext_create_region_rounds_translation_and_rebuilds_bands() {
         }
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_scales_edges_before_adding_integer_translation() {
+    // Scale in 64ths, translation in quarters. Ties at a sixteenth go away
+    // from zero, then a half pixel goes toward the greater integer.
+    let edge = |x: i32, scale: i32, shift: i32| {
+        let v = x * scale;
+        let fixed = v.signum() * ((v.abs() + 2) / 4);
+        (fixed + 8).div_euclid(16) + shift.signum() * ((shift.abs() + 2) / 4)
+    };
+    for left in -5..=5 {
+        for width in 1..=4 {
+            for asymmetric in [false, true] {
+                let right = left + width;
+                let (top, bottom) = if asymmetric { (-left - 1, 4 - left - width) } else { (left, right) };
+                unsafe {
+                    let src = wg::CreateRectRgn(left, top, right, bottom);
+                    assert!(!src.is_null());
+                    let mut data = [0u32; 12];
+                    let raw = data.as_mut_ptr().cast();
+                    let size = std::mem::size_of_val(&data) as u32;
+                    assert_eq!(wg::GetRegionData(src, size, raw), size);
+                    assert_ne!(wg::DeleteObject(src.cast()), 0);
+                    for sx in (-64_i32..=64).filter(|&s| s != 0) {
+                        let sy = if asymmetric { sx - sx.signum() * 131 } else { sx };
+                        let delta = if asymmetric { 3 } else { 2 };
+                        for i in [-delta, 0, delta] {
+                            let m = wg::XFORM {
+                                eM11: sx as f32 / 64.0, eM12: 0.0, eM21: 0.0,
+                                eM22: sy as f32 / 64.0, eDx: i as f32 / 4.0, eDy: -i as f32 / 4.0,
+                            };
+                            let dst = wg::ExtCreateRegion(&raw const m, size, raw);
+                            assert!(!dst.is_null());
+                            let expected = wg::CreateRectRgn(
+                                edge(left, sx, i), edge(top, sy, -i),
+                                edge(right, sx, i), edge(bottom, sy, -i),
+                            );
+                            assert!(!expected.is_null());
+                            assert_ne!(wg::EqualRgn(dst, expected), 0, "{left} {width} {sx} {sy} {i}");
+                            assert_ne!(wg::DeleteObject(expected.cast()), 0);
+                            assert_ne!(wg::DeleteObject(dst.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
