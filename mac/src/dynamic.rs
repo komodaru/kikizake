@@ -969,7 +969,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 452] = [
+const CASES: [(&str, &[Step]); 454] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1422,6 +1422,8 @@ const CASES: [(&str, &[Step]); 452] = [
     ("strptime_last_8", &[Step::Parsed("Septembe", "%B"), Step::Parsed("5 Tue", "%d %c"), Step::Parsed("2024 5", "%Y %e"), Step::Parsed("10 2024", "%j %Y"), Step::Parsed("2024 03 100", "%Y %m %j")]),
     ("strptime_last_9", &[Step::Parsed("2024 15 200", "%Y %d %j"), Step::Parsed("1969 366", "%Y %j"), Step::Parsed("9999 366", "%Y %j"), Step::Parsed("0 1", "%C %j"), Step::Parsed("-1 0", "%Y %U")]),
     ("strptime_last_10", &[Step::Parsed("2024 10 3", "%Y %U %u"), Step::Parsed("2024 10", "%Y %W")]),
+    ("strptime_width_0", &[Step::Parsed("   1", "%e"), Step::Parsed("    1", "%e"), Step::Parsed("-12", "%y"), Step::Parsed("-12", "%C"), Step::Parsed("123", "%y")]),
+    ("strptime_width_1", &[Step::Parsed("2024 0 3", "%Y %U %w"), Step::Parsed("12", "%I%p")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
