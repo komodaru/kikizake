@@ -157,7 +157,7 @@ static id found(id element, NSString *role) {
     id item = [[list accessibilityChildren] objectAtIndex:2];
     say("item actions [%s] list actions [%s]\n", text([item accessibilityActionNames]), text([list accessibilityActionNames]));
     say("item role %s value [%s]\n", text([item accessibilityAttributeValue:@"AXRole"]), text([item accessibilityAttributeValue:@"AXValue"]));
-    [item accessibilityPerformAction:@"AXPress"];
+    [item accessibilityPerformAction:@"AXConfirm"];
     show("after press", opened);
 }
 - (void)report:(id)timer {
