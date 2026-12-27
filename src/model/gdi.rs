@@ -1713,7 +1713,7 @@ impl Gdi {
             return Ok(false);
         }
         if super::arch() == 32 && k != ks && rop == 0xcc0020
-            && let Some((left, top, image)) = mono_stretch::transfer(src, (sx, sy, sw, sh), &dest.s, (x, y, w, h))
+            && let Some((left, top, image)) = mono_stretch::transfer(src, (sx, sy, sw, sh), dest, (x, y, w, h))
         {
             let area = (left, top, image.w, image.h);
             let temp = Slot::new(image);

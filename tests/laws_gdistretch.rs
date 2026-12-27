@@ -816,6 +816,67 @@ fn large_mixed_mono() {
     });
 }
 
+/// Windows x86 (#655). Moving the destination by one screen period
+/// preserves every index. Swapping the two colors complements each bit.
+#[test]
+fn large_mixed_mono_origin() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut src = Surf::new(64, 37, 24, false, true, Vec::new());
+        let mut seed = 81u32;
+        for y in 0..37 {
+            for x in 0..64 {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                src.set(x, y, seed >> 8);
+            }
+        }
+        let mut reference = Vec::new();
+        for (ox, oy, brush, expected) in [
+            (0, 0, (0, 0), 1204985u64),
+            (7, 13, (0, 0), 1202920),
+            (16, 16, (0, 0), 1204985),
+            (19, 35, (0, 0), 1199419),
+            (7, 13, (7, 13), 1204985),
+            (7, 13, (-7, 13), 1230229),
+            (7, 13, (17, -3), 1232591),
+        ] {
+            let mut normal = Vec::new();
+            for reversed in [false, true] {
+                let pal = if reversed { vec![0xffffff, 0] } else { vec![0, 0xffffff] };
+                let mut dst = Slot::new(Surf::new(52, 110, 1, false, true, pal));
+                dst.mode = 4;
+                dst.org = brush;
+                let mut g = Gdi::new();
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src.clone()));
+                assert!(g.stretch(0, ox, oy, 32, 74, 1, 0, 0, 64, 37, 0xcc0020).unwrap());
+                let dst = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..74 {
+                    for x in 0..32 {
+                        let bit = dst.get(x + ox, y + oy);
+                        if reversed {
+                            assert_eq!(Some(&(bit ^ 1)), normal.get(usize::try_from(y * 32 + x).unwrap()));
+                        } else {
+                            normal.push(bit);
+                            weighted += u64::from(bit) * u64::try_from(y * 32 + x + 1).unwrap();
+                        }
+                    }
+                }
+                if !reversed {
+                    assert_eq!(weighted, expected);
+                }
+            }
+            if ox == 0 {
+                reference = normal;
+            } else if ox == 16 || brush == (ox, oy) {
+                assert_eq!(normal, reference);
+            }
+        }
+    });
+}
+
 /// Windows x86 (#655). Compare palette indices, including reversed gray ramps.
 #[test]
 fn large_mixed_indexed_output() {
