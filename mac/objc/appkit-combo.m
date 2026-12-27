@@ -68,9 +68,13 @@ typedef struct __CFRunLoop *CFRunLoopRef;
 @interface NSTimer : NSObject
 + (NSTimer *)timerWithTimeInterval:(double)interval target:(id)target selector:(SEL)selector userInfo:(id)info repeats:(BOOL)repeats;
 @end
+@interface NSDate : NSObject
++ (NSDate *)dateWithTimeIntervalSinceNow:(double)seconds;
+@end
 @interface NSRunLoop : NSObject
 + (NSRunLoop *)currentRunLoop;
 - (void)addTimer:(NSTimer *)timer forMode:(NSString *)mode;
+- (void)runUntilDate:(NSDate *)date;
 @end
 extern NSString *const NSRunLoopCommonModes;
 @interface NSComboBox : NSView
@@ -202,6 +206,8 @@ int main(void) {
                                  forMode:NSRunLoopCommonModes];
     say("open by the button\n");
     [[[[[combo accessibilityChildren] objectAtIndex:0] accessibilityChildren] objectAtIndex:0] accessibilityPerformAction:@"AXPress"];
+    show("pressed", combo);
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:3.0]];
     show("after the list", combo);
     return 0;
 }
