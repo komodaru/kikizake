@@ -251,3 +251,23 @@ fn boundary_sweep() {
         assert_eq!(total, expected);
     }
 }
+
+/// Each cell has 45 measurements (three geometries, fifteen strengths).
+#[test]
+fn software_dc_text_antialiasing() {
+    use kikizake::model::d2d::cleartype::{Rendering, TextAa, TextOutcome};
+    use TextOutcome::{Aliased, ClearType, Grayscale, InvalidArgument};
+    let filtered = [ClearType, ClearType, Grayscale, InvalidArgument];
+    for (mode, expected) in [
+        (Rendering::Default, [ClearType, ClearType, Grayscale, Aliased]),
+        (Rendering::Aliased, [Aliased, InvalidArgument, InvalidArgument, Aliased]),
+        (Rendering::GdiClassic, filtered),
+        (Rendering::GdiNatural, filtered),
+        (Rendering::Natural, filtered),
+        (Rendering::NaturalSymmetric, filtered),
+        (Rendering::Outline, [Grayscale, InvalidArgument, Grayscale, Aliased]),
+    ] {
+        let requests = [TextAa::Default, TextAa::ClearType, TextAa::Grayscale, TextAa::Aliased];
+        assert_eq!(requests.map(|aa| mode.text_outcome(aa)), expected, "{mode:?}");
+    }
+}
