@@ -172,10 +172,6 @@ int main(void) {
     show("r2 action changed");
     set(3, 1);
     click(1);
-    [buttons[1] setButtonType:3];
-    show("r2 made a switch");
-    set(1, 1);
-    click(3);
     again(probe, aside);
     return 0;
 }
