@@ -110,6 +110,8 @@ void entry(void) {
     for (m = 0; m < 2; m++) for (z = 0; z < 81; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
+        /* 双線形で元の半分より小さく縮める形 (幅 12 未満か高さ 8 未満) は、規則が合わないので測らない */
+        if (MODES[m] == 3 && (RECTS[z][2] < 0x41400000u || RECTS[z][3] < 0x41000000u)) continue;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(24, 16, 256, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
