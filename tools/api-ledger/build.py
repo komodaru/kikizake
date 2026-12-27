@@ -22,7 +22,7 @@ BASE = "https://github.com/komodaru/kikizake/blob/"
 TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録要確認", "実機結果あり"]
 REVIEWED = {
     "gdiplus": "c2a0ab57fc81610fd2c37c242ec0c0b5871ac5526c931070408c10568940242b",
-    "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
+    "d2d": "ec51f18d1f2feabbc360b690c849191b8d467932092691e22a1d13aad1679f81",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
     "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
     "d3d9video": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
@@ -73,6 +73,79 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_tci_api.rs": {
+        "signature_subsets_and_output_preservation": "TranslateCharsetInfo",
+    },
+    "tests/windows_bitmap_transfers.rs": {
+        "indirect_bitmap_word_rows": "CreateBitmapIndirect GetBitmapBits SetBitmapBits DeleteObject",
+        "dib_section_transfers_top_first_with_word_rows": """
+            CreateCompatibleDC CreateDIBSection SelectObject GetCurrentObject
+            GetBitmapBits SetBitmapBits GdiFlush DeleteObject DeleteDC
+        """,
+    },
+    "tests/windows_ole_rounding.rs": {
+        "integer_limits_and_nearest_even": """
+            VarI1FromR4 VarUI1FromR4 VarI2FromR4 VarUI2FromR4
+            VarI4FromR4 VarUI4FromR4 VarI8FromR4 VarUI8FromR4
+            VarI1FromR8 VarUI1FromR8 VarI2FromR8 VarUI2FromR8
+            VarI4FromR8 VarUI4FromR8 VarI8FromR8 VarUI8FromR8
+        """,
+        "decimal_scale_changes_i8_conversion": "VarI8FromDec VarR8FromDec VarI8FromR8",
+        "i8_limits_depend_on_source_type": "VarI8FromUI8 VarI8FromDec",
+        "signed_i8_binary_neighbors": "VarI8FromR4 VarI8FromR8",
+    },
+    "tests/windows_small_integer.rs": {
+        "convert_all_i8_inputs": """
+            VarUI1FromI1 VarI2FromI1 VarUI2FromI1 VarI4FromI1 VarUI4FromI1 VarI8FromI1 VarUI8FromI1
+            VarBoolFromI1 VarR4FromI1 VarR8FromI1 VarCyFromI1 VarDecFromI1
+        """,
+        "convert_all_u8_inputs": """
+            VarI1FromUI1 VarI2FromUI1 VarUI2FromUI1 VarI4FromUI1 VarUI4FromUI1 VarI8FromUI1 VarUI8FromUI1
+            VarBoolFromUI1 VarR4FromUI1 VarR8FromUI1 VarCyFromUI1 VarDecFromUI1
+        """,
+        "convert_all_i16_inputs": """
+            VarI1FromI2 VarUI1FromI2 VarUI2FromI2 VarI4FromI2 VarUI4FromI2 VarI8FromI2 VarUI8FromI2
+            VarBoolFromI2 VarR4FromI2 VarR8FromI2 VarCyFromI2 VarDecFromI2
+        """,
+        "convert_all_u16_inputs": """
+            VarI1FromUI2 VarUI1FromUI2 VarI2FromUI2 VarI4FromUI2 VarUI4FromUI2 VarI8FromUI2 VarUI8FromUI2
+            VarBoolFromUI2 VarR4FromUI2 VarR8FromUI2 VarCyFromUI2 VarDecFromUI2
+        """,
+    },
+    "tests/windows_prop_vectors.rs": {
+        "integer_vector_type_and_capacity": """
+            InitPropVariantFromInt16Vector PropVariantToInt16Vector PropVariantToInt16VectorAlloc PropVariantGetInt16Elem
+            InitPropVariantFromUInt16Vector PropVariantToUInt16Vector PropVariantToUInt16VectorAlloc PropVariantGetUInt16Elem
+            InitPropVariantFromInt32Vector PropVariantToInt32Vector PropVariantToInt32VectorAlloc PropVariantGetInt32Elem
+            InitPropVariantFromUInt32Vector PropVariantToUInt32Vector PropVariantToUInt32VectorAlloc PropVariantGetUInt32Elem
+            InitPropVariantFromInt64Vector PropVariantToInt64Vector PropVariantToInt64VectorAlloc PropVariantGetInt64Elem
+            InitPropVariantFromUInt64Vector PropVariantToUInt64Vector PropVariantToUInt64VectorAlloc PropVariantGetUInt64Elem
+        """,
+    },
+    "tests/windows_safearray.rs": {
+        "dimensions_storage_and_locks": """
+            SafeArrayCreate SafeArrayGetDim SafeArrayGetElemsize SafeArrayGetVartype
+            SafeArrayGetLBound SafeArrayGetUBound SafeArrayPutElement SafeArrayGetElement
+            SafeArrayAccessData SafeArrayUnaccessData SafeArrayRedim SafeArrayLock
+            SafeArrayUnlock SafeArrayPtrOfIndex SafeArrayCopy SafeArrayDestroy
+        """,
+    },
+    "tests/windows_props_numeric.rs": {
+        "scalar_ranges_and_defaults": """
+            VariantToInt16 VariantToInt16WithDefault
+            VariantToUInt16 VariantToUInt16WithDefault
+            VariantToInt32 VariantToInt32WithDefault
+            VariantToUInt32 VariantToUInt32WithDefault
+            VariantToInt64 VariantToInt64WithDefault
+            VariantToUInt64 VariantToUInt64WithDefault
+            PropVariantToInt16 PropVariantToInt16WithDefault
+            PropVariantToUInt16 PropVariantToUInt16WithDefault
+            PropVariantToInt32 PropVariantToInt32WithDefault
+            PropVariantToUInt32 PropVariantToUInt32WithDefault
+            PropVariantToInt64 PropVariantToInt64WithDefault
+            PropVariantToUInt64 PropVariantToUInt64WithDefault
+        """,
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
