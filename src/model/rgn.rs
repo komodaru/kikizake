@@ -114,7 +114,7 @@ impl Rgn {
     pub fn kind(&self) -> i32 {
         match self.bands.as_slice() {
             [] => NULLREGION,
-            [(_, _, s)] if s.len() == 1 => SIMPLEREGION,
+            [(_, _, s)] if s.len() == 1 && self.loose.is_none() => SIMPLEREGION,
             _ => COMPLEXREGION,
         }
     }

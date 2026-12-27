@@ -135,3 +135,57 @@ fn copy_keeps_the_loose_bottom() {
     }
     assert!(loose > 0, "no loose bound among them");
 }
+
+/// GDI.RGN.LOOSE: a retraced vertical edge extends the bound but adds no pixels.
+#[test]
+fn single_rectangle_with_empty_rows() {
+    use kikizake::model::rgn::{COMPLEXREGION, SIMPLEREGION, SetOp};
+
+    for winding in [false, true] {
+        for w in 1..=8 {
+            for h in 1..=8 {
+                for tail in 0..=5 {
+                    let p = [vec![(0, 0), (w, 0), (w, h), (0, h), (0, 0), (0, h + tail)]];
+                    let r = polygon(&p, winding).unwrap();
+                    let kind = if tail == 0 { SIMPLEREGION } else { COMPLEXREGION };
+                    assert_eq!(r.rects(), vec![(0, 0, w, h)]);
+                    assert_eq!(r.bounds(), (0, 0, w, h + tail));
+                    assert_eq!(r.kind(), kind);
+                    let moved = r.offset_by(2, 3);
+                    assert_eq!(moved.kind(), kind);
+                    assert_eq!(moved.bounds(), (2, 3, w + 2, h + tail + 3));
+                    let union = r.combine(&r, SetOp::Or);
+                    assert_eq!(union, Rgn::rect(0, 0, w, h));
+                    assert_eq!(union.kind(), SIMPLEREGION);
+                }
+            }
+        }
+    }
+}
+
+/// GDI.RGN.LOOSE: EqualRgn compares the bottom even with identical pixel bands.
+#[test]
+fn equal_regions_include_the_bound() {
+    for mode in 1..=2 {
+        for w in 1..=8 {
+            for h in 1..=8 {
+                let rectangle = format!("{w} {h}");
+                let step = format!("{w} 1 {} 1 {} {h}", w + 1, w + 1);
+                let shapes = [&rectangle, &step];
+                for right in shapes.iter().take(if h == 1 { 1 } else { 2 }) {
+                    let poly = |end| format!("poly {mode} 0 0 {w} 0 {right} 0 {h} 0 0 0 {end}");
+                    for tail in 0..=5 {
+                        for other in 0..=5 {
+                            let a = poly(h + tail);
+                            let b = poly(h + other);
+                            let t = format!("case loose\nrgn 1 {a}\nrgn 2 {b}\nequal 1 2\nequal 2 1\nend\n");
+                            let out = run_case(&parse_cases(&t)[0]).unwrap();
+                            let expected = format!("equal {}", u8::from(tail == other));
+                            assert_eq!(&out[out.len() - 2..], &[expected.clone(), expected], "{t}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
