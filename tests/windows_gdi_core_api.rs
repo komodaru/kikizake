@@ -1026,3 +1026,82 @@ fn ext_create_region_transforms_the_outline_of_adjacent_bands() {
         }
     }
 }
+
+#[cfg(target_arch = "x86")]
+#[test]
+fn ext_create_region_combines_separate_contours_by_parity() {
+    use winapi::shared::minwindef::HRGN;
+
+    fn transform(src: HRGN, matrix: &wg::XFORM) -> HRGN {
+        unsafe {
+            // A rectangular hole splits its surrounding rectangle into at most four rectangles.
+            let mut data = [0u32; 24];
+            let raw = data.as_mut_ptr().cast();
+            let size = wg::GetRegionData(src, std::mem::size_of_val(&data) as u32, raw);
+            assert_ne!(size, 0);
+            let result = wg::ExtCreateRegion(matrix, size, raw);
+            assert!(!result.is_null());
+            result
+        }
+    }
+
+    let mut overlaps = 0;
+    for x in -2..=2 {
+        for width in 1..=4 {
+            for dx in -1..=1 {
+                let r = x + width;
+                for hole in [false, true] {
+                    if hole && x + dx == r {
+                        continue;
+                    }
+                    unsafe {
+                        let (a, b, op) = if hole {
+                            (wg::CreateRectRgn(x - 2, -3, r + 2, 4), wg::CreateRectRgn(x + dx, -1, r, 2), wg::RGN_DIFF)
+                        } else {
+                            (wg::CreateRectRgn(x, -3, r, 0), wg::CreateRectRgn(x + dx, 1, r + 1, 4), wg::RGN_OR)
+                        };
+                        let src = wg::CreateRectRgn(0, 0, 0, 0);
+                        let check = wg::CreateRectRgn(0, 0, 0, 0);
+                        assert!(!a.is_null() && !b.is_null() && !src.is_null() && !check.is_null());
+                        assert_ne!(wg::CombineRgn(src, a, b, op), wg::RGN_ERROR);
+                        for s in (-8..=8).filter(|&s| s != 0) {
+                            for k in 1..=4 {
+                                let (xx, xy, yx, yy) = match (hole, k) {
+                                    (false, _) => (8, s, 0, k),
+                                    (true, 1) => (8, 0, -s, 8),
+                                    (true, 2) => (8, s, 0, 8),
+                                    (true, 3) => (0, s, -s, 0),
+                                    (true, _) => (8, s, -s, 8),
+                                };
+                                let m = wg::XFORM {
+                                    eM11: xx as f32 / 8.0, eM12: xy as f32 / 8.0,
+                                    eM21: yx as f32 / 8.0, eM22: yy as f32 / 8.0,
+                                    eDx: 0.0, eDy: 0.0,
+                                };
+                                let u = transform(a, &m);
+                                let v = transform(b, &m);
+                                let dst = transform(src, &m);
+                                if !hole {
+                                    let kind = wg::CombineRgn(check, u, v, wg::RGN_AND);
+                                    assert_ne!(kind, wg::RGN_ERROR);
+                                    overlaps += usize::from(kind != 1);
+                                }
+                                let combine = if hole { wg::RGN_DIFF } else { wg::RGN_XOR };
+                                assert_ne!(wg::CombineRgn(check, u, v, combine), wg::RGN_ERROR);
+                                assert_eq!(wg::CombineRgn(check, check, dst, wg::RGN_XOR), 1,
+                                    "hole={hole} x={x} width={width} dx={dx} s={s} k={k}");
+                                for region in [u, v, dst] {
+                                    assert_ne!(wg::DeleteObject(region.cast()), 0);
+                                }
+                            }
+                        }
+                        for region in [a, b, src, check] {
+                            assert_ne!(wg::DeleteObject(region.cast()), 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(overlaps, 198);
+}
