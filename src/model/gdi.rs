@@ -1872,12 +1872,12 @@ impl Gdi {
             // resolution and only then enlarges — but only when the reduction is steep enough
             // (1.5 source pixels per pixel, or the other axis doubling against a halving one).
             // On large sources the mild case also checks the productive rows (#655).
-            if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
+            let source_area = i64::from(sw).wrapping_mul(i64::from(sh));
+            if source_area > 2304 {
                 // The first point-sampled length rounds 0.668 * n down on ties.
                 // Larger checkerboards exhibit a separate smoothing pass (#655).
                 let (n, m) = if w < sw { (sw, w) } else { (sh, h) };
                 let point = super::arch() == 32 && k != ks && !outside && !flipx && !flipy
-                    && i64::from(sw).wrapping_mul(i64::from(sh)) <= 16384
                     && i64::from(m).wrapping_mul(1000).wrapping_add(500) >= i64::from(n).wrapping_mul(668)
                     && src.bpp == 32 && dest.s.bpp == 32 && rop == 0xcc0020
                     && mixed_sampling(sw, sh, w, h) == MixedSampling::Point;
@@ -1885,7 +1885,9 @@ impl Gdi {
                     return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
                 }
             }
-            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, small_mixed);
+            // Above 128² the checker correction precedes point selection (#655).
+            let correct_source = small_mixed || source_area > 16384;
+            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy, correct_source);
         }
         let mut xw = halftone_axis(sw, w);
         let mut yw = halftone_axis(sh, h);
@@ -2250,7 +2252,7 @@ impl Gdi {
     /// engine picks single source pixels (the one at the footprint's right edge on the
     /// shrinking axis).
     #[allow(clippy::too_many_arguments)]
-    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool, small_mixed: bool) -> Res<bool> {
+    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool, correct_source: bool) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
         // MEASURED (mixed flip probes): mirrored mixed transfers are the unflipped output
@@ -2265,7 +2267,7 @@ impl Gdi {
         let sampling = mixed_sampling(sw, sh, w, h);
         if sampling == MixedSampling::Point {
             let mut corrected = Vec::new();
-            if small_mixed {
+            if correct_source {
                 for row in 0..sh {
                     for col in 0..sw {
                         corrected.push(halftone_srcbytes(src, sxq(col), syq(row)));
@@ -2445,7 +2447,7 @@ impl Gdi {
         // the despeckle is the small sources' first step: above 2,304 pixels the mild case
         // is the plain reduced engine instead (MEASURED, issue #655)
         if sampling == MixedSampling::FilterAfterDespeckle && swu.wrapping_mul(shu) <= 2304 {
-            if small_mixed {
+            if correct_source {
                 despeckle_channels(&mut rect, swu, shu, [1, 8, 4]);
             } else {
                 halftone_despeckle(&mut rect, swu, shu);

@@ -531,26 +531,53 @@ fn large_mixed_shrink_threshold() {
 
 #[test]
 fn large_mixed_checkerboard_limit() {
-    use kikizake::model::{Fail, Fitted, ModelContext};
+    use kikizake::model::{Fitted, ModelContext};
     let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
     ctx.evaluate(|| {
+        let color = |x, y| if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
         for (w, h, dw, dh) in [(128, 128, 127, 130), (145, 113, 144, 114)] {
             let mut src = Surf::new(w, h, 32, false, true, Vec::new());
             for y in 0..h {
                 for x in 0..w {
-                    src.set(x, y, if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 });
+                    src.set(x, y, color(x, y));
                 }
             }
-            let mut dst = Slot::new(Surf::new(dw, dh, 32, false, true, Vec::new()));
-            dst.mode = 4;
-            let mut g = Gdi::new();
-            g.slots[0] = Some(dst);
-            g.slots[1] = Some(Slot::new(src));
-            let result = g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020);
-            if w == 128 {
-                assert!(result.unwrap());
-            } else {
-                assert!(matches!(result, Err(Fail::Unmodeled(_))));
+            let dst = stretch_to(src, dw, dh, dw, dh);
+            for y in 0..dh {
+                for x in 0..dw {
+                    let expected = if w == 128 {
+                        let sx = (0..w).rfind(|i| (2 * i + 1) * dw <= 2 * (x + 1) * w).unwrap();
+                        let sy = (0..h).find(|i| 2 * (i + 1) * dh >= (2 * y + 1) * h).unwrap();
+                        color(sx, sy)
+                    } else {
+                        0x888848
+                    };
+                    assert_eq!(dst.get(x, y), expected, "{w} at {x},{y}");
+                }
+            }
+        }
+    });
+}
+
+/// A single crossing on a uniform field changes only the brighter diagonal.
+/// Windows x86, #655, pattern 18 of the 4x4 sweep.
+#[test]
+fn large_mixed_isolated_crossing() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut src = Surf::new(129, 129, 32, false, true, Vec::new());
+        for y in 0..129 {
+            for x in 0..129 {
+                let bright = matches!((x, y), (19, 10) | (18, 11));
+                src.set(x, y, if bright { 0xe53417 } else { 0x1934e7 });
+            }
+        }
+        let dst = stretch_to(src, 128, 131, 128, 131);
+        for y in 0..131 {
+            for x in 0..128 {
+                let bright = matches!((x, y), (19, 10) | (18, 11));
+                assert_eq!(dst.get(x, y), if bright { 0xb2344b } else { 0x1934e7 });
             }
         }
     });
