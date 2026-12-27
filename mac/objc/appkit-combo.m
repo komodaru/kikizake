@@ -92,7 +92,6 @@ extern NSString *const NSRunLoopCommonModes;
 @end
 static int fired;
 @interface Target : NSObject
-- (void)choose:(id)timer;
 @end
 @implementation Target
 - (void)changed:(id)sender {
