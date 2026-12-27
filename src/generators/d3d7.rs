@@ -907,7 +907,7 @@ end");
     }
     // Keep color attached to position through all cyclic orders and both windings.
     let mut draw = |name: &str, triangle: &str| {
-        writeln!(s, "case clip-order-{name}\nd3d 7\nd3ddev hal 32 12 12\nd3drs set 22 1\nd3dclear 0\nd3dtri {triangle}\nd3ddump\nend");
+        writeln!(s, "case {name}\nd3d 7\nd3ddev hal 32 12 12\nd3drs set 22 1\nd3dclear 0\nd3dtri {triangle}\nd3ddump\nend");
     };
     for (name, rgb) in [
         ("white", ["ffffff"; 3]),
@@ -922,15 +922,34 @@ end");
         ] {
             let colors = order.map(|(color, _)| format!("0xff{color}")).join("/");
             let xy = order.map(|(_, point)| point).join(" ");
-            draw(&format!("{name}-{tag}"), &format!("{colors} {xy}"));
+            draw(&format!("clip-order-{name}-{tag}"), &format!("{colors} {xy}"));
         }
     }
     // Multiple planes and a right-edge control from Windows run 49210404894.
-    draw("fz21", "0xffcc2020/0xffa2e939/0xff806ef0 307 241 99 166 136 96");
-    draw("fz27", "0xff7e8120/0xffe4dc80/0xffe0e805 157 211 16 -40 301 277");
-    draw("fz75", "0xff8c8a7e/0xffd24b42/0xff8363d0 212 256 161 89 -13 53");
-    draw("fz153", "0xff8b5c0e/0xff1f2175/0xffe4a3e2 186 135 84 114 24 242");
-    draw("fz196", "0xff8fb484/0xffc5ceee/0xff8e2d5c 200 212 69 35 139 -60");
+    draw("clip-order-fz21", "0xffcc2020/0xffa2e939/0xff806ef0 307 241 99 166 136 96");
+    draw("clip-order-fz27", "0xff7e8120/0xffe4dc80/0xffe0e805 157 211 16 -40 301 277");
+    draw("clip-order-fz75", "0xff8c8a7e/0xffd24b42/0xff8363d0 212 256 161 89 -13 53");
+    draw("clip-order-fz153", "0xff8b5c0e/0xff1f2175/0xffe4a3e2 186 135 84 114 24 242");
+    draw("clip-order-fz196", "0xff8fb484/0xffc5ceee/0xff8e2d5c 200 212 69 35 139 -60");
+    // Move one coordinate at a time by 1/16 pixel in both windings.
+    type Vertex = (&'static str, i32, i32);
+    let mut sweep = |id: i32, vertices: fn(i32) -> [Vertex; 3]| {
+        for offset in 181..=195 {
+            let [a, b, c] = vertices(offset);
+            for (reverse, order) in [(0, [a, b, c]), (1, [a, c, b])] {
+                let colors = order.map(|(color, _, _)| color).join("/");
+                let xy = order.map(|(_, x, y)| format!("{x} {y}")).join(" ");
+                draw(&format!("fringe-{id}-{offset}-{reverse}"), &format!("{colors} {xy}"));
+            }
+        }
+    };
+    sweep(49, |offset| [("0xff567678", 140, 55), ("0xff91ecc7", offset, 166), ("0xff6ce784", 129, 320)]);
+    sweep(50, |offset| [("0xff170702", 105, offset), ("0xfff5a3c4", 239, -8), ("0xff9364cc", 45, -24)]);
+    sweep(64, |offset| [("0xffe7bb60", 48, 38), ("0xfff62583", 242, offset), ("0xffd06704", 56, 153)]);
+    sweep(78, |offset| [("0xff478373", 254, offset), ("0xff2d1958", 181, 104), ("0xff3b7366", -4, 1)]);
+    sweep(116, |offset| [("0xff548114", 48, 261), ("0xff04752b", -60, -57), ("0xff581166", offset, -48)]);
+    sweep(133, |offset| [("0xff7a25df", offset, 111), ("0xff8d9bab", 27, 245), ("0xffbdd1e9", 268, -6)]);
+    sweep(153, |offset| [("0xff8b5c0e", offset, 135), ("0xff1f2175", 84, 114), ("0xffe4a3e2", 24, 242)]);
     vertex_fog_cases(&mut s);
     s
 }

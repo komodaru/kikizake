@@ -24,13 +24,37 @@ fn rows(out: &[String], header: &str) -> Vec<String> {
     out[i + 1..i + 1 + h].to_vec()
 }
 
+/// The last submitted position and a crossing on the same edge can land on
+/// opposite sides of the viewport boundary (d3d7shade fringe-49-192-1).
+#[test]
+fn far_plane_clamps_only_intersections() {
+    use kikizake::model::warp::{TriCut, cut_tri};
+    for transpose in [false, true] {
+        let point = |x, y| if transpose { (y, x) } else { (x, y) };
+        let position = |x, y| if transpose { (y, x) } else { (x, y) };
+        for x in 184..=193 {
+            let triangle = [point(32, 32), point(x, 160), point(x, 224)];
+            let TriCut::Fan { vertices } = cut_tri(triangle, [[]; 3], 12, 12).unwrap() else {
+                panic!("expected a cut at {x}");
+            };
+            let positions: Vec<_> = vertices.iter().map(|v| v.pos).collect();
+            assert!(positions.contains(&position(3072, 3072)), "{positions:?}");
+            if x <= 192 {
+                assert!(positions.contains(&position(i128::from(x + 8) * 16, 2688)));
+            } else {
+                assert!(positions.iter().all(|&(u, v)| u <= 3072 && v <= 3072));
+            }
+        }
+    }
+}
+
 /// All six submissions of the top cut in d3d7shade clip-order-basis-*.
 /// The blue vertex is 1/16 px outside. The crossings are 1/120 of the
 /// way to red and 1/41 to green. Quantize their positions to 24.8 and
 /// inspect their colors independently of the rasterized pixel planes.
 #[test]
 fn top_cut_preserves_the_outgoing_edge_in_every_order() {
-    use kikizake::model::warp::{FanDiffuse, TriCut, cut_tri, unorm};
+    use kikizake::model::warp::{TriCut, cut_tri, unorm};
 
     let points = [(133, 111), (151, 32), (68, -9)];
     let basis = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
@@ -43,7 +67,7 @@ fn top_cut_preserves_the_outgoing_edge_in_every_order() {
     for mut order in [[0, 1, 2], [1, 0, 2]] {
         for _ in 0..3 {
             let cut = cut_tri(order.map(|i| points[i]), order.map(|i| basis[i]), 12, 12).unwrap();
-            let TriCut::Fan { vertices, diffuse: FanDiffuse::Clipped } = cut else {
+            let TriCut::Fan { vertices } = cut else {
                 panic!("expected a clipped fan for {order:?}");
             };
             let got: Vec<_> = vertices.iter().map(|v| {
