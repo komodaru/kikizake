@@ -87,8 +87,9 @@ pub fn fmod(x: f64, y: f64) -> f64 {
 }
 
 pub fn remainder(x: f64, y: f64) -> f64 {
+    // (an invalid remainder is the x87 default NaN, not the one of fmod)
     if x.is_nan() || y.is_nan() || x.is_infinite() || y == 0.0 {
-        return fmod(x, y);
+        return x % y;
     }
     let step = y.abs();
     let twice = step + step;
@@ -169,15 +170,16 @@ pub fn logb(x: f64) -> f64 {
     }
 }
 
+/// x times 2 to the power of n with its fraction dropped; a zero or an infinity stays as it is
 pub fn scalb(x: f64, n: f64) -> f64 {
     if x.is_nan() || n.is_nan() {
         x * n
+    } else if x == 0.0 || x.is_infinite() {
+        x
     } else if n.is_infinite() {
         if n > 0.0 { x * n } else { x / -n }
-    } else if n.trunc() != n {
-        f64::NAN
     } else {
-        #[allow(clippy::cast_possible_truncation, reason = "a whole number, limited first")]
+        #[allow(clippy::cast_possible_truncation, reason = "the fraction is dropped, and the number limited first")]
         let n = n.clamp(-5000.0, 5000.0) as i64;
         ldexp(x, n)
     }
