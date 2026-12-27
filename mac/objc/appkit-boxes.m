@@ -26,6 +26,9 @@ __attribute__((objc_root_class))
 - (NSString *)accessibilityLabel;
 - (id)accessibilityChildren;
 - (BOOL)accessibilityPerformPress;
+- (BOOL)respondsToSelector:(SEL)selector;
+- (id)accessibilityAttributeValue:(NSString *)attribute;
+- (void)accessibilityPerformAction:(NSString *)action;
 - (NSString *)accessibilityRoleDescription;
 @end
 @interface NSString : NSObject
@@ -92,7 +95,14 @@ static const char *text(id value) {
     return value == 0 ? "nil" : [[value description] UTF8String];
 }
 
+// (a tab view's items are not views: they answer only the older, attribute-named questions)
 static void walk(id element, int depth) {
+    if (![element respondsToSelector:@selector(accessibilityRole)]) {
+        say("%*s%s role %s title [%s] value [%s] description [%s]\n", depth * 2, "", [[element className] UTF8String],
+            text([element accessibilityAttributeValue:@"AXRole"]), text([element accessibilityAttributeValue:@"AXTitle"]),
+            text([element accessibilityAttributeValue:@"AXValue"]), text([element accessibilityAttributeValue:@"AXDescription"]));
+        return;
+    }
     say("%*s%s role %s subrole %s title [%s] value [%s] label [%s]\n", depth * 2, "", [[element className] UTF8String],
            text([element accessibilityRole]), text([element accessibilitySubrole]), text([element accessibilityTitle]),
            text([element accessibilityValue]), text([element accessibilityLabel]));
@@ -162,8 +172,9 @@ int main(void) {
     NSArray *children = [view accessibilityChildren];
     for (NSUInteger at = 0; at < [children count]; at++) {
         id child = [children objectAtIndex:at];
-        if ([[child accessibilityTitle] UTF8String] != 0) {
-            say("press child %lu answered %d\n", at, [child accessibilityPerformPress]);
+        if (![child respondsToSelector:@selector(accessibilityRole)]) {
+            [child accessibilityPerformAction:@"AXPress"];
+            say("pressed child %lu\n", at);
             tabs("pressed", view);
         }
     }
