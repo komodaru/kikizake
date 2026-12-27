@@ -1,5 +1,5 @@
 /*
- * 幅や高さが負の GdipDrawImageRectI で描いた画素を出す。
+ * 切り出し指定と裏返しを組み合わせた GdipDrawImageRectRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -15,7 +15,7 @@ IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, D
 static DWORD source[64 * 16], canvas[48 * 40];
 void entry(void) {
     static const int MODES[2] = {5, 3};
-    static const int RECTS[9][4] = {{30, 2, -24, 16}, {2, 30, 24, -16}, {30, 30, -24, -16}, {40, 2, -37, 21}, {3, 38, 13, -31}, {20, 20, -10, -7}, {45, 2, -40, 30}, {2, 2, -1, 16}, {40, 30, -12, -8}};
+    static const int RECTS[14][8] = {{30, 2, -24, 16, 0, 0, 24, 16}, {2, 30, 24, -16, 0, 0, 24, 16}, {2, 2, 24, 16, 24, 0, -24, 16}, {2, 2, 24, 16, 0, 16, 24, -16}, {30, 30, -24, -16, 24, 16, -24, -16}, {30, 2, -16, 12, 4, 2, 16, 12}, {2, 2, 16, 12, 20, 2, -16, 12}, {2, 2, 16, 12, 4, 14, 16, -12}, {40, 2, -33, 20, 3, 1, 11, 7}, {2, 2, 33, 20, 14, 1, -11, 7}, {2, 38, 30, -25, 14, 8, -11, -7}, {40, 2, -24, 16, 24, 0, -24, 16}, {2, 2, 30, 20, 8, 0, -8, 16}, {30, 2, -8, 16, 0, 0, 8, 16}};
     DWORD token; int m, z, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
@@ -25,7 +25,7 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 0; m < 2; m++) for (z = 0; z < 9; z++) {
+    for (m = 0; m < 2; m++) for (z = 0; z < 14; z++) {
         GPOBJ from = 0, image = 0, g = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
@@ -33,7 +33,7 @@ void entry(void) {
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
         GdipGetImageGraphicsContext(image, &g);
         GdipSetInterpolationMode(g, MODES[m]);
-        st = GdipDrawImageRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3]);
+        st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, 0, 0, 0);
         for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
         say("r "); say_hex((DWORD)(m << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
         GdipDeleteGraphics(g);
