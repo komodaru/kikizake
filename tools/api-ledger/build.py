@@ -5759,6 +5759,391 @@ NATIVE_API_TESTS = {
             IMbnVendorSpecificOperation_SetVendorSpecific
         """,
     },
+    "tests/windows_system_wmi_api.rs": {
+        "mi_application_initialize_v1_opens_and_closes": """
+            MI_Application_InitializeV1
+        """,
+    },
+    "tests/windows_system_wmi_com_contracts_api.rs": {
+        "wmi_com_contract_vtables_dispatch_all_methods": """
+            IEnumWbemClassObject_Reset IEnumWbemClassObject_Next IEnumWbemClassObject_NextAsync IEnumWbemClassObject_Clone IEnumWbemClassObject_Skip
+            IMofCompiler_CompileFile IMofCompiler_CompileBuffer IMofCompiler_CreateBMOF
+            ISWbemDateTime_get_Value ISWbemDateTime_put_Value ISWbemDateTime_get_Year ISWbemDateTime_put_Year ISWbemDateTime_get_YearSpecified ISWbemDateTime_put_YearSpecified ISWbemDateTime_get_Month ISWbemDateTime_put_Month ISWbemDateTime_get_MonthSpecified ISWbemDateTime_put_MonthSpecified ISWbemDateTime_get_Day ISWbemDateTime_put_Day ISWbemDateTime_get_DaySpecified ISWbemDateTime_put_DaySpecified ISWbemDateTime_get_Hours ISWbemDateTime_put_Hours ISWbemDateTime_get_HoursSpecified ISWbemDateTime_put_HoursSpecified ISWbemDateTime_get_Minutes ISWbemDateTime_put_Minutes ISWbemDateTime_get_MinutesSpecified ISWbemDateTime_put_MinutesSpecified ISWbemDateTime_get_Seconds ISWbemDateTime_put_Seconds ISWbemDateTime_get_SecondsSpecified ISWbemDateTime_put_SecondsSpecified ISWbemDateTime_get_Microseconds ISWbemDateTime_put_Microseconds ISWbemDateTime_get_MicrosecondsSpecified ISWbemDateTime_put_MicrosecondsSpecified ISWbemDateTime_get_UTC ISWbemDateTime_put_UTC ISWbemDateTime_get_UTCSpecified ISWbemDateTime_put_UTCSpecified ISWbemDateTime_get_IsInterval ISWbemDateTime_put_IsInterval ISWbemDateTime_GetVarDate ISWbemDateTime_SetVarDate ISWbemDateTime_GetFileTime ISWbemDateTime_SetFileTime
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            ISWbemEventSource_NextEvent ISWbemEventSource_get_Security_
+            ISWbemLocator_ConnectServer ISWbemLocator_get_Security_
+            ISWbemMethod_get_Name ISWbemMethod_get_Origin ISWbemMethod_get_InParameters ISWbemMethod_get_OutParameters ISWbemMethod_get_Qualifiers_
+            ISWbemMethodSet_get__NewEnum ISWbemMethodSet_Item ISWbemMethodSet_get_Count
+            ISWbemNamedValue_get_Value ISWbemNamedValue_put_Value ISWbemNamedValue_get_Name
+            ISWbemNamedValueSet_get__NewEnum ISWbemNamedValueSet_Item ISWbemNamedValueSet_get_Count ISWbemNamedValueSet_Add ISWbemNamedValueSet_Remove ISWbemNamedValueSet_Clone ISWbemNamedValueSet_DeleteAll
+            ISWbemObject_Put_ ISWbemObject_PutAsync_ ISWbemObject_Delete_ ISWbemObject_DeleteAsync_ ISWbemObject_Instances_ ISWbemObject_InstancesAsync_ ISWbemObject_Subclasses_ ISWbemObject_SubclassesAsync_ ISWbemObject_Associators_ ISWbemObject_AssociatorsAsync_ ISWbemObject_References_ ISWbemObject_ReferencesAsync_ ISWbemObject_ExecMethod_ ISWbemObject_ExecMethodAsync_ ISWbemObject_Clone_ ISWbemObject_GetObjectText_ ISWbemObject_SpawnDerivedClass_ ISWbemObject_SpawnInstance_ ISWbemObject_CompareTo_ ISWbemObject_get_Qualifiers_ ISWbemObject_get_Properties_ ISWbemObject_get_Methods_ ISWbemObject_get_Derivation_ ISWbemObject_get_Path_ ISWbemObject_get_Security_
+            ISWbemObjectEx_Refresh_ ISWbemObjectEx_get_SystemProperties_ ISWbemObjectEx_GetText_ ISWbemObjectEx_SetFromText_
+            ISWbemObjectPath_get_Path ISWbemObjectPath_put_Path ISWbemObjectPath_get_RelPath ISWbemObjectPath_put_RelPath ISWbemObjectPath_get_Server ISWbemObjectPath_put_Server ISWbemObjectPath_get_Namespace ISWbemObjectPath_put_Namespace ISWbemObjectPath_get_ParentNamespace ISWbemObjectPath_get_DisplayName ISWbemObjectPath_put_DisplayName ISWbemObjectPath_get_Class ISWbemObjectPath_put_Class ISWbemObjectPath_get_IsClass ISWbemObjectPath_SetAsClass ISWbemObjectPath_get_IsSingleton ISWbemObjectPath_SetAsSingleton ISWbemObjectPath_get_Keys ISWbemObjectPath_get_Security_ ISWbemObjectPath_get_Locale ISWbemObjectPath_put_Locale ISWbemObjectPath_get_Authority ISWbemObjectPath_put_Authority
+            ISWbemObjectSet_get__NewEnum ISWbemObjectSet_Item ISWbemObjectSet_get_Count ISWbemObjectSet_get_Security_ ISWbemObjectSet_ItemIndex
+            ISWbemPrivilege_get_IsEnabled ISWbemPrivilege_put_IsEnabled ISWbemPrivilege_get_Name ISWbemPrivilege_get_DisplayName ISWbemPrivilege_get_Identifier
+            ISWbemPrivilegeSet_get__NewEnum ISWbemPrivilegeSet_Item ISWbemPrivilegeSet_get_Count ISWbemPrivilegeSet_Add ISWbemPrivilegeSet_Remove ISWbemPrivilegeSet_DeleteAll ISWbemPrivilegeSet_AddAsString
+            ISWbemProperty_get_Value ISWbemProperty_put_Value ISWbemProperty_get_Name ISWbemProperty_get_IsLocal ISWbemProperty_get_Origin ISWbemProperty_get_CIMType ISWbemProperty_get_Qualifiers_ ISWbemProperty_get_IsArray
+            ISWbemPropertySet_get__NewEnum ISWbemPropertySet_Item ISWbemPropertySet_get_Count ISWbemPropertySet_Add ISWbemPropertySet_Remove
+            ISWbemQualifier_get_Value ISWbemQualifier_put_Value ISWbemQualifier_get_Name ISWbemQualifier_get_IsLocal ISWbemQualifier_get_PropagatesToSubclass ISWbemQualifier_put_PropagatesToSubclass ISWbemQualifier_get_PropagatesToInstance ISWbemQualifier_put_PropagatesToInstance ISWbemQualifier_get_IsOverridable ISWbemQualifier_put_IsOverridable ISWbemQualifier_get_IsAmended
+            ISWbemQualifierSet_get__NewEnum ISWbemQualifierSet_Item ISWbemQualifierSet_get_Count ISWbemQualifierSet_Add ISWbemQualifierSet_Remove
+            ISWbemRefreshableItem_get_Index ISWbemRefreshableItem_get_Refresher ISWbemRefreshableItem_get_IsSet ISWbemRefreshableItem_get_Object ISWbemRefreshableItem_get_ObjectSet ISWbemRefreshableItem_Remove
+            ISWbemRefresher_get__NewEnum ISWbemRefresher_Item ISWbemRefresher_get_Count ISWbemRefresher_Add ISWbemRefresher_AddEnum ISWbemRefresher_Remove ISWbemRefresher_Refresh ISWbemRefresher_get_AutoReconnect ISWbemRefresher_put_AutoReconnect ISWbemRefresher_DeleteAll
+            ISWbemSecurity_get_ImpersonationLevel ISWbemSecurity_put_ImpersonationLevel ISWbemSecurity_get_AuthenticationLevel ISWbemSecurity_put_AuthenticationLevel ISWbemSecurity_get_Privileges
+            ISWbemServices_Get ISWbemServices_GetAsync ISWbemServices_Delete ISWbemServices_DeleteAsync ISWbemServices_InstancesOf ISWbemServices_InstancesOfAsync ISWbemServices_SubclassesOf ISWbemServices_SubclassesOfAsync ISWbemServices_ExecQuery ISWbemServices_ExecQueryAsync ISWbemServices_AssociatorsOf ISWbemServices_AssociatorsOfAsync ISWbemServices_ReferencesTo ISWbemServices_ReferencesToAsync ISWbemServices_ExecNotificationQuery ISWbemServices_ExecNotificationQueryAsync ISWbemServices_ExecMethod ISWbemServices_ExecMethodAsync ISWbemServices_get_Security_
+            ISWbemServicesEx_Put ISWbemServicesEx_PutAsync
+            ISWbemSink_Cancel
+            IUnsecuredApartment_CreateObjectStub
+            IWMIExtension_get_WMIObjectPath IWMIExtension_GetWMIObject IWMIExtension_GetWMIServices
+            IWbemAddressResolution_Resolve
+            IWbemBackupRestore_Backup IWbemBackupRestore_Restore
+            IWbemBackupRestoreEx_Pause IWbemBackupRestoreEx_Resume
+            IWbemCallResult_GetResultObject IWbemCallResult_GetResultString IWbemCallResult_GetResultServices IWbemCallResult_GetCallStatus
+            IWbemClassObject_GetQualifierSet IWbemClassObject_Get IWbemClassObject_Put IWbemClassObject_Delete IWbemClassObject_GetNames IWbemClassObject_BeginEnumeration IWbemClassObject_Next IWbemClassObject_EndEnumeration IWbemClassObject_GetPropertyQualifierSet IWbemClassObject_Clone IWbemClassObject_GetObjectText IWbemClassObject_SpawnDerivedClass IWbemClassObject_SpawnInstance IWbemClassObject_CompareTo IWbemClassObject_GetPropertyOrigin IWbemClassObject_InheritsFrom IWbemClassObject_GetMethod IWbemClassObject_PutMethod IWbemClassObject_DeleteMethod IWbemClassObject_BeginMethodEnumeration IWbemClassObject_NextMethod IWbemClassObject_EndMethodEnumeration IWbemClassObject_GetMethodQualifierSet IWbemClassObject_GetMethodOrigin
+            IWbemClientConnectionTransport_Open IWbemClientConnectionTransport_OpenAsync IWbemClientConnectionTransport_Cancel
+            IWbemClientTransport_ConnectServer
+            IWbemConfigureRefresher_AddObjectByPath IWbemConfigureRefresher_AddObjectByTemplate IWbemConfigureRefresher_AddRefresher IWbemConfigureRefresher_Remove IWbemConfigureRefresher_AddEnum
+            IWbemConnectorLogin_ConnectorLogin
+            IWbemConstructClassObject_SetInheritanceChain IWbemConstructClassObject_SetPropertyOrigin IWbemConstructClassObject_SetMethodOrigin IWbemConstructClassObject_SetServerNamespace
+            IWbemContext_Clone IWbemContext_GetNames IWbemContext_BeginEnumeration IWbemContext_Next IWbemContext_EndEnumeration IWbemContext_SetValue IWbemContext_GetValue IWbemContext_DeleteValue IWbemContext_DeleteAll
+            IWbemDecoupledBasicEventProvider_GetSink IWbemDecoupledBasicEventProvider_GetService
+            IWbemDecoupledRegistrar_Register IWbemDecoupledRegistrar_UnRegister
+            IWbemEventConsumerProvider_FindConsumer
+            IWbemEventProvider_ProvideEvents
+            IWbemEventProviderQuerySink_NewQuery IWbemEventProviderQuerySink_CancelQuery
+            IWbemEventProviderSecurity_AccessCheck
+            IWbemEventSink_SetSinkSecurity IWbemEventSink_IsActive IWbemEventSink_GetRestrictedSink IWbemEventSink_SetBatchingParameters
+            IWbemObjectSink_Indicate IWbemObjectSink_SetStatus
+            IWbemHiPerfEnum_AddObjects IWbemHiPerfEnum_RemoveObjects IWbemHiPerfEnum_GetObjects IWbemHiPerfEnum_RemoveAll
+            IWbemHiPerfProvider_QueryInstances IWbemHiPerfProvider_CreateRefresher IWbemHiPerfProvider_CreateRefreshableObject IWbemHiPerfProvider_StopRefreshing IWbemHiPerfProvider_CreateRefreshableEnum IWbemHiPerfProvider_GetObjects
+            IWbemLevel1Login_EstablishPosition IWbemLevel1Login_RequestChallenge IWbemLevel1Login_WBEMLogin IWbemLevel1Login_NTLMLogin
+            IWbemLocator_ConnectServer
+            IWbemObjectAccess_GetPropertyHandle IWbemObjectAccess_WritePropertyValue IWbemObjectAccess_ReadPropertyValue IWbemObjectAccess_ReadDWORD IWbemObjectAccess_WriteDWORD IWbemObjectAccess_ReadQWORD IWbemObjectAccess_WriteQWORD IWbemObjectAccess_GetPropertyInfoByHandle IWbemObjectAccess_Lock IWbemObjectAccess_Unlock
+            IWbemObjectSinkEx_WriteMessage IWbemObjectSinkEx_WriteError IWbemObjectSinkEx_PromptUser IWbemObjectSinkEx_WriteProgress IWbemObjectSinkEx_WriteStreamParameter
+            IWbemObjectTextSrc_GetText IWbemObjectTextSrc_CreateFromText
+            IWbemPath_SetText IWbemPath_GetText IWbemPath_GetInfo IWbemPath_SetServer IWbemPath_GetServer IWbemPath_GetNamespaceCount IWbemPath_SetNamespaceAt IWbemPath_GetNamespaceAt IWbemPath_RemoveNamespaceAt IWbemPath_RemoveAllNamespaces IWbemPath_GetScopeCount IWbemPath_SetScope IWbemPath_SetScopeFromText IWbemPath_GetScope IWbemPath_GetScopeAsText IWbemPath_RemoveScope IWbemPath_RemoveAllScopes IWbemPath_SetClassName IWbemPath_GetClassName IWbemPath_GetKeyList IWbemPath_CreateClassPart IWbemPath_DeleteClassPart IWbemPath_IsRelative IWbemPath_IsRelativeOrChild IWbemPath_IsLocal IWbemPath_IsSameClassName
+            IWbemPathKeyList_GetCount IWbemPathKeyList_SetKey IWbemPathKeyList_SetKey2 IWbemPathKeyList_GetKey IWbemPathKeyList_GetKey2 IWbemPathKeyList_RemoveKey IWbemPathKeyList_RemoveAllKeys IWbemPathKeyList_MakeSingleton IWbemPathKeyList_GetInfo IWbemPathKeyList_GetText
+            IWbemPropertyProvider_GetProperty IWbemPropertyProvider_PutProperty
+            IWbemProviderIdentity_SetRegistrationObject
+            IWbemProviderInit_Initialize
+            IWbemProviderInitSink_SetStatus
+            IWbemQualifierSet_Get IWbemQualifierSet_Put IWbemQualifierSet_Delete IWbemQualifierSet_GetNames IWbemQualifierSet_BeginEnumeration IWbemQualifierSet_Next IWbemQualifierSet_EndEnumeration
+            IWbemQuery_Empty IWbemQuery_SetLanguageFeatures IWbemQuery_TestLanguageFeatures IWbemQuery_Parse IWbemQuery_GetAnalysis IWbemQuery_FreeMemory IWbemQuery_GetQueryInfo
+            IWbemRefresher_Refresh
+            IWbemServices_OpenNamespace IWbemServices_CancelAsyncCall IWbemServices_QueryObjectSink IWbemServices_GetObject IWbemServices_GetObjectAsync IWbemServices_PutClass IWbemServices_PutClassAsync IWbemServices_DeleteClass IWbemServices_DeleteClassAsync IWbemServices_CreateClassEnum IWbemServices_CreateClassEnumAsync IWbemServices_PutInstance IWbemServices_PutInstanceAsync IWbemServices_DeleteInstance IWbemServices_DeleteInstanceAsync IWbemServices_CreateInstanceEnum IWbemServices_CreateInstanceEnumAsync IWbemServices_ExecQuery IWbemServices_ExecQueryAsync IWbemServices_ExecNotificationQuery IWbemServices_ExecNotificationQueryAsync IWbemServices_ExecMethod IWbemServices_ExecMethodAsync
+            IWbemShutdown_Shutdown
+            IWbemStatusCodeText_GetErrorCodeText IWbemStatusCodeText_GetFacilityCodeText
+            IWbemTransport_Initialize
+            IWbemUnboundObjectSink_IndicateToConsumer
+            IWbemUnsecuredApartment_CreateSinkStub
+        """,
+    },
+    "tests/windows_system_mmc_com_contracts_api.rs": {
+        "mmc_com_contract_vtables_dispatch_all_methods": """
+            Column_Name Column_get_Width Column_put_Width Column_get_DisplayPosition Column_put_DisplayPosition Column_get_Hidden Column_put_Hidden Column_SetAsSortColumn Column_IsSortColumn
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            Columns_Item Columns_get_Count Columns_get__NewEnum
+            ContextMenu_get__NewEnum ContextMenu_get_Item ContextMenu_get_Count
+            Document_Save Document_SaveAs Document_Close Document_get_Views Document_get_SnapIns Document_get_ActiveView Document_get_Name Document_put_Name Document_get_Location Document_get_IsSaved Document_get_Mode Document_put_Mode Document_get_RootNode Document_get_ScopeNamespace Document_CreateProperties Document_get_Application
+            Extension_get_Name Extension_get_Vendor Extension_get_Version Extension_get_Extensions Extension_get_SnapinCLSID Extension_EnableAllExtensions Extension_Enable
+            Extensions_get__NewEnum Extensions_Item Extensions_get_Count
+            Frame_Maximize Frame_Minimize Frame_Restore Frame_get_Top Frame_put_Top Frame_get_Bottom Frame_put_Bottom Frame_get_Left Frame_put_Left Frame_get_Right Frame_put_Right
+            IColumnData_SetColumnConfigData IColumnData_GetColumnConfigData IColumnData_SetColumnSortData IColumnData_GetColumnSortData
+            IComponent_Initialize IComponent_Notify IComponent_Destroy IComponent_QueryDataObject IComponent_GetResultViewType IComponent_GetDisplayInfo IComponent_CompareObjects
+            IComponent2_QueryDispatch IComponent2_GetResultViewType2 IComponent2_RestoreResultView
+            IComponentData_Initialize IComponentData_CreateComponent IComponentData_Notify IComponentData_Destroy IComponentData_QueryDataObject IComponentData_GetDisplayInfo IComponentData_CompareObjects
+            IComponentData2_QueryDispatch
+            IConsole_SetHeader IConsole_SetToolbar IConsole_QueryResultView IConsole_QueryScopeImageList IConsole_QueryResultImageList IConsole_UpdateAllViews IConsole_MessageBox IConsole_QueryConsoleVerb IConsole_SelectScopeItem IConsole_GetMainWindow IConsole_NewWindow
+            IConsole2_Expand IConsole2_IsTaskpadViewPreferred IConsole2_SetStatusText
+            IConsole3_RenameScopeItem
+            IConsoleNameSpace_InsertItem IConsoleNameSpace_DeleteItem IConsoleNameSpace_SetItem IConsoleNameSpace_GetItem IConsoleNameSpace_GetChildItem IConsoleNameSpace_GetNextItem IConsoleNameSpace_GetParentItem
+            IConsoleNameSpace2_Expand IConsoleNameSpace2_AddExtension
+            IConsolePower_SetExecutionState IConsolePower_ResetIdleTimer
+            IConsolePowerSink_OnPowerBroadcast
+            IConsoleVerb_GetVerbState IConsoleVerb_SetVerbState IConsoleVerb_SetDefaultVerb IConsoleVerb_GetDefaultVerb
+            IContextMenuCallback_AddItem
+            IContextMenuCallback2_AddItem
+            IContextMenuProvider_EmptyMenuList IContextMenuProvider_AddPrimaryExtensionItems IContextMenuProvider_AddThirdPartyExtensionItems IContextMenuProvider_ShowContextMenu
+            IControlbar_Create IControlbar_Attach IControlbar_Detach
+            IDisplayHelp_ShowTopic
+            IEnumTASK_Next IEnumTASK_Skip IEnumTASK_Reset IEnumTASK_Clone
+            IExtendContextMenu_AddMenuItems IExtendContextMenu_Command
+            IExtendControlbar_SetControlbar IExtendControlbar_ControlbarNotify
+            IExtendPropertySheet_CreatePropertyPages IExtendPropertySheet_QueryPagesFor
+            IExtendPropertySheet2_GetWatermarks
+            IExtendTaskPad_TaskNotify IExtendTaskPad_EnumTasks IExtendTaskPad_GetTitle IExtendTaskPad_GetDescriptiveText IExtendTaskPad_GetBackground IExtendTaskPad_GetListPadInfo
+            IExtendView_GetViews
+            IHeaderCtrl_InsertColumn IHeaderCtrl_DeleteColumn IHeaderCtrl_SetColumnText IHeaderCtrl_GetColumnText IHeaderCtrl_SetColumnWidth IHeaderCtrl_GetColumnWidth
+            IHeaderCtrl2_SetChangeTimeOut IHeaderCtrl2_SetColumnFilter IHeaderCtrl2_GetColumnFilter
+            IImageList_ImageListSetIcon IImageList_ImageListSetStrip
+            IMMCVersionInfo_GetMMCVersion
+            IMenuButton_AddButton IMenuButton_SetButton IMenuButton_SetButtonState
+            IMessageView_SetTitleText IMessageView_SetBodyText IMessageView_SetIcon IMessageView_Clear
+            INodeProperties_GetProperty
+            IPropertySheetCallback_AddPage IPropertySheetCallback_RemovePage
+            IPropertySheetProvider_CreatePropertySheet IPropertySheetProvider_FindPropertySheet IPropertySheetProvider_AddPrimaryPages IPropertySheetProvider_AddExtensionPages IPropertySheetProvider_Show
+            IRequiredExtensions_EnableAllExtensions IRequiredExtensions_GetFirstExtension IRequiredExtensions_GetNextExtension
+            IResultData_InsertItem IResultData_DeleteItem IResultData_FindItemByLParam IResultData_DeleteAllRsltItems IResultData_SetItem IResultData_GetItem IResultData_GetNextItem IResultData_ModifyItemState IResultData_ModifyViewStyle IResultData_SetViewMode IResultData_GetViewMode IResultData_UpdateItem IResultData_Sort IResultData_SetDescBarText IResultData_SetItemCount
+            IResultData2_RenameResultItem
+            IResultDataCompare_Compare
+            IResultDataCompareEx_Compare
+            IResultOwnerData_FindItem IResultOwnerData_CacheHint IResultOwnerData_SortItems
+            ISnapinAbout_GetSnapinDescription ISnapinAbout_GetProvider ISnapinAbout_GetSnapinVersion ISnapinAbout_GetSnapinImage ISnapinAbout_GetStaticFolderImage
+            ISnapinHelp_GetHelpTopic
+            ISnapinHelp2_GetLinkedTopics
+            ISnapinProperties_Initialize ISnapinProperties_QueryPropertyNames ISnapinProperties_PropertiesChanged
+            ISnapinPropertiesCallback_AddPropertyName
+            IStringTable_AddString IStringTable_GetString IStringTable_GetStringLength IStringTable_DeleteString IStringTable_DeleteAllStrings IStringTable_FindString IStringTable_Enumerate
+            IToolbar_AddBitmap IToolbar_AddButtons IToolbar_InsertButton IToolbar_DeleteButton IToolbar_GetButtonState IToolbar_SetButtonState
+            IViewExtensionCallback_AddView
+            MenuItem_get_DisplayName MenuItem_get_LanguageIndependentName MenuItem_get_Path MenuItem_get_LanguageIndependentPath MenuItem_Execute MenuItem_get_Enabled
+            Node_get_Name Node_get_Property Node_get_Bookmark Node_IsScopeNode Node_get_Nodetype
+            Nodes_get__NewEnum Nodes_Item Nodes_get_Count
+            Properties_get__NewEnum Properties_Item Properties_get_Count Properties_Remove
+            Property_get_Value Property_put_Value Property_get_Name
+            ScopeNamespace_GetParent ScopeNamespace_GetChild ScopeNamespace_GetNext ScopeNamespace_GetRoot ScopeNamespace_Expand
+            SnapIn_get_Name SnapIn_get_Vendor SnapIn_get_Version SnapIn_get_Extensions SnapIn_get_SnapinCLSID SnapIn_get_Properties SnapIn_EnableAllExtensions
+            SnapIns_get__NewEnum SnapIns_Item SnapIns_get_Count SnapIns_Add SnapIns_Remove
+            View_get_ActiveScopeNode View_put_ActiveScopeNode View_get_Selection View_get_ListItems View_SnapinScopeObject View_SnapinSelectionObject View_Is View_get_Document View_SelectAll View_Select View_Deselect View_IsSelected View_DisplayScopeNodePropertySheet View_DisplaySelectionPropertySheet View_CopyScopeNode View_CopySelection View_DeleteScopeNode View_DeleteSelection View_RenameScopeNode View_RenameSelectedItem View_get_ScopeNodeContextMenu View_get_SelectionContextMenu View_RefreshScopeNode View_RefreshSelection View_ExecuteSelectionMenuItem View_ExecuteScopeNodeMenuItem View_ExecuteShellCommand View_get_Frame View_Close View_get_ScopeTreeVisible View_put_ScopeTreeVisible View_Back View_Forward View_put_StatusBarText View_get_Memento View_ViewMemento View_get_Columns View_get_CellContents View_ExportList View_get_ListViewMode View_put_ListViewMode View_get_ControlObject
+            Views_Item Views_get_Count Views_Add Views_get__NewEnum
+            Windows.Win32.System.Mmc._AppEvents.OnQuit Windows.Win32.System.Mmc._AppEvents.OnDocumentOpen Windows.Win32.System.Mmc._AppEvents.OnDocumentClose Windows.Win32.System.Mmc._AppEvents.OnSnapInAdded Windows.Win32.System.Mmc._AppEvents.OnSnapInRemoved Windows.Win32.System.Mmc._AppEvents.OnNewView Windows.Win32.System.Mmc._AppEvents.OnViewClose Windows.Win32.System.Mmc._AppEvents.OnViewChange Windows.Win32.System.Mmc._AppEvents.OnSelectionChange Windows.Win32.System.Mmc._AppEvents.OnContextMenuExecuted Windows.Win32.System.Mmc._AppEvents.OnToolbarButtonClicked Windows.Win32.System.Mmc._AppEvents.OnListUpdated
+            Windows.Win32.System.Mmc._Application.Help Windows.Win32.System.Mmc._Application.Quit Windows.Win32.System.Mmc._Application.get_Document Windows.Win32.System.Mmc._Application.Load Windows.Win32.System.Mmc._Application.get_Frame Windows.Win32.System.Mmc._Application.get_Visible Windows.Win32.System.Mmc._Application.Show Windows.Win32.System.Mmc._Application.Hide Windows.Win32.System.Mmc._Application.get_UserControl Windows.Win32.System.Mmc._Application.put_UserControl Windows.Win32.System.Mmc._Application.get_VersionMajor Windows.Win32.System.Mmc._Application.get_VersionMinor
+            Windows.Win32.System.Mmc._EventConnector.ConnectTo Windows.Win32.System.Mmc._EventConnector.Disconnect
+        """,
+    },
+    "tests/windows_system_task_scheduler_com_contracts_api.rs": {
+        "task_scheduler_com_contract_vtables_dispatch_all_methods": """
+            IAction_get_Id IAction_put_Id IAction_get_Type
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IActionCollection_get_Count IActionCollection_get_Item IActionCollection_get__NewEnum IActionCollection_get_XmlText IActionCollection_put_XmlText IActionCollection_Create IActionCollection_Remove IActionCollection_Clear IActionCollection_get_Context IActionCollection_put_Context
+            IBootTrigger_get_Delay IBootTrigger_put_Delay
+            ITrigger_get_Type ITrigger_get_Id ITrigger_put_Id ITrigger_get_Repetition ITrigger_put_Repetition ITrigger_get_ExecutionTimeLimit ITrigger_put_ExecutionTimeLimit ITrigger_get_StartBoundary ITrigger_put_StartBoundary ITrigger_get_EndBoundary ITrigger_put_EndBoundary ITrigger_get_Enabled ITrigger_put_Enabled
+            IComHandlerAction_get_ClassId IComHandlerAction_put_ClassId IComHandlerAction_get_Data IComHandlerAction_put_Data
+            IDailyTrigger_get_DaysInterval IDailyTrigger_put_DaysInterval IDailyTrigger_get_RandomDelay IDailyTrigger_put_RandomDelay
+            IEmailAction_get_Server IEmailAction_put_Server IEmailAction_get_Subject IEmailAction_put_Subject IEmailAction_get_To IEmailAction_put_To IEmailAction_get_Cc IEmailAction_put_Cc IEmailAction_get_Bcc IEmailAction_put_Bcc IEmailAction_get_ReplyTo IEmailAction_put_ReplyTo IEmailAction_get_From IEmailAction_put_From IEmailAction_get_HeaderFields IEmailAction_put_HeaderFields IEmailAction_get_Body IEmailAction_put_Body IEmailAction_get_Attachments IEmailAction_put_Attachments
+            IEnumWorkItems_Next IEnumWorkItems_Skip IEnumWorkItems_Reset IEnumWorkItems_Clone
+            IEventTrigger_get_Subscription IEventTrigger_put_Subscription IEventTrigger_get_Delay IEventTrigger_put_Delay IEventTrigger_get_ValueQueries IEventTrigger_put_ValueQueries
+            IExecAction_get_Path IExecAction_put_Path IExecAction_get_Arguments IExecAction_put_Arguments IExecAction_get_WorkingDirectory IExecAction_put_WorkingDirectory
+            IExecAction2_get_HideAppWindow IExecAction2_put_HideAppWindow
+            IIdleSettings_get_IdleDuration IIdleSettings_put_IdleDuration IIdleSettings_get_WaitTimeout IIdleSettings_put_WaitTimeout IIdleSettings_get_StopOnIdleEnd IIdleSettings_put_StopOnIdleEnd IIdleSettings_get_RestartOnIdle IIdleSettings_put_RestartOnIdle
+            ILogonTrigger_get_Delay ILogonTrigger_put_Delay ILogonTrigger_get_UserId ILogonTrigger_put_UserId
+            IMaintenanceSettings_put_Period IMaintenanceSettings_get_Period IMaintenanceSettings_put_Deadline IMaintenanceSettings_get_Deadline IMaintenanceSettings_put_Exclusive IMaintenanceSettings_get_Exclusive
+            IMonthlyDOWTrigger_get_DaysOfWeek IMonthlyDOWTrigger_put_DaysOfWeek IMonthlyDOWTrigger_get_WeeksOfMonth IMonthlyDOWTrigger_put_WeeksOfMonth IMonthlyDOWTrigger_get_MonthsOfYear IMonthlyDOWTrigger_put_MonthsOfYear IMonthlyDOWTrigger_get_RunOnLastWeekOfMonth IMonthlyDOWTrigger_put_RunOnLastWeekOfMonth IMonthlyDOWTrigger_get_RandomDelay IMonthlyDOWTrigger_put_RandomDelay
+            IMonthlyTrigger_get_DaysOfMonth IMonthlyTrigger_put_DaysOfMonth IMonthlyTrigger_get_MonthsOfYear IMonthlyTrigger_put_MonthsOfYear IMonthlyTrigger_get_RunOnLastDayOfMonth IMonthlyTrigger_put_RunOnLastDayOfMonth IMonthlyTrigger_get_RandomDelay IMonthlyTrigger_put_RandomDelay
+            INetworkSettings_get_Name INetworkSettings_put_Name INetworkSettings_get_Id INetworkSettings_put_Id
+            IPrincipal_get_Id IPrincipal_put_Id IPrincipal_get_DisplayName IPrincipal_put_DisplayName IPrincipal_get_UserId IPrincipal_put_UserId IPrincipal_get_LogonType IPrincipal_put_LogonType IPrincipal_get_GroupId IPrincipal_put_GroupId IPrincipal_get_RunLevel IPrincipal_put_RunLevel
+            IPrincipal2_get_ProcessTokenSidType IPrincipal2_put_ProcessTokenSidType IPrincipal2_get_RequiredPrivilegeCount IPrincipal2_get_RequiredPrivilege IPrincipal2_AddRequiredPrivilege
+            IProvideTaskPage_GetPage
+            IRegisteredTask_get_Name IRegisteredTask_get_Path IRegisteredTask_get_State IRegisteredTask_get_Enabled IRegisteredTask_put_Enabled IRegisteredTask_Run IRegisteredTask_RunEx IRegisteredTask_GetInstances IRegisteredTask_get_LastRunTime IRegisteredTask_get_LastTaskResult IRegisteredTask_get_NumberOfMissedRuns IRegisteredTask_get_NextRunTime IRegisteredTask_get_Definition IRegisteredTask_get_Xml IRegisteredTask_GetSecurityDescriptor IRegisteredTask_SetSecurityDescriptor IRegisteredTask_Stop IRegisteredTask_GetRunTimes
+            IRegisteredTaskCollection_get_Count IRegisteredTaskCollection_get_Item IRegisteredTaskCollection_get__NewEnum
+            IRegistrationInfo_get_Description IRegistrationInfo_put_Description IRegistrationInfo_get_Author IRegistrationInfo_put_Author IRegistrationInfo_get_Version IRegistrationInfo_put_Version IRegistrationInfo_get_Date IRegistrationInfo_put_Date IRegistrationInfo_get_Documentation IRegistrationInfo_put_Documentation IRegistrationInfo_get_XmlText IRegistrationInfo_put_XmlText IRegistrationInfo_get_URI IRegistrationInfo_put_URI IRegistrationInfo_get_SecurityDescriptor IRegistrationInfo_put_SecurityDescriptor IRegistrationInfo_get_Source IRegistrationInfo_put_Source
+            IRegistrationTrigger_get_Delay IRegistrationTrigger_put_Delay
+            IRepetitionPattern_get_Interval IRepetitionPattern_put_Interval IRepetitionPattern_get_Duration IRepetitionPattern_put_Duration IRepetitionPattern_get_StopAtDurationEnd IRepetitionPattern_put_StopAtDurationEnd
+            IRunningTask_get_Name IRunningTask_get_InstanceGuid IRunningTask_get_Path IRunningTask_get_State IRunningTask_get_CurrentAction IRunningTask_Stop IRunningTask_Refresh IRunningTask_get_EnginePID
+            IRunningTaskCollection_get_Count IRunningTaskCollection_get_Item IRunningTaskCollection_get__NewEnum
+            IScheduledWorkItem_CreateTrigger IScheduledWorkItem_DeleteTrigger IScheduledWorkItem_GetTriggerCount IScheduledWorkItem_GetTrigger IScheduledWorkItem_GetTriggerString IScheduledWorkItem_GetRunTimes IScheduledWorkItem_GetNextRunTime IScheduledWorkItem_SetIdleWait IScheduledWorkItem_GetIdleWait IScheduledWorkItem_Run IScheduledWorkItem_Terminate IScheduledWorkItem_EditWorkItem IScheduledWorkItem_GetMostRecentRunTime IScheduledWorkItem_GetStatus IScheduledWorkItem_GetExitCode IScheduledWorkItem_SetComment IScheduledWorkItem_GetComment IScheduledWorkItem_SetCreator IScheduledWorkItem_GetCreator IScheduledWorkItem_SetWorkItemData IScheduledWorkItem_GetWorkItemData IScheduledWorkItem_SetErrorRetryCount IScheduledWorkItem_GetErrorRetryCount IScheduledWorkItem_SetErrorRetryInterval IScheduledWorkItem_GetErrorRetryInterval IScheduledWorkItem_SetFlags IScheduledWorkItem_GetFlags IScheduledWorkItem_SetAccountInformation IScheduledWorkItem_GetAccountInformation
+            ISessionStateChangeTrigger_get_Delay ISessionStateChangeTrigger_put_Delay ISessionStateChangeTrigger_get_UserId ISessionStateChangeTrigger_put_UserId ISessionStateChangeTrigger_get_StateChange ISessionStateChangeTrigger_put_StateChange
+            IShowMessageAction_get_Title IShowMessageAction_put_Title IShowMessageAction_get_MessageBody IShowMessageAction_put_MessageBody
+            ITask_SetApplicationName ITask_GetApplicationName ITask_SetParameters ITask_GetParameters ITask_SetWorkingDirectory ITask_GetWorkingDirectory ITask_SetPriority ITask_GetPriority ITask_SetTaskFlags ITask_GetTaskFlags ITask_SetMaxRunTime ITask_GetMaxRunTime
+            ITaskDefinition_get_RegistrationInfo ITaskDefinition_put_RegistrationInfo ITaskDefinition_get_Triggers ITaskDefinition_put_Triggers ITaskDefinition_get_Settings ITaskDefinition_put_Settings ITaskDefinition_get_Data ITaskDefinition_put_Data ITaskDefinition_get_Principal ITaskDefinition_put_Principal ITaskDefinition_get_Actions ITaskDefinition_put_Actions ITaskDefinition_get_XmlText ITaskDefinition_put_XmlText
+            ITaskFolder_get_Name ITaskFolder_get_Path ITaskFolder_GetFolder ITaskFolder_GetFolders ITaskFolder_CreateFolder ITaskFolder_DeleteFolder ITaskFolder_GetTask ITaskFolder_GetTasks ITaskFolder_DeleteTask ITaskFolder_RegisterTask ITaskFolder_RegisterTaskDefinition ITaskFolder_GetSecurityDescriptor ITaskFolder_SetSecurityDescriptor
+            ITaskFolderCollection_get_Count ITaskFolderCollection_get_Item ITaskFolderCollection_get__NewEnum
+            ITaskHandler_Start ITaskHandler_Stop ITaskHandler_Pause ITaskHandler_Resume
+            ITaskHandlerStatus_UpdateStatus ITaskHandlerStatus_TaskCompleted
+            ITaskNamedValueCollection_get_Count ITaskNamedValueCollection_get_Item ITaskNamedValueCollection_get__NewEnum ITaskNamedValueCollection_Create ITaskNamedValueCollection_Remove ITaskNamedValueCollection_Clear
+            ITaskNamedValuePair_get_Name ITaskNamedValuePair_put_Name ITaskNamedValuePair_get_Value ITaskNamedValuePair_put_Value
+            ITaskScheduler_SetTargetComputer ITaskScheduler_GetTargetComputer ITaskScheduler_Enum ITaskScheduler_Activate ITaskScheduler_Delete ITaskScheduler_NewWorkItem ITaskScheduler_AddWorkItem ITaskScheduler_IsOfType
+            ITaskService_GetFolder ITaskService_GetRunningTasks ITaskService_NewTask ITaskService_Connect ITaskService_get_Connected ITaskService_get_TargetServer ITaskService_get_ConnectedUser ITaskService_get_ConnectedDomain ITaskService_get_HighestVersion
+            ITaskSettings_get_AllowDemandStart ITaskSettings_put_AllowDemandStart ITaskSettings_get_RestartInterval ITaskSettings_put_RestartInterval ITaskSettings_get_RestartCount ITaskSettings_put_RestartCount ITaskSettings_get_MultipleInstances ITaskSettings_put_MultipleInstances ITaskSettings_get_StopIfGoingOnBatteries ITaskSettings_put_StopIfGoingOnBatteries ITaskSettings_get_DisallowStartIfOnBatteries ITaskSettings_put_DisallowStartIfOnBatteries ITaskSettings_get_AllowHardTerminate ITaskSettings_put_AllowHardTerminate ITaskSettings_get_StartWhenAvailable ITaskSettings_put_StartWhenAvailable ITaskSettings_get_XmlText ITaskSettings_put_XmlText ITaskSettings_get_RunOnlyIfNetworkAvailable ITaskSettings_put_RunOnlyIfNetworkAvailable ITaskSettings_get_ExecutionTimeLimit ITaskSettings_put_ExecutionTimeLimit ITaskSettings_get_Enabled ITaskSettings_put_Enabled ITaskSettings_get_DeleteExpiredTaskAfter ITaskSettings_put_DeleteExpiredTaskAfter ITaskSettings_get_Priority ITaskSettings_put_Priority ITaskSettings_get_Compatibility ITaskSettings_put_Compatibility ITaskSettings_get_Hidden ITaskSettings_put_Hidden ITaskSettings_get_IdleSettings ITaskSettings_put_IdleSettings ITaskSettings_get_RunOnlyIfIdle ITaskSettings_put_RunOnlyIfIdle ITaskSettings_get_WakeToRun ITaskSettings_put_WakeToRun ITaskSettings_get_NetworkSettings ITaskSettings_put_NetworkSettings
+            ITaskSettings2_get_DisallowStartOnRemoteAppSession ITaskSettings2_put_DisallowStartOnRemoteAppSession ITaskSettings2_get_UseUnifiedSchedulingEngine ITaskSettings2_put_UseUnifiedSchedulingEngine
+            ITaskSettings3_get_DisallowStartOnRemoteAppSession ITaskSettings3_put_DisallowStartOnRemoteAppSession ITaskSettings3_get_UseUnifiedSchedulingEngine ITaskSettings3_put_UseUnifiedSchedulingEngine ITaskSettings3_get_MaintenanceSettings ITaskSettings3_put_MaintenanceSettings ITaskSettings3_CreateMaintenanceSettings ITaskSettings3_get_Volatile ITaskSettings3_put_Volatile
+            ITaskTrigger_SetTrigger ITaskTrigger_GetTrigger ITaskTrigger_GetTriggerString
+            ITaskVariables_GetInput ITaskVariables_SetOutput ITaskVariables_GetContext
+            ITimeTrigger_get_RandomDelay ITimeTrigger_put_RandomDelay
+            ITriggerCollection_get_Count ITriggerCollection_get_Item ITriggerCollection_get__NewEnum ITriggerCollection_Create ITriggerCollection_Remove ITriggerCollection_Clear
+            IWeeklyTrigger_get_DaysOfWeek IWeeklyTrigger_put_DaysOfWeek IWeeklyTrigger_get_WeeksInterval IWeeklyTrigger_put_WeeksInterval IWeeklyTrigger_get_RandomDelay IWeeklyTrigger_put_RandomDelay
+        """,
+    },
+    "tests/windows_network_windows_firewall_com_contracts_api.rs": {
+        "windows_firewall_com_contract_vtables_dispatch_all_methods": """
+            IDynamicPortMapping_get_ExternalIPAddress IDynamicPortMapping_get_RemoteHost IDynamicPortMapping_get_ExternalPort IDynamicPortMapping_get_Protocol IDynamicPortMapping_get_InternalPort IDynamicPortMapping_get_InternalClient IDynamicPortMapping_get_Enabled IDynamicPortMapping_get_Description IDynamicPortMapping_get_LeaseDuration IDynamicPortMapping_RenewLease IDynamicPortMapping_EditInternalClient IDynamicPortMapping_Enable IDynamicPortMapping_EditDescription IDynamicPortMapping_EditInternalPort
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IDynamicPortMappingCollection_get__NewEnum IDynamicPortMappingCollection_get_Item IDynamicPortMappingCollection_get_Count IDynamicPortMappingCollection_Remove IDynamicPortMappingCollection_Add
+            IEnumNetConnection_Next IEnumNetConnection_Skip IEnumNetConnection_Reset IEnumNetConnection_Clone
+            IEnumNetSharingEveryConnection_Next IEnumNetSharingEveryConnection_Skip IEnumNetSharingEveryConnection_Reset IEnumNetSharingEveryConnection_Clone
+            IEnumNetSharingPortMapping_Next IEnumNetSharingPortMapping_Skip IEnumNetSharingPortMapping_Reset IEnumNetSharingPortMapping_Clone
+            IEnumNetSharingPrivateConnection_Next IEnumNetSharingPrivateConnection_Skip IEnumNetSharingPrivateConnection_Reset IEnumNetSharingPrivateConnection_Clone
+            IEnumNetSharingPublicConnection_Next IEnumNetSharingPublicConnection_Skip IEnumNetSharingPublicConnection_Reset IEnumNetSharingPublicConnection_Clone
+            INATEventManager_put_ExternalIPAddressCallback INATEventManager_put_NumberOfEntriesCallback
+            INATExternalIPAddressCallback_NewExternalIPAddress
+            INATNumberOfEntriesCallback_NewNumberOfEntries
+            INetConnection_Connect INetConnection_Disconnect INetConnection_Delete INetConnection_Duplicate INetConnection_GetProperties INetConnection_GetUiObjectClassId INetConnection_Rename
+            INetConnectionConnectUi_SetConnection INetConnectionConnectUi_Connect INetConnectionConnectUi_Disconnect
+            INetConnectionManager_EnumConnections
+            INetConnectionProps_get_Guid INetConnectionProps_get_Name INetConnectionProps_get_DeviceName INetConnectionProps_get_Status INetConnectionProps_get_MediaType INetConnectionProps_get_Characteristics
+            INetFwAuthorizedApplication_get_Name INetFwAuthorizedApplication_put_Name INetFwAuthorizedApplication_get_ProcessImageFileName INetFwAuthorizedApplication_put_ProcessImageFileName INetFwAuthorizedApplication_get_IpVersion INetFwAuthorizedApplication_put_IpVersion INetFwAuthorizedApplication_get_Scope INetFwAuthorizedApplication_put_Scope INetFwAuthorizedApplication_get_RemoteAddresses INetFwAuthorizedApplication_put_RemoteAddresses INetFwAuthorizedApplication_get_Enabled INetFwAuthorizedApplication_put_Enabled
+            INetFwAuthorizedApplications_get_Count INetFwAuthorizedApplications_Add INetFwAuthorizedApplications_Remove INetFwAuthorizedApplications_Item INetFwAuthorizedApplications_get__NewEnum
+            INetFwIcmpSettings_get_AllowOutboundDestinationUnreachable INetFwIcmpSettings_put_AllowOutboundDestinationUnreachable INetFwIcmpSettings_get_AllowRedirect INetFwIcmpSettings_put_AllowRedirect INetFwIcmpSettings_get_AllowInboundEchoRequest INetFwIcmpSettings_put_AllowInboundEchoRequest INetFwIcmpSettings_get_AllowOutboundTimeExceeded INetFwIcmpSettings_put_AllowOutboundTimeExceeded INetFwIcmpSettings_get_AllowOutboundParameterProblem INetFwIcmpSettings_put_AllowOutboundParameterProblem INetFwIcmpSettings_get_AllowOutboundSourceQuench INetFwIcmpSettings_put_AllowOutboundSourceQuench INetFwIcmpSettings_get_AllowInboundRouterRequest INetFwIcmpSettings_put_AllowInboundRouterRequest INetFwIcmpSettings_get_AllowInboundTimestampRequest INetFwIcmpSettings_put_AllowInboundTimestampRequest INetFwIcmpSettings_get_AllowInboundMaskRequest INetFwIcmpSettings_put_AllowInboundMaskRequest INetFwIcmpSettings_get_AllowOutboundPacketTooBig INetFwIcmpSettings_put_AllowOutboundPacketTooBig
+            INetFwMgr_get_LocalPolicy INetFwMgr_get_CurrentProfileType INetFwMgr_RestoreDefaults INetFwMgr_IsPortAllowed INetFwMgr_IsIcmpTypeAllowed
+            INetFwOpenPort_get_Name INetFwOpenPort_put_Name INetFwOpenPort_get_IpVersion INetFwOpenPort_put_IpVersion INetFwOpenPort_get_Protocol INetFwOpenPort_put_Protocol INetFwOpenPort_get_Port INetFwOpenPort_put_Port INetFwOpenPort_get_Scope INetFwOpenPort_put_Scope INetFwOpenPort_get_RemoteAddresses INetFwOpenPort_put_RemoteAddresses INetFwOpenPort_get_Enabled INetFwOpenPort_put_Enabled INetFwOpenPort_get_BuiltIn
+            INetFwOpenPorts_get_Count INetFwOpenPorts_Add INetFwOpenPorts_Remove INetFwOpenPorts_Item INetFwOpenPorts_get__NewEnum
+            INetFwPolicy_get_CurrentProfile INetFwPolicy_GetProfileByType
+            INetFwPolicy2_get_CurrentProfileTypes INetFwPolicy2_get_FirewallEnabled INetFwPolicy2_put_FirewallEnabled INetFwPolicy2_get_ExcludedInterfaces INetFwPolicy2_put_ExcludedInterfaces INetFwPolicy2_get_BlockAllInboundTraffic INetFwPolicy2_put_BlockAllInboundTraffic INetFwPolicy2_get_NotificationsDisabled INetFwPolicy2_put_NotificationsDisabled INetFwPolicy2_get_UnicastResponsesToMulticastBroadcastDisabled INetFwPolicy2_put_UnicastResponsesToMulticastBroadcastDisabled INetFwPolicy2_get_Rules INetFwPolicy2_get_ServiceRestriction INetFwPolicy2_EnableRuleGroup INetFwPolicy2_IsRuleGroupEnabled INetFwPolicy2_RestoreLocalFirewallDefaults INetFwPolicy2_get_DefaultInboundAction INetFwPolicy2_put_DefaultInboundAction INetFwPolicy2_get_DefaultOutboundAction INetFwPolicy2_put_DefaultOutboundAction INetFwPolicy2_get_IsRuleGroupCurrentlyEnabled INetFwPolicy2_get_LocalPolicyModifyState
+            INetFwProduct_get_RuleCategories INetFwProduct_put_RuleCategories INetFwProduct_get_DisplayName INetFwProduct_put_DisplayName INetFwProduct_get_PathToSignedProductExe
+            INetFwProducts_get_Count INetFwProducts_Register INetFwProducts_Item INetFwProducts_get__NewEnum
+            INetFwProfile_get_Type INetFwProfile_get_FirewallEnabled INetFwProfile_put_FirewallEnabled INetFwProfile_get_ExceptionsNotAllowed INetFwProfile_put_ExceptionsNotAllowed INetFwProfile_get_NotificationsDisabled INetFwProfile_put_NotificationsDisabled INetFwProfile_get_UnicastResponsesToMulticastBroadcastDisabled INetFwProfile_put_UnicastResponsesToMulticastBroadcastDisabled INetFwProfile_get_RemoteAdminSettings INetFwProfile_get_IcmpSettings INetFwProfile_get_GloballyOpenPorts INetFwProfile_get_Services INetFwProfile_get_AuthorizedApplications
+            INetFwRemoteAdminSettings_get_IpVersion INetFwRemoteAdminSettings_put_IpVersion INetFwRemoteAdminSettings_get_Scope INetFwRemoteAdminSettings_put_Scope INetFwRemoteAdminSettings_get_RemoteAddresses INetFwRemoteAdminSettings_put_RemoteAddresses INetFwRemoteAdminSettings_get_Enabled INetFwRemoteAdminSettings_put_Enabled
+            INetFwRule_get_Name INetFwRule_put_Name INetFwRule_get_Description INetFwRule_put_Description INetFwRule_get_ApplicationName INetFwRule_put_ApplicationName INetFwRule_get_ServiceName INetFwRule_put_ServiceName INetFwRule_get_Protocol INetFwRule_put_Protocol INetFwRule_get_LocalPorts INetFwRule_put_LocalPorts INetFwRule_get_RemotePorts INetFwRule_put_RemotePorts INetFwRule_get_LocalAddresses INetFwRule_put_LocalAddresses INetFwRule_get_RemoteAddresses INetFwRule_put_RemoteAddresses INetFwRule_get_IcmpTypesAndCodes INetFwRule_put_IcmpTypesAndCodes INetFwRule_get_Direction INetFwRule_put_Direction INetFwRule_get_Interfaces INetFwRule_put_Interfaces INetFwRule_get_InterfaceTypes INetFwRule_put_InterfaceTypes INetFwRule_get_Enabled INetFwRule_put_Enabled INetFwRule_get_Grouping INetFwRule_put_Grouping INetFwRule_get_Profiles INetFwRule_put_Profiles INetFwRule_get_EdgeTraversal INetFwRule_put_EdgeTraversal INetFwRule_get_Action INetFwRule_put_Action
+            INetFwRule2_get_EdgeTraversalOptions INetFwRule2_put_EdgeTraversalOptions
+            INetFwRule3_get_LocalAppPackageId INetFwRule3_put_LocalAppPackageId INetFwRule3_get_LocalUserOwner INetFwRule3_put_LocalUserOwner INetFwRule3_get_LocalUserAuthorizedList INetFwRule3_put_LocalUserAuthorizedList INetFwRule3_get_RemoteUserAuthorizedList INetFwRule3_put_RemoteUserAuthorizedList INetFwRule3_get_RemoteMachineAuthorizedList INetFwRule3_put_RemoteMachineAuthorizedList INetFwRule3_get_SecureFlags INetFwRule3_put_SecureFlags
+            INetFwRules_get_Count INetFwRules_Add INetFwRules_Remove INetFwRules_Item INetFwRules_get__NewEnum
+            INetFwService_get_Name INetFwService_get_Type INetFwService_get_Customized INetFwService_get_IpVersion INetFwService_put_IpVersion INetFwService_get_Scope INetFwService_put_Scope INetFwService_get_RemoteAddresses INetFwService_put_RemoteAddresses INetFwService_get_Enabled INetFwService_put_Enabled INetFwService_get_GloballyOpenPorts
+            INetFwServiceRestriction_RestrictService INetFwServiceRestriction_ServiceRestricted INetFwServiceRestriction_get_Rules
+            INetFwServices_get_Count INetFwServices_Item INetFwServices_get__NewEnum
+            INetSharingConfiguration_get_SharingEnabled INetSharingConfiguration_get_SharingConnectionType INetSharingConfiguration_DisableSharing INetSharingConfiguration_EnableSharing INetSharingConfiguration_get_InternetFirewallEnabled INetSharingConfiguration_DisableInternetFirewall INetSharingConfiguration_EnableInternetFirewall INetSharingConfiguration_get_EnumPortMappings INetSharingConfiguration_AddPortMapping INetSharingConfiguration_RemovePortMapping
+            INetSharingEveryConnectionCollection_get__NewEnum INetSharingEveryConnectionCollection_get_Count
+            INetSharingManager_get_SharingInstalled INetSharingManager_get_EnumPublicConnections INetSharingManager_get_EnumPrivateConnections INetSharingManager_get_INetSharingConfigurationForINetConnection INetSharingManager_get_EnumEveryConnection INetSharingManager_get_NetConnectionProps
+            INetSharingPortMapping_Disable INetSharingPortMapping_Enable INetSharingPortMapping_get_Properties INetSharingPortMapping_Delete
+            INetSharingPortMappingCollection_get__NewEnum INetSharingPortMappingCollection_get_Count
+            INetSharingPortMappingProps_get_Name INetSharingPortMappingProps_get_IPProtocol INetSharingPortMappingProps_get_ExternalPort INetSharingPortMappingProps_get_InternalPort INetSharingPortMappingProps_get_Options INetSharingPortMappingProps_get_TargetName INetSharingPortMappingProps_get_TargetIPAddress INetSharingPortMappingProps_get_Enabled
+            INetSharingPrivateConnectionCollection_get__NewEnum INetSharingPrivateConnectionCollection_get_Count
+            INetSharingPublicConnectionCollection_get__NewEnum INetSharingPublicConnectionCollection_get_Count
+            IStaticPortMapping_get_ExternalIPAddress IStaticPortMapping_get_ExternalPort IStaticPortMapping_get_InternalPort IStaticPortMapping_get_Protocol IStaticPortMapping_get_InternalClient IStaticPortMapping_get_Enabled IStaticPortMapping_get_Description IStaticPortMapping_EditInternalClient IStaticPortMapping_Enable IStaticPortMapping_EditDescription IStaticPortMapping_EditInternalPort
+            IStaticPortMappingCollection_get__NewEnum IStaticPortMappingCollection_get_Item IStaticPortMappingCollection_get_Count IStaticPortMappingCollection_Remove IStaticPortMappingCollection_Add
+            IUPnPNAT_get_StaticPortMappingCollection IUPnPNAT_get_DynamicPortMappingCollection IUPnPNAT_get_NATEventManager
+        """,
+    },
+    "tests/windows_system_update_agent_com_contracts_api.rs": {
+        "update_agent_com_contract_vtables_dispatch_all_methods": """
+            IAutomaticUpdates_DetectNow IAutomaticUpdates_Pause IAutomaticUpdates_Resume IAutomaticUpdates_ShowSettingsDialog IAutomaticUpdates_get_Settings IAutomaticUpdates_get_ServiceEnabled IAutomaticUpdates_EnableService
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IAutomaticUpdates2_get_Results
+            IAutomaticUpdatesResults_get_LastSearchSuccessDate IAutomaticUpdatesResults_get_LastInstallationSuccessDate
+            IAutomaticUpdatesSettings_get_NotificationLevel IAutomaticUpdatesSettings_put_NotificationLevel IAutomaticUpdatesSettings_get_ReadOnly IAutomaticUpdatesSettings_get_Required IAutomaticUpdatesSettings_get_ScheduledInstallationDay IAutomaticUpdatesSettings_put_ScheduledInstallationDay IAutomaticUpdatesSettings_get_ScheduledInstallationTime IAutomaticUpdatesSettings_put_ScheduledInstallationTime IAutomaticUpdatesSettings_Refresh IAutomaticUpdatesSettings_Save
+            IAutomaticUpdatesSettings2_get_IncludeRecommendedUpdates IAutomaticUpdatesSettings2_put_IncludeRecommendedUpdates IAutomaticUpdatesSettings2_CheckPermission
+            IAutomaticUpdatesSettings3_get_NonAdministratorsElevated IAutomaticUpdatesSettings3_put_NonAdministratorsElevated IAutomaticUpdatesSettings3_get_FeaturedUpdatesEnabled IAutomaticUpdatesSettings3_put_FeaturedUpdatesEnabled
+            ICategory_get_Name ICategory_get_CategoryID ICategory_get_Children ICategory_get_Description ICategory_get_Image ICategory_get_Order ICategory_get_Parent ICategory_get_Type ICategory_get_Updates
+            ICategoryCollection_get_Item ICategoryCollection_get__NewEnum ICategoryCollection_get_Count
+            IDownloadCompletedCallback_Invoke
+            IDownloadJob_get_AsyncState IDownloadJob_get_IsCompleted IDownloadJob_get_Updates IDownloadJob_CleanUp IDownloadJob_GetProgress IDownloadJob_RequestAbort
+            IDownloadProgress_get_CurrentUpdateBytesDownloaded IDownloadProgress_get_CurrentUpdateBytesToDownload IDownloadProgress_get_CurrentUpdateIndex IDownloadProgress_get_PercentComplete IDownloadProgress_get_TotalBytesDownloaded IDownloadProgress_get_TotalBytesToDownload IDownloadProgress_GetUpdateResult IDownloadProgress_get_CurrentUpdateDownloadPhase IDownloadProgress_get_CurrentUpdatePercentComplete
+            IDownloadProgressChangedCallback_Invoke
+            IDownloadProgressChangedCallbackArgs_get_Progress
+            IDownloadResult_get_HResult IDownloadResult_get_ResultCode IDownloadResult_GetUpdateResult
+            IImageInformation_get_AltText IImageInformation_get_Height IImageInformation_get_Source IImageInformation_get_Width
+            IInstallationAgent_RecordInstallationResult
+            IInstallationBehavior_get_CanRequestUserInput IInstallationBehavior_get_Impact IInstallationBehavior_get_RebootBehavior IInstallationBehavior_get_RequiresNetworkConnectivity
+            IInstallationCompletedCallback_Invoke
+            IInstallationJob_get_AsyncState IInstallationJob_get_IsCompleted IInstallationJob_get_Updates IInstallationJob_CleanUp IInstallationJob_GetProgress IInstallationJob_RequestAbort
+            IInstallationProgress_get_CurrentUpdateIndex IInstallationProgress_get_CurrentUpdatePercentComplete IInstallationProgress_get_PercentComplete IInstallationProgress_GetUpdateResult
+            IInstallationProgressChangedCallback_Invoke
+            IInstallationProgressChangedCallbackArgs_get_Progress
+            IInstallationResult_get_HResult IInstallationResult_get_RebootRequired IInstallationResult_get_ResultCode IInstallationResult_GetUpdateResult
+            IInvalidProductLicenseException_get_Product
+            IUpdateException_get_Message IUpdateException_get_HResult IUpdateException_get_Context
+            ISearchCompletedCallback_Invoke
+            ISearchJob_get_AsyncState ISearchJob_get_IsCompleted ISearchJob_CleanUp ISearchJob_RequestAbort
+            ISearchResult_get_ResultCode ISearchResult_get_RootCategories ISearchResult_get_Updates ISearchResult_get_Warnings
+            IStringCollection_get_Item IStringCollection_put_Item IStringCollection_get__NewEnum IStringCollection_get_Count IStringCollection_get_ReadOnly IStringCollection_Add IStringCollection_Clear IStringCollection_Copy IStringCollection_Insert IStringCollection_RemoveAt
+            ISystemInformation_get_OemHardwareSupportLink ISystemInformation_get_RebootRequired
+            IUpdate_get_Title IUpdate_get_AutoSelectOnWebSites IUpdate_get_BundledUpdates IUpdate_get_CanRequireSource IUpdate_get_Categories IUpdate_get_Deadline IUpdate_get_DeltaCompressedContentAvailable IUpdate_get_DeltaCompressedContentPreferred IUpdate_get_Description IUpdate_get_EulaAccepted IUpdate_get_EulaText IUpdate_get_HandlerID IUpdate_get_Identity IUpdate_get_Image IUpdate_get_InstallationBehavior IUpdate_get_IsBeta IUpdate_get_IsDownloaded IUpdate_get_IsHidden IUpdate_put_IsHidden IUpdate_get_IsInstalled IUpdate_get_IsMandatory IUpdate_get_IsUninstallable IUpdate_get_Languages IUpdate_get_LastDeploymentChangeTime IUpdate_get_MaxDownloadSize IUpdate_get_MinDownloadSize IUpdate_get_MoreInfoUrls IUpdate_get_MsrcSeverity IUpdate_get_RecommendedCpuSpeed IUpdate_get_RecommendedHardDiskSpace IUpdate_get_RecommendedMemory IUpdate_get_ReleaseNotes IUpdate_get_SecurityBulletinIDs IUpdate_get_SupersededUpdateIDs IUpdate_get_SupportUrl IUpdate_get_Type IUpdate_get_UninstallationNotes IUpdate_get_UninstallationBehavior IUpdate_get_UninstallationSteps IUpdate_get_KBArticleIDs IUpdate_AcceptEula IUpdate_get_DeploymentAction IUpdate_CopyFromCache IUpdate_get_DownloadPriority IUpdate_get_DownloadContents
+            IUpdate2_get_RebootRequired IUpdate2_get_IsPresent IUpdate2_get_CveIDs IUpdate2_CopyToCache
+            IUpdate3_get_BrowseOnly
+            IUpdate4_get_PerUser
+            IUpdate5_get_AutoSelection IUpdate5_get_AutoDownload
+            IUpdateCollection_get_Item IUpdateCollection_put_Item IUpdateCollection_get__NewEnum IUpdateCollection_get_Count IUpdateCollection_get_ReadOnly IUpdateCollection_Add IUpdateCollection_Clear IUpdateCollection_Copy IUpdateCollection_Insert IUpdateCollection_RemoveAt
+            IUpdateDownloadContent_get_DownloadUrl
+            IUpdateDownloadContent2_get_IsDeltaCompressedContent
+            IUpdateDownloadContentCollection_get_Item IUpdateDownloadContentCollection_get__NewEnum IUpdateDownloadContentCollection_get_Count
+            IUpdateDownloadResult_get_HResult IUpdateDownloadResult_get_ResultCode
+            IUpdateDownloader_get_ClientApplicationID IUpdateDownloader_put_ClientApplicationID IUpdateDownloader_get_IsForced IUpdateDownloader_put_IsForced IUpdateDownloader_get_Priority IUpdateDownloader_put_Priority IUpdateDownloader_get_Updates IUpdateDownloader_put_Updates IUpdateDownloader_BeginDownload IUpdateDownloader_Download IUpdateDownloader_EndDownload
+            IUpdateExceptionCollection_get_Item IUpdateExceptionCollection_get__NewEnum IUpdateExceptionCollection_get_Count
+            IUpdateHistoryEntry_get_Operation IUpdateHistoryEntry_get_ResultCode IUpdateHistoryEntry_get_HResult IUpdateHistoryEntry_get_Date IUpdateHistoryEntry_get_UpdateIdentity IUpdateHistoryEntry_get_Title IUpdateHistoryEntry_get_Description IUpdateHistoryEntry_get_UnmappedResultCode IUpdateHistoryEntry_get_ClientApplicationID IUpdateHistoryEntry_get_ServerSelection IUpdateHistoryEntry_get_ServiceID IUpdateHistoryEntry_get_UninstallationSteps IUpdateHistoryEntry_get_UninstallationNotes IUpdateHistoryEntry_get_SupportUrl
+            IUpdateHistoryEntry2_get_Categories
+            IUpdateHistoryEntryCollection_get_Item IUpdateHistoryEntryCollection_get__NewEnum IUpdateHistoryEntryCollection_get_Count
+            IUpdateIdentity_get_RevisionNumber IUpdateIdentity_get_UpdateID
+            IUpdateInstallationResult_get_HResult IUpdateInstallationResult_get_RebootRequired IUpdateInstallationResult_get_ResultCode
+            IUpdateInstaller_get_ClientApplicationID IUpdateInstaller_put_ClientApplicationID IUpdateInstaller_get_IsForced IUpdateInstaller_put_IsForced IUpdateInstaller_get_ParentHwnd IUpdateInstaller_put_ParentHwnd IUpdateInstaller_put_ParentWindow IUpdateInstaller_get_ParentWindow IUpdateInstaller_get_Updates IUpdateInstaller_put_Updates IUpdateInstaller_BeginInstall IUpdateInstaller_BeginUninstall IUpdateInstaller_EndInstall IUpdateInstaller_EndUninstall IUpdateInstaller_Install IUpdateInstaller_RunWizard IUpdateInstaller_get_IsBusy IUpdateInstaller_Uninstall IUpdateInstaller_get_AllowSourcePrompts IUpdateInstaller_put_AllowSourcePrompts IUpdateInstaller_get_RebootRequiredBeforeInstallation
+            IUpdateInstaller2_get_ForceQuiet IUpdateInstaller2_put_ForceQuiet
+            IUpdateInstaller3_get_AttemptCloseAppsIfNecessary IUpdateInstaller3_put_AttemptCloseAppsIfNecessary
+            IUpdateInstaller4_Commit
+            IUpdateLockdown_LockDown
+            IUpdateSearcher_get_CanAutomaticallyUpgradeService IUpdateSearcher_put_CanAutomaticallyUpgradeService IUpdateSearcher_get_ClientApplicationID IUpdateSearcher_put_ClientApplicationID IUpdateSearcher_get_IncludePotentiallySupersededUpdates IUpdateSearcher_put_IncludePotentiallySupersededUpdates IUpdateSearcher_get_ServerSelection IUpdateSearcher_put_ServerSelection IUpdateSearcher_BeginSearch IUpdateSearcher_EndSearch IUpdateSearcher_EscapeString IUpdateSearcher_QueryHistory IUpdateSearcher_Search IUpdateSearcher_get_Online IUpdateSearcher_put_Online IUpdateSearcher_GetTotalHistoryCount IUpdateSearcher_get_ServiceID IUpdateSearcher_put_ServiceID
+            IUpdateSearcher2_get_IgnoreDownloadPriority IUpdateSearcher2_put_IgnoreDownloadPriority
+            IUpdateSearcher3_get_SearchScope IUpdateSearcher3_put_SearchScope
+            IUpdateService_get_Name IUpdateService_get_ContentValidationCert IUpdateService_get_ExpirationDate IUpdateService_get_IsManaged IUpdateService_get_IsRegisteredWithAU IUpdateService_get_IssueDate IUpdateService_get_OffersWindowsUpdates IUpdateService_get_RedirectUrls IUpdateService_get_ServiceID IUpdateService_get_IsScanPackageService IUpdateService_get_CanRegisterWithAU IUpdateService_get_ServiceUrl IUpdateService_get_SetupPrefix
+            IUpdateService2_get_IsDefaultAUService
+            IUpdateServiceCollection_get_Item IUpdateServiceCollection_get__NewEnum IUpdateServiceCollection_get_Count
+            IUpdateServiceManager_get_Services IUpdateServiceManager_AddService IUpdateServiceManager_RegisterServiceWithAU IUpdateServiceManager_RemoveService IUpdateServiceManager_UnregisterServiceWithAU IUpdateServiceManager_AddScanPackageService IUpdateServiceManager_SetOption
+            IUpdateServiceManager2_get_ClientApplicationID IUpdateServiceManager2_put_ClientApplicationID IUpdateServiceManager2_QueryServiceRegistration IUpdateServiceManager2_AddService2
+            IUpdateServiceRegistration_get_RegistrationState IUpdateServiceRegistration_get_ServiceID IUpdateServiceRegistration_get_IsPendingRegistrationWithAU IUpdateServiceRegistration_get_Service
+            IUpdateSession_get_ClientApplicationID IUpdateSession_put_ClientApplicationID IUpdateSession_get_ReadOnly IUpdateSession_get_WebProxy IUpdateSession_put_WebProxy IUpdateSession_CreateUpdateSearcher IUpdateSession_CreateUpdateDownloader IUpdateSession_CreateUpdateInstaller
+            IUpdateSession2_get_UserLocale IUpdateSession2_put_UserLocale
+            IUpdateSession3_CreateUpdateServiceManager IUpdateSession3_QueryHistory
+            IWebProxy_get_Address IWebProxy_put_Address IWebProxy_get_BypassList IWebProxy_put_BypassList IWebProxy_get_BypassProxyOnLocal IWebProxy_put_BypassProxyOnLocal IWebProxy_get_ReadOnly IWebProxy_get_UserName IWebProxy_put_UserName IWebProxy_SetPassword IWebProxy_PromptForCredentials IWebProxy_PromptForCredentialsFromHwnd IWebProxy_get_AutoDetect IWebProxy_put_AutoDetect
+            IWindowsDriverUpdate_get_DriverClass IWindowsDriverUpdate_get_DriverHardwareID IWindowsDriverUpdate_get_DriverManufacturer IWindowsDriverUpdate_get_DriverModel IWindowsDriverUpdate_get_DriverProvider IWindowsDriverUpdate_get_DriverVerDate IWindowsDriverUpdate_get_DeviceProblemNumber IWindowsDriverUpdate_get_DeviceStatus
+            IWindowsDriverUpdate2_get_RebootRequired IWindowsDriverUpdate2_get_IsPresent IWindowsDriverUpdate2_get_CveIDs IWindowsDriverUpdate2_CopyToCache
+            IWindowsDriverUpdate3_get_BrowseOnly
+            IWindowsDriverUpdate4_get_WindowsDriverUpdateEntries IWindowsDriverUpdate4_get_PerUser
+            IWindowsDriverUpdate5_get_AutoSelection IWindowsDriverUpdate5_get_AutoDownload
+            IWindowsDriverUpdateEntry_get_DriverClass IWindowsDriverUpdateEntry_get_DriverHardwareID IWindowsDriverUpdateEntry_get_DriverManufacturer IWindowsDriverUpdateEntry_get_DriverModel IWindowsDriverUpdateEntry_get_DriverProvider IWindowsDriverUpdateEntry_get_DriverVerDate IWindowsDriverUpdateEntry_get_DeviceProblemNumber IWindowsDriverUpdateEntry_get_DeviceStatus
+            IWindowsDriverUpdateEntryCollection_get_Item IWindowsDriverUpdateEntryCollection_get__NewEnum IWindowsDriverUpdateEntryCollection_get_Count
+            IWindowsUpdateAgentInfo_GetInfo
+        """,
+    },
+    "tests/windows_system_appinstall_com_contracts_api.rs": {
+        "appinstall_com_contract_vtables_dispatch_all_methods": """
+            IAssemblyCache_UninstallAssembly IAssemblyCache_QueryAssemblyInfo IAssemblyCache_CreateAssemblyCacheItem IAssemblyCache_Reserved IAssemblyCache_InstallAssembly
+            IAssemblyCacheItem_CreateStream IAssemblyCacheItem_Commit IAssemblyCacheItem_AbortItem
+            IAssemblyName_SetProperty IAssemblyName_GetProperty IAssemblyName_Finalize IAssemblyName_GetDisplayName IAssemblyName_Reserved IAssemblyName_GetName IAssemblyName_GetVersion IAssemblyName_IsEqual IAssemblyName_Clone
+            IEnumMsmDependency_Next IEnumMsmDependency_Skip IEnumMsmDependency_Reset IEnumMsmDependency_Clone
+            IEnumMsmError_Next IEnumMsmError_Skip IEnumMsmError_Reset IEnumMsmError_Clone
+            IEnumMsmString_Next IEnumMsmString_Skip IEnumMsmString_Reset IEnumMsmString_Clone
+            IMsmDependencies_get_Item IMsmDependencies_get_Count IMsmDependencies_get__NewEnum
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IMsmDependency_get_Module IMsmDependency_get_Language IMsmDependency_get_Version
+            IMsmError_get_Type IMsmError_get_Path IMsmError_get_Language IMsmError_get_DatabaseTable IMsmError_get_DatabaseKeys IMsmError_get_ModuleTable IMsmError_get_ModuleKeys
+            IMsmErrors_get_Item IMsmErrors_get_Count IMsmErrors_get__NewEnum
+            IMsmGetFiles_get_ModuleFiles
+            IMsmMerge_OpenDatabase IMsmMerge_OpenModule IMsmMerge_CloseDatabase IMsmMerge_CloseModule IMsmMerge_OpenLog IMsmMerge_CloseLog IMsmMerge_Log IMsmMerge_get_Errors IMsmMerge_get_Dependencies IMsmMerge_Merge IMsmMerge_Connect IMsmMerge_ExtractCAB IMsmMerge_ExtractFiles
+            IMsmStrings_get_Item IMsmStrings_get_Count IMsmStrings_get__NewEnum
+            IPMApplicationInfo_get_ProductID IPMApplicationInfo_get_InstanceID IPMApplicationInfo_get_OfferID IPMApplicationInfo_get_DefaultTask IPMApplicationInfo_get_AppTitle IPMApplicationInfo_get_IconPath IPMApplicationInfo_get_NotificationState IPMApplicationInfo_get_AppInstallType IPMApplicationInfo_get_State IPMApplicationInfo_get_IsRevoked IPMApplicationInfo_get_UpdateAvailable IPMApplicationInfo_get_InstallDate IPMApplicationInfo_get_IsUninstallable IPMApplicationInfo_get_IsThemable IPMApplicationInfo_get_IsTrial IPMApplicationInfo_get_InstallPath IPMApplicationInfo_get_DataRoot IPMApplicationInfo_get_Genre IPMApplicationInfo_get_Publisher IPMApplicationInfo_get_Author IPMApplicationInfo_get_Description IPMApplicationInfo_get_Version IPMApplicationInfo_get_InvocationInfo IPMApplicationInfo_get_AppPlatMajorVersion IPMApplicationInfo_get_AppPlatMinorVersion IPMApplicationInfo_get_PublisherID IPMApplicationInfo_get_IsMultiCore IPMApplicationInfo_get_SID IPMApplicationInfo_get_AppPlatMajorVersionLightUp IPMApplicationInfo_get_AppPlatMinorVersionLightUp IPMApplicationInfo_set_UpdateAvailable IPMApplicationInfo_set_NotificationState IPMApplicationInfo_set_IconPath IPMApplicationInfo_set_UninstallableState IPMApplicationInfo_get_IsPinableOnKidZone IPMApplicationInfo_get_IsOriginallyPreInstalled IPMApplicationInfo_get_IsInstallOnSD IPMApplicationInfo_get_IsOptoutOnSD IPMApplicationInfo_get_IsOptoutBackupRestore IPMApplicationInfo_set_EnterpriseDisabled IPMApplicationInfo_set_EnterpriseUninstallable IPMApplicationInfo_get_EnterpriseDisabled IPMApplicationInfo_get_EnterpriseUninstallable IPMApplicationInfo_get_IsVisibleOnAppList IPMApplicationInfo_get_IsInboxApp IPMApplicationInfo_get_StorageID IPMApplicationInfo_get_StartAppBlob IPMApplicationInfo_get_IsMovable IPMApplicationInfo_get_DeploymentAppEnumerationHubFilter IPMApplicationInfo_get_ModifiedDate IPMApplicationInfo_get_IsOriginallyRestored IPMApplicationInfo_get_ShouldDeferMdilBind IPMApplicationInfo_get_IsFullyPreInstall IPMApplicationInfo_set_IsMdilMaintenanceNeeded IPMApplicationInfo_set_Title
+            IPMApplicationInfoEnumerator_get_Next
+            IPMBackgroundServiceAgentInfo_get_ProductID IPMBackgroundServiceAgentInfo_get_TaskID IPMBackgroundServiceAgentInfo_get_BSAID IPMBackgroundServiceAgentInfo_get_BGSpecifier IPMBackgroundServiceAgentInfo_get_BGName IPMBackgroundServiceAgentInfo_get_BGSource IPMBackgroundServiceAgentInfo_get_BGType IPMBackgroundServiceAgentInfo_get_IsPeriodic IPMBackgroundServiceAgentInfo_get_IsScheduled IPMBackgroundServiceAgentInfo_get_IsScheduleAllowed IPMBackgroundServiceAgentInfo_get_Description IPMBackgroundServiceAgentInfo_get_IsLaunchOnBoot IPMBackgroundServiceAgentInfo_set_IsScheduled IPMBackgroundServiceAgentInfo_set_IsScheduleAllowed
+            IPMBackgroundServiceAgentInfoEnumerator_get_Next
+            IPMBackgroundWorkerInfo_get_ProductID IPMBackgroundWorkerInfo_get_TaskID IPMBackgroundWorkerInfo_get_BGName IPMBackgroundWorkerInfo_get_MaxStartupLatency IPMBackgroundWorkerInfo_get_ExpectedRuntime IPMBackgroundWorkerInfo_get_IsBootWorker
+            IPMBackgroundWorkerInfoEnumerator_get_Next
+            IPMDeploymentManager_ReportDownloadBegin IPMDeploymentManager_ReportDownloadProgress IPMDeploymentManager_ReportDownloadComplete IPMDeploymentManager_BeginInstall IPMDeploymentManager_BeginUpdate IPMDeploymentManager_BeginDeployPackage IPMDeploymentManager_BeginUpdateDeployedPackageLegacy IPMDeploymentManager_BeginUninstall IPMDeploymentManager_BeginEnterpriseAppInstall IPMDeploymentManager_BeginEnterpriseAppUpdate IPMDeploymentManager_BeginUpdateLicense IPMDeploymentManager_GetLicenseChallenge IPMDeploymentManager_GetLicenseChallengeByProductID IPMDeploymentManager_GetLicenseChallengeByProductID2 IPMDeploymentManager_RevokeLicense IPMDeploymentManager_RebindMdilBinaries IPMDeploymentManager_RebindAllMdilBinaries IPMDeploymentManager_RegenerateXbf IPMDeploymentManager_GenerateXbfForCurrentLocale IPMDeploymentManager_BeginProvision IPMDeploymentManager_BeginDeprovision IPMDeploymentManager_ReindexSQLCEDatabases IPMDeploymentManager_SetApplicationsNeedMaintenance IPMDeploymentManager_UpdateChamberProfile IPMDeploymentManager_EnterprisePolicyIsApplicationAllowed IPMDeploymentManager_BeginUpdateDeployedPackage IPMDeploymentManager_ReportRestoreCancelled IPMDeploymentManager_ResolveResourceString IPMDeploymentManager_UpdateCapabilitiesForModernApps IPMDeploymentManager_ReportDownloadStatusUpdate IPMDeploymentManager_BeginUninstallWithOptions IPMDeploymentManager_BindDeferredMdilBinaries IPMDeploymentManager_GenerateXamlLightupXbfForCurrentLocale IPMDeploymentManager_AddLicenseForAppx IPMDeploymentManager_FixJunctionsForAppsOnSDCard
+            IPMEnumerationManager_get_AllApplications IPMEnumerationManager_get_AllTiles IPMEnumerationManager_get_AllTasks IPMEnumerationManager_get_AllExtensions IPMEnumerationManager_get_AllBackgroundServiceAgents IPMEnumerationManager_get_AllBackgroundWorkers IPMEnumerationManager_get_ApplicationInfo IPMEnumerationManager_get_TileInfo IPMEnumerationManager_get_TaskInfo IPMEnumerationManager_get_TaskInfoEx IPMEnumerationManager_get_BackgroundServiceAgentInfo IPMEnumerationManager_get_AllLiveTileJobs IPMEnumerationManager_get_LiveTileJob IPMEnumerationManager_get_ApplicationInfoExternal IPMEnumerationManager_get_FileHandlerGenericLogo IPMEnumerationManager_get_ApplicationInfoFromAccessClaims IPMEnumerationManager_get_StartTileEnumeratorBlob IPMEnumerationManager_get_StartAppEnumeratorBlob
+            IPMExtensionCachedFileUpdaterInfo_get_SupportsUpdates
+            IPMExtensionContractInfo_get_InvocationInfo
+            IPMExtensionFileExtensionInfo_get_Name IPMExtensionFileExtensionInfo_get_DisplayName IPMExtensionFileExtensionInfo_get_Logo IPMExtensionFileExtensionInfo_get_ContentType IPMExtensionFileExtensionInfo_get_FileType IPMExtensionFileExtensionInfo_get_InvocationInfo IPMExtensionFileExtensionInfo_get_AllFileTypes
+            IPMExtensionFileOpenPickerInfo_get_AllFileTypes IPMExtensionFileOpenPickerInfo_get_SupportsAllFileTypes
+            IPMExtensionFileSavePickerInfo_get_AllFileTypes IPMExtensionFileSavePickerInfo_get_SupportsAllFileTypes
+            IPMExtensionInfo_get_SupplierPID IPMExtensionInfo_get_SupplierTaskID IPMExtensionInfo_get_Title IPMExtensionInfo_get_IconPath IPMExtensionInfo_get_ExtraFile IPMExtensionInfo_get_InvocationInfo
+            IPMExtensionInfoEnumerator_get_Next
+            IPMExtensionProtocolInfo_get_Protocol IPMExtensionProtocolInfo_get_InvocationInfo
+            IPMExtensionShareTargetInfo_get_AllFileTypes IPMExtensionShareTargetInfo_get_AllDataFormats IPMExtensionShareTargetInfo_get_SupportsAllFileTypes
+            IPMLiveTileJobInfo_get_ProductID IPMLiveTileJobInfo_get_TileID IPMLiveTileJobInfo_get_NextSchedule IPMLiveTileJobInfo_set_NextSchedule IPMLiveTileJobInfo_get_StartSchedule IPMLiveTileJobInfo_set_StartSchedule IPMLiveTileJobInfo_get_IntervalDuration IPMLiveTileJobInfo_set_IntervalDuration IPMLiveTileJobInfo_get_RunForever IPMLiveTileJobInfo_set_RunForever IPMLiveTileJobInfo_get_MaxRunCount IPMLiveTileJobInfo_set_MaxRunCount IPMLiveTileJobInfo_get_RunCount IPMLiveTileJobInfo_set_RunCount IPMLiveTileJobInfo_get_RecurrenceType IPMLiveTileJobInfo_set_RecurrenceType IPMLiveTileJobInfo_get_TileXML IPMLiveTileJobInfo_set_TileXML IPMLiveTileJobInfo_get_UrlXML IPMLiveTileJobInfo_set_UrlXML IPMLiveTileJobInfo_get_AttemptCount IPMLiveTileJobInfo_set_AttemptCount IPMLiveTileJobInfo_get_DownloadState IPMLiveTileJobInfo_set_DownloadState
+            IPMLiveTileJobInfoEnumerator_get_Next
+            IPMTaskInfo_get_ProductID IPMTaskInfo_get_TaskID IPMTaskInfo_get_NavigationPage IPMTaskInfo_get_TaskTransition IPMTaskInfo_get_RuntimeType IPMTaskInfo_get_ActivationPolicy IPMTaskInfo_get_TaskType IPMTaskInfo_get_InvocationInfo IPMTaskInfo_get_ImagePath IPMTaskInfo_get_ImageParams IPMTaskInfo_get_InstallRootFolder IPMTaskInfo_get_DataRootFolder IPMTaskInfo_get_IsSingleInstanceHost IPMTaskInfo_get_IsInteropEnabled IPMTaskInfo_get_ApplicationState IPMTaskInfo_get_InstallType IPMTaskInfo_get_Version IPMTaskInfo_get_BitsPerPixel IPMTaskInfo_get_SuppressesDehydration IPMTaskInfo_get_BackgroundExecutionAbilities IPMTaskInfo_get_IsOptedForExtendedMem
+            IPMTaskInfoEnumerator_get_Next
+            IPMTileInfo_get_ProductID IPMTileInfo_get_TileID IPMTileInfo_get_TemplateType IPMTileInfo_get_HubPinnedState IPMTileInfo_get_HubPosition IPMTileInfo_get_IsNotified IPMTileInfo_get_IsDefault IPMTileInfo_get_TaskID IPMTileInfo_get_TileType IPMTileInfo_get_IsThemable IPMTileInfo_get_PropertyById IPMTileInfo_get_InvocationInfo IPMTileInfo_get_PropertyEnum IPMTileInfo_get_HubTileSize IPMTileInfo_set_HubPosition IPMTileInfo_set_NotifiedState IPMTileInfo_set_HubPinnedState IPMTileInfo_set_HubTileSize IPMTileInfo_set_InvocationInfo IPMTileInfo_get_StartTileBlob IPMTileInfo_get_IsRestoring IPMTileInfo_get_IsAutoRestoreDisabled IPMTileInfo_set_IsRestoring IPMTileInfo_set_IsAutoRestoreDisabled
+            IPMTileInfoEnumerator_get_Next
+            IPMTilePropertyEnumerator_get_Next
+            IPMTilePropertyInfo_get_PropertyID IPMTilePropertyInfo_get_PropertyValue IPMTilePropertyInfo_set_Property
+            IValidate_OpenDatabase IValidate_OpenCUB IValidate_CloseDatabase IValidate_CloseCUB IValidate_SetDisplay IValidate_SetStatus IValidate_Validate
+        """,
+    },
+    "tests/windows_system_transaction_server_com_contracts_api.rs": {
+        "transaction_server_com_contract_vtables_dispatch_all_methods": """
+            ICatalog_GetCollection ICatalog_Connect ICatalog_get_MajorVersion ICatalog_get_MinorVersion
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IComponentUtil_InstallComponent IComponentUtil_ImportComponent IComponentUtil_ImportComponentByName IComponentUtil_GetCLSIDs
+            IPackageUtil_InstallPackage IPackageUtil_ExportPackage IPackageUtil_ShutdownPackage
+            IRemoteComponentUtil_InstallRemoteComponent IRemoteComponentUtil_InstallRemoteComponentByName
+            IRoleAssociationUtil_AssociateRole IRoleAssociationUtil_AssociateRoleByName
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata

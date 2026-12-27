@@ -38,8 +38,17 @@ class Catalog:
         # namespace.name spelling selects that namespace without changing the
         # historical interface_method spelling used for COM methods.
         if "." in symbol:
-            ns, _, leaf = symbol.rpartition(".")
-            qualified = {(ens, typ, name) for (ens, typ, name) in self.entries if ens == ns and name == leaf}
+            owner, _, leaf = symbol.rpartition(".")
+            ns_part, _, typ_part = owner.rpartition(".")
+            if ns_part and typ_part:
+                qualified_method = {
+                    (ens, typ, name)
+                    for (ens, typ, name) in self.entries
+                    if ens == ns_part and typ == typ_part and name == leaf
+                }
+                if qualified_method:
+                    return qualified_method
+            qualified = {(ens, typ, name) for (ens, typ, name) in self.entries if ens == owner and name == leaf}
             if qualified:
                 return qualified
         typ, sep, name = symbol.partition("_")

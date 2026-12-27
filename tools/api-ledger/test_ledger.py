@@ -407,6 +407,12 @@ class Rules(unittest.TestCase):
         ])
         self.assertEqual(len(c.resolve("GetDeviceID")), 2)
         self.assertEqual(c.resolve("N.One.GetDeviceID"), {("N.One", "Apis", "GetDeviceID")})
+        c = Catalog([
+            "a	method	N.One	_IFirst	Draw		",
+            "a	method	N.One	ISecond	Draw		",
+        ])
+        self.assertEqual(c.resolve("N.One._IFirst.Draw"), {("N.One", "_IFirst", "Draw")})
+        self.assertEqual(len(c.resolve("N.One.Draw")), 2)
 
     def test_no_comments_or_message_text(self):
         self.assertEqual(
