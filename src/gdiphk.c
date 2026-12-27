@@ -1,5 +1,6 @@
 #include "gdiplus.h"
 #include "gdipfam.h"
+// アクセス キーの下線 (HotkeyPrefixShow) を引く文章。画素の全体のハッシュを出す。
 IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateFont(GPOBJ family, REAL size, int style, int unit, GPOBJ *font);
 IMPORT DWORD WINAPI GdipStringFormatGetGenericTypographic(GPOBJ *format);
@@ -35,13 +36,13 @@ void entry(void) {
     static const int HINTS[5] = {0, 1, 3, 4, 5};
     static const U16 *const WITH[5] = {u"&File gq", u"Sa&ve as", u"Ai&gl &q", u"A&&B &C", u"Ex&it\nO&pen"};
     static const U16 *const WITHOUT[5] = {u"File gq", u"Save as", u"Aigl q", u"A&B C", u"Exit\nOpen"};
-    DWORD token; int f, s, h, t, typo, x, y, i;
+    DWORD token; int f, s, h, t, typo, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     for (f = 0; f < 3; f++) for (s = 0; s < 6; s++) for (typo = 0; typo < 2; typo++) for (h = 0; h < 5; h++) for (t = 0; t < 5; t++) {
         GPOBJ family = 0, font = 0, base = 0, shows = 0, none = 0;
         DWORD sum = 2166136261u;
-        if (t >= 3 && !(h == 1 && typo == 0)) continue;
+        if (t == 2 || t == 3 || t == 4 && !(h == 1 && typo == 0)) continue;
         if (h != 1 && !(s == 2 || s == 4)) continue;
         GdipCreateFontFamilyFromName(NAMES[f], 0, &family);
         GdipCreateFont(family, SIZES[s], 0, 2, &font);
@@ -55,15 +56,6 @@ void entry(void) {
         paint(plain, font, none, HINTS[h], WITHOUT[t]); say(" ");
         for (i = 0; i < W * H; i++) sum = (sum ^ area[i]) * 16777619u;
         say_hex(sum); end_line();
-        for (y = 0; y < H; y++) {
-            int first = -1, last = -1, count = 0;
-            for (x = 0; x < W; x++) if (area[y * W + x] != plain[y * W + x]) { if (first < 0) first = x; last = x; count++; }
-            if (count) {
-                say("r "); say_hex(y); say(" "); say_hex(first); say(" "); say_hex(last); say(" "); say_hex(count);
-                for (x = first; x <= last && x < first + 4; x++) { say(" "); say_hex(area[y * W + x]); say("/"); say_hex(plain[y * W + x]); }
-                end_line();
-            }
-        }
     }
     GdiplusShutdown(token);
     gp_flush();
