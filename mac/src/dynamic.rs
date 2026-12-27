@@ -970,7 +970,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-const CASES: [(&str, &[Step]); 516] = [
+static CASES: [(&str, &[Step]); 516] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
