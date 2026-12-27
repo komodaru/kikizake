@@ -3032,6 +3032,21 @@ fn color16_to_mono_halftone() {
     });
 }
 
+#[derive(Clone, Copy, Debug)]
+enum StretchFormat { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit }
+fn stretch_surface(format: StretchFormat, w: i32, h: i32) -> Surf {
+    use StretchFormat::*;
+    let depth = match format {
+        Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8, OneBit => 1, FourBit => 4,
+    };
+    let palette = match format {
+        Cube => kikizake::model::gdi::default_palette(8),
+        Custom | OneBit | FourBit => (0..(1u32 << depth)).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+        Rgb555 | Rgb565 | Rgb24 | Rgb32 => Vec::new(),
+    };
+    Surf::new(w, h, depth, matches!(format, Rgb565), true, palette)
+}
+
 #[test]
 fn large_halftone_extended_formats() {
     use kikizake::model::{Fitted, ModelContext};
@@ -3039,20 +3054,7 @@ fn large_halftone_extended_formats() {
     ctx.evaluate(|| {
         // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
         // Hash visible bytes in row order, excluding DWORD padding.
-        #[derive(Clone, Copy, Debug)]
-        enum Format { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit }
-        use Format::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
-        let surface = |format, w, h| {
-            let depth = match format {
-                Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8, OneBit => 1, FourBit => 4,
-            };
-            let palette = match format {
-                Cube => kikizake::model::gdi::default_palette(8),
-                Custom | OneBit | FourBit => (0..(1u32 << depth)).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
-                Rgb555 | Rgb565 | Rgb24 | Rgb32 => Vec::new(),
-            };
-            Surf::new(w, h, depth, matches!(format, Rgb565), true, palette)
-        };
+        use StretchFormat::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
         for (input, output, expected, clipped, center, tiles) in [
             (Rgb555, Rgb555, Some(0x0d415182), 0x994bb8db, 0xe06947f6, 0x7fe51ad7),
             (Rgb555, Rgb565, Some(0x5f9f83e4), 0x5e2449f4, 0x94054264, 0x724ac729),
@@ -3106,7 +3108,7 @@ fn large_halftone_extended_formats() {
             let mut middle = 0_u32;
             let mut corners = 0_u32;
             for stripes in [false, true] {
-                let mut src = surface(input, 49, 48);
+                let mut src = stretch_surface(input, 49, 48);
                 let mut seed = 123_u32;
                 for y in 0..48 {
                     for x in 0..49 {
@@ -3121,7 +3123,7 @@ fn large_halftone_extended_formats() {
                 }
                 let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
                     let mut g = Gdi::new();
-                    let mut dst = Slot::new(surface(output, width, height));
+                    let mut dst = Slot::new(stretch_surface(output, width, height));
                     dst.mode = 4;
                     g.slots[0] = Some(dst);
                     g.slots[1] = Some(Slot::new(src.clone()));
@@ -3175,6 +3177,75 @@ fn large_halftone_extended_formats() {
             if let Some(want) = expected {
                 assert_eq!(hash, want, "{input:?} to {output:?}");
             }
+        }
+    });
+}
+
+/// Windows x86, CP932, #655. Hash each visible row without stride padding.
+/// Quantizing an already mirrored RGB row differs from reversing 16-bit words.
+#[test]
+fn mixed_color_reflections() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        use StretchFormat::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom, OneBit, FourBit};
+        let axis = |n: i32, reverse| if reverse { (n - 1, -n) } else { (0, n) };
+        for (input, output, want) in [
+            (Rgb555, Rgb555, 0x31f1b16f), (Rgb565, Rgb555, 0xe3d44d19),
+            (Rgb24, Rgb555, 0x22ca1c27), (Rgb32, Rgb555, 0x22ca1c27),
+            (Rgb555, Rgb565, 0x2459f4af), (Rgb565, Rgb565, 0x830c5eb9),
+            (Rgb24, Rgb565, 0x80c603e7), (Rgb32, Rgb565, 0x80c603e7),
+            (Rgb555, Rgb24, 0x009f4200), (Rgb565, Rgb24, 0x0349e5c0),
+            (Rgb24, Rgb24, 0x9ccb5200), (Rgb32, Rgb24, 0x9ccb5200),
+            (Rgb555, Rgb32, 0x009f4200), (Rgb565, Rgb32, 0x0349e5c0),
+            (Rgb24, Rgb32, 0x9ccb5200), (Rgb32, Rgb32, 0x9ccb5200),
+            (OneBit, Rgb32, 0x664c8f80), (FourBit, Rgb32, 0x1f33f580),
+            (Cube, Rgb32, 0xf12ad4c0), (Custom, Rgb32, 0x86828c80),
+            (Rgb32, FourBit, 0x5c1a8ef2), (Rgb32, Cube, 0x6acd2a88),
+            (Rgb32, Custom, 0x03fa77b4),
+        ] {
+            let mut hash = 0u32;
+            for stripes in [false, true] {
+                let mut src = stretch_surface(input, 49, 48);
+                let mut seed = 123u32;
+                for y in 0..48 {
+                    for x in 0..49 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let v = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
+                        src.set(x, y, if matches!(input, Rgb555) { v & 32767 } else { v });
+                    }
+                }
+                for (w, h) in [(98, 24), (98, 32), (98, 36), (24, 96), (32, 96), (37, 96)] {
+                    let draw = |source: u8, target: u8| {
+                        let mut g = Gdi::new();
+                        let mut dst = Slot::new(stretch_surface(output, w, h));
+                        dst.mode = 4;
+                        g.slots[0] = Some(dst);
+                        g.slots[1] = Some(Slot::new(src.clone()));
+                        let (sx, sw) = axis(49, source & 1 != 0);
+                        let (sy, sh) = axis(48, source & 2 != 0);
+                        let (dx, dw) = axis(w, target & 1 != 0);
+                        let (dy, dh) = axis(h, target & 2 != 0);
+                        assert!(g.stretch(0, dx, dy, dw, dh, 1, sx, sy, sw, sh, 0xcc0020).unwrap());
+                        g.slots[0].take().unwrap().s
+                    };
+                    let base = draw(0, 0);
+                    for flip in 0..4 {
+                        let image = draw(flip, 0);
+                        let dest = draw(0, flip);
+                        let cancel = draw(flip, flip);
+                        for y in 0..h {
+                            for x in 0..w {
+                                let pixel = image.get(x, y);
+                                assert_eq!(dest.get(x, y), pixel);
+                                assert_eq!(cancel.get(x, y), base.get(x, y));
+                                hash = hash.wrapping_mul(31).wrapping_add(pixel);
+                            }
+                        }
+                    }
+                }
+            }
+            assert_eq!(hash, want, "{input:?} to {output:?}");
         }
     });
 }
