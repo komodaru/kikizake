@@ -1,0 +1,57 @@
+box made: title [Title] type 0 position 2 subviews 3 content 1
+NSBox role AXGroup subrole nil title [nil] value [nil] label [nil]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [Title] label [nil]
+box titled: title [GroupBox 1] position 2 subviews 3
+NSBox role AXGroup subrole nil title [nil] value [nil] label [nil]
+  NSButtonCell role AXButton subrole nil title [In box] value [nil] label [In box]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [GroupBox 1] label [nil]
+box untitled: title [] position 2
+NSBox role AXGroup subrole nil title [nil] value [nil] label [nil]
+  NSButtonCell role AXButton subrole nil title [In box] value [nil] label [In box]
+  NSTextFieldCell role AXStaticText subrole nil title [nil] value [] label [nil]
+scroll made: border 0 scrollers 0 0 document 0 subviews 1
+NSScrollView role AXScrollArea subrole nil title [nil] value [nil] label [nil]
+scroll lined: border 1
+scroll grooved: border 3
+NSScrollView role AXScrollArea subrole nil title [nil] value [nil] label [nil]
+  NSButtonCell role AXButton subrole nil title [In panel] value [nil] label [In panel]
+tabs made: items 0 selected [nil] index -1 subviews 0
+type 0
+item: label [] view 1 state 1
+one: items 1 selected [tabPage1] index 0 subviews 2
+three: items 3 selected [tabPage1] index 1 subviews 2
+states 0 1 1 views 1 1
+shown: items 3 selected [tabPage1] index 1 subviews 2
+NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage1': 0x6000011297a0>] label [nil]
+  NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage1] value [1] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage2] value [0] description [nil]
+  NSButtonCell role AXButton subrole nil title [On page 1] value [nil] label [On page 1]
+pressed child 0
+pressed: items 3 selected [tabPage3] index 0 subviews 2
+pressed child 1
+pressed: items 3 selected [tabPage1] index 1 subviews 2
+pressed child 2
+pressed: items 3 selected [tabPage2] index 2 subviews 2
+NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+  NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
+  NSButtonCell role AXButton subrole nil title [On page 2] value [nil] label [On page 2]
+selected 2: items 3 selected [tabPage2] index 2 subviews 2
+NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+  NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
+  NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
+  NSButtonCell role AXButton subrole nil title [On page 2] value [nil] label [On page 2]
+NSView role AXUnknown subrole nil title [nil] value [nil] label [nil]
+  NSTabView role AXTabGroup subrole nil title [nil] value [<NSTabViewItem 'tabPage2': 0x600001129560>] label [nil]
+    NSTabViewItem role AXRadioButton title [tabPage3] value [0] description [nil]
+    NSTabViewItem role AXRadioButton title [tabPage1] value [0] description [nil]
+    NSTabViewItem role AXRadioButton title [tabPage2] value [1] description [nil]
+    NSButtonCell role AXButton subrole nil title [On page 2] value [nil] label [On page 2]
+  NSBox role AXGroup subrole nil title [nil] value [nil] label [nil]
+    NSButtonCell role AXButton subrole nil title [In box] value [nil] label [In box]
+    NSTextFieldCell role AXStaticText subrole nil title [nil] value [] label [nil]
+  NSScrollView role AXScrollArea subrole nil title [nil] value [nil] label [nil]
+    NSButtonCell role AXButton subrole nil title [In panel] value [nil] label [In panel]
