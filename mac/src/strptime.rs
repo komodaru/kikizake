@@ -276,7 +276,7 @@ impl Reading<'_> {
             b'U' => self.week = Some((self.number(2, 0, 53)?, 0)),
             b'W' => self.week = Some((self.number(2, 0, 53)?, 1)),
             _ => {
-                self.number(2, 0, 53)?;
+                self.number(2, 1, 53)?;
             }
         }
         Some(())
