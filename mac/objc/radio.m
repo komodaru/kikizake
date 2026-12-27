@@ -82,6 +82,41 @@ static void set(int at, NSInteger value) {
     show(" after");
 }
 
+// Two radios of one group that are both on (set before they were added), and a mixed one.
+static void again(Probe *probe, NSView *aside) {
+    NSView *view = [[NSView alloc] initWithFrame:(NSRect){0, 0, 300, 300}];
+    for (int at = 0; at < 3; at++) {
+        buttons[at] = made(4, probe, @selector(first:));
+    }
+    [buttons[0] setState:1];
+    [buttons[1] setState:1];
+    [buttons[2] setAllowsMixedState:1];
+    [buttons[2] setState:-1];
+    for (int at = 0; at < 3; at++) {
+        [view addSubview:buttons[at]];
+    }
+    show("two on and a mixed one added");
+    set(0, 1);
+    click(0);
+    set(1, 0);
+    set(1, 1);
+    set(2, -1);
+    set(1, 0);
+    click(1);
+    set(2, -1);
+    click(2);
+    set(2, -1);
+    set(2, 1);
+    set(2, -1);
+    set(2, 0);
+    printf("move r1 aside\n");
+    [aside addSubview:buttons[0]];
+    show(" after");
+    set(0, 1);
+    set(1, 1);
+    click(0);
+}
+
 int main(void) {
     [NSApplication sharedApplication];
     Probe *probe = [[Probe alloc] init];
@@ -141,5 +176,6 @@ int main(void) {
     show("r2 made a switch");
     set(1, 1);
     click(3);
+    again(probe, aside);
     return 0;
 }
