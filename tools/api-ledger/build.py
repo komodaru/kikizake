@@ -94,6 +94,24 @@ NATIVE_API_TESTS = {
         "i8_limits_depend_on_source_type": "VarI8FromUI8 VarI8FromDec",
         "signed_i8_binary_neighbors": "VarI8FromR4 VarI8FromR8",
     },
+    "tests/windows_small_integer.rs": {
+        "convert_all_i8_inputs": """
+            VarUI1FromI1 VarI2FromI1 VarUI2FromI1 VarI4FromI1 VarUI4FromI1 VarI8FromI1 VarUI8FromI1
+            VarBoolFromI1 VarR4FromI1 VarR8FromI1 VarCyFromI1 VarDecFromI1
+        """,
+        "convert_all_u8_inputs": """
+            VarI1FromUI1 VarI2FromUI1 VarUI2FromUI1 VarI4FromUI1 VarUI4FromUI1 VarI8FromUI1 VarUI8FromUI1
+            VarBoolFromUI1 VarR4FromUI1 VarR8FromUI1 VarCyFromUI1 VarDecFromUI1
+        """,
+        "convert_all_i16_inputs": """
+            VarI1FromI2 VarUI1FromI2 VarUI2FromI2 VarI4FromI2 VarUI4FromI2 VarI8FromI2 VarUI8FromI2
+            VarBoolFromI2 VarR4FromI2 VarR8FromI2 VarCyFromI2 VarDecFromI2
+        """,
+        "convert_all_u16_inputs": """
+            VarI1FromUI2 VarUI1FromUI2 VarI2FromUI2 VarI4FromUI2 VarUI4FromUI2 VarI8FromUI2 VarUI8FromUI2
+            VarBoolFromUI2 VarR4FromUI2 VarR8FromUI2 VarCyFromUI2 VarDecFromUI2
+        """,
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
