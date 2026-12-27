@@ -56,6 +56,50 @@ impl Libm {
     }
 }
 
+/// An argument behind a va_list.
+#[derive(Clone, Copy, Debug)]
+enum Argument {
+    Int(i64),
+    Double(u64),
+    Text(&'static str),
+    Null,
+}
+
+/// Where the arguments of a va_list lie: in the registers' save area (the general ones up to
+/// 48, the vector ones up to 176), and past it on the stack.
+#[derive(Clone, Copy)]
+struct Places {
+    general: u32,
+    vector: u32,
+    overflow: u32,
+}
+
+impl Places {
+    const fn start() -> Places {
+        Places { general: 8, vector: 48, overflow: 0 }
+    }
+
+    /// Takes the place of the next argument: its offset from the start of the save area.
+    const fn next(&mut self, argument: Argument) -> u32 {
+        let (register, size, end) = match argument {
+            Argument::Double(_) => (&mut self.vector, 16, 176),
+            Argument::Int(_) | Argument::Text(_) | Argument::Null => (&mut self.general, 8, 48),
+        };
+        if *register < end {
+            let at = *register;
+            *register = register.saturating_add(size);
+            at
+        } else {
+            let at = self.overflow.saturating_add(OVERFLOW_AREA);
+            self.overflow = self.overflow.saturating_add(8);
+            at
+        }
+    }
+}
+
+/// Where the arguments on the stack start, counted from the save area.
+const OVERFLOW_AREA: u32 = 192;
+
 /// What the slot of a function that `main` calls holds: libSystem's address of the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Function {
@@ -183,10 +227,14 @@ enum Function {
     Shutdown,
     Poll,
     Select,
+    Raise,
+    Setlocale,
+    Pathconf,
+    Vsnprintf,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 124] = [
+const FUNCTIONS: [(Function, &str); 128] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -254,6 +302,10 @@ const FUNCTIONS: [(Function, &str); 124] = [
     (Function::Nexttoward, "_nexttoward"),
     (Function::Fdim, "_fdim"),
     (Function::Logb, "_logb"),
+    (Function::Raise, "_raise"),
+    (Function::Setlocale, "_setlocale"),
+    (Function::Pathconf, "_pathconf"),
+    (Function::Vsnprintf, "_vsnprintf"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -313,9 +365,9 @@ const FUNCTIONS: [(Function, &str); 124] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 124;
-const MISSING_SLOT: u32 = 125;
-const SLOT_COUNT: usize = 126;
+const TEXT_SLOT: u32 = 128;
+const MISSING_SLOT: u32 = 129;
+const SLOT_COUNT: usize = 130;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -325,6 +377,15 @@ const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
 enum Step {
+    /// raise of this signal: print what it gave and errno, if it comes back
+    Raise(i32),
+    /// setlocale of the category to the name: print what it gave, and errno when that is NULL
+    Locale(i32, Option<&'static str>),
+    /// pathconf of the path and this name: print what it gave and errno
+    PathConf(&'static str, i32),
+    /// vsnprintf into this many bytes, of a va_list that stands after one argument: print the
+    /// text (which is here the C standard's), what it gave, and where the va_list stands
+    Va(&'static str, &'static [Argument], u8, &'static str),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -818,7 +879,26 @@ fn libm(function: Libm, first: u64, second: u64, third: u64) -> (u64, u64) {
     (value.to_bits(), 0)
 }
 
-const CASES: [(&str, &[Step]); 325] = [
+/// what pathconf of this file system answers, and errno
+fn path_conf(path: &str, name: i32) -> String {
+    let value = match name {
+        1 => Some(32767),
+        2 | 3 => Some(1024),
+        4 => Some(255),
+        5 => Some(1024),
+        6 => Some(512),
+        7 | 8 => Some(200_112),
+        9 => Some(255),
+        _ => None,
+    };
+    match (path, value) {
+        ("" | "/no/such", _) => "-1,2;".to_owned(),
+        (_, Some(value)) => format!("{value},0;"),
+        (_, None) => format!("-1,{EINVAL};"),
+    }
+}
+
+const CASES: [(&str, &[Step]); 360] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -923,6 +1003,41 @@ const CASES: [(&str, &[Step]); 325] = [
     ("nexttoward_2", &[Step::Math(Libm::Nexttoward, 0x7FF8000000000123, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0xC00000000002A800, 0x0000000000007FFF), Step::Math(Libm::Nexttoward, 0x7FF0000000000789, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Libm::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x000000000000FFFF)]),
     ("scalb_2", &[Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x400599999999999A, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xC00599999999999A, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x3FF8000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x4004000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0xBFF8000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x3FE8000000000000, 0), Step::Math(Libm::Scalb, 0x4008000000000000, 0xBFE8000000000000, 0), Step::Math(Libm::Scalb, 0x0000000000000001, 0x3FE0000000000000, 0)]),
     ("scalb_3", &[Step::Math(Libm::Scalb, 0, 0x7FF8000000000123, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0x7FF8000000000123, 0), Step::Math(Libm::Scalb, 0x8000000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0xFFF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0, 0xFFF0000000000000, 0), Step::Math(Libm::Scalb, 0x7FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Libm::Scalb, 0x7FEFFFFFFFFFFFFF, 0x3FE0000000000000, 0), Step::Math(Libm::Scalb, 0x3FF0000000000000, 0x7FF0000000000789, 0)]),
+    ("raise_1", &[Step::Puts, Step::Write(1), Step::Raise(1), Step::Write(1)]),
+    ("raise_2", &[Step::Puts, Step::Write(1), Step::Raise(2), Step::Write(1)]),
+    ("raise_3", &[Step::Puts, Step::Write(1), Step::Raise(3), Step::Write(1)]),
+    ("raise_4", &[Step::Puts, Step::Write(1), Step::Raise(4), Step::Write(1)]),
+    ("raise_5", &[Step::Puts, Step::Write(1), Step::Raise(5), Step::Write(1)]),
+    ("raise_6", &[Step::Puts, Step::Write(1), Step::Raise(6), Step::Write(1)]),
+    ("raise_7", &[Step::Puts, Step::Write(1), Step::Raise(7), Step::Write(1)]),
+    ("raise_8", &[Step::Puts, Step::Write(1), Step::Raise(8), Step::Write(1)]),
+    ("raise_9", &[Step::Puts, Step::Write(1), Step::Raise(9), Step::Write(1)]),
+    ("raise_10", &[Step::Puts, Step::Write(1), Step::Raise(10), Step::Write(1)]),
+    ("raise_11", &[Step::Puts, Step::Write(1), Step::Raise(11), Step::Write(1)]),
+    ("raise_12", &[Step::Puts, Step::Write(1), Step::Raise(12), Step::Write(1)]),
+    ("raise_13", &[Step::Puts, Step::Write(1), Step::Raise(13), Step::Write(1)]),
+    ("raise_14", &[Step::Puts, Step::Write(1), Step::Raise(14), Step::Write(1)]),
+    ("raise_15", &[Step::Puts, Step::Write(1), Step::Raise(15), Step::Write(1)]),
+    ("raise_24", &[Step::Puts, Step::Write(1), Step::Raise(24), Step::Write(1)]),
+    ("raise_25", &[Step::Puts, Step::Write(1), Step::Raise(25), Step::Write(1)]),
+    ("raise_26", &[Step::Puts, Step::Write(1), Step::Raise(26), Step::Write(1)]),
+    ("raise_27", &[Step::Puts, Step::Write(1), Step::Raise(27), Step::Write(1)]),
+    ("raise_30", &[Step::Puts, Step::Write(1), Step::Raise(30), Step::Write(1)]),
+    ("raise_31", &[Step::Puts, Step::Write(1), Step::Raise(31), Step::Write(1)]),
+    ("raise_ignored", &[Step::Raise(0), Step::Raise(16), Step::Raise(19), Step::Raise(20), Step::Raise(23), Step::Raise(28), Step::Raise(29)]),
+    ("raise_invalid", &[Step::Raise(32), Step::Raise(-1), Step::Raise(1000)]),
+    ("setlocale_0", &[Step::Locale(0, None), Step::Locale(2, None), Step::Locale(0, Some("")), Step::Locale(0, None), Step::Locale(1, Some("C")), Step::Locale(0, Some("POSIX")), Step::Locale(2, Some("C")), Step::Locale(6, Some(""))]),
+    ("setlocale_1", &[Step::Locale(0, Some("no_such")), Step::Locale(2, Some("c")), Step::Locale(7, None), Step::Locale(-1, None), Step::Locale(100, Some("C")), Step::Locale(0, None), Step::Locale(3, Some("POSIX")), Step::Locale(5, Some(""))]),
+    ("pathconf_0", &[Step::PathConf("/", -1), Step::PathConf("/", 0), Step::PathConf("/", 1), Step::PathConf("/", 2), Step::PathConf("/", 3), Step::PathConf("/", 4), Step::PathConf("/", 5), Step::PathConf("/", 6)]),
+    ("pathconf_1", &[Step::PathConf("/", 7), Step::PathConf("/", 8), Step::PathConf("/", 9), Step::PathConf("/", 10), Step::PathConf("/", 11), Step::PathConf("/", 12), Step::PathConf("/", 13), Step::PathConf("/", 14)]),
+    ("pathconf_2", &[Step::PathConf("/", 15), Step::PathConf("/", 16), Step::PathConf("/", 17), Step::PathConf("/", 18), Step::PathConf("/", 19), Step::PathConf("/", 20), Step::PathConf("/", 21), Step::PathConf("/", 22)]),
+    ("pathconf_3", &[Step::PathConf("/", 23), Step::PathConf("/", 24), Step::PathConf("/", 25), Step::PathConf("/", 26), Step::PathConf("/", 27)]),
+    ("pathconf_other", &[Step::PathConf("/dev/null", 5), Step::PathConf("/dev/null", 4), Step::PathConf("/no/such", 5), Step::PathConf("", 5), Step::PathConf("/no/such", 0), Step::PathConf("/", 100), Step::PathConf("/usr", 5), Step::PathConf(".", 4)]),
+    ("va_ints", &[Step::Va("%d %ld %u", &[Argument::Int(-5), Argument::Int(1099511627776), Argument::Int(7)], 100, "-5 1099511627776 7"), Step::Va("%x|%5d|%-5d|", &[Argument::Int(255), Argument::Int(42), Argument::Int(42)], 100, "ff|   42|42   |"), Step::Va("%d%d%d%d%d%d%d%d", &[Argument::Int(1), Argument::Int(2), Argument::Int(3), Argument::Int(4), Argument::Int(5), Argument::Int(6), Argument::Int(7), Argument::Int(8)], 100, "12345678")]),
+    ("va_doubles", &[Step::Va("%.2f %f %g", &[Argument::Double(0x3FF8000000000000), Argument::Double(0xBFD0000000000000), Argument::Double(0x4415AF1D78B58C40)], 100, "1.50 -0.250000 1e+20"), Step::Va("%g%g%g%g%g%g%g%g%g%g", &[Argument::Double(0x0000000000000000), Argument::Double(0x3FF0000000000000), Argument::Double(0x4000000000000000), Argument::Double(0x4008000000000000), Argument::Double(0x4010000000000000), Argument::Double(0x4014000000000000), Argument::Double(0x4018000000000000), Argument::Double(0x401C000000000000), Argument::Double(0x4020000000000000), Argument::Double(0x4022000000000000)], 100, "0123456789")]),
+    ("va_mixed", &[Step::Va("%d %.1f %d %.1f %d %d %d %d %.1f %d", &[Argument::Int(1), Argument::Double(0x4000000000000000), Argument::Int(3), Argument::Double(0x4010000000000000), Argument::Int(5), Argument::Int(6), Argument::Int(7), Argument::Int(8), Argument::Double(0x4022000000000000), Argument::Int(10)], 100, "1 2.0 3 4.0 5 6 7 8 9.0 10")]),
+    ("va_texts", &[Step::Va("%s,%c,%s", &[Argument::Text("ab"), Argument::Int(122), Argument::Null], 100, "ab,z,(null)"), Step::Va("%10.4s|", &[Argument::Text("abcdefg")], 100, "      abcd|"), Step::Va("plain %%", &[], 100, "plain %")]),
+    ("va_cut", &[Step::Va("%d-%s", &[Argument::Int(123), Argument::Text("xyz")], 4, "123-xyz"), Step::Va("%d", &[Argument::Int(98765)], 0, "98765"), Step::Va("%s", &[Argument::Text("")], 1, "")]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -2015,6 +2130,97 @@ impl Code {
         self.put(&[0x48, 0x83, 0xC4, 0x20]);
     }
 
+    /// mov [rsp + at], rax
+    fn keep(&mut self, at: u32) {
+        self.put(&[0x48, 0x89, 0x84, 0x24]);
+        self.put(&at.to_le_bytes());
+    }
+
+    fn raise(&mut self, signal: i32) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]); // sub rsp, 16
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0, 0xBF]); // mov dword [rax], 0; mov edi, signal
+        self.put(&signal.to_le_bytes());
+        self.call(Function::Raise);
+        self.put(&[0x89, 0x04, 0x24]); // mov [rsp], eax
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x10, 0x8B, 0x34, 0x24]); // mov edx, [rax]; mov esi, [rsp]
+        self.show(b"%d,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    fn locale(&mut self, category: i32, name: Option<&str>) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]);
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        match name {
+            Some(name) => self.text(0x35, name.as_bytes()),
+            None => self.put(&[0x31, 0xF6]), // xor esi, esi
+        }
+        self.put(&[0xBF]); // mov edi, category
+        self.put(&category.to_le_bytes());
+        self.call(Function::Setlocale);
+        self.keep(0);
+        self.call(Function::Error);
+        // mov edx, [rax]; mov rsi, [rsp]; test rsi, rsi; je +2; xor edx, edx
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0x34, 0x24, 0x48, 0x85, 0xF6, 0x74, 0x02, 0x31, 0xD2]);
+        self.show(b"%s,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    fn path_conf(&mut self, path: &str, name: i32) {
+        self.put(&[0x48, 0x83, 0xEC, 0x10]);
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]);
+        self.text(0x3D, path.as_bytes());
+        self.put(&[0xBE]); // mov esi, name
+        self.put(&name.to_le_bytes());
+        self.call(Function::Pathconf);
+        self.keep(0);
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x10, 0x48, 0x8B, 0x34, 0x24]); // mov edx, [rax]; mov rsi, [rsp]
+        self.show(b"%ld,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x10]);
+    }
+
+    /// The frame: the buffer at rsp, the va_list at rsp+128, the save area at rsp+256.
+    fn va(&mut self, pattern: &str, arguments: &[Argument], size: u8) {
+        self.put(&[0x48, 0x81, 0xEC, 0, 2, 0, 0, 0xC6, 0x04, 0x24, 0x00]); // sub rsp, 512; mov byte [rsp], 0
+        let mut places = Places::start();
+        for argument in arguments {
+            let at = places.next(*argument).saturating_add(256);
+            match *argument {
+                Argument::Int(value) => {
+                    self.put(&[0x48, 0xB8]); // mov rax, value
+                    self.put(&value.to_le_bytes());
+                }
+                Argument::Double(bits) => {
+                    self.put(&[0x48, 0xB8]);
+                    self.put(&bits.to_le_bytes());
+                }
+                Argument::Text(text) => self.text(0x05, text.as_bytes()),
+                Argument::Null => self.put(&[0x31, 0xC0]), // xor eax, eax
+            }
+            self.keep(at);
+        }
+        // mov dword [rsp+128], 8; mov dword [rsp+132], 48
+        self.put(&[0xC7, 0x84, 0x24, 128, 0, 0, 0, 8, 0, 0, 0, 0xC7, 0x84, 0x24, 132, 0, 0, 0, 48, 0, 0, 0]);
+        self.put(&[0x48, 0x8D, 0x84, 0x24, 0xC0, 0x01, 0, 0]); // lea rax, [rsp+448]
+        self.keep(136);
+        self.put(&[0x48, 0x8D, 0x84, 0x24, 0, 1, 0, 0]); // lea rax, [rsp+256]
+        self.keep(144);
+        self.put(&[0x48, 0x89, 0xE7, 0xBE, size, 0, 0, 0]); // mov rdi, rsp; mov esi, size
+        self.text(0x15, pattern.as_bytes());
+        self.put(&[0x48, 0x8D, 0x8C, 0x24, 128, 0, 0, 0]); // lea rcx, [rsp+128]
+        self.call(Function::Vsnprintf);
+        self.put(&[0x89, 0xC2, 0x48, 0x89, 0xE6]); // mov edx, eax; mov rsi, rsp
+        self.show(b"[%s]%d,");
+        // mov esi, [rsp+128]; mov edx, [rsp+132]; mov rcx, [rsp+136]; lea rax, [rsp+448]; sub rcx, rax
+        self.put(&[0x8B, 0xB4, 0x24, 128, 0, 0, 0, 0x8B, 0x94, 0x24, 132, 0, 0, 0, 0x48, 0x8B, 0x8C, 0x24, 136, 0, 0, 0, 0x48, 0x8D, 0x84, 0x24, 0xC0, 0x01, 0, 0, 0x48, 0x29, 0xC1]);
+        self.show(b"%u,%u,%ld;");
+        self.put(&[0x48, 0x81, 0xC4, 0, 2, 0, 0]);
+    }
+
     fn show(&mut self, format: &[u8]) {
         self.text(0x3D, format);
         self.put(&[0x31, 0xC0]);
@@ -2228,6 +2434,10 @@ impl Code {
             Step::Broken(time, local) => self.broken(time, local),
             Step::Normalized(fields) => self.normalized(fields),
             Step::Math(function, first, second, third) => self.math(function, first, second, third),
+            Step::Raise(signal) => self.raise(signal),
+            Step::Locale(category, name) => self.locale(category, name),
+            Step::PathConf(path, name) => self.path_conf(path, name),
+            Step::Va(pattern, arguments, size, _) => self.va(pattern, arguments, size),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -3685,6 +3895,33 @@ impl Run {
             Step::Dated(time, pattern) => {
                 let text = calendar::format_of(pattern, &calendar::broken_down(time));
                 self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Raise(signal) => match signal {
+                // (the default action of these is to end the process, with what stdio holds lost)
+                1..=15 | 24..=27 | 30 | 31 => return Some(format!("signal {signal}")),
+                0 | 16 | 19 | 20 | 23 | 28 | 29 => self.printed("0,0;"),
+                _ => self.printed("-1,22;"),
+            },
+            Step::Locale(category, name) => {
+                let text = match (category, name) {
+                    (0..=6, None | Some("" | "C" | "POSIX")) => "C,0;".to_owned(),
+                    (0..=6, Some(_)) => "(null),2;".to_owned(),
+                    _ => format!("(null),{EINVAL};"),
+                };
+                self.printed(&text);
+            }
+            Step::PathConf(path, name) => {
+                let text = path_conf(path, name);
+                self.printed(&text);
+            }
+            Step::Va(_, arguments, size, expected) => {
+                let mut places = Places::start();
+                for argument in arguments {
+                    places.next(*argument);
+                }
+                let kept = expected.len().min(usize::from(size).saturating_sub(1));
+                let shown = expected.get(..kept).unwrap_or_default();
+                self.printed(&format!("[{shown}]{},{},{},{};", expected.len(), places.general, places.vector, places.overflow));
             }
             Step::Math(function, first, second, third) => {
                 let (result, stored) = libm(function, first, second, third);
