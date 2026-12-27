@@ -3039,45 +3039,75 @@ fn large_halftone_extended_formats() {
     ctx.evaluate(|| {
         // Windows x86 CP932, separate top-down DIBs, brush origin (0,0).
         // Hash visible bytes in row order, excluding DWORD padding.
-        let rgb555 = (16, false);
-        let rgb565 = (16, true);
-        let rgb24 = (24, false);
-        let rgb32 = (32, false);
-        for ((depth, src565), (out, dst565), expected, clipped, center, tiles) in [
-            (rgb555, rgb555, 0x0d415182, 0x994bb8db, 0xe06947f6, 0x7fe51ad7),
-            (rgb555, rgb565, 0x5f9f83e4, 0x5e2449f4, 0x94054264, 0x724ac729),
-            (rgb565, rgb555, 0xaa8777e2, 0x1dcbb40b, 0x71a3a0de, 0x3ef466d6),
-            (rgb565, rgb565, 0x97fcb4b8, 0x79a0d740, 0x20321311, 0x0856c785),
-            (rgb555, rgb24, 0xbad9d560, 0x63deb480, 0xef9c4990, 0x858decc7),
-            (rgb565, rgb24, 0xb1f70dc8, 0xd3b27904, 0x99375564, 0xd297f458),
-            (rgb555, rgb32, 0x4d5083e6, 0x39f76510, 0x605b1aa0, 0x726989ed),
-            (rgb565, rgb32, 0x46b1ff68, 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
-            (rgb24, rgb555, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
-            (rgb24, rgb565, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
-            (rgb24, rgb24, 0x7d396434, 0x32b547b5, 0xf15106eb, 0x94641401),
-            (rgb24, rgb32, 0xa91997d6, 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
-            (rgb32, rgb555, 0x79819f17, 0x2e8b65ba, 0x7955d138, 0xa665f596),
-            (rgb32, rgb565, 0x414c78f4, 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
-            (rgb32, rgb24, 0x7d396434, 0x32b547b5, 0xf15106eb, 0x94641401),
-            (rgb32, rgb32, 0xa91997d6, 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+        #[derive(Clone, Copy, Debug)]
+        enum Format { Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom }
+        use Format::{Rgb555, Rgb565, Rgb24, Rgb32, Cube, Custom};
+        let surface = |format, w, h| {
+            let depth = match format {
+                Rgb555 | Rgb565 => 16, Rgb24 => 24, Rgb32 => 32, Cube | Custom => 8,
+            };
+            let palette = match format {
+                Cube => kikizake::model::gdi::default_palette(8),
+                Custom => (0..256u32).map(|i| (i * 0x1379b1) & 0xffffff).collect(),
+                Rgb555 | Rgb565 | Rgb24 | Rgb32 => Vec::new(),
+            };
+            Surf::new(w, h, depth, matches!(format, Rgb565), true, palette)
+        };
+        for (input, output, expected, clipped, center, tiles) in [
+            (Rgb555, Rgb555, Some(0x0d415182), 0x994bb8db, 0xe06947f6, 0x7fe51ad7),
+            (Rgb555, Rgb565, Some(0x5f9f83e4), 0x5e2449f4, 0x94054264, 0x724ac729),
+            (Rgb565, Rgb555, Some(0xaa8777e2), 0x1dcbb40b, 0x71a3a0de, 0x3ef466d6),
+            (Rgb565, Rgb565, Some(0x97fcb4b8), 0x79a0d740, 0x20321311, 0x0856c785),
+            (Rgb555, Rgb24, Some(0xbad9d560), 0x63deb480, 0xef9c4990, 0x858decc7),
+            (Rgb565, Rgb24, Some(0xb1f70dc8), 0xd3b27904, 0x99375564, 0xd297f458),
+            (Rgb555, Rgb32, Some(0x4d5083e6), 0x39f76510, 0x605b1aa0, 0x726989ed),
+            (Rgb565, Rgb32, Some(0x46b1ff68), 0x3822f2c4, 0xcfe9f6b4, 0xcbe6d460),
+            (Rgb24, Rgb555, Some(0x79819f17), 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (Rgb24, Rgb565, Some(0x414c78f4), 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (Rgb24, Rgb24, Some(0x7d396434), 0x32b547b5, 0xf15106eb, 0x94641401),
+            (Rgb24, Rgb32, Some(0xa91997d6), 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+            (Rgb32, Rgb555, Some(0x79819f17), 0x2e8b65ba, 0x7955d138, 0xa665f596),
+            (Rgb32, Rgb565, Some(0x414c78f4), 0xb5b3123f, 0x6d3481ad, 0xf3247b65),
+            (Rgb32, Rgb24, Some(0x7d396434), 0x32b547b5, 0xf15106eb, 0x94641401),
+            (Rgb32, Rgb32, Some(0xa91997d6), 0xa7a9c08d, 0x2074a4eb, 0x0fac66bb),
+            (Cube, Rgb555, None, 0x33cd165c, 0xb53a498a, 0x7db3988c),
+            (Cube, Rgb565, None, 0x4571ae3d, 0xabfaa2fd, 0x1b50d95e),
+            (Cube, Rgb24, None, 0x2c93b3ff, 0xde5ce3ff, 0xa5f0b6ab),
+            (Cube, Rgb32, None, 0x1cb96d81, 0x52a5d2bb, 0xa9dabd7d),
+            (Custom, Rgb555, None, 0x83ed79d0, 0x20b793e9, 0xcd480978),
+            (Custom, Rgb565, None, 0xb1335415, 0x73189af1, 0xb41e6ba0),
+            (Custom, Rgb24, None, 0x4a1064eb, 0x14290499, 0x3907b74d),
+            (Custom, Rgb32, None, 0x21296b3d, 0x613d5d99, 0xe5186e51),
+            (Rgb555, Cube, None, 0xbbd3c1b6, 0x228c970b, 0x8834713c),
+            (Rgb565, Cube, None, 0xa2d952fe, 0xfd66059d, 0x943b22c3),
+            (Rgb24, Cube, None, 0xbea8bf25, 0x4431797b, 0xf969a58d),
+            (Rgb32, Cube, None, 0xbea8bf25, 0x4431797b, 0xf969a58d),
+            (Rgb555, Custom, None, 0x87ea5a55, 0x40c24e9f, 0x2d0af7c4),
+            (Rgb565, Custom, None, 0x8652edf3, 0x9360649b, 0xa5809b53),
+            (Rgb24, Custom, None, 0x89dbb739, 0x1b1beab4, 0xc2eb8c32),
+            (Rgb32, Custom, None, 0x89dbb739, 0x1b1beab4, 0xc2eb8c32),
+            (Cube, Cube, None, 0x29722ca0, 0x14e2efa5, 0x2d7deff1),
+            (Cube, Custom, None, 0x60f13473, 0xeaa72108, 0x310109fb),
+            (Custom, Cube, None, 0x76913cff, 0x9d0409f5, 0xf40abbe2),
+            (Custom, Custom, None, 0x2e6b0392, 0x35ebf0f7, 0x494dadbd),
         ] {
             let mut hash = 0_u32;
             let mut both = 0_u32;
             let mut middle = 0_u32;
             let mut corners = 0_u32;
             for stripes in [false, true] {
-                let mut src = Surf::new(49, 48, depth, src565, true, Vec::new());
+                let mut src = surface(input, 49, 48);
                 let mut seed = 123_u32;
                 for y in 0..48 {
                     for x in 0..49 {
                         seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
                         let pixel = if stripes { if x % 7 < 3 { 0 } else { 0x7fffff } } else { seed >> 8 };
-                        src.set(x, y, if depth == 16 && !src565 { pixel & 32767 } else { pixel });
+                        src.set(x, y, if matches!(input, Rgb555) { pixel & 32767 } else { pixel });
                     }
                 }
                 let apply = |w: i32, h: i32, fx, fy, (width, height, pos): (i32, i32, i32), digest: &mut u32| {
                     let mut g = Gdi::new();
-                    let mut dst = Slot::new(Surf::new(width, height, out, dst565, true, Vec::new()));
+                    let mut dst = Slot::new(surface(output, width, height));
                     dst.mode = 4;
                     g.slots[0] = Some(dst);
                     g.slots[1] = Some(Slot::new(src.clone()));
@@ -3089,17 +3119,19 @@ fn large_halftone_extended_formats() {
                     let image = g.slots[0].take().unwrap().s;
                     for y in 0..height {
                         for x in 0..width {
-                            for byte in image.get(x, y).to_le_bytes().into_iter().take(usize::try_from(out / 8).unwrap()) {
+                            for byte in image.get(x, y).to_le_bytes().into_iter().take(usize::try_from(image.bpp / 8).unwrap()) {
                                 *digest = digest.wrapping_mul(31).wrapping_add(u32::from(byte));
                             }
                         }
                     }
                 };
-                for vertical in [false, true] {
-                    for (ratio, extra) in [(8, 0), (8, 1), (12, 0), (16, 0)] {
-                        let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
-                        for flip in [false, true] {
-                            apply(w, h, flip, false, (w, h, 0), &mut hash);
+                if expected.is_some() {
+                    for vertical in [false, true] {
+                        for (ratio, extra) in [(8, 0), (8, 1), (12, 0), (16, 0)] {
+                            let (w, h) = if vertical { (49, 48 * ratio + extra) } else { (49 * ratio + extra, 48) };
+                            for flip in [false, true] {
+                                apply(w, h, flip, false, (w, h, 0), &mut hash);
+                            }
                         }
                     }
                 }
@@ -3123,10 +3155,12 @@ fn large_halftone_extended_formats() {
                 apply(539, 432, false, true, (48, 48, 0), &mut both);
                 apply(784, 768, true, true, (48, 48, 0), &mut both);
             }
-            assert_eq!(middle, center, "center {depth}:{src565} to {out}:{dst565}");
-            assert_eq!(corners, tiles, "tiles {depth}:{src565} to {out}:{dst565}");
-            assert_eq!(both, clipped, "both axes {depth}:{src565} to {out}:{dst565}");
-            assert_eq!(hash, expected, "{depth}:{src565} to {out}:{dst565}");
+            assert_eq!(middle, center, "center {input:?} to {output:?}");
+            assert_eq!(corners, tiles, "tiles {input:?} to {output:?}");
+            assert_eq!(both, clipped, "both axes {input:?} to {output:?}");
+            if let Some(want) = expected {
+                assert_eq!(hash, want, "{input:?} to {output:?}");
+            }
         }
     });
 }
