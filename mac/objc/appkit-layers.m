@@ -100,6 +100,14 @@ static const char *text(id value) {
     return value == 0 ? "nil" : [[value description] UTF8String];
 }
 
+// (a tab group's value is its selected item, whose description holds an address that changes every run)
+static const char *valued(id value) {
+    if ([value respondsToSelector:@selector(tabState)]) {
+        return [[value label] UTF8String];
+    }
+    return text(value);
+}
+
 // (a tab view's items are not views: they answer only the older, attribute-named questions)
 static void walk(id element, int depth) {
     if (![element respondsToSelector:@selector(accessibilityRole)]) {
