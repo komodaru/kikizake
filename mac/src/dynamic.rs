@@ -896,14 +896,15 @@ fn walked(path: &str) -> Result<String, (u32, String)> {
     let Some(rest) = path.strip_prefix('/') else { return Err((ENOENT, String::new())) };
     let mut done = String::new();
     for component in rest.split('/') {
-        if done == FILE_NAME {
-            return Err((ENOTDIR, done));
-        }
         match component {
             "" | "." => {}
             ".." => done.truncate(done.rfind('/').unwrap_or_default()),
             name => {
                 let next = format!("{done}/{name}");
+                // (only a name under a file fails: a slash, `.` or `..` after it does not)
+                if done == FILE_NAME {
+                    return Err((ENOTDIR, next));
+                }
                 let spelled = |known: &&str| known.eq_ignore_ascii_case(&next);
                 if let Some((_, target)) = LINKS.iter().find(|(link, _)| spelled(link)) {
                     done = (*target).to_owned();
