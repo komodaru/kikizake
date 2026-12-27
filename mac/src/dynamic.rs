@@ -239,10 +239,12 @@ enum Function {
     Strptime,
     PthreadCreate,
     PthreadJoin,
+    Syslog,
+    SyslogExtended,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 132] = [
+const FUNCTIONS: [(Function, &str); 134] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -375,11 +377,13 @@ const FUNCTIONS: [(Function, &str); 132] = [
     (Function::Shutdown, "_shutdown"),
     (Function::Poll, "_poll"),
     (Function::Select, "_select$1050"),
+    (Function::Syslog, "_syslog"),
+    (Function::SyslogExtended, "_syslog$DARWIN_EXTSN"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 132;
-const MISSING_SLOT: u32 = 133;
-const SLOT_COUNT: usize = 134;
+const TEXT_SLOT: u32 = 134;
+const MISSING_SLOT: u32 = 135;
+const SLOT_COUNT: usize = 136;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -511,6 +515,9 @@ enum Step {
     /// strftime of "%Z|%z" of the gmtime_r of time 0, with this tm_isdst and tm_gmtoff, and
     /// tm_zone as gmtime_r left it (true) or NULL (false): print the text and the length
     Zoned(i32, i32, bool),
+    /// syslog of this priority, format and the number 42 (without openlog); true calls the
+    /// `$DARWIN_EXTSN` symbol, which <syslog.h> gives by default
+    Syslog(u32, &'static str, bool),
     /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
     Cramped(u8),
     /// print the dirname of the path, or of NULL
@@ -986,7 +993,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 542] = [
+static CASES: [(&str, &[Step]); 546] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1050,6 +1057,10 @@ static CASES: [(&str, &[Step]); 542] = [
     ("strftime_3", &[Step::Dated(45296, "%U %V %v %w %W %x %X"), Step::Dated(45296, "%y %Y %z %Z %% %+"), Step::Dated(45296, "%s %Ey %Od %q"), Step::Dated(45296, "plain %"), Step::Dated(45296, "")]),
     ("strftime_4", &[Step::Dated(-62009319600, "%a %A %b %B %h"), Step::Dated(-62009319600, "%c"), Step::Dated(-62009319600, "%C %d %D %e %F %g %G"), Step::Dated(-62009319600, "%H %I %j %k %l %m %M %n %p"), Step::Dated(-62009319600, "%r|%R|%S|%t|%T|%u")]),
     ("strftime_5", &[Step::Dated(-62009319600, "%U %V %v %w %W %x %X"), Step::Dated(-62009319600, "%y %Y %z %Z %% %+"), Step::Dated(-62009319600, "%s %Ey %Od %q"), Step::Dated(-62009319600, "plain %"), Step::Dated(-62009319600, "")]),
+    ("syslog", &[Step::Syslog(8, "one line", false), Step::Puts]),
+    ("syslog_format", &[Step::Syslog(6, "%d and %%", true), Step::Puts]),
+    ("syslog_errno", &[Step::BadWrite, Step::Syslog(3, "after %m", false), Step::Errno, Step::BadWrite, Step::Syslog(8, "%d", true), Step::Errno]),
+    ("syslog_closed", &[Step::Close(2), Step::Syslog(8, "one line", false), Step::Errno, Step::Puts]),
     ("strftime_zoneless", &[Step::Zoned(0, 3600, false), Step::Zoned(1, 3600, false), Step::Zoned(-1, 3600, false), Step::Zoned(2, 3600, false)]),
     ("strftime_offsets", &[Step::Zoned(0, 0, true), Step::Zoned(0, 3600, true), Step::Zoned(0, -19800, true), Step::Zoned(1, 3600, true), Step::Zoned(-1, 3600, true), Step::Zoned(0, -19800, false), Step::Zoned(1, 0, false)]),
     ("strftime_weeks", &[Step::Dated(1609459200, "%G-W%V %g %U %W %j"), Step::Dated(1451606400, "%G-W%V %g %U %W %j"), Step::Dated(1388534400, "%G-W%V %g %U %W %j"), Step::Dated(1293840000, "%G-W%V %g %U %W %j"), Step::Dated(1262304000, "%G-W%V %g %U %W %j"), Step::Dated(1104537600, "%G-W%V %g %U %W %j"), Step::Dated(978220800, "%G-W%V %g %U %W %j")]),
@@ -2612,6 +2623,13 @@ impl Code {
                 self.put(&[0x49, 0x8B, 0x07]); // mov rax, [r15]
                 self.write_at_rax(count);
             }
+            Step::Syslog(priority, format, extended) => {
+                self.put(&[0xBF]); // mov edi, priority
+                self.put(&priority.to_le_bytes());
+                self.text(0x35, format.as_bytes());
+                self.put(&[0xBA, 42, 0, 0, 0, 0x31, 0xC0]); // mov edx, 42; xor eax, eax
+                self.call(if extended { Function::SyslogExtended } else { Function::Syslog });
+            }
             Step::Errno => {
                 self.call(Function::Error);
                 self.put(&[0x03, 0x18]); // add ebx, [rax]
@@ -3946,6 +3964,8 @@ impl Run {
                 let apple = [b"executable_path=".as_slice(), DIRECTORY].concat();
                 self.write(1, apple.get(..usize::from(count)).unwrap_or(&apple));
             }
+            // (nothing reaches the process: no output, and errno stays)
+            Step::Syslog(..) => {}
             Step::Errno => self.status = self.status.wrapping_add(self.errno),
             Step::BadWrite => self.errno = EBADF,
             Step::Seek => self.errno = ESPIPE,
