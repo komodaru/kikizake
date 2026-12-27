@@ -319,3 +319,5 @@ GdipCreateImageAttributes@4
 GdipSetImageAttributesColorMatrix@24
 GdipDisposeImageAttributes@4
 GdipCloneImageAttributes@8
+GdipGetImageHorizontalResolution@8
+GdipGetImageVerticalResolution@8
