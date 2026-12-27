@@ -1579,6 +1579,12 @@ end
 case thread_nested
 run exit 0 303b303b31303b303b303b31303b
 end
+case thread_own
+run exit 0 303b303b31313b
+end
+case thread_both
+run exit 0 303b32323b2d313b303b303b303b
+end
 case thread_deep_0
 run exit 0 303b303b313b
 end
