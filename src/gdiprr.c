@@ -1,13 +1,12 @@
 #include "gdiplus.h"
 #include "gdipfam.h"
 #include "gdipbmp.h"
+// GdipDrawImageRectRect・I の元の範囲。8 画素の絵の一部を伸び縮みさせて、行か列の画素を出す。
 IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
 IMPORT DWORD WINAPI GdipDrawImageRectRectI(GPOBJ g, GPOBJ image, int dx, int dy, int dw, int dh, int sx, int sy, int sw, int sh, int unit, GPOBJ attributes, void *callback, void *data);
 IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ g, int mode);
-IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
-IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
-IMPORT DWORD WINAPI GdipSetImageAttributesColorMatrix(GPOBJ attributes, int type, int enable, const DWORD *matrix, const DWORD *gray, int flags);
+IMPORT DWORD WINAPI GdipDrawImageRectRect(GPOBJ g, GPOBJ image, REAL dx, REAL dy, REAL dw, REAL dh, REAL sx, REAL sy, REAL sw, REAL sh, int unit, GPOBJ attributes, void *callback, void *data);
 
 static DWORD source[64], canvas[64 * 4];
 
@@ -31,34 +30,21 @@ static void one(int mode, int sx, int sw, int dx, int dw, int down) {
     GdipDisposeImage(from);
 }
 
-// 色の行列を掛けた 16 画素の絵を、大きさのまま透明な絵に描く。
-static void matrix(int which, int enable, int type, int flags) {
-    static const DWORD PIXELS[16] = {0xff000000, 0xffffffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xff804020, 0x80804020, 0x80ffffff,
-                                     0x40102030, 0x01ff8040, 0x00804020, 0xfe7f3f1f, 0xc0c86432, 0x7f010203, 0xff7f8081, 0x33cc9966};
-    // 行は入力の R G B A と 1、列は出力の R G B A。値は float のビット。
-    static const DWORD MATRICES[8][25] = {
-        {0x3f800000,0,0,0,0, 0,0x3f800000,0,0,0, 0,0,0x3f800000,0,0, 0,0,0,0x3f800000,0, 0,0,0,0,0x3f800000},
-        {0x3f800000,0,0,0,0, 0,0x3f800000,0,0,0, 0,0,0x3f800000,0,0, 0,0,0,0x3f000000,0, 0,0,0,0,0x3f800000},
-        {0,0,0x3f800000,0,0, 0,0x3f800000,0,0,0, 0x3f800000,0,0,0,0, 0,0,0,0x3f800000,0, 0,0,0,0,0x3f800000},
-        {0xbf800000,0,0,0,0, 0,0xbf800000,0,0,0, 0,0,0xbf800000,0,0, 0,0,0,0x3f800000,0, 0x3f800000,0x3f800000,0x3f800000,0,0x3f800000},
-        {0x3e99999a,0x3e99999a,0x3e99999a,0,0, 0x3f170a3d,0x3f170a3d,0x3f170a3d,0,0, 0x3de147ae,0x3de147ae,0x3de147ae,0,0, 0,0,0,0x3f800000,0, 0,0,0,0,0x3f800000},
-        {0x40000000,0,0,0,0, 0,0x3fc00000,0,0,0, 0,0,0x3eaaaaab,0,0, 0,0,0,0x3fc00000,0, 0x3dcccccd,0xbdcccccd,0x3e800000,0,0x3f800000},
-        {0x3f800000,0,0,0x3e800000,0, 0,0x3f800000,0,0,0, 0,0,0x3f800000,0,0, 0x3e800000,0,0,0x3f800000,0, 0,0,0,0x3f000000,0x3f800000},
-        {0x3f34b4b5,0x3c23d70a,0,0,0, 0x3b800000,0x3f7fbe77,0,0,0, 0,0,0x3f000000,0,0, 0,0,0,0x3f7ae148,0, 0x3b808081,0x3c008081,0x3f008081,0x3b808081,0x3f800000},
-    };
-    GPOBJ from = 0, image = 0, g = 0, attributes = 0;
-    int i; DWORD status, set;
-    for (i = 0; i < 16; i++) { source[i] = PIXELS[i]; canvas[i] = 0; }
-    GdipCreateBitmapFromScan0(16, 1, 64, 0x26200a, (PIXEL_BYTE *)source, &from);
-    GdipCreateBitmapFromScan0(16, 1, 64, 0x26200a, (PIXEL_BYTE *)canvas, &image);
+// 縦横に範囲を取って 64×4 の絵に描き、画素の全体のハッシュを出す。
+static void part(int index, int mode, int sx, int sy, int sw, int sh, int dw, int dh, int real) {
+    GPOBJ from = 0, image = 0, g = 0;
+    DWORD sum = 2166136261u, status;
+    int i;
+    for (i = 0; i < 64; i++) source[i] = 0x80000000u | (DWORD)i * 0x03050709u;
+    for (i = 0; i < 64 * 4; i++) canvas[i] = 0xff000000u;
+    GdipCreateBitmapFromScan0(8, 8, 32, 0x26200a, (PIXEL_BYTE *)source, &from);
+    GdipCreateBitmapFromScan0(16, 16, 64, 0x26200a, (PIXEL_BYTE *)canvas, &image);
     GdipGetImageGraphicsContext(image, &g);
-    GdipCreateImageAttributes(&attributes);
-    set = GdipSetImageAttributesColorMatrix(attributes, type, enable, MATRICES[which], 0, flags);
-    status = GdipDrawImageRectRectI(g, from, 0, 0, 16, 1, 0, 0, 16, 1, 2, attributes, 0, 0);
-    say("m "); say_hex((DWORD)(which << 12 | enable << 8 | type << 4 | flags)); say(" "); say_status(set); say(" "); say_status(status);
-    for (i = 0; i < 16; i++) { say(" "); say_hex(canvas[i]); }
-    end_line();
-    GdipDisposeImageAttributes(attributes);
+    GdipSetInterpolationMode(g, mode);
+    if (real) status = GdipDrawImageRectRect(g, from, 0x40000000, 0x3f800000, 0x41200000, 0x41100000, 0x3f800000, 0x40000000, 0x40a00000, 0x40800000, 2, 0, 0, 0);
+    else status = GdipDrawImageRectRectI(g, from, 1, 2, dw, dh, sx, sy, sw, sh, 2, 0, 0, 0);
+    for (i = 0; i < 64 * 4; i++) sum = (sum ^ canvas[i]) * 16777619u;
+    say("p "); say_hex((DWORD)index); say(" "); say_status(status); say(" "); say_hex(sum); end_line();
     GdipDeleteGraphics(g);
     GdipDisposeImage(image);
     GdipDisposeImage(from);
@@ -76,8 +62,13 @@ void entry(void) {
             for (d = 0; d < 2; d++) one(m, SX[a], SW[b], d * 3, DW[c], 0);
     for (m = 3; m <= 5; m += 2)
         for (a = 0; a < 7; a++) for (c = 0; c < 4; c++) one(m, SX[a], 4, 1, DW[c], 1);
-    for (w = 0; w < 8; w++) matrix(w, 1, 0, 0);
-    matrix(1, 0, 0, 0); matrix(3, 1, 1, 0); matrix(3, 1, 2, 0); matrix(3, 1, 0, 1);
+    for (w = 0; w < 4; w++)
+        for (m = 3; m <= 5; m += 2) {
+            static const int PARTS[6][4] = {{0, 0, 8, 8}, {2, 1, 4, 5}, {-2, -1, 6, 7}, {5, 6, 8, 8}, {3, 3, 1, 1}, {1, 2, 5, 3}};
+            for (a = 0; a < 6; a++) part(w << 8 | m << 4 | a, m, PARTS[a][0], PARTS[a][1], PARTS[a][2], PARTS[a][3], w == 0 ? 8 : w == 1 ? 13 : w == 2 ? 3 : 0, w == 0 ? 8 : w == 1 ? 11 : 9, 0);
+        }
+    part(0x900, 3, 0, 0, 0, 0, 0, 0, 1);
+    part(0x901, 5, 0, 0, 0, 0, 0, 0, 1);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
