@@ -11,6 +11,7 @@ IMPORT DWORD WINAPI GdipCloneImageAttributes(GPOBJ attributes, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
 IMPORT DWORD WINAPI GdipSetImageAttributesColorMatrix(GPOBJ attributes, int type, int enable, const DWORD *matrix, const DWORD *gray, int flags);
 
+IMPORT DWORD WINAPI GdipSetImageAttributesColorKeys(GPOBJ attributes, int type, int enable, DWORD low, DWORD high);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
 static DWORD source[64], canvas[256];
 static const DWORD PIXELS[12] = {0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffffff, 0xff808000, 0x80008080, 0xff400040, 0xff202020, 0xff102030, 0xffa0b0c0, 0x40ff00ff, 0xff000000};
@@ -58,6 +59,40 @@ void entry(void) {
         draw("hqcub", w, a, 7, 1, 1, 9, 7, 0, 0, 4, 3);
         GdipDisposeImageAttributes(a);
     }
+    /* 範囲の外の値の折り返し方、clamp の引数、色のキーと色の行列との関係、写し */
+    for (w = -1; w < 7; w += 1) {
+        if (w >= 0 && w < 5) continue;
+        GdipCreateImageAttributes(&a);
+        GdipSetImageAttributesWrapMode(a, w, 0x80ff00ff, 0);
+        draw("bad", (DWORD)w, a, 3, 1, 1, 8, 7, -2, -1, 8, 7);
+        GdipDisposeImageAttributes(a);
+    }
+    for (w = 0; w < 6; w += 4) {
+        GPOBJ b = 0;
+        GdipCreateImageAttributes(&a);
+        GdipSetImageAttributesWrapMode(a, w, 0x80ff00ff, 1);
+        draw("clamp", (DWORD)w, a, 3, 1, 1, 8, 7, -2, -1, 8, 7);
+        GdipCloneImageAttributes(a, &b);
+        draw("clone", (DWORD)w, b, 3, 1, 1, 8, 7, -2, -1, 8, 7);
+        GdipSetImageAttributesColorKeys(a, 0, 1, 0xff00ff, 0xff00ff);
+        draw("keyed", (DWORD)w, a, 3, 1, 1, 8, 7, -2, -1, 8, 7);
+        GdipSetImageAttributesColorKeys(a, 0, 0, 0, 0);
+        {
+            static const DWORD INV[25] = {0xbf800000,0,0,0,0, 0,0xbf800000,0,0,0, 0,0,0xbf800000,0,0, 0,0,0,0x3f800000,0, 0x3f800000,0x3f800000,0x3f800000,0,0x3f800000};
+            GdipSetImageAttributesColorMatrix(a, 0, 1, INV, 0, 0);
+        }
+        draw("invert", (DWORD)w, a, 3, 1, 1, 8, 7, -2, -1, 8, 7);
+        GdipDisposeImageAttributes(a);
+        GdipDisposeImageAttributes(b);
+    }
+    /* 画像の外にだけ出る範囲 */
+    GdipCreateImageAttributes(&a);
+    GdipSetImageAttributesWrapMode(a, 3, 0, 0);
+    for (k = 3; k <= 5; k += 2) {
+        draw("far", k, a, k, 0, 0, 16, 16, -7, -5, 16, 16);
+        draw("fartwice", k, a, k, 0, 0, 16, 16, 9, 7, 8, 8);
+    }
+    GdipDisposeImageAttributes(a);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
