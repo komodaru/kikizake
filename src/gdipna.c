@@ -1,5 +1,5 @@
 /*
- * 反転や回転の変換の下で切り出し指定をした GdipDrawImageRectRectI で描いた画素を出す。
+ * 反転や回転の絵に色の行列と透過色を指定した GdipDrawImageRectRectI で描いた画素を出す。
  */
 #include "gdiplus.h"
 #include "gdipfam.h"
@@ -14,8 +14,12 @@ IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, DWORD sx, DWORD sy, int ord
 IMPORT DWORD WINAPI GdipDrawImageRectI(GPOBJ g, GPOBJ image, int x, int y, int w, int h);
 IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
+IMPORT DWORD WINAPI GdipSetImageAttributesColorMatrix(GPOBJ attributes, int type, int enable, const DWORD *color, const DWORD *gray, int flags);
+IMPORT DWORD WINAPI GdipSetImageAttributesColorKeys(GPOBJ attributes, int type, int enable, DWORD low, DWORD high);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
 static DWORD source[64 * 16], canvas[48 * 40];
+/* 赤と青を入れ替えて半分の不透明度にする。 */
+static const DWORD MATRIX[25] = {0, 0, 0x3F800000u, 0, 0, 0, 0x3F800000u, 0, 0, 0, 0x3F800000u, 0, 0, 0, 0, 0, 0, 0, 0x3F000000u, 0, 0, 0, 0, 0, 0x3F800000u};
 void entry(void) {
     static const int MODES[2] = {5, 3};
     static const int RECTS[5][8] = {{4, 4, 22, 14, 3, 1, 11, 7}, {2, 2, 11, 7, 5, 4, 11, 7}, {3, 3, 20, 16, 14, 8, 8, 6}, {0, 0, 24, 16, 0, 0, 24, 16}, {2, 3, 13, 9, 12, 2, 9, 13}};
@@ -29,20 +33,24 @@ void entry(void) {
         source[i] = 0xff000000u | (v >> 8);
         if (i % 7 == 3) source[i] &= 0x80ffffffu;
     }
-    for (m = 1; m < 2; m++) for (t = 2; t < 3; t++) for (z = 2; z < 3; z++) {
-        GPOBJ from = 0, image = 0, g = 0;
+    for (m = 0; m < 2; m++) for (t = 0; t < 6; t++) for (z = 0; z < 5; z++) {
+        GPOBJ from = 0, image = 0, g = 0, attributes = 0;
         DWORD st, sum = 2166136261u;
         for (i = 0; i < 48 * 40; i++) canvas[i] = 0;
         GdipCreateBitmapFromScan0(24, 16, 256, 0x26200a, (PIXEL_BYTE *)source, &from);
         GdipCreateBitmapFromScan0(48, 40, 192, 0x26200a, (PIXEL_BYTE *)canvas, &image);
         GdipGetImageGraphicsContext(image, &g);
         GdipSetInterpolationMode(g, MODES[m]);
+        GdipCreateImageAttributes(&attributes);
+        if (z & 1) GdipSetImageAttributesColorKeys(attributes, 0, 1, 0xff000000u, 0xff7fffffu);
+        else GdipSetImageAttributesColorMatrix(attributes, 0, 1, MATRIX, 0, 0);
         GdipTranslateWorldTransform(g, WORLDS[t][0], WORLDS[t][1], 0);
         GdipRotateWorldTransform(g, WORLDS[t][2], 0);
         GdipScaleWorldTransform(g, WORLDS[t][3], WORLDS[t][4], 0);
-        st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, 0, 0, 0);
-        (void)sum; for (i = 0; i < 48 * 40; i++) if (canvas[i]) { say("p "); say_hex((DWORD)i); say(" "); say_hex(canvas[i]); end_line(); }
+        st = GdipDrawImageRectRectI(g, from, RECTS[z][0], RECTS[z][1], RECTS[z][2], RECTS[z][3], RECTS[z][4], RECTS[z][5], RECTS[z][6], RECTS[z][7], 2, attributes, 0, 0);
+        for (i = 0; i < 48 * 40; i++) sum = (sum ^ canvas[i]) * 16777619u;
         say("r "); say_hex((DWORD)(m << 16 | t << 8 | z)); say(" "); say_status(st); say(" "); say_hex(sum); end_line();
+        GdipDisposeImageAttributes(attributes);
         GdipDeleteGraphics(g);
         GdipDisposeImage(image);
         GdipDisposeImage(from);
