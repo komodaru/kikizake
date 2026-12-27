@@ -130,6 +130,10 @@ NATIVE_API_TESTS = {
             SafeArrayUnlock SafeArrayPtrOfIndex SafeArrayCopy SafeArrayDestroy
         """,
     },
+    "tests/windows_currency.rs": {
+        "currency_product_precision": "VarCyMul",
+        "integer_multiplier_overflow": "VarCyMulI4 VarCyMulI8",
+    },
     "tests/windows_props_numeric.rs": {
         "scalar_ranges_and_defaults": """
             VariantToInt16 VariantToInt16WithDefault
