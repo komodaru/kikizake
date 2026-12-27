@@ -1,7 +1,7 @@
 // Windows x86, C++17. Build with -municode -ld2d1 -ldwrite -lgdi32 -luuid -lbcrypt.
-// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--boundary|--tiny <absolute path to triangle.ttf>
+// Usage: windows_d2d_levels.exe --levels|--zero|--grid|--text-aa|--boundary|--tiny <absolute path to triangle.ttf>
 // Decode tests/fixtures/d2d-triangle.hex first. Only that exact input is accepted.
-// Each LF-terminated row ends with 18 RRGGBB pixels, irrespective of pixel geometry.
+// Rows end with 18 RRGGBB pixels, except --text-aa (36 on success, none on failure).
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
 #include <bcrypt.h>
@@ -22,7 +22,7 @@
 using Microsoft::WRL::ComPtr;
 
 namespace {
-enum class Mode { Levels, Zero, Grid, Boundary, Tiny };
+enum class Mode { Levels, Zero, Grid, TextAA, Boundary, Tiny };
 
 void check(HRESULT hr) {
     if (FAILED(hr))
@@ -118,9 +118,13 @@ struct Probe {
         target->Clear(D2D1::ColorF(background));
         target->DrawGlyphRun({6, 32}, &run, brush.Get(), DWRITE_MEASURING_MODE_NATURAL);
         check(target->EndDraw());
+        append_pixels(20);
+    }
+
+    void append_pixels(int first_y) {
         if (!GdiFlush())
             throw "cannot flush DIB";
-        for (int y = 20; y < 26; ++y) {
+        for (int y = first_y; y < 26; ++y) {
             int edge = 6 + (31 - y) * 5 / 6;
             for (int x = edge - 1; x <= edge + 1; ++x) {
                 char pixel[8];
@@ -131,6 +135,37 @@ struct Probe {
         }
         output += '\n';
         ++rows;
+    }
+
+    // Record EndDraw separately. A failed draw has no pixel payload.
+    void text_aa() {
+        ComPtr<ID2D1SolidColorBrush> white;
+        check(target->CreateSolidColorBrush(D2D1::ColorF(0xffffffu), &white));
+        for (int m = 0; m <= 6; ++m) {
+            for (int aa = 0; aa <= 3; ++aa) {
+                target->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE(aa));
+                for (int geo : {1, 2, 0}) {
+                    for (int t : {0, 1, 7, 100, 125, 250, 375, 499, 500, 501, 625, 750, 875, 999, 1000}) {
+                        params(DWRITE_PIXEL_GEOMETRY(geo), 10, 0, t / 1000.f, DWRITE_RENDERING_MODE(m));
+                        target->BeginDraw();
+                        target->Clear(D2D1::ColorF(0u));
+                        target->DrawGlyphRun({6, 32}, &run, white.Get(), DWRITE_MEASURING_MODE_NATURAL);
+                        HRESULT hr = target->EndDraw();
+                        char prefix[48];
+                        int n = std::snprintf(prefix, sizeof prefix, "%d %d %d %d %08lx", m, aa, geo, t, static_cast<unsigned long>(hr));
+                        if (n < 0 || size_t(n) >= sizeof prefix)
+                            throw "invalid text AA prefix";
+                        output.append(prefix, size_t(n));
+                        if (SUCCEEDED(hr))
+                            append_pixels(14);
+                        else {
+                            output += '\n';
+                            ++rows;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     void boundaries() {
@@ -274,13 +309,15 @@ std::string capture(Mode mode, const wchar_t *path) {
     check(factory->CreateDCRenderTarget(&props, &target));
     surface.bind(target.Get());
     Probe probe{dw.Get(), target.Get(), run, static_cast<const DWORD *>(surface.bits), {}};
-    if (mode == Mode::Boundary)
+    if (mode == Mode::TextAA)
+        probe.text_aa();
+    else if (mode == Mode::Boundary)
         probe.boundaries();
     else if (mode == Mode::Grid)
         probe.grid();
     else
         probe.fixed_colors(mode);
-    if (probe.rows != (mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
+    if (probe.rows != (mode == Mode::TextAA ? 1260 : mode == Mode::Boundary ? 2380 : mode == Mode::Grid ? 1024 : mode == Mode::Zero ? 336 : mode == Mode::Tiny ? 156 : 78))
         throw "incomplete measurement";
     target.Reset();
     face.Reset();
@@ -293,7 +330,7 @@ std::string capture(Mode mode, const wchar_t *path) {
 int wmain(int argc, wchar_t **argv) {
     try {
         if (argc != 3)
-            throw "expected --levels, --boundary, --tiny, --zero or --grid and an absolute triangle path";
+            throw "expected --levels, --text-aa, --boundary, --tiny, --zero or --grid and an absolute triangle path";
         Mode mode;
         if (!std::wcscmp(argv[1], L"--levels"))
             mode = Mode::Levels;
@@ -301,6 +338,8 @@ int wmain(int argc, wchar_t **argv) {
             mode = Mode::Zero;
         else if (!std::wcscmp(argv[1], L"--grid"))
             mode = Mode::Grid;
+        else if (!std::wcscmp(argv[1], L"--text-aa"))
+            mode = Mode::TextAA;
         else if (!std::wcscmp(argv[1], L"--boundary"))
             mode = Mode::Boundary;
         else if (!std::wcscmp(argv[1], L"--tiny"))

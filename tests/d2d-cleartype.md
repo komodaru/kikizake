@@ -128,3 +128,24 @@ with tempfile.TemporaryDirectory() as tmp:
 画素 (15,20) の RGB は強さ 3d40c0c0 → 3d40c0c1 で方法4が 7c8084 のまま、
 方法5が 7b8083 → 7c8083 となる。試験 `boundary_sweep` は各組で先頭を1とする
 成分の通し番号とバイト値の積の総和を照合する。
+
+## 文字アンチエイリアスの選択（#758）
+
+同じ三角形で `--text-aa` を指定する。旧 DWRITE_RENDERING_MODE の値 0..6、
+D2D1_TEXT_ANTIALIAS_MODE の値 0..3、画素配置（RGB、BGR、FLAT）、
+強さの千分率、EndDraw の HRESULT を出す。成功時のみ y=14..25 の12行から
+斜辺の中央と左右の計36画素を左から RRGGBB で出す。強さ15点、全1,260行。
+
+日本語 Windows x86、96 dpi の不透明なソフトウェア DC、白字黒地、ガンマ1、
+コントラスト0、NATURAL 計測で確認した。各組の45件で成否は同じだった。
+以下の既定欄は同じ画素配置と強さで36画素の一致を確認した明示指定を示す。
+
+| 描画方法 | 既定 | EndDraw が E_INVALIDARG を返す指定 |
+| --- | --- | --- |
+| DEFAULT | CLEARTYPE | なし |
+| ALIASED | ALIASED | CLEARTYPE、GRAYSCALE |
+| GDI_CLASSIC、GDI_NATURAL、NATURAL、NATURAL_SYMMETRIC | CLEARTYPE | ALIASED |
+| OUTLINE | GRAYSCALE | CLEARTYPE |
+
+強さ0でも失敗する組み合わせは同じ。CreateCustomRenderingParams は全件成功した。
+`Rendering::text_outcome` はこの選択と遅延エラーを表す。OUTLINE の灰色の絶対値は未確定。

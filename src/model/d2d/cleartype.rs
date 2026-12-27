@@ -155,3 +155,48 @@ pub fn level_mask(rows: [[u8; 3]; 5], level: f32) -> Option<[u8; 3]> {
     }
     Some(result)
 }
+
+/// Legacy DWRITE_RENDERING_MODE values accepted by CreateCustomRenderingParams.
+#[derive(Clone, Copy, Debug)]
+pub enum Rendering {
+    Default,
+    Aliased,
+    GdiClassic,
+    GdiNatural,
+    Natural,
+    NaturalSymmetric,
+    Outline,
+}
+
+/// Requested text antialiasing for an opaque software DC.
+#[derive(Clone, Copy, Debug)]
+pub enum TextAa {
+    Default,
+    ClearType,
+    Grayscale,
+    Aliased,
+}
+
+/// Explicit setting with the same pixels, or the deferred EndDraw error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextOutcome {
+    ClearType,
+    Grayscale,
+    Aliased,
+    InvalidArgument,
+}
+
+impl Rendering {
+    /// DrawGlyphRun, natural measuring mode, opaque BGRA software DC (#758).
+    pub fn text_outcome(self, aa: TextAa) -> TextOutcome {
+        use TextOutcome as Out;
+        match (self, aa) {
+            (Self::Aliased, TextAa::Default | TextAa::Aliased) => Out::Aliased,
+            (Self::Aliased, _) | (Self::Outline, TextAa::ClearType) => Out::InvalidArgument,
+            (Self::Outline, TextAa::Default) | (_, TextAa::Grayscale) => Out::Grayscale,
+            (Self::Default | Self::Outline, TextAa::Aliased) => Out::Aliased,
+            (_, TextAa::Aliased) => Out::InvalidArgument,
+            (_, TextAa::Default | TextAa::ClearType) => Out::ClearType,
+        }
+    }
+}
