@@ -125,6 +125,11 @@ NATIVE_API_TESTS = {
             PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
         """,
     },
+    "tests/windows_system_oobe_api.rs": {
+        "oobe_completion_query_and_wait_registration_execute": """
+            OOBEComplete RegisterWaitUntilOOBECompleted UnregisterWaitUntilOOBECompleted
+        """,
+    },
     "tests/windows_storage_operation_api.rs": {
         "operation_recorder_start_and_discard_end_round_trip": "OperationEnd OperationStart",
     },
@@ -290,6 +295,12 @@ NATIVE_API_TESTS = {
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
         """,
     },
+    "tests/windows_networkmanagement_multicast_api.rs": {
+        "madcap_startup_scopes_uid_and_invalid_lease_requests_execute": """
+            McastApiCleanup McastApiStartup McastEnumerateScopes McastGenUID
+            McastReleaseAddress McastRenewAddress McastRequestAddress
+        """,
+    },
     "tests/windows_networking_websocket_api.rs": {
         "websocket_client_server_handshake_and_message_round_trip_in_memory": """
             WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
@@ -310,6 +321,13 @@ NATIVE_API_TESTS = {
             PhysicalToLogicalPointForPerMonitorDPI SetDialogControlDpiChangeBehavior
             SetDialogDpiChangeBehavior SetProcessDpiAwareness SetProcessDpiAwarenessContext
             SetThreadDpiAwarenessContext SetThreadDpiHostingBehavior SystemParametersInfoForDpi
+        """,
+    },
+    "tests/windows_ui_input_api.rs": {
+        "raw_input_registration_enumeration_info_and_error_paths_execute": """
+            DefRawInputProc GetCIMSSM GetCurrentInputMessageSource GetRawInputBuffer
+            GetRawInputData GetRawInputDeviceInfoA GetRawInputDeviceInfoW GetRawInputDeviceList
+            GetRegisteredRawInputDevices RegisterRawInputDevices
         """,
     },
     "tests/windows_pipes_api.rs": {
