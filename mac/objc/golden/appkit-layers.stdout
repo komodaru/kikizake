@@ -1,0 +1,14 @@
+image named: 0
+picture made: image 0 style 0 editable 0 subviews 0
+picture set: image 0 style 2
+page: wants 0 layer 0
+page layered: wants 1 layer 1
+colours: red 1 green 1 blue 1 yellow 1 own 1
+background: 1
+tabs: position 1 type 0
+tabs at the bottom: position 2 type 1
+page shown: wants 1 layer 1 background 1
+NSView role AXUnknown subrole nil title [nil] value [nil] label [nil]
+  NSTabView role AXTabGroup subrole nil title [nil] value [Red] label [nil]
+    NSTabViewItem role AXRadioButton title [Red] value [1] description [nil]
+  NSImageCell role AXImage subrole nil title [nil] value [nil] label []
