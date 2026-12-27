@@ -357,6 +357,8 @@ enum Step {
     /// timegm of these seconds, minutes, hours, day, month and year since 1900: print the time
     /// and the fields it leaves
     Normalized([i32; 6]),
+    /// the same, with errno after it
+    Refused([i32; 6]),
     /// strftime of the gmtime_r of this time: print the text and the length
     Dated(i64, &'static str),
     /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
@@ -718,7 +720,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 287] = [
+const CASES: [(&str, &[Step]); 289] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -785,6 +787,8 @@ const CASES: [(&str, &[Step]); 287] = [
     ("strftime_weeks", &[Step::Dated(1609459200, "%G-W%V %g %U %W %j"), Step::Dated(1451606400, "%G-W%V %g %U %W %j"), Step::Dated(1388534400, "%G-W%V %g %U %W %j"), Step::Dated(1293840000, "%G-W%V %g %U %W %j"), Step::Dated(1262304000, "%G-W%V %g %U %W %j"), Step::Dated(1104537600, "%G-W%V %g %U %W %j"), Step::Dated(978220800, "%G-W%V %g %U %W %j")]),
     ("strftime_cramped", &[Step::Cramped(11), Step::Cramped(10), Step::Cramped(4), Step::Cramped(0)]),
     ("dirname", &[Step::Parent(None), Step::Parent(Some("")), Step::Parent(Some("/")), Step::Parent(Some("//")), Step::Parent(Some("a")), Step::Parent(Some("a/")), Step::Parent(Some("/a")), Step::Parent(Some("a/b")), Step::Parent(Some("/a//b//")), Step::Parent(Some("./x")), Step::Parent(Some("..")), Step::Parent(Some("a/b/c"))]),
+    ("timegm_early_0", &[Step::Refused([0, 0, 0, 1, 0, 0]), Step::Refused([-1, 0, 0, 1, 0, 0]), Step::Refused([59, 59, 23, 31, 11, -1]), Step::Refused([0, 0, 0, 1, 12, -1])]),
+    ("timegm_early_1", &[Step::Refused([0, 0, 0, 1, -1, 0]), Step::Refused([0, 0, 24, 31, 11, -1]), Step::Refused([0, 0, 0, 400, 0, -1]), Step::Refused([0, 0, 0, 1, 0, -1895])]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -2050,6 +2054,14 @@ impl Code {
             }
             Step::Broken(time, local) => self.broken(time, local),
             Step::Normalized(fields) => self.normalized(fields),
+            Step::Refused(fields) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                self.normalized(fields);
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
             Step::Dated(time, pattern) => self.dated(time, pattern, 128),
             Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size),
             Step::Parent(path) => {
@@ -3481,6 +3493,12 @@ impl Run {
             Step::Dated(time, pattern) => {
                 let text = calendar::format_of(pattern, &calendar::broken_down(time));
                 self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Refused([second, minute, hour, day, month, year]) => {
+                let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
+                let whole = calendar::broken_down(calendar::seconds(&fields));
+                self.shown_fields(&whole);
+                self.printed("0;");
             }
             Step::Cramped(size) => {
                 let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));
