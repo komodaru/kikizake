@@ -73,6 +73,15 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_nls_character_api.rs": {
+        "ansi_predicates_follow_one_byte_in_the_active_code_page": """
+            MultiByteToWideChar IsCharAlphaA IsCharAlphaNumericA IsCharLowerA IsCharUpperA
+            IsCharAlphaW IsCharAlphaNumericW IsCharLowerW IsCharUpperW
+        """,
+        "character_predicates_follow_single_utf16_unit_types": """
+            GetStringTypeW IsCharUpperW IsCharLowerW IsCharAlphaW IsCharAlphaNumericW
+        """,
+    },
     "tests/windows_tci_api.rs": {
         "signature_subsets_and_output_preservation": "TranslateCharsetInfo",
     },
