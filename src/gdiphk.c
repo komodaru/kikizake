@@ -42,7 +42,7 @@ void entry(void) {
     for (f = 0; f < 3; f++) for (s = 0; s < 6; s++) for (typo = 0; typo < 2; typo++) for (h = 0; h < 5; h++) for (t = 0; t < 5; t++) {
         GPOBJ family = 0, font = 0, base = 0, shows = 0, none = 0;
         DWORD sum = 2166136261u;
-        if (t == 2 || t == 3 || t == 4 && !(h == 1 && typo == 0)) continue;
+        if (t == 2 || t == 3 || (t == 4 && !(h == 1 && typo == 0))) continue;
         if (h != 1 && !(s == 2 || s == 4)) continue;
         GdipCreateFontFamilyFromName(NAMES[f], 0, &family);
         GdipCreateFont(family, SIZES[s], 0, 2, &font);
