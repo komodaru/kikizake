@@ -366,7 +366,17 @@ pub fn encode_bits(f: &Format, c: [u32; 4]) -> Vec<u8> {
 
 /// what a shader reads from one element: (r, g, b, a) as the bits of floats, or of integers for
 /// the integer formats
+#[inline]
 pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
+    if f.id == 47 {
+        hit(clause::CONV_STENCIL);
+        return Ok([0, u32::from(*b.get(3).ok_or(Fail::Bad)?), 0, 1]);
+    }
+    decode_other(f, b)
+}
+
+#[inline(never)]
+fn decode_other(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
     let one = 1.0f32.to_bits();
     let mut v = [0, 0, 0, if matches!(f.num, Num::Uint | Num::Sint) { 1 } else { one }];
     match f.id {
@@ -389,10 +399,6 @@ pub fn decode(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
         46 => {
             v[0] = (get(b, 0, 24) as f32 / 16_777_215.0).to_bits();
             hit(clause::CONV_UNORM);
-        }
-        47 => {
-            hit(clause::CONV_STENCIL);
-            v = [0, u32::from(*b.get(3).ok_or(Fail::Bad)?), 0, 1];
         }
         88 | 93 => {
             // (the X byte reads as an alpha of 1)
