@@ -10,6 +10,7 @@ use std::collections::VecDeque;
 
 use crate::calendar::{self, Fields};
 use crate::macho::described;
+use crate::math;
 
 /// Where the file is put, before the slide.
 const BASE: u64 = 0x1_0000_0000;
@@ -77,6 +78,18 @@ enum Function {
     Timegm,
     Strftime,
     Dirname,
+    Fma,
+    Fmod,
+    Remainder,
+    Frexp,
+    Ldexp,
+    Scalbln,
+    Scalb,
+    Modf,
+    Nextafter,
+    Nexttoward,
+    Fdim,
+    Logb,
     Puts,
     Putchar,
     Printf,
@@ -137,7 +150,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 112] = [
+const FUNCTIONS: [(Function, &str); 124] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -193,6 +206,18 @@ const FUNCTIONS: [(Function, &str); 112] = [
     (Function::Timegm, "_timegm"),
     (Function::Strftime, "_strftime"),
     (Function::Dirname, "_dirname"),
+    (Function::Fma, "_fma"),
+    (Function::Fmod, "_fmod"),
+    (Function::Remainder, "_remainder"),
+    (Function::Frexp, "_frexp"),
+    (Function::Ldexp, "_ldexp"),
+    (Function::Scalbln, "_scalbln"),
+    (Function::Scalb, "_scalb"),
+    (Function::Modf, "_modf"),
+    (Function::Nextafter, "_nextafter"),
+    (Function::Nexttoward, "_nexttoward"),
+    (Function::Fdim, "_fdim"),
+    (Function::Logb, "_logb"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -252,9 +277,9 @@ const FUNCTIONS: [(Function, &str); 112] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 112;
-const MISSING_SLOT: u32 = 113;
-const SLOT_COUNT: usize = 114;
+const TEXT_SLOT: u32 = 124;
+const MISSING_SLOT: u32 = 125;
+const SLOT_COUNT: usize = 126;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -264,6 +289,8 @@ const STREAM: &[u8] = b"/private/tmp/kikizake-dynamic-stream";
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
 enum Step {
+    /// a function of libm on the bits of its arguments, then errno
+    Math(Function, u64, u64, u64),
     /// write(fd, the text)
     Write(u8),
     /// add RSP & 15 as `main` was entered
@@ -725,7 +752,38 @@ impl Keys {
 /// EOVERFLOW
 const OVERFLOW: i32 = 84;
 
-const CASES: [(&str, &[Step]); 294] = [
+/// what the function of libm answers, and what it stores through its pointer
+fn libm(function: Function, first: u64, second: u64, third: u64) -> (u64, u64) {
+    let [x, y, z] = [first, second, third].map(f64::from_bits);
+    let n = i64::from_le_bytes(second.to_le_bytes());
+    let value = match function {
+        Function::Fma => x.mul_add(y, z),
+        Function::Fmod => x % y,
+        Function::Remainder => math::remainder(x, y),
+        Function::Frexp => {
+            let (mantissa, exponent) = math::frexp(x);
+            let [a, b, c, d, ..] = exponent.to_le_bytes();
+            return (mantissa.to_bits(), u64::from(u32::from_le_bytes([a, b, c, d])));
+        }
+        Function::Modf => {
+            let (fraction, whole) = math::modf(x);
+            return (fraction.to_bits(), whole.to_bits());
+        }
+        Function::Ldexp | Function::Scalbln => math::ldexp(x, n),
+        Function::Scalb => math::scalb(x, y),
+        Function::Nextafter => math::nextafter(x, y),
+        Function::Nexttoward => {
+            let [low, high, ..] = third.to_le_bytes();
+            math::nexttoward(x, second, u16::from_le_bytes([low, high]))
+        }
+        Function::Fdim => math::fdim(x, y),
+        Function::Logb => math::logb(x),
+        _ => unreachable!("not a function of libm"),
+    };
+    (value.to_bits(), 0)
+}
+
+const CASES: [(&str, &[Step]); 323] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -799,6 +857,35 @@ const CASES: [(&str, &[Step]); 294] = [
     ("timegm_edge_b", &[Step::Refused([0, 0, 0, 1, 0, 2147483647]), Step::Refused([0, 0, 0, 1, 0, 2147481747]), Step::Refused([0, 0, 0, 1, 0, 2147481748]), Step::Refused([0, 0, 0, 1, 12, 2147481747])]),
     ("timegm_edge_c", &[Step::Refused([0, 0, 0, 1, 12, 2147483647]), Step::Refused([61, 59, 23, 31, 11, -1]), Step::Refused([-3600, 0, 0, 1, 0, 0]), Step::Refused([-1, -1, 0, 1, 0, 0])]),
     ("strftime_seconds", &[Step::Sought(1735516799, 0), Step::Sought(1735516799, 3600), Step::Sought(-62009319600, 0), Step::Sought(-2208988801, 0)]),
+    ("fma_0", &[Step::Math(Function::Fma, 0x3FB999999999999A, 0x4024000000000000, 0xBFF0000000000000), Step::Math(Function::Fma, 0x3FF8000000000000, 0x4000000000000000, 0x3FD0000000000000), Step::Math(Function::Fma, 0x7FEFFFFFFFFFFFFF, 0x4000000000000000, 0xFFEFFFFFFFFFFFFF), Step::Math(Function::Fma, 0x0000000000000001, 0x3FE0000000000000, 0x0000000000000001), Step::Math(Function::Fma, 0x7FF0000000000000, 0, 0x3FF0000000000000), Step::Math(Function::Fma, 0x7FF0000000000000, 0x3FF0000000000000, 0xFFF0000000000000), Step::Math(Function::Fma, 0, 0xBFF0000000000000, 0), Step::Math(Function::Fma, 0x8000000000000000, 0x3FF0000000000000, 0x8000000000000000)]),
+    ("fma_1", &[Step::Math(Function::Fma, 0x7FF8000000000123, 0x3FF0000000000000, 0x3FF0000000000000), Step::Math(Function::Fma, 0x3FF0000000000000, 0xFFF8000000000456, 0x3FF0000000000000), Step::Math(Function::Fma, 0x3FF0000000000000, 0x3FF0000000000000, 0x7FF8000000000123), Step::Math(Function::Fma, 0x7FF8000000000123, 0xFFF8000000000456, 0x7FF0000000000789), Step::Math(Function::Fma, 0x7FF0000000000789, 0x3FF0000000000000, 0xFFF8000000000456), Step::Math(Function::Fma, 0, 0x7FF0000000000000, 0x7FF8000000000123), Step::Math(Function::Fma, 0x0010000000000000, 0x0010000000000000, 0x0010000000000000), Step::Math(Function::Fma, 0x4008000000000000, 0x3FD5555555555555, 0xBFF0000000000000)]),
+    ("fmod_0", &[Step::Math(Function::Fmod, 0x4016000000000000, 0x4000000000000000, 0), Step::Math(Function::Fmod, 0xC016000000000000, 0x4000000000000000, 0), Step::Math(Function::Fmod, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Function::Fmod, 0x401C000000000000, 0x4000000000000000, 0), Step::Math(Function::Fmod, 0x4014000000000000, 0x4000000000000000, 0), Step::Math(Function::Fmod, 0x7E37E43C8800759C, 0x4008000000000000, 0), Step::Math(Function::Fmod, 0x4018000000000000, 0xC008000000000000, 0), Step::Math(Function::Fmod, 0xC018000000000000, 0x4008000000000000, 0)]),
+    ("fmod_1", &[Step::Math(Function::Fmod, 0x3FF0000000000000, 0, 0), Step::Math(Function::Fmod, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Fmod, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Fmod, 0, 0x3FF0000000000000, 0), Step::Math(Function::Fmod, 0x8000000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Fmod, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Function::Fmod, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Function::Fmod, 0x7FF8000000000123, 0xFFF8000000000456, 0)]),
+    ("fmod_2", &[Step::Math(Function::Fmod, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Function::Fmod, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Function::Fmod, 0x7FEFFFFFFFFFFFFF, 0x00000000000017B8, 0), Step::Math(Function::Fmod, 0x000FFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Function::Fmod, 0x7FEFFFFFFFFFFFFF, 0x7FEFFFFFFFFFFFFF, 0), Step::Math(Function::Fmod, 0x7FEAB36D48E1ACF0, 0x7FE1CCF385EBC8A0, 0), Step::Math(Function::Fmod, 0x0000000000000003, 0x0000000000000002, 0), Step::Math(Function::Fmod, 0x7FF0000000000000, 0, 0)]),
+    ("remainder_0", &[Step::Math(Function::Remainder, 0x4016000000000000, 0x4000000000000000, 0), Step::Math(Function::Remainder, 0xC016000000000000, 0x4000000000000000, 0), Step::Math(Function::Remainder, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Function::Remainder, 0x401C000000000000, 0x4000000000000000, 0), Step::Math(Function::Remainder, 0x4014000000000000, 0x4000000000000000, 0), Step::Math(Function::Remainder, 0x7E37E43C8800759C, 0x4008000000000000, 0), Step::Math(Function::Remainder, 0x4018000000000000, 0xC008000000000000, 0), Step::Math(Function::Remainder, 0xC018000000000000, 0x4008000000000000, 0)]),
+    ("remainder_1", &[Step::Math(Function::Remainder, 0x3FF0000000000000, 0, 0), Step::Math(Function::Remainder, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Remainder, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Remainder, 0, 0x3FF0000000000000, 0), Step::Math(Function::Remainder, 0x8000000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Remainder, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Function::Remainder, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Function::Remainder, 0x7FF8000000000123, 0xFFF8000000000456, 0)]),
+    ("remainder_2", &[Step::Math(Function::Remainder, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Function::Remainder, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Function::Remainder, 0x7FEFFFFFFFFFFFFF, 0x00000000000017B8, 0), Step::Math(Function::Remainder, 0x000FFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Function::Remainder, 0x7FEFFFFFFFFFFFFF, 0x7FEFFFFFFFFFFFFF, 0), Step::Math(Function::Remainder, 0x7FEAB36D48E1ACF0, 0x7FE1CCF385EBC8A0, 0), Step::Math(Function::Remainder, 0x0000000000000003, 0x0000000000000002, 0), Step::Math(Function::Remainder, 0x7FF0000000000000, 0, 0)]),
+    ("frexp_0", &[Step::Math(Function::Frexp, 0, 0, 0), Step::Math(Function::Frexp, 0x8000000000000000, 0, 0), Step::Math(Function::Frexp, 0x3FF0000000000000, 0, 0), Step::Math(Function::Frexp, 0xC004000000000000, 0, 0), Step::Math(Function::Frexp, 0x4020000000000000, 0, 0), Step::Math(Function::Frexp, 0x0000000000000001, 0, 0), Step::Math(Function::Frexp, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Function::Frexp, 0x0010000000000000, 0, 0)]),
+    ("frexp_1", &[Step::Math(Function::Frexp, 0x7FEFFFFFFFFFFFFF, 0, 0), Step::Math(Function::Frexp, 0x7FF0000000000000, 0, 0), Step::Math(Function::Frexp, 0xFFF0000000000000, 0, 0), Step::Math(Function::Frexp, 0x7FF8000000000123, 0, 0), Step::Math(Function::Frexp, 0xFFF8000000000456, 0, 0), Step::Math(Function::Frexp, 0x7FF0000000000789, 0, 0), Step::Math(Function::Frexp, 0x3FE8000000000000, 0, 0), Step::Math(Function::Frexp, 0x800012688B70E62B, 0, 0)]),
+    ("modf_0", &[Step::Math(Function::Modf, 0, 0, 0), Step::Math(Function::Modf, 0x8000000000000000, 0, 0), Step::Math(Function::Modf, 0x3FF0000000000000, 0, 0), Step::Math(Function::Modf, 0xC004000000000000, 0, 0), Step::Math(Function::Modf, 0x4020000000000000, 0, 0), Step::Math(Function::Modf, 0x0000000000000001, 0, 0), Step::Math(Function::Modf, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Function::Modf, 0x0010000000000000, 0, 0)]),
+    ("modf_1", &[Step::Math(Function::Modf, 0xC00E000000000000, 0, 0), Step::Math(Function::Modf, 0x4330000000000001, 0, 0), Step::Math(Function::Modf, 0x7FF0000000000000, 0, 0), Step::Math(Function::Modf, 0xFFF0000000000000, 0, 0), Step::Math(Function::Modf, 0x7FF8000000000123, 0, 0), Step::Math(Function::Modf, 0xFFF8000000000456, 0, 0), Step::Math(Function::Modf, 0x7FF0000000000789, 0, 0), Step::Math(Function::Modf, 0xBFD0000000000000, 0, 0)]),
+    ("logb_0", &[Step::Math(Function::Logb, 0, 0, 0), Step::Math(Function::Logb, 0x8000000000000000, 0, 0), Step::Math(Function::Logb, 0x3FF0000000000000, 0, 0), Step::Math(Function::Logb, 0xC004000000000000, 0, 0), Step::Math(Function::Logb, 0x4020000000000000, 0, 0), Step::Math(Function::Logb, 0x0000000000000001, 0, 0), Step::Math(Function::Logb, 0x000FFFFFFFFFFFFF, 0, 0), Step::Math(Function::Logb, 0x0010000000000000, 0, 0)]),
+    ("logb_1", &[Step::Math(Function::Logb, 0x7FEFFFFFFFFFFFFF, 0, 0), Step::Math(Function::Logb, 0x7FF0000000000000, 0, 0), Step::Math(Function::Logb, 0xFFF0000000000000, 0, 0), Step::Math(Function::Logb, 0x7FF8000000000123, 0, 0), Step::Math(Function::Logb, 0xFFF8000000000456, 0, 0), Step::Math(Function::Logb, 0x7FF0000000000789, 0, 0), Step::Math(Function::Logb, 0x3FE8000000000000, 0, 0), Step::Math(Function::Logb, 0x800012688B70E62B, 0, 0)]),
+    ("ldexp_0", &[Step::Math(Function::Ldexp, 0x3FF0000000000000, 0x0000000000000003, 0), Step::Math(Function::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCE, 0), Step::Math(Function::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Ldexp, 0x3FF8000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Ldexp, 0x4008000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Ldexp, 0x7FEFFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Function::Ldexp, 0x7FEFFFFFFFFFFFFF, 0xFFFFFFFFFFFFF7CE, 0), Step::Math(Function::Ldexp, 0x0000000000000001, 0x0000000000000831, 0)]),
+    ("ldexp_1", &[Step::Math(Function::Ldexp, 0x0010000000000000, 0xFFFFFFFFFFFFFFFF, 0), Step::Math(Function::Ldexp, 0x000FFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF, 0), Step::Math(Function::Ldexp, 0x8000000000000000, 0x0000000000000005, 0), Step::Math(Function::Ldexp, 0x7FF0000000000000, 0xFFFFFFFFFFFFFFFB, 0), Step::Math(Function::Ldexp, 0x7FF8000000000123, 0x0000000000000003, 0), Step::Math(Function::Ldexp, 0x7FF0000000000789, 0, 0), Step::Math(Function::Ldexp, 0xBFF4000000000000, 0x0000000000000400, 0), Step::Math(Function::Ldexp, 0x0000000000000001, 0xFFFFFFFFFFFFFFFF, 0)]),
+    ("ldexp_2", &[Step::Math(Function::Ldexp, 0x3FF0000000000000, 0x00000000000003FF, 0), Step::Math(Function::Ldexp, 0x3FF0000000000000, 0x0000000000000400, 0), Step::Math(Function::Ldexp, 0x3FFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFC01, 0), Step::Math(Function::Ldexp, 0x3FF0000000000000, 0xFFFFFFFFFFFFEC78, 0)]),
+    ("scalbln_0", &[Step::Math(Function::Scalbln, 0x3FF0000000000000, 0x0000000000000003, 0), Step::Math(Function::Scalbln, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCE, 0), Step::Math(Function::Scalbln, 0x3FF0000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Scalbln, 0x3FF8000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Scalbln, 0x4008000000000000, 0xFFFFFFFFFFFFFBCD, 0), Step::Math(Function::Scalbln, 0x7FEFFFFFFFFFFFFF, 0x0000000000000001, 0), Step::Math(Function::Scalbln, 0x7FEFFFFFFFFFFFFF, 0xFFFFFFFFFFFFF7CE, 0), Step::Math(Function::Scalbln, 0x0000000000000001, 0x0000000000000831, 0)]),
+    ("scalbln_1", &[Step::Math(Function::Scalbln, 0x3FF0000000000000, 0x0000010000000000, 0), Step::Math(Function::Scalbln, 0x3FF0000000000000, 0xFFFFFF0000000000, 0), Step::Math(Function::Scalbln, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0), Step::Math(Function::Scalbln, 0x0000000000000001, 0x7FFFFFFFFFFFFFFF, 0)]),
+    ("scalb_0", &[Step::Math(Function::Scalb, 0x3FF0000000000000, 0x4008000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x3FE0000000000000, 0), Step::Math(Function::Scalb, 0x4000000000000000, 0xBFF0000000000000, 0), Step::Math(Function::Scalb, 0, 0x7FF0000000000000, 0), Step::Math(Function::Scalb, 0x7FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Function::Scalb, 0xBFF0000000000000, 0x7FF0000000000000, 0)]),
+    ("scalb_1", &[Step::Math(Function::Scalb, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Function::Scalb, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Function::Scalb, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x7E37E43C8800759C, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0xFE37E43C8800759C, 0), Step::Math(Function::Scalb, 0x7FF0000000000000, 0x3FE0000000000000, 0), Step::Math(Function::Scalb, 0, 0x3FE0000000000000, 0)]),
+    ("nextafter_0", &[Step::Math(Function::Nextafter, 0x3FF0000000000000, 0x4000000000000000, 0), Step::Math(Function::Nextafter, 0x3FF0000000000000, 0, 0), Step::Math(Function::Nextafter, 0xBFF0000000000000, 0, 0), Step::Math(Function::Nextafter, 0, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0, 0xBFF0000000000000, 0), Step::Math(Function::Nextafter, 0x8000000000000000, 0, 0), Step::Math(Function::Nextafter, 0, 0x8000000000000000, 0), Step::Math(Function::Nextafter, 0x3FF0000000000000, 0x3FF0000000000000, 0)]),
+    ("nextafter_1", &[Step::Math(Function::Nextafter, 0x7FEFFFFFFFFFFFFF, 0x7FF0000000000000, 0), Step::Math(Function::Nextafter, 0x7FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0x0000000000000001, 0, 0), Step::Math(Function::Nextafter, 0x8000000000000001, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0x0010000000000000, 0, 0), Step::Math(Function::Nextafter, 0x000FFFFFFFFFFFFF, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0x3FF0000000000000, 0xFFF8000000000456, 0)]),
+    ("nextafter_2", &[Step::Math(Function::Nextafter, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Function::Nextafter, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Function::Nextafter, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Function::Nextafter, 0xFFF0000000000000, 0, 0)]),
+    ("fdim_0", &[Step::Math(Function::Fdim, 0x4014000000000000, 0x4008000000000000, 0), Step::Math(Function::Fdim, 0x4008000000000000, 0x4014000000000000, 0), Step::Math(Function::Fdim, 0x8000000000000000, 0, 0), Step::Math(Function::Fdim, 0, 0x8000000000000000, 0), Step::Math(Function::Fdim, 0x7FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Fdim, 0xFFF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Fdim, 0x7FF0000000000000, 0xFFF0000000000000, 0), Step::Math(Function::Fdim, 0x7FEFFFFFFFFFFFFF, 0xFFEFFFFFFFFFFFFF, 0)]),
+    ("fdim_1", &[Step::Math(Function::Fdim, 0x7FF8000000000123, 0x3FF0000000000000, 0), Step::Math(Function::Fdim, 0x3FF0000000000000, 0xFFF8000000000456, 0), Step::Math(Function::Fdim, 0x7FF8000000000123, 0xFFF8000000000456, 0), Step::Math(Function::Fdim, 0x7FF0000000000789, 0x3FF0000000000000, 0), Step::Math(Function::Fdim, 0x3FF0000000000000, 0x7FF0000000000789, 0), Step::Math(Function::Fdim, 0x3FF0000000000000, 0x3FF0000000000000, 0), Step::Math(Function::Fdim, 0xFFF0000000000000, 0xFFF0000000000000, 0), Step::Math(Function::Fdim, 0x0000000000000001, 0x000FFFFFFFFFFFFF, 0)]),
+    ("nexttoward_0", &[Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000001, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0xFFFFFFFFFFFFFFFF, 0x0000000000003FFE), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000004000), Step::Math(Function::Nexttoward, 0, 0, 0x0000000000008000), Step::Math(Function::Nexttoward, 0x8000000000000000, 0, 0), Step::Math(Function::Nexttoward, 0, 0x0000000000000001, 0), Step::Math(Function::Nexttoward, 0, 0x0000000000000001, 0x0000000000008000)]),
+    ("nexttoward_1", &[Step::Math(Function::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x00000000000043FF), Step::Math(Function::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x00000000000043FF), Step::Math(Function::Nexttoward, 0xBFF0000000000000, 0x8000000000000001, 0x000000000000BFFF), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCD), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000001, 0x0000000000003BCD), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCC)]),
+    ("nexttoward_2", &[Step::Math(Function::Nexttoward, 0x7FF8000000000123, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0xC00000000002A800, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000789, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x000000000000FFFF)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1854,6 +1941,43 @@ impl Code {
     }
 
     /// printf(format, rsi)
+    /// errno = 0; the doubles in xmm0..2, the other arguments where the function takes them;
+    /// prints what came back, what was stored through the pointer, and errno
+    fn math(&mut self, function: Function, first: u64, second: u64, third: u64) {
+        self.call(Function::Error);
+        self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+        self.put(&[0x48, 0x83, 0xEC, 0x20, 0x48, 0xC7, 0x04, 0x24, 0, 0, 0, 0]); // sub rsp, 32; mov qword [rsp], 0
+        for (register, value) in [(0xC0_u8, first), (0xC8, second), (0xD0, third)] {
+            self.put(&[0x48, 0xB8]); // mov rax, value
+            self.put(&value.to_le_bytes());
+            self.put(&[0x66, 0x48, 0x0F, 0x6E, register]); // movq xmm, rax
+        }
+        match function {
+            Function::Frexp | Function::Modf => self.put(&[0x48, 0x8D, 0x3C, 0x24]), // lea rdi, [rsp]
+            Function::Ldexp | Function::Scalbln => {
+                self.put(&[0x48, 0xBF]); // mov rdi, n
+                self.put(&second.to_le_bytes());
+            }
+            Function::Nexttoward => {
+                self.put(&[0x48, 0xB8]);
+                self.put(&second.to_le_bytes());
+                self.put(&[0x48, 0x89, 0x04, 0x24, 0x48, 0xB8]); // mov [rsp], rax; mov rax, top
+                self.put(&third.to_le_bytes());
+                self.put(&[0x48, 0x89, 0x44, 0x24, 0x08]); // mov [rsp+8], rax
+            }
+            _ => {}
+        }
+        self.call(function);
+        self.put(&[0x66, 0x0F, 0xD6, 0x44, 0x24, 0x10]); // movq [rsp+16], xmm0
+        self.call(Function::Error);
+        self.put(&[0x8B, 0x08, 0x48, 0x8B, 0x74, 0x24, 0x10, 0x31, 0xD2]); // mov ecx, [rax]; mov rsi, [rsp+16]; xor edx, edx
+        if matches!(function, Function::Frexp | Function::Modf) {
+            self.put(&[0x48, 0x8B, 0x14, 0x24]); // mov rdx, [rsp]
+        }
+        self.show(b"%lx,%lx,%d;");
+        self.put(&[0x48, 0x83, 0xC4, 0x20]);
+    }
+
     fn show(&mut self, format: &[u8]) {
         self.text(0x3D, format);
         self.put(&[0x31, 0xC0]);
@@ -2066,6 +2190,7 @@ impl Code {
             }
             Step::Broken(time, local) => self.broken(time, local),
             Step::Normalized(fields) => self.normalized(fields),
+            Step::Math(function, first, second, third) => self.math(function, first, second, third),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -3523,6 +3648,10 @@ impl Run {
             Step::Dated(time, pattern) => {
                 let text = calendar::format_of(pattern, &calendar::broken_down(time));
                 self.printed(&format!("[{text}]{};", text.len()));
+            }
+            Step::Math(function, first, second, third) => {
+                let (result, stored) = libm(function, first, second, third);
+                self.printed(&format!("{result:x},{stored:x},0;"));
             }
             Step::Refused(fields) => {
                 let errno = self.timegm(fields);
