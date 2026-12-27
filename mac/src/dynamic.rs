@@ -720,7 +720,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 289] = [
+const CASES: [(&str, &[Step]); 290] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -789,6 +789,7 @@ const CASES: [(&str, &[Step]); 289] = [
     ("dirname", &[Step::Parent(None), Step::Parent(Some("")), Step::Parent(Some("/")), Step::Parent(Some("//")), Step::Parent(Some("a")), Step::Parent(Some("a/")), Step::Parent(Some("/a")), Step::Parent(Some("a/b")), Step::Parent(Some("/a//b//")), Step::Parent(Some("./x")), Step::Parent(Some("..")), Step::Parent(Some("a/b/c"))]),
     ("timegm_early_0", &[Step::Refused([0, 0, 0, 1, 0, 0]), Step::Refused([-1, 0, 0, 1, 0, 0]), Step::Refused([59, 59, 23, 31, 11, -1]), Step::Refused([0, 0, 0, 1, 12, -1])]),
     ("timegm_early_1", &[Step::Refused([0, 0, 0, 1, -1, 0]), Step::Refused([0, 0, 24, 31, 11, -1]), Step::Refused([0, 0, 0, 400, 0, -1]), Step::Refused([0, 0, 0, 1, 0, -1895])]),
+    ("timegm_errno", &[Step::Refused([0, 0, 0, 1, 0, 100]), Step::Refused([0, 0, 0, 1, 0, 70]), Step::Refused([0, 0, 0, 19, 0, 138]), Step::Refused([61, 0, 0, 1, 0, 1])]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
