@@ -751,6 +751,59 @@ fn large_mixed_word_formats() {
     });
 }
 
+/// Windows x86 (#655). Preserve the gray byte before filtering in both orientations.
+#[test]
+fn large_mixed_mono_half() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        enum Pattern { Gray, Color, Solid, Noise, Checker }
+        for (n, m, pattern, horizontal, vertical) in [
+            (64, 37, Pattern::Gray, 1402448u64, 1419808u64),
+            (128, 48, Pattern::Color, 9016416, 9026400),
+            (128, 128, Pattern::Solid, 13725568, 14008192),
+            (130, 128, Pattern::Noise, 60589173, 59413742),
+            (64, 257, Pattern::Checker, 67638288, 68435568),
+        ] {
+            for (w, h, dw, dh, expected) in [
+                (n, m, n / 2, m * 2, horizontal),
+                (m, n, m * 2, n / 2, vertical),
+            ] {
+                let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+                let mut seed = 81u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        let u = if dw > w { y } else { x };
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let c = match pattern {
+                            Pattern::Gray => if u % 2 == 0 { 0xfcfcfc } else { 0 },
+                            Pattern::Color => if u % 2 == 0 { 0xded8eb } else { 0x5b2031 },
+                            Pattern::Solid => 0x5b2031,
+                            Pattern::Noise => seed >> 8,
+                            Pattern::Checker => (x + y).unsigned_abs() % 2 * 0xffffff,
+                        };
+                        src.set(x, y, c);
+                    }
+                }
+                let mut g = Gdi::new();
+                let mut dst = Slot::new(Surf::new(dw, dh, 1, false, true, vec![0, 0xffffff]));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src));
+                assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020).unwrap());
+                let dst = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..dh {
+                    for x in 0..dw {
+                        weighted += u64::from(dst.get(x, y)) * u64::try_from(y * dw + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, expected, "{w}x{h} to {dw}x{dh}");
+            }
+        }
+    });
+}
+
 /// Windows x86 (#655). Compare palette indices, including reversed gray ramps.
 #[test]
 fn large_mixed_indexed_output() {

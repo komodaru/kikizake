@@ -205,7 +205,12 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32), dest:
         && (sw, sh) != (w, h) && src.pal == super::default_palette(src.bpp);
     let color16 = !src.ddb && src.bpp == 16 && mono(dest) && (sw, sh) != (w, h);
     let truecolor = !src.ddb && matches!(src.bpp, 24 | 32) && !src.f565 && mono(dest) && (sw, sh) != (w, h);
-    if !(truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb))) || ![sw, sh, w, h].iter().all(|v| (1..=12).contains(v))
+    let half_mixed = truecolor && src.bpp == 32 && sw.saturating_mul(sh) > 2304
+        && [sw, sh, w, h].iter().all(|v| (1..=1024).contains(v))
+        && ((sw == w.wrapping_mul(2) && h == sh.wrapping_mul(2))
+            || (sh == h.wrapping_mul(2) && w == sw.wrapping_mul(2)));
+    let small = [sw, sh, w, h].iter().all(|v| (1..=12).contains(v));
+    if !(half_mixed || (small && (truecolor || color16 || paletted || (mono(src) && (mono(dest) || rgb)))))
         || x >= 16 || y >= 16 || x.saturating_add(w) <= 0 || y.saturating_add(h) <= 0
         || x >= dest.w || y >= dest.h
     {
