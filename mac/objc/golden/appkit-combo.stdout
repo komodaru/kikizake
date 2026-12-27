@@ -1,0 +1,26 @@
+made: index -1 items 0 value [] object [nil] editable 1 selectable 1 fired 0
+filled: index -1 items 3 value [] object [nil] editable 1 selectable 1 fired 0
+selected 1: index 1 items 3 value [item2] object [item2] editable 1 selectable 1 fired 0
+typed an item: index 1 items 3 value [item3] object [item2] editable 1 selectable 1 fired 0
+typed other: index 1 items 3 value [other] object [item2] editable 1 selectable 1 fired 0
+not editable: index 0 items 3 value [item1] object [item1] editable 0 selectable 0 fired 0
+NSView role AXUnknown subrole nil title [nil] value [nil] label [nil]
+  NSComboBoxCell role AXComboBox subrole nil title [nil] value [item1] label [nil]
+    NSAccessibilityReparentingCellProxy role AXButton title [] value [nil] description [nil]
+NSView role AXUnknown subrole nil title [nil] value [nil] label [nil]
+  NSComboBoxCell role AXComboBox subrole nil title [nil] value [item1] label [nil]
+    NSAccessibilityReparentingCellProxy role AXButton title [] value [nil] description [nil]
+value set by accessibility
+accessibility value: index 0 items 3 value [item1] object [item1] editable 1 selectable 1 fired 0
+expanded 0
+children 1
+  NSComboBoxCell role AXComboBox subrole nil title [nil] value [item1] label [nil]
+    NSAccessibilityReparentingCellProxy role AXButton title [] value [item1] description [nil]
+policy 1
+open by the button
+pressed: index 0 items 3 value [item1] object [item1] editable 1 selectable 1 fired 0
+list open: expanded 0 list 1
+post down, down, return
+after press: index 0 items 3 value [item1] object [item1] editable 1 selectable 1 fired 0
+later: index 2 items 3 value [item3] object [item3] editable 1 selectable 1 fired 0
+list left: 0

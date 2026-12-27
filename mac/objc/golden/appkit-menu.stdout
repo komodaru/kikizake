@@ -1,0 +1,50 @@
+process [appkit-menu] menu 0
+bar title [] autoenables 1
+empty item: title [NSMenuItem] key [] mask 100000 enabled 1
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [New] key [n] mask 100000 enabled 1 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 1 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 1 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+key 0 main 0 new target 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [New] key [n] mask 100000 enabled 0 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 0 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 0 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 0 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+perform New
+perform Open
+policy 1
+key 0 main 0 new target 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [First] autoenables 1
+  [About] key [] mask 100000 enabled 1 separator 0 hidden 0
+  [] key [] mask 100000 enabled 0 separator 1 hidden 0
+  [Quit] key [q] mask 100000 enabled 1 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [File] autoenables 1
+  [New] key [n] mask 100000 enabled 0 separator 0 hidden 0
+  [Open] key [o] mask 100000 enabled 0 separator 0 hidden 0
+  [Redo] key [Z] mask 100000 enabled 0 separator 0 hidden 0
+  [None] key [] mask 100000 enabled 0 separator 0 hidden 0
+[NSMenuItem] key [] mask 100000 enabled 1 separator 0 hidden 0
+ menu [Window] autoenables 1
+perform New
+perform Open
+end
