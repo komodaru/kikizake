@@ -122,6 +122,14 @@ NATIVE_API_TESTS = {
             InitPropVariantFromUInt64Vector PropVariantToUInt64Vector PropVariantToUInt64VectorAlloc PropVariantGetUInt64Elem
         """,
     },
+    "tests/windows_safearray.rs": {
+        "dimensions_storage_and_locks": """
+            SafeArrayCreate SafeArrayGetDim SafeArrayGetElemsize SafeArrayGetVartype
+            SafeArrayGetLBound SafeArrayGetUBound SafeArrayPutElement SafeArrayGetElement
+            SafeArrayAccessData SafeArrayUnaccessData SafeArrayRedim SafeArrayLock
+            SafeArrayUnlock SafeArrayPtrOfIndex SafeArrayCopy SafeArrayDestroy
+        """,
+    },
     "tests/windows_props_numeric.rs": {
         "scalar_ranges_and_defaults": """
             VariantToInt16 VariantToInt16WithDefault
