@@ -290,6 +290,14 @@ NATIVE_API_TESTS = {
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
         """,
     },
+    "tests/windows_networking_websocket_api.rs": {
+        "websocket_client_server_handshake_and_message_round_trip_in_memory": """
+            WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
+            WebSocketCompleteAction WebSocketCreateClientHandle WebSocketCreateServerHandle
+            WebSocketDeleteHandle WebSocketEndClientHandshake WebSocketEndServerHandshake
+            WebSocketGetAction WebSocketGetGlobalProperty WebSocketReceive WebSocketSend
+        """,
+    },
     "tests/windows_pipes_api.rs": {
         "anonymous_pipe_peek_info_and_roundtrip_execute": """
             CreatePipe PeekNamedPipe GetNamedPipeInfo
