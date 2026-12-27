@@ -35,3 +35,32 @@ fn character_predicates_follow_single_utf16_unit_types() {
         check("IsCharAlphaNumericW", IsCharAlphaNumericW, alpha || first & C1_DIGIT != 0);
     }
 }
+
+#[test]
+fn ansi_predicates_follow_one_byte_in_the_active_code_page() {
+    use winapi::um::winuser::{IsCharAlphaA, IsCharAlphaNumericA, IsCharLowerA, IsCharUpperA};
+    use windows_sys::Win32::Globalization::{CP_ACP, MultiByteToWideChar};
+
+    for byte in 0..=u8::MAX {
+        let mut unit = 0;
+        let count = unsafe {
+            MultiByteToWideChar(CP_ACP, 0, &raw const byte, 1, &raw mut unit, 1)
+        };
+        assert_eq!(count, 1, "byte {byte:02X}");
+        let check = |name: &str, predicate: unsafe extern "system" fn(i8) -> i32, expected: i32| {
+            let sentinel = 0x5341_0000 + u32::from(byte);
+            let (result, error) = unsafe {
+                SetLastError(sentinel);
+                (predicate(byte as i8), GetLastError())
+            };
+            assert_eq!(result, expected, "{name} byte {byte:02X} U+{unit:04X}");
+            assert_eq!(error, sentinel, "{name} byte {byte:02X}");
+        };
+        unsafe {
+            check("IsCharUpperA", IsCharUpperA, IsCharUpperW(unit));
+            check("IsCharLowerA", IsCharLowerA, IsCharLowerW(unit));
+            check("IsCharAlphaA", IsCharAlphaA, IsCharAlphaW(unit));
+            check("IsCharAlphaNumericA", IsCharAlphaNumericA, IsCharAlphaNumericW(unit));
+        }
+    }
+}
