@@ -227,3 +227,15 @@ impl OutlineBrush {
         }
     }
 }
+
+/// First lit 1/1024-pixel phase at the vertical edge of fixture glyph 1.
+/// Only for the opaque white ALIASED outline at baseline y=32, sampled at y=30.
+pub fn triangle_aliased_edge(ppem: u8) -> Option<u16> {
+    const FIRST: [u16; 32] = [
+        497, 496, 494, 492, 491, 489, 487, 485,
+        484, 482, 480, 479, 477, 475, 474, 472,
+        470, 468, 467, 465, 463, 462, 460, 458,
+        456, 455, 453, 451, 515, 515, 514, 515,
+    ];
+    FIRST.get(usize::from(ppem.checked_sub(10)?)).copied()
+}
