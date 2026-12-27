@@ -205,6 +205,46 @@ NATIVE_API_TESTS = {
             TlsAlloc TlsFree TlsGetValue TlsGetValue2 TlsSetValue
         """,
     },
+    "tests/windows_threading_protection_api.rs": {
+        "process_policy_child_exercises_irreversible_apis": """
+            QueryProtectedPolicy SetProtectedPolicy SetProcessDEPPolicy
+            SetProcessMitigationPolicy SetProcessDynamicEHContinuationTargets
+            SetProcessDynamicEnforcedCetCompatibleRanges SetProcessRestrictionExemption
+            SetProcessWorkingSetSize Wow64SetThreadDefaultGuestMachine ExitProcess
+        """,
+        "exit_thread_and_terminate_thread_control_their_worker_thread_lifetimes": """
+            ExitThread TerminateThread
+        """,
+    },
+    "tests/windows_threading_remote_token_api.rs": {
+        "remote_thread_apis_can_create_threads_in_the_current_process": """
+            CreateRemoteThread CreateRemoteThreadEx
+        """,
+        "attach_thread_input_links_two_threads_that_have_message_queues": """
+            AttachThreadInput
+        """,
+        "get_process_handle_from_hwnd_is_called_for_a_window_owned_by_this_process": """
+            GetProcessHandleFromHwnd
+        """,
+        "create_process_as_user_ansi_and_wide_launch_cmd_with_the_current_users_token": """
+            CreateProcessAsUserA CreateProcessAsUserW
+        """,
+        "create_process_with_token_and_logon_exercise_privileged_and_invalid_credential_paths": """
+            CreateProcessWithLogonW CreateProcessWithTokenW
+        """,
+        "set_thread_token_assigns_and_clears_an_impersonation_token": """
+            SetThreadToken
+        """,
+    },
+    "tests/windows_threading_ums_api.rs": {
+        "ums_api_surface_is_deprecated_and_rejects_invalid_or_unsupported_use": """
+            CreateUmsCompletionList CreateUmsThreadContext DeleteUmsCompletionList
+            DeleteUmsThreadContext DequeueUmsCompletionListItems EnterUmsSchedulingMode
+            ExecuteUmsThread GetCurrentUmsThread GetNextUmsListItem
+            GetUmsCompletionListEvent GetUmsSystemThreadInformation
+            QueryUmsThreadInformation SetUmsThreadInformation UmsThreadYield
+        """,
+    },
     "tests/windows_threading_rtwq_api.rs": {
         "rtwq_platform_workqueues_callbacks_deadlines_and_mmcss_are_exercised": """
             RtwqStartup RtwqShutdown RtwqLockWorkQueue RtwqUnlockWorkQueue
