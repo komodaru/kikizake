@@ -3113,7 +3113,7 @@ impl Run {
                 }
             }
             // (512 keys, less the ones macOS has for itself; EAGAIN after them)
-            Step::AllKeys => self.printed("256,35;"),
+            Step::AllKeys => self.printed("510,35;"),
             Step::Random => {
                 // (Park and Miller's generator, from 1)
                 self.random = self.random.max(1).wrapping_mul(16807) % 0x7FFF_FFFF;
