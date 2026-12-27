@@ -26,6 +26,7 @@ __attribute__((objc_root_class))
 - (NSString *)accessibilityLabel;
 - (id)accessibilityChildren;
 - (BOOL)accessibilityPerformPress;
+- (void)setAccessibilitySelected:(BOOL)selected;
 - (BOOL)respondsToSelector:(SEL)selector;
 - (id)accessibilityAttributeValue:(NSString *)attribute;
 - (void)accessibilityPerformAction:(NSString *)action;
@@ -33,6 +34,7 @@ __attribute__((objc_root_class))
 @end
 @interface NSString : NSObject
 - (const char *)UTF8String;
+- (BOOL)isEqualToString:(NSString *)other;
 @end
 @interface NSArray : NSObject
 - (NSUInteger)count;
@@ -52,6 +54,7 @@ __attribute__((objc_root_class))
 - (BOOL)isMainWindow;
 @end
 int printf(const char *, ...);
+void exit(int);
 int fflush(void *);
 #define say(...) (printf(__VA_ARGS__), fflush(0))
 static const char *text(id value) {
@@ -119,46 +122,52 @@ static void walk(id element, int depth) {
     }
 }
 
-@interface Target (Open)
-- (void)openList:(id)timer;
-@end
-static NSComboBox *opened;
-@implementation Target (Open)
-- (void)openList:(id)timer {
-    say("list open: expanded %d\n", [opened isAccessibilityExpanded]);
-    NSArray *children = [opened accessibilityChildren];
-    for (NSUInteger at = 0; at < [children count]; at++) {
-        walk([children objectAtIndex:at], 1);
-    }
-    for (NSUInteger at = 0; at < [children count]; at++) {
-        id child = [children objectAtIndex:at];
-        if (![child respondsToSelector:@selector(accessibilityRole)]) {
-            continue;
-        }
-        NSArray *rows = [child accessibilityChildren];
-        for (NSUInteger down = 0; down < [rows count]; down++) {
-            id row = [rows objectAtIndex:down];
-            if (![row respondsToSelector:@selector(accessibilityRole)]) {
-                continue;
-            }
-            NSArray *cells = [row accessibilityChildren];
-            id chosen = [cells count] > 2 ? [cells objectAtIndex:2] : 0;
-            if (chosen != 0) {
-                say("press row 2: %d\n", [chosen accessibilityPerformPress]);
-                return;
-            }
-        }
-        if ([rows count] > 2) {
-            say("press item 2: %d\n", [[rows objectAtIndex:2] accessibilityPerformPress]);
-            return;
-        }
-    }
-}
-@end
 static void show(const char *when, NSComboBox *combo) {
     say("%s: index %ld items %ld value [%s] object [%s] editable %d selectable %d fired %d\n", when, [combo indexOfSelectedItem],
         [combo numberOfItems], [[combo stringValue] UTF8String], text([combo objectValueOfSelectedItem]), [combo isEditable],
         [combo isSelectable], fired);
+}
+
+static NSComboBox *opened;
+static id found(id element, NSString *role) {
+    if (![element respondsToSelector:@selector(accessibilityRole)]) {
+        return 0;
+    }
+    if ([[element accessibilityRole] isEqualToString:role]) {
+        return element;
+    }
+    NSArray *children = [element accessibilityChildren];
+    for (NSUInteger at = 0; at < [children count]; at++) {
+        id inside = found([children objectAtIndex:at], role);
+        if (inside != 0) {
+            return inside;
+        }
+    }
+    return 0;
+}
+@interface Target (Open)
+- (void)choose:(id)timer;
+- (void)report:(id)timer;
+@end
+@implementation Target (Open)
+- (void)choose:(id)timer {
+    id list = found([[opened accessibilityChildren] objectAtIndex:0], @"AXList");
+    say("list open: expanded %d list %d\n", [opened isAccessibilityExpanded], list != 0);
+    id item = [[list accessibilityChildren] objectAtIndex:2];
+    say("item selectors: press %d action %d selected %d\n", [item respondsToSelector:@selector(accessibilityPerformPress)],
+        [item respondsToSelector:@selector(accessibilityPerformAction:)], [item respondsToSelector:@selector(setAccessibilitySelected:)]);
+    say("press item 2: %d\n", [item accessibilityPerformPress]);
+    show("after press", opened);
+}
+- (void)report:(id)timer {
+    show("later", opened);
+    say("list left: %d\n", found([[opened accessibilityChildren] objectAtIndex:0], @"AXList") != 0);
+    exit(0);
+}
+@end
+static void later(double seconds, id target, SEL selector) {
+    [[NSRunLoop currentRunLoop] addTimer:[NSTimer timerWithTimeInterval:seconds target:target selector:selector userInfo:0 repeats:0]
+                                 forMode:NSRunLoopCommonModes];
 }
 
 int main(void) {
@@ -202,8 +211,8 @@ int main(void) {
     [combo selectItemAtIndex:0];
     fired = 0;
     opened = combo;
-    [[NSRunLoop currentRunLoop] addTimer:[NSTimer timerWithTimeInterval:1.0 target:target selector:@selector(openList:) userInfo:0 repeats:0]
-                                 forMode:NSRunLoopCommonModes];
+    later(1.0, target, @selector(choose:));
+    later(3.0, target, @selector(report:));
     say("open by the button\n");
     [[[[[combo accessibilityChildren] objectAtIndex:0] accessibilityChildren] objectAtIndex:0] accessibilityPerformAction:@"AXPress"];
     show("pressed", combo);
