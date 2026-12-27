@@ -287,7 +287,7 @@ int main(void) {
     say("open by the button\n");
     [[[[[combo accessibilityChildren] objectAtIndex:0] accessibilityChildren] objectAtIndex:0] accessibilityPerformAction:@"AXPress"];
     show("pressed", combo);
-    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:3.0]];
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:12.0]];
     show("after the list", combo);
     return 0;
 }
