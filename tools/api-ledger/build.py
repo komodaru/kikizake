@@ -1326,6 +1326,10 @@ NATIVE_API_TESTS = {
             RegRestoreKeyW RegRestoreKeyA RegReplaceKeyW RegReplaceKeyA RegUnLoadKeyW RegUnLoadKeyA
         """,
     },
+    "tests/windows_nls_fold_api.rs": {
+        "hangul_composition_and_decomposition_preserve_output_prefixes": "FoldStringW",
+        "hangul_jamo_boundaries_determine_the_composed_prefix": "FoldStringW",
+    },
     "tests/windows_nls_character_api.rs": {
         "ansi_predicates_follow_one_byte_in_the_active_code_page": """
             MultiByteToWideChar IsCharAlphaA IsCharAlphaNumericA IsCharLowerA IsCharUpperA
