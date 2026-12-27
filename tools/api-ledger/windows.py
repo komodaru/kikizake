@@ -17,7 +17,11 @@ from dxgi_rules import RULES as DXGI_RULES
 from probe_rules import MARKER_PROBES, RULES as PROBE_RULES
 import ole_results
 import opengl_results
+import opengl_queries
+import opengl_buffers
 import opengl_state
+import d3d10refl_results
+import dwrite_results
 import mfdxgi_results
 import mfengine_results
 import mfreader_results
@@ -67,6 +71,9 @@ import gdi_images
 import gl_results
 
 X86_PROBES = {
+    "dwfont": (dwrite_results.FONT_SOURCE, dwrite_results.font),
+    "dwritelayout": (dwrite_results.LAYOUT_SOURCE, dwrite_results.layout),
+    "d3d10refl": (d3d10refl_results.SOURCE, d3d10refl_results.bind),
     "mfdxgi": (mfdxgi_results.SOURCE, mfdxgi_results.bind),
     "mfengine": (mfengine_results.SOURCE, mfengine_results.bind),
     "mfreader": (mfreader_results.SOURCE, mfreader_results.bind),
@@ -1343,6 +1350,8 @@ def collect(root, catalog):
                 if suite == "opengl" and arch == "32":
                     gl_rows = opengl_results.bind(case, inputs[case][1], output)
                     gl_rows.extend(opengl_state.bind(case, inputs[case][1], output))
+                    gl_rows.extend(opengl_queries.bind(case, inputs[case][1], output))
+                    gl_rows.extend(opengl_buffers.bind(case, inputs[case][1], output))
                     for api, cmd, ln, result in gl_rows:
                         add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 for api, cmd, ln, result in bound(inputs[case][1], output, RULES.get(suite, [])):
