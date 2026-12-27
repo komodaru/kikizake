@@ -1,6 +1,8 @@
 //! The functions of libm whose answers IEEE 754 fixes, on the bits of doubles, as the cases of the
 //! suite `dynamic` expect them.
 
+use std::cmp::Ordering;
+
 const SIGN: u64 = 1 << 63;
 const HIDDEN: u64 = 1 << 52;
 const EXPONENT: u64 = 0x7FF0_0000_0000_0000;
@@ -109,7 +111,7 @@ pub fn nextafter(x: f64, y: f64) -> f64 {
     if x.is_nan() || y.is_nan() {
         return x + y;
     }
-    if x == y {
+    if x.partial_cmp(&y) == Some(Ordering::Equal) {
         return y;
     }
     if x == 0.0 {
@@ -164,10 +166,17 @@ pub fn logb(x: f64) -> f64 {
     } else if x == 0.0 {
         f64::NEG_INFINITY
     } else {
-        #[allow(clippy::cast_precision_loss, reason = "an exponent of a double")]
-        let exponent = frexp(x).1.saturating_sub(1) as f64;
-        exponent
+        f64::from(i32::try_from(frexp(x).1.saturating_sub(1)).unwrap_or(0))
     }
+}
+
+/// the whole part of a finite number, at most 2^63 - 1 in magnitude
+fn truncated(n: f64) -> i64 {
+    let (whole, power) = parts(n);
+    let shift = u32::try_from(power.unsigned_abs().min(63)).unwrap_or(63);
+    let magnitude = if power < 0 { whole >> shift } else { whole.checked_mul(1_u64 << shift).unwrap_or(u64::MAX) };
+    let magnitude = i64::try_from(magnitude).unwrap_or(i64::MAX);
+    if n.is_sign_negative() { magnitude.saturating_neg() } else { magnitude }
 }
 
 /// x times 2 to the power of n with its fraction dropped; a zero or an infinity stays as it is
@@ -179,8 +188,6 @@ pub fn scalb(x: f64, n: f64) -> f64 {
     } else if n.is_infinite() {
         if n > 0.0 { x * n } else { x / -n }
     } else {
-        #[allow(clippy::cast_possible_truncation, reason = "the fraction is dropped, and the number limited first")]
-        let n = n.clamp(-5000.0, 5000.0) as i64;
-        ldexp(x, n)
+        ldexp(x, truncated(n))
     }
 }
