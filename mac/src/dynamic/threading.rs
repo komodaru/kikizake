@@ -304,7 +304,7 @@ impl Code {
                 // (the slow thread ends some time after the other has said that it is about to join)
                 let slow = routine(self, |body| {
                     until_set(body, &[0x80, 0x3F, 0x00]);
-                    spin(body, 30_000_000);
+                    spin(body, 3_000_000);
                     body.put(&[0xB8, 7, 0, 0, 0, 0xC3]); // mov eax, 7; ret
                 });
                 let other = routine(self, |body| joining(body, 24, true));
@@ -312,7 +312,7 @@ impl Code {
                 create(self, 16, slow, &[0x48, 0x8D, 0x4C, 0x24, 0x28]); // lea rcx, [rsp+40]
                 create(self, 24, other, &[0x48, 0x8D, 0x4C, 0x24, 0x10]); // lea rcx, [rsp+16]
                 until_set(self, &[0x80, 0x7C, 0x24, 0x28, 0x00]);
-                spin(self, 3_000_000);
+                spin(self, 300_000);
                 join(self, 16);
                 join(self, 24);
             }
