@@ -304,7 +304,7 @@ GdipLoadImageFromFileICM@8
 GdipGraphicsClear@8
 GdipGetCompositingMode@8
 GdipSetCompositingMode@8
-GdipDrawImage@12
+GdipDrawImage@16
 GdipDrawImageI@16
 GdipDrawImageRect@24
 GdipDrawImageRectI@24
