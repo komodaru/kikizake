@@ -1,7 +1,9 @@
 //! The calendar of the C locale in UTC, as the cases of gmtime_r, timegm and strftime expect it.
-//! The years are counted one at a time: the cases lie within a few thousand years of 1970.
+//! Whole cycles of 400 years are taken at once, and the years within a cycle one at a time.
 
 const DAY: i64 = 86_400;
+/// the days of 400 years, from any year on
+const CYCLE: i64 = 146_097;
 const WEEKDAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -42,11 +44,8 @@ pub fn broken_down(time: i64) -> Fields {
     let mut days = time.div_euclid(DAY);
     let rest = time.rem_euclid(DAY);
     let weekday = days.saturating_add(4).rem_euclid(7);
-    let mut year = 1970_i64;
-    while days < 0 {
-        year = year.saturating_sub(1);
-        days = days.saturating_add(days_of_year(year));
-    }
+    let mut year = days.div_euclid(CYCLE).saturating_mul(400).saturating_add(1970);
+    days = days.rem_euclid(CYCLE);
     while days >= days_of_year(year) {
         days = days.saturating_sub(days_of_year(year));
         year = year.saturating_add(1);
@@ -64,18 +63,24 @@ pub fn broken_down(time: i64) -> Fields {
 pub fn seconds(fields: &Fields) -> i64 {
     let year = fields.year.saturating_add(fields.month.div_euclid(12));
     let month = fields.month.rem_euclid(12);
-    let mut days = 0_i64;
-    for passed in 1970..year {
+    let cycles = year.saturating_sub(1970).div_euclid(400);
+    let mut days = cycles.saturating_mul(CYCLE);
+    for passed in 1970..year.saturating_sub(cycles.saturating_mul(400)) {
         days = days.saturating_add(days_of_year(passed));
-    }
-    for passed in year..1970 {
-        days = days.saturating_sub(days_of_year(passed));
     }
     for passed in 0..month {
         days = days.saturating_add(days_of_month(year, passed));
     }
     days = days.saturating_add(fields.day).saturating_sub(1);
     days.saturating_mul(DAY).saturating_add(fields.hour.saturating_mul(3600)).saturating_add(fields.minute.saturating_mul(60)).saturating_add(fields.second)
+}
+
+/// what macOS's timegm answers, None where it gives -1: the minute the fields carry to
+/// (the seconds left out when they are out of range) must be in a year from 1900 to INT_MAX
+pub fn timegm(fields: &Fields) -> Option<i64> {
+    let second = if (0..60).contains(&fields.second) { fields.second } else { 0 };
+    let year = broken_down(seconds(&Fields { second, ..*fields })).year;
+    (1900..=i64::from(i32::MAX)).contains(&year).then(|| seconds(fields))
 }
 
 /// the ISO 8601 week: its year and number (the week of a day is the week of its Thursday)
@@ -128,7 +133,7 @@ fn convert(conversion: char, fields: &Fields) -> String {
         'R' => format_of("%H:%M", fields),
         'r' => format_of("%I:%M:%S %p", fields),
         'S' => format!("{:02}", fields.second),
-        's' => seconds(fields).to_string(),
+        's' => timegm(fields).unwrap_or(-1).to_string(),
         'T' | 'X' => format_of("%H:%M:%S", fields),
         't' => "\t".to_owned(),
         'U' => format!("{:02}", fields.yearday.saturating_add(7).saturating_sub(fields.weekday) / 7),

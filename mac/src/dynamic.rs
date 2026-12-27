@@ -361,6 +361,8 @@ enum Step {
     Refused([i32; 6]),
     /// strftime of the gmtime_r of this time: print the text and the length
     Dated(i64, &'static str),
+    /// strftime of "%s" of the gmtime_r of this time, with this tm_gmtoff, and errno after it
+    Sought(i64, i32),
     /// strftime of "%Y-%m-%d" of time 0 into this many bytes: print the length
     Cramped(u8),
     /// print the dirname of the path, or of NULL
@@ -720,7 +722,10 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 290] = [
+/// EOVERFLOW
+const OVERFLOW: i32 = 84;
+
+const CASES: [(&str, &[Step]); 293] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -790,6 +795,9 @@ const CASES: [(&str, &[Step]); 290] = [
     ("timegm_early_0", &[Step::Refused([0, 0, 0, 1, 0, 0]), Step::Refused([-1, 0, 0, 1, 0, 0]), Step::Refused([59, 59, 23, 31, 11, -1]), Step::Refused([0, 0, 0, 1, 12, -1])]),
     ("timegm_early_1", &[Step::Refused([0, 0, 0, 1, -1, 0]), Step::Refused([0, 0, 24, 31, 11, -1]), Step::Refused([0, 0, 0, 400, 0, -1]), Step::Refused([0, 0, 0, 1, 0, -1895])]),
     ("timegm_errno", &[Step::Refused([0, 0, 0, 1, 0, 100]), Step::Refused([0, 0, 0, 1, 0, 70]), Step::Refused([0, 0, 0, 19, 0, 138]), Step::Refused([61, 0, 0, 1, 0, 1])]),
+    ("timegm_edge_a", &[Step::Refused([60, 59, 23, 31, 11, -1]), Step::Refused([-60, 0, 0, 1, 0, 0]), Step::Refused([0, 60, 23, 31, 11, -1]), Step::Refused([0, -1, 0, 1, 0, 0])]),
+    ("timegm_edge_b", &[Step::Refused([0, 0, 0, 1, 0, 2147483647]), Step::Refused([0, 0, 0, 1, 0, 2147481747]), Step::Refused([0, 0, 0, 1, 0, 2147481748]), Step::Refused([0, 0, 0, 1, 12, 2147481747])]),
+    ("strftime_seconds", &[Step::Sought(1735516799, 0), Step::Sought(1735516799, 3600), Step::Sought(-62009319600, 0), Step::Sought(-2208988801, 0)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1416,9 +1424,11 @@ impl Code {
         self.put(&[0x48, 0x81, 0xC4, 0, 1, 0, 0]);
     }
 
-    fn dated(&mut self, time: i64, pattern: &str, size: u8) {
+    fn dated(&mut self, time: i64, pattern: &str, size: u8, offset: i32) {
         self.calendar_room();
         self.fields_of(time, false);
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x30]); // mov qword [rsp+48], offset
+        self.put(&offset.to_le_bytes());
         self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40, 0xBE, size, 0, 0, 0]); // lea rdi, [rsp+64]; mov esi, size
         self.text(0x15, pattern.as_bytes());
         self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x08]); // lea rcx, [rsp+8]
@@ -2063,8 +2073,16 @@ impl Code {
                 self.put(&[0x8B, 0x30]); // mov esi, [rax]
                 self.show(b"%d;");
             }
-            Step::Dated(time, pattern) => self.dated(time, pattern, 128),
-            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size),
+            Step::Dated(time, pattern) => self.dated(time, pattern, 128, 0),
+            Step::Sought(time, offset) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                self.dated(time, "%s", 128, offset);
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Cramped(size) => self.dated(0, "%Y-%m-%d", size, 0),
             Step::Parent(path) => {
                 match path {
                     Some(path) => self.text(0x3D, path.as_bytes()),
@@ -2811,9 +2829,27 @@ impl Run {
     }
 
     /// One printf, whose arguments stdio takes as one piece per part.
-    /// what timegm gives for the fields, then the nine fields
+    /// timegm of these six fields: what it gives, then the nine fields, which are carried only
+    /// when it takes them. Gives errno: macOS leaves EOVERFLOW behind a call that succeeds
+    fn timegm(&mut self, [second, minute, hour, day, month, year]: [i32; 6]) -> i32 {
+        let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
+        if let Some(answer) = calendar::timegm(&fields) {
+            self.answered(answer, &calendar::broken_down(answer));
+            OVERFLOW
+        } else {
+            self.answered(-1, &fields);
+            0
+        }
+    }
+
+    /// what timegm gives for fields that gmtime_r made, then the nine fields
     fn shown_fields(&mut self, fields: &Fields) {
-        self.printed(&format!("{}:", calendar::seconds(fields)));
+        self.answered(calendar::timegm(fields).unwrap_or(-1), fields);
+    }
+
+    /// what a call answered, then the nine fields
+    fn answered(&mut self, answer: i64, fields: &Fields) {
+        self.printed(&format!("{answer}:"));
         for field in [fields.second, fields.minute, fields.hour, fields.day, fields.month, fields.year.saturating_sub(1900), fields.weekday, fields.yearday, 0] {
             self.printed(&format!("{field},"));
         }
@@ -3487,19 +3523,21 @@ impl Run {
                 self.printed("UTC,");
                 self.shown_fields(&fields);
             }
-            Step::Normalized([second, minute, hour, day, month, year]) => {
-                let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
-                self.shown_fields(&calendar::broken_down(calendar::seconds(&fields)));
+            Step::Normalized(fields) => {
+                self.timegm(fields);
             }
             Step::Dated(time, pattern) => {
                 let text = calendar::format_of(pattern, &calendar::broken_down(time));
                 self.printed(&format!("[{text}]{};", text.len()));
             }
-            Step::Refused([second, minute, hour, day, month, year]) => {
-                let fields = Fields { second: second.into(), minute: minute.into(), hour: hour.into(), day: day.into(), month: month.into(), year: i64::from(year).saturating_add(1900), weekday: 0, yearday: 0 };
-                let whole = calendar::broken_down(calendar::seconds(&fields));
-                self.shown_fields(&whole);
-                self.printed("0;");
+            Step::Refused(fields) => {
+                let errno = self.timegm(fields);
+                self.printed(&format!("{errno};"));
+            }
+            Step::Sought(time, _) => {
+                let answer = calendar::timegm(&calendar::broken_down(time));
+                let text = answer.unwrap_or(-1).to_string();
+                self.printed(&format!("[{text}]{};{};", text.len(), if answer.is_some() { OVERFLOW } else { 0 }));
             }
             Step::Cramped(size) => {
                 let text = calendar::format_of("%Y-%m-%d", &calendar::broken_down(0));
