@@ -1,5 +1,5 @@
 //! Direct2D software target, opaque RGB. Ink::over uses gamma 1.8 and contrast 0.5.
-//! Coverage is the RGB triplet from DirectWrite NATURAL_SYMMETRIC.
+//! Coverage uses three six-sample windows in DirectWrite RGB order.
 #[derive(Clone, Copy, Debug)]
 pub struct Ink {
     color: [f32; 3],
@@ -112,6 +112,19 @@ impl Ink {
     }
 }
 
+/// NATURAL (mode 4) uses one scanline. Multiplication by 255 and division
+/// by six round separately in binary32, unlike NATURAL_SYMMETRIC (#758).
+pub fn natural_mask(row: [u8; 3], level: f32) -> Option<[u8; 3]> {
+    if !(0.0..=1.0).contains(&level) || row.iter().any(|&count| count > 6) {
+        return None;
+    }
+    let [red, green, blue] = row;
+    let center = f32::from(green);
+    let mix = |count| f32::from(count) * level + center * (1.0 - level);
+    Some([mix(red), center, mix(blue)].map(|value| super::rnd_up(value * 255.0 / 6.0)))
+}
+
+/// NATURAL_SYMMETRIC (mode 5).
 /// Five scanlines with counts for three six-sample windows per line.
 /// The level is the single-precision value passed to DirectWrite.
 pub fn level_mask(rows: [[u8; 3]; 5], level: f32) -> Option<[u8; 3]> {
