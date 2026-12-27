@@ -168,5 +168,15 @@ end", mem_font(0x7e47_3006, *h, *wt, *it));
             writeln!(s, "case edge-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 97 102\nabc 0 97 102\nend", mem_font(0x5eed_0000 | face, *h, 400, it));
         }
     }
+    // bold at 51 ppem and above from a height under 40, upright against italic
+    let thick: [(u32, i64); 18] = [
+        (255, 26), (840, 35), (21, 35), (46, 39), (64, 36), (74, 39), (76, 34), (109, 39), (119, 35),
+        (137, 32), (143, 31), (159, 19), (170, 37), (178, 38), (179, 39), (180, 33), (186, 32), (209, 34),
+    ];
+    for (i, (face, h)) in thick.iter().enumerate() {
+        for it in [0, 1] {
+            writeln!(s, "case thick-{i}-{it}\ndib 0 8 8 32\n{}\nmetrics 0\nwidths 0 48 70\nabc 0 48 70\nend", mem_font(0x5eed_0000 | face, *h, 700, it));
+        }
+    }
     s
 }

@@ -275,7 +275,9 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
         None
     };
     let z = Sized { ppem: z.ppem.checked_sub(grow)?, ..z };
-    let outside = if large_upright || (-40..=-2).contains(&f.height) {
+    // MEASURED: italics compare the same pixel rows as uprights (edge-*).
+    let rows_compared = (-200..=-41).contains(&f.height) || f.height == -1 || ((1..=60).contains(&f.height) && z.ppem <= 251);
+    let outside = if rows_compared || (-40..=-2).contains(&f.height) {
         let bottom = ceil(z.q(y0).checked_sub(32)?, 64);
         let top = bottom.checked_add(1)?.max(z.q(y1).checked_add(32)?.div_euclid(64));
         let (lo, hi) = clip_rows(&z);
