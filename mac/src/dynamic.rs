@@ -64,6 +64,10 @@ enum Function {
     Fstat64,
     FopenExtended,
     FdopenExtended,
+    Strerror,
+    Perror,
+    Time,
+    Gettimeofday,
     Puts,
     Putchar,
     Printf,
@@ -124,7 +128,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 100] = [
+const FUNCTIONS: [(Function, &str); 104] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -168,6 +172,10 @@ const FUNCTIONS: [(Function, &str); 100] = [
     (Function::Fstat64, "_fstat$INODE64"),
     (Function::FopenExtended, "_fopen$DARWIN_EXTSN"),
     (Function::FdopenExtended, "_fdopen$DARWIN_EXTSN"),
+    (Function::Strerror, "_strerror"),
+    (Function::Perror, "_perror"),
+    (Function::Time, "_time"),
+    (Function::Gettimeofday, "_gettimeofday"),
     (Function::Puts, "_puts"),
     (Function::Putchar, "_putchar"),
     (Function::Printf, "_printf"),
@@ -227,9 +235,9 @@ const FUNCTIONS: [(Function, &str); 100] = [
     (Function::Select, "_select$1050"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 100;
-const MISSING_SLOT: u32 = 101;
-const SLOT_COUNT: usize = 102;
+const TEXT_SLOT: u32 = 104;
+const MISSING_SLOT: u32 = 105;
+const SLOT_COUNT: usize = 106;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -311,6 +319,13 @@ enum Step {
     Sizes,
     /// print whether fopen$DARWIN_EXTSN of the file and fdopen$DARWIN_EXTSN of stdout give a stream
     Extended,
+    /// print strerror of this number and errno after it
+    Describe(i8),
+    /// perror with this prefix, or with NULL, while errno is ENOENT
+    Complaint(Option<&'static str>),
+    /// time and gettimeofday: print whether they agree with each other and with the time of the
+    /// stream's file, which was just written, and print the zone
+    Clocks,
     /// add a number
     Add(u32),
     /// dup2(1, 2)
@@ -666,7 +681,7 @@ impl Keys {
 }
 
 /// The cases: a name and what `main` does.
-const CASES: [(&str, &[Step]); 257] = [
+const CASES: [(&str, &[Step]); 267] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -703,6 +718,16 @@ const CASES: [(&str, &[Step]); 257] = [
     ("environ", &[Step::Environ]),
     ("stat_inode64", &[Step::Unlink, Step::Fopen("w"), Step::Fputc(65), Step::Fputc(66), Step::Fclose, Step::Sizes]),
     ("extended", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Extended]),
+    ("strerror_0", &[Step::Describe(-1), Step::Describe(0), Step::Describe(1), Step::Describe(2), Step::Describe(3), Step::Describe(4), Step::Describe(5), Step::Describe(6), Step::Describe(7), Step::Describe(8), Step::Describe(9), Step::Describe(10), Step::Describe(11), Step::Describe(12)]),
+    ("strerror_1", &[Step::Describe(13), Step::Describe(14), Step::Describe(15), Step::Describe(16), Step::Describe(17), Step::Describe(18), Step::Describe(19), Step::Describe(20), Step::Describe(21), Step::Describe(22), Step::Describe(23), Step::Describe(24), Step::Describe(25), Step::Describe(26)]),
+    ("strerror_2", &[Step::Describe(27), Step::Describe(28), Step::Describe(29), Step::Describe(30), Step::Describe(31), Step::Describe(32), Step::Describe(33), Step::Describe(34), Step::Describe(35), Step::Describe(36), Step::Describe(37), Step::Describe(38), Step::Describe(39), Step::Describe(40)]),
+    ("strerror_3", &[Step::Describe(41), Step::Describe(42), Step::Describe(43), Step::Describe(44), Step::Describe(45), Step::Describe(46), Step::Describe(47), Step::Describe(48), Step::Describe(49), Step::Describe(50), Step::Describe(51), Step::Describe(52), Step::Describe(53), Step::Describe(54)]),
+    ("strerror_4", &[Step::Describe(55), Step::Describe(56), Step::Describe(57), Step::Describe(58), Step::Describe(59), Step::Describe(60), Step::Describe(61), Step::Describe(62), Step::Describe(63), Step::Describe(64), Step::Describe(65), Step::Describe(66), Step::Describe(67), Step::Describe(68)]),
+    ("strerror_5", &[Step::Describe(69), Step::Describe(70), Step::Describe(71), Step::Describe(72), Step::Describe(73), Step::Describe(74), Step::Describe(75), Step::Describe(76), Step::Describe(77), Step::Describe(78), Step::Describe(79), Step::Describe(80), Step::Describe(81), Step::Describe(82)]),
+    ("strerror_6", &[Step::Describe(83), Step::Describe(84), Step::Describe(85), Step::Describe(86), Step::Describe(87), Step::Describe(88), Step::Describe(89), Step::Describe(90), Step::Describe(91), Step::Describe(92), Step::Describe(93), Step::Describe(94), Step::Describe(95), Step::Describe(96)]),
+    ("strerror_7", &[Step::Describe(97), Step::Describe(98), Step::Describe(99), Step::Describe(100), Step::Describe(101), Step::Describe(102), Step::Describe(103), Step::Describe(104), Step::Describe(105), Step::Describe(106), Step::Describe(107), Step::Describe(108), Step::Describe(109)]),
+    ("perror", &[Step::Join, Step::Complaint(Some("x")), Step::Complaint(Some("")), Step::Complaint(None)]),
+    ("clocks", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Clocks]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),
@@ -1205,6 +1230,41 @@ impl Code {
         self.put(&[0x48, 0x8B, 0x74, 0x24, 0x60]);
         self.show(b"%ld;");
         self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
+    }
+
+    /// printf 1 when the flags say so (the condition of SETcc), 0 when not
+    fn shown_condition(&mut self, set: u8) {
+        self.put(&[0x0F, set, 0xC1, 0x0F, 0xB6, 0xF1]); // setcc cl; movzx esi, cl
+        self.show(b"%d,");
+    }
+
+    fn clocks(&mut self) {
+        // sub rsp, 208: time's seconds at [rsp], the timeval at [rsp+16], the zone at [rsp+32],
+        // the stat of the file at [rsp+48]
+        self.put(&[0x48, 0x81, 0xEC, 0xD0, 0, 0, 0]);
+        self.text(0x3D, STREAM);
+        self.put(&[0x48, 0x8D, 0x74, 0x24, 0x30]); // lea rsi, [rsp+48]
+        self.call(Function::Stat64);
+        self.put(&[0x48, 0x89, 0xE7]); // mov rdi, rsp
+        self.call(Function::Time);
+        self.put(&[0x48, 0x3B, 0x04, 0x24]); // cmp rax, [rsp]
+        self.shown_condition(0x94); // sete
+        // mov rax, [rsp]; sub rax, [rsp+96] (st_mtime); cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x04, 0x24, 0x48, 0x2B, 0x44, 0x24, 0x60, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x48, 0xC7, 0x44, 0x24, 0x20, 0xFF, 0xFF, 0xFF, 0xFF]); // mov qword [rsp+32], -1
+        self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x10, 0x48, 0x8D, 0x74, 0x24, 0x20]); // lea rdi, [rsp+16]; lea rsi, [rsp+32]
+        self.call(Function::Gettimeofday);
+        self.shown_int();
+        // mov rax, [rsp+16]; sub rax, [rsp]; cmp rax, 2
+        self.put(&[0x48, 0x8B, 0x44, 0x24, 0x10, 0x48, 0x2B, 0x04, 0x24, 0x48, 0x83, 0xF8, 0x02]);
+        self.shown_condition(0x96); // setbe
+        self.put(&[0x81, 0x7C, 0x24, 0x18]); // cmp dword [rsp+24], 1000000
+        self.put(&1_000_000_u32.to_le_bytes());
+        self.shown_condition(0x92); // setb
+        self.put(&[0x48, 0x8B, 0x74, 0x24, 0x20]); // mov rsi, [rsp+32]
+        self.show(b"%lx;");
+        self.put(&[0x48, 0x81, 0xC4, 0xD0, 0, 0, 0]); // add rsp, 208
     }
 
     /// Copies the elements onto the stack, sorts them with a function that lies behind a jump
@@ -1788,6 +1848,28 @@ impl Code {
                 self.call(Function::FdopenExtended);
                 self.shown_whether_given();
             }
+            Step::Describe(number) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
+                let [a, b, c, d] = i32::from(number).to_le_bytes();
+                self.put(&[0xBF, a, b, c, d]); // mov edi, number
+                self.call(Function::Strerror);
+                self.put(&[0x48, 0x89, 0xC6]); // mov rsi, rax
+                self.show(b"%s,");
+                self.call(Function::Error);
+                self.put(&[0x8B, 0x30]); // mov esi, [rax]
+                self.show(b"%d;");
+            }
+            Step::Complaint(prefix) => {
+                self.call(Function::Error);
+                self.put(&[0xC7, 0x00, 2, 0, 0, 0]); // mov dword [rax], ENOENT
+                match prefix {
+                    Some(prefix) => self.text(0x3D, prefix.as_bytes()),
+                    None => self.put(&[0x31, 0xFF]), // xor edi, edi
+                }
+                self.call(Function::Perror);
+            }
+            Step::Clocks => self.clocks(),
             Step::Clear => {
                 self.stream_in();
                 self.call(Function::Clearerr);
@@ -2415,6 +2497,117 @@ const BUFFER: usize = 16384;
 const BIG_PIPE: usize = 65536;
 
 const EBADF: u32 = 9;
+/// macOS's sys_errlist
+const MESSAGES: [&str; 107] = [
+    "Undefined error: 0",
+    "Operation not permitted",
+    "No such file or directory",
+    "No such process",
+    "Interrupted system call",
+    "Input/output error",
+    "Device not configured",
+    "Argument list too long",
+    "Exec format error",
+    "Bad file descriptor",
+    "No child processes",
+    "Resource deadlock avoided",
+    "Cannot allocate memory",
+    "Permission denied",
+    "Bad address",
+    "Block device required",
+    "Resource busy",
+    "File exists",
+    "Cross-device link",
+    "Operation not supported by device",
+    "Not a directory",
+    "Is a directory",
+    "Invalid argument",
+    "Too many open files in system",
+    "Too many open files",
+    "Inappropriate ioctl for device",
+    "Text file busy",
+    "File too large",
+    "No space left on device",
+    "Illegal seek",
+    "Read-only file system",
+    "Too many links",
+    "Broken pipe",
+    "Numerical argument out of domain",
+    "Result too large",
+    "Resource temporarily unavailable",
+    "Operation now in progress",
+    "Operation already in progress",
+    "Socket operation on non-socket",
+    "Destination address required",
+    "Message too long",
+    "Protocol wrong type for socket",
+    "Protocol not available",
+    "Protocol not supported",
+    "Socket type not supported",
+    "Operation not supported",
+    "Protocol family not supported",
+    "Address family not supported by protocol family",
+    "Address already in use",
+    "Can't assign requested address",
+    "Network is down",
+    "Network is unreachable",
+    "Network dropped connection on reset",
+    "Software caused connection abort",
+    "Connection reset by peer",
+    "No buffer space available",
+    "Socket is already connected",
+    "Socket is not connected",
+    "Can't send after socket shutdown",
+    "Too many references: can't splice",
+    "Operation timed out",
+    "Connection refused",
+    "Too many levels of symbolic links",
+    "File name too long",
+    "Host is down",
+    "No route to host",
+    "Directory not empty",
+    "Too many processes",
+    "Too many users",
+    "Disc quota exceeded",
+    "Stale NFS file handle",
+    "Too many levels of remote in path",
+    "RPC struct is bad",
+    "RPC version wrong",
+    "RPC prog. not avail",
+    "Program version wrong",
+    "Bad procedure for program",
+    "No locks available",
+    "Function not implemented",
+    "Inappropriate file type or format",
+    "Authentication error",
+    "Need authenticator",
+    "Device power is off",
+    "Device error",
+    "Value too large to be stored in data type",
+    "Bad executable (or shared library)",
+    "Bad CPU type in executable",
+    "Shared library version mismatch",
+    "Malformed Mach-o file",
+    "Operation canceled",
+    "Identifier removed",
+    "No message of desired type",
+    "Illegal byte sequence",
+    "Attribute not found",
+    "Bad message",
+    "EMULTIHOP (Reserved)",
+    "No message available on STREAM",
+    "ENOLINK (Reserved)",
+    "No STREAM resources",
+    "Not a STREAM",
+    "Protocol error",
+    "STREAM ioctl timeout",
+    "Operation not supported on socket",
+    "Policy not found",
+    "State not recoverable",
+    "Previous owner died",
+    "Interface output queue is full",
+];
+
 const ENOENT: u32 = 2;
 const ESPIPE: u32 = 29;
 const ENOMEM: u32 = 12;
@@ -3132,6 +3325,27 @@ impl Run {
             Step::Extended => {
                 self.printed("1;");
                 self.printed("1;");
+            }
+            Step::Describe(number) => {
+                let known = usize::try_from(number).ok().and_then(|at| MESSAGES.get(at));
+                let error = if known.is_some() { 0 } else { EINVAL };
+                let text = known.map_or_else(|| format!("Unknown error: {number}"), |text| (*text).to_owned());
+                self.errno = error;
+                self.printed(&format!("{text},{error};"));
+            }
+            Step::Complaint(prefix) => {
+                self.errno = ENOENT;
+                let line = match prefix {
+                    Some(prefix) if !prefix.is_empty() => format!("{prefix}: No such file or directory\n"),
+                    Some(_) | None => "No such file or directory\n".to_owned(),
+                };
+                self.write(2, line.as_bytes());
+            }
+            // (the zone of the kernel is 0)
+            Step::Clocks => {
+                for text in ["1,", "1,", "0;", "1,", "1,", "0;"] {
+                    self.printed(text);
+                }
             }
             Step::Clear => {
                 if let Some(stream) = self.stream.as_mut() {
