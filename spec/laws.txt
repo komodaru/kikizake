@@ -273,16 +273,16 @@ tests/laws_d3d12.rs::unsigned_small_floats_never_negative pbt D3D12.CLEAR.FLOAT1
 tests/laws_d3d12.rs::srgb_is_monotonic pbt D3D12.CLEAR.SRGB
 tests/laws_d3d12.rs::ints_are_clamped pbt D3D12.CLEAR.INT
 tests/laws_d3d12.rs::clears_fill_one_texel pbt D3D12.CLEAR.FORMAT
-tests/laws_d3d12_f32.rs::denormals_are_flushed_for_every_float exhaustive D3D12.CLEAR.DENORM | every 32-bit float bit pattern
-tests/laws_d3d12_f32.rs::float32_holds_every_float exhaustive D3D12.CLEAR.FLOAT32 | every 32-bit float bit pattern
-tests/laws_d3d12_f32.rs::unorm_is_the_nearest_level_for_every_float exhaustive D3D12.CLEAR.UNORM | every 32-bit float bit pattern, through each UNORM width
-tests/laws_d3d12_f32.rs::unorm_never_decreases exhaustive D3D12.CLEAR.UNORM | the floats of 0..1 in bit order (the complete monotone domain)
-tests/laws_d3d12_f32.rs::snorm_is_the_nearest_for_every_float exhaustive D3D12.CLEAR.SNORM | every 32-bit float bit pattern, through each SNORM width
-tests/laws_d3d12_f32.rs::srgb_is_the_curve_for_every_float exhaustive D3D12.CLEAR.SRGB | every 32-bit float bit pattern
-tests/laws_d3d12_f32.rs::srgb_never_decreases exhaustive D3D12.CLEAR.SRGB | the floats of 0..1 in bit order
-tests/laws_d3d12_f32.rs::float16_rounds_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT16 | every 32-bit float bit pattern
-tests/laws_d3d12_f32.rs::small_floats_round_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT11 | every 32-bit float bit pattern, for both 11 and 10-bit widths
-tests/laws_d3d12_f32.rs::ints_truncate_and_clamp_for_every_float exhaustive D3D12.CLEAR.INT | every 32-bit float bit pattern, through the integer channel widths
+crates/convert/tests/float_laws.rs::denormals_are_flushed_for_every_float exhaustive D3D12.CLEAR.DENORM | every 32-bit float bit pattern
+crates/convert/tests/float_laws.rs::float32_holds_every_float exhaustive D3D12.CLEAR.FLOAT32 | every 32-bit float bit pattern
+crates/convert/tests/float_laws.rs::unorm_is_the_nearest_level_for_every_float exhaustive D3D12.CLEAR.UNORM | every 32-bit float bit pattern, through each UNORM width
+crates/convert/tests/float_laws.rs::unorm_never_decreases exhaustive D3D12.CLEAR.UNORM | the floats of 0..1 in bit order (the complete monotone domain)
+crates/convert/tests/float_laws.rs::snorm_is_the_nearest_for_every_float exhaustive D3D12.CLEAR.SNORM | every 32-bit float bit pattern, through each SNORM width
+crates/convert/tests/float_laws.rs::srgb_is_the_curve_for_every_float exhaustive D3D12.CLEAR.SRGB | every 32-bit float bit pattern
+crates/convert/tests/float_laws.rs::srgb_never_decreases exhaustive D3D12.CLEAR.SRGB | the floats of 0..1 in bit order
+crates/convert/tests/float_laws.rs::float16_rounds_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT16 | every 32-bit float bit pattern
+crates/convert/tests/float_laws.rs::small_floats_round_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT11 | every 32-bit float bit pattern, for both 11 and 10-bit widths
+crates/convert/tests/float_laws.rs::ints_truncate_and_clamp_for_every_float exhaustive D3D12.CLEAR.INT | every 32-bit float bit pattern, through the integer channel widths
 tests/laws_d3d12.rs::footprints_are_aligned_and_disjoint pbt D3D12.FOOTPRINT.LAYOUT D3D12.FOOTPRINT.MIPS0
 tests/laws_d3d12.rs::accepted_chains_are_flip_model exhaustive DXGI.CHAIN.EFFECT DXGI.CHAIN.BUFFERS DXGI.CHAIN.SAMPLES | the exercised swap-chain creation lattice of the flip models
 tests/laws_d3d12.rs::buffer_rules_are_the_documented_ones exhaustive D3D12.DESC.BUFFER | the values of interest of each buffer-description field, field by field
@@ -371,6 +371,7 @@ tests/laws_spec.rs::ddb_rows_are_words exhaustive GDI.DDB.BITS GDI.DDB.OBJECT GD
 tests/laws_spec.rs::dibsection_object_is_its_header exhaustive GDI.DDB.DIBOBJECT GDI.FMT.LAYOUT | every bit depth 1..32 x width 1..33 x both row orders
 src/proofs.rs::stretch_samples_the_source_in_order kani GDI.STRETCH.SAMPLE GDI.STRETCH.DDA GDI.STRETCH.SAME
 src/proofs.rs::constant_alpha_lies_between kani GDI.ALPHA.CONSTANT GDI.ALPHA.ROUND
+src/proofs.rs::constant_alpha_mixes_each_channel kani GDI.ALPHA.CONSTANT GDI.ALPHA.ROUND
 src/proofs.rs::opaque_pixels_blend_as_constant kani GDI.ALPHA.OPAQUE
 tests/laws_spec.rs::page_transform_is_the_formula exhaustive GDI.MAP.FORMULA GDI.MAP.ROUND | every nonzero extent pair in -16..16 x origins -32..31 and -8..7 of the formula lattice
 src/proofs.rs::triangle_z_is_monotone kani D3D7.TRI D3D7.CLEAR.Z

@@ -1,6 +1,6 @@
 //! The clear conversions of Direct3D 12 (spec/d3d12.txt D3D12.CLEAR.*) for every 32-bit float: each
 //! law runs over all 2^32 bit patterns, so it is a proof for the whole domain (kind exhaustive).
-use kikizake::model::d3d12::{clear_input, to_int, to_small_float, to_snorm, to_srgb, to_unorm};
+use kikizake_convert::{flush_denormal, r32_float_texel, to_int, to_small_float, to_snorm, to_srgb, to_unorm};
 
 mod every;
 use every::all_u32;
@@ -18,7 +18,7 @@ fn small_value(h: u64, e: u32, m: u32, signed: bool) -> f64 {
 fn denormals_are_flushed_for_every_float() {
     assert_eq!(all_u32(|v| {
         let f = f32::from_bits(v);
-        let r = clear_input(v);
+        let r = flush_denormal(v);
         if f.is_subnormal() { r == v & 0x8000_0000 } else { r == v }
     }), None);
 }
@@ -310,6 +310,7 @@ fn ints_truncate_and_clamp_for_every_float() {
 #[test]
 fn float32_holds_every_float() {
     assert_eq!(all_u32(|v| {
-        std::hint::black_box(kikizake::model::d3d12::clear_texel_bytes(41, [std::hint::black_box(v), 0, 0, 0])).is_some_and(|t| t.as_slice() == std::hint::black_box(clear_input(v).to_le_bytes()))
+        let t = r32_float_texel(std::hint::black_box(flush_denormal(v)));
+        std::hint::black_box(t)[..4] == flush_denormal(v).to_le_bytes() && t[4..] == [0; 12]
     }), None);
 }
