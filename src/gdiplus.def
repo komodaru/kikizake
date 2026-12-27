@@ -304,3 +304,16 @@ GdipLoadImageFromFileICM@8
 GdipGraphicsClear@8
 GdipGetCompositingMode@8
 GdipSetCompositingMode@8
+GdipDrawImage@12
+GdipDrawImageI@16
+GdipDrawImageRect@24
+GdipDrawImageRectI@24
+GdipDrawImagePointRect@32
+GdipDrawImagePoints@16
+GdipDrawImageRectRect@60
+GdipDrawImageRectRectI@60
+GdipDrawImagePointsRect@40
+GdipSetPixelOffsetMode@8
+GdipSetInterpolationMode@8
+GdipCreateImageAttributes@4
+GdipSetImageAttributesColorMatrix@24
