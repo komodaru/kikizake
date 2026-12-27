@@ -13,7 +13,7 @@ static DWORD source[64], canvas[64 * 64];
 static void one(int sw, int dw, int down, int at) {
     GPOBJ from = 0, image = 0, g = 0;
     int i;
-    for (i = 0; i < 64; i++) source[i] = (i & 1) ? 0xffffffffu : 0xff000000u;
+    for (i = 0; i < 64; i++) source[i] = (i & 1) ? 0xff000000u : 0xffffffffu;
     for (i = 0; i < 64 * 64; i++) canvas[i] = 0xff000000u;
     GdipCreateBitmapFromScan0(down ? 1 : sw, down ? sw : 1, 4, 0x26200a, (PIXEL_BYTE *)source, &from);
     GdipCreateBitmapFromScan0(64, 64, 256, 0x26200a, (PIXEL_BYTE *)canvas, &image);
@@ -29,15 +29,11 @@ static void one(int sw, int dw, int down, int at) {
 }
 
 void entry(void) {
-    DWORD token; int sw, dw, a;
-    static const int SW[5] = {2, 3, 4, 5, 7};
-    static const int AT[4] = {0, 1, 3, 17};
+    DWORD token; int dw, a;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    for (sw = 0; sw < 5; sw++)
-        for (dw = 1; dw <= 40; dw++) one(SW[sw], dw, 0, 0);
-    for (a = 0; a < 4; a++) { one(4, 12, 0, AT[a]); one(4, 12, 1, AT[a]); one(3, 7, 0, AT[a]); }
-    for (dw = 1; dw <= 40; dw++) one(4, dw, 1, 0);
+    for (dw = 1; dw <= 30; dw++)
+        for (a = 0; a < 24; a++) { one(4, dw, 0, a); one(3, dw, 1, a); }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
