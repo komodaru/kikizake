@@ -480,6 +480,46 @@ NATIVE_API_TESTS = {
             WriteConsoleInputVDMA WriteConsoleInputVDMW
         """,
     },
+    "tests/windows_power_api.rs": {
+        "power_legacy_schemes_capabilities_and_policies": """
+            CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
+            GetPwrCapabilities GetPwrDiskSpindownRange GetSystemPowerStatus IsAdminOverrideActive
+            IsPwrHibernateAllowed IsPwrShutdownAllowed IsPwrSuspendAllowed IsSystemResumeAutomatic
+            ReadGlobalPwrPolicy ReadProcessorPwrScheme ReadPwrScheme SetActivePwrScheme ValidatePowerPolicies
+            WriteGlobalPwrPolicy WriteProcessorPwrScheme WritePwrScheme
+        """,
+        "power_modern_settings_on_duplicated_scheme": """
+            PowerCanRestoreIndividualDefaultPowerScheme PowerCreatePossibleSetting PowerCreateSetting
+            PowerDeleteScheme PowerDeterminePlatformRole PowerDeterminePlatformRoleEx PowerDuplicateScheme
+            PowerEnumerate PowerGetActiveScheme PowerGetUserConfiguredACPowerMode
+            PowerGetUserConfiguredDCPowerMode PowerImportPowerScheme PowerIsSettingRangeDefined
+            PowerOpenSystemPowerKey PowerOpenUserPowerKey PowerReadACDefaultIndex PowerReadACValue
+            PowerReadACValueIndex PowerReadDCDefaultIndex PowerReadDCValue PowerReadDCValueIndex
+            PowerReadDescription PowerReadFriendlyName PowerReadIconResourceSpecifier
+            PowerReadPossibleDescription PowerReadPossibleFriendlyName PowerReadPossibleValue
+            PowerReadSettingAttributes PowerReadValueIncrement PowerReadValueMax PowerReadValueMin
+            PowerReadValueUnitsSpecifier PowerRemovePowerSetting PowerRestoreIndividualDefaultPowerScheme
+            PowerSetActiveScheme PowerSetUserConfiguredACPowerMode PowerSetUserConfiguredDCPowerMode
+            PowerSettingAccessCheck PowerSettingAccessCheckEx PowerWriteACDefaultIndex PowerWriteACValueIndex
+            PowerWriteDCDefaultIndex PowerWriteDCValueIndex PowerWriteDescription PowerWriteFriendlyName
+            PowerWriteIconResourceSpecifier PowerWritePossibleDescription PowerWritePossibleFriendlyName
+            PowerWritePossibleValue PowerWriteSettingAttributes PowerWriteValueIncrement PowerWriteValueMax
+            PowerWriteValueMin PowerWriteValueUnitsSpecifier
+        """,
+        "power_requests_execution_state_and_notifications": """
+            CallNtPowerInformation DevicePowerClose DevicePowerEnumDevices DevicePowerOpen
+            DevicePowerSetDeviceState GetDevicePowerState PowerClearRequest PowerCreateRequest
+            PowerRegisterForEffectivePowerModeNotifications PowerRegisterSuspendResumeNotification
+            PowerReportThermalEvent PowerSetRequest PowerSettingRegisterNotification
+            PowerSettingUnregisterNotification PowerUnregisterFromEffectivePowerModeNotifications
+            PowerUnregisterSuspendResumeNotification RegisterPowerSettingNotification
+            RegisterSuspendResumeNotification RequestWakeupLatency SetThreadExecutionState
+            UnregisterPowerSettingNotification UnregisterSuspendResumeNotification
+        """,
+        "power_suspend_surface_privilege_gated": """
+            SetSuspendState SetSystemPowerState
+        """,
+    },
     "tests/windows_registry_api.rs": {
         "registry_create_write_read_enumerate_roundtrip": """
             RegCreateKeyExW RegCreateKeyW RegCreateKeyA RegCreateKeyExA RegSetValueExW RegSetValueExA
