@@ -73,6 +73,26 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_devices_serialcommunication_api.rs": {
+        "com_database_open_usage_and_invalid_handle_error_paths_execute": """
+            ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
+            ComDBOpen ComDBReleasePort ComDBResizeDatabase
+        """,
+    },
+    "tests/windows_media_directsound_api.rs": {
+        "directsound_enumeration_creation_device_id_and_full_duplex_paths_execute": """
+            DirectSoundCaptureCreate DirectSoundCaptureCreate8 DirectSoundCaptureEnumerateA
+            DirectSoundCaptureEnumerateW DirectSoundCreate DirectSoundCreate8
+            DirectSoundEnumerateA DirectSoundEnumerateW DirectSoundFullDuplexCreate
+            Windows.Win32.Media.Audio.DirectSound.GetDeviceID
+        """,
+    },
+    "tests/windows_media_xaudio2_api.rs": {
+        "xaudio2_engine_effect_reverb_meter_and_hrtf_factories_execute": """
+            CreateAudioReverb CreateAudioVolumeMeter CreateFX CreateHrtfApo
+            XAudio2CreateWithVersionInfo
+        """,
+    },
     "tests/windows_data_xmllite_api.rs": {
         "xmllite_reader_writer_and_encoding_input_output_factories_round_trip": """
             CreateXmlReader CreateXmlReaderInputWithEncodingCodePage
