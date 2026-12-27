@@ -2,6 +2,7 @@
 //! point for every f32 dot, on both builds (kind exhaustive).
 use kikizake::model::dxtenc::{step_index, Below, Real, X87};
 
+#[path = "../crates/convert/tests/every/mod.rs"]
 mod every;
 use every::all_u32_with;
 

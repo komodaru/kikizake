@@ -312,3 +312,46 @@ fn ledger_keeps_proof_reach_and_windows_apart() {
         }
     }
 }
+
+/// What a manifest or source of the crate CI runs only when it changed reaches outside it: a
+/// dependency, or a path out of its folder.
+fn reaches_outside(name: &str, text: &str) -> bool {
+    if name.ends_with("Cargo.toml") {
+        let mut section = "";
+        return text.lines().map(str::trim).any(|l| {
+            if l.starts_with('[') {
+                section = l;
+                return l.contains("dependencies.");
+            }
+            section.ends_with("dependencies]") && !l.is_empty() && !l.starts_with('#')
+        });
+    }
+    ["include!", "include_str!", "include_bytes!", "../", "std::fs", "std::env"].iter().any(|w| text.contains(w))
+}
+
+/// .github/workflows/test.yml skips the laws of crates/convert on a pull request that leaves it
+/// alone: nothing outside it may be able to change their answers.
+#[test]
+fn the_gated_crate_depends_on_nothing() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut dirs = vec![root.join("crates/convert")];
+    let mut seen = 0;
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            let name = path.to_string_lossy().into_owned();
+            assert!(!reaches_outside(&name, &std::fs::read_to_string(&path).unwrap()), "{name} reaches outside crates/convert");
+            seen += 1;
+        }
+    }
+    assert!(seen >= 4);
+    assert!(reaches_outside("Cargo.toml", "[dependencies]\nkikizake = { path = \"x\" }\n"));
+    assert!(reaches_outside("Cargo.toml", "[dev-dependencies.proptest]\nversion = \"1\"\n"));
+    assert!(!reaches_outside("Cargo.toml", "[package]\nname = \"a\"\n\n[dependencies]\n"));
+    assert!(reaches_outside("a.rs", "const T: &str = include_str!(\"t\");"));
+    assert!(reaches_outside("a.rs", "#[path = \"../../x.rs\"]"));
+}
