@@ -30,7 +30,7 @@ REVIEWED = {
     "d3d12": "11689ff20f777ee4c572cc8699c67b7be117de3a04f4626a02bca533a965aecb",
     "d3d12root": "d9d7697e96b4f8db831c63edf9789e5081eb301ccec3e598f7e3ec4c68784652",
     "d3dres": "6ac7d289cf336414b004ce6eb99d4352e9f137c1af485baf91299c1b5166f4ec",
-    "d3d7": "6c1809b97adc9916badb81db0d0c1aad5c1ee34b84a12a5733d16da2b34f22fb",
+    "d3d7": "76c73010a129ff38fb0f4ab396515530ec81c9316d38fa74fa3679f4803eea37",
     "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
     "dcomp": "bc0efda1e28a630db369d3f9bec6152f1108889ab8659462bbefc19e9679a485",
     "dsound": "8ea745ac6cae50525bc8ed852e0c9805fcbba1598ae92705b26d70ae078a2bb8",
@@ -108,6 +108,22 @@ NATIVE_API_TESTS = {
             RegisterApplicationRecoveryCallback UnregisterApplicationRecoveryCallback
         """,
         "application_recovery_finished_returns_outside_recovery": "ApplicationRecoveryFinished",
+    },
+    "tests/windows_system_restartmanager_api.rs": {
+        "restart_manager_session_registers_queries_filters_and_ends": """
+            RmAddFilter RmEndSession RmGetFilterList RmGetList RmJoinSession RmRegisterResources
+            RmRemoveFilter RmStartSession
+        """,
+        "restart_manager_task_shutdown_and_restart_reject_invalid_sessions": """
+            RmCancelCurrentTask RmRestart RmShutdown
+        """,
+    },
+    "tests/windows_system_snapshot_api.rs": {
+        "process_snapshots_query_duplicate_walk_and_free": """
+            PssCaptureSnapshot PssDuplicateSnapshot PssFreeSnapshot PssQuerySnapshot
+            PssWalkMarkerCreate PssWalkMarkerFree PssWalkMarkerGetPosition
+            PssWalkMarkerSeekToBeginning PssWalkMarkerSetPosition PssWalkSnapshot
+        """,
     },
     "tests/windows_storage_operation_api.rs": {
         "operation_recorder_start_and_discard_end_round_trip": "OperationEnd OperationStart",
@@ -272,6 +288,14 @@ NATIVE_API_TESTS = {
     "tests/windows_mailslots_api.rs": {
         "mailslot_ansi_and_wide_servers_accept_info_changes_and_messages": """
             CreateMailslotA CreateMailslotW GetMailslotInfo SetMailslotInfo
+        """,
+    },
+    "tests/windows_networking_websocket_api.rs": {
+        "websocket_client_server_handshake_and_message_round_trip_in_memory": """
+            WebSocketAbortHandle WebSocketBeginClientHandshake WebSocketBeginServerHandshake
+            WebSocketCompleteAction WebSocketCreateClientHandle WebSocketCreateServerHandle
+            WebSocketDeleteHandle WebSocketEndClientHandshake WebSocketEndServerHandshake
+            WebSocketGetAction WebSocketGetGlobalProperty WebSocketReceive WebSocketSend
         """,
     },
     "tests/windows_pipes_api.rs": {
