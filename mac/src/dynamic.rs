@@ -758,7 +758,7 @@ fn libm(function: Function, first: u64, second: u64, third: u64) -> (u64, u64) {
     let n = i64::from_le_bytes(second.to_le_bytes());
     let value = match function {
         Function::Fma => x.mul_add(y, z),
-        Function::Fmod => x % y,
+        Function::Fmod => math::fmod(x, y),
         Function::Remainder => math::remainder(x, y),
         Function::Frexp => {
             let (mantissa, exponent) = math::frexp(x);
@@ -783,7 +783,7 @@ fn libm(function: Function, first: u64, second: u64, third: u64) -> (u64, u64) {
     (value.to_bits(), 0)
 }
 
-const CASES: [(&str, &[Step]); 323] = [
+const CASES: [(&str, &[Step]); 325] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -886,6 +886,8 @@ const CASES: [(&str, &[Step]); 323] = [
     ("nexttoward_0", &[Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000001, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0xFFFFFFFFFFFFFFFF, 0x0000000000003FFE), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x0000000000004000), Step::Math(Function::Nexttoward, 0, 0, 0x0000000000008000), Step::Math(Function::Nexttoward, 0x8000000000000000, 0, 0), Step::Math(Function::Nexttoward, 0, 0x0000000000000001, 0), Step::Math(Function::Nexttoward, 0, 0x0000000000000001, 0x0000000000008000)]),
     ("nexttoward_1", &[Step::Math(Function::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x00000000000043FF), Step::Math(Function::Nexttoward, 0x7FEFFFFFFFFFFFFF, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000000, 0x8000000000000000, 0x00000000000043FF), Step::Math(Function::Nexttoward, 0xBFF0000000000000, 0x8000000000000001, 0x000000000000BFFF), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCD), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000001, 0x0000000000003BCD), Step::Math(Function::Nexttoward, 0x0000000000000001, 0x8000000000000000, 0x0000000000003BCC)]),
     ("nexttoward_2", &[Step::Math(Function::Nexttoward, 0x7FF8000000000123, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0xC00000000002A800, 0x0000000000007FFF), Step::Math(Function::Nexttoward, 0x7FF0000000000789, 0x8000000000000000, 0x0000000000003FFF), Step::Math(Function::Nexttoward, 0x3FF0000000000000, 0x8000000000000000, 0x000000000000FFFF)]),
+    ("scalb_2", &[Step::Math(Function::Scalb, 0x3FF0000000000000, 0x400599999999999A, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0xC00599999999999A, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x3FF8000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x4004000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0xBFF8000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x3FE8000000000000, 0), Step::Math(Function::Scalb, 0x4008000000000000, 0xBFE8000000000000, 0), Step::Math(Function::Scalb, 0x0000000000000001, 0x3FE0000000000000, 0)]),
+    ("scalb_3", &[Step::Math(Function::Scalb, 0, 0x7FF8000000000123, 0), Step::Math(Function::Scalb, 0x7FF0000000000000, 0x7FF8000000000123, 0), Step::Math(Function::Scalb, 0x8000000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Scalb, 0xFFF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Scalb, 0, 0xFFF0000000000000, 0), Step::Math(Function::Scalb, 0x7FF0000000000000, 0x7FF0000000000000, 0), Step::Math(Function::Scalb, 0x7FEFFFFFFFFFFFFF, 0x3FE0000000000000, 0), Step::Math(Function::Scalb, 0x3FF0000000000000, 0x7FF0000000000789, 0)]),
     ("chkstk", &[Step::Probe(0), Step::Probe(100), Step::Probe(4096), Step::Probe(20000)]),
     ("strcpy", &[Step::Text(TextCall::Copy("abc")), Step::Text(TextCall::Copy("")), Step::Text(TextCall::Copy("0123456789abcde"))]),
     ("strncpy", &[Step::Text(TextCall::CopyUpTo("abc", 8)), Step::Text(TextCall::CopyUpTo("abc", 3)), Step::Text(TextCall::CopyUpTo("abc", 2)), Step::Text(TextCall::CopyUpTo("abc", 0)), Step::Text(TextCall::CopyUpTo("", 4))]),

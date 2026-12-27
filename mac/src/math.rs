@@ -5,6 +5,8 @@ const SIGN: u64 = 1 << 63;
 const HIDDEN: u64 = 1 << 52;
 const EXPONENT: u64 = 0x7FF0_0000_0000_0000;
 const QUIET: u64 = 1 << 51;
+/// what libSystem gives for an invalid fmod or remainder
+const INVALID: u64 = EXPONENT | QUIET;
 
 /// The magnitude as a whole number times 2 to the power of the second value. Only for finite ones.
 fn parts(x: f64) -> (u64, i64) {
@@ -54,8 +56,9 @@ pub fn ldexp(x: f64, n: i64) -> f64 {
 
 /// the mantissa in [0.5, 1) and the exponent
 pub fn frexp(x: f64) -> (f64, i64) {
+    // (frexp, modf and logb give a signaling NaN back as it is)
     if x.is_nan() {
-        return (quieted(x), 0);
+        return (x, 0);
     }
     if x == 0.0 || x.is_infinite() {
         return (x, 0);
@@ -72,16 +75,20 @@ pub fn frexp(x: f64) -> (f64, i64) {
 /// the fraction and the whole part
 pub fn modf(x: f64) -> (f64, f64) {
     if x.is_nan() {
-        return (quieted(x), quieted(x));
+        return (x, x);
     }
     let whole = x.trunc();
     let fraction = if x.is_infinite() { 0.0 } else { x - whole };
     (fraction.copysign(x), whole)
 }
 
+pub fn fmod(x: f64, y: f64) -> f64 {
+    if !x.is_nan() && !y.is_nan() && (x.is_infinite() || y == 0.0) { f64::from_bits(INVALID) } else { x % y }
+}
+
 pub fn remainder(x: f64, y: f64) -> f64 {
     if x.is_nan() || y.is_nan() || x.is_infinite() || y == 0.0 {
-        return x % y;
+        return fmod(x, y);
     }
     let step = y.abs();
     let twice = step + step;
@@ -90,7 +97,7 @@ pub fn remainder(x: f64, y: f64) -> f64 {
     // (rest is below twice the step: bring it to at most half the step, ties to the even quotient)
     if rest > step - rest {
         rest -= step;
-        if rest >= -rest {
+        if rest >= step - rest {
             rest -= step;
         }
     }
@@ -150,7 +157,7 @@ pub fn fdim(x: f64, y: f64) -> f64 {
 
 pub fn logb(x: f64) -> f64 {
     if x.is_nan() {
-        quieted(x)
+        x
     } else if x.is_infinite() {
         f64::INFINITY
     } else if x == 0.0 {
