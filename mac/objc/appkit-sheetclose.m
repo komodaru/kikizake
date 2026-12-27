@@ -108,8 +108,10 @@ static int step;
     step++;
     say("step %d: visible %d attached %d held %lu\n", step, [window isVisible], [window attachedSheet] != 0, [held retainCount]);
     if (step == 1 || step == 3) {
-        [window performClose:0];
-        say("performClose returned: visible %d attached %d\n", [window isVisible], [window attachedSheet] != 0);
+        // (asked for from the step itself: an alert first made from within performClose: never got
+        // its icon on the runner)
+        say("should close returned %d\n", [(Window *)window windowShouldClose:window]);
+        say("after it: visible %d attached %d\n", [window isVisible], [window attachedSheet] != 0);
     } else if (step == 2) {
         [[[alert buttons] objectAtIndex:1] performClick:0];
     } else if (step == 4) {
