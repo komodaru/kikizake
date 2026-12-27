@@ -3,6 +3,7 @@ use super::Surf;
 use std::collections::BTreeSet;
 mod axis;
 use axis::Axis;
+pub(super) use axis::mixed_taps;
 
 pub(super) struct Source<'a> {
     pub(super) image: &'a Surf,
@@ -95,18 +96,27 @@ impl Source<'_> {
         if c >> 16 == c & 255 { c & 0xfcfcfc } else { c }
     }
 
-    pub(super) fn interpolates(&self) -> bool {
-        if i64::from(self.width).wrapping_mul(i64::from(self.height)) > 16384 {
-            let mut colors = BTreeSet::new();
-            for y in (0..self.height).step_by(6) {
-                for x in 0..self.width {
-                    if colors.insert(self.key(x, y)) && colors.len() == 20 {
-                        return true;
-                    }
+    // The two decisions for large mixed transfers differ at exactly 20 keys.
+    pub(super) fn sampled_colors(&self) -> usize {
+        let mut colors = BTreeSet::new();
+        for y in (0..self.height).step_by(6) {
+            for x in 0..self.width {
+                if colors.insert(self.key(x, y)) && colors.len() == 21 {
+                    return 21;
                 }
             }
-            return false;
         }
+        colors.len()
+    }
+
+    pub(super) fn interpolates(&self) -> bool {
+        if i64::from(self.width).wrapping_mul(i64::from(self.height)) > 16384 {
+            return self.sampled_colors() >= 20;
+        }
+        self.productive_rows(0)
+    }
+
+    pub(super) fn productive_rows(&self, minimum_colors: usize) -> bool {
         let rows = 2304i32.checked_div(self.width).unwrap_or_default().wrapping_add(1);
         let mut spare = self.height.wrapping_sub(rows);
         let area = self.width.unsigned_abs().wrapping_mul(rows.unsigned_abs());
@@ -128,7 +138,7 @@ impl Source<'_> {
                 spare = spare.wrapping_sub(1);
             }
         }
-        true
+        colors.len() >= minimum_colors
     }
 
     pub(super) fn pixel(&self, x: i32, y: i32, filter: &Filter) -> u32 {

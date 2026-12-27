@@ -413,14 +413,342 @@ fn scaled(src: Surf, w: i32, h: i32, ax: i32, ay: i32) -> Surf {
 }
 
 fn stretch_to(src: Surf, w: i32, h: i32, dw: i32, dh: i32) -> Surf {
+    stretch_to_depth(src, w, h, dw, dh, 32)
+}
+
+fn stretch_to_depth(src: Surf, w: i32, h: i32, dw: i32, dh: i32, depth: u32) -> Surf {
     let mut g = Gdi::new();
-    let mut dst = Slot::new(Surf::new(w, h, 32, false, true, Vec::new()));
+    let mut dst = Slot::new(Surf::new(w, h, depth, false, true, Vec::new()));
     dst.mode = 4;
     let (sw, sh) = (src.w, src.h);
     g.slots[0] = Some(dst);
     g.slots[1] = Some(Slot::new(src));
     assert!(g.stretch(0, 0, 0, dw, dh, 1, 0, 0, sw, sh, 0xcc0020).unwrap());
     g.slots[0].take().unwrap().s
+}
+
+/// Windows x86 (#655): the shrinking axis takes the last centre at or
+/// before the far edge. Count those centres independently of the sampler.
+#[test]
+fn large_mixed_point_positions() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let color = |x: i32, y: i32| {
+            let i = (x * 13 + y * 37 + x * y * 3).unsigned_abs() % 113;
+            0x100000 | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64)
+        };
+        for (n, m, u) in [(49, 36, 96), (52, 39, 85), (61, 48, 97), (70, 66, 121)] {
+            let reduced: Vec<_> = (0..m).map(|i| {
+                (0..n).rfind(|j| (2 * j + 1) * m <= 2 * (i + 1) * n).unwrap()
+            }).collect();
+            let expanded: Vec<_> = (0..u).map(|i| {
+                (0..48).find(|j| 2 * (j + 1) * u >= (2 * i + 1) * 48).unwrap()
+            }).collect();
+            for vertical in [false, true] {
+                let axes = |x, y| if vertical { (y, x) } else { (x, y) };
+                let (sw, sh) = axes(n, 48);
+                let (dw, dh) = axes(m, u);
+                let mut src = Surf::new(sw, sh, 32, false, true, Vec::new());
+                for y in 0..sh {
+                    for x in 0..sw {
+                        src.set(x, y, color(x, y));
+                    }
+                }
+                let dst = stretch_to(src, dw, dh, dw, dh);
+                for (j, &b) in expanded.iter().enumerate() {
+                    for (i, &a) in reduced.iter().enumerate() {
+                        let (x, y) = axes(i32::try_from(i).unwrap(), i32::try_from(j).unwrap());
+                        let (sx, sy) = axes(a, b);
+                        assert_eq!(dst.get(x, y), color(sx, sy), "{sw}x{sh} at {x},{y}");
+                    }
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_productive_rows() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h) in [(49, 48), (48, 49)] {
+            for count in 293..=298 {
+                for shift in 0..=3 {
+                    let mut g = Gdi::new();
+                    let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+                    for y in 0..h {
+                        for x in 0..w {
+                            let i = (y * w + x - shift).max(0).unsigned_abs() % count;
+                            src.set(x, y, ((16 + i / 256) << 16) | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64));
+                        }
+                    }
+                    g.slots[1] = Some(Slot::new(src));
+                    for (dw, dh) in [(2 * w, 36), (36, 2 * h)] {
+                        let mut dst = Slot::new(Surf::new(dw, dh, 32, false, true, Vec::new()));
+                        dst.mode = 4;
+                        g.slots[0] = Some(dst);
+                        let result = g.stretch(0, 0, 0, dw, dh, 1, 0, 0, w, h, 0xcc0020);
+                        assert!(result.unwrap());
+                        let dst = &g.slots[0].as_ref().unwrap().s;
+                        let mut new_color = false;
+                        for y in 0..dh {
+                            for x in 0..dw {
+                                let c = dst.get(x, y);
+                                let i = ((c >> 8) * 249 % 256) + ((c >> 16) & 1) * 256;
+                                let rgb = ((16 + i / 256) << 16) | ((i * 73 % 256) << 8) | (i * 37 % 128 + 64);
+                                new_color |= i >= count || rgb != c;
+                            }
+                        }
+                        assert_eq!(new_color, count > 294 && (w == 48 || shift > 0));
+                    }
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_shrink_threshold() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        // First point result on alternating rows, including exact half ties.
+        for (n, first) in [(125, 83), (128, 86), (375, 250), (577, 385), (1154, 771), (2305, 1540)] {
+            let w = 2304 / n + 1;
+            let mut src = Surf::new(w, n, 32, false, true, Vec::new());
+            for y in 0..n {
+                for x in 0..w {
+                    src.set(x, y, if y % 2 == 0 { 0x100040 } else { 0x104965 });
+                }
+            }
+            let mut g = Gdi::new();
+            g.slots[1] = Some(Slot::new(src));
+            for m in [first - 1, first] {
+                let mut dst = Slot::new(Surf::new(2 * w, m, 32, false, true, Vec::new()));
+                dst.mode = 4;
+                g.slots[0] = Some(dst);
+                let result = g.stretch(0, 0, 0, 2 * w, m, 1, 0, 0, w, n, 0xcc0020);
+                assert!(result.unwrap());
+                let dst = &g.slots[0].as_ref().unwrap().s;
+                let from_source = (0..m).all(|y| matches!(dst.get(0, y), 0x100040 | 0x104965));
+                assert_eq!(from_source, m == first, "{n} to {m}");
+            }
+        }
+    });
+}
+
+#[test]
+fn large_mixed_checkerboard_limit() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let color = |x, y| if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
+        for (w, h, dw, dh) in [(128, 128, 127, 130), (145, 113, 144, 114)] {
+            let mut src = Surf::new(w, h, 32, false, true, Vec::new());
+            for y in 0..h {
+                for x in 0..w {
+                    src.set(x, y, color(x, y));
+                }
+            }
+            let dst = stretch_to(src, dw, dh, dw, dh);
+            for y in 0..dh {
+                for x in 0..dw {
+                    let expected = if w == 128 {
+                        let sx = (0..w).rfind(|i| (2 * i + 1) * dw <= 2 * (x + 1) * w).unwrap();
+                        let sy = (0..h).find(|i| 2 * (i + 1) * dh >= (2 * y + 1) * h).unwrap();
+                        color(sx, sy)
+                    } else {
+                        0x888848
+                    };
+                    assert_eq!(dst.get(x, y), expected, "{w} at {x},{y}");
+                }
+            }
+        }
+    });
+}
+
+/// A single crossing on a uniform field changes only the brighter diagonal.
+/// Windows x86, #655, pattern 18 of the 4x4 sweep.
+#[test]
+fn large_mixed_isolated_crossing() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let mut src = Surf::new(129, 129, 32, false, true, Vec::new());
+        for y in 0..129 {
+            for x in 0..129 {
+                let bright = matches!((x, y), (19, 10) | (18, 11));
+                src.set(x, y, if bright { 0xe53417 } else { 0x1934e7 });
+            }
+        }
+        let dst = stretch_to(src, 128, 131, 128, 131);
+        for y in 0..131 {
+            for x in 0..128 {
+                let bright = matches!((x, y), (19, 10) | (18, 11));
+                assert_eq!(dst.get(x, y), if bright { 0xb2344b } else { 0x1934e7 });
+            }
+        }
+    });
+}
+
+/// Windows x86, #655. Sum the RGB words, then weight each by its
+/// one-based position to distinguish rearrangements of the same colors.
+#[test]
+fn large_mixed_filter_precision() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (w, h, dw, dh, checker, sum, weighted) in [
+            (64, 48, 48, 64, false, 0x5f55e11ea_u64, 0x239516a47cff_u64),
+            (48, 64, 33, 109, false, 0x6f8b36146, 0x30e8b7c8d57d),
+            (128, 128, 64, 255, false, 0x1fb0b5a975, 0x3f266dab09514),
+            (128, 128, 85, 193, true, 0x21ef331c14, 0x43f5baab4b4dc),
+            (113, 145, 112, 146, true, 0x221100f700, 0x4401017510b80),
+        ] {
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(w, h, input_depth, false, true, Vec::new());
+                let mut seed = 17u32;
+                for y in 0..h {
+                    for x in 0..w {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let rgb = if checker {
+                            if (x + y) % 2 == 0 { 0xf0d010 } else { 0x204080 }
+                        } else {
+                            seed >> 8
+                        };
+                        src.set(x, y, rgb);
+                    }
+                }
+                let dst = stretch_to_depth(src, dw, dh, dw, dh, output_depth);
+                let mut totals = (0u64, 0u64);
+                for y in 0..dh {
+                    for x in 0..dw {
+                        let c = u64::from(dst.get(x, y));
+                        totals.0 += c;
+                        totals.1 += c * u64::try_from(y * dw + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(totals, (sum, weighted), "{w}x{h} to {dw}x{dh}");
+            }
+        }
+    });
+}
+
+/// Alternating colors plus a one-row strip of distinct colors. At 20
+/// sampled colors the transfer filters, at 21 it also loses the correction.
+#[test]
+fn large_mixed_twenty_colors() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (row, extra, sum, weighted) in [
+            (0, 17, 0x26f78542ea_u64, 0x59225ee3bfa4b_u64),
+            (0, 18, 0x26f9736ccd, 0x592275ce51d8b),
+            (0, 19, 0x258eb660b3, 0x55f067858f89d),
+            (1, 19, 0x26f6c24884, 0x5922302a332c3),
+            (6, 19, 0x258f2151df, 0x55eed6c03e2b0),
+        ] {
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(129, 128, input_depth, false, true, Vec::new());
+                for y in 0..128 {
+                    for x in 0i32..129 {
+                        let rgb = if y == row && x < extra {
+                            0x308001 + x.unsigned_abs()
+                        } else if (x + y) % 2 == 0 { 0x204080 } else { 0xf0d010 };
+                        src.set(x, y, rgb);
+                    }
+                }
+                let dst = stretch_to_depth(src, 97, 193, 97, 193, output_depth);
+                let mut totals = (0u64, 0u64);
+                for y in 0..193 {
+                    for x in 0..97 {
+                        let c = u64::from(dst.get(x, y));
+                        totals.0 += c;
+                        totals.1 += c * u64::try_from(y * 97 + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(totals, (sum, weighted), "row {row}, extra {extra}");
+            }
+        }
+    });
+}
+
+/// Nineteen productive rows suffice for the row budget at width 128,
+/// but mixed transfers still require a twentieth distinct color.
+#[test]
+fn large_mixed_green_rows() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        for (period, expected) in [(19, 0x1ebe0200u64), (20, 0x1e7d2c00)] {
+            for (input_depth, output_depth) in [(24, 24), (24, 32), (32, 24), (32, 32)] {
+                let mut src = Surf::new(128, 128, input_depth, false, true, Vec::new());
+                for y in 0i32..128 {
+                    let green = 255 * (y % period) / (period - 1);
+                    for x in 0..128 {
+                        src.set(x, y, green.unsigned_abs() << 8);
+                    }
+                }
+                let dst = stretch_to_depth(src, 86, 191, 86, 191, output_depth);
+                let mut sum = 0u64;
+                for y in 0..191 {
+                    for x in 0..86 {
+                        sum += u64::from(dst.get(x, y));
+                    }
+                }
+                assert_eq!(sum, expected);
+            }
+        }
+    });
+}
+
+/// Windows x86, 64x48 to 48x63. The input is quantized before stretching.
+#[test]
+fn large_mixed_word_formats() {
+    use kikizake::model::{Fitted, ModelContext};
+    let ctx = ModelContext { arch: 32, cpu: None, fitted: Fitted::Withheld };
+    ctx.evaluate(|| {
+        let sums = [
+            [0x10e8d0c22c_u64, 0x21d199e7ec, 0x21d4cd78b06b],
+            [0x10ea39b5ec, 0x21d47c6a4c, 0x21d5218f9d6b],
+            [0x113bd53863, 0x2277a8b3a3, 0x227ab8736958],
+        ];
+        let formats = [(16, false, 0), (16, true, 1), (24, false, 2), (32, false, 2)];
+        for (sb, s565, row) in formats {
+            for (db, d565, col) in formats {
+                let mut src = Surf::new(64, 48, sb, s565, true, Vec::new());
+                let mut seed = 17u32;
+                for y in 0..48 {
+                    for x in 0..64 {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let [_, b, g, r] = seed.to_le_bytes().map(u32::from);
+                        let pixel = match (sb, s565) {
+                            (16, true) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3),
+                            (16, false) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3),
+                            _ => seed >> 8,
+                        };
+                        src.set(x, y, pixel);
+                    }
+                }
+                let mut dst = Slot::new(Surf::new(48, 63, db, d565, true, Vec::new()));
+                dst.mode = 4;
+                let mut g = Gdi::new();
+                g.slots[0] = Some(dst);
+                g.slots[1] = Some(Slot::new(src));
+                assert!(g.stretch(0, 0, 0, 48, 63, 1, 0, 0, 64, 48, 0xcc0020).unwrap());
+                let out = g.slots[0].take().unwrap().s;
+                let mut weighted = 0u64;
+                for y in 0..63 {
+                    for x in 0..48 {
+                        weighted += u64::from(out.get(x, y)) * u64::try_from(y * 48 + x + 1).unwrap();
+                    }
+                }
+                assert_eq!(weighted, sums[row][col], "{sb}/{s565} to {db}/{d565}");
+            }
+        }
+    });
 }
 
 /// Windows x86, halfrows and halfposition: number of productive rows,
