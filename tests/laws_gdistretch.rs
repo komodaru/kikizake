@@ -92,6 +92,23 @@ fn partial_halftone_enlargement() {
             let result = run_case(case.first().unwrap()).unwrap();
             assert_eq!(result, casefile::golden_case(&recorded, &name), "{name}");
         }
+        // A black/white checker becomes grey only when both rows and
+        // columns are sampled by the visible destination (#655).
+        for n in [4, 14, 32] {
+            for (width, height, expected) in [(1, 1, 0), (n, 1, 0), (1, n, 0), (n, n, 0x808080)] {
+                let mut g = Gdi::new();
+                let mut dest = Slot::new(Surf::new(width, height, 32, false, true, Vec::new()));
+                dest.mode = 4;
+                dest.s.set(0, 0, 0xaabbccdd);
+                let mut source = Surf::new(2, 2, 32, false, true, Vec::new());
+                source.set(0, 1, 0xffffff);
+                source.set(1, 0, 0xffffff);
+                g.slots[0] = Some(dest);
+                g.slots[1] = Some(Slot::new(source));
+                assert!(g.stretch(0, 0, 0, n, n, 1, 0, 0, 3, 3, 0xcc0020).unwrap());
+                assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), expected);
+            }
+        }
         // One visible destination pixel. The mirrored sample and the
         // unmirrored one lie on opposite sides of the source edge.
         let old = 0xaabbccdd;

@@ -23,6 +23,14 @@ impl Axis {
         })
     }
 
+    // Enlargement visits every sample between the two visible endpoints,
+    // including when the order is reversed.
+    fn visible(&self, first: i32, end: i32, limit: i32) -> Option<std::ops::Range<i32>> {
+        let a = self.sample(first)?;
+        let b = self.sample(end.checked_sub(1)?)?;
+        Some(a.min(b).max(0)..a.max(b).checked_add(1)?.min(limit))
+    }
+
     fn sample(&self, position: i32) -> Option<i32> {
         let offset = position.checked_sub(self.target)?;
         let j = if self.flip { self.m.checked_sub(1)?.checked_sub(offset)? } else { offset };
@@ -41,7 +49,8 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32),
     }
     let a = Axis::new(sx, sw, x, w)?;
     let b = Axis::new(sy, sh, y, h)?;
-    if !(1..=13).contains(&a.m) || !(1..=13).contains(&b.m)
+    let limit = if src.bpp == 32 { 32 } else { 13 };
+    if !(1..=limit).contains(&a.m) || !(1..=limit).contains(&b.m)
         || a.n > a.m || b.n > b.m || (a.n == a.m && b.n == b.m)
     {
         return None;
@@ -58,17 +67,20 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32),
     if xs.is_empty() || ys.is_empty() || left >= right || top >= bottom {
         return (src.bpp == 32).then_some(Result::Unchanged(true));
     }
+    let xs = a.visible(left, right, src.w)?;
+    let ys = b.visible(top, bottom, src.h)?;
+    if xs.is_empty() || ys.is_empty() {
+        return Some(Result::Unchanged(false));
+    }
     let source = (!to_mono).then(|| Checkers::new(src, xs.clone(), ys.clone()));
     let valid = |x, y| xs.contains(&x) && ys.contains(&y);
     let mut image = Surf::new(right.checked_sub(left)?, bottom.checked_sub(top)?, dst.bpp, false, true, dst.pal.clone());
-    let mut any = false;
     for py in top..bottom {
         let qy = b.sample(py)?;
         for px in left..right {
             let i = px.checked_sub(left)?;
             let qx = a.sample(px)?;
             let value = if valid(qx, qy) {
-                any = true;
                 if let Some(colors) = &source {
                     let [blue, green, red, _] = colors.pixel(qx, qy)?.to_le_bytes();
                     halftone_destbytes(dst, [blue, green, red], px, py)
@@ -86,5 +98,5 @@ pub(super) fn transfer(src: &Surf, (sx, sy, sw, sh): (i32, i32, i32, i32),
             image.set(i, py.checked_sub(top)?, value);
         }
     }
-    Some(if any { Result::Image(left, top, image) } else { Result::Unchanged(false) })
+    Some(Result::Image(left, top, image))
 }
