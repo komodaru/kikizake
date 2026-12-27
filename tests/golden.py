@@ -29,6 +29,9 @@ class Golden(unittest.TestCase):
             self.assertFalse(golden.erases_audio("gdi-32", heard, silent))
         for suite, line in golden.NO_ENDPOINT.items():
             self.assertTrue((root / "cases" / f"{suite}.txt").is_file())
+        # the job that commits to main asks main's script, so a run of an older commit cannot
+        workflow = (root / ".github/workflows/windows.yml").read_text()
+        self.assertIn('python3 "$M/runner/golden.py" erases', workflow)
 
     def check_probe_png(self, data, width, height):
         """The PNG representation written and read by probes/golden.py."""
