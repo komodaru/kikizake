@@ -318,3 +318,4 @@ GdipSetInterpolationMode@8
 GdipCreateImageAttributes@4
 GdipSetImageAttributesColorMatrix@24
 GdipDisposeImageAttributes@4
+GdipCloneImageAttributes@8
