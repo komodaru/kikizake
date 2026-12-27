@@ -26,6 +26,14 @@ def main():
     ])
     assert test_parallel.executables(messages) == [("windows", "/w"), ("zeta", "/z")]
 
+    binaries = [("a", "/a"), ("b", "/b"), ("c", "/c")]
+    heavy = {"a": None, "b": ("slow",)}
+    listing = {"/b": "slow: test\nquick: test\n"}.get
+    assert test_parallel.missing(binaries, heavy, listing) == []
+    assert test_parallel.missing(binaries, {"gone": None, "b": ("renamed",)}, listing) == ["gone", "b::renamed"]
+    assert test_parallel.without_heavy(binaries, heavy, []) == ([("b", "/b"), ("c", "/c")], {"b": ["--exact", "--skip", "slow"]})
+    assert test_parallel.without_heavy(binaries, heavy, ["tests/a.rs", "tests/b.rs"]) == (binaries, {})
+
     with tempfile.TemporaryDirectory() as root:
         def script(name, body):
             path = os.path.join(root, name)
