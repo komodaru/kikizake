@@ -65,6 +65,11 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_media_reference_clock_api.rs": {
+        "reference_clock_time_and_advisories_execute": """
+            GetTime AdviseTime AdvisePeriodic Unadvise GetDefaultTimerResolution SetDefaultTimerResolution
+        """,
+    },
     "tests/windows_media_timer_api.rs": {
         "multimedia_timer_query_and_event_execute": """
             timeGetTime timeGetDevCaps timeGetSystemTime timeBeginPeriod timeEndPeriod timeSetEvent timeKillEvent
