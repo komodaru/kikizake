@@ -402,13 +402,101 @@ fn values(lit: &std::collections::BTreeSet<(i64, i64)>, g: Grid, cleartype: bool
     val
 }
 
+// Black-box scans need only bounds and membership during dropout control. Keep
+// the materialized texture rasterizer as the reference and for other callers.
+type Bounds = (i64, i64, i64, i64);
+
+fn bounds_supported(r: &[Bounds]) -> bool {
+    // In this range every sample center, adjacent pixel, and exclusive bound
+    // used by the scan is representable. Leave other public inputs to aliased.
+    const LIMIT: i64 = 1 << 40;
+    r.iter().all(|&(x0,y0,x1,y1)| x0 <= x1 && y0 <= y1
+        && [x0, y0, x1, y1].into_iter().all(|v| (-LIMIT..=LIMIT).contains(&v)))
+}
+
+fn cover(bounds: &mut Option<Bounds>, r: Bounds) {
+    *bounds = Some(match *bounds {
+        Some(b) => (b.0.min(r.0), b.1.min(r.1), b.2.max(r.2), b.3.max(r.3)),
+        None => r,
+    });
+}
+
+fn aliased_bounds(r: &[Bounds]) -> Option<Bounds> {
+    // bounds_supported limits rect coordinates to ±2^40; scan indices and
+    // their neighbors are at most 2^34 + 2 in magnitude. All sample-center
+    // and endpoint arithmetic fits i64, so these operations cannot wrap.
+    let (mut y0, mut y1, mut x0, mut x1) = (i64::MAX, i64::MIN, i64::MAX, i64::MIN);
+    for q in r {
+        x0 = x0.min(q.0.div_euclid(64).wrapping_sub(1));
+        x1 = x1.max(q.2.div_euclid(64).wrapping_add(1));
+        y0 = y0.min(q.1.div_euclid(64).wrapping_sub(1));
+        y1 = y1.max(q.3.div_euclid(64).wrapping_add(1));
+    }
+    let bx0 = r.iter().map(|q| q.0).min().unwrap_or(0);
+    let by1 = r.iter().map(|q| q.3).max().unwrap_or(0);
+    let mut bounds = None;
+    // Every interior span is contiguous: its endpoints determine its bounds.
+    // The original scan tests closed rectangles at the sample centers.
+    for a in y0..=y1 {
+        for (lo, hi) in spans(r, a.wrapping_mul(64).wrapping_add(32), true) {
+            let (first, last) = (lo.wrapping_sub(32).wrapping_add(63).div_euclid(64), hi.wrapping_sub(32).div_euclid(64));
+            if first <= last {
+                cover(&mut bounds, (first, a, last.wrapping_add(1), a.wrapping_add(1)));
+            }
+        }
+    }
+    let inside = |(x, y): (i64, i64)| {
+        let (x, y) = (x.wrapping_mul(64).wrapping_add(32), y.wrapping_mul(64).wrapping_add(32));
+        r.iter().any(|q| q.0 <= x && x <= q.2 && q.1 <= y && y <= q.3)
+    };
+    // Preserve both dropout passes, including membership of earlier dropouts.
+    // Interior membership is the union of the original closed rectangles.
+    let mut drops = std::collections::BTreeSet::new();
+    for (horizontal, a0, a1) in [(true, y0, y1), (false, x0, x1)] {
+        for a in a0..=a1 {
+            for (lo, hi) in spans(r, a.wrapping_mul(64).wrapping_add(32), horizontal) {
+                let (first, last) = (lo.wrapping_sub(32).wrapping_add(63).div_euclid(64), hi.wrapping_sub(32).div_euclid(64));
+                if first > last {
+                    hit(clause::DW_RUN_DROPOUT);
+                    let px = |b: i64| if horizontal { (b, a) } else { (a, b) };
+                    let lit = |p| inside(p) || drops.contains(&p);
+                    if lit(px(first.wrapping_sub(1))) || lit(px(first)) {
+                        continue;
+                    }
+                    let b = if horizontal {
+                        if first.wrapping_sub(1).wrapping_mul(64).wrapping_add(32) >= bx0 { first.wrapping_sub(1) } else { first }
+                    } else if first.wrapping_mul(64).wrapping_add(32) <= by1 {
+                        first
+                    } else {
+                        first.wrapping_sub(1)
+                    };
+                    let (x, y) = px(b);
+                    drops.insert((x, y));
+                    cover(&mut bounds, (x, y, x.wrapping_add(1), y.wrapping_add(1)));
+                }
+            }
+        }
+    }
+    bounds
+}
+
 /// the black box of glyph `gid` at `ppem` with its origin at (0, 0), in samples of an nx by ny
 /// grid (x0, y0, x1, y1: the lit samples' columns x0..x1 and rows y0..y1, y down); None when
 /// nothing is lit
 pub fn black_box(p: &Parsed, ppem: i64, gid: u16, nx: i64, ny: i64) -> Res<Option<(i64, i64, i64, i64)>> {
     let g = Grid { nx, ny, qx: 0, qy: 0 };
+    let glyphs = rects(p, ppem, g, Scale::Direct, 0, 0, &[(gid, 0)]);
+    if glyphs.iter().all(|r| bounds_supported(r)) {
+        let mut bounds = None;
+        for r in &glyphs {
+            if let Some(b) = aliased_bounds(r) {
+                cover(&mut bounds, b);
+            }
+        }
+        return Ok(bounds);
+    }
     let mut lit = std::collections::BTreeSet::new();
-    for r in rects(p, ppem, g, Scale::Direct, 0, 0, &[(gid, 0)]) {
+    for r in glyphs {
         lit.extend(aliased(&r, Dropout::On)?);
     }
     let xs = lit.iter().map(|q| q.0);
@@ -417,4 +505,57 @@ pub fn black_box(p: &Parsed, ppem: i64, gid: u16, nx: i64, ny: i64) -> Res<Optio
         (Some(x0), Some(y0), Some(x1), Some(y1)) => Some((x0, y0, x1 + 1, y1 + 1)),
         _ => None,
     })
+}
+
+#[cfg(test)]
+mod black_box_tests {
+    use super::*;
+
+    fn check(r: &[Bounds]) {
+        assert!(bounds_supported(r));
+        let _ = crate::spec::take();
+        let lit = aliased(r, Dropout::On).unwrap();
+        let want_hits = crate::spec::take();
+        let want = match (lit.iter().map(|p| p.0).min(), lit.iter().map(|p| p.1).min(),
+                          lit.iter().map(|p| p.0).max(), lit.iter().map(|p| p.1).max()) {
+            (Some(x0), Some(y0), Some(x1), Some(y1)) => Some((x0, y0, x1.saturating_add(1), y1.saturating_add(1))),
+            _ => None,
+        };
+        assert_eq!(aliased_bounds(r), want, "{r:?}");
+        assert_eq!(crate::spec::take(), want_hits, "{r:?}");
+    }
+
+    #[test]
+    fn sparse_black_box_matches_materialized_samples_and_hits() {
+        check(&[]);
+        let coords = [-129, -96, -64, -33, -32, -31, 0, 31, 32, 33, 64, 96, 129];
+        for &x0 in &coords { for &x1 in coords.iter().filter(|&&x| x >= x0) {
+            for &y0 in &coords { for &y1 in coords.iter().filter(|&&y| y >= y0) {
+                check(&[(x0,y0,x1,y1)]);
+            }}
+        }}
+        let coords = [-33, -32, 0, 32, 33];
+        let mut rects = Vec::new();
+        for &x0 in &coords { for &x1 in coords.iter().filter(|&&x| x >= x0) {
+            for &y0 in &coords { for &y1 in coords.iter().filter(|&&y| y >= y0) {
+                rects.push((x0,y0,x1,y1));
+            }}
+        }}
+        // Ordered pairs include overlaps, duplicates, separate contours, touching
+        // centers and suppression by earlier horizontal/vertical dropout pixels.
+        for &a in &rects { for &b in &rects { check(&[a,b]); }}
+        let mut rng = crate::rng::XorShift32::new(0x4457_4242);
+        for _ in 0..4096 {
+            let mut r = Vec::new();
+            for _ in 0..3 {
+                let (x0,x1,y0,y1) = (rng.range(-192,192),rng.range(-192,192),rng.range(-192,192),rng.range(-192,192));
+                r.push((x0.min(x1),y0.min(y1),x0.max(x1),y0.max(y1)));
+            }
+            check(&r);
+        }
+        assert!(!bounds_supported(&[(1,0,0,1)]));
+        assert!(!bounds_supported(&[(0,1,1,0)]));
+        assert!(!bounds_supported(&[(0,0,i64::MAX,1)]));
+        assert!(!bounds_supported(&[(i64::MIN,0,1,1)]));
+    }
 }
