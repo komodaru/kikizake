@@ -65,6 +65,17 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_misc_api.rs": {
+        "wsprintf_formatting_execute": """
+            wsprintfA wsprintfW wvsprintfA wvsprintfW
+        """,
+        "timers_accelerators_and_thread_windows_execute": """
+            SetTimer SetCoalescableTimer KillTimer CreateAcceleratorTableW CreateAcceleratorTableA
+            CopyAcceleratorTableW CopyAcceleratorTableA DestroyAcceleratorTable LoadAcceleratorsW LoadAcceleratorsA
+            EnumThreadWindows GetDesktopWindow GetShellWindow GetForegroundWindow
+            RealGetWindowClassW RealGetWindowClassA InternalGetWindowText IsGUIThread IsHungAppWindow IsProcessDPIAware
+        """,
+    },
     "tests/windows_user32_dialog_api.rs": {
         "dialog_template_creation_and_items_execute": """
             CreateDialogIndirectParamW CreateDialogIndirectParamA CreateDialogParamW CreateDialogParamA
