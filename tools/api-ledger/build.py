@@ -1470,6 +1470,30 @@ NATIVE_API_TESTS = {
             UnDecorateSymbolName UnDecorateSymbolNameW Wow64GetThreadSelectorEntry
         """,
     },
+    "tests/windows_errorreporting_api.rs": {
+        "wer_fault_and_hang_validation_paths_genuinely_execute": """
+            ReportFault WerReportHang
+        """,
+        "wer_flags_and_store_queries_genuinely_execute": """
+            WerFreeString WerGetFlags WerSetFlags WerStoreClose WerStoreGetFirstReportKey
+            WerStoreGetNextReportKey WerStoreGetReportCount WerStoreGetSizeOnDisk WerStoreOpen
+            WerStorePurge WerStoreQueryReportMetadataV1 WerStoreQueryReportMetadataV2
+            WerStoreQueryReportMetadataV3 WerStoreUploadReport
+        """,
+        "wer_registration_lifecycle_is_genuinely_reversible": """
+            AddERExcludedApplicationA AddERExcludedApplicationW WerAddExcludedApplication
+            WerRegisterAdditionalProcess WerRegisterAppLocalDump WerRegisterCustomMetadata
+            WerRegisterExcludedMemoryBlock WerRegisterFile WerRegisterMemoryBlock
+            WerRegisterRuntimeExceptionModule WerRemoveExcludedApplication
+            WerUnregisterAdditionalProcess WerUnregisterAppLocalDump WerUnregisterCustomMetadata
+            WerUnregisterExcludedMemoryBlock WerUnregisterFile WerUnregisterMemoryBlock
+            WerUnregisterRuntimeExceptionModule
+        """,
+        "wer_report_lifecycle_genuinely_executes": """
+            WerReportAddDump WerReportAddFile WerReportCloseHandle WerReportCreate
+            WerReportSetParameter WerReportSetUIOption WerReportSubmit
+        """,
+    },
     "tests/windows_power_api.rs": {
         "power_legacy_schemes_capabilities_and_policies": """
             CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
