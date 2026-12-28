@@ -65,6 +65,16 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_dialog_api.rs": {
+        "dialog_template_creation_and_items_execute": """
+            CreateDialogIndirectParamW CreateDialogIndirectParamA CreateDialogParamW CreateDialogParamA
+            GetDialogBaseUnits DefDlgProcW DefDlgProcA DialogBoxParamW DialogBoxParamA
+            DialogBoxIndirectParamW DialogBoxIndirectParamA EndDialog
+            SetDlgItemTextW SetDlgItemTextA SetDlgItemInt GetDlgItemTextW GetDlgItemTextA GetDlgItemInt
+            GetDlgItem GetDlgCtrlID GetNextDlgGroupItem GetNextDlgTabItem MapDialogRect
+            SendDlgItemMessageW SendDlgItemMessageA
+        """,
+    },
     "tests/windows_user32_cursor_caret_api.rs": {
         "cursor_load_create_copy_and_info_execute": """
             LoadCursorW LoadCursorA LoadIconW LoadIconA CopyIcon CopyImage GetIconInfo GetIconInfoExW GetIconInfoExA
