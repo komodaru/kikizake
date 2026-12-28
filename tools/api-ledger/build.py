@@ -354,6 +354,136 @@ NATIVE_API_TESTS = {
             EvtGetObjectArraySize EvtGetObjectArrayProperty EvtGetExtendedStatus
         """,
     },
+    "tests/windows_filesystem_api.rs": {
+        "filesystem_core_io_create_read_write_lock_and_overlapped": """
+            CompareFileTime CreateFileA CreateFileW FileTimeToLocalFileTime FlushFileBuffers
+            GetFileInformationByHandle GetFileInformationByHandleEx GetFileSize GetFileSizeEx GetFileTime
+            GetFileType GetFinalPathNameByHandleA GetFinalPathNameByHandleW LockFile LockFileEx
+            OpenFile ReadFile SetEndOfFile SetFilePointer SetFilePointerEx
+            SetFileTime SetFileValidData UnlockFile UnlockFileEx WriteFile
+        """,
+        "filesystem_find_enumeration_paths_and_dos_devices": """
+            AreFileApisANSI AreShortNamesEnabled CheckNameLegalDOS8Dot3A CheckNameLegalDOS8Dot3W CreateDirectory2A
+            CreateDirectory2W CreateFile3 CreateFileW DefineDosDeviceA DefineDosDeviceW
+            DeleteFile2A DeleteFile2W FindClose FindCloseChangeNotification FindFirstChangeNotificationA
+            FindFirstChangeNotificationW FindFirstFileA FindFirstFileExA FindFirstFileExFromAppW FindFirstFileExW
+            FindFirstFileW FindNextChangeNotification FindNextFileW GetDriveTypeA GetDriveTypeW
+            GetFileInformationByName GetFullPathNameA GetFullPathNameW GetLogicalDriveStringsA GetLogicalDriveStringsW
+            GetLogicalDrives GetLongPathNameA GetLongPathNameW GetShortPathNameA GetShortPathNameW
+            GetTempFileNameA GetTempFileNameW GetTempPath2A GetTempPath2W GetTempPathA
+            GetTempPathW QueryDosDeviceA QueryDosDeviceW RemoveDirectory2A RemoveDirectory2W
+            SearchPathA SearchPathW SetFileApisToANSI SetFileApisToOEM
+        """,
+        "filesystem_copy_move_delete_directories_and_links": """
+            CopyFile2 CopyFileA CopyFileExA CopyFileExW CopyFileFromAppW
+            CopyFileW CreateDirectory2A CreateDirectory2W CreateDirectoryA CreateDirectoryExA
+            CreateDirectoryExW CreateDirectoryFromAppW CreateDirectoryW CreateFile3 CreateHardLinkA
+            CreateHardLinkW CreateSymbolicLinkA CreateSymbolicLinkW DeleteFile2A DeleteFile2W
+            DeleteFileA DeleteFileFromAppW DeleteFileW GetFileInformationByName MoveFileA
+            MoveFileExA MoveFileExW MoveFileFromAppW MoveFileW MoveFileWithProgressA
+            MoveFileWithProgressW RemoveDirectory2A RemoveDirectory2W RemoveDirectoryA RemoveDirectoryFromAppW
+            RemoveDirectoryW ReplaceFileA ReplaceFileFromAppW ReplaceFileW
+        """,
+        "filesystem_lz_compression_surface": """
+            CopyLZFile LZClose LZCopy LZDone LZInit
+            LZOpenFileA LZOpenFileW LZRead LZSeek LZStart
+        """,
+        "filesystem_attributes_version_info_and_binary_types": """
+            CreateFileW FileTimeToLocalFileTime GetBinaryTypeA GetBinaryTypeW GetCompressedFileSizeA
+            GetCompressedFileSizeW GetExpandedNameA GetExpandedNameW GetFileAttributesA GetFileAttributesExA
+            GetFileAttributesExFromAppW GetFileAttributesExW GetFileAttributesW GetFileVersionInfoA GetFileVersionInfoExW
+            GetFileVersionInfoSizeA GetFileVersionInfoSizeExA GetFileVersionInfoSizeExW GetFileVersionInfoSizeW GetFileVersionInfoW
+            LocalFileTimeToFileTime SetFileAttributesA SetFileAttributesFromAppW SetFileAttributesW SetFileInformationByHandle
+            VerFindFileA VerFindFileW VerInstallFileA VerInstallFileW VerLanguageNameA
+            VerLanguageNameW VerQueryValueA VerQueryValueW
+        """,
+        "filesystem_extended_io_scatter_gather_completion_and_ranges": """
+            CreateFileW GetFileBandwidthReservation GetFileInformationByHandle GetFileSizeEx OpenFileById
+            ReOpenFile ReadDirectoryChangesExW ReadDirectoryChangesW ReadFile ReadFileEx
+            ReadFileScatter SetFileBandwidthReservation SetFileCompletionNotificationModes SetFileIoOverlappedRange SetFileShortNameA
+            SetFileShortNameW Wow64DisableWow64FsRedirection Wow64EnableWow64FsRedirection Wow64RevertWow64FsRedirection WriteFileEx
+            WriteFileGather
+        """,
+        "filesystem_backup_streams_and_efs_encryption": """
+            AddUsersToEncryptedFile BackupRead BackupSeek BackupWrite CloseEncryptedFileRaw
+            CreateFileW DecryptFileA DecryptFileW DuplicateEncryptionInfoFile EncryptFileA
+            EncryptFileW EncryptionDisable FileEncryptionStatusA FileEncryptionStatusW FreeEncryptedFileMetadata
+            FreeEncryptionCertificateHashList GetEncryptedFileMetadata OpenEncryptedFileRawA OpenEncryptedFileRawW QueryRecoveryAgentsOnEncryptedFile
+            QueryUsersOnEncryptedFile ReadEncryptedFileRaw RemoveUsersFromEncryptedFile SetEncryptedFileMetadata SetUserFileEncryptionKey
+            SetUserFileEncryptionKeyEx WriteEncryptedFileRaw
+        """,
+        "filesystem_volumes_mountpoints_and_disk_space": """
+            CreateFileW DeleteVolumeMountPointA DeleteVolumeMountPointW FindFirstVolumeA FindFirstVolumeMountPointA
+            FindFirstVolumeMountPointW FindFirstVolumeW FindNextVolumeA FindNextVolumeMountPointA FindNextVolumeMountPointW
+            FindNextVolumeW FindVolumeClose FindVolumeMountPointClose GetDiskFreeSpaceA GetDiskFreeSpaceExA
+            GetDiskFreeSpaceExW GetDiskFreeSpaceW GetDiskSpaceInformationA GetDiskSpaceInformationW GetVolumeInformationA
+            GetVolumeInformationByHandleW GetVolumeInformationW GetVolumeNameForVolumeMountPointA GetVolumeNameForVolumeMountPointW GetVolumePathNameA
+            GetVolumePathNameW GetVolumePathNamesForVolumeNameA GetVolumePathNamesForVolumeNameW SetVolumeLabelA SetVolumeLabelW
+            SetVolumeMountPointA SetVolumeMountPointW
+        """,
+        "filesystem_streams_hardlink_names_and_transacted_io": """
+            CommitTransaction CopyFileTransactedA CopyFileTransactedW CreateDirectoryTransactedA CreateDirectoryTransactedW
+            CreateFileTransactedA CreateFileTransactedW CreateHardLinkTransactedA CreateHardLinkTransactedW CreateHardLinkW
+            CreateSymbolicLinkTransactedA CreateSymbolicLinkTransactedW CreateTransaction DeleteFileTransactedA DeleteFileTransactedW
+            FindClose FindFirstFileNameTransactedW FindFirstFileNameW FindFirstFileTransactedA FindFirstFileTransactedW
+            FindFirstStreamTransactedW FindFirstStreamW FindNextFileNameW FindNextFileW FindNextStreamW
+            GetCompressedFileSizeTransactedA GetCompressedFileSizeTransactedW GetFileAttributesTransactedA GetFileAttributesTransactedW GetFileVersionInfoExA
+            GetFileVersionInfoExW GetFileVersionInfoSizeExA GetFileVersionInfoSizeExW GetFullPathNameTransactedA GetFullPathNameTransactedW
+            GetLongPathNameTransactedA GetLongPathNameTransactedW MoveFileTransactedA MoveFileTransactedW SetFileAttributesTransactedA
+            SetFileAttributesTransactedW SetSearchPathMode
+        """,
+        "filesystem_clfs_logging_round_trip": """
+            AddLogContainer AdvanceLogBase AlignReservedLog AllocReservedLog CreateLogFile
+            CreateLogMarshallingArea DeleteLogFile DeleteLogMarshallingArea FlushLogBuffers FlushLogToLsn
+            FreeReservedLog GetLogContainerName GetLogFileInformation GetLogIoStatistics HandleLogFull
+            LogTailAdvanceFailure LsnBlockOffset LsnContainer LsnCreate LsnEqual
+            LsnGreater LsnIncrement LsnInvalid LsnLess LsnNull
+            LsnRecordSequence ReadLogRecord ReadLogRestartArea ReadNextLogRecord ReadPreviousLogRestartArea
+            ReserveAndAppendLog ReserveAndAppendLogAligned SetEndOfLog SetLogFileSizeWithPolicy TerminateReadLog
+            TruncateLog ValidateLog WriteLogRestartArea
+        """,
+        "filesystem_ioring_registered_io_round_trip": """
+            BuildIoRingCancelRequest BuildIoRingFlushFile BuildIoRingReadFile BuildIoRingRegisterBuffers BuildIoRingRegisterFileHandles
+            BuildIoRingWriteFile CloseIoRing CreateFileW CreateIoRing GetIoRingInfo
+            IsIoRingOpSupported PopIoRingCompletion QueryIoRingCapabilities SetIoRingCompletionEvent SubmitIoRing
+        """,
+        "filesystem_ktm_transaction_manager_and_enlistment_surface": """
+            AddLogContainerSet CommitTransaction CommitTransactionAsync CreateEnlistment CreateFile2
+            CreateFile2FromAppW CreateFileFromAppW CreateLogFile CreateResourceManager CreateTransaction
+            CreateTransactionManager FindClose FindFirstFileA FindNextFileA GetCurrentClockTransactionManager
+            GetEnlistmentId GetTransactionId GetTransactionInformation GetTransactionManagerId OpenEnlistment
+            OpenResourceManager OpenTransaction OpenTransactionManager OpenTransactionManagerById RemoveDirectoryTransactedA
+            RemoveDirectoryTransactedW RemoveLogContainer RemoveLogContainerSet RollbackTransaction RollbackTransactionAsync
+            SetTransactionInformation
+        """,
+        "filesystem_txf_log_clfs_archive_and_enlistment_outcomes": """
+            AddLogContainer BuildIoRingReadFileScatter BuildIoRingWriteFileGather CommitComplete CommitEnlistment
+            CommitTransaction CreateEnlistment CreateFileTransactedW CreateFileW CreateLogContainerScanContext
+            CreateLogFile CreateLogMarshallingArea CreateResourceManager CreateTransaction CreateTransactionManager
+            DeleteLogByHandle DeleteLogMarshallingArea DeregisterManageableLogClient GetEnlistmentRecoveryInformation GetLogReservationInfo
+            GetNextLogArchiveExtent GetNotificationResourceManager GetNotificationResourceManagerAsync InstallLogPolicy PrePrepareComplete
+            PrePrepareEnlistment PrepareComplete PrepareEnlistment PrepareLogArchive QueryLogPolicy
+            ReadLogArchiveMetadata ReadLogNotification ReadOnlyEnlistment RecoverEnlistment RecoverResourceManager
+            RecoverTransactionManager RegisterForLogWriteNotification RegisterManageableLogClient RemoveLogPolicy RollbackComplete
+            RollbackEnlistment RollforwardTransactionManager ScanLogContainers SetEnlistmentRecoveryInformation SetLogArchiveMode
+            SetLogArchiveTail SetResourceManagerCompletionPort SinglePhaseReject TerminateLogArchive TxfGetThreadMiniVersionForCreate
+            TxfLogCreateFileReadContext TxfLogCreateRangeReadContext TxfLogDestroyReadContext TxfLogReadRecords TxfLogRecordGetFileName
+            TxfLogRecordGetGenericType TxfReadMetadataInfo TxfSetThreadMiniVersionForCreate
+        """,
+        "filesystem_net_tape_wof_and_misc_surface": """
+            BuildIoRingReadFileScatter BuildIoRingWriteFileGather CloseAndResetLogFile CloseIoRing CreateBindLink
+            CreateFileW CreateIoRing CreateLogFile CreateTapePartition EraseTape
+            GetTapeParameters GetTapePosition GetTapeStatus NetConnectionEnum NetFileClose
+            NetFileEnum NetFileGetInfo NetServerAliasAdd NetServerAliasDel NetServerAliasEnum
+            NetSessionDel NetSessionEnum NetSessionGetInfo NetShareAdd NetShareCheck
+            NetShareDel NetShareDelEx NetShareDelSticky NetShareEnum NetShareEnumSticky
+            NetShareGetInfo NetShareSetInfo NetStatisticsGet PopIoRingCompletion PrepareTape
+            RemoveBindLink RenameTransactionManager SetTapeParameters SetTapePosition SubmitIoRing
+            WofEnumEntries WofFileEnumFiles WofGetDriverVersion WofIsExternalFile WofSetFileDataLocation
+            WofShouldCompressBinaries WofWimAddEntry WofWimEnumFiles WofWimRemoveEntry WofWimSuspendEntry
+            WofWimUpdateEntry WriteTapemark
+        """,
+    },
     "tests/windows_stations_desktops_api.rs": {
         "window_station_and_desktop_enumeration_execute": """
             EnumWindowStationsW EnumWindowStationsA GetProcessWindowStation EnumDesktopsW EnumDesktopsA
