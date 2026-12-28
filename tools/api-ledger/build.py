@@ -73,6 +73,16 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_dialog_api.rs": {
+        "dialog_template_creation_and_items_execute": """
+            CreateDialogIndirectParamW CreateDialogIndirectParamA CreateDialogParamW CreateDialogParamA
+            GetDialogBaseUnits DefDlgProcW DefDlgProcA DialogBoxParamW DialogBoxParamA
+            DialogBoxIndirectParamW DialogBoxIndirectParamA EndDialog
+            SetDlgItemTextW SetDlgItemTextA SetDlgItemInt GetDlgItemTextW GetDlgItemTextA GetDlgItemInt
+            GetDlgItem GetDlgCtrlID GetNextDlgGroupItem GetNextDlgTabItem MapDialogRect
+            SendDlgItemMessageW SendDlgItemMessageA
+        """,
+    },
     "tests/windows_filesystem_api.rs": {
         "filesystem_core_io_create_read_write_lock_and_overlapped": """
             CompareFileTime CreateFileA CreateFileW FileTimeToLocalFileTime FlushFileBuffers
