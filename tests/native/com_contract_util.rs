@@ -145,3 +145,22 @@ macro_rules! impl_com_contract_istream {
         }
     };
 }
+
+#[macro_export]
+macro_rules! impl_com_contract_result_method {
+    (fn $name:ident(&self $(, $pn:ident : $pt:ty)* ) -> $ret:ty ;) => {
+        fn $name(&self $(, $pn: $pt)*) -> $ret {
+            self.not_implemented()
+        }
+    };
+}
+
+#[macro_export]
+macro_rules! impl_com_contract_default_method {
+    (fn $name:ident(&self $(, $pn:ident : $pt:ty)* ) $(-> $ret:ty)? ;) => {
+        fn $name(&self $(, $pn: $pt)*) $(-> $ret)? {
+            self.invocations.fetch_add(1, Ordering::Relaxed);
+            Default::default()
+        }
+    };
+}
