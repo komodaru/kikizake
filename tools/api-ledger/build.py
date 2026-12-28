@@ -73,6 +73,145 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_mrm_api.rs": {
+        "mrmsupport_absence_is_machine_truth": """
+            MrmCreateConfig MrmCreateConfigInMemory MrmCreateResourceFile MrmCreateResourceFileInMemory
+            MrmCreateResourceFileWithChecksum MrmCreateResourceIndexer MrmCreateResourceIndexerFromPreviousPriData
+            MrmCreateResourceIndexerFromPreviousPriFile MrmCreateResourceIndexerFromPreviousSchemaData
+            MrmCreateResourceIndexerFromPreviousSchemaFile MrmCreateResourceIndexerWithFlags
+            MrmDestroyIndexerAndMessages MrmDumpPriDataInMemory MrmDumpPriFile MrmDumpPriFileInMemory
+            MrmFreeMemory MrmGetPriFileContentChecksum MrmIndexEmbeddedData MrmIndexFile
+            MrmIndexFileAutoQualifiers MrmIndexResourceContainerAutoQualifiers MrmIndexString
+            MrmPeekResourceIndexerMessages CreateResourceIndexer DestroyResourceIndexer
+            IndexFilePath DestroyIndexedResults
+        """,
+    },
+    "tests/windows_user32_procs_api.rs": {
+        "defwindowproc_and_callwindowproc_dispatch_execute": """
+            DefWindowProcW DefWindowProcA CallWindowProcW CallWindowProcA
+        """,
+        "mdi_frame_and_child_execute": """
+            CreateMDIWindowW CreateMDIWindowA DefMDIChildProcW DefMDIChildProcA DefFrameProcW DefFrameProcA
+        """,
+        "loadstring_and_hit_testing_execute": """
+            LoadStringW LoadStringA RealChildWindowFromPoint WindowFromPhysicalPoint
+            LogicalToPhysicalPoint PhysicalToLogicalPoint GetAltTabInfoW GetAltTabInfoA GetClassInfoExA
+        """,
+        "shell_hook_and_notifications_execute": """
+            RegisterShellHookWindow DeregisterShellHookWindow RegisterCloakedNotification
+            RegisterForTooltipDismissNotification CancelShutdown EnterMoveSizeLoop
+        """,
+        "class_longptr_and_layered_update_execute": """
+            SetClassLongPtrW SetClassLongPtrA UpdateLayeredWindow UpdateLayeredWindowIndirect
+        """,
+        "sound_sentry_toggle_roundtrip_restores_state": """
+            SoundSentry
+        """,
+    },
+    "tests/windows_user32_internals_api.rs": {
+        "intercept_and_monitor_internals_execute": """
+            IsInterceptWindow GetCurrentMonitorTopologyId InheritWindowMonitor ReportWindowContentInertia
+        """,
+        "drag_and_action_internals_execute": """
+            DragObject ApplyWindowAction ConvertToInterceptWindow ConvertPrimaryPointerToMouseDrag
+        """,
+        "touchpad_and_boost_internals_execute": """
+            RegisterTouchpadCapableThread RegisterTouchpadCapableWindow SetMaxTouchpadSensitivity
+            SetAdditionalForegroundBoostProcesses SetDebugErrorLevel
+        """,
+    },
+    "tests/windows_user32_cursor_caret_api.rs": {
+        "cursor_load_create_copy_and_info_execute": """
+            LoadCursorW LoadCursorA LoadIconW LoadIconA CopyIcon CopyImage GetIconInfo GetIconInfoExW GetIconInfoExA
+            CreateCursor DestroyCursor SetCursor GetCursor GetCursorInfo GetCursorPos GetPhysicalCursorPos
+            GetClipCursor LoadImageW LoadImageA LoadCursorFromFileW LoadCursorFromFileA
+            PrivateExtractIconsW PrivateExtractIconsA DestroyIcon
+        """,
+        "caret_lifecycle_inside_own_window_execute": """
+            CreateCaret GetCaretBlinkTime SetCaretBlinkTime SetCaretPos GetCaretPos ShowCaret HideCaret DestroyCaret
+        """,
+        "icon_creation_variants_and_drawing_execute": """
+            CreateIcon CreateIconIndirect CreateIconFromResource CreateIconFromResourceEx
+            LookupIconIdFromDirectory LookupIconIdFromDirectoryEx DrawIcon DrawIconEx ShowCursor
+            SetCursorPos SetPhysicalCursorPos SetSystemCursor ClipCursor
+        """,
+    },
+    "tests/windows_user32_message_api.rs": {
+        "post_peek_dispatch_roundtrip_execute": """
+            PostMessageW PostMessageA GetQueueStatus GetInputState PeekMessageW PeekMessageA GetMessageTime
+            GetMessagePos GetMessageExtraInfo SetMessageExtraInfo TranslateMessage DispatchMessageW DispatchMessageA
+            GetMessageW GetMessageA WaitMessage PostQuitMessage PostThreadMessageW PostThreadMessageA
+            RegisterWindowMessageW RegisterWindowMessageA
+        """,
+        "send_notify_timeout_and_callback_execute": """
+            SendMessageW SendMessageA InSendMessage InSendMessageEx SendNotifyMessageW SendNotifyMessageA
+            SendMessageTimeoutW SendMessageTimeoutA SendMessageCallbackW SendMessageCallbackA
+            SendDlgItemMessageW SendDlgItemMessageA ReplyMessage MsgWaitForMultipleObjects MsgWaitForMultipleObjectsEx
+            IsDialogMessageW IsDialogMessageA IsWow64Message TranslateAcceleratorW TranslateAcceleratorA
+            TranslateMDISysAccel ChangeWindowMessageFilter ChangeWindowMessageFilterEx SetMessageQueue
+        """,
+        "messagebox_validation_failure_paths_execute": """
+            MessageBoxA MessageBoxW MessageBoxExA MessageBoxExW MessageBoxIndirectW MessageBoxIndirectA
+        """,
+    },
+    "tests/windows_user32_menu_api.rs": {
+        "menu_creation_items_and_state_execute": """
+            CreateMenu IsMenu AppendMenuW AppendMenuA GetMenuItemCount GetMenuItemID InsertMenuW InsertMenuA
+            CheckMenuItem GetMenuState EnableMenuItem CheckMenuRadioItem SetMenuDefaultItem GetMenuDefaultItem
+            GetMenuStringW GetMenuStringA GetMenuItemInfoW GetMenuItemInfoA SetMenuItemInfoW SetMenuItemInfoA
+            InsertMenuItemW InsertMenuItemA ModifyMenuW ModifyMenuA ChangeMenuW ChangeMenuA SetMenuItemBitmaps
+            GetMenuCheckMarkDimensions GetMenuInfo SetMenuInfo RemoveMenu DeleteMenu DestroyMenu
+        """,
+        "popup_submenu_and_window_attachment_execute": """
+            CreatePopupMenu GetSubMenu SetMenu GetMenu DrawMenuBar HiliteMenuItem GetSystemMenu GetMenuBarInfo
+            GetMenuItemRect MenuItemFromPoint TrackPopupMenu TrackPopupMenuEx EndMenu
+            LoadMenuW LoadMenuA LoadMenuIndirectW LoadMenuIndirectA
+        """,
+    },
+    "tests/windows_user32_char_api.rs": {
+        "char_case_conversion_and_semantics_execute": """
+            CharLowerA CharUpperA CharLowerW CharUpperW CharLowerBuffA CharUpperBuffA CharLowerBuffW CharUpperBuffW
+            IsCharAlphaA IsCharAlphaW IsCharAlphaNumericA IsCharAlphaNumericW IsCharLowerA IsCharLowerW IsCharUpperA IsCharUpperW
+        """,
+        "char_pointer_walking_and_oem_conversion_execute": """
+            CharNextA CharNextW CharPrevA CharPrevW CharNextExA CharPrevExA
+            CharToOemA CharToOemW CharToOemBuffA CharToOemBuffW OemToCharA OemToCharW OemToCharBuffA OemToCharBuffW
+        """,
+    },
+    "tests/windows_user32_window_api.rs": {
+        "class_registration_and_creation_execute": """
+            RegisterClassExW GetClassInfoExW GetClassInfoW RegisterClassExA UnregisterClassA RegisterClassA
+            GetClassInfoA RegisterClassW UnregisterClassW CreateWindowExW CreateWindowExA IsWindow DestroyWindow
+        """,
+        "geometry_placement_and_rects_execute": """
+            GetClientRect GetWindowRect AdjustWindowRect AdjustWindowRectEx MoveWindow SetWindowPos
+            BeginDeferWindowPos DeferWindowPos EndDeferWindowPos GetWindowPlacement SetWindowPlacement
+            BringWindowToTop CascadeWindows TileWindows ArrangeIconicWindows CloseWindow IsIconic OpenIcon
+            IsZoomed ShowWindow IsWindowVisible ShowWindowAsync FlashWindow FlashWindowEx
+        """,
+        "hierarchy_enumeration_and_hit_testing_execute": """
+            GetParent IsChild GetAncestor GetTopWindow GetWindow GetLastActivePopup AnyPopup SetParent
+            EnumChildWindows EnumWindows FindWindowW FindWindowExW FindWindowExA FindWindowA WindowFromPoint
+            ChildWindowFromPoint ChildWindowFromPointEx GetDlgCtrlID GetDlgItem GetDlgItemInt GetDlgItemTextW GetDlgItemTextA
+        """,
+        "properties_text_and_info_execute": """
+            SetPropW GetPropW SetPropA GetPropA EnumPropsW EnumPropsExW EnumPropsExA EnumPropsA RemovePropW RemovePropA
+            SetWindowTextW GetWindowTextLengthW GetWindowTextW SetWindowTextA GetWindowTextLengthA GetWindowTextA
+            GetWindowModuleFileNameW GetWindowModuleFileNameA GetWindowThreadProcessId
+        """,
+        "class_window_longs_and_info_structs_execute": """
+            GetClassLongW GetClassLongA GetClassLongPtrW GetClassLongPtrA GetClassWord GetClassNameW GetClassNameA
+            GetWindowLongW GetWindowLongA SetWindowLongW SetWindowLongA SetWindowWord GetWindowWord
+            GetWindowLongPtrW GetWindowLongPtrA SetWindowLongPtrW SetWindowLongPtrA
+            GetWindowInfo GetTitleBarInfo GetGUIThreadInfo GetScrollBarInfo GetScrollInfo GetScrollPos GetScrollRange
+            SetScrollPos SetScrollInfo IsWindowUnicode IsWindowArranged GetSystemMetrics
+            GetWindowDisplayAffinity SetWindowDisplayAffinity CalculatePopupWindowPosition
+        """,
+        "thread_scoped_hooks_execute_and_unhook": """
+            SetWindowsHookExW SetWindowsHookExA UnhookWindowsHookEx SetWindowsHookW SetWindowsHookA
+            UnhookWindowsHook CallNextHookEx CallMsgFilterW CallMsgFilterA
+        """,
+    },
     "tests/windows_user32_interaction_api.rs": {
         "system_parameters_info_get_actions_execute": """
             SystemParametersInfoW SystemParametersInfoA
