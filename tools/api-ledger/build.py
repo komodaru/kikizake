@@ -73,6 +73,20 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_interaction_api.rs": {
+        "system_parameters_info_get_actions_execute": """
+            SystemParametersInfoW SystemParametersInfoA
+        """,
+        "foreground_layered_and_scroll_execute": """
+            SetForegroundWindow AllowSetForegroundWindow LockSetForegroundWindow SwitchToThisWindow
+            GetLayeredWindowAttributes SetLayeredWindowAttributes ScrollDC ScrollWindow ScrollWindowEx
+            AnimateWindow ShowOwnedPopups SetClassLongW SetClassLongA SetClassWord
+        """,
+        "device_notification_and_process_flags_execute": """
+            RegisterDeviceNotificationW RegisterDeviceNotificationA UnregisterDeviceNotification
+            DisableProcessWindowsGhosting SetProcessDPIAware GetProcessDefaultLayout SetProcessDefaultLayout
+        """,
+    },
     "tests/windows_user32_misc_api.rs": {
         "wsprintf_formatting_execute": """
             wsprintfA wsprintfW wvsprintfA wvsprintfW
