@@ -686,6 +686,13 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_system_memory_nonvolatile_api.rs": {
+        "nonvolatile_memory_token_and_flush_paths_execute": """
+            RtlDrainNonVolatileFlush RtlFillNonVolatileMemory RtlFlushNonVolatileMemory
+            RtlFlushNonVolatileMemoryRanges RtlFreeNonVolatileToken RtlGetNonVolatileToken
+            RtlWriteNonVolatileMemory
+        """,
+    },
     "tests/windows_storage_filehistory_api.rs": {
         "file_history_pipe_open_close_and_invalid_handle_error_paths_execute": """
             FhServiceBlockBackup FhServiceClosePipe FhServiceOpenPipe FhServiceReloadConfiguration
