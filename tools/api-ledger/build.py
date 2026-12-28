@@ -722,6 +722,12 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_system_subsystemforlinux_api.rs": {
+        "wsl_nonexistent_distribution_error_paths_execute": """
+            WslConfigureDistribution WslGetDistributionConfiguration WslIsDistributionRegistered
+            WslLaunch WslLaunchInteractive WslRegisterDistribution WslUnregisterDistribution
+        """,
+    },
     "tests/windows_system_tpmbaseservices_api.rs": {
         "tpm_base_service_state_changing_bindings_are_available": """
             Tbsi_Create_Windows_Key Tbsi_Revoke_Attestation
