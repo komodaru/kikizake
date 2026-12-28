@@ -422,12 +422,15 @@ fn cover(bounds: &mut Option<Bounds>, r: Bounds) {
 }
 
 fn aliased_bounds(r: &[Bounds]) -> Option<Bounds> {
+    // bounds_supported limits rect coordinates to ±2^40; scan indices and
+    // their neighbors are at most 2^34 + 2 in magnitude. All sample-center
+    // and endpoint arithmetic fits i64, so these operations cannot wrap.
     let (mut y0, mut y1, mut x0, mut x1) = (i64::MAX, i64::MIN, i64::MAX, i64::MIN);
     for q in r {
-        x0 = x0.min(q.0.div_euclid(64) - 1);
-        x1 = x1.max(q.2.div_euclid(64) + 1);
-        y0 = y0.min(q.1.div_euclid(64) - 1);
-        y1 = y1.max(q.3.div_euclid(64) + 1);
+        x0 = x0.min(q.0.div_euclid(64).wrapping_sub(1));
+        x1 = x1.max(q.2.div_euclid(64).wrapping_add(1));
+        y0 = y0.min(q.1.div_euclid(64).wrapping_sub(1));
+        y1 = y1.max(q.3.div_euclid(64).wrapping_add(1));
     }
     let bx0 = r.iter().map(|q| q.0).min().unwrap_or(0);
     let by1 = r.iter().map(|q| q.3).max().unwrap_or(0);
@@ -435,15 +438,15 @@ fn aliased_bounds(r: &[Bounds]) -> Option<Bounds> {
     // Every interior span is contiguous: its endpoints determine its bounds.
     // The original scan tests closed rectangles at the sample centers.
     for a in y0..=y1 {
-        for (lo, hi) in spans(r, a * 64 + 32, true) {
-            let (first, last) = ((lo - 32 + 63).div_euclid(64), (hi - 32).div_euclid(64));
+        for (lo, hi) in spans(r, a.wrapping_mul(64).wrapping_add(32), true) {
+            let (first, last) = (lo.wrapping_sub(32).wrapping_add(63).div_euclid(64), hi.wrapping_sub(32).div_euclid(64));
             if first <= last {
-                cover(&mut bounds, (first, a, last + 1, a + 1));
+                cover(&mut bounds, (first, a, last.wrapping_add(1), a.wrapping_add(1)));
             }
         }
     }
     let inside = |(x, y): (i64, i64)| {
-        let (x, y) = (x * 64 + 32, y * 64 + 32);
+        let (x, y) = (x.wrapping_mul(64).wrapping_add(32), y.wrapping_mul(64).wrapping_add(32));
         r.iter().any(|q| q.0 <= x && x <= q.2 && q.1 <= y && y <= q.3)
     };
     // Preserve both dropout passes, including membership of earlier dropouts.
@@ -451,25 +454,25 @@ fn aliased_bounds(r: &[Bounds]) -> Option<Bounds> {
     let mut drops = std::collections::BTreeSet::new();
     for (horizontal, a0, a1) in [(true, y0, y1), (false, x0, x1)] {
         for a in a0..=a1 {
-            for (lo, hi) in spans(r, a * 64 + 32, horizontal) {
-                let (first, last) = ((lo - 32 + 63).div_euclid(64), (hi - 32).div_euclid(64));
+            for (lo, hi) in spans(r, a.wrapping_mul(64).wrapping_add(32), horizontal) {
+                let (first, last) = (lo.wrapping_sub(32).wrapping_add(63).div_euclid(64), hi.wrapping_sub(32).div_euclid(64));
                 if first > last {
                     hit(clause::DW_RUN_DROPOUT);
                     let px = |b: i64| if horizontal { (b, a) } else { (a, b) };
                     let lit = |p| inside(p) || drops.contains(&p);
-                    if lit(px(first - 1)) || lit(px(first)) {
+                    if lit(px(first.wrapping_sub(1))) || lit(px(first)) {
                         continue;
                     }
                     let b = if horizontal {
-                        if (first - 1) * 64 + 32 >= bx0 { first - 1 } else { first }
-                    } else if first * 64 + 32 <= by1 {
+                        if first.wrapping_sub(1).wrapping_mul(64).wrapping_add(32) >= bx0 { first.wrapping_sub(1) } else { first }
+                    } else if first.wrapping_mul(64).wrapping_add(32) <= by1 {
                         first
                     } else {
-                        first - 1
+                        first.wrapping_sub(1)
                     };
                     let (x, y) = px(b);
                     drops.insert((x, y));
-                    cover(&mut bounds, (x, y, x + 1, y + 1));
+                    cover(&mut bounds, (x, y, x.wrapping_add(1), y.wrapping_add(1)));
                 }
             }
         }
@@ -515,7 +518,7 @@ mod black_box_tests {
         let want_hits = crate::spec::take();
         let want = match (lit.iter().map(|p| p.0).min(), lit.iter().map(|p| p.1).min(),
                           lit.iter().map(|p| p.0).max(), lit.iter().map(|p| p.1).max()) {
-            (Some(x0), Some(y0), Some(x1), Some(y1)) => Some((x0, y0, x1 + 1, y1 + 1)),
+            (Some(x0), Some(y0), Some(x1), Some(y1)) => Some((x0, y0, x1.saturating_add(1), y1.saturating_add(1))),
             _ => None,
         };
         assert_eq!(aliased_bounds(r), want, "{r:?}");
