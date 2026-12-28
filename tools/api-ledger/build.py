@@ -73,6 +73,58 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_performance_api.rs": {
+        "loadperf_and_registry_mutation_surface_validation": """
+            BackupPerfRegistryToFileW InstallPerfDllA InstallPerfDllW LoadPerfCounterTextStringsA LoadPerfCounterTextStringsW
+            PdhSetDefaultRealTimeDataSource RestorePerfRegistryFromFileW SetServiceAsTrustedA SetServiceAsTrustedW UnloadPerfCounterTextStringsA
+            UnloadPerfCounterTextStringsW UpdatePerfNameFilesA UpdatePerfNameFilesW
+        """,
+        "pdh_dialog_and_selectdatasource_validation_surface": """
+            PdhBrowseCountersA PdhBrowseCountersHA PdhBrowseCountersHW PdhBrowseCountersW PdhSelectDataSourceA
+            PdhSelectDataSourceW
+        """,
+        "pdh_enumeration_and_collection_variants_genuinely_execute": """
+            PdhAddCounterA PdhAddCounterW PdhAddEnglishCounterA PdhCalculateCounterFromRawValue PdhCollectQueryDataEx
+            PdhCollectQueryDataWithTime PdhComputeCounterStatistics PdhConnectMachineA PdhConnectMachineW PdhEnumMachinesA
+            PdhEnumMachinesW PdhEnumObjectItemsA PdhEnumObjectItemsW PdhEnumObjectsA PdhEnumObjectsW
+            PdhFormatFromRawValue PdhSetQueryTimeRange
+        """,
+        "pdh_log_write_read_round_trip_genuinely_executes": """
+            PdhBindInputDataSourceA PdhBindInputDataSourceW PdhCloseLog PdhEnumMachinesHA PdhEnumMachinesHW
+            PdhEnumObjectItemsHA PdhEnumObjectItemsHW PdhEnumObjectsHA PdhEnumObjectsHW PdhExpandWildCardPathHA
+            PdhExpandWildCardPathHW PdhGetDataSourceTimeRangeH PdhGetDefaultPerfCounterHA PdhGetDefaultPerfCounterHW PdhGetDefaultPerfObjectHA
+            PdhGetDefaultPerfObjectHW PdhGetLogFileSize PdhGetLogSetGUID PdhOpenLogA PdhOpenLogW
+            PdhOpenQueryH PdhReadRawLogRecord PdhSetLogSetRunID PdhUpdateLogA PdhUpdateLogFileCatalog
+            PdhUpdateLogW
+        """,
+        "pdh_misc_defaults_arrays_and_validation_surface": """
+            PdhCreateSQLTablesA PdhCreateSQLTablesW PdhEnumLogSetNamesA PdhEnumLogSetNamesW PdhExpandCounterPathA
+            PdhExpandWildCardPathA PdhExpandWildCardPathW PdhGetCounterInfoA PdhGetCounterTimeBase PdhGetDataSourceTimeRangeA
+            PdhGetDataSourceTimeRangeW PdhGetDefaultPerfCounterA PdhGetDefaultPerfCounterW PdhGetDefaultPerfObjectA PdhGetDefaultPerfObjectW
+            PdhGetFormattedCounterArrayA PdhGetFormattedCounterArrayW PdhGetRawCounterArrayA PdhGetRawCounterArrayW PdhLookupPerfIndexByNameA
+            PdhLookupPerfNameByIndexA PdhMakeCounterPathA PdhParseCounterPathA PdhParseInstanceNameA PdhParseInstanceNameW
+            PdhSetCounterScaleFactor PdhValidatePathA PdhValidatePathExA PdhValidatePathExW PdhVerifySQLDBA
+            PdhVerifySQLDBW
+        """,
+        "pdh_path_and_lookup_machinery_genuinely_executes": """
+            PdhExpandCounterPathW PdhGetDllVersion PdhLookupPerfIndexByNameW PdhLookupPerfNameByIndexW PdhMakeCounterPathW
+            PdhParseCounterPathW PdhValidatePathW
+        """,
+        "pdh_query_collects_live_counter_data_genuinely": """
+            PdhAddEnglishCounterW PdhCloseQuery PdhCollectQueryData PdhGetCounterInfoW PdhGetFormattedCounterValue
+            PdhGetRawCounterValue PdhIsRealTimeQuery PdhOpenQueryA PdhOpenQueryW PdhRemoveCounter
+        """,
+        "perf_provider_consumer_round_trip_genuinely_executes": """
+            PerfAddCounters PerfCloseQueryHandle PerfCreateInstance PerfDecrementULongCounterValue PerfDecrementULongLongCounterValue
+            PerfDeleteCounters PerfDeleteInstance PerfEnumerateCounterSet PerfEnumerateCounterSetInstances PerfIncrementULongCounterValue
+            PerfIncrementULongLongCounterValue PerfOpenQueryHandle PerfQueryCounterData PerfQueryCounterInfo PerfQueryCounterSetRegistrationInfo
+            PerfQueryInstance PerfSetCounterRefValue PerfSetCounterSetInfo PerfSetULongCounterValue PerfSetULongLongCounterValue
+            PerfStartProvider PerfStartProviderEx PerfStopProvider
+        """,
+        "qpc_qpf_genuinely_count": """
+            QueryPerformanceCounter QueryPerformanceFrequency
+        """,
+    },
     "tests/windows_msmq_api.rs": {
         "msmq_surface_is_genuinely_absent_on_this_machine": """
             MQADsPathToFormatName MQBeginTransaction MQCloseCursor MQCloseQueue MQCreateCursor
