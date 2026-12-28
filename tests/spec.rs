@@ -257,17 +257,70 @@ fn settled_laws_reach_the_implementation() {
 #[test]
 fn clauses_have_their_evidence() {
     let dir = std::env::var_os("KIKIZAKE_GOLDEN").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("golden"));
-    let t = kikizake::trace::trace(&dir).unwrap();
+    let scan = kikizake::trace::scan(&dir).unwrap();
     let learn = kikizake::trace::learn();
     let none = kikizake::trace::Evidence::default();
     let mut bad = Vec::new();
     for c in spec::clauses() {
-        let g = kikizake::trace::gaps(&c, t.get(&c.id).unwrap_or(&none), &learn);
+        let g = kikizake::trace::gaps(&c, scan.clauses.get(&c.id).unwrap_or(&none), &learn);
         if !g.is_empty() {
             bad.push(format!("{} ({}, spec/{}.txt): {}", c.id, c.status, c.file, g.join("; ")));
         }
     }
     assert!(bad.is_empty(), "{} clauses lack evidence:\n{}", bad.len(), bad.join("\n"));
+    // CI can reuse this very scan for the report, but only after all evidence checks passed.
+    if let Some(path) = std::env::var_os("KIKIZAKE_COVERAGE_OUTPUT").filter(|p| !p.is_empty()) {
+        let path = std::path::PathBuf::from(path);
+        let md = kikizake::trace::coverage_from_scan(&scan);
+        if let Err(e) = publish_coverage_report(&path, &md) {
+            eprintln!("coverage report not reused: {e}");
+        }
+    }
+}
+
+/// Write a complete report before making it available to the CI summary.
+fn publish_coverage_report(path: &std::path::Path, report: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut name = path.as_os_str().to_os_string();
+    name.push(".tmp");
+    let temp = std::path::PathBuf::from(name);
+    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+    let result = file.write_all(report.as_bytes());
+    drop(file);
+    let result = result.and_then(|()| std::fs::rename(&temp, path));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    result
+}
+
+#[test]
+fn coverage_render_preserves_scan_rows_and_publishes_exact_bytes() {
+    use kikizake::trace::{coverage_from_scan, Scan, SuiteReport};
+    let scan = Scan {
+        suites: vec![
+            SuiteReport { suite: "first".into(), arch: 32, cases: 2, same: 2, ..Default::default() },
+            SuiteReport { suite: "second".into(), arch: 64, cases: 5, same: 2, differ: 1, unmodeled: 1, unanswered: 1 },
+            SuiteReport { suite: "third".into(), arch: 32, cases: 1, unanswered: 1, ..Default::default() },
+        ],
+        ..Default::default()
+    };
+    let md = coverage_from_scan(&scan);
+    assert!(md.starts_with("# Coverage\n\n## Models against Windows\n\n**4 of 6 cases (66.6%) as Windows answered** across 2 suite recordings, 1 of them without a single difference."));
+    assert!(md.contains("| first | 32 | 2 | 2 | 0 | 0 | 0 |\n| second | 64 | 5 | 2 | 1 | 1 | 1 |\n| third | 32 | 1 | 0 | 0 | 0 | 1 |\n"));
+    let dir = std::env::temp_dir().join(format!("kikizake-coverage-report-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("coverage.md");
+    publish_coverage_report(&path, &md).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap().as_slice(), md.as_bytes());
+    assert!(!dir.join("coverage.md.tmp").exists());
+    let blocked = dir.join("blocked.md");
+    let temp = dir.join("blocked.md.tmp");
+    std::fs::write(&temp, b"keep").unwrap();
+    assert!(publish_coverage_report(&blocked, &md).is_err());
+    assert!(!blocked.exists());
+    assert_eq!(std::fs::read(&temp).unwrap().as_slice(), b"keep");
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 /// nothing is left unresolved: every clause open (not modelled), assumed (not settled) or
