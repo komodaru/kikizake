@@ -1470,6 +1470,49 @@ NATIVE_API_TESTS = {
             UnDecorateSymbolName UnDecorateSymbolNameW Wow64GetThreadSelectorEntry
         """,
     },
+    "tests/windows_credentials_api.rs": {
+        "cred_domain_target_info_and_sso_surface": """
+            CredGetTargetInfoA CredGetTargetInfoW CredReadDomainCredentialsA CredReadDomainCredentialsW CredUICmdLinePromptForCredentialsA
+            CredUICmdLinePromptForCredentialsW CredUIConfirmCredentialsA CredUIConfirmCredentialsW CredUIReadSSOCredW CredUIStoreSSOCredW
+            CredWriteDomainCredentialsA CredWriteDomainCredentialsW
+        """,
+        "cred_marshal_protect_pack_and_parse_round_trips": """
+            CredGetSessionTypes CredIsMarshaledCredentialA CredIsMarshaledCredentialW CredIsProtectedA CredIsProtectedW
+            CredMarshalCredentialA CredMarshalCredentialW CredPackAuthenticationBufferA CredPackAuthenticationBufferW CredProtectA
+            CredProtectW CredUIParseUserNameA CredUIParseUserNameW CredUnPackAuthenticationBufferA CredUnPackAuthenticationBufferW
+            CredUnmarshalCredentialA CredUnmarshalCredentialW CredUnprotectA CredUnprotectW
+        """,
+        "cred_store_write_read_rename_delete_round_trips_genuinely": """
+            CredDeleteA CredDeleteW CredEnumerateA CredEnumerateW CredFindBestCredentialA
+            CredFindBestCredentialW CredFree CredReadA CredReadW CredRenameA
+            CredRenameW CredWriteA CredWriteW
+        """,
+        "credui_dialog_validation_truths": """
+            CredUIPromptForCredentialsA CredUIPromptForCredentialsW CredUIPromptForWindowsCredentialsA CredUIPromptForWindowsCredentialsW
+        """,
+        "key_credential_manager_information_queries": """
+            KeyCredentialManagerFreeInformation KeyCredentialManagerGetInformation KeyCredentialManagerGetOperationErrorStates KeyCredentialManagerShowUIOperation
+        """,
+        "scard_dialog_validation_surface": """
+            GetOpenCardNameA GetOpenCardNameW SCardDlgExtendedError SCardUIDlgSelectCardA SCardUIDlgSelectCardW
+        """,
+        "scard_no_service_validation_truths": """
+            SCardAccessStartedEvent SCardAddReaderToGroupA SCardAddReaderToGroupW SCardAudit SCardBeginTransaction
+            SCardCancel SCardConnectA SCardConnectW SCardControl SCardDisconnect
+            SCardEndTransaction SCardEstablishContext SCardForgetCardTypeA SCardForgetCardTypeW SCardForgetReaderA
+            SCardForgetReaderGroupA SCardForgetReaderGroupW SCardForgetReaderW SCardFreeMemory SCardGetAttrib
+            SCardGetCardTypeProviderNameA SCardGetCardTypeProviderNameW SCardGetDeviceTypeIdA SCardGetDeviceTypeIdW SCardGetProviderIdA
+            SCardGetProviderIdW SCardGetReaderDeviceInstanceIdA SCardGetReaderDeviceInstanceIdW SCardGetReaderIconA SCardGetReaderIconW
+            SCardGetStatusChangeA SCardGetStatusChangeW SCardGetTransmitCount SCardIntroduceCardTypeA SCardIntroduceCardTypeW
+            SCardIntroduceReaderA SCardIntroduceReaderGroupA SCardIntroduceReaderGroupW SCardIntroduceReaderW SCardIsValidContext
+            SCardListCardsA SCardListCardsW SCardListInterfacesA SCardListInterfacesW SCardListReaderGroupsA
+            SCardListReaderGroupsW SCardListReadersA SCardListReadersW SCardListReadersWithDeviceInstanceIdA SCardListReadersWithDeviceInstanceIdW
+            SCardLocateCardsA SCardLocateCardsByATRA SCardLocateCardsByATRW SCardLocateCardsW SCardReadCacheA
+            SCardReadCacheW SCardReconnect SCardReleaseContext SCardReleaseStartedEvent SCardRemoveReaderFromGroupA
+            SCardRemoveReaderFromGroupW SCardSetAttrib SCardSetCardTypeProviderNameA SCardSetCardTypeProviderNameW SCardState
+            SCardStatusA SCardStatusW SCardTransmit SCardWriteCacheA SCardWriteCacheW
+        """,
+    },
     "tests/windows_errorreporting_api.rs": {
         "wer_fault_and_hang_validation_paths_genuinely_execute": """
             ReportFault WerReportHang
