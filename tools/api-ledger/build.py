@@ -686,6 +686,21 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_storage_filehistory_api.rs": {
+        "file_history_pipe_open_close_and_invalid_handle_error_paths_execute": """
+            FhServiceBlockBackup FhServiceClosePipe FhServiceOpenPipe FhServiceReloadConfiguration
+            FhServiceStartBackup FhServiceStopBackup FhServiceUnblockBackup
+        """,
+    },
+    "tests/windows_devices_devicequery_api.rs": {
+        "device_query_objects_properties_and_query_lifetimes_execute": """
+            DevCloseObjectQuery DevCreateObjectQuery DevCreateObjectQueryEx
+            DevCreateObjectQueryFromId DevCreateObjectQueryFromIdEx
+            DevCreateObjectQueryFromIds DevCreateObjectQueryFromIdsEx DevFindProperty
+            DevFreeObjectProperties DevFreeObjects DevGetObjectProperties
+            DevGetObjectPropertiesEx DevGetObjects DevGetObjectsEx
+        """,
+    },
     "tests/windows_devices_serialcommunication_api.rs": {
         "com_database_open_usage_and_invalid_handle_error_paths_execute": """
             ComDBClaimNextFreePort ComDBClaimPort ComDBClose ComDBGetCurrentPortUsage
