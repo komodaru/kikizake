@@ -1513,6 +1513,17 @@ NATIVE_API_TESTS = {
             SCardStatusA SCardStatusW SCardTransmit SCardWriteCacheA SCardWriteCacheW
         """,
     },
+    "tests/windows_msmq_api.rs": {
+        "msmq_surface_is_genuinely_absent_on_this_machine": """
+            MQADsPathToFormatName MQBeginTransaction MQCloseCursor MQCloseQueue MQCreateCursor
+            MQCreateQueue MQDeleteQueue MQFreeMemory MQFreeSecurityContext MQGetMachineProperties
+            MQGetOverlappedResult MQGetPrivateComputerInformation MQGetQueueProperties MQGetQueueSecurity MQGetSecurityContext
+            MQGetSecurityContextEx MQHandleToFormatName MQInstanceToFormatName MQLocateBegin MQLocateEnd
+            MQLocateNext MQMarkMessageRejected MQMgmtAction MQMgmtGetInfo MQMoveMessage
+            MQOpenQueue MQPathNameToFormatName MQPurgeQueue MQReceiveMessage MQReceiveMessageByLookupId
+            MQRegisterCertificate MQSendMessage MQSetQueueProperties MQSetQueueSecurity
+        """,
+    },
     "tests/windows_errorreporting_api.rs": {
         "wer_fault_and_hang_validation_paths_genuinely_execute": """
             ReportFault WerReportHang
