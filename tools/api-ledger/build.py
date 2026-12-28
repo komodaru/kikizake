@@ -8736,6 +8736,1147 @@ NATIVE_API_TESTS = {
             ITransportSettingsInternal_ApplySetting ITransportSettingsInternal_QuerySetting
         """,
     },
+    "tests/windows_ui_shell_com_contracts_api.rs": {
+        "shell_com_contract_vtables_dispatch_all_methods": """
+            CIE4ConnectionPoint_DoInvokeIE4 CIE4ConnectionPoint_DoInvokePIDLIE4
+            IConnectionPoint_GetConnectionInterface IConnectionPoint_GetConnectionPointContainer IConnectionPoint_Advise IConnectionPoint_Unadvise IConnectionPoint_EnumConnections
+            DFConstraint_get_Name DFConstraint_get_Value
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            Folder_get_Title Folder_get_Application Folder_get_Parent Folder_get_ParentFolder Folder_Items Folder_ParseName Folder_NewFolder Folder_MoveHere Folder_CopyHere Folder_GetDetailsOf
+            Folder2_get_Self Folder2_get_OfflineStatus Folder2_Synchronize Folder2_get_HaveToShowWebViewBarricade Folder2_DismissedWebViewBarricade
+            Folder3_get_ShowWebViewBarricade Folder3_put_ShowWebViewBarricade
+            FolderItem_get_Application FolderItem_get_Parent FolderItem_get_Name FolderItem_put_Name FolderItem_get_Path FolderItem_get_GetLink FolderItem_get_GetFolder FolderItem_get_IsLink FolderItem_get_IsFolder FolderItem_get_IsFileSystem FolderItem_get_IsBrowsable FolderItem_get_ModifyDate FolderItem_put_ModifyDate FolderItem_get_Size FolderItem_get_Type FolderItem_Verbs FolderItem_InvokeVerb
+            FolderItem2_InvokeVerbEx FolderItem2_ExtendedProperty
+            FolderItemVerb_get_Application FolderItemVerb_get_Parent FolderItemVerb_get_Name FolderItemVerb_DoIt
+            FolderItemVerbs_get_Count FolderItemVerbs_get_Application FolderItemVerbs_get_Parent FolderItemVerbs_Item FolderItemVerbs__NewEnum
+            FolderItems_get_Count FolderItems_get_Application FolderItems_get_Parent FolderItems_Item FolderItems__NewEnum
+            FolderItems2_InvokeVerbEx
+            FolderItems3_Filter FolderItems3_get_Verbs
+            IACList_Expand
+            IACList2_SetOptions IACList2_GetOptions
+            IAccessibilityDockingService_GetAvailableSize IAccessibilityDockingService_DockWindow IAccessibilityDockingService_UndockWindow
+            IAccessibilityDockingServiceCallback_Undocked
+            IAccessibleObject_SetAccessibleName
+            IActionProgress_Begin IActionProgress_UpdateProgress IActionProgress_UpdateText IActionProgress_QueryCancel IActionProgress_ResetCancel IActionProgress_End
+            IActionProgressDialog_Initialize IActionProgressDialog_Stop
+            IAppActivationUIInfo_GetMonitor IAppActivationUIInfo_GetInvokePoint IAppActivationUIInfo_GetShowCommand IAppActivationUIInfo_GetShowUI IAppActivationUIInfo_GetKeyState
+            IAppPublisher_GetNumberOfCategories IAppPublisher_GetCategories IAppPublisher_GetNumberOfApps IAppPublisher_EnumApps
+            IAppVisibility_GetAppVisibilityOnMonitor IAppVisibility_IsLauncherVisible IAppVisibility_Advise IAppVisibility_Unadvise
+            IAppVisibilityEvents_AppVisibilityOnMonitorChanged IAppVisibilityEvents_LauncherVisibilityChange
+            IApplicationActivationManager_ActivateApplication IApplicationActivationManager_ActivateForFile IApplicationActivationManager_ActivateForProtocol
+            IApplicationAssociationRegistration_QueryCurrentDefault IApplicationAssociationRegistration_QueryAppIsDefault IApplicationAssociationRegistration_QueryAppIsDefaultAll IApplicationAssociationRegistration_SetAppAsDefault IApplicationAssociationRegistration_SetAppAsDefaultAll IApplicationAssociationRegistration_ClearUserAssociations
+            IApplicationAssociationRegistrationUI_LaunchAdvancedAssociationUI
+            IApplicationDesignModeSettings_SetNativeDisplaySize IApplicationDesignModeSettings_SetScaleFactor IApplicationDesignModeSettings_SetApplicationViewState IApplicationDesignModeSettings_ComputeApplicationSize IApplicationDesignModeSettings_IsApplicationViewStateSupported IApplicationDesignModeSettings_TriggerEdgeGesture
+            IApplicationDesignModeSettings2_SetNativeDisplayOrientation IApplicationDesignModeSettings2_SetApplicationViewOrientation IApplicationDesignModeSettings2_SetAdjacentDisplayEdges IApplicationDesignModeSettings2_SetIsOnLockScreen IApplicationDesignModeSettings2_SetApplicationViewMinWidth IApplicationDesignModeSettings2_GetApplicationSizeBounds IApplicationDesignModeSettings2_GetApplicationViewOrientation
+            IApplicationDestinations_SetAppID IApplicationDestinations_RemoveDestination IApplicationDestinations_RemoveAllDestinations
+            IApplicationDocumentLists_SetAppID IApplicationDocumentLists_GetList
+            IAssocHandler_GetName IAssocHandler_GetUIName IAssocHandler_GetIconLocation IAssocHandler_IsRecommended IAssocHandler_MakeDefault IAssocHandler_Invoke IAssocHandler_CreateInvoker
+            IAssocHandlerInvoker_SupportsSelection IAssocHandlerInvoker_Invoke
+            IAttachmentExecute_SetClientTitle IAttachmentExecute_SetClientGuid IAttachmentExecute_SetLocalPath IAttachmentExecute_SetFileName IAttachmentExecute_SetSource IAttachmentExecute_SetReferrer IAttachmentExecute_CheckPolicy IAttachmentExecute_Prompt IAttachmentExecute_Save IAttachmentExecute_Execute IAttachmentExecute_SaveWithUI IAttachmentExecute_ClearClientState
+            IAutoComplete_Init IAutoComplete_Enable
+            IAutoComplete2_SetOptions IAutoComplete2_GetOptions
+            IAutoCompleteDropDown_GetDropDownStatus IAutoCompleteDropDown_ResetEnumerator
+            IBandHost_CreateBand IBandHost_SetBandAvailability IBandHost_DestroyBand
+            IBandSite_AddBand IBandSite_EnumBands IBandSite_QueryBand IBandSite_SetBandState IBandSite_RemoveBand IBandSite_GetBandObject IBandSite_SetBandSiteInfo IBandSite_GetBandSiteInfo
+            IBannerNotificationHandler_OnBannerEvent
+            IBanneredBar_SetIconSize IBanneredBar_GetIconSize IBanneredBar_SetBitmap IBanneredBar_GetBitmap
+            IBrowserFrameOptions_GetFrameOptions
+            IBrowserService_GetParentSite IBrowserService_SetTitle IBrowserService_GetTitle IBrowserService_GetOleObject IBrowserService_GetTravelLog IBrowserService_ShowControlWindow IBrowserService_IsControlWindowShown IBrowserService_IEGetDisplayName IBrowserService_IEParseDisplayName IBrowserService_DisplayParseError IBrowserService_NavigateToPidl IBrowserService_SetNavigateState IBrowserService_GetNavigateState IBrowserService_NotifyRedirect IBrowserService_UpdateWindowList IBrowserService_UpdateBackForwardState IBrowserService_SetFlags IBrowserService_GetFlags IBrowserService_CanNavigateNow IBrowserService_GetPidl IBrowserService_SetReferrer IBrowserService_GetBrowserIndex IBrowserService_GetBrowserByIndex IBrowserService_GetHistoryObject IBrowserService_SetHistoryObject IBrowserService_CacheOLEServer IBrowserService_GetSetCodePage IBrowserService_OnHttpEquiv IBrowserService_GetPalette IBrowserService_RegisterWindow
+            IBrowserService2_WndProcBS IBrowserService2_SetAsDefFolderSettings IBrowserService2_GetViewRect IBrowserService2_OnSize IBrowserService2_OnCreate IBrowserService2_OnCommand IBrowserService2_OnDestroy IBrowserService2_OnNotify IBrowserService2_OnSetFocus IBrowserService2_OnFrameWindowActivateBS IBrowserService2_ReleaseShellView IBrowserService2_ActivatePendingView IBrowserService2_CreateViewWindow IBrowserService2_CreateBrowserPropSheetExt IBrowserService2_GetViewWindow IBrowserService2_GetBaseBrowserData IBrowserService2_PutBaseBrowserData IBrowserService2_InitializeTravelLog IBrowserService2_SetTopBrowser IBrowserService2_Offline IBrowserService2_AllowViewResize IBrowserService2_SetActivateState IBrowserService2_UpdateSecureLockIcon IBrowserService2_InitializeDownloadManager IBrowserService2_InitializeTransitionSite IBrowserService2__Initialize IBrowserService2__CancelPendingNavigationAsync IBrowserService2__CancelPendingView IBrowserService2__MaySaveChanges IBrowserService2__PauseOrResumeView IBrowserService2__DisableModeless IBrowserService2__NavigateToPidl2 IBrowserService2__TryShell2Rename IBrowserService2__SwitchActivationNow IBrowserService2__ExecChildren IBrowserService2__SendChildren IBrowserService2_GetFolderSetData IBrowserService2__OnFocusChange IBrowserService2_v_ShowHideChildWindows IBrowserService2__get_itbLastFocus IBrowserService2__put_itbLastFocus IBrowserService2__UIActivateView IBrowserService2__GetViewBorderRect IBrowserService2__UpdateViewRectSize IBrowserService2__ResizeNextBorder IBrowserService2__ResizeView IBrowserService2__GetEffectiveClientArea IBrowserService2_v_GetViewStream IBrowserService2_ForwardViewMsg IBrowserService2_SetAcceleratorMenu IBrowserService2__GetToolbarCount IBrowserService2__GetToolbarItem IBrowserService2__SaveToolbars IBrowserService2__LoadToolbars IBrowserService2__CloseAndReleaseToolbars IBrowserService2_v_MayGetNextToolbarFocus IBrowserService2__ResizeNextBorderHelper IBrowserService2__FindTBar IBrowserService2__SetFocus IBrowserService2_v_MayTranslateAccelerator IBrowserService2__GetBorderDWHelper IBrowserService2_v_CheckZoneCrossing
+            IBrowserService3__PositionViewWindow IBrowserService3_IEParseDisplayNameEx
+            IBrowserService4_ActivateView IBrowserService4_SaveViewState IBrowserService4__ResizeAllBorders
+            ICDBurn_GetRecorderDriveLetter ICDBurn_Burn ICDBurn_HasRecordableDrive
+            ICDBurnExt_GetSupportedActionTypes
+            ICategorizer_GetDescription ICategorizer_GetCategory ICategorizer_GetCategoryInfo ICategorizer_CompareCategory
+            ICategoryProvider_CanCategorizeOnSCID ICategoryProvider_GetDefaultCategory ICategoryProvider_GetCategoryForSCID ICategoryProvider_EnumCategories ICategoryProvider_GetCategoryName ICategoryProvider_CreateCategory
+            IColumnManager_SetColumnInfo IColumnManager_GetColumnInfo IColumnManager_GetColumnCount IColumnManager_GetColumns IColumnManager_SetColumns
+            IColumnProvider_Initialize IColumnProvider_GetColumnInfo IColumnProvider_GetItemData
+            ICommDlgBrowser_OnDefaultCommand ICommDlgBrowser_OnStateChange ICommDlgBrowser_IncludeObject
+            ICommDlgBrowser2_Notify ICommDlgBrowser2_GetDefaultMenuText ICommDlgBrowser2_GetViewFlags
+            ICommDlgBrowser3_OnColumnClicked ICommDlgBrowser3_GetCurrentFilter ICommDlgBrowser3_OnPreViewCreated
+            IComputerInfoChangeNotify_ComputerInfoChanged
+            IConnectableCredentialProviderCredential_Connect IConnectableCredentialProviderCredential_Disconnect
+            ICredentialProviderCredential_Advise ICredentialProviderCredential_UnAdvise ICredentialProviderCredential_SetSelected ICredentialProviderCredential_SetDeselected ICredentialProviderCredential_GetFieldState ICredentialProviderCredential_GetStringValue ICredentialProviderCredential_GetBitmapValue ICredentialProviderCredential_GetCheckboxValue ICredentialProviderCredential_GetSubmitButtonValue ICredentialProviderCredential_GetComboBoxValueCount ICredentialProviderCredential_GetComboBoxValueAt ICredentialProviderCredential_SetStringValue ICredentialProviderCredential_SetCheckboxValue ICredentialProviderCredential_SetComboBoxSelectedValue ICredentialProviderCredential_CommandLinkClicked ICredentialProviderCredential_GetSerialization ICredentialProviderCredential_ReportResult
+            IContactManagerInterop_ShowContactCardForWindow
+            IContextMenu_QueryContextMenu IContextMenu_InvokeCommand IContextMenu_GetCommandString
+            IContextMenu2_HandleMenuMsg
+            IContextMenu3_HandleMenuMsg2
+            IContextMenuCB_CallBack
+            IContextMenuSite_DoContextMenuPopup
+            ICopyHookA_CopyCallback
+            ICopyHookW_CopyCallback
+            ICreateProcessInputs_GetCreateFlags ICreateProcessInputs_SetCreateFlags ICreateProcessInputs_AddCreateFlags ICreateProcessInputs_SetHotKey ICreateProcessInputs_AddStartupFlags ICreateProcessInputs_SetTitle ICreateProcessInputs_SetEnvironmentVariable
+            ICreatingProcess_OnCreating
+            ICredentialProvider_SetUsageScenario ICredentialProvider_SetSerialization ICredentialProvider_Advise ICredentialProvider_UnAdvise ICredentialProvider_GetFieldDescriptorCount ICredentialProvider_GetFieldDescriptorAt ICredentialProvider_GetCredentialCount ICredentialProvider_GetCredentialAt
+            ICredentialProviderCredential2_GetUserSid
+            ICredentialProviderCredentialEvents_SetFieldState ICredentialProviderCredentialEvents_SetFieldInteractiveState ICredentialProviderCredentialEvents_SetFieldString ICredentialProviderCredentialEvents_SetFieldCheckbox ICredentialProviderCredentialEvents_SetFieldBitmap ICredentialProviderCredentialEvents_SetFieldComboBoxSelectedItem ICredentialProviderCredentialEvents_DeleteFieldComboBoxItem ICredentialProviderCredentialEvents_AppendFieldComboBoxItem ICredentialProviderCredentialEvents_SetFieldSubmitButton ICredentialProviderCredentialEvents_OnCreatingWindow
+            ICredentialProviderCredentialEvents2_BeginFieldUpdates ICredentialProviderCredentialEvents2_EndFieldUpdates ICredentialProviderCredentialEvents2_SetFieldOptions
+            ICredentialProviderCredentialWithFieldOptions_GetFieldOptions
+            ICredentialProviderEvents_CredentialsChanged
+            ICredentialProviderFilter_Filter ICredentialProviderFilter_UpdateRemoteCredential
+            ICredentialProviderSetUserArray_SetUserArray
+            ICredentialProviderUser_GetSid ICredentialProviderUser_GetProviderID ICredentialProviderUser_GetStringValue ICredentialProviderUser_GetValue
+            ICredentialProviderUserArray_SetProviderFilter ICredentialProviderUserArray_GetAccountOptions ICredentialProviderUserArray_GetCount ICredentialProviderUserArray_GetAt
+            ICurrentWorkingDirectory_GetDirectory ICurrentWorkingDirectory_SetDirectory
+            ICustomDestinationList_SetAppID ICustomDestinationList_BeginList ICustomDestinationList_AppendCategory ICustomDestinationList_AppendKnownCategory ICustomDestinationList_AddUserTasks ICustomDestinationList_CommitList ICustomDestinationList_GetRemovedDestinations ICustomDestinationList_DeleteList ICustomDestinationList_AbortList
+            IDataObjectAsyncCapability_SetAsyncMode IDataObjectAsyncCapability_GetAsyncMode IDataObjectAsyncCapability_StartOperation IDataObjectAsyncCapability_InOperation IDataObjectAsyncCapability_EndOperation
+            IDataObjectProvider_GetDataObject IDataObjectProvider_SetDataObject
+            IDataTransferManagerInterop_GetForWindow IDataTransferManagerInterop_ShowShareUIForWindow
+            IDefaultExtractIconInit_SetFlags IDefaultExtractIconInit_SetKey IDefaultExtractIconInit_SetNormalIcon IDefaultExtractIconInit_SetOpenIcon IDefaultExtractIconInit_SetShortcutIcon IDefaultExtractIconInit_SetDefaultIcon
+            IDefaultFolderMenuInitialize_Initialize IDefaultFolderMenuInitialize_SetMenuRestrictions IDefaultFolderMenuInitialize_GetMenuRestrictions IDefaultFolderMenuInitialize_SetHandlerClsid
+            IDelegateFolder_SetItemAlloc
+            IDeskBand_GetBandInfo
+            IDockingWindow_ShowDW IDockingWindow_CloseDW IDockingWindow_ResizeBorderDW
+            IOleWindow_GetWindow IOleWindow_ContextSensitiveHelp
+            IDeskBand2_CanRenderComposited IDeskBand2_SetCompositionState IDeskBand2_GetCompositionState
+            IDeskBandInfo_GetDefaultBandWidth
+            IDeskBar_SetClient IDeskBar_GetClient IDeskBar_OnPosRectChangeDB
+            IDeskBarClient_SetDeskBarSite IDeskBarClient_SetModeDBC IDeskBarClient_UIActivateDBC IDeskBarClient_GetSize
+            IDesktopGadget_RunGadget
+            IDesktopWallpaper_SetWallpaper IDesktopWallpaper_GetWallpaper IDesktopWallpaper_GetMonitorDevicePathAt IDesktopWallpaper_GetMonitorDevicePathCount IDesktopWallpaper_GetMonitorRECT IDesktopWallpaper_SetBackgroundColor IDesktopWallpaper_GetBackgroundColor IDesktopWallpaper_SetPosition IDesktopWallpaper_GetPosition IDesktopWallpaper_SetSlideshow IDesktopWallpaper_GetSlideshow IDesktopWallpaper_SetSlideshowOptions IDesktopWallpaper_GetSlideshowOptions IDesktopWallpaper_AdvanceSlideshow IDesktopWallpaper_GetStatus IDesktopWallpaper_Enable
+            IDestinationStreamFactory_GetDestinationStream
+            IDocViewSite_OnSetTitle
+            IDockingWindowFrame_AddToolbar IDockingWindowFrame_RemoveToolbar IDockingWindowFrame_FindToolbar
+            IDockingWindowSite_GetBorderDW IDockingWindowSite_RequestBorderSpaceDW IDockingWindowSite_SetBorderSpaceDW
+            IDragSourceHelper_InitializeFromBitmap IDragSourceHelper_InitializeFromWindow
+            IDragSourceHelper2_SetFlags
+            IDropTargetHelper_DragEnter IDropTargetHelper_DragLeave IDropTargetHelper_DragOver IDropTargetHelper_Drop IDropTargetHelper_Show
+            IDynamicHWHandler_GetDynamicInfo
+            IEnumACString_NextItem IEnumACString_SetEnumOptions IEnumACString_GetEnumOptions
+            IEnumString_Next IEnumString_Skip IEnumString_Reset IEnumString_Clone
+            IEnumAssocHandlers_Next
+            IEnumExplorerCommand_Next IEnumExplorerCommand_Skip IEnumExplorerCommand_Reset IEnumExplorerCommand_Clone
+            IEnumExtraSearch_Next IEnumExtraSearch_Skip IEnumExtraSearch_Reset IEnumExtraSearch_Clone
+            IEnumFullIDList_Next IEnumFullIDList_Skip IEnumFullIDList_Reset IEnumFullIDList_Clone
+            IEnumHLITEM_Next IEnumHLITEM_Skip IEnumHLITEM_Reset IEnumHLITEM_Clone
+            IEnumIDList_Next IEnumIDList_Skip IEnumIDList_Reset IEnumIDList_Clone
+            IEnumObjects_Next IEnumObjects_Skip IEnumObjects_Reset IEnumObjects_Clone
+            IEnumPublishedApps_Next IEnumPublishedApps_Reset
+            IEnumReadyCallback_EnumReady
+            IEnumResources_Next IEnumResources_Skip IEnumResources_Reset IEnumResources_Clone
+            IEnumShellItems_Next IEnumShellItems_Skip IEnumShellItems_Reset IEnumShellItems_Clone
+            IEnumSyncMgrConflict_Next IEnumSyncMgrConflict_Skip IEnumSyncMgrConflict_Reset IEnumSyncMgrConflict_Clone
+            IEnumSyncMgrEvents_Next IEnumSyncMgrEvents_Skip IEnumSyncMgrEvents_Reset IEnumSyncMgrEvents_Clone
+            IEnumSyncMgrSyncItems_Next IEnumSyncMgrSyncItems_Skip IEnumSyncMgrSyncItems_Reset IEnumSyncMgrSyncItems_Clone
+            IEnumTravelLogEntry_Next IEnumTravelLogEntry_Skip IEnumTravelLogEntry_Reset IEnumTravelLogEntry_Clone
+            IEnumerableView_SetEnumReadyCallback IEnumerableView_CreateEnumIDListFromContents
+            IExecuteCommand_SetKeyState IExecuteCommand_SetParameters IExecuteCommand_SetPosition IExecuteCommand_SetShowWindow IExecuteCommand_SetNoShowUI IExecuteCommand_SetDirectory IExecuteCommand_Execute
+            IExecuteCommandApplicationHostEnvironment_GetValue
+            IExecuteCommandHost_GetUIMode
+            IExpDispSupport_FindConnectionPoint IExpDispSupport_OnTranslateAccelerator IExpDispSupport_OnInvoke
+            IExpDispSupportXP_FindCIE4ConnectionPoint IExpDispSupportXP_OnTranslateAccelerator IExpDispSupportXP_OnInvoke
+            IExplorerBrowser_Initialize IExplorerBrowser_Destroy IExplorerBrowser_SetRect IExplorerBrowser_SetPropertyBag IExplorerBrowser_SetEmptyText IExplorerBrowser_SetFolderSettings IExplorerBrowser_Advise IExplorerBrowser_Unadvise IExplorerBrowser_SetOptions IExplorerBrowser_GetOptions IExplorerBrowser_BrowseToIDList IExplorerBrowser_BrowseToObject IExplorerBrowser_FillFromObject IExplorerBrowser_RemoveAll IExplorerBrowser_GetCurrentView
+            IExplorerBrowserEvents_OnNavigationPending IExplorerBrowserEvents_OnViewCreated IExplorerBrowserEvents_OnNavigationComplete IExplorerBrowserEvents_OnNavigationFailed
+            IExplorerCommand_GetTitle IExplorerCommand_GetIcon IExplorerCommand_GetToolTip IExplorerCommand_GetCanonicalName IExplorerCommand_GetState IExplorerCommand_Invoke IExplorerCommand_GetFlags IExplorerCommand_EnumSubCommands
+            IExplorerCommandProvider_GetCommands IExplorerCommandProvider_GetCommand
+            IExplorerCommandState_GetState
+            IExplorerPaneVisibility_GetPaneState
+            IExtensionServices_SetAdditionalHeaders IExtensionServices_SetAuthenticateData
+            IExtractIconA_GetIconLocation IExtractIconA_Extract
+            IExtractIconW_GetIconLocation IExtractIconW_Extract
+            IExtractImage_GetLocation IExtractImage_Extract
+            IExtractImage2_GetDateStamp
+            IFileDialog_SetFileTypes IFileDialog_SetFileTypeIndex IFileDialog_GetFileTypeIndex IFileDialog_Advise IFileDialog_Unadvise IFileDialog_SetOptions IFileDialog_GetOptions IFileDialog_SetDefaultFolder IFileDialog_SetFolder IFileDialog_GetFolder IFileDialog_GetCurrentSelection IFileDialog_SetFileName IFileDialog_GetFileName IFileDialog_SetTitle IFileDialog_SetOkButtonLabel IFileDialog_SetFileNameLabel IFileDialog_GetResult IFileDialog_AddPlace IFileDialog_SetDefaultExtension IFileDialog_Close IFileDialog_SetClientGuid IFileDialog_ClearClientData IFileDialog_SetFilter
+            IModalWindow_Show
+            IFileDialog2_SetCancelButtonLabel IFileDialog2_SetNavigationRoot
+            IFileDialogControlEvents_OnItemSelected IFileDialogControlEvents_OnButtonClicked IFileDialogControlEvents_OnCheckButtonToggled IFileDialogControlEvents_OnControlActivating
+            IFileDialogCustomize_EnableOpenDropDown IFileDialogCustomize_AddMenu IFileDialogCustomize_AddPushButton IFileDialogCustomize_AddComboBox IFileDialogCustomize_AddRadioButtonList IFileDialogCustomize_AddCheckButton IFileDialogCustomize_AddEditBox IFileDialogCustomize_AddSeparator IFileDialogCustomize_AddText IFileDialogCustomize_SetControlLabel IFileDialogCustomize_GetControlState IFileDialogCustomize_SetControlState IFileDialogCustomize_GetEditBoxText IFileDialogCustomize_SetEditBoxText IFileDialogCustomize_GetCheckButtonState IFileDialogCustomize_SetCheckButtonState IFileDialogCustomize_AddControlItem IFileDialogCustomize_RemoveControlItem IFileDialogCustomize_RemoveAllControlItems IFileDialogCustomize_GetControlItemState IFileDialogCustomize_SetControlItemState IFileDialogCustomize_GetSelectedControlItem IFileDialogCustomize_SetSelectedControlItem IFileDialogCustomize_StartVisualGroup IFileDialogCustomize_EndVisualGroup IFileDialogCustomize_MakeProminent IFileDialogCustomize_SetControlItemText
+            IFileDialogEvents_OnFileOk IFileDialogEvents_OnFolderChanging IFileDialogEvents_OnFolderChange IFileDialogEvents_OnSelectionChange IFileDialogEvents_OnShareViolation IFileDialogEvents_OnTypeChange IFileDialogEvents_OnOverwrite
+            IFileIsInUse_GetAppName IFileIsInUse_GetUsage IFileIsInUse_GetCapabilities IFileIsInUse_GetSwitchToHWND IFileIsInUse_CloseFile
+            IFileOpenDialog_GetResults IFileOpenDialog_GetSelectedItems
+            IFileOperation_Advise IFileOperation_Unadvise IFileOperation_SetOperationFlags IFileOperation_SetProgressMessage IFileOperation_SetProgressDialog IFileOperation_SetProperties IFileOperation_SetOwnerWindow IFileOperation_ApplyPropertiesToItem IFileOperation_ApplyPropertiesToItems IFileOperation_RenameItem IFileOperation_RenameItems IFileOperation_MoveItem IFileOperation_MoveItems IFileOperation_CopyItem IFileOperation_CopyItems IFileOperation_DeleteItem IFileOperation_DeleteItems IFileOperation_NewItem IFileOperation_PerformOperations IFileOperation_GetAnyOperationsAborted
+            IFileOperation2_SetOperationFlags2
+            IFileOperationProgressSink_StartOperations IFileOperationProgressSink_FinishOperations IFileOperationProgressSink_PreRenameItem IFileOperationProgressSink_PostRenameItem IFileOperationProgressSink_PreMoveItem IFileOperationProgressSink_PostMoveItem IFileOperationProgressSink_PreCopyItem IFileOperationProgressSink_PostCopyItem IFileOperationProgressSink_PreDeleteItem IFileOperationProgressSink_PostDeleteItem IFileOperationProgressSink_PreNewItem IFileOperationProgressSink_PostNewItem IFileOperationProgressSink_UpdateProgress IFileOperationProgressSink_ResetTimer IFileOperationProgressSink_PauseTimer IFileOperationProgressSink_ResumeTimer
+            IFileSaveDialog_SetSaveAsItem IFileSaveDialog_SetProperties IFileSaveDialog_SetCollectedProperties IFileSaveDialog_GetProperties IFileSaveDialog_ApplyProperties
+            IFileSearchBand_SetFocus IFileSearchBand_SetSearchParameters IFileSearchBand_get_SearchID IFileSearchBand_get_Scope IFileSearchBand_get_QueryFile
+            IFileSyncMergeHandler_Merge IFileSyncMergeHandler_ShowResolveConflictUIAsync
+            IFileSystemBindData_SetFindData IFileSystemBindData_GetFindData
+            IFileSystemBindData2_SetFileID IFileSystemBindData2_GetFileID IFileSystemBindData2_SetJunctionCLSID IFileSystemBindData2_GetJunctionCLSID
+            IFolderBandPriv_SetCascade IFolderBandPriv_SetAccelerators IFolderBandPriv_SetNoIcons IFolderBandPriv_SetNoText
+            IFolderFilter_ShouldShow IFolderFilter_GetEnumFlags
+            IFolderFilterSite_SetFilter
+            IFolderView_GetCurrentViewMode IFolderView_SetCurrentViewMode IFolderView_GetFolder IFolderView_Item IFolderView_ItemCount IFolderView_Items IFolderView_GetSelectionMarkedItem IFolderView_GetFocusedItem IFolderView_GetItemPosition IFolderView_GetSpacing IFolderView_GetDefaultSpacing IFolderView_GetAutoArrange IFolderView_SelectItem IFolderView_SelectAndPositionItems
+            IFolderView2_SetGroupBy IFolderView2_GetGroupBy IFolderView2_SetViewProperty IFolderView2_GetViewProperty IFolderView2_SetTileViewProperties IFolderView2_SetExtendedTileViewProperties IFolderView2_SetText IFolderView2_SetCurrentFolderFlags IFolderView2_GetCurrentFolderFlags IFolderView2_GetSortColumnCount IFolderView2_SetSortColumns IFolderView2_GetSortColumns IFolderView2_GetItem IFolderView2_GetVisibleItem IFolderView2_GetSelectedItem IFolderView2_GetSelection IFolderView2_GetSelectionState IFolderView2_InvokeVerbOnSelection IFolderView2_SetViewModeAndIconSize IFolderView2_GetViewModeAndIconSize IFolderView2_SetGroupSubsetCount IFolderView2_GetGroupSubsetCount IFolderView2_SetRedraw IFolderView2_IsMoveInSameFolder IFolderView2_DoRename
+            IFolderViewHost_Initialize
+            IFolderViewOC_SetFolderView
+            IFolderViewOptions_SetFolderViewOptions IFolderViewOptions_GetFolderViewOptions
+            IFolderViewSettings_GetColumnPropertyList IFolderViewSettings_GetGroupByProperty IFolderViewSettings_GetViewMode IFolderViewSettings_GetIconSize IFolderViewSettings_GetFolderFlags IFolderViewSettings_GetSortColumns IFolderViewSettings_GetGroupSubsetCount
+            IFrameworkInputPane_Advise IFrameworkInputPane_AdviseWithHWND IFrameworkInputPane_Unadvise IFrameworkInputPane_Location
+            IFrameworkInputPaneHandler_Showing IFrameworkInputPaneHandler_Hiding
+            IGetServiceIds_GetServiceIds
+            IHWEventHandler_Initialize IHWEventHandler_HandleEvent IHWEventHandler_HandleEventWithContent
+            IHWEventHandler2_HandleEventWithHWND
+            IHandlerActivationHost_BeforeCoCreateInstance IHandlerActivationHost_BeforeCreateProcess
+            IHandlerInfo_GetApplicationDisplayName IHandlerInfo_GetApplicationPublisher IHandlerInfo_GetApplicationIconReference
+            IHandlerInfo2_GetApplicationId
+            IHlink_SetHlinkSite IHlink_GetHlinkSite IHlink_SetMonikerReference IHlink_GetMonikerReference IHlink_SetStringReference IHlink_GetStringReference IHlink_SetFriendlyName IHlink_GetFriendlyName IHlink_SetTargetFrameName IHlink_GetTargetFrameName IHlink_GetMiscStatus IHlink_Navigate IHlink_SetAdditionalParams IHlink_GetAdditionalParams
+            IHlinkBrowseContext_Register IHlinkBrowseContext_GetObject IHlinkBrowseContext_Revoke IHlinkBrowseContext_SetBrowseWindowInfo IHlinkBrowseContext_GetBrowseWindowInfo IHlinkBrowseContext_SetInitialHlink IHlinkBrowseContext_OnNavigateHlink IHlinkBrowseContext_UpdateHlink IHlinkBrowseContext_EnumNavigationStack IHlinkBrowseContext_QueryHlink IHlinkBrowseContext_GetHlink IHlinkBrowseContext_SetCurrentHlink IHlinkBrowseContext_Clone IHlinkBrowseContext_Close
+            IHlinkFrame_SetBrowseContext IHlinkFrame_GetBrowseContext IHlinkFrame_Navigate IHlinkFrame_OnNavigate IHlinkFrame_UpdateHlink
+            IHlinkSite_QueryService IHlinkSite_GetMoniker IHlinkSite_ReadyToNavigate IHlinkSite_OnNavigationComplete
+            IHlinkTarget_SetBrowseContext IHlinkTarget_GetBrowseContext IHlinkTarget_Navigate IHlinkTarget_GetMoniker IHlinkTarget_GetFriendlyName
+            IHomeGroup_IsMember IHomeGroup_ShowSharingWizard
+            IIOCancelInformation_SetCancelInformation IIOCancelInformation_GetCancelInformation
+            IImageRecompress_RecompressImage
+            IInitializeCommand_Initialize
+            IInitializeNetworkFolder_Initialize
+            IInitializeObject_Initialize
+            IInitializeWithBindCtx_Initialize
+            IInitializeWithItem_Initialize
+            IInitializeWithPropertyStore_Initialize
+            IInitializeWithWindow_Initialize
+            IInputObject_UIActivateIO IInputObject_HasFocusIO IInputObject_TranslateAcceleratorIO
+            IInputObject2_TranslateAcceleratorGlobal
+            IInputObjectSite_OnFocusChangeIS
+            IInputPaneAnimationCoordinator_AddAnimation
+            IInputPanelConfiguration_EnableFocusTracking
+            IInputPanelInvocationConfiguration_RequireTouchInEditControl
+            IInsertItem_InsertItem
+            IItemNameLimits_GetValidCharacters IItemNameLimits_GetMaxLength
+            IKnownFolder_GetId IKnownFolder_GetCategory IKnownFolder_GetShellItem IKnownFolder_GetPath IKnownFolder_SetPath IKnownFolder_GetIDList IKnownFolder_GetFolderType IKnownFolder_GetRedirectionCapabilities IKnownFolder_GetFolderDefinition
+            IKnownFolderManager_FolderIdFromCsidl IKnownFolderManager_FolderIdToCsidl IKnownFolderManager_GetFolderIds IKnownFolderManager_GetFolder IKnownFolderManager_GetFolderByName IKnownFolderManager_RegisterFolder IKnownFolderManager_UnregisterFolder IKnownFolderManager_FindFolderFromPath IKnownFolderManager_FindFolderFromIDList IKnownFolderManager_Redirect
+            ILaunchSourceAppUserModelId_GetAppUserModelId
+            ILaunchSourceViewSizePreference_GetSourceViewToPosition ILaunchSourceViewSizePreference_GetSourceViewSizePreference
+            ILaunchTargetMonitor_GetMonitor
+            ILaunchTargetViewSizePreference_GetTargetViewSizePreference
+            ILaunchUIContext_SetAssociatedWindow ILaunchUIContext_SetTabGroupingPreference
+            ILaunchUIContextProvider_UpdateContext
+            IMenuBand_IsMenuMessage IMenuBand_TranslateMenuMessage
+            IMenuPopup_Popup IMenuPopup_OnSelect IMenuPopup_SetSubMenu
+            INameSpaceTreeAccessible_OnGetDefaultAccessibilityAction INameSpaceTreeAccessible_OnDoDefaultAccessibilityAction INameSpaceTreeAccessible_OnGetAccessibilityRole
+            INameSpaceTreeControl_Initialize INameSpaceTreeControl_TreeAdvise INameSpaceTreeControl_TreeUnadvise INameSpaceTreeControl_AppendRoot INameSpaceTreeControl_InsertRoot INameSpaceTreeControl_RemoveRoot INameSpaceTreeControl_RemoveAllRoots INameSpaceTreeControl_GetRootItems INameSpaceTreeControl_SetItemState INameSpaceTreeControl_GetItemState INameSpaceTreeControl_GetSelectedItems INameSpaceTreeControl_GetItemCustomState INameSpaceTreeControl_SetItemCustomState INameSpaceTreeControl_EnsureItemVisible INameSpaceTreeControl_SetTheme INameSpaceTreeControl_GetNextItem INameSpaceTreeControl_HitTest INameSpaceTreeControl_GetItemRect INameSpaceTreeControl_CollapseAll
+            INameSpaceTreeControl2_SetControlStyle INameSpaceTreeControl2_GetControlStyle INameSpaceTreeControl2_SetControlStyle2 INameSpaceTreeControl2_GetControlStyle2
+            INameSpaceTreeControlCustomDraw_PrePaint INameSpaceTreeControlCustomDraw_PostPaint INameSpaceTreeControlCustomDraw_ItemPrePaint INameSpaceTreeControlCustomDraw_ItemPostPaint
+            INameSpaceTreeControlDropHandler_OnDragEnter INameSpaceTreeControlDropHandler_OnDragOver INameSpaceTreeControlDropHandler_OnDragPosition INameSpaceTreeControlDropHandler_OnDrop INameSpaceTreeControlDropHandler_OnDropPosition INameSpaceTreeControlDropHandler_OnDragLeave
+            INameSpaceTreeControlEvents_OnItemClick INameSpaceTreeControlEvents_OnPropertyItemCommit INameSpaceTreeControlEvents_OnItemStateChanging INameSpaceTreeControlEvents_OnItemStateChanged INameSpaceTreeControlEvents_OnSelectionChanged INameSpaceTreeControlEvents_OnKeyboardInput INameSpaceTreeControlEvents_OnBeforeExpand INameSpaceTreeControlEvents_OnAfterExpand INameSpaceTreeControlEvents_OnBeginLabelEdit INameSpaceTreeControlEvents_OnEndLabelEdit INameSpaceTreeControlEvents_OnGetToolTip INameSpaceTreeControlEvents_OnBeforeItemDelete INameSpaceTreeControlEvents_OnItemAdded INameSpaceTreeControlEvents_OnItemDeleted INameSpaceTreeControlEvents_OnBeforeContextMenu INameSpaceTreeControlEvents_OnAfterContextMenu INameSpaceTreeControlEvents_OnBeforeStateImageChange INameSpaceTreeControlEvents_OnGetDefaultIconIndex
+            INameSpaceTreeControlFolderCapabilities_GetFolderCapabilities
+            INamedPropertyBag_ReadPropertyNPB INamedPropertyBag_WritePropertyNPB INamedPropertyBag_RemovePropertyNPB
+            INamespaceWalk_Walk INamespaceWalk_GetIDArrayResult
+            INamespaceWalkCB_FoundItem INamespaceWalkCB_EnterFolder INamespaceWalkCB_LeaveFolder INamespaceWalkCB_InitializeProgressDialog
+            INamespaceWalkCB2_WalkComplete
+            INetworkFolderInternal_GetResourceDisplayType INetworkFolderInternal_GetIDList INetworkFolderInternal_GetProvider
+            INewMenuClient_IncludeItems INewMenuClient_SelectAndEditItem
+            INewShortcutHookA_SetReferent INewShortcutHookA_GetReferent INewShortcutHookA_SetFolder INewShortcutHookA_GetFolder INewShortcutHookA_GetName INewShortcutHookA_GetExtension
+            INewShortcutHookW_SetReferent INewShortcutHookW_GetReferent INewShortcutHookW_SetFolder INewShortcutHookW_GetFolder INewShortcutHookW_GetName INewShortcutHookW_GetExtension
+            INewWDEvents_PassportAuthenticate
+            IWebWizardHost_FinalBack IWebWizardHost_FinalNext IWebWizardHost_Cancel IWebWizardHost_put_Caption IWebWizardHost_get_Caption IWebWizardHost_put_Property IWebWizardHost_get_Property IWebWizardHost_SetWizardButtons IWebWizardHost_SetHeaderText
+            INewWindowManager_EvaluateNewWindow
+            INotifyReplica_YouAreAReplica
+            IObjMgr_Append IObjMgr_Remove
+            IObjectProvider_QueryObject
+            IObjectWithAppUserModelID_SetAppID IObjectWithAppUserModelID_GetAppID
+            IObjectWithBackReferences_RemoveBackReferences
+            IObjectWithCancelEvent_GetCancelEvent
+            IObjectWithFolderEnumMode_SetMode IObjectWithFolderEnumMode_GetMode
+            IObjectWithProgID_SetProgID IObjectWithProgID_GetProgID
+            IObjectWithSelection_SetSelection IObjectWithSelection_GetSelection
+            IOpenControlPanel_Open IOpenControlPanel_GetPath IOpenControlPanel_GetCurrentView
+            IOpenSearchSource_GetResults
+            IOperationsProgressDialog_StartProgressDialog IOperationsProgressDialog_StopProgressDialog IOperationsProgressDialog_SetOperation IOperationsProgressDialog_SetMode IOperationsProgressDialog_UpdateProgress IOperationsProgressDialog_UpdateLocations IOperationsProgressDialog_ResetTimer IOperationsProgressDialog_PauseTimer IOperationsProgressDialog_ResumeTimer IOperationsProgressDialog_GetMilliseconds IOperationsProgressDialog_GetOperationStatus
+            IPackageDebugSettings_EnableDebugging IPackageDebugSettings_DisableDebugging IPackageDebugSettings_Suspend IPackageDebugSettings_Resume IPackageDebugSettings_TerminateAllProcesses IPackageDebugSettings_SetTargetSessionId IPackageDebugSettings_EnumerateBackgroundTasks IPackageDebugSettings_ActivateBackgroundTask IPackageDebugSettings_StartServicing IPackageDebugSettings_StopServicing IPackageDebugSettings_StartSessionRedirection IPackageDebugSettings_StopSessionRedirection IPackageDebugSettings_GetPackageExecutionState IPackageDebugSettings_RegisterForPackageStateChanges IPackageDebugSettings_UnregisterForPackageStateChanges
+            IPackageDebugSettings2_EnumerateApps
+            IPackageExecutionStateChangeNotification_OnStateChanged
+            IParentAndItem_SetParentAndItem IParentAndItem_GetParentAndItem
+            IParseAndCreateItem_SetItem IParseAndCreateItem_GetItem
+            IPersistFolder_Initialize
+            IPersist_GetClassID
+            IPersistFolder2_GetCurFolder
+            IPersistFolder3_InitializeEx IPersistFolder3_GetFolderTargetInfo
+            IPersistIDList_SetIDList IPersistIDList_GetIDList
+            IPreviewHandler_SetWindow IPreviewHandler_SetRect IPreviewHandler_DoPreview IPreviewHandler_Unload IPreviewHandler_SetFocus IPreviewHandler_QueryFocus IPreviewHandler_TranslateAccelerator
+            IPreviewHandlerFrame_GetWindowContext IPreviewHandlerFrame_TranslateAccelerator
+            IPreviewHandlerVisuals_SetBackgroundColor IPreviewHandlerVisuals_SetFont IPreviewHandlerVisuals_SetTextColor
+            IPreviousVersionsInfo_AreSnapshotsAvailable
+            IProfferService_ProfferService IProfferService_RevokeService
+            IProgressDialog_StartProgressDialog IProgressDialog_StopProgressDialog IProgressDialog_SetTitle IProgressDialog_SetAnimation IProgressDialog_HasUserCancelled IProgressDialog_SetProgress IProgressDialog_SetProgress64 IProgressDialog_SetLine IProgressDialog_SetCancelMsg IProgressDialog_Timer
+            IPropertyKeyStore_GetKeyCount IPropertyKeyStore_GetKeyAt IPropertyKeyStore_AppendKey IPropertyKeyStore_DeleteKey IPropertyKeyStore_IsKeyInStore IPropertyKeyStore_RemoveKey
+            IPublishedApp_Install IPublishedApp_GetPublishedAppInfo IPublishedApp_Unschedule
+            IShellApp_GetAppInfo IShellApp_GetPossibleActions IShellApp_GetSlowAppInfo IShellApp_GetCachedSlowAppInfo IShellApp_IsInstalled
+            IPublishedApp2_Install2
+            IPublishingWizard_Initialize IPublishingWizard_GetTransferManifest
+            IWizardExtension_AddPages IWizardExtension_GetFirstPage IWizardExtension_GetLastPage
+            IQueryAssociations_Init IQueryAssociations_GetString IQueryAssociations_GetKey IQueryAssociations_GetData IQueryAssociations_GetEnum
+            IQueryCancelAutoPlay_AllowAutoPlay
+            IQueryCodePage_GetCodePage IQueryCodePage_SetCodePage
+            IQueryContinue_QueryContinue
+            IQueryContinueWithStatus_SetStatusMessage
+            IQueryInfo_GetInfoTip IQueryInfo_GetInfoFlags
+            IRegTreeItem_GetCheckState IRegTreeItem_SetCheckState
+            IRelatedItem_GetItemIDList IRelatedItem_GetItem
+            IRemoteComputer_Initialize
+            IResolveShellLink_ResolveShellLink
+            IResultsFolder_AddItem IResultsFolder_AddIDList IResultsFolder_RemoveItem IResultsFolder_RemoveIDList IResultsFolder_RemoveAll
+            IRunnableTask_Run IRunnableTask_Kill IRunnableTask_Suspend IRunnableTask_Resume IRunnableTask_IsRunning
+            IScriptErrorList_advanceError IScriptErrorList_retreatError IScriptErrorList_canAdvanceError IScriptErrorList_canRetreatError IScriptErrorList_getErrorLine IScriptErrorList_getErrorChar IScriptErrorList_getErrorCode IScriptErrorList_getErrorMsg IScriptErrorList_getErrorUrl IScriptErrorList_getAlwaysShowLockState IScriptErrorList_getDetailsPaneOpen IScriptErrorList_setDetailsPaneOpen IScriptErrorList_getPerErrorDisplay IScriptErrorList_setPerErrorDisplay
+            ISearchBoxInfo_GetCondition ISearchBoxInfo_GetText
+            ISearchContext_GetSearchUrl ISearchContext_GetSearchText ISearchContext_GetSearchStyle
+            ISearchFolderItemFactory_SetDisplayName ISearchFolderItemFactory_SetFolderTypeID ISearchFolderItemFactory_SetFolderLogicalViewMode ISearchFolderItemFactory_SetIconSize ISearchFolderItemFactory_SetVisibleColumns ISearchFolderItemFactory_SetSortColumns ISearchFolderItemFactory_SetGroupColumn ISearchFolderItemFactory_SetStacks ISearchFolderItemFactory_SetScope ISearchFolderItemFactory_SetCondition ISearchFolderItemFactory_GetShellItem ISearchFolderItemFactory_GetIDList
+            ISharedBitmap_GetSharedBitmap ISharedBitmap_GetSize ISharedBitmap_GetFormat ISharedBitmap_InitializeBitmap ISharedBitmap_Detach
+            ISharingConfigurationManager_CreateShare ISharingConfigurationManager_DeleteShare ISharingConfigurationManager_ShareExists ISharingConfigurationManager_GetSharePermissions ISharingConfigurationManager_SharePrinters ISharingConfigurationManager_StopSharingPrinters ISharingConfigurationManager_ArePrintersShared
+            IShellBrowser_InsertMenusSB IShellBrowser_SetMenuSB IShellBrowser_RemoveMenusSB IShellBrowser_SetStatusTextSB IShellBrowser_EnableModelessSB IShellBrowser_TranslateAcceleratorSB IShellBrowser_BrowseObject IShellBrowser_GetViewStateStream IShellBrowser_GetControlWindow IShellBrowser_SendControlMsg IShellBrowser_QueryActiveShellView IShellBrowser_OnViewWindowActive IShellBrowser_SetToolbarItems
+            IShellChangeNotify_OnChange
+            IShellDetails_GetDetailsOf IShellDetails_ColumnClick
+            IShellDispatch_get_Application IShellDispatch_get_Parent IShellDispatch_NameSpace IShellDispatch_BrowseForFolder IShellDispatch_Windows IShellDispatch_Open IShellDispatch_Explore IShellDispatch_MinimizeAll IShellDispatch_UndoMinimizeALL IShellDispatch_FileRun IShellDispatch_CascadeWindows IShellDispatch_TileVertically IShellDispatch_TileHorizontally IShellDispatch_ShutdownWindows IShellDispatch_Suspend IShellDispatch_EjectPC IShellDispatch_SetTime IShellDispatch_TrayProperties IShellDispatch_Help IShellDispatch_FindFiles IShellDispatch_FindComputer IShellDispatch_RefreshMenu IShellDispatch_ControlPanelItem
+            IShellDispatch2_IsRestricted IShellDispatch2_ShellExecute IShellDispatch2_FindPrinter IShellDispatch2_GetSystemInformation IShellDispatch2_ServiceStart IShellDispatch2_ServiceStop IShellDispatch2_IsServiceRunning IShellDispatch2_CanStartStopService IShellDispatch2_ShowBrowserBar
+            IShellDispatch3_AddToRecent
+            IShellDispatch4_WindowsSecurity IShellDispatch4_ToggleDesktop IShellDispatch4_ExplorerPolicy IShellDispatch4_GetSetting
+            IShellDispatch5_WindowSwitcher
+            IShellDispatch6_SearchCommand
+            IShellExtInit_Initialize
+            IShellFavoritesNameSpace_MoveSelectionUp IShellFavoritesNameSpace_MoveSelectionDown IShellFavoritesNameSpace_ResetSort IShellFavoritesNameSpace_NewFolder IShellFavoritesNameSpace_Synchronize IShellFavoritesNameSpace_Import IShellFavoritesNameSpace_Export IShellFavoritesNameSpace_InvokeContextMenuCommand IShellFavoritesNameSpace_MoveSelectionTo IShellFavoritesNameSpace_get_SubscriptionsEnabled IShellFavoritesNameSpace_CreateSubscriptionForSelection IShellFavoritesNameSpace_DeleteSubscriptionForSelection IShellFavoritesNameSpace_SetRoot
+            IShellFolder_ParseDisplayName IShellFolder_EnumObjects IShellFolder_BindToObject IShellFolder_BindToStorage IShellFolder_CompareIDs IShellFolder_CreateViewObject IShellFolder_GetAttributesOf IShellFolder_GetUIObjectOf IShellFolder_GetDisplayNameOf IShellFolder_SetNameOf
+            IShellFolder2_GetDefaultSearchGUID IShellFolder2_EnumSearches IShellFolder2_GetDefaultColumn IShellFolder2_GetDefaultColumnState IShellFolder2_GetDetailsEx IShellFolder2_GetDetailsOf IShellFolder2_MapColumnToSCID
+            IShellFolderBand_InitializeSFB IShellFolderBand_SetBandInfoSFB IShellFolderBand_GetBandInfoSFB
+            IShellFolderView_Rearrange IShellFolderView_GetArrangeParam IShellFolderView_ArrangeGrid IShellFolderView_AutoArrange IShellFolderView_GetAutoArrange IShellFolderView_AddObject IShellFolderView_GetObject IShellFolderView_RemoveObject IShellFolderView_GetObjectCount IShellFolderView_SetObjectCount IShellFolderView_UpdateObject IShellFolderView_RefreshObject IShellFolderView_SetRedraw IShellFolderView_GetSelectedCount IShellFolderView_GetSelectedObjects IShellFolderView_IsDropOnSource IShellFolderView_GetDragPoint IShellFolderView_GetDropPoint IShellFolderView_MoveIcons IShellFolderView_SetItemPos IShellFolderView_IsBkDropTarget IShellFolderView_SetClipboard IShellFolderView_SetPoints IShellFolderView_GetItemSpacing IShellFolderView_SetCallback IShellFolderView_Select IShellFolderView_QuerySupport IShellFolderView_SetAutomationObject
+            IShellFolderViewCB_MessageSFVCB
+            IShellFolderViewDual_get_Application IShellFolderViewDual_get_Parent IShellFolderViewDual_get_Folder IShellFolderViewDual_SelectedItems IShellFolderViewDual_get_FocusedItem IShellFolderViewDual_SelectItem IShellFolderViewDual_PopupItemMenu IShellFolderViewDual_get_Script IShellFolderViewDual_get_ViewOptions
+            IShellFolderViewDual2_get_CurrentViewMode IShellFolderViewDual2_put_CurrentViewMode IShellFolderViewDual2_SelectItemRelative
+            IShellFolderViewDual3_get_GroupBy IShellFolderViewDual3_put_GroupBy IShellFolderViewDual3_get_FolderFlags IShellFolderViewDual3_put_FolderFlags IShellFolderViewDual3_get_SortColumns IShellFolderViewDual3_put_SortColumns IShellFolderViewDual3_put_IconSize IShellFolderViewDual3_get_IconSize IShellFolderViewDual3_FilterView
+            IShellIcon_GetIconOf
+            IShellIconOverlay_GetOverlayIndex IShellIconOverlay_GetOverlayIconIndex
+            IShellIconOverlayIdentifier_IsMemberOf IShellIconOverlayIdentifier_GetOverlayInfo IShellIconOverlayIdentifier_GetPriority
+            IShellIconOverlayManager_GetFileOverlayInfo IShellIconOverlayManager_GetReservedOverlayInfo IShellIconOverlayManager_RefreshOverlayImages IShellIconOverlayManager_LoadNonloadedOverlayIdentifiers IShellIconOverlayManager_OverlayIndexFromImageIndex
+            IShellImageData_Decode IShellImageData_Draw IShellImageData_NextFrame IShellImageData_NextPage IShellImageData_PrevPage IShellImageData_IsTransparent IShellImageData_IsAnimated IShellImageData_IsVector IShellImageData_IsMultipage IShellImageData_IsEditable IShellImageData_IsPrintable IShellImageData_IsDecoded IShellImageData_GetCurrentPage IShellImageData_GetPageCount IShellImageData_SelectPage IShellImageData_GetSize IShellImageData_GetRawDataFormat IShellImageData_GetPixelFormat IShellImageData_GetDelay IShellImageData_GetProperties IShellImageData_Rotate IShellImageData_Scale IShellImageData_DiscardEdit IShellImageData_SetEncoderParams IShellImageData_DisplayName IShellImageData_GetResolution IShellImageData_GetEncoderParams IShellImageData_RegisterAbort IShellImageData_CloneFrame IShellImageData_ReplaceFrame
+            IShellImageDataAbort_QueryAbort
+            IShellImageDataFactory_CreateIShellImageData IShellImageDataFactory_CreateImageFromFile IShellImageDataFactory_CreateImageFromStream IShellImageDataFactory_GetDataFormatFromPath
+            IShellItem_BindToHandler IShellItem_GetParent IShellItem_GetDisplayName IShellItem_GetAttributes IShellItem_Compare
+            IShellItem2_GetPropertyStore IShellItem2_GetPropertyStoreWithCreateObject IShellItem2_GetPropertyStoreForKeys IShellItem2_GetPropertyDescriptionList IShellItem2_Update IShellItem2_GetProperty IShellItem2_GetCLSID IShellItem2_GetFileTime IShellItem2_GetInt32 IShellItem2_GetString IShellItem2_GetUInt32 IShellItem2_GetUInt64 IShellItem2_GetBool
+            IShellItemArray_BindToHandler IShellItemArray_GetPropertyStore IShellItemArray_GetPropertyDescriptionList IShellItemArray_GetAttributes IShellItemArray_GetCount IShellItemArray_GetItemAt IShellItemArray_EnumItems
+            IShellItemFilter_IncludeItem IShellItemFilter_GetEnumFlagsForItem
+            IShellItemImageFactory_GetImage
+            IShellItemResources_GetAttributes IShellItemResources_GetSize IShellItemResources_GetTimes IShellItemResources_SetTimes IShellItemResources_GetResourceDescription IShellItemResources_EnumResources IShellItemResources_SupportsResource IShellItemResources_OpenResource IShellItemResources_CreateResource IShellItemResources_MarkForDelete
+            IShellLibrary_LoadLibraryFromItem IShellLibrary_LoadLibraryFromKnownFolder IShellLibrary_AddFolder IShellLibrary_RemoveFolder IShellLibrary_GetFolders IShellLibrary_ResolveFolder IShellLibrary_GetDefaultSaveFolder IShellLibrary_SetDefaultSaveFolder IShellLibrary_GetOptions IShellLibrary_SetOptions IShellLibrary_GetFolderType IShellLibrary_SetFolderType IShellLibrary_GetIcon IShellLibrary_SetIcon IShellLibrary_Commit IShellLibrary_Save IShellLibrary_SaveInKnownFolder
+            IShellLinkA_GetPath IShellLinkA_GetIDList IShellLinkA_SetIDList IShellLinkA_GetDescription IShellLinkA_SetDescription IShellLinkA_GetWorkingDirectory IShellLinkA_SetWorkingDirectory IShellLinkA_GetArguments IShellLinkA_SetArguments IShellLinkA_GetHotkey IShellLinkA_SetHotkey IShellLinkA_GetShowCmd IShellLinkA_SetShowCmd IShellLinkA_GetIconLocation IShellLinkA_SetIconLocation IShellLinkA_SetRelativePath IShellLinkA_Resolve IShellLinkA_SetPath
+            IShellLinkDataList_AddDataBlock IShellLinkDataList_CopyDataBlock IShellLinkDataList_RemoveDataBlock IShellLinkDataList_GetFlags IShellLinkDataList_SetFlags
+            IShellLinkDual_get_Path IShellLinkDual_put_Path IShellLinkDual_get_Description IShellLinkDual_put_Description IShellLinkDual_get_WorkingDirectory IShellLinkDual_put_WorkingDirectory IShellLinkDual_get_Arguments IShellLinkDual_put_Arguments IShellLinkDual_get_Hotkey IShellLinkDual_put_Hotkey IShellLinkDual_get_ShowCommand IShellLinkDual_put_ShowCommand IShellLinkDual_Resolve IShellLinkDual_GetIconLocation IShellLinkDual_SetIconLocation IShellLinkDual_Save
+            IShellLinkDual2_get_Target
+            IShellLinkW_GetPath IShellLinkW_GetIDList IShellLinkW_SetIDList IShellLinkW_GetDescription IShellLinkW_SetDescription IShellLinkW_GetWorkingDirectory IShellLinkW_SetWorkingDirectory IShellLinkW_GetArguments IShellLinkW_SetArguments IShellLinkW_GetHotkey IShellLinkW_SetHotkey IShellLinkW_GetShowCmd IShellLinkW_SetShowCmd IShellLinkW_GetIconLocation IShellLinkW_SetIconLocation IShellLinkW_SetRelativePath IShellLinkW_Resolve IShellLinkW_SetPath
+            IShellMenu_Initialize IShellMenu_GetMenuInfo IShellMenu_SetShellFolder IShellMenu_GetShellFolder IShellMenu_SetMenu IShellMenu_GetMenu IShellMenu_InvalidateItem IShellMenu_GetState IShellMenu_SetMenuToolbar
+            IShellMenuCallback_CallbackSM
+            IShellNameSpace_get_EnumOptions IShellNameSpace_put_EnumOptions IShellNameSpace_get_SelectedItem IShellNameSpace_put_SelectedItem IShellNameSpace_get_Root IShellNameSpace_put_Root IShellNameSpace_get_Depth IShellNameSpace_put_Depth IShellNameSpace_get_Mode IShellNameSpace_put_Mode IShellNameSpace_get_Flags IShellNameSpace_put_Flags IShellNameSpace_put_TVFlags IShellNameSpace_get_TVFlags IShellNameSpace_get_Columns IShellNameSpace_put_Columns IShellNameSpace_get_CountViewTypes IShellNameSpace_SetViewType IShellNameSpace_SelectedItems IShellNameSpace_Expand IShellNameSpace_UnselectAll
+            IShellPropSheetExt_AddPages IShellPropSheetExt_ReplacePage
+            IShellRunDll_Run
+            IShellService_SetOwner
+            IShellTaskScheduler_AddTask IShellTaskScheduler_RemoveTasks IShellTaskScheduler_CountTasks IShellTaskScheduler_Status
+            IShellUIHelper_ResetFirstBootMode IShellUIHelper_ResetSafeMode IShellUIHelper_RefreshOfflineDesktop IShellUIHelper_AddFavorite IShellUIHelper_AddChannel IShellUIHelper_AddDesktopComponent IShellUIHelper_IsSubscribed IShellUIHelper_NavigateAndFind IShellUIHelper_ImportExportFavorites IShellUIHelper_AutoCompleteSaveForm IShellUIHelper_AutoScan IShellUIHelper_AutoCompleteAttach IShellUIHelper_ShowBrowserUI
+            IShellUIHelper2_AddSearchProvider IShellUIHelper2_RunOnceShown IShellUIHelper2_SkipRunOnce IShellUIHelper2_CustomizeSettings IShellUIHelper2_SqmEnabled IShellUIHelper2_PhishingEnabled IShellUIHelper2_BrandImageUri IShellUIHelper2_SkipTabsWelcome IShellUIHelper2_DiagnoseConnection IShellUIHelper2_CustomizeClearType IShellUIHelper2_IsSearchProviderInstalled IShellUIHelper2_IsSearchMigrated IShellUIHelper2_DefaultSearchProvider IShellUIHelper2_RunOnceRequiredSettingsComplete IShellUIHelper2_RunOnceHasShown IShellUIHelper2_SearchGuideUrl
+            IShellUIHelper3_AddService IShellUIHelper3_IsServiceInstalled IShellUIHelper3_InPrivateFilteringEnabled IShellUIHelper3_AddToFavoritesBar IShellUIHelper3_BuildNewTabPage IShellUIHelper3_SetRecentlyClosedVisible IShellUIHelper3_SetActivitiesVisible IShellUIHelper3_ContentDiscoveryReset IShellUIHelper3_IsSuggestedSitesEnabled IShellUIHelper3_EnableSuggestedSites IShellUIHelper3_NavigateToSuggestedSites IShellUIHelper3_ShowTabsHelp IShellUIHelper3_ShowInPrivateHelp
+            IShellUIHelper4_msIsSiteMode IShellUIHelper4_msSiteModeShowThumbBar IShellUIHelper4_msSiteModeAddThumbBarButton IShellUIHelper4_msSiteModeUpdateThumbBarButton IShellUIHelper4_msSiteModeSetIconOverlay IShellUIHelper4_msSiteModeClearIconOverlay IShellUIHelper4_msAddSiteMode IShellUIHelper4_msSiteModeCreateJumpList IShellUIHelper4_msSiteModeAddJumpListItem IShellUIHelper4_msSiteModeClearJumpList IShellUIHelper4_msSiteModeShowJumpList IShellUIHelper4_msSiteModeAddButtonStyle IShellUIHelper4_msSiteModeShowButtonStyle IShellUIHelper4_msSiteModeActivate IShellUIHelper4_msIsSiteModeFirstRun IShellUIHelper4_msAddTrackingProtectionList IShellUIHelper4_msTrackingProtectionEnabled IShellUIHelper4_msActiveXFilteringEnabled
+            IShellUIHelper5_msProvisionNetworks IShellUIHelper5_msReportSafeUrl IShellUIHelper5_msSiteModeRefreshBadge IShellUIHelper5_msSiteModeClearBadge IShellUIHelper5_msDiagnoseConnectionUILess IShellUIHelper5_msLaunchNetworkClientHelp IShellUIHelper5_msChangeDefaultBrowser
+            IShellUIHelper6_msStopPeriodicTileUpdate IShellUIHelper6_msStartPeriodicTileUpdate IShellUIHelper6_msStartPeriodicTileUpdateBatch IShellUIHelper6_msClearTile IShellUIHelper6_msEnableTileNotificationQueue IShellUIHelper6_msPinnedSiteState IShellUIHelper6_msEnableTileNotificationQueueForSquare150x150 IShellUIHelper6_msEnableTileNotificationQueueForWide310x150 IShellUIHelper6_msEnableTileNotificationQueueForSquare310x310 IShellUIHelper6_msScheduledTileNotification IShellUIHelper6_msRemoveScheduledTileNotification IShellUIHelper6_msStartPeriodicBadgeUpdate IShellUIHelper6_msStopPeriodicBadgeUpdate IShellUIHelper6_msLaunchInternetOptions
+            IShellUIHelper7_SetExperimentalFlag IShellUIHelper7_GetExperimentalFlag IShellUIHelper7_SetExperimentalValue IShellUIHelper7_GetExperimentalValue IShellUIHelper7_ResetAllExperimentalFlagsAndValues IShellUIHelper7_GetNeedIEAutoLaunchFlag IShellUIHelper7_SetNeedIEAutoLaunchFlag IShellUIHelper7_HasNeedIEAutoLaunchFlag IShellUIHelper7_LaunchIE
+            IShellUIHelper8_GetCVListData IShellUIHelper8_GetCVListLocalData IShellUIHelper8_GetEMIEListData IShellUIHelper8_GetEMIEListLocalData IShellUIHelper8_OpenFavoritesPane IShellUIHelper8_OpenFavoritesSettings IShellUIHelper8_LaunchInHVSI
+            IShellUIHelper9_GetOSSku
+            IShellView_TranslateAccelerator IShellView_EnableModeless IShellView_UIActivate IShellView_Refresh IShellView_CreateViewWindow IShellView_DestroyViewWindow IShellView_GetCurrentInfo IShellView_AddPropertySheetPages IShellView_SaveViewState IShellView_SelectItem IShellView_GetItemObject
+            IShellView2_GetView IShellView2_CreateViewWindow2 IShellView2_HandleRename IShellView2_SelectAndPositionItem
+            IShellView3_CreateViewWindow3
+            IShellWindows_get_Count IShellWindows_Item IShellWindows__NewEnum IShellWindows_Register IShellWindows_RegisterPending IShellWindows_Revoke IShellWindows_OnNavigate IShellWindows_OnActivated IShellWindows_FindWindowSW IShellWindows_OnCreated IShellWindows_ProcessAttachDetach
+            ISortColumnArray_GetCount ISortColumnArray_GetAt ISortColumnArray_GetSortType
+            IStartMenuPinnedList_RemoveFromList
+            IStorageProviderBanners_SetBanner IStorageProviderBanners_ClearBanner IStorageProviderBanners_ClearAllBanners IStorageProviderBanners_GetBanner
+            IStorageProviderCopyHook_CopyCallback
+            IStorageProviderHandler_GetPropertyHandlerFromPath IStorageProviderHandler_GetPropertyHandlerFromUri IStorageProviderHandler_GetPropertyHandlerFromFileId
+            IStorageProviderPropertyHandler_RetrieveProperties IStorageProviderPropertyHandler_SaveProperties
+            IStreamAsync_ReadAsync IStreamAsync_WriteAsync IStreamAsync_OverlappedResult IStreamAsync_CancelIo
+            IStream_Seek IStream_SetSize IStream_CopyTo IStream_Commit IStream_Revert IStream_LockRegion IStream_UnlockRegion IStream_Stat IStream_Clone
+            ISequentialStream_Read ISequentialStream_Write
+            IStreamUnbufferedInfo_GetSectorSize
+            ISuspensionDependencyManager_RegisterAsChild ISuspensionDependencyManager_GroupChildWithParent ISuspensionDependencyManager_UngroupChildFromParent
+            ISyncMgrConflict_GetProperty ISyncMgrConflict_GetConflictIdInfo ISyncMgrConflict_GetItemsArray ISyncMgrConflict_Resolve ISyncMgrConflict_GetResolutionHandler
+            ISyncMgrConflictFolder_GetConflictIDList
+            ISyncMgrConflictItems_GetCount ISyncMgrConflictItems_GetItem
+            ISyncMgrConflictPresenter_PresentConflict
+            ISyncMgrConflictResolutionItems_GetCount ISyncMgrConflictResolutionItems_GetItem
+            ISyncMgrConflictResolveInfo_GetIterationInfo ISyncMgrConflictResolveInfo_GetPresenterNextStep ISyncMgrConflictResolveInfo_GetPresenterChoice ISyncMgrConflictResolveInfo_GetItemChoiceCount ISyncMgrConflictResolveInfo_GetItemChoice ISyncMgrConflictResolveInfo_SetPresenterNextStep ISyncMgrConflictResolveInfo_SetPresenterChoice ISyncMgrConflictResolveInfo_SetItemChoices
+            ISyncMgrConflictStore_EnumConflicts ISyncMgrConflictStore_BindToConflict ISyncMgrConflictStore_RemoveConflicts ISyncMgrConflictStore_GetCount
+            ISyncMgrControl_StartHandlerSync ISyncMgrControl_StartItemSync ISyncMgrControl_StartSyncAll ISyncMgrControl_StopHandlerSync ISyncMgrControl_StopItemSync ISyncMgrControl_StopSyncAll ISyncMgrControl_UpdateHandlerCollection ISyncMgrControl_UpdateHandler ISyncMgrControl_UpdateItem ISyncMgrControl_UpdateEvents ISyncMgrControl_UpdateConflict ISyncMgrControl_UpdateConflicts ISyncMgrControl_ActivateHandler ISyncMgrControl_EnableHandler ISyncMgrControl_EnableItem
+            ISyncMgrEnumItems_Next ISyncMgrEnumItems_Skip ISyncMgrEnumItems_Reset ISyncMgrEnumItems_Clone
+            ISyncMgrEvent_GetEventID ISyncMgrEvent_GetHandlerID ISyncMgrEvent_GetItemID ISyncMgrEvent_GetLevel ISyncMgrEvent_GetFlags ISyncMgrEvent_GetTime ISyncMgrEvent_GetName ISyncMgrEvent_GetDescription ISyncMgrEvent_GetLinkText ISyncMgrEvent_GetLinkReference ISyncMgrEvent_GetContext
+            ISyncMgrEventLinkUIOperation_Init
+            ISyncMgrUIOperation_Run
+            ISyncMgrEventStore_GetEventEnumerator ISyncMgrEventStore_GetEventCount ISyncMgrEventStore_GetEvent ISyncMgrEventStore_RemoveEvent
+            ISyncMgrHandler_GetName ISyncMgrHandler_GetHandlerInfo ISyncMgrHandler_GetObject ISyncMgrHandler_GetCapabilities ISyncMgrHandler_GetPolicies ISyncMgrHandler_Activate ISyncMgrHandler_Enable ISyncMgrHandler_Synchronize
+            ISyncMgrHandlerCollection_GetHandlerEnumerator ISyncMgrHandlerCollection_BindToHandler
+            ISyncMgrHandlerInfo_GetType ISyncMgrHandlerInfo_GetTypeLabel ISyncMgrHandlerInfo_GetComment ISyncMgrHandlerInfo_GetLastSyncTime ISyncMgrHandlerInfo_IsActive ISyncMgrHandlerInfo_IsEnabled ISyncMgrHandlerInfo_IsConnected
+            ISyncMgrRegister_RegisterSyncMgrHandler ISyncMgrRegister_UnregisterSyncMgrHandler ISyncMgrRegister_GetHandlerRegistrationInfo
+            ISyncMgrResolutionHandler_QueryAbilities ISyncMgrResolutionHandler_KeepOther ISyncMgrResolutionHandler_KeepRecent ISyncMgrResolutionHandler_RemoveFromSyncSet ISyncMgrResolutionHandler_KeepItems
+            ISyncMgrScheduleWizardUIOperation_InitWizard
+            ISyncMgrSessionCreator_CreateSession
+            ISyncMgrSyncCallback_ReportProgress ISyncMgrSyncCallback_SetHandlerProgressText ISyncMgrSyncCallback_ReportEvent ISyncMgrSyncCallback_CanContinue ISyncMgrSyncCallback_QueryForAdditionalItems ISyncMgrSyncCallback_AddItemToSession ISyncMgrSyncCallback_AddIUnknownToSession ISyncMgrSyncCallback_ProposeItem ISyncMgrSyncCallback_CommitItem ISyncMgrSyncCallback_ReportManualSync
+            ISyncMgrSyncItem_GetItemID ISyncMgrSyncItem_GetName ISyncMgrSyncItem_GetItemInfo ISyncMgrSyncItem_GetObject ISyncMgrSyncItem_GetCapabilities ISyncMgrSyncItem_GetPolicies ISyncMgrSyncItem_Enable ISyncMgrSyncItem_Delete
+            ISyncMgrSyncItemContainer_GetSyncItem ISyncMgrSyncItemContainer_GetSyncItemEnumerator ISyncMgrSyncItemContainer_GetSyncItemCount
+            ISyncMgrSyncItemInfo_GetTypeLabel ISyncMgrSyncItemInfo_GetComment ISyncMgrSyncItemInfo_GetLastSyncTime ISyncMgrSyncItemInfo_IsEnabled ISyncMgrSyncItemInfo_IsConnected
+            ISyncMgrSyncResult_Result
+            ISyncMgrSynchronize_Initialize ISyncMgrSynchronize_GetHandlerInfo ISyncMgrSynchronize_EnumSyncMgrItems ISyncMgrSynchronize_GetItemObject ISyncMgrSynchronize_ShowProperties ISyncMgrSynchronize_SetProgressCallback ISyncMgrSynchronize_PrepareForSync ISyncMgrSynchronize_Synchronize ISyncMgrSynchronize_SetItemStatus ISyncMgrSynchronize_ShowError
+            ISyncMgrSynchronizeCallback_ShowPropertiesCompleted ISyncMgrSynchronizeCallback_PrepareForSyncCompleted ISyncMgrSynchronizeCallback_SynchronizeCompleted ISyncMgrSynchronizeCallback_ShowErrorCompleted ISyncMgrSynchronizeCallback_EnableModeless ISyncMgrSynchronizeCallback_Progress ISyncMgrSynchronizeCallback_LogError ISyncMgrSynchronizeCallback_DeleteLogError ISyncMgrSynchronizeCallback_EstablishConnection
+            ISyncMgrSynchronizeInvoke_UpdateItems ISyncMgrSynchronizeInvoke_UpdateAll
+            ITaskbarList_HrInit ITaskbarList_AddTab ITaskbarList_DeleteTab ITaskbarList_ActivateTab ITaskbarList_SetActiveAlt
+            ITaskbarList2_MarkFullscreenWindow
+            ITaskbarList3_SetProgressValue ITaskbarList3_SetProgressState ITaskbarList3_RegisterTab ITaskbarList3_UnregisterTab ITaskbarList3_SetTabOrder ITaskbarList3_SetTabActive ITaskbarList3_ThumbBarAddButtons ITaskbarList3_ThumbBarUpdateButtons ITaskbarList3_ThumbBarSetImageList ITaskbarList3_SetOverlayIcon ITaskbarList3_SetThumbnailTooltip ITaskbarList3_SetThumbnailClip
+            ITaskbarList4_SetTabProperties
+            IThumbnailCache_GetThumbnail IThumbnailCache_GetThumbnailByID
+            IThumbnailCachePrimer_PageInThumbnail
+            IThumbnailCapture_CaptureThumbnail
+            IThumbnailHandlerFactory_GetThumbnailHandler
+            IThumbnailProvider_GetThumbnail
+            IThumbnailSettings_SetContext
+            IThumbnailStreamCache_GetThumbnailStream IThumbnailStreamCache_SetThumbnailStream
+            ITrackShellMenu_SetObscured ITrackShellMenu_Popup
+            ITranscodeImage_TranscodeImage
+            ITransferAdviseSink_UpdateProgress ITransferAdviseSink_UpdateTransferState ITransferAdviseSink_ConfirmOverwrite ITransferAdviseSink_ConfirmEncryptionLoss ITransferAdviseSink_FileFailure ITransferAdviseSink_SubStreamFailure ITransferAdviseSink_PropertyFailure
+            ITransferDestination_Advise ITransferDestination_Unadvise ITransferDestination_CreateItem
+            ITransferSource_Advise ITransferSource_Unadvise ITransferSource_SetProperties ITransferSource_OpenItem ITransferSource_MoveItem ITransferSource_RecycleItem ITransferSource_RemoveItem ITransferSource_RenameItem ITransferSource_LinkItem ITransferSource_ApplyPropertiesToItem ITransferSource_GetDefaultDestinationName ITransferSource_EnterFolder ITransferSource_LeaveFolder
+            ITravelEntry_Invoke ITravelEntry_Update ITravelEntry_GetPidl
+            ITravelLog_AddEntry ITravelLog_UpdateEntry ITravelLog_UpdateExternal ITravelLog_Travel ITravelLog_GetTravelEntry ITravelLog_FindTravelEntry ITravelLog_GetToolTipText ITravelLog_InsertMenuEntries ITravelLog_Clone ITravelLog_CountEntries ITravelLog_Revert
+            ITravelLogClient_FindWindowByIndex ITravelLogClient_GetWindowData ITravelLogClient_LoadHistoryPosition
+            ITravelLogEntry_GetTitle ITravelLogEntry_GetURL
+            ITravelLogStg_CreateEntry ITravelLogStg_TravelTo ITravelLogStg_EnumEntries ITravelLogStg_FindEntries ITravelLogStg_GetCount ITravelLogStg_RemoveEntry ITravelLogStg_GetRelativeEntry
+            ITrayDeskBand_ShowDeskBand ITrayDeskBand_HideDeskBand ITrayDeskBand_IsDeskBandShown ITrayDeskBand_DeskBandRegistrationChanged
+            IURLSearchHook_Translate
+            IURLSearchHook2_TranslateWithSearchContext
+            IUniformResourceLocatorA_SetURL IUniformResourceLocatorA_GetURL IUniformResourceLocatorA_InvokeCommand
+            IUniformResourceLocatorW_SetURL IUniformResourceLocatorW_GetURL IUniformResourceLocatorW_InvokeCommand
+            IUpdateIDList_Update
+            IUserAccountChangeCallback_OnPictureChange
+            IUserNotification_SetBalloonInfo IUserNotification_SetBalloonRetry IUserNotification_SetIconInfo IUserNotification_Show IUserNotification_PlaySound
+            IUserNotification2_SetBalloonInfo IUserNotification2_SetBalloonRetry IUserNotification2_SetIconInfo IUserNotification2_Show IUserNotification2_PlaySound
+            IUserNotificationCallback_OnBalloonUserClick IUserNotificationCallback_OnLeftClick IUserNotificationCallback_OnContextMenu
+            IVirtualDesktopManager_IsWindowOnCurrentVirtualDesktop IVirtualDesktopManager_GetWindowDesktopId IVirtualDesktopManager_MoveWindowToDesktop
+            IVisualProperties_SetWatermark IVisualProperties_SetColor IVisualProperties_GetColor IVisualProperties_SetItemHeight IVisualProperties_GetItemHeight IVisualProperties_SetFont IVisualProperties_GetFont IVisualProperties_SetTheme
+            IWebBrowser_GoBack IWebBrowser_GoForward IWebBrowser_GoHome IWebBrowser_GoSearch IWebBrowser_Navigate IWebBrowser_Refresh IWebBrowser_Refresh2 IWebBrowser_Stop IWebBrowser_get_Application IWebBrowser_get_Parent IWebBrowser_get_Container IWebBrowser_get_Document IWebBrowser_get_TopLevelContainer IWebBrowser_get_Type IWebBrowser_get_Left IWebBrowser_put_Left IWebBrowser_get_Top IWebBrowser_put_Top IWebBrowser_get_Width IWebBrowser_put_Width IWebBrowser_get_Height IWebBrowser_put_Height IWebBrowser_get_LocationName IWebBrowser_get_LocationURL IWebBrowser_get_Busy
+            IWebBrowser2_Navigate2 IWebBrowser2_QueryStatusWB IWebBrowser2_ExecWB IWebBrowser2_ShowBrowserBar IWebBrowser2_get_ReadyState IWebBrowser2_get_Offline IWebBrowser2_put_Offline IWebBrowser2_get_Silent IWebBrowser2_put_Silent IWebBrowser2_get_RegisterAsBrowser IWebBrowser2_put_RegisterAsBrowser IWebBrowser2_get_RegisterAsDropTarget IWebBrowser2_put_RegisterAsDropTarget IWebBrowser2_get_TheaterMode IWebBrowser2_put_TheaterMode IWebBrowser2_get_AddressBar IWebBrowser2_put_AddressBar IWebBrowser2_get_Resizable IWebBrowser2_put_Resizable
+            IWebBrowserApp_Quit IWebBrowserApp_ClientToWindow IWebBrowserApp_PutProperty IWebBrowserApp_GetProperty IWebBrowserApp_get_Name IWebBrowserApp_get_HWND IWebBrowserApp_get_FullName IWebBrowserApp_get_Path IWebBrowserApp_get_Visible IWebBrowserApp_put_Visible IWebBrowserApp_get_StatusBar IWebBrowserApp_put_StatusBar IWebBrowserApp_get_StatusText IWebBrowserApp_put_StatusText IWebBrowserApp_get_ToolBar IWebBrowserApp_put_ToolBar IWebBrowserApp_get_MenuBar IWebBrowserApp_put_MenuBar IWebBrowserApp_get_FullScreen IWebBrowserApp_put_FullScreen
+            IWebWizardExtension_SetInitialURL IWebWizardExtension_SetErrorURL
+            IWebWizardHost2_SignString
+            IWizardSite_GetPreviousPage IWizardSite_GetNextPage IWizardSite_GetCancelledPage
+        """,
+    },
+    "tests/windows_ui_accessibility_com_contracts_api.rs": {
+        "accessibility_com_contract_vtables_dispatch_all_methods": """
+            IAccIdentity_GetIdentityString
+            IAccPropServer_GetPropValue
+            IAccPropServices_SetPropValue IAccPropServices_SetPropServer IAccPropServices_ClearProps IAccPropServices_SetHwndProp IAccPropServices_SetHwndPropStr IAccPropServices_SetHwndPropServer IAccPropServices_ClearHwndProps IAccPropServices_ComposeHwndIdentityString IAccPropServices_DecomposeHwndIdentityString IAccPropServices_SetHmenuProp IAccPropServices_SetHmenuPropStr IAccPropServices_SetHmenuPropServer IAccPropServices_ClearHmenuProps IAccPropServices_ComposeHmenuIdentityString IAccPropServices_DecomposeHmenuIdentityString
+            IAccessible_get_accParent IAccessible_get_accChildCount IAccessible_get_accChild IAccessible_get_accName IAccessible_get_accValue IAccessible_get_accDescription IAccessible_get_accRole IAccessible_get_accState IAccessible_get_accHelp IAccessible_get_accHelpTopic IAccessible_get_accKeyboardShortcut IAccessible_get_accFocus IAccessible_get_accSelection IAccessible_get_accDefaultAction IAccessible_accSelect IAccessible_accLocation IAccessible_accNavigate IAccessible_accHitTest IAccessible_accDoDefaultAction IAccessible_put_accName IAccessible_put_accValue
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IAccessibleEx_GetObjectForChild IAccessibleEx_GetIAccessiblePair IAccessibleEx_GetRuntimeId IAccessibleEx_ConvertReturnedElement
+            IAccessibleHandler_AccessibleObjectFromID
+            IAccessibleHostingElementProviders_GetEmbeddedFragmentRoots IAccessibleHostingElementProviders_GetObjectIdForProvider
+            IAccessibleWindowlessSite_AcquireObjectIdRange IAccessibleWindowlessSite_ReleaseObjectIdRange IAccessibleWindowlessSite_QueryObjectIdRanges IAccessibleWindowlessSite_GetParentAccessible
+            IAnnotationProvider_get_AnnotationTypeId IAnnotationProvider_get_AnnotationTypeName IAnnotationProvider_get_Author IAnnotationProvider_get_DateTime IAnnotationProvider_get_Target
+            ICustomNavigationProvider_Navigate
+            IDockProvider_SetDockPosition IDockProvider_get_DockPosition
+            IDragProvider_get_IsGrabbed IDragProvider_get_DropEffect IDragProvider_get_DropEffects IDragProvider_GetGrabbedItems
+            IDropTargetProvider_get_DropTargetEffect IDropTargetProvider_get_DropTargetEffects
+            IExpandCollapseProvider_Expand IExpandCollapseProvider_Collapse IExpandCollapseProvider_get_ExpandCollapseState
+            IGridItemProvider_get_Row IGridItemProvider_get_Column IGridItemProvider_get_RowSpan IGridItemProvider_get_ColumnSpan IGridItemProvider_get_ContainingGrid
+            IGridProvider_GetItem IGridProvider_get_RowCount IGridProvider_get_ColumnCount
+            IInvokeProvider_Invoke
+            IItemContainerProvider_FindItemByProperty
+            ILegacyIAccessibleProvider_Select ILegacyIAccessibleProvider_DoDefaultAction ILegacyIAccessibleProvider_SetValue ILegacyIAccessibleProvider_GetIAccessible ILegacyIAccessibleProvider_get_ChildId ILegacyIAccessibleProvider_get_Name ILegacyIAccessibleProvider_get_Value ILegacyIAccessibleProvider_get_Description ILegacyIAccessibleProvider_get_Role ILegacyIAccessibleProvider_get_State ILegacyIAccessibleProvider_get_Help ILegacyIAccessibleProvider_get_KeyboardShortcut ILegacyIAccessibleProvider_GetSelection ILegacyIAccessibleProvider_get_DefaultAction
+            IMultipleViewProvider_GetViewName IMultipleViewProvider_SetCurrentView IMultipleViewProvider_get_CurrentView IMultipleViewProvider_GetSupportedViews
+            IObjectModelProvider_GetUnderlyingObjectModel
+            IProxyProviderWinEventHandler_RespondToWinEvent
+            IProxyProviderWinEventSink_AddAutomationPropertyChangedEvent IProxyProviderWinEventSink_AddAutomationEvent IProxyProviderWinEventSink_AddStructureChangedEvent
+            IRangeValueProvider_SetValue IRangeValueProvider_get_Value IRangeValueProvider_get_IsReadOnly IRangeValueProvider_get_Maximum IRangeValueProvider_get_Minimum IRangeValueProvider_get_LargeChange IRangeValueProvider_get_SmallChange
+            IRawElementProviderAdviseEvents_AdviseEventAdded IRawElementProviderAdviseEvents_AdviseEventRemoved
+            IRawElementProviderFragment_Navigate IRawElementProviderFragment_GetRuntimeId IRawElementProviderFragment_get_BoundingRectangle IRawElementProviderFragment_GetEmbeddedFragmentRoots IRawElementProviderFragment_SetFocus IRawElementProviderFragment_get_FragmentRoot
+            IRawElementProviderFragmentRoot_ElementProviderFromPoint IRawElementProviderFragmentRoot_GetFocus
+            IRawElementProviderHostingAccessibles_GetEmbeddedAccessibles
+            IRawElementProviderHwndOverride_GetOverrideProviderForHwnd
+            IRawElementProviderSimple_get_ProviderOptions IRawElementProviderSimple_GetPatternProvider IRawElementProviderSimple_GetPropertyValue IRawElementProviderSimple_get_HostRawElementProvider
+            IRawElementProviderSimple2_ShowContextMenu
+            IRawElementProviderSimple3_GetMetadataValue
+            IRawElementProviderWindowlessSite_GetAdjacentFragment IRawElementProviderWindowlessSite_GetRuntimeIdPrefix
+            IRichEditUiaInformation_GetBoundaryRectangle IRichEditUiaInformation_IsVisible
+            IRicheditWindowlessAccessibility_CreateProvider
+            IScrollItemProvider_ScrollIntoView
+            IScrollProvider_Scroll IScrollProvider_SetScrollPercent IScrollProvider_get_HorizontalScrollPercent IScrollProvider_get_VerticalScrollPercent IScrollProvider_get_HorizontalViewSize IScrollProvider_get_VerticalViewSize IScrollProvider_get_HorizontallyScrollable IScrollProvider_get_VerticallyScrollable
+            ISelectionItemProvider_Select ISelectionItemProvider_AddToSelection ISelectionItemProvider_RemoveFromSelection ISelectionItemProvider_get_IsSelected ISelectionItemProvider_get_SelectionContainer
+            ISelectionProvider_GetSelection ISelectionProvider_get_CanSelectMultiple ISelectionProvider_get_IsSelectionRequired
+            ISelectionProvider2_get_FirstSelectedItem ISelectionProvider2_get_LastSelectedItem ISelectionProvider2_get_CurrentSelectedItem ISelectionProvider2_get_ItemCount
+            ISpreadsheetItemProvider_get_Formula ISpreadsheetItemProvider_GetAnnotationObjects ISpreadsheetItemProvider_GetAnnotationTypes
+            ISpreadsheetProvider_GetItemByName
+            IStylesProvider_get_StyleId IStylesProvider_get_StyleName IStylesProvider_get_FillColor IStylesProvider_get_FillPatternStyle IStylesProvider_get_Shape IStylesProvider_get_FillPatternColor IStylesProvider_get_ExtendedProperties
+            ISynchronizedInputProvider_StartListening ISynchronizedInputProvider_Cancel
+            ITableItemProvider_GetRowHeaderItems ITableItemProvider_GetColumnHeaderItems
+            ITableProvider_GetRowHeaders ITableProvider_GetColumnHeaders ITableProvider_get_RowOrColumnMajor
+            ITextChildProvider_get_TextContainer ITextChildProvider_get_TextRange
+            ITextEditProvider_GetActiveComposition ITextEditProvider_GetConversionTarget
+            ITextProvider_GetSelection ITextProvider_GetVisibleRanges ITextProvider_RangeFromChild ITextProvider_RangeFromPoint ITextProvider_get_DocumentRange ITextProvider_get_SupportedTextSelection
+            ITextProvider2_RangeFromAnnotation ITextProvider2_GetCaretRange
+            ITextRangeProvider_Clone ITextRangeProvider_Compare ITextRangeProvider_CompareEndpoints ITextRangeProvider_ExpandToEnclosingUnit ITextRangeProvider_FindAttribute ITextRangeProvider_FindText ITextRangeProvider_GetAttributeValue ITextRangeProvider_GetBoundingRectangles ITextRangeProvider_GetEnclosingElement ITextRangeProvider_GetText ITextRangeProvider_Move ITextRangeProvider_MoveEndpointByUnit ITextRangeProvider_MoveEndpointByRange ITextRangeProvider_Select ITextRangeProvider_AddToSelection ITextRangeProvider_RemoveFromSelection ITextRangeProvider_ScrollIntoView ITextRangeProvider_GetChildren
+            ITextRangeProvider2_ShowContextMenu
+            IToggleProvider_Toggle IToggleProvider_get_ToggleState
+            ITransformProvider_Move ITransformProvider_Resize ITransformProvider_Rotate ITransformProvider_get_CanMove ITransformProvider_get_CanResize ITransformProvider_get_CanRotate
+            ITransformProvider2_Zoom ITransformProvider2_get_CanZoom ITransformProvider2_get_ZoomLevel ITransformProvider2_get_ZoomMinimum ITransformProvider2_get_ZoomMaximum ITransformProvider2_ZoomByUnit
+            IUIAutomation_CompareElements IUIAutomation_CompareRuntimeIds IUIAutomation_GetRootElement IUIAutomation_ElementFromHandle IUIAutomation_ElementFromPoint IUIAutomation_GetFocusedElement IUIAutomation_GetRootElementBuildCache IUIAutomation_ElementFromHandleBuildCache IUIAutomation_ElementFromPointBuildCache IUIAutomation_GetFocusedElementBuildCache IUIAutomation_CreateTreeWalker IUIAutomation_get_ControlViewWalker IUIAutomation_get_ContentViewWalker IUIAutomation_get_RawViewWalker IUIAutomation_get_RawViewCondition IUIAutomation_get_ControlViewCondition IUIAutomation_get_ContentViewCondition IUIAutomation_CreateCacheRequest IUIAutomation_CreateTrueCondition IUIAutomation_CreateFalseCondition IUIAutomation_CreatePropertyCondition IUIAutomation_CreatePropertyConditionEx IUIAutomation_CreateAndCondition IUIAutomation_CreateAndConditionFromArray IUIAutomation_CreateAndConditionFromNativeArray IUIAutomation_CreateOrCondition IUIAutomation_CreateOrConditionFromArray IUIAutomation_CreateOrConditionFromNativeArray IUIAutomation_CreateNotCondition IUIAutomation_AddAutomationEventHandler IUIAutomation_RemoveAutomationEventHandler IUIAutomation_AddPropertyChangedEventHandlerNativeArray IUIAutomation_AddPropertyChangedEventHandler IUIAutomation_RemovePropertyChangedEventHandler IUIAutomation_AddStructureChangedEventHandler IUIAutomation_RemoveStructureChangedEventHandler IUIAutomation_AddFocusChangedEventHandler IUIAutomation_RemoveFocusChangedEventHandler IUIAutomation_RemoveAllEventHandlers IUIAutomation_IntNativeArrayToSafeArray IUIAutomation_IntSafeArrayToNativeArray IUIAutomation_RectToVariant IUIAutomation_VariantToRect IUIAutomation_SafeArrayToRectNativeArray IUIAutomation_CreateProxyFactoryEntry IUIAutomation_get_ProxyFactoryMapping IUIAutomation_GetPropertyProgrammaticName IUIAutomation_GetPatternProgrammaticName IUIAutomation_PollForPotentialSupportedPatterns IUIAutomation_PollForPotentialSupportedProperties IUIAutomation_CheckNotSupported IUIAutomation_get_ReservedNotSupportedValue IUIAutomation_get_ReservedMixedAttributeValue IUIAutomation_ElementFromIAccessible IUIAutomation_ElementFromIAccessibleBuildCache
+            IUIAutomation2_get_AutoSetFocus IUIAutomation2_put_AutoSetFocus IUIAutomation2_get_ConnectionTimeout IUIAutomation2_put_ConnectionTimeout IUIAutomation2_get_TransactionTimeout IUIAutomation2_put_TransactionTimeout
+            IUIAutomation3_AddTextEditTextChangedEventHandler IUIAutomation3_RemoveTextEditTextChangedEventHandler
+            IUIAutomation4_AddChangesEventHandler IUIAutomation4_RemoveChangesEventHandler
+            IUIAutomation5_AddNotificationEventHandler IUIAutomation5_RemoveNotificationEventHandler
+            IUIAutomation6_CreateEventHandlerGroup IUIAutomation6_AddEventHandlerGroup IUIAutomation6_RemoveEventHandlerGroup IUIAutomation6_get_ConnectionRecoveryBehavior IUIAutomation6_put_ConnectionRecoveryBehavior IUIAutomation6_get_CoalesceEvents IUIAutomation6_put_CoalesceEvents IUIAutomation6_AddActiveTextPositionChangedEventHandler IUIAutomation6_RemoveActiveTextPositionChangedEventHandler
+            IUIAutomationActiveTextPositionChangedEventHandler_HandleActiveTextPositionChangedEvent
+            IUIAutomationAndCondition_get_ChildCount IUIAutomationAndCondition_GetChildrenAsNativeArray IUIAutomationAndCondition_GetChildren
+            IUIAutomationAnnotationPattern_get_CurrentAnnotationTypeId IUIAutomationAnnotationPattern_get_CurrentAnnotationTypeName IUIAutomationAnnotationPattern_get_CurrentAuthor IUIAutomationAnnotationPattern_get_CurrentDateTime IUIAutomationAnnotationPattern_get_CurrentTarget IUIAutomationAnnotationPattern_get_CachedAnnotationTypeId IUIAutomationAnnotationPattern_get_CachedAnnotationTypeName IUIAutomationAnnotationPattern_get_CachedAuthor IUIAutomationAnnotationPattern_get_CachedDateTime IUIAutomationAnnotationPattern_get_CachedTarget
+            IUIAutomationBoolCondition_get_BooleanValue
+            IUIAutomationCacheRequest_AddProperty IUIAutomationCacheRequest_AddPattern IUIAutomationCacheRequest_Clone IUIAutomationCacheRequest_get_TreeScope IUIAutomationCacheRequest_put_TreeScope IUIAutomationCacheRequest_get_TreeFilter IUIAutomationCacheRequest_put_TreeFilter IUIAutomationCacheRequest_get_AutomationElementMode IUIAutomationCacheRequest_put_AutomationElementMode
+            IUIAutomationChangesEventHandler_HandleChangesEvent
+            IUIAutomationCustomNavigationPattern_Navigate
+            IUIAutomationDockPattern_SetDockPosition IUIAutomationDockPattern_get_CurrentDockPosition IUIAutomationDockPattern_get_CachedDockPosition
+            IUIAutomationDragPattern_get_CurrentIsGrabbed IUIAutomationDragPattern_get_CachedIsGrabbed IUIAutomationDragPattern_get_CurrentDropEffect IUIAutomationDragPattern_get_CachedDropEffect IUIAutomationDragPattern_get_CurrentDropEffects IUIAutomationDragPattern_get_CachedDropEffects IUIAutomationDragPattern_GetCurrentGrabbedItems IUIAutomationDragPattern_GetCachedGrabbedItems
+            IUIAutomationDropTargetPattern_get_CurrentDropTargetEffect IUIAutomationDropTargetPattern_get_CachedDropTargetEffect IUIAutomationDropTargetPattern_get_CurrentDropTargetEffects IUIAutomationDropTargetPattern_get_CachedDropTargetEffects
+            IUIAutomationElement_SetFocus IUIAutomationElement_GetRuntimeId IUIAutomationElement_FindFirst IUIAutomationElement_FindAll IUIAutomationElement_FindFirstBuildCache IUIAutomationElement_FindAllBuildCache IUIAutomationElement_BuildUpdatedCache IUIAutomationElement_GetCurrentPropertyValue IUIAutomationElement_GetCurrentPropertyValueEx IUIAutomationElement_GetCachedPropertyValue IUIAutomationElement_GetCachedPropertyValueEx IUIAutomationElement_GetCurrentPatternAs IUIAutomationElement_GetCachedPatternAs IUIAutomationElement_GetCurrentPattern IUIAutomationElement_GetCachedPattern IUIAutomationElement_GetCachedParent IUIAutomationElement_GetCachedChildren IUIAutomationElement_get_CurrentProcessId IUIAutomationElement_get_CurrentControlType IUIAutomationElement_get_CurrentLocalizedControlType IUIAutomationElement_get_CurrentName IUIAutomationElement_get_CurrentAcceleratorKey IUIAutomationElement_get_CurrentAccessKey IUIAutomationElement_get_CurrentHasKeyboardFocus IUIAutomationElement_get_CurrentIsKeyboardFocusable IUIAutomationElement_get_CurrentIsEnabled IUIAutomationElement_get_CurrentAutomationId IUIAutomationElement_get_CurrentClassName IUIAutomationElement_get_CurrentHelpText IUIAutomationElement_get_CurrentCulture IUIAutomationElement_get_CurrentIsControlElement IUIAutomationElement_get_CurrentIsContentElement IUIAutomationElement_get_CurrentIsPassword IUIAutomationElement_get_CurrentNativeWindowHandle IUIAutomationElement_get_CurrentItemType IUIAutomationElement_get_CurrentIsOffscreen IUIAutomationElement_get_CurrentOrientation IUIAutomationElement_get_CurrentFrameworkId IUIAutomationElement_get_CurrentIsRequiredForForm IUIAutomationElement_get_CurrentItemStatus IUIAutomationElement_get_CurrentBoundingRectangle IUIAutomationElement_get_CurrentLabeledBy IUIAutomationElement_get_CurrentAriaRole IUIAutomationElement_get_CurrentAriaProperties IUIAutomationElement_get_CurrentIsDataValidForForm IUIAutomationElement_get_CurrentControllerFor IUIAutomationElement_get_CurrentDescribedBy IUIAutomationElement_get_CurrentFlowsTo IUIAutomationElement_get_CurrentProviderDescription IUIAutomationElement_get_CachedProcessId IUIAutomationElement_get_CachedControlType IUIAutomationElement_get_CachedLocalizedControlType IUIAutomationElement_get_CachedName IUIAutomationElement_get_CachedAcceleratorKey IUIAutomationElement_get_CachedAccessKey IUIAutomationElement_get_CachedHasKeyboardFocus IUIAutomationElement_get_CachedIsKeyboardFocusable IUIAutomationElement_get_CachedIsEnabled IUIAutomationElement_get_CachedAutomationId IUIAutomationElement_get_CachedClassName IUIAutomationElement_get_CachedHelpText IUIAutomationElement_get_CachedCulture IUIAutomationElement_get_CachedIsControlElement IUIAutomationElement_get_CachedIsContentElement IUIAutomationElement_get_CachedIsPassword IUIAutomationElement_get_CachedNativeWindowHandle IUIAutomationElement_get_CachedItemType IUIAutomationElement_get_CachedIsOffscreen IUIAutomationElement_get_CachedOrientation IUIAutomationElement_get_CachedFrameworkId IUIAutomationElement_get_CachedIsRequiredForForm IUIAutomationElement_get_CachedItemStatus IUIAutomationElement_get_CachedBoundingRectangle IUIAutomationElement_get_CachedLabeledBy IUIAutomationElement_get_CachedAriaRole IUIAutomationElement_get_CachedAriaProperties IUIAutomationElement_get_CachedIsDataValidForForm IUIAutomationElement_get_CachedControllerFor IUIAutomationElement_get_CachedDescribedBy IUIAutomationElement_get_CachedFlowsTo IUIAutomationElement_get_CachedProviderDescription IUIAutomationElement_GetClickablePoint
+            IUIAutomationElement2_get_CurrentOptimizeForVisualContent IUIAutomationElement2_get_CachedOptimizeForVisualContent IUIAutomationElement2_get_CurrentLiveSetting IUIAutomationElement2_get_CachedLiveSetting IUIAutomationElement2_get_CurrentFlowsFrom IUIAutomationElement2_get_CachedFlowsFrom
+            IUIAutomationElement3_ShowContextMenu IUIAutomationElement3_get_CurrentIsPeripheral IUIAutomationElement3_get_CachedIsPeripheral
+            IUIAutomationElement4_get_CurrentPositionInSet IUIAutomationElement4_get_CurrentSizeOfSet IUIAutomationElement4_get_CurrentLevel IUIAutomationElement4_get_CurrentAnnotationTypes IUIAutomationElement4_get_CurrentAnnotationObjects IUIAutomationElement4_get_CachedPositionInSet IUIAutomationElement4_get_CachedSizeOfSet IUIAutomationElement4_get_CachedLevel IUIAutomationElement4_get_CachedAnnotationTypes IUIAutomationElement4_get_CachedAnnotationObjects
+            IUIAutomationElement5_get_CurrentLandmarkType IUIAutomationElement5_get_CurrentLocalizedLandmarkType IUIAutomationElement5_get_CachedLandmarkType IUIAutomationElement5_get_CachedLocalizedLandmarkType
+            IUIAutomationElement6_get_CurrentFullDescription IUIAutomationElement6_get_CachedFullDescription
+            IUIAutomationElement7_FindFirstWithOptions IUIAutomationElement7_FindAllWithOptions IUIAutomationElement7_FindFirstWithOptionsBuildCache IUIAutomationElement7_FindAllWithOptionsBuildCache IUIAutomationElement7_GetCurrentMetadataValue
+            IUIAutomationElement8_get_CurrentHeadingLevel IUIAutomationElement8_get_CachedHeadingLevel
+            IUIAutomationElement9_get_CurrentIsDialog IUIAutomationElement9_get_CachedIsDialog
+            IUIAutomationElementArray_get_Length IUIAutomationElementArray_GetElement
+            IUIAutomationEventHandler_HandleAutomationEvent
+            IUIAutomationEventHandlerGroup_AddActiveTextPositionChangedEventHandler IUIAutomationEventHandlerGroup_AddAutomationEventHandler IUIAutomationEventHandlerGroup_AddChangesEventHandler IUIAutomationEventHandlerGroup_AddNotificationEventHandler IUIAutomationEventHandlerGroup_AddPropertyChangedEventHandler IUIAutomationEventHandlerGroup_AddStructureChangedEventHandler IUIAutomationEventHandlerGroup_AddTextEditTextChangedEventHandler
+            IUIAutomationExpandCollapsePattern_Expand IUIAutomationExpandCollapsePattern_Collapse IUIAutomationExpandCollapsePattern_get_CurrentExpandCollapseState IUIAutomationExpandCollapsePattern_get_CachedExpandCollapseState
+            IUIAutomationFocusChangedEventHandler_HandleFocusChangedEvent
+            IUIAutomationGridItemPattern_get_CurrentContainingGrid IUIAutomationGridItemPattern_get_CurrentRow IUIAutomationGridItemPattern_get_CurrentColumn IUIAutomationGridItemPattern_get_CurrentRowSpan IUIAutomationGridItemPattern_get_CurrentColumnSpan IUIAutomationGridItemPattern_get_CachedContainingGrid IUIAutomationGridItemPattern_get_CachedRow IUIAutomationGridItemPattern_get_CachedColumn IUIAutomationGridItemPattern_get_CachedRowSpan IUIAutomationGridItemPattern_get_CachedColumnSpan
+            IUIAutomationGridPattern_GetItem IUIAutomationGridPattern_get_CurrentRowCount IUIAutomationGridPattern_get_CurrentColumnCount IUIAutomationGridPattern_get_CachedRowCount IUIAutomationGridPattern_get_CachedColumnCount
+            IUIAutomationInvokePattern_Invoke
+            IUIAutomationItemContainerPattern_FindItemByProperty
+            IUIAutomationLegacyIAccessiblePattern_Select IUIAutomationLegacyIAccessiblePattern_DoDefaultAction IUIAutomationLegacyIAccessiblePattern_SetValue IUIAutomationLegacyIAccessiblePattern_get_CurrentChildId IUIAutomationLegacyIAccessiblePattern_get_CurrentName IUIAutomationLegacyIAccessiblePattern_get_CurrentValue IUIAutomationLegacyIAccessiblePattern_get_CurrentDescription IUIAutomationLegacyIAccessiblePattern_get_CurrentRole IUIAutomationLegacyIAccessiblePattern_get_CurrentState IUIAutomationLegacyIAccessiblePattern_get_CurrentHelp IUIAutomationLegacyIAccessiblePattern_get_CurrentKeyboardShortcut IUIAutomationLegacyIAccessiblePattern_GetCurrentSelection IUIAutomationLegacyIAccessiblePattern_get_CurrentDefaultAction IUIAutomationLegacyIAccessiblePattern_get_CachedChildId IUIAutomationLegacyIAccessiblePattern_get_CachedName IUIAutomationLegacyIAccessiblePattern_get_CachedValue IUIAutomationLegacyIAccessiblePattern_get_CachedDescription IUIAutomationLegacyIAccessiblePattern_get_CachedRole IUIAutomationLegacyIAccessiblePattern_get_CachedState IUIAutomationLegacyIAccessiblePattern_get_CachedHelp IUIAutomationLegacyIAccessiblePattern_get_CachedKeyboardShortcut IUIAutomationLegacyIAccessiblePattern_GetCachedSelection IUIAutomationLegacyIAccessiblePattern_get_CachedDefaultAction IUIAutomationLegacyIAccessiblePattern_GetIAccessible
+            IUIAutomationMultipleViewPattern_GetViewName IUIAutomationMultipleViewPattern_SetCurrentView IUIAutomationMultipleViewPattern_get_CurrentCurrentView IUIAutomationMultipleViewPattern_GetCurrentSupportedViews IUIAutomationMultipleViewPattern_get_CachedCurrentView IUIAutomationMultipleViewPattern_GetCachedSupportedViews
+            IUIAutomationNotCondition_GetChild
+            IUIAutomationNotificationEventHandler_HandleNotificationEvent
+            IUIAutomationObjectModelPattern_GetUnderlyingObjectModel
+            IUIAutomationOrCondition_get_ChildCount IUIAutomationOrCondition_GetChildrenAsNativeArray IUIAutomationOrCondition_GetChildren
+            IUIAutomationPatternHandler_CreateClientWrapper IUIAutomationPatternHandler_Dispatch
+            IUIAutomationPatternInstance_GetProperty IUIAutomationPatternInstance_CallMethod
+            IUIAutomationPropertyChangedEventHandler_HandlePropertyChangedEvent
+            IUIAutomationPropertyCondition_get_PropertyId IUIAutomationPropertyCondition_get_PropertyValue IUIAutomationPropertyCondition_get_PropertyConditionFlags
+            IUIAutomationProxyFactory_CreateProvider IUIAutomationProxyFactory_get_ProxyFactoryId
+            IUIAutomationProxyFactoryEntry_get_ProxyFactory IUIAutomationProxyFactoryEntry_get_ClassName IUIAutomationProxyFactoryEntry_get_ImageName IUIAutomationProxyFactoryEntry_get_AllowSubstringMatch IUIAutomationProxyFactoryEntry_get_CanCheckBaseClass IUIAutomationProxyFactoryEntry_get_NeedsAdviseEvents IUIAutomationProxyFactoryEntry_put_ClassName IUIAutomationProxyFactoryEntry_put_ImageName IUIAutomationProxyFactoryEntry_put_AllowSubstringMatch IUIAutomationProxyFactoryEntry_put_CanCheckBaseClass IUIAutomationProxyFactoryEntry_put_NeedsAdviseEvents IUIAutomationProxyFactoryEntry_SetWinEventsForAutomationEvent IUIAutomationProxyFactoryEntry_GetWinEventsForAutomationEvent
+            IUIAutomationProxyFactoryMapping_get_Count IUIAutomationProxyFactoryMapping_GetTable IUIAutomationProxyFactoryMapping_GetEntry IUIAutomationProxyFactoryMapping_SetTable IUIAutomationProxyFactoryMapping_InsertEntries IUIAutomationProxyFactoryMapping_InsertEntry IUIAutomationProxyFactoryMapping_RemoveEntry IUIAutomationProxyFactoryMapping_ClearTable IUIAutomationProxyFactoryMapping_RestoreDefaultTable
+            IUIAutomationRangeValuePattern_SetValue IUIAutomationRangeValuePattern_get_CurrentValue IUIAutomationRangeValuePattern_get_CurrentIsReadOnly IUIAutomationRangeValuePattern_get_CurrentMaximum IUIAutomationRangeValuePattern_get_CurrentMinimum IUIAutomationRangeValuePattern_get_CurrentLargeChange IUIAutomationRangeValuePattern_get_CurrentSmallChange IUIAutomationRangeValuePattern_get_CachedValue IUIAutomationRangeValuePattern_get_CachedIsReadOnly IUIAutomationRangeValuePattern_get_CachedMaximum IUIAutomationRangeValuePattern_get_CachedMinimum IUIAutomationRangeValuePattern_get_CachedLargeChange IUIAutomationRangeValuePattern_get_CachedSmallChange
+            IUIAutomationRegistrar_RegisterProperty IUIAutomationRegistrar_RegisterEvent IUIAutomationRegistrar_RegisterPattern
+            IUIAutomationScrollItemPattern_ScrollIntoView
+            IUIAutomationScrollPattern_Scroll IUIAutomationScrollPattern_SetScrollPercent IUIAutomationScrollPattern_get_CurrentHorizontalScrollPercent IUIAutomationScrollPattern_get_CurrentVerticalScrollPercent IUIAutomationScrollPattern_get_CurrentHorizontalViewSize IUIAutomationScrollPattern_get_CurrentVerticalViewSize IUIAutomationScrollPattern_get_CurrentHorizontallyScrollable IUIAutomationScrollPattern_get_CurrentVerticallyScrollable IUIAutomationScrollPattern_get_CachedHorizontalScrollPercent IUIAutomationScrollPattern_get_CachedVerticalScrollPercent IUIAutomationScrollPattern_get_CachedHorizontalViewSize IUIAutomationScrollPattern_get_CachedVerticalViewSize IUIAutomationScrollPattern_get_CachedHorizontallyScrollable IUIAutomationScrollPattern_get_CachedVerticallyScrollable
+            IUIAutomationSelectionItemPattern_Select IUIAutomationSelectionItemPattern_AddToSelection IUIAutomationSelectionItemPattern_RemoveFromSelection IUIAutomationSelectionItemPattern_get_CurrentIsSelected IUIAutomationSelectionItemPattern_get_CurrentSelectionContainer IUIAutomationSelectionItemPattern_get_CachedIsSelected IUIAutomationSelectionItemPattern_get_CachedSelectionContainer
+            IUIAutomationSelectionPattern_GetCurrentSelection IUIAutomationSelectionPattern_get_CurrentCanSelectMultiple IUIAutomationSelectionPattern_get_CurrentIsSelectionRequired IUIAutomationSelectionPattern_GetCachedSelection IUIAutomationSelectionPattern_get_CachedCanSelectMultiple IUIAutomationSelectionPattern_get_CachedIsSelectionRequired
+            IUIAutomationSelectionPattern2_get_CurrentFirstSelectedItem IUIAutomationSelectionPattern2_get_CurrentLastSelectedItem IUIAutomationSelectionPattern2_get_CurrentCurrentSelectedItem IUIAutomationSelectionPattern2_get_CurrentItemCount IUIAutomationSelectionPattern2_get_CachedFirstSelectedItem IUIAutomationSelectionPattern2_get_CachedLastSelectedItem IUIAutomationSelectionPattern2_get_CachedCurrentSelectedItem IUIAutomationSelectionPattern2_get_CachedItemCount
+            IUIAutomationSpreadsheetItemPattern_get_CurrentFormula IUIAutomationSpreadsheetItemPattern_GetCurrentAnnotationObjects IUIAutomationSpreadsheetItemPattern_GetCurrentAnnotationTypes IUIAutomationSpreadsheetItemPattern_get_CachedFormula IUIAutomationSpreadsheetItemPattern_GetCachedAnnotationObjects IUIAutomationSpreadsheetItemPattern_GetCachedAnnotationTypes
+            IUIAutomationSpreadsheetPattern_GetItemByName
+            IUIAutomationStructureChangedEventHandler_HandleStructureChangedEvent
+            IUIAutomationStylesPattern_get_CurrentStyleId IUIAutomationStylesPattern_get_CurrentStyleName IUIAutomationStylesPattern_get_CurrentFillColor IUIAutomationStylesPattern_get_CurrentFillPatternStyle IUIAutomationStylesPattern_get_CurrentShape IUIAutomationStylesPattern_get_CurrentFillPatternColor IUIAutomationStylesPattern_get_CurrentExtendedProperties IUIAutomationStylesPattern_GetCurrentExtendedPropertiesAsArray IUIAutomationStylesPattern_get_CachedStyleId IUIAutomationStylesPattern_get_CachedStyleName IUIAutomationStylesPattern_get_CachedFillColor IUIAutomationStylesPattern_get_CachedFillPatternStyle IUIAutomationStylesPattern_get_CachedShape IUIAutomationStylesPattern_get_CachedFillPatternColor IUIAutomationStylesPattern_get_CachedExtendedProperties IUIAutomationStylesPattern_GetCachedExtendedPropertiesAsArray
+            IUIAutomationSynchronizedInputPattern_StartListening IUIAutomationSynchronizedInputPattern_Cancel
+            IUIAutomationTableItemPattern_GetCurrentRowHeaderItems IUIAutomationTableItemPattern_GetCurrentColumnHeaderItems IUIAutomationTableItemPattern_GetCachedRowHeaderItems IUIAutomationTableItemPattern_GetCachedColumnHeaderItems
+            IUIAutomationTablePattern_GetCurrentRowHeaders IUIAutomationTablePattern_GetCurrentColumnHeaders IUIAutomationTablePattern_get_CurrentRowOrColumnMajor IUIAutomationTablePattern_GetCachedRowHeaders IUIAutomationTablePattern_GetCachedColumnHeaders IUIAutomationTablePattern_get_CachedRowOrColumnMajor
+            IUIAutomationTextChildPattern_get_TextContainer IUIAutomationTextChildPattern_get_TextRange
+            IUIAutomationTextEditPattern_GetActiveComposition IUIAutomationTextEditPattern_GetConversionTarget
+            IUIAutomationTextPattern_RangeFromPoint IUIAutomationTextPattern_RangeFromChild IUIAutomationTextPattern_GetSelection IUIAutomationTextPattern_GetVisibleRanges IUIAutomationTextPattern_get_DocumentRange IUIAutomationTextPattern_get_SupportedTextSelection
+            IUIAutomationTextEditTextChangedEventHandler_HandleTextEditTextChangedEvent
+            IUIAutomationTextPattern2_RangeFromAnnotation IUIAutomationTextPattern2_GetCaretRange
+            IUIAutomationTextRange_Clone IUIAutomationTextRange_Compare IUIAutomationTextRange_CompareEndpoints IUIAutomationTextRange_ExpandToEnclosingUnit IUIAutomationTextRange_FindAttribute IUIAutomationTextRange_FindText IUIAutomationTextRange_GetAttributeValue IUIAutomationTextRange_GetBoundingRectangles IUIAutomationTextRange_GetEnclosingElement IUIAutomationTextRange_GetText IUIAutomationTextRange_Move IUIAutomationTextRange_MoveEndpointByUnit IUIAutomationTextRange_MoveEndpointByRange IUIAutomationTextRange_Select IUIAutomationTextRange_AddToSelection IUIAutomationTextRange_RemoveFromSelection IUIAutomationTextRange_ScrollIntoView IUIAutomationTextRange_GetChildren
+            IUIAutomationTextRange2_ShowContextMenu
+            IUIAutomationTextRange3_GetEnclosingElementBuildCache IUIAutomationTextRange3_GetChildrenBuildCache IUIAutomationTextRange3_GetAttributeValues
+            IUIAutomationTextRangeArray_get_Length IUIAutomationTextRangeArray_GetElement
+            IUIAutomationTogglePattern_Toggle IUIAutomationTogglePattern_get_CurrentToggleState IUIAutomationTogglePattern_get_CachedToggleState
+            IUIAutomationTransformPattern_Move IUIAutomationTransformPattern_Resize IUIAutomationTransformPattern_Rotate IUIAutomationTransformPattern_get_CurrentCanMove IUIAutomationTransformPattern_get_CurrentCanResize IUIAutomationTransformPattern_get_CurrentCanRotate IUIAutomationTransformPattern_get_CachedCanMove IUIAutomationTransformPattern_get_CachedCanResize IUIAutomationTransformPattern_get_CachedCanRotate
+            IUIAutomationTransformPattern2_Zoom IUIAutomationTransformPattern2_ZoomByUnit IUIAutomationTransformPattern2_get_CurrentCanZoom IUIAutomationTransformPattern2_get_CachedCanZoom IUIAutomationTransformPattern2_get_CurrentZoomLevel IUIAutomationTransformPattern2_get_CachedZoomLevel IUIAutomationTransformPattern2_get_CurrentZoomMinimum IUIAutomationTransformPattern2_get_CachedZoomMinimum IUIAutomationTransformPattern2_get_CurrentZoomMaximum IUIAutomationTransformPattern2_get_CachedZoomMaximum
+            IUIAutomationTreeWalker_GetParentElement IUIAutomationTreeWalker_GetFirstChildElement IUIAutomationTreeWalker_GetLastChildElement IUIAutomationTreeWalker_GetNextSiblingElement IUIAutomationTreeWalker_GetPreviousSiblingElement IUIAutomationTreeWalker_NormalizeElement IUIAutomationTreeWalker_GetParentElementBuildCache IUIAutomationTreeWalker_GetFirstChildElementBuildCache IUIAutomationTreeWalker_GetLastChildElementBuildCache IUIAutomationTreeWalker_GetNextSiblingElementBuildCache IUIAutomationTreeWalker_GetPreviousSiblingElementBuildCache IUIAutomationTreeWalker_NormalizeElementBuildCache IUIAutomationTreeWalker_get_Condition
+            IUIAutomationValuePattern_SetValue IUIAutomationValuePattern_get_CurrentValue IUIAutomationValuePattern_get_CurrentIsReadOnly IUIAutomationValuePattern_get_CachedValue IUIAutomationValuePattern_get_CachedIsReadOnly
+            IUIAutomationVirtualizedItemPattern_Realize
+            IUIAutomationWindowPattern_Close IUIAutomationWindowPattern_WaitForInputIdle IUIAutomationWindowPattern_SetWindowVisualState IUIAutomationWindowPattern_get_CurrentCanMaximize IUIAutomationWindowPattern_get_CurrentCanMinimize IUIAutomationWindowPattern_get_CurrentIsModal IUIAutomationWindowPattern_get_CurrentIsTopmost IUIAutomationWindowPattern_get_CurrentWindowVisualState IUIAutomationWindowPattern_get_CurrentWindowInteractionState IUIAutomationWindowPattern_get_CachedCanMaximize IUIAutomationWindowPattern_get_CachedCanMinimize IUIAutomationWindowPattern_get_CachedIsModal IUIAutomationWindowPattern_get_CachedIsTopmost IUIAutomationWindowPattern_get_CachedWindowVisualState IUIAutomationWindowPattern_get_CachedWindowInteractionState
+            IValueProvider_SetValue IValueProvider_get_Value IValueProvider_get_IsReadOnly
+            IVirtualizedItemProvider_Realize
+            IWindowProvider_SetVisualState IWindowProvider_Close IWindowProvider_WaitForInputIdle IWindowProvider_get_CanMaximize IWindowProvider_get_CanMinimize IWindowProvider_get_IsModal IWindowProvider_get_WindowVisualState IWindowProvider_get_WindowInteractionState IWindowProvider_get_IsTopmost
+        """,
+    },
+    "tests/windows_ui_tabletpc_com_contracts_api.rs": {
+        "tabletpc_com_contract_vtables_dispatch_all_methods": """
+            IDynamicRenderer_get_Enabled IDynamicRenderer_put_Enabled IDynamicRenderer_get_HWND IDynamicRenderer_put_HWND IDynamicRenderer_get_ClipRectangle IDynamicRenderer_put_ClipRectangle IDynamicRenderer_get_ClipRegion IDynamicRenderer_put_ClipRegion IDynamicRenderer_get_DrawingAttributes IDynamicRenderer_putref_DrawingAttributes IDynamicRenderer_get_DataCacheEnabled IDynamicRenderer_put_DataCacheEnabled IDynamicRenderer_ReleaseCachedData IDynamicRenderer_Refresh IDynamicRenderer_Draw
+            IGestureRecognizer_get_Enabled IGestureRecognizer_put_Enabled IGestureRecognizer_get_MaxStrokeCount IGestureRecognizer_put_MaxStrokeCount IGestureRecognizer_EnableGestures IGestureRecognizer_Reset
+            IHandwrittenTextInsertion_InsertRecognitionResultsArray IHandwrittenTextInsertion_InsertInkRecognitionResult
+            IInkCollector_get_hWnd IInkCollector_put_hWnd IInkCollector_get_Enabled IInkCollector_put_Enabled IInkCollector_get_DefaultDrawingAttributes IInkCollector_putref_DefaultDrawingAttributes IInkCollector_get_Renderer IInkCollector_putref_Renderer IInkCollector_get_Ink IInkCollector_putref_Ink IInkCollector_get_AutoRedraw IInkCollector_put_AutoRedraw IInkCollector_get_CollectingInk IInkCollector_get_CollectionMode IInkCollector_put_CollectionMode IInkCollector_get_DynamicRendering IInkCollector_put_DynamicRendering IInkCollector_get_DesiredPacketDescription IInkCollector_put_DesiredPacketDescription IInkCollector_get_MouseIcon IInkCollector_put_MouseIcon IInkCollector_putref_MouseIcon IInkCollector_get_MousePointer IInkCollector_put_MousePointer IInkCollector_get_Cursors IInkCollector_get_MarginX IInkCollector_put_MarginX IInkCollector_get_MarginY IInkCollector_put_MarginY IInkCollector_get_Tablet IInkCollector_get_SupportHighContrastInk IInkCollector_put_SupportHighContrastInk IInkCollector_SetGestureStatus IInkCollector_GetGestureStatus IInkCollector_GetWindowInputRectangle IInkCollector_SetWindowInputRectangle IInkCollector_SetAllTabletsMode IInkCollector_SetSingleTabletIntegratedMode IInkCollector_GetEventInterest IInkCollector_SetEventInterest
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IInkCursor_get_Name IInkCursor_get_Id IInkCursor_get_Inverted IInkCursor_get_DrawingAttributes IInkCursor_putref_DrawingAttributes IInkCursor_get_Tablet IInkCursor_get_Buttons
+            IInkCursorButton_get_Name IInkCursorButton_get_Id IInkCursorButton_get_State
+            IInkCursorButtons_get_Count IInkCursorButtons_get__NewEnum IInkCursorButtons_Item
+            IInkCursors_get_Count IInkCursors_get__NewEnum IInkCursors_Item
+            IInkCustomStrokes_get_Count IInkCustomStrokes_get__NewEnum IInkCustomStrokes_Item IInkCustomStrokes_Add IInkCustomStrokes_Remove IInkCustomStrokes_Clear
+            IInkDisp_get_Strokes IInkDisp_get_ExtendedProperties IInkDisp_get_Dirty IInkDisp_put_Dirty IInkDisp_get_CustomStrokes IInkDisp_GetBoundingBox IInkDisp_DeleteStrokes IInkDisp_DeleteStroke IInkDisp_ExtractStrokes IInkDisp_ExtractWithRectangle IInkDisp_Clip IInkDisp_Clone IInkDisp_HitTestCircle IInkDisp_HitTestWithRectangle IInkDisp_HitTestWithLasso IInkDisp_NearestPoint IInkDisp_CreateStrokes IInkDisp_AddStrokesAtRectangle IInkDisp_Save IInkDisp_Load IInkDisp_CreateStroke IInkDisp_ClipboardCopyWithRectangle IInkDisp_ClipboardCopy IInkDisp_CanPaste IInkDisp_ClipboardPaste
+            IInkDivider_get_Strokes IInkDivider_putref_Strokes IInkDivider_get_RecognizerContext IInkDivider_putref_RecognizerContext IInkDivider_get_LineHeight IInkDivider_put_LineHeight IInkDivider_Divide
+            IInkDivisionResult_get_Strokes IInkDivisionResult_ResultByType
+            IInkDivisionUnit_get_Strokes IInkDivisionUnit_get_DivisionType IInkDivisionUnit_get_RecognizedString IInkDivisionUnit_get_RotationTransform
+            IInkDivisionUnits_get_Count IInkDivisionUnits_get__NewEnum IInkDivisionUnits_Item
+            IInkDrawingAttributes_get_Color IInkDrawingAttributes_put_Color IInkDrawingAttributes_get_Width IInkDrawingAttributes_put_Width IInkDrawingAttributes_get_Height IInkDrawingAttributes_put_Height IInkDrawingAttributes_get_FitToCurve IInkDrawingAttributes_put_FitToCurve IInkDrawingAttributes_get_IgnorePressure IInkDrawingAttributes_put_IgnorePressure IInkDrawingAttributes_get_AntiAliased IInkDrawingAttributes_put_AntiAliased IInkDrawingAttributes_get_Transparency IInkDrawingAttributes_put_Transparency IInkDrawingAttributes_get_RasterOperation IInkDrawingAttributes_put_RasterOperation IInkDrawingAttributes_get_PenTip IInkDrawingAttributes_put_PenTip IInkDrawingAttributes_get_ExtendedProperties IInkDrawingAttributes_Clone
+            IInkEdit_get_Status IInkEdit_get_UseMouseForInput IInkEdit_put_UseMouseForInput IInkEdit_get_InkMode IInkEdit_put_InkMode IInkEdit_get_InkInsertMode IInkEdit_put_InkInsertMode IInkEdit_get_DrawingAttributes IInkEdit_putref_DrawingAttributes IInkEdit_get_RecognitionTimeout IInkEdit_put_RecognitionTimeout IInkEdit_get_Recognizer IInkEdit_putref_Recognizer IInkEdit_get_Factoid IInkEdit_put_Factoid IInkEdit_get_SelInks IInkEdit_put_SelInks IInkEdit_get_SelInksDisplayMode IInkEdit_put_SelInksDisplayMode IInkEdit_Recognize IInkEdit_GetGestureStatus IInkEdit_SetGestureStatus IInkEdit_put_BackColor IInkEdit_get_BackColor IInkEdit_get_Appearance IInkEdit_put_Appearance IInkEdit_get_BorderStyle IInkEdit_put_BorderStyle IInkEdit_get_Hwnd IInkEdit_get_Font IInkEdit_putref_Font IInkEdit_get_Text IInkEdit_put_Text IInkEdit_get_MouseIcon IInkEdit_put_MouseIcon IInkEdit_putref_MouseIcon IInkEdit_get_MousePointer IInkEdit_put_MousePointer IInkEdit_get_Locked IInkEdit_put_Locked IInkEdit_get_Enabled IInkEdit_put_Enabled IInkEdit_get_MaxLength IInkEdit_put_MaxLength IInkEdit_get_MultiLine IInkEdit_put_MultiLine IInkEdit_get_ScrollBars IInkEdit_put_ScrollBars IInkEdit_get_DisableNoScroll IInkEdit_put_DisableNoScroll IInkEdit_get_SelAlignment IInkEdit_put_SelAlignment IInkEdit_get_SelBold IInkEdit_put_SelBold IInkEdit_get_SelItalic IInkEdit_put_SelItalic IInkEdit_get_SelUnderline IInkEdit_put_SelUnderline IInkEdit_get_SelColor IInkEdit_put_SelColor IInkEdit_get_SelFontName IInkEdit_put_SelFontName IInkEdit_get_SelFontSize IInkEdit_put_SelFontSize IInkEdit_get_SelCharOffset IInkEdit_put_SelCharOffset IInkEdit_get_TextRTF IInkEdit_put_TextRTF IInkEdit_get_SelStart IInkEdit_put_SelStart IInkEdit_get_SelLength IInkEdit_put_SelLength IInkEdit_get_SelText IInkEdit_put_SelText IInkEdit_get_SelRTF IInkEdit_put_SelRTF IInkEdit_Refresh
+            IInkExtendedProperties_get_Count IInkExtendedProperties_get__NewEnum IInkExtendedProperties_Item IInkExtendedProperties_Add IInkExtendedProperties_Remove IInkExtendedProperties_Clear IInkExtendedProperties_DoesPropertyExist
+            IInkExtendedProperty_get_Guid IInkExtendedProperty_get_Data IInkExtendedProperty_put_Data
+            IInkGesture_get_Confidence IInkGesture_get_Id IInkGesture_GetHotPoint
+            IInkLineInfo_SetFormat IInkLineInfo_GetFormat IInkLineInfo_GetInkExtent IInkLineInfo_GetCandidate IInkLineInfo_SetCandidate IInkLineInfo_Recognize
+            IInkOverlay_get_hWnd IInkOverlay_put_hWnd IInkOverlay_get_Enabled IInkOverlay_put_Enabled IInkOverlay_get_DefaultDrawingAttributes IInkOverlay_putref_DefaultDrawingAttributes IInkOverlay_get_Renderer IInkOverlay_putref_Renderer IInkOverlay_get_Ink IInkOverlay_putref_Ink IInkOverlay_get_AutoRedraw IInkOverlay_put_AutoRedraw IInkOverlay_get_CollectingInk IInkOverlay_get_CollectionMode IInkOverlay_put_CollectionMode IInkOverlay_get_DynamicRendering IInkOverlay_put_DynamicRendering IInkOverlay_get_DesiredPacketDescription IInkOverlay_put_DesiredPacketDescription IInkOverlay_get_MouseIcon IInkOverlay_put_MouseIcon IInkOverlay_putref_MouseIcon IInkOverlay_get_MousePointer IInkOverlay_put_MousePointer IInkOverlay_get_EditingMode IInkOverlay_put_EditingMode IInkOverlay_get_Selection IInkOverlay_put_Selection IInkOverlay_get_EraserMode IInkOverlay_put_EraserMode IInkOverlay_get_EraserWidth IInkOverlay_put_EraserWidth IInkOverlay_get_AttachMode IInkOverlay_put_AttachMode IInkOverlay_get_Cursors IInkOverlay_get_MarginX IInkOverlay_put_MarginX IInkOverlay_get_MarginY IInkOverlay_put_MarginY IInkOverlay_get_Tablet IInkOverlay_get_SupportHighContrastInk IInkOverlay_put_SupportHighContrastInk IInkOverlay_get_SupportHighContrastSelectionUI IInkOverlay_put_SupportHighContrastSelectionUI IInkOverlay_HitTestSelection IInkOverlay_Draw IInkOverlay_SetGestureStatus IInkOverlay_GetGestureStatus IInkOverlay_GetWindowInputRectangle IInkOverlay_SetWindowInputRectangle IInkOverlay_SetAllTabletsMode IInkOverlay_SetSingleTabletIntegratedMode IInkOverlay_GetEventInterest IInkOverlay_SetEventInterest
+            IInkPicture_get_hWnd IInkPicture_get_DefaultDrawingAttributes IInkPicture_putref_DefaultDrawingAttributes IInkPicture_get_Renderer IInkPicture_putref_Renderer IInkPicture_get_Ink IInkPicture_putref_Ink IInkPicture_get_AutoRedraw IInkPicture_put_AutoRedraw IInkPicture_get_CollectingInk IInkPicture_get_CollectionMode IInkPicture_put_CollectionMode IInkPicture_get_DynamicRendering IInkPicture_put_DynamicRendering IInkPicture_get_DesiredPacketDescription IInkPicture_put_DesiredPacketDescription IInkPicture_get_MouseIcon IInkPicture_put_MouseIcon IInkPicture_putref_MouseIcon IInkPicture_get_MousePointer IInkPicture_put_MousePointer IInkPicture_get_EditingMode IInkPicture_put_EditingMode IInkPicture_get_Selection IInkPicture_put_Selection IInkPicture_get_EraserMode IInkPicture_put_EraserMode IInkPicture_get_EraserWidth IInkPicture_put_EraserWidth IInkPicture_putref_Picture IInkPicture_put_Picture IInkPicture_get_Picture IInkPicture_put_SizeMode IInkPicture_get_SizeMode IInkPicture_put_BackColor IInkPicture_get_BackColor IInkPicture_get_Cursors IInkPicture_get_MarginX IInkPicture_put_MarginX IInkPicture_get_MarginY IInkPicture_put_MarginY IInkPicture_get_Tablet IInkPicture_get_SupportHighContrastInk IInkPicture_put_SupportHighContrastInk IInkPicture_get_SupportHighContrastSelectionUI IInkPicture_put_SupportHighContrastSelectionUI IInkPicture_HitTestSelection IInkPicture_SetGestureStatus IInkPicture_GetGestureStatus IInkPicture_GetWindowInputRectangle IInkPicture_SetWindowInputRectangle IInkPicture_SetAllTabletsMode IInkPicture_SetSingleTabletIntegratedMode IInkPicture_GetEventInterest IInkPicture_SetEventInterest IInkPicture_get_InkEnabled IInkPicture_put_InkEnabled IInkPicture_get_Enabled IInkPicture_put_Enabled
+            IInkRecognitionAlternate_get_String IInkRecognitionAlternate_get_Confidence IInkRecognitionAlternate_get_Baseline IInkRecognitionAlternate_get_Midline IInkRecognitionAlternate_get_Ascender IInkRecognitionAlternate_get_Descender IInkRecognitionAlternate_get_LineNumber IInkRecognitionAlternate_get_Strokes IInkRecognitionAlternate_get_LineAlternates IInkRecognitionAlternate_get_ConfidenceAlternates IInkRecognitionAlternate_GetStrokesFromStrokeRanges IInkRecognitionAlternate_GetStrokesFromTextRange IInkRecognitionAlternate_GetTextRangeFromStrokes IInkRecognitionAlternate_AlternatesWithConstantPropertyValues IInkRecognitionAlternate_GetPropertyValue
+            IInkRecognitionAlternates_get_Count IInkRecognitionAlternates_get__NewEnum IInkRecognitionAlternates_get_Strokes IInkRecognitionAlternates_Item
+            IInkRecognitionResult_get_TopString IInkRecognitionResult_get_TopAlternate IInkRecognitionResult_get_TopConfidence IInkRecognitionResult_get_Strokes IInkRecognitionResult_AlternatesFromSelection IInkRecognitionResult_ModifyTopAlternate IInkRecognitionResult_SetResultOnStrokes
+            IInkRecognizer_get_Name IInkRecognizer_get_Vendor IInkRecognizer_get_Capabilities IInkRecognizer_get_Languages IInkRecognizer_get_SupportedProperties IInkRecognizer_get_PreferredPacketDescription IInkRecognizer_CreateRecognizerContext
+            IInkRecognizer2_get_Id IInkRecognizer2_get_UnicodeRanges
+            IInkRecognizerContext_get_Strokes IInkRecognizerContext_putref_Strokes IInkRecognizerContext_get_CharacterAutoCompletionMode IInkRecognizerContext_put_CharacterAutoCompletionMode IInkRecognizerContext_get_Factoid IInkRecognizerContext_put_Factoid IInkRecognizerContext_get_Guide IInkRecognizerContext_putref_Guide IInkRecognizerContext_get_PrefixText IInkRecognizerContext_put_PrefixText IInkRecognizerContext_get_SuffixText IInkRecognizerContext_put_SuffixText IInkRecognizerContext_get_RecognitionFlags IInkRecognizerContext_put_RecognitionFlags IInkRecognizerContext_get_WordList IInkRecognizerContext_putref_WordList IInkRecognizerContext_get_Recognizer IInkRecognizerContext_Recognize IInkRecognizerContext_StopBackgroundRecognition IInkRecognizerContext_EndInkInput IInkRecognizerContext_BackgroundRecognize IInkRecognizerContext_BackgroundRecognizeWithAlternates IInkRecognizerContext_Clone IInkRecognizerContext_IsStringSupported
+            IInkRecognizerContext2_get_EnabledUnicodeRanges IInkRecognizerContext2_put_EnabledUnicodeRanges
+            IInkRecognizerGuide_get_WritingBox IInkRecognizerGuide_put_WritingBox IInkRecognizerGuide_get_DrawnBox IInkRecognizerGuide_put_DrawnBox IInkRecognizerGuide_get_Rows IInkRecognizerGuide_put_Rows IInkRecognizerGuide_get_Columns IInkRecognizerGuide_put_Columns IInkRecognizerGuide_get_Midline IInkRecognizerGuide_put_Midline IInkRecognizerGuide_get_GuideData IInkRecognizerGuide_put_GuideData
+            IInkRecognizers_get_Count IInkRecognizers_get__NewEnum IInkRecognizers_GetDefaultRecognizer IInkRecognizers_Item
+            IInkRectangle_get_Top IInkRectangle_put_Top IInkRectangle_get_Left IInkRectangle_put_Left IInkRectangle_get_Bottom IInkRectangle_put_Bottom IInkRectangle_get_Right IInkRectangle_put_Right IInkRectangle_get_Data IInkRectangle_put_Data IInkRectangle_GetRectangle IInkRectangle_SetRectangle
+            IInkRenderer_GetViewTransform IInkRenderer_SetViewTransform IInkRenderer_GetObjectTransform IInkRenderer_SetObjectTransform IInkRenderer_Draw IInkRenderer_DrawStroke IInkRenderer_PixelToInkSpace IInkRenderer_InkSpaceToPixel IInkRenderer_PixelToInkSpaceFromPoints IInkRenderer_InkSpaceToPixelFromPoints IInkRenderer_Measure IInkRenderer_MeasureStroke IInkRenderer_Move IInkRenderer_Rotate IInkRenderer_ScaleTransform
+            IInkStrokeDisp_get_ID IInkStrokeDisp_get_BezierPoints IInkStrokeDisp_get_DrawingAttributes IInkStrokeDisp_putref_DrawingAttributes IInkStrokeDisp_get_Ink IInkStrokeDisp_get_ExtendedProperties IInkStrokeDisp_get_PolylineCusps IInkStrokeDisp_get_BezierCusps IInkStrokeDisp_get_SelfIntersections IInkStrokeDisp_get_PacketCount IInkStrokeDisp_get_PacketSize IInkStrokeDisp_get_PacketDescription IInkStrokeDisp_get_Deleted IInkStrokeDisp_GetBoundingBox IInkStrokeDisp_FindIntersections IInkStrokeDisp_GetRectangleIntersections IInkStrokeDisp_Clip IInkStrokeDisp_HitTestCircle IInkStrokeDisp_NearestPoint IInkStrokeDisp_Split IInkStrokeDisp_GetPacketDescriptionPropertyMetrics IInkStrokeDisp_GetPoints IInkStrokeDisp_SetPoints IInkStrokeDisp_GetPacketData IInkStrokeDisp_GetPacketValuesByProperty IInkStrokeDisp_SetPacketValuesByProperty IInkStrokeDisp_GetFlattenedBezierPoints IInkStrokeDisp_Transform IInkStrokeDisp_ScaleToRectangle IInkStrokeDisp_Move IInkStrokeDisp_Rotate IInkStrokeDisp_Shear IInkStrokeDisp_ScaleTransform
+            IInkStrokes_get_Count IInkStrokes_get__NewEnum IInkStrokes_get_Ink IInkStrokes_get_RecognitionResult IInkStrokes_ToString IInkStrokes_Item IInkStrokes_Add IInkStrokes_AddStrokes IInkStrokes_Remove IInkStrokes_RemoveStrokes IInkStrokes_ModifyDrawingAttributes IInkStrokes_GetBoundingBox IInkStrokes_Transform IInkStrokes_ScaleToRectangle IInkStrokes_Move IInkStrokes_Rotate IInkStrokes_Shear IInkStrokes_ScaleTransform IInkStrokes_Clip IInkStrokes_RemoveRecognitionResult
+            IInkTablet_get_Name IInkTablet_get_PlugAndPlayId IInkTablet_get_MaximumInputRectangle IInkTablet_get_HardwareCapabilities IInkTablet_IsPacketPropertySupported IInkTablet_GetPropertyMetrics
+            IInkTablet2_get_DeviceKind
+            IInkTablet3_get_IsMultiTouch IInkTablet3_get_MaximumCursors
+            IInkTablets_get_Count IInkTablets_get__NewEnum IInkTablets_get_DefaultTablet IInkTablets_Item IInkTablets_IsPacketPropertySupported
+            IInkTransform_Reset IInkTransform_Translate IInkTransform_Rotate IInkTransform_Reflect IInkTransform_Shear IInkTransform_ScaleTransform IInkTransform_GetTransform IInkTransform_SetTransform IInkTransform_get_eM11 IInkTransform_put_eM11 IInkTransform_get_eM12 IInkTransform_put_eM12 IInkTransform_get_eM21 IInkTransform_put_eM21 IInkTransform_get_eM22 IInkTransform_put_eM22 IInkTransform_get_eDx IInkTransform_put_eDx IInkTransform_get_eDy IInkTransform_put_eDy IInkTransform_get_Data IInkTransform_put_Data
+            IInkWordList_AddWord IInkWordList_RemoveWord IInkWordList_Merge
+            IInkWordList2_AddWords
+            IInputPanelWindowHandle_get_AttachedEditWindow32 IInputPanelWindowHandle_put_AttachedEditWindow32 IInputPanelWindowHandle_get_AttachedEditWindow64 IInputPanelWindowHandle_put_AttachedEditWindow64
+            IMathInputControl_Show IMathInputControl_Hide IMathInputControl_IsVisible IMathInputControl_GetPosition IMathInputControl_SetPosition IMathInputControl_Clear IMathInputControl_SetCustomPaint IMathInputControl_SetCaptionText IMathInputControl_LoadInk IMathInputControl_SetOwnerWindow IMathInputControl_EnableExtendedButtons IMathInputControl_GetPreviewHeight IMathInputControl_SetPreviewHeight IMathInputControl_EnableAutoGrow IMathInputControl_AddFunctionName IMathInputControl_RemoveFunctionName IMathInputControl_GetHoverIcon
+            IPenInputPanel_get_Busy IPenInputPanel_get_Factoid IPenInputPanel_put_Factoid IPenInputPanel_get_AttachedEditWindow IPenInputPanel_put_AttachedEditWindow IPenInputPanel_get_CurrentPanel IPenInputPanel_put_CurrentPanel IPenInputPanel_get_DefaultPanel IPenInputPanel_put_DefaultPanel IPenInputPanel_get_Visible IPenInputPanel_put_Visible IPenInputPanel_get_Top IPenInputPanel_get_Left IPenInputPanel_get_Width IPenInputPanel_get_Height IPenInputPanel_get_VerticalOffset IPenInputPanel_put_VerticalOffset IPenInputPanel_get_HorizontalOffset IPenInputPanel_put_HorizontalOffset IPenInputPanel_get_AutoShow IPenInputPanel_put_AutoShow IPenInputPanel_MoveTo IPenInputPanel_CommitPendingInput IPenInputPanel_Refresh IPenInputPanel_EnableTsf
+            IRealTimeStylus_get_Enabled IRealTimeStylus_put_Enabled IRealTimeStylus_get_HWND IRealTimeStylus_put_HWND IRealTimeStylus_get_WindowInputRectangle IRealTimeStylus_put_WindowInputRectangle IRealTimeStylus_AddStylusSyncPlugin IRealTimeStylus_RemoveStylusSyncPlugin IRealTimeStylus_RemoveAllStylusSyncPlugins IRealTimeStylus_GetStylusSyncPlugin IRealTimeStylus_GetStylusSyncPluginCount IRealTimeStylus_AddStylusAsyncPlugin IRealTimeStylus_RemoveStylusAsyncPlugin IRealTimeStylus_RemoveAllStylusAsyncPlugins IRealTimeStylus_GetStylusAsyncPlugin IRealTimeStylus_GetStylusAsyncPluginCount IRealTimeStylus_get_ChildRealTimeStylusPlugin IRealTimeStylus_putref_ChildRealTimeStylusPlugin IRealTimeStylus_AddCustomStylusDataToQueue IRealTimeStylus_ClearStylusQueues IRealTimeStylus_SetAllTabletsMode IRealTimeStylus_SetSingleTabletMode IRealTimeStylus_GetTablet IRealTimeStylus_GetTabletContextIdFromTablet IRealTimeStylus_GetTabletFromTabletContextId IRealTimeStylus_GetAllTabletContextIds IRealTimeStylus_GetStyluses IRealTimeStylus_GetStylusForId IRealTimeStylus_SetDesiredPacketDescription IRealTimeStylus_GetDesiredPacketDescription IRealTimeStylus_GetPacketDescriptionData
+            IRealTimeStylus2_get_FlicksEnabled IRealTimeStylus2_put_FlicksEnabled
+            IRealTimeStylus3_get_MultiTouchEnabled IRealTimeStylus3_put_MultiTouchEnabled
+            IRealTimeStylusSynchronization_AcquireLock IRealTimeStylusSynchronization_ReleaseLock
+            IStrokeBuilder_CreateStroke IStrokeBuilder_BeginStroke IStrokeBuilder_AppendPackets IStrokeBuilder_EndStroke IStrokeBuilder_get_Ink IStrokeBuilder_putref_Ink
+            IStylusPlugin_RealTimeStylusEnabled IStylusPlugin_RealTimeStylusDisabled IStylusPlugin_StylusInRange IStylusPlugin_StylusOutOfRange IStylusPlugin_StylusDown IStylusPlugin_StylusUp IStylusPlugin_StylusButtonDown IStylusPlugin_StylusButtonUp IStylusPlugin_InAirPackets IStylusPlugin_Packets IStylusPlugin_CustomStylusDataAdded IStylusPlugin_SystemEvent IStylusPlugin_TabletAdded IStylusPlugin_TabletRemoved IStylusPlugin_Error IStylusPlugin_UpdateMapping IStylusPlugin_DataInterest
+            ITextInputPanel_get_AttachedEditWindow ITextInputPanel_put_AttachedEditWindow ITextInputPanel_get_CurrentInteractionMode ITextInputPanel_get_DefaultInPlaceState ITextInputPanel_put_DefaultInPlaceState ITextInputPanel_get_CurrentInPlaceState ITextInputPanel_get_DefaultInputArea ITextInputPanel_put_DefaultInputArea ITextInputPanel_get_CurrentInputArea ITextInputPanel_get_CurrentCorrectionMode ITextInputPanel_get_PreferredInPlaceDirection ITextInputPanel_put_PreferredInPlaceDirection ITextInputPanel_get_ExpandPostInsertionCorrection ITextInputPanel_put_ExpandPostInsertionCorrection ITextInputPanel_get_InPlaceVisibleOnFocus ITextInputPanel_put_InPlaceVisibleOnFocus ITextInputPanel_get_InPlaceBoundingRectangle ITextInputPanel_get_PopUpCorrectionHeight ITextInputPanel_get_PopDownCorrectionHeight ITextInputPanel_CommitPendingInput ITextInputPanel_SetInPlaceVisibility ITextInputPanel_SetInPlacePosition ITextInputPanel_SetInPlaceHoverTargetPosition ITextInputPanel_Advise ITextInputPanel_Unadvise
+            ITextInputPanelEventSink_InPlaceStateChanging ITextInputPanelEventSink_InPlaceStateChanged ITextInputPanelEventSink_InPlaceSizeChanging ITextInputPanelEventSink_InPlaceSizeChanged ITextInputPanelEventSink_InputAreaChanging ITextInputPanelEventSink_InputAreaChanged ITextInputPanelEventSink_CorrectionModeChanging ITextInputPanelEventSink_CorrectionModeChanged ITextInputPanelEventSink_InPlaceVisibilityChanging ITextInputPanelEventSink_InPlaceVisibilityChanged ITextInputPanelEventSink_TextInserting ITextInputPanelEventSink_TextInserted
+            ITextInputPanelRunInfo_IsTipRunning
+            ITipAutoCompleteClient_AdviseProvider ITipAutoCompleteClient_UnadviseProvider ITipAutoCompleteClient_UserSelection ITipAutoCompleteClient_PreferredRects ITipAutoCompleteClient_RequestShowUI
+            ITipAutoCompleteProvider_UpdatePendingText ITipAutoCompleteProvider_Show
+        """,
+    },
+    "tests/windows_ui_textservices_com_contracts_api.rs": {
+        "textservices_com_contract_vtables_dispatch_all_methods": """
+            IAccClientDocMgr_GetDocuments IAccClientDocMgr_LookupByHWND IAccClientDocMgr_LookupByPoint IAccClientDocMgr_GetFocused
+            IAccDictionary_GetLocalizedString IAccDictionary_GetParentTerm IAccDictionary_GetMnemonicString IAccDictionary_LookupMnemonicTerm IAccDictionary_ConvertValueToString
+            IAccServerDocMgr_NewDocument IAccServerDocMgr_RevokeDocument IAccServerDocMgr_OnDocumentFocus
+            IAccStore_Register IAccStore_Unregister IAccStore_GetDocuments IAccStore_LookupByHWND IAccStore_LookupByPoint IAccStore_OnDocumentFocus IAccStore_GetFocused
+            IAnchor_SetGravity IAnchor_GetGravity IAnchor_IsEqual IAnchor_Compare IAnchor_Shift IAnchor_ShiftTo IAnchor_ShiftRegion IAnchor_SetChangeHistoryMask IAnchor_GetChangeHistory IAnchor_ClearChangeHistory IAnchor_Clone
+            IClonableWrapper_CloneNewWrapper
+            ICoCreateLocally_CoCreateLocally
+            ICoCreatedLocally_LocalInit
+            IDocWrap_SetDoc IDocWrap_GetWrappedDoc
+            IEnumITfCompositionView_Clone IEnumITfCompositionView_Next IEnumITfCompositionView_Reset IEnumITfCompositionView_Skip
+            IEnumSpeechCommands_Clone IEnumSpeechCommands_Next IEnumSpeechCommands_Reset IEnumSpeechCommands_Skip
+            IEnumTfCandidates_Clone IEnumTfCandidates_Next IEnumTfCandidates_Reset IEnumTfCandidates_Skip
+            IEnumTfContextViews_Clone IEnumTfContextViews_Next IEnumTfContextViews_Reset IEnumTfContextViews_Skip
+            IEnumTfContexts_Clone IEnumTfContexts_Next IEnumTfContexts_Reset IEnumTfContexts_Skip
+            IEnumTfDisplayAttributeInfo_Clone IEnumTfDisplayAttributeInfo_Next IEnumTfDisplayAttributeInfo_Reset IEnumTfDisplayAttributeInfo_Skip
+            IEnumTfDocumentMgrs_Clone IEnumTfDocumentMgrs_Next IEnumTfDocumentMgrs_Reset IEnumTfDocumentMgrs_Skip
+            IEnumTfFunctionProviders_Clone IEnumTfFunctionProviders_Next IEnumTfFunctionProviders_Reset IEnumTfFunctionProviders_Skip
+            IEnumTfInputProcessorProfiles_Clone IEnumTfInputProcessorProfiles_Next IEnumTfInputProcessorProfiles_Reset IEnumTfInputProcessorProfiles_Skip
+            IEnumTfLangBarItems_Clone IEnumTfLangBarItems_Next IEnumTfLangBarItems_Reset IEnumTfLangBarItems_Skip
+            IEnumTfLanguageProfiles_Clone IEnumTfLanguageProfiles_Next IEnumTfLanguageProfiles_Reset IEnumTfLanguageProfiles_Skip
+            IEnumTfLatticeElements_Clone IEnumTfLatticeElements_Next IEnumTfLatticeElements_Reset IEnumTfLatticeElements_Skip
+            IEnumTfProperties_Clone IEnumTfProperties_Next IEnumTfProperties_Reset IEnumTfProperties_Skip
+            IEnumTfPropertyValue_Clone IEnumTfPropertyValue_Next IEnumTfPropertyValue_Reset IEnumTfPropertyValue_Skip
+            IEnumTfRanges_Clone IEnumTfRanges_Next IEnumTfRanges_Reset IEnumTfRanges_Skip
+            IEnumTfUIElements_Clone IEnumTfUIElements_Next IEnumTfUIElements_Reset IEnumTfUIElements_Skip
+            IInternalDocWrap_NotifyRevoke
+            ISpeechCommandProvider_EnumSpeechCommands ISpeechCommandProvider_ProcessCommand
+            ITextStoreACP_AdviseSink ITextStoreACP_UnadviseSink ITextStoreACP_RequestLock ITextStoreACP_GetStatus ITextStoreACP_QueryInsert ITextStoreACP_GetSelection ITextStoreACP_SetSelection ITextStoreACP_GetText ITextStoreACP_SetText ITextStoreACP_GetFormattedText ITextStoreACP_GetEmbedded ITextStoreACP_QueryInsertEmbedded ITextStoreACP_InsertEmbedded ITextStoreACP_InsertTextAtSelection ITextStoreACP_InsertEmbeddedAtSelection ITextStoreACP_RequestSupportedAttrs ITextStoreACP_RequestAttrsAtPosition ITextStoreACP_RequestAttrsTransitioningAtPosition ITextStoreACP_FindNextAttrTransition ITextStoreACP_RetrieveRequestedAttrs ITextStoreACP_GetEndACP ITextStoreACP_GetActiveView ITextStoreACP_GetACPFromPoint ITextStoreACP_GetTextExt ITextStoreACP_GetScreenExt ITextStoreACP_GetWnd
+            ITextStoreACP2_AdviseSink ITextStoreACP2_UnadviseSink ITextStoreACP2_RequestLock ITextStoreACP2_GetStatus ITextStoreACP2_QueryInsert ITextStoreACP2_GetSelection ITextStoreACP2_SetSelection ITextStoreACP2_GetText ITextStoreACP2_SetText ITextStoreACP2_GetFormattedText ITextStoreACP2_GetEmbedded ITextStoreACP2_QueryInsertEmbedded ITextStoreACP2_InsertEmbedded ITextStoreACP2_InsertTextAtSelection ITextStoreACP2_InsertEmbeddedAtSelection ITextStoreACP2_RequestSupportedAttrs ITextStoreACP2_RequestAttrsAtPosition ITextStoreACP2_RequestAttrsTransitioningAtPosition ITextStoreACP2_FindNextAttrTransition ITextStoreACP2_RetrieveRequestedAttrs ITextStoreACP2_GetEndACP ITextStoreACP2_GetActiveView ITextStoreACP2_GetACPFromPoint ITextStoreACP2_GetTextExt ITextStoreACP2_GetScreenExt
+            ITextStoreACPEx_ScrollToRect
+            ITextStoreACPServices_Serialize ITextStoreACPServices_Unserialize ITextStoreACPServices_ForceLoadProperty ITextStoreACPServices_CreateRange
+            ITextStoreACPSink_OnTextChange ITextStoreACPSink_OnSelectionChange ITextStoreACPSink_OnLayoutChange ITextStoreACPSink_OnStatusChange ITextStoreACPSink_OnAttrsChange ITextStoreACPSink_OnLockGranted ITextStoreACPSink_OnStartEditTransaction ITextStoreACPSink_OnEndEditTransaction
+            ITextStoreACPSinkEx_OnDisconnect
+            ITextStoreAnchor_AdviseSink ITextStoreAnchor_UnadviseSink ITextStoreAnchor_RequestLock ITextStoreAnchor_GetStatus ITextStoreAnchor_QueryInsert ITextStoreAnchor_GetSelection ITextStoreAnchor_SetSelection ITextStoreAnchor_GetText ITextStoreAnchor_SetText ITextStoreAnchor_GetFormattedText ITextStoreAnchor_GetEmbedded ITextStoreAnchor_InsertEmbedded ITextStoreAnchor_RequestSupportedAttrs ITextStoreAnchor_RequestAttrsAtPosition ITextStoreAnchor_RequestAttrsTransitioningAtPosition ITextStoreAnchor_FindNextAttrTransition ITextStoreAnchor_RetrieveRequestedAttrs ITextStoreAnchor_GetStart ITextStoreAnchor_GetEnd ITextStoreAnchor_GetActiveView ITextStoreAnchor_GetAnchorFromPoint ITextStoreAnchor_GetTextExt ITextStoreAnchor_GetScreenExt ITextStoreAnchor_GetWnd ITextStoreAnchor_QueryInsertEmbedded ITextStoreAnchor_InsertTextAtSelection ITextStoreAnchor_InsertEmbeddedAtSelection
+            ITextStoreAnchorEx_ScrollToRect
+            ITextStoreAnchorSink_OnTextChange ITextStoreAnchorSink_OnSelectionChange ITextStoreAnchorSink_OnLayoutChange ITextStoreAnchorSink_OnStatusChange ITextStoreAnchorSink_OnAttrsChange ITextStoreAnchorSink_OnLockGranted ITextStoreAnchorSink_OnStartEditTransaction ITextStoreAnchorSink_OnEndEditTransaction
+            ITextStoreSinkAnchorEx_OnDisconnect
+            ITfActiveLanguageProfileNotifySink_OnActivated
+            ITfCandidateList_EnumCandidates ITfCandidateList_GetCandidate ITfCandidateList_GetCandidateNum ITfCandidateList_SetResult
+            ITfCandidateListUIElement_GetUpdatedFlags ITfCandidateListUIElement_GetDocumentMgr ITfCandidateListUIElement_GetCount ITfCandidateListUIElement_GetSelection ITfCandidateListUIElement_GetString ITfCandidateListUIElement_GetPageIndex ITfCandidateListUIElement_SetPageIndex ITfCandidateListUIElement_GetCurrentPage
+            ITfUIElement_GetDescription ITfUIElement_GetGUID ITfUIElement_Show ITfUIElement_IsShown
+            ITfCandidateListUIElementBehavior_SetSelection ITfCandidateListUIElementBehavior_Finalize ITfCandidateListUIElementBehavior_Abort
+            ITfCandidateString_GetString ITfCandidateString_GetIndex
+            ITfCategoryMgr_RegisterCategory ITfCategoryMgr_UnregisterCategory ITfCategoryMgr_EnumCategoriesInItem ITfCategoryMgr_EnumItemsInCategory ITfCategoryMgr_FindClosestCategory ITfCategoryMgr_RegisterGUIDDescription ITfCategoryMgr_UnregisterGUIDDescription ITfCategoryMgr_GetGUIDDescription ITfCategoryMgr_RegisterGUIDDWORD ITfCategoryMgr_UnregisterGUIDDWORD ITfCategoryMgr_GetGUIDDWORD ITfCategoryMgr_RegisterGUID ITfCategoryMgr_GetGUID ITfCategoryMgr_IsEqualTfGuidAtom
+            ITfCleanupContextDurationSink_OnStartCleanupContext ITfCleanupContextDurationSink_OnEndCleanupContext
+            ITfCleanupContextSink_OnCleanupContext
+            ITfClientId_GetClientId
+            ITfCompartment_SetValue ITfCompartment_GetValue
+            ITfCompartmentEventSink_OnChange
+            ITfCompartmentMgr_GetCompartment ITfCompartmentMgr_ClearCompartment ITfCompartmentMgr_EnumCompartments
+            ITfComposition_GetRange ITfComposition_ShiftStart ITfComposition_ShiftEnd ITfComposition_EndComposition
+            ITfCompositionSink_OnCompositionTerminated
+            ITfCompositionView_GetOwnerClsid ITfCompositionView_GetRange
+            ITfConfigureSystemKeystrokeFeed_DisableSystemKeystrokeFeed ITfConfigureSystemKeystrokeFeed_EnableSystemKeystrokeFeed
+            ITfContext_RequestEditSession ITfContext_InWriteSession ITfContext_GetSelection ITfContext_SetSelection ITfContext_GetStart ITfContext_GetEnd ITfContext_GetActiveView ITfContext_EnumViews ITfContext_GetStatus ITfContext_GetProperty ITfContext_GetAppProperty ITfContext_TrackProperties ITfContext_EnumProperties ITfContext_GetDocumentMgr ITfContext_CreateRangeBackup
+            ITfContextComposition_StartComposition ITfContextComposition_EnumCompositions ITfContextComposition_FindComposition ITfContextComposition_TakeOwnership
+            ITfContextKeyEventSink_OnKeyDown ITfContextKeyEventSink_OnKeyUp ITfContextKeyEventSink_OnTestKeyDown ITfContextKeyEventSink_OnTestKeyUp
+            ITfContextOwner_GetACPFromPoint ITfContextOwner_GetTextExt ITfContextOwner_GetScreenExt ITfContextOwner_GetStatus ITfContextOwner_GetWnd ITfContextOwner_GetAttribute
+            ITfContextOwnerCompositionServices_TerminateComposition
+            ITfContextOwnerCompositionSink_OnStartComposition ITfContextOwnerCompositionSink_OnUpdateComposition ITfContextOwnerCompositionSink_OnEndComposition
+            ITfContextOwnerServices_OnLayoutChange ITfContextOwnerServices_OnStatusChange ITfContextOwnerServices_OnAttributeChange ITfContextOwnerServices_Serialize ITfContextOwnerServices_Unserialize ITfContextOwnerServices_ForceLoadProperty ITfContextOwnerServices_CreateRange
+            ITfContextView_GetRangeFromPoint ITfContextView_GetTextExt ITfContextView_GetScreenExt ITfContextView_GetWnd
+            ITfCreatePropertyStore_IsStoreSerializable ITfCreatePropertyStore_CreatePropertyStore
+            ITfDisplayAttributeInfo_GetGUID ITfDisplayAttributeInfo_GetDescription ITfDisplayAttributeInfo_GetAttributeInfo ITfDisplayAttributeInfo_SetAttributeInfo ITfDisplayAttributeInfo_Reset
+            ITfDisplayAttributeMgr_OnUpdateInfo ITfDisplayAttributeMgr_EnumDisplayAttributeInfo ITfDisplayAttributeMgr_GetDisplayAttributeInfo
+            ITfDisplayAttributeNotifySink_OnUpdateInfo
+            ITfDisplayAttributeProvider_EnumDisplayAttributeInfo ITfDisplayAttributeProvider_GetDisplayAttributeInfo
+            ITfDocumentMgr_CreateContext ITfDocumentMgr_Push ITfDocumentMgr_Pop ITfDocumentMgr_GetTop ITfDocumentMgr_GetBase ITfDocumentMgr_EnumContexts
+            ITfEditRecord_GetSelectionStatus ITfEditRecord_GetTextAndPropertyUpdates
+            ITfEditSession_DoEditSession
+            ITfEditTransactionSink_OnStartEditTransaction ITfEditTransactionSink_OnEndEditTransaction
+            ITfFnAdviseText_OnTextUpdate ITfFnAdviseText_OnLatticeUpdate
+            ITfFunction_GetDisplayName
+            ITfFnBalloon_UpdateBalloon
+            ITfFnConfigure_Show
+            ITfFnConfigureRegisterEudc_Show
+            ITfFnConfigureRegisterWord_Show
+            ITfFnCustomSpeechCommand_SetSpeechCommandProvider
+            ITfFnGetLinguisticAlternates_GetAlternates
+            ITfFnGetPreferredTouchKeyboardLayout_GetLayout
+            ITfFnGetSAPIObject_Get
+            ITfFnLMInternal_ProcessLattice
+            ITfFnLMProcessor_QueryRange ITfFnLMProcessor_QueryLangID ITfFnLMProcessor_GetReconversion ITfFnLMProcessor_Reconvert ITfFnLMProcessor_QueryKey ITfFnLMProcessor_InvokeKey ITfFnLMProcessor_InvokeFunc
+            ITfFnLangProfileUtil_RegisterActiveProfiles ITfFnLangProfileUtil_IsProfileAvailableForLang
+            ITfFnPlayBack_QueryRange ITfFnPlayBack_Play
+            ITfFnPropertyUIStatus_GetStatus ITfFnPropertyUIStatus_SetStatus
+            ITfFnReconversion_QueryRange ITfFnReconversion_GetReconversion ITfFnReconversion_Reconvert
+            ITfFnSearchCandidateProvider_GetSearchCandidates ITfFnSearchCandidateProvider_SetResult
+            ITfFnShowHelp_Show
+            ITfFunctionProvider_GetType ITfFunctionProvider_GetDescription ITfFunctionProvider_GetFunction
+            ITfInputProcessorProfileActivationSink_OnActivated
+            ITfInputProcessorProfileMgr_ActivateProfile ITfInputProcessorProfileMgr_DeactivateProfile ITfInputProcessorProfileMgr_GetProfile ITfInputProcessorProfileMgr_EnumProfiles ITfInputProcessorProfileMgr_ReleaseInputProcessor ITfInputProcessorProfileMgr_RegisterProfile ITfInputProcessorProfileMgr_UnregisterProfile ITfInputProcessorProfileMgr_GetActiveProfile
+            ITfInputProcessorProfileSubstituteLayout_GetSubstituteKeyboardLayout
+            ITfInputProcessorProfiles_Register ITfInputProcessorProfiles_Unregister ITfInputProcessorProfiles_AddLanguageProfile ITfInputProcessorProfiles_RemoveLanguageProfile ITfInputProcessorProfiles_EnumInputProcessorInfo ITfInputProcessorProfiles_GetDefaultLanguageProfile ITfInputProcessorProfiles_SetDefaultLanguageProfile ITfInputProcessorProfiles_ActivateLanguageProfile ITfInputProcessorProfiles_GetActiveLanguageProfile ITfInputProcessorProfiles_GetLanguageProfileDescription ITfInputProcessorProfiles_GetCurrentLanguage ITfInputProcessorProfiles_ChangeCurrentLanguage ITfInputProcessorProfiles_GetLanguageList ITfInputProcessorProfiles_EnumLanguageProfiles ITfInputProcessorProfiles_EnableLanguageProfile ITfInputProcessorProfiles_IsEnabledLanguageProfile ITfInputProcessorProfiles_EnableLanguageProfileByDefault ITfInputProcessorProfiles_SubstituteKeyboardLayout
+            ITfInputProcessorProfilesEx_SetLanguageProfileDisplayName
+            ITfInputScope_GetInputScopes ITfInputScope_GetPhrase ITfInputScope_GetRegularExpression ITfInputScope_GetSRGS ITfInputScope_GetXML
+            ITfInputScope2_EnumWordList
+            ITfInsertAtSelection_InsertTextAtSelection ITfInsertAtSelection_InsertEmbeddedAtSelection
+            ITfIntegratableCandidateListUIElement_SetIntegrationStyle ITfIntegratableCandidateListUIElement_GetSelectionStyle ITfIntegratableCandidateListUIElement_OnKeyDown ITfIntegratableCandidateListUIElement_ShowCandidateNumbers ITfIntegratableCandidateListUIElement_FinalizeExactCompositionString
+            ITfKeyEventSink_OnSetFocus ITfKeyEventSink_OnTestKeyDown ITfKeyEventSink_OnTestKeyUp ITfKeyEventSink_OnKeyDown ITfKeyEventSink_OnKeyUp ITfKeyEventSink_OnPreservedKey
+            ITfKeyTraceEventSink_OnKeyTraceDown ITfKeyTraceEventSink_OnKeyTraceUp
+            ITfKeystrokeMgr_AdviseKeyEventSink ITfKeystrokeMgr_UnadviseKeyEventSink ITfKeystrokeMgr_GetForeground ITfKeystrokeMgr_TestKeyDown ITfKeystrokeMgr_TestKeyUp ITfKeystrokeMgr_KeyDown ITfKeystrokeMgr_KeyUp ITfKeystrokeMgr_GetPreservedKey ITfKeystrokeMgr_IsPreservedKey ITfKeystrokeMgr_PreserveKey ITfKeystrokeMgr_UnpreserveKey ITfKeystrokeMgr_SetPreservedKeyDescription ITfKeystrokeMgr_GetPreservedKeyDescription ITfKeystrokeMgr_SimulatePreservedKey
+            ITfLMLattice_QueryType ITfLMLattice_EnumLatticeElements
+            ITfLangBarEventSink_OnSetFocus ITfLangBarEventSink_OnThreadTerminate ITfLangBarEventSink_OnThreadItemChange ITfLangBarEventSink_OnModalInput ITfLangBarEventSink_ShowFloating ITfLangBarEventSink_GetItemFloatingRect
+            ITfLangBarItem_GetInfo ITfLangBarItem_GetStatus ITfLangBarItem_Show ITfLangBarItem_GetTooltipString
+            ITfLangBarItemBalloon_OnClick ITfLangBarItemBalloon_GetPreferredSize ITfLangBarItemBalloon_GetBalloonInfo
+            ITfLangBarItemBitmap_OnClick ITfLangBarItemBitmap_GetPreferredSize ITfLangBarItemBitmap_DrawBitmap
+            ITfLangBarItemBitmapButton_OnClick ITfLangBarItemBitmapButton_InitMenu ITfLangBarItemBitmapButton_OnMenuSelect ITfLangBarItemBitmapButton_GetPreferredSize ITfLangBarItemBitmapButton_DrawBitmap ITfLangBarItemBitmapButton_GetText
+            ITfLangBarItemButton_OnClick ITfLangBarItemButton_InitMenu ITfLangBarItemButton_OnMenuSelect ITfLangBarItemButton_GetIcon ITfLangBarItemButton_GetText
+            ITfLangBarItemMgr_EnumItems ITfLangBarItemMgr_GetItem ITfLangBarItemMgr_AddItem ITfLangBarItemMgr_RemoveItem ITfLangBarItemMgr_AdviseItemSink ITfLangBarItemMgr_UnadviseItemSink ITfLangBarItemMgr_GetItemFloatingRect ITfLangBarItemMgr_GetItemsStatus ITfLangBarItemMgr_GetItemNum ITfLangBarItemMgr_GetItems ITfLangBarItemMgr_AdviseItemsSink ITfLangBarItemMgr_UnadviseItemsSink
+            ITfLangBarItemSink_OnUpdate
+            ITfLangBarMgr_AdviseEventSink ITfLangBarMgr_UnadviseEventSink ITfLangBarMgr_GetThreadMarshalInterface ITfLangBarMgr_GetThreadLangBarItemMgr ITfLangBarMgr_GetInputProcessorProfiles ITfLangBarMgr_RestoreLastFocus ITfLangBarMgr_SetModalInput ITfLangBarMgr_ShowFloating ITfLangBarMgr_GetShowFloatingStatus
+            ITfLanguageProfileNotifySink_OnLanguageChange ITfLanguageProfileNotifySink_OnLanguageChanged
+            ITfMSAAControl_SystemEnableMSAA ITfMSAAControl_SystemDisableMSAA
+            ITfMenu_AddMenuItem
+            ITfMessagePump_PeekMessageA ITfMessagePump_GetMessageA ITfMessagePump_PeekMessageW ITfMessagePump_GetMessageW
+            ITfMouseSink_OnMouseEvent
+            ITfMouseTracker_AdviseMouseSink ITfMouseTracker_UnadviseMouseSink
+            ITfMouseTrackerACP_AdviseMouseSink ITfMouseTrackerACP_UnadviseMouseSink
+            ITfPersistentPropertyLoaderACP_LoadProperty
+            ITfPreservedKeyNotifySink_OnUpdated
+            ITfProperty_FindRange ITfProperty_SetValueStore ITfProperty_SetValue ITfProperty_Clear
+            ITfReadOnlyProperty_GetType ITfReadOnlyProperty_EnumRanges ITfReadOnlyProperty_GetValue ITfReadOnlyProperty_GetContext
+            ITfPropertyStore_GetType ITfPropertyStore_GetDataType ITfPropertyStore_GetData ITfPropertyStore_OnTextUpdated ITfPropertyStore_Shrink ITfPropertyStore_Divide ITfPropertyStore_Clone ITfPropertyStore_GetPropertyRangeCreator ITfPropertyStore_Serialize
+            ITfQueryEmbedded_QueryInsertEmbedded
+            ITfRange_GetText ITfRange_SetText ITfRange_GetFormattedText ITfRange_GetEmbedded ITfRange_InsertEmbedded ITfRange_ShiftStart ITfRange_ShiftEnd ITfRange_ShiftStartToRange ITfRange_ShiftEndToRange ITfRange_ShiftStartRegion ITfRange_ShiftEndRegion ITfRange_IsEmpty ITfRange_Collapse ITfRange_IsEqualStart ITfRange_IsEqualEnd ITfRange_CompareStart ITfRange_CompareEnd ITfRange_AdjustForInsert ITfRange_GetGravity ITfRange_SetGravity ITfRange_Clone ITfRange_GetContext
+            ITfRangeACP_GetExtent ITfRangeACP_SetExtent
+            ITfRangeBackup_Restore
+            ITfReadingInformationUIElement_GetUpdatedFlags ITfReadingInformationUIElement_GetContext ITfReadingInformationUIElement_GetString ITfReadingInformationUIElement_GetMaxReadingStringLength ITfReadingInformationUIElement_GetErrorIndex ITfReadingInformationUIElement_IsVerticalOrderPreferred
+            ITfReverseConversion_DoReverseConversion
+            ITfReverseConversionList_GetLength ITfReverseConversionList_GetString
+            ITfReverseConversionMgr_GetReverseConversion
+            ITfSource_AdviseSink ITfSource_UnadviseSink
+            ITfSourceSingle_AdviseSingleSink ITfSourceSingle_UnadviseSingleSink
+            ITfSpeechUIServer_Initialize ITfSpeechUIServer_ShowUI ITfSpeechUIServer_UpdateBalloon
+            ITfStatusSink_OnStatusChange
+            ITfSystemDeviceTypeLangBarItem_SetIconMode ITfSystemDeviceTypeLangBarItem_GetIconMode
+            ITfSystemLangBarItem_SetIcon ITfSystemLangBarItem_SetTooltipString
+            ITfSystemLangBarItemSink_InitMenu ITfSystemLangBarItemSink_OnMenuSelect
+            ITfSystemLangBarItemText_SetItemText ITfSystemLangBarItemText_GetItemText
+            ITfTextEditSink_OnEndEdit
+            ITfTextInputProcessor_Activate ITfTextInputProcessor_Deactivate
+            ITfTextInputProcessorEx_ActivateEx
+            ITfTextLayoutSink_OnLayoutChange
+            ITfThreadFocusSink_OnSetThreadFocus ITfThreadFocusSink_OnKillThreadFocus
+            ITfThreadMgr_Activate ITfThreadMgr_Deactivate ITfThreadMgr_CreateDocumentMgr ITfThreadMgr_EnumDocumentMgrs ITfThreadMgr_GetFocus ITfThreadMgr_SetFocus ITfThreadMgr_AssociateFocus ITfThreadMgr_IsThreadFocus ITfThreadMgr_GetFunctionProvider ITfThreadMgr_EnumFunctionProviders ITfThreadMgr_GetGlobalCompartment
+            ITfThreadMgr2_Activate ITfThreadMgr2_Deactivate ITfThreadMgr2_CreateDocumentMgr ITfThreadMgr2_EnumDocumentMgrs ITfThreadMgr2_GetFocus ITfThreadMgr2_SetFocus ITfThreadMgr2_IsThreadFocus ITfThreadMgr2_GetFunctionProvider ITfThreadMgr2_EnumFunctionProviders ITfThreadMgr2_GetGlobalCompartment ITfThreadMgr2_ActivateEx ITfThreadMgr2_GetActiveFlags ITfThreadMgr2_SuspendKeystrokeHandling ITfThreadMgr2_ResumeKeystrokeHandling
+            ITfThreadMgrEventSink_OnInitDocumentMgr ITfThreadMgrEventSink_OnUninitDocumentMgr ITfThreadMgrEventSink_OnSetFocus ITfThreadMgrEventSink_OnPushContext ITfThreadMgrEventSink_OnPopContext
+            ITfThreadMgrEx_ActivateEx ITfThreadMgrEx_GetActiveFlags
+            ITfToolTipUIElement_GetString
+            ITfTransitoryExtensionSink_OnTransitoryExtensionUpdated
+            ITfTransitoryExtensionUIElement_GetDocumentMgr
+            ITfUIElementMgr_BeginUIElement ITfUIElementMgr_UpdateUIElement ITfUIElementMgr_EndUIElement ITfUIElementMgr_GetUIElement ITfUIElementMgr_EnumUIElements
+            ITfUIElementSink_BeginUIElement ITfUIElementSink_UpdateUIElement ITfUIElementSink_EndUIElement
+            IUIManagerEventSink_OnWindowOpening IUIManagerEventSink_OnWindowOpened IUIManagerEventSink_OnWindowUpdating IUIManagerEventSink_OnWindowUpdated IUIManagerEventSink_OnWindowClosing IUIManagerEventSink_OnWindowClosed
+            IVersionInfo_GetSubcomponentCount IVersionInfo_GetImplementationID IVersionInfo_GetBuildVersion IVersionInfo_GetComponentDescription IVersionInfo_GetInstanceDescription
+        """,
+    },
+    "tests/windows_system_search_com_contracts_api.rs": {
+        "search_com_contract_vtables_dispatch_all_methods": """
+            DataSource_getDataMember DataSource_getDataMemberName DataSource_getDataMemberCount DataSource_addDataSourceListener DataSource_removeDataSourceListener
+            DataSourceListener_dataMemberChanged DataSourceListener_dataMemberAdded DataSourceListener_dataMemberRemoved
+            IAccessor_AddRefAccessor IAccessor_CreateAccessor IAccessor_GetBindings IAccessor_ReleaseAccessor
+            IAlterIndex_AlterIndex
+            IAlterTable_AlterColumn IAlterTable_AlterTable
+            IBindResource_Bind
+            IChapteredRowset_AddRefChapter IChapteredRowset_ReleaseChapter
+            IColumnMapper_GetPropInfoFromName IColumnMapper_GetPropInfoFromId IColumnMapper_EnumPropInfo IColumnMapper_IsMapUpToDate
+            IColumnMapperCreator_GetColumnMapper
+            IColumnsInfo_GetColumnInfo IColumnsInfo_MapColumnIDs
+            IColumnsInfo2_GetRestrictedColumnInfo
+            IColumnsRowset_GetAvailableColumns IColumnsRowset_GetColumnsRowset
+            ICommand_Cancel ICommand_Execute ICommand_GetDBSession
+            ICommandCost_GetAccumulatedCost ICommandCost_GetCostEstimate ICommandCost_GetCostGoals ICommandCost_GetCostLimits ICommandCost_SetCostGoals ICommandCost_SetCostLimits
+            ICommandPersist_DeleteCommand ICommandPersist_GetCurrentCommand ICommandPersist_LoadCommand ICommandPersist_SaveCommand
+            ICommandPrepare_Prepare ICommandPrepare_Unprepare
+            ICommandProperties_GetProperties ICommandProperties_SetProperties
+            ICommandStream_GetCommandStream ICommandStream_SetCommandStream
+            ICommandText_GetCommandText ICommandText_SetCommandText
+            ICommandValidate_ValidateCompletely ICommandValidate_ValidateSyntax
+            ICommandWithParameters_GetParameterInfo ICommandWithParameters_MapParameterNames ICommandWithParameters_SetParameterInfo
+            ICondition_GetConditionType ICondition_GetSubConditions ICondition_GetComparisonInfo ICondition_GetValueType ICondition_GetValueNormalization ICondition_GetInputTerms ICondition_Clone
+            IPersistStream_IsDirty IPersistStream_Load IPersistStream_Save IPersistStream_GetSizeMax
+            IPersist_GetClassID
+            ICondition2_GetLocale ICondition2_GetLeafConditionInfo
+            IConditionFactory_MakeNot IConditionFactory_MakeAndOr IConditionFactory_MakeLeaf IConditionFactory_Resolve
+            IConditionFactory2_CreateTrueFalse IConditionFactory2_CreateNegation IConditionFactory2_CreateCompoundFromObjectArray IConditionFactory2_CreateCompoundFromArray IConditionFactory2_CreateStringLeaf IConditionFactory2_CreateIntegerLeaf IConditionFactory2_CreateBooleanLeaf IConditionFactory2_CreateLeaf IConditionFactory2_ResolveCondition
+            IConditionGenerator_Initialize IConditionGenerator_RecognizeNamedEntities IConditionGenerator_GenerateForLeaf IConditionGenerator_DefaultPhrase
+            IConvertType_CanConvert
+            ICreateRow_CreateRow
+            IDBAsynchNotify_OnLowResource IDBAsynchNotify_OnProgress IDBAsynchNotify_OnStop
+            IDBAsynchStatus_Abort IDBAsynchStatus_GetStatus
+            IDBBinderProperties_Reset
+            IDBProperties_GetProperties IDBProperties_GetPropertyInfo IDBProperties_SetProperties
+            IDBCreateCommand_CreateCommand
+            IDBCreateSession_CreateSession
+            IDBDataSourceAdmin_CreateDataSource IDBDataSourceAdmin_DestroyDataSource IDBDataSourceAdmin_GetCreationProperties IDBDataSourceAdmin_ModifyDataSource
+            IDBInfo_GetKeywords IDBInfo_GetLiteralInfo
+            IDBInitialize_Initialize IDBInitialize_Uninitialize
+            IDBPromptInitialize_PromptDataSource IDBPromptInitialize_PromptFileName
+            IDBSchemaCommand_GetCommand IDBSchemaCommand_GetSchemas
+            IDBSchemaRowset_GetRowset IDBSchemaRowset_GetSchemas
+            IDCInfo_GetInfo IDCInfo_SetInfo
+            IDataConvert_DataConvert IDataConvert_CanConvert IDataConvert_GetConversionSize
+            IDataInitialize_GetDataSource IDataInitialize_GetInitializationString IDataInitialize_CreateDBInstance IDataInitialize_CreateDBInstanceEx IDataInitialize_LoadStringFromStorage IDataInitialize_WriteStringToStorage
+            IDataSourceLocator_get_hWnd IDataSourceLocator_put_hWnd IDataSourceLocator_PromptNew IDataSourceLocator_PromptEdit
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IEntity_Name IEntity_Base IEntity_Relationships IEntity_GetRelationship IEntity_MetaData IEntity_NamedEntities IEntity_GetNamedEntity IEntity_DefaultPhrase
+            IEnumItemProperties_Next IEnumItemProperties_Skip IEnumItemProperties_Reset IEnumItemProperties_Clone IEnumItemProperties_GetCount
+            IEnumSearchRoots_Next IEnumSearchRoots_Skip IEnumSearchRoots_Reset IEnumSearchRoots_Clone
+            IEnumSearchScopeRules_Next IEnumSearchScopeRules_Skip IEnumSearchScopeRules_Reset IEnumSearchScopeRules_Clone
+            IEnumSubscription_Next IEnumSubscription_Skip IEnumSubscription_Reset IEnumSubscription_Clone IEnumSubscription_GetCount
+            IErrorLookup_GetErrorDescription IErrorLookup_GetHelpInfo IErrorLookup_ReleaseErrors
+            IErrorRecords_AddErrorRecord IErrorRecords_GetBasicErrorInfo IErrorRecords_GetCustomErrorObject IErrorRecords_GetErrorInfo IErrorRecords_GetErrorParameters IErrorRecords_GetRecordCount
+            IGetDataSource_GetDataSource
+            IGetRow_GetRowFromHROW IGetRow_GetURLFromHROW
+            IGetSession_GetSession
+            IGetSourceRow_GetSourceRow
+            IIndexDefinition_CreateIndex IIndexDefinition_DropIndex
+            IInterval_GetLimits
+            ILoadFilter_LoadIFilter ILoadFilter_LoadIFilterFromStorage ILoadFilter_LoadIFilterFromStream
+            ILoadFilterWithPrivateComActivation_LoadIFilterWithPrivateComActivation
+            IMDDataset_FreeAxisInfo IMDDataset_GetAxisInfo IMDDataset_GetAxisRowset IMDDataset_GetCellData IMDDataset_GetSpecification
+            IMDFind_FindCell IMDFind_FindTuple
+            IMDRangeRowset_GetRangeRowset
+            IMetaData_GetData
+            IMultipleResults_GetResult
+            INamedEntity_GetValue INamedEntity_DefaultPhrase
+            INamedEntityCollector_Add
+            IObjectAccessControl_GetObjectAccessRights IObjectAccessControl_GetObjectOwner IObjectAccessControl_IsObjectAccessAllowed IObjectAccessControl_SetObjectAccessRights IObjectAccessControl_SetObjectOwner
+            IOpLockStatus_IsOplockValid IOpLockStatus_IsOplockBroken IOpLockStatus_GetOplockEventHandle
+            IOpenRowset_OpenRowset
+            IParentRowset_GetChildRowset
+            IProtocolHandlerSite_GetFilter
+            IProvideMoniker_GetMoniker
+            IQueryParser_Parse IQueryParser_SetOption IQueryParser_GetOption IQueryParser_SetMultiOption IQueryParser_GetSchemaProvider IQueryParser_RestateToString IQueryParser_ParsePropertyValue IQueryParser_RestatePropertyValueToString
+            IQueryParserManager_CreateLoadedParser IQueryParserManager_InitializeOptions IQueryParserManager_SetOption
+            IQuerySolution_GetQuery IQuerySolution_GetErrors IQuerySolution_GetLexicalData
+            IReadData_ReadData IReadData_ReleaseChapter
+            IRegisterProvider_GetURLMapping IRegisterProvider_SetURLMapping IRegisterProvider_UnregisterProvider
+            IRelationship_Name IRelationship_IsReal IRelationship_Destination IRelationship_MetaData IRelationship_DefaultPhrase
+            IRichChunk_GetData
+            IRow_GetColumns IRow_GetSourceRowset IRow_Open
+            IRowChange_SetColumns
+            IRowPosition_ClearRowPosition IRowPosition_GetRowPosition IRowPosition_GetRowset IRowPosition_Initialize IRowPosition_SetRowPosition
+            IRowPositionChange_OnRowPositionChange
+            IRowSchemaChange_DeleteColumns IRowSchemaChange_AddColumns
+            IRowset_AddRefRows IRowset_GetData IRowset_GetNextRows IRowset_ReleaseRows IRowset_RestartPosition
+            IRowsetAsynch_RatioFinished IRowsetAsynch_Stop
+            IRowsetBookmark_PositionOnBookmark
+            IRowsetChange_DeleteRows IRowsetChange_SetData IRowsetChange_InsertRow
+            IRowsetChangeExtInfo_GetOriginalRow IRowsetChangeExtInfo_GetPendingColumns
+            IRowsetChapterMember_IsRowInChapter
+            IRowsetCopyRows_CloseSource IRowsetCopyRows_CopyByHROWS IRowsetCopyRows_CopyRows IRowsetCopyRows_DefineSource
+            IRowsetCurrentIndex_GetIndex IRowsetCurrentIndex_SetIndex
+            IRowsetIndex_GetIndexInfo IRowsetIndex_Seek IRowsetIndex_SetRange
+            IRowsetEvents_OnNewItem IRowsetEvents_OnChangedItem IRowsetEvents_OnDeletedItem IRowsetEvents_OnRowsetEvent
+            IRowsetExactScroll_GetExactPosition
+            IRowsetScroll_GetApproximatePosition IRowsetScroll_GetRowsAtRatio
+            IRowsetLocate_Compare IRowsetLocate_GetRowsAt IRowsetLocate_GetRowsByBookmark IRowsetLocate_Hash
+            IRowsetFastLoad_InsertRow IRowsetFastLoad_Commit
+            IRowsetFind_FindNextRow
+            IRowsetIdentity_IsSameRow
+            IRowsetInfo_GetProperties IRowsetInfo_GetReferencedRowset IRowsetInfo_GetSpecification
+            IRowsetKeys_ListKeys
+            IRowsetNewRowAfter_SetNewDataAfter
+            IRowsetNextRowset_GetNextRowset
+            IRowsetNotify_OnFieldChange IRowsetNotify_OnRowChange IRowsetNotify_OnRowsetChange
+            IRowsetPrioritization_SetScopePriority IRowsetPrioritization_GetScopePriority IRowsetPrioritization_GetScopeStatistics
+            IRowsetQueryStatus_GetStatus IRowsetQueryStatus_GetStatusEx
+            IRowsetRefresh_RefreshVisibleData IRowsetRefresh_GetLastVisibleData
+            IRowsetResynch_GetVisibleData IRowsetResynch_ResynchRows
+            IRowsetUpdate_GetOriginalData IRowsetUpdate_GetPendingRows IRowsetUpdate_GetRowStatus IRowsetUpdate_Undo IRowsetUpdate_Update
+            IRowsetView_CreateView IRowsetView_GetView
+            IRowsetWatchAll_Acknowledge IRowsetWatchAll_Start IRowsetWatchAll_StopWatching
+            IRowsetWatchNotify_OnChange
+            IRowsetWatchRegion_CreateWatchRegion IRowsetWatchRegion_ChangeWatchMode IRowsetWatchRegion_DeleteWatchRegion IRowsetWatchRegion_GetWatchRegionInfo IRowsetWatchRegion_Refresh IRowsetWatchRegion_ShrinkWatchRegion
+            IRowsetWithParameters_GetParameterInfo IRowsetWithParameters_Requery
+            ISQLErrorInfo_GetSQLInfo
+            ISQLGetDiagField_GetDiagField
+            ISQLRequestDiagFields_RequestDiagFields
+            ISQLServerErrorInfo_GetErrorInfo
+            ISchemaLocalizerSupport_Localize
+            ISchemaLock_GetSchemaLock ISchemaLock_ReleaseSchemaLock
+            ISchemaProvider_Entities ISchemaProvider_RootEntity ISchemaProvider_GetEntity ISchemaProvider_MetaData ISchemaProvider_Localize ISchemaProvider_SaveBinary ISchemaProvider_LookupAuthoredNamedEntity
+            IScopedOperations_Copy IScopedOperations_Move IScopedOperations_Delete IScopedOperations_OpenRowset
+            ISearchCatalogManager_get_Name ISearchCatalogManager_GetParameter ISearchCatalogManager_SetParameter ISearchCatalogManager_GetCatalogStatus ISearchCatalogManager_Reset ISearchCatalogManager_Reindex ISearchCatalogManager_ReindexMatchingURLs ISearchCatalogManager_ReindexSearchRoot ISearchCatalogManager_put_ConnectTimeout ISearchCatalogManager_get_ConnectTimeout ISearchCatalogManager_put_DataTimeout ISearchCatalogManager_get_DataTimeout ISearchCatalogManager_NumberOfItems ISearchCatalogManager_NumberOfItemsToIndex ISearchCatalogManager_URLBeingIndexed ISearchCatalogManager_GetURLIndexingState ISearchCatalogManager_GetPersistentItemsChangedSink ISearchCatalogManager_RegisterViewForNotification ISearchCatalogManager_GetItemsChangedSink ISearchCatalogManager_UnregisterViewForNotification ISearchCatalogManager_SetExtensionClusion ISearchCatalogManager_EnumerateExcludedExtensions ISearchCatalogManager_GetQueryHelper ISearchCatalogManager_put_DiacriticSensitivity ISearchCatalogManager_get_DiacriticSensitivity ISearchCatalogManager_GetCrawlScopeManager
+            ISearchCatalogManager2_PrioritizeMatchingURLs
+            ISearchCrawlScopeManager_AddDefaultScopeRule ISearchCrawlScopeManager_AddRoot ISearchCrawlScopeManager_RemoveRoot ISearchCrawlScopeManager_EnumerateRoots ISearchCrawlScopeManager_AddHierarchicalScope ISearchCrawlScopeManager_AddUserScopeRule ISearchCrawlScopeManager_RemoveScopeRule ISearchCrawlScopeManager_EnumerateScopeRules ISearchCrawlScopeManager_HasParentScopeRule ISearchCrawlScopeManager_HasChildScopeRule ISearchCrawlScopeManager_IncludedInCrawlScope ISearchCrawlScopeManager_IncludedInCrawlScopeEx ISearchCrawlScopeManager_RevertToDefaultScopes ISearchCrawlScopeManager_SaveAll ISearchCrawlScopeManager_GetParentScopeVersionId ISearchCrawlScopeManager_RemoveDefaultScopeRule
+            ISearchCrawlScopeManager2_GetVersion
+            ISearchItemsChangedSink_StartedMonitoringScope ISearchItemsChangedSink_StoppedMonitoringScope ISearchItemsChangedSink_OnItemsChanged
+            ISearchLanguageSupport_SetDiacriticSensitivity ISearchLanguageSupport_GetDiacriticSensitivity ISearchLanguageSupport_LoadWordBreaker ISearchLanguageSupport_LoadStemmer ISearchLanguageSupport_IsPrefixNormalized
+            ISearchManager_GetIndexerVersionStr ISearchManager_GetIndexerVersion ISearchManager_GetParameter ISearchManager_SetParameter ISearchManager_get_ProxyName ISearchManager_get_BypassList ISearchManager_SetProxy ISearchManager_GetCatalog ISearchManager_get_UserAgent ISearchManager_put_UserAgent ISearchManager_get_UseProxy ISearchManager_get_LocalBypass ISearchManager_get_PortNumber
+            ISearchManager2_CreateCatalog ISearchManager2_DeleteCatalog
+            ISearchNotifyInlineSite_OnItemIndexedStatusChange ISearchNotifyInlineSite_OnCatalogStatusChange
+            ISearchPersistentItemsChangedSink_StartedMonitoringScope ISearchPersistentItemsChangedSink_StoppedMonitoringScope ISearchPersistentItemsChangedSink_OnItemsChanged
+            ISearchProtocol_Init ISearchProtocol_CreateAccessor ISearchProtocol_CloseAccessor ISearchProtocol_ShutDown
+            ISearchProtocol2_CreateAccessorEx
+            ISearchProtocolThreadContext_ThreadInit ISearchProtocolThreadContext_ThreadShutdown ISearchProtocolThreadContext_ThreadIdle
+            ISearchQueryHelper_get_ConnectionString ISearchQueryHelper_put_QueryContentLocale ISearchQueryHelper_get_QueryContentLocale ISearchQueryHelper_put_QueryKeywordLocale ISearchQueryHelper_get_QueryKeywordLocale ISearchQueryHelper_put_QueryTermExpansion ISearchQueryHelper_get_QueryTermExpansion ISearchQueryHelper_put_QuerySyntax ISearchQueryHelper_get_QuerySyntax ISearchQueryHelper_put_QueryContentProperties ISearchQueryHelper_get_QueryContentProperties ISearchQueryHelper_put_QuerySelectColumns ISearchQueryHelper_get_QuerySelectColumns ISearchQueryHelper_put_QueryWhereRestrictions ISearchQueryHelper_get_QueryWhereRestrictions ISearchQueryHelper_put_QuerySorting ISearchQueryHelper_get_QuerySorting ISearchQueryHelper_GenerateSQLFromUserQuery ISearchQueryHelper_WriteProperties ISearchQueryHelper_put_QueryMaxResults ISearchQueryHelper_get_QueryMaxResults
+            ISearchQueryHits_Init ISearchQueryHits_NextHitMoniker ISearchQueryHits_NextHitOffset
+            ISearchRoot_put_Schedule ISearchRoot_get_Schedule ISearchRoot_put_RootURL ISearchRoot_get_RootURL ISearchRoot_put_IsHierarchical ISearchRoot_get_IsHierarchical ISearchRoot_put_ProvidesNotifications ISearchRoot_get_ProvidesNotifications ISearchRoot_put_UseNotificationsOnly ISearchRoot_get_UseNotificationsOnly ISearchRoot_put_EnumerationDepth ISearchRoot_get_EnumerationDepth ISearchRoot_put_HostDepth ISearchRoot_get_HostDepth ISearchRoot_put_FollowDirectories ISearchRoot_get_FollowDirectories ISearchRoot_put_AuthenticationType ISearchRoot_get_AuthenticationType ISearchRoot_put_User ISearchRoot_get_User ISearchRoot_put_Password ISearchRoot_get_Password
+            ISearchScopeRule_get_PatternOrURL ISearchScopeRule_get_IsIncluded ISearchScopeRule_get_IsDefault ISearchScopeRule_get_FollowFlags
+            ISearchViewChangedSink_OnChange
+            ISecurityInfo_GetCurrentTrustee ISecurityInfo_GetObjectTypes ISecurityInfo_GetPermissions
+            IService_InvokeService
+            ISessionProperties_GetProperties ISessionProperties_SetProperties
+            ISimpleCommandCreator_CreateICommand ISimpleCommandCreator_VerifyCatalog ISimpleCommandCreator_GetDefaultCatalog
+            ISourcesRowset_GetSourcesRowset
+            IStemmer_Init IStemmer_GenerateWordForms IStemmer_GetLicenseToUse
+            ISubscriptionItem_GetCookie ISubscriptionItem_GetSubscriptionItemInfo ISubscriptionItem_SetSubscriptionItemInfo ISubscriptionItem_ReadProperties ISubscriptionItem_WriteProperties ISubscriptionItem_EnumProperties ISubscriptionItem_NotifyChanged
+            ISubscriptionMgr_DeleteSubscription ISubscriptionMgr_UpdateSubscription ISubscriptionMgr_UpdateAll ISubscriptionMgr_IsSubscribed ISubscriptionMgr_GetSubscriptionInfo ISubscriptionMgr_GetDefaultInfo ISubscriptionMgr_ShowSubscriptionProperties ISubscriptionMgr_CreateSubscription
+            ISubscriptionMgr2_GetItemFromURL ISubscriptionMgr2_GetItemFromCookie ISubscriptionMgr2_GetSubscriptionRunState ISubscriptionMgr2_EnumSubscriptions ISubscriptionMgr2_UpdateItems ISubscriptionMgr2_AbortItems ISubscriptionMgr2_AbortAll
+            ITableCreation_GetTableDefinition
+            ITableDefinition_CreateTable ITableDefinition_DropTable ITableDefinition_AddColumn ITableDefinition_DropColumn
+            ITableDefinitionWithConstraints_AddConstraint ITableDefinitionWithConstraints_CreateTableWithConstraints ITableDefinitionWithConstraints_DropConstraint
+            ITableRename_RenameColumn ITableRename_RenameTable
+            ITokenCollection_NumberOfTokens ITokenCollection_GetToken
+            ITransactionJoin_GetOptionsObject ITransactionJoin_JoinTransaction
+            ITransactionLocal_GetOptionsObject ITransactionLocal_StartTransaction
+            ITransaction_Commit ITransaction_Abort ITransaction_GetTransactionInfo
+            ITransactionObject_GetTransactionObject
+            ITrusteeAdmin_CompareTrustees ITrusteeAdmin_CreateTrustee ITrusteeAdmin_DeleteTrustee ITrusteeAdmin_SetTrusteeProperties ITrusteeAdmin_GetTrusteeProperties
+            ITrusteeGroupAdmin_AddMember ITrusteeGroupAdmin_DeleteMember ITrusteeGroupAdmin_IsMember ITrusteeGroupAdmin_GetMembers ITrusteeGroupAdmin_GetMemberships
+            IUMSInitialize_Initialize
+            IUrlAccessor_AddRequestParameter IUrlAccessor_GetDocFormat IUrlAccessor_GetCLSID IUrlAccessor_GetHost IUrlAccessor_IsDirectory IUrlAccessor_GetSize IUrlAccessor_GetLastModified IUrlAccessor_GetFileName IUrlAccessor_GetSecurityDescriptor IUrlAccessor_GetRedirectedURL IUrlAccessor_GetSecurityProvider IUrlAccessor_BindToStream IUrlAccessor_BindToFilter
+            IUrlAccessor2_GetDisplayUrl IUrlAccessor2_IsDocument IUrlAccessor2_GetCodePage
+            IUrlAccessor3_GetImpersonationSidBlobs
+            IUrlAccessor4_ShouldIndexItemContent IUrlAccessor4_ShouldIndexProperty
+            IViewChapter_GetSpecification IViewChapter_OpenViewChapter
+            IViewFilter_GetFilter IViewFilter_GetFilterBindings IViewFilter_SetFilter
+            IViewRowset_GetSpecification IViewRowset_OpenViewRowset
+            IViewSort_GetSortOrder IViewSort_SetSortOrder
+            IWordBreaker_Init IWordBreaker_BreakText IWordBreaker_ComposePhrase IWordBreaker_GetLicenseToUse
+            IWordFormSink_PutAltWord IWordFormSink_PutWord
+            IWordSink_PutWord IWordSink_PutAltWord IWordSink_StartAltPhrase IWordSink_EndAltPhrase IWordSink_PutBreak
+            OLEDBSimpleProvider_getRowCount OLEDBSimpleProvider_getColumnCount OLEDBSimpleProvider_getRWStatus OLEDBSimpleProvider_getVariant OLEDBSimpleProvider_setVariant OLEDBSimpleProvider_getLocale OLEDBSimpleProvider_deleteRows OLEDBSimpleProvider_insertRows OLEDBSimpleProvider_find OLEDBSimpleProvider_addOLEDBSimpleProviderListener OLEDBSimpleProvider_removeOLEDBSimpleProviderListener OLEDBSimpleProvider_isAsync OLEDBSimpleProvider_getEstimatedRows OLEDBSimpleProvider_stopTransfer
+            OLEDBSimpleProviderListener_aboutToChangeCell OLEDBSimpleProviderListener_cellChanged OLEDBSimpleProviderListener_aboutToDeleteRows OLEDBSimpleProviderListener_deletedRows OLEDBSimpleProviderListener_aboutToInsertRows OLEDBSimpleProviderListener_insertedRows OLEDBSimpleProviderListener_rowsAvailable OLEDBSimpleProviderListener_transferComplete
+        """,
+    },
+    "tests/windows_data_xml_msxml_com_contracts_api.rs": {
+        "msxml_com_contract_vtables_dispatch_all_methods": """
+            IMXAttributes_addAttribute IMXAttributes_addAttributeFromIndex IMXAttributes_clear IMXAttributes_removeAttribute IMXAttributes_setAttribute IMXAttributes_setAttributes IMXAttributes_setLocalName IMXAttributes_setQName IMXAttributes_setType IMXAttributes_setURI IMXAttributes_setValue
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IMXNamespaceManager_putAllowOverride IMXNamespaceManager_getAllowOverride IMXNamespaceManager_reset IMXNamespaceManager_pushContext IMXNamespaceManager_pushNodeContext IMXNamespaceManager_popContext IMXNamespaceManager_declarePrefix IMXNamespaceManager_getDeclaredPrefix IMXNamespaceManager_getPrefix IMXNamespaceManager_getURI
+            IMXNamespacePrefixes_get_item IMXNamespacePrefixes_get_length IMXNamespacePrefixes_get__newEnum
+            IMXReaderControl_abort IMXReaderControl_resume IMXReaderControl_suspend
+            IMXSchemaDeclHandler_schemaElementDecl
+            IMXWriter_put_output IMXWriter_get_output IMXWriter_put_encoding IMXWriter_get_encoding IMXWriter_put_byteOrderMark IMXWriter_get_byteOrderMark IMXWriter_put_indent IMXWriter_get_indent IMXWriter_put_standalone IMXWriter_get_standalone IMXWriter_put_omitXMLDeclaration IMXWriter_get_omitXMLDeclaration IMXWriter_put_version IMXWriter_get_version IMXWriter_put_disableOutputEscaping IMXWriter_get_disableOutputEscaping IMXWriter_flush
+            IMXXMLFilter_getFeature IMXXMLFilter_putFeature IMXXMLFilter_getProperty IMXXMLFilter_putProperty IMXXMLFilter_get_entityResolver IMXXMLFilter_putref_entityResolver IMXXMLFilter_get_contentHandler IMXXMLFilter_putref_contentHandler IMXXMLFilter_get_dtdHandler IMXXMLFilter_putref_dtdHandler IMXXMLFilter_get_errorHandler IMXXMLFilter_putref_errorHandler
+            ISAXAttributes_getLength ISAXAttributes_getURI ISAXAttributes_getLocalName ISAXAttributes_getQName ISAXAttributes_getName ISAXAttributes_getIndexFromName ISAXAttributes_getIndexFromQName ISAXAttributes_getType ISAXAttributes_getTypeFromName ISAXAttributes_getTypeFromQName ISAXAttributes_getValue ISAXAttributes_getValueFromName ISAXAttributes_getValueFromQName
+            ISAXContentHandler_putDocumentLocator ISAXContentHandler_startDocument ISAXContentHandler_endDocument ISAXContentHandler_startPrefixMapping ISAXContentHandler_endPrefixMapping ISAXContentHandler_startElement ISAXContentHandler_endElement ISAXContentHandler_characters ISAXContentHandler_ignorableWhitespace ISAXContentHandler_processingInstruction ISAXContentHandler_skippedEntity
+            ISAXDTDHandler_notationDecl ISAXDTDHandler_unparsedEntityDecl
+            ISAXDeclHandler_elementDecl ISAXDeclHandler_attributeDecl ISAXDeclHandler_internalEntityDecl ISAXDeclHandler_externalEntityDecl
+            ISAXEntityResolver_resolveEntity
+            ISAXErrorHandler_error ISAXErrorHandler_fatalError ISAXErrorHandler_ignorableWarning
+            ISAXLexicalHandler_startDTD ISAXLexicalHandler_endDTD ISAXLexicalHandler_startEntity ISAXLexicalHandler_endEntity ISAXLexicalHandler_startCDATA ISAXLexicalHandler_endCDATA ISAXLexicalHandler_comment
+            ISAXLocator_getColumnNumber ISAXLocator_getLineNumber ISAXLocator_getPublicId ISAXLocator_getSystemId
+            ISAXXMLFilter_getParent ISAXXMLFilter_putParent
+            ISAXXMLReader_getFeature ISAXXMLReader_putFeature ISAXXMLReader_getProperty ISAXXMLReader_putProperty ISAXXMLReader_getEntityResolver ISAXXMLReader_putEntityResolver ISAXXMLReader_getContentHandler ISAXXMLReader_putContentHandler ISAXXMLReader_getDTDHandler ISAXXMLReader_putDTDHandler ISAXXMLReader_getErrorHandler ISAXXMLReader_putErrorHandler ISAXXMLReader_getBaseURL ISAXXMLReader_putBaseURL ISAXXMLReader_getSecureBaseURL ISAXXMLReader_putSecureBaseURL ISAXXMLReader_parse ISAXXMLReader_parseURL
+            ISchema_get_targetNamespace ISchema_get_version ISchema_get_types ISchema_get_elements ISchema_get_attributes ISchema_get_attributeGroups ISchema_get_modelGroups ISchema_get_notations ISchema_get_schemaLocations
+            ISchemaItem_get_name ISchemaItem_get_namespaceURI ISchemaItem_get_schema ISchemaItem_get_id ISchemaItem_get_itemType ISchemaItem_get_unhandledAttributes ISchemaItem_writeAnnotation
+            ISchemaAny_get_namespaces ISchemaAny_get_processContents
+            ISchemaParticle_get_minOccurs ISchemaParticle_get_maxOccurs
+            ISchemaAttribute_get_type ISchemaAttribute_get_scope ISchemaAttribute_get_defaultValue ISchemaAttribute_get_fixedValue ISchemaAttribute_get_use ISchemaAttribute_get_isReference
+            ISchemaAttributeGroup_get_anyAttribute ISchemaAttributeGroup_get_attributes
+            ISchemaComplexType_get_isAbstract ISchemaComplexType_get_anyAttribute ISchemaComplexType_get_attributes ISchemaComplexType_get_contentType ISchemaComplexType_get_contentModel ISchemaComplexType_get_prohibitedSubstitutions
+            ISchemaType_get_baseTypes ISchemaType_get_final ISchemaType_get_variety ISchemaType_get_derivedBy ISchemaType_isValid ISchemaType_get_minExclusive ISchemaType_get_minInclusive ISchemaType_get_maxExclusive ISchemaType_get_maxInclusive ISchemaType_get_totalDigits ISchemaType_get_fractionDigits ISchemaType_get_length ISchemaType_get_minLength ISchemaType_get_maxLength ISchemaType_get_enumeration ISchemaType_get_whitespace ISchemaType_get_patterns
+            ISchemaElement_get_type ISchemaElement_get_scope ISchemaElement_get_defaultValue ISchemaElement_get_fixedValue ISchemaElement_get_isNillable ISchemaElement_get_identityConstraints ISchemaElement_get_substitutionGroup ISchemaElement_get_substitutionGroupExclusions ISchemaElement_get_disallowedSubstitutions ISchemaElement_get_isAbstract ISchemaElement_get_isReference
+            ISchemaIdentityConstraint_get_selector ISchemaIdentityConstraint_get_fields ISchemaIdentityConstraint_get_referencedKey
+            ISchemaItemCollection_get_item ISchemaItemCollection_itemByName ISchemaItemCollection_itemByQName ISchemaItemCollection_get_length ISchemaItemCollection_get__newEnum
+            ISchemaModelGroup_get_particles
+            ISchemaNotation_get_systemIdentifier ISchemaNotation_get_publicIdentifier
+            ISchemaStringCollection_get_item ISchemaStringCollection_get_length ISchemaStringCollection_get__newEnum
+            IServerXMLHTTPRequest_setTimeouts IServerXMLHTTPRequest_waitForResponse IServerXMLHTTPRequest_getOption IServerXMLHTTPRequest_setOption
+            IXMLHTTPRequest_open IXMLHTTPRequest_setRequestHeader IXMLHTTPRequest_getResponseHeader IXMLHTTPRequest_getAllResponseHeaders IXMLHTTPRequest_send IXMLHTTPRequest_abort IXMLHTTPRequest_get_status IXMLHTTPRequest_get_statusText IXMLHTTPRequest_get_responseXML IXMLHTTPRequest_get_responseText IXMLHTTPRequest_get_responseBody IXMLHTTPRequest_get_responseStream IXMLHTTPRequest_get_readyState IXMLHTTPRequest_put_onreadystatechange
+            IServerXMLHTTPRequest2_setProxy IServerXMLHTTPRequest2_setProxyCredentials
+            IVBMXNamespaceManager_put_allowOverride IVBMXNamespaceManager_get_allowOverride IVBMXNamespaceManager_reset IVBMXNamespaceManager_pushContext IVBMXNamespaceManager_pushNodeContext IVBMXNamespaceManager_popContext IVBMXNamespaceManager_declarePrefix IVBMXNamespaceManager_getDeclaredPrefixes IVBMXNamespaceManager_getPrefixes IVBMXNamespaceManager_getURI IVBMXNamespaceManager_getURIFromNode
+            IVBSAXAttributes_get_length IVBSAXAttributes_getURI IVBSAXAttributes_getLocalName IVBSAXAttributes_getQName IVBSAXAttributes_getIndexFromName IVBSAXAttributes_getIndexFromQName IVBSAXAttributes_getType IVBSAXAttributes_getTypeFromName IVBSAXAttributes_getTypeFromQName IVBSAXAttributes_getValue IVBSAXAttributes_getValueFromName IVBSAXAttributes_getValueFromQName
+            IVBSAXContentHandler_putref_documentLocator IVBSAXContentHandler_startDocument IVBSAXContentHandler_endDocument IVBSAXContentHandler_startPrefixMapping IVBSAXContentHandler_endPrefixMapping IVBSAXContentHandler_startElement IVBSAXContentHandler_endElement IVBSAXContentHandler_characters IVBSAXContentHandler_ignorableWhitespace IVBSAXContentHandler_processingInstruction IVBSAXContentHandler_skippedEntity
+            IVBSAXDTDHandler_notationDecl IVBSAXDTDHandler_unparsedEntityDecl
+            IVBSAXDeclHandler_elementDecl IVBSAXDeclHandler_attributeDecl IVBSAXDeclHandler_internalEntityDecl IVBSAXDeclHandler_externalEntityDecl
+            IVBSAXEntityResolver_resolveEntity
+            IVBSAXErrorHandler_error IVBSAXErrorHandler_fatalError IVBSAXErrorHandler_ignorableWarning
+            IVBSAXLexicalHandler_startDTD IVBSAXLexicalHandler_endDTD IVBSAXLexicalHandler_startEntity IVBSAXLexicalHandler_endEntity IVBSAXLexicalHandler_startCDATA IVBSAXLexicalHandler_endCDATA IVBSAXLexicalHandler_comment
+            IVBSAXLocator_get_columnNumber IVBSAXLocator_get_lineNumber IVBSAXLocator_get_publicId IVBSAXLocator_get_systemId
+            IVBSAXXMLFilter_get_parent IVBSAXXMLFilter_putref_parent
+            IVBSAXXMLReader_getFeature IVBSAXXMLReader_putFeature IVBSAXXMLReader_getProperty IVBSAXXMLReader_putProperty IVBSAXXMLReader_get_entityResolver IVBSAXXMLReader_putref_entityResolver IVBSAXXMLReader_get_contentHandler IVBSAXXMLReader_putref_contentHandler IVBSAXXMLReader_get_dtdHandler IVBSAXXMLReader_putref_dtdHandler IVBSAXXMLReader_get_errorHandler IVBSAXXMLReader_putref_errorHandler IVBSAXXMLReader_get_baseURL IVBSAXXMLReader_put_baseURL IVBSAXXMLReader_get_secureBaseURL IVBSAXXMLReader_put_secureBaseURL IVBSAXXMLReader_parse IVBSAXXMLReader_parseURL
+            IXMLAttribute_get_name IXMLAttribute_get_value
+            IXMLDOMAttribute_get_name IXMLDOMAttribute_get_value IXMLDOMAttribute_put_value
+            IXMLDOMNode_get_nodeName IXMLDOMNode_get_nodeValue IXMLDOMNode_put_nodeValue IXMLDOMNode_get_nodeType IXMLDOMNode_get_parentNode IXMLDOMNode_get_childNodes IXMLDOMNode_get_firstChild IXMLDOMNode_get_lastChild IXMLDOMNode_get_previousSibling IXMLDOMNode_get_nextSibling IXMLDOMNode_get_attributes IXMLDOMNode_insertBefore IXMLDOMNode_replaceChild IXMLDOMNode_removeChild IXMLDOMNode_appendChild IXMLDOMNode_hasChildNodes IXMLDOMNode_get_ownerDocument IXMLDOMNode_cloneNode IXMLDOMNode_get_nodeTypeString IXMLDOMNode_get_text IXMLDOMNode_put_text IXMLDOMNode_get_specified IXMLDOMNode_get_definition IXMLDOMNode_get_nodeTypedValue IXMLDOMNode_put_nodeTypedValue IXMLDOMNode_get_dataType IXMLDOMNode_put_dataType IXMLDOMNode_get_xml IXMLDOMNode_transformNode IXMLDOMNode_selectNodes IXMLDOMNode_selectSingleNode IXMLDOMNode_get_parsed IXMLDOMNode_get_namespaceURI IXMLDOMNode_get_prefix IXMLDOMNode_get_baseName IXMLDOMNode_transformNodeToObject
+            IXMLDOMCharacterData_get_data IXMLDOMCharacterData_put_data IXMLDOMCharacterData_get_length IXMLDOMCharacterData_substringData IXMLDOMCharacterData_appendData IXMLDOMCharacterData_insertData IXMLDOMCharacterData_deleteData IXMLDOMCharacterData_replaceData
+            IXMLDOMDocument_get_doctype IXMLDOMDocument_get_implementation IXMLDOMDocument_get_documentElement IXMLDOMDocument_putref_documentElement IXMLDOMDocument_createElement IXMLDOMDocument_createDocumentFragment IXMLDOMDocument_createTextNode IXMLDOMDocument_createComment IXMLDOMDocument_createCDATASection IXMLDOMDocument_createProcessingInstruction IXMLDOMDocument_createAttribute IXMLDOMDocument_createEntityReference IXMLDOMDocument_getElementsByTagName IXMLDOMDocument_createNode IXMLDOMDocument_nodeFromID IXMLDOMDocument_load IXMLDOMDocument_get_readyState IXMLDOMDocument_get_parseError IXMLDOMDocument_get_url IXMLDOMDocument_get_async IXMLDOMDocument_put_async IXMLDOMDocument_abort IXMLDOMDocument_loadXML IXMLDOMDocument_save IXMLDOMDocument_get_validateOnParse IXMLDOMDocument_put_validateOnParse IXMLDOMDocument_get_resolveExternals IXMLDOMDocument_put_resolveExternals IXMLDOMDocument_get_preserveWhiteSpace IXMLDOMDocument_put_preserveWhiteSpace IXMLDOMDocument_put_onreadystatechange IXMLDOMDocument_put_ondataavailable IXMLDOMDocument_put_ontransformnode
+            IXMLDOMDocument2_get_namespaces IXMLDOMDocument2_get_schemas IXMLDOMDocument2_putref_schemas IXMLDOMDocument2_validate IXMLDOMDocument2_setProperty IXMLDOMDocument2_getProperty
+            IXMLDOMDocument3_validateNode IXMLDOMDocument3_importNode
+            IXMLDOMDocumentType_get_name IXMLDOMDocumentType_get_entities IXMLDOMDocumentType_get_notations
+            IXMLDOMElement_get_tagName IXMLDOMElement_getAttribute IXMLDOMElement_setAttribute IXMLDOMElement_removeAttribute IXMLDOMElement_getAttributeNode IXMLDOMElement_setAttributeNode IXMLDOMElement_removeAttributeNode IXMLDOMElement_getElementsByTagName IXMLDOMElement_normalize
+            IXMLDOMEntity_get_publicId IXMLDOMEntity_get_systemId IXMLDOMEntity_get_notationName
+            IXMLDOMImplementation_hasFeature
+            IXMLDOMNamedNodeMap_getNamedItem IXMLDOMNamedNodeMap_setNamedItem IXMLDOMNamedNodeMap_removeNamedItem IXMLDOMNamedNodeMap_get_item IXMLDOMNamedNodeMap_get_length IXMLDOMNamedNodeMap_getQualifiedItem IXMLDOMNamedNodeMap_removeQualifiedItem IXMLDOMNamedNodeMap_nextNode IXMLDOMNamedNodeMap_reset IXMLDOMNamedNodeMap_get__newEnum
+            IXMLDOMNodeList_get_item IXMLDOMNodeList_get_length IXMLDOMNodeList_nextNode IXMLDOMNodeList_reset IXMLDOMNodeList_get__newEnum
+            IXMLDOMNotation_get_publicId IXMLDOMNotation_get_systemId
+            IXMLDOMParseError_get_errorCode IXMLDOMParseError_get_url IXMLDOMParseError_get_reason IXMLDOMParseError_get_srcText IXMLDOMParseError_get_line IXMLDOMParseError_get_linepos IXMLDOMParseError_get_filepos
+            IXMLDOMParseError2_get_errorXPath IXMLDOMParseError2_get_allErrors IXMLDOMParseError2_errorParameters IXMLDOMParseError2_get_errorParametersCount
+            IXMLDOMParseErrorCollection_get_item IXMLDOMParseErrorCollection_get_length IXMLDOMParseErrorCollection_get_next IXMLDOMParseErrorCollection_reset IXMLDOMParseErrorCollection_get__newEnum
+            IXMLDOMProcessingInstruction_get_target IXMLDOMProcessingInstruction_get_data IXMLDOMProcessingInstruction_put_data
+            IXMLDOMSchemaCollection_add IXMLDOMSchemaCollection_get IXMLDOMSchemaCollection_remove IXMLDOMSchemaCollection_get_length IXMLDOMSchemaCollection_get_namespaceURI IXMLDOMSchemaCollection_addCollection IXMLDOMSchemaCollection_get__newEnum
+            IXMLDOMSchemaCollection2_validate IXMLDOMSchemaCollection2_put_validateOnLoad IXMLDOMSchemaCollection2_get_validateOnLoad IXMLDOMSchemaCollection2_getSchema IXMLDOMSchemaCollection2_getDeclaration
+            IXMLDOMSelection_get_expr IXMLDOMSelection_put_expr IXMLDOMSelection_get_context IXMLDOMSelection_putref_context IXMLDOMSelection_peekNode IXMLDOMSelection_matches IXMLDOMSelection_removeNext IXMLDOMSelection_removeAll IXMLDOMSelection_clone IXMLDOMSelection_getProperty IXMLDOMSelection_setProperty
+            IXMLDOMText_splitText
+            IXMLDSOControl_get_XMLDocument IXMLDSOControl_put_XMLDocument IXMLDSOControl_get_JavaDSOCompatible IXMLDSOControl_put_JavaDSOCompatible IXMLDSOControl_get_readyState
+            IXMLDocument_get_root IXMLDocument_get_fileSize IXMLDocument_get_fileModifiedDate IXMLDocument_get_fileUpdatedDate IXMLDocument_get_URL IXMLDocument_put_URL IXMLDocument_get_mimeType IXMLDocument_get_readyState IXMLDocument_get_charset IXMLDocument_put_charset IXMLDocument_get_version IXMLDocument_get_doctype IXMLDocument_get_dtdURL IXMLDocument_createElement
+            IXMLDocument2_get_root IXMLDocument2_get_fileSize IXMLDocument2_get_fileModifiedDate IXMLDocument2_get_fileUpdatedDate IXMLDocument2_get_URL IXMLDocument2_put_URL IXMLDocument2_get_mimeType IXMLDocument2_get_readyState IXMLDocument2_get_charset IXMLDocument2_put_charset IXMLDocument2_get_version IXMLDocument2_get_doctype IXMLDocument2_get_dtdURL IXMLDocument2_createElement IXMLDocument2_get_async IXMLDocument2_put_async
+            IXMLElement_get_tagName IXMLElement_put_tagName IXMLElement_get_parent IXMLElement_setAttribute IXMLElement_getAttribute IXMLElement_removeAttribute IXMLElement_get_children IXMLElement_get_type IXMLElement_get_text IXMLElement_put_text IXMLElement_addChild IXMLElement_removeChild
+            IXMLElement2_get_tagName IXMLElement2_put_tagName IXMLElement2_get_parent IXMLElement2_setAttribute IXMLElement2_getAttribute IXMLElement2_removeAttribute IXMLElement2_get_children IXMLElement2_get_type IXMLElement2_get_text IXMLElement2_put_text IXMLElement2_addChild IXMLElement2_removeChild IXMLElement2_get_attributes
+            IXMLElementCollection_put_length IXMLElementCollection_get_length IXMLElementCollection_get__newEnum IXMLElementCollection_item
+            IXMLError_GetErrorInfo
+            IXMLHTTPRequest2_Open IXMLHTTPRequest2_Send IXMLHTTPRequest2_Abort IXMLHTTPRequest2_SetCookie IXMLHTTPRequest2_SetCustomResponseStream IXMLHTTPRequest2_SetProperty IXMLHTTPRequest2_SetRequestHeader IXMLHTTPRequest2_GetAllResponseHeaders IXMLHTTPRequest2_GetCookie IXMLHTTPRequest2_GetResponseHeader
+            IXMLHTTPRequest2Callback_OnRedirect IXMLHTTPRequest2Callback_OnHeadersAvailable IXMLHTTPRequest2Callback_OnDataAvailable IXMLHTTPRequest2Callback_OnResponseReceived IXMLHTTPRequest2Callback_OnError
+            IXMLHTTPRequest3_SetClientCertificate
+            IXMLHTTPRequest3Callback_OnServerCertificateReceived IXMLHTTPRequest3Callback_OnClientCertificateRequested
+            IXSLProcessor_put_input IXSLProcessor_get_input IXSLProcessor_get_ownerTemplate IXSLProcessor_setStartMode IXSLProcessor_get_startMode IXSLProcessor_get_startModeURI IXSLProcessor_put_output IXSLProcessor_get_output IXSLProcessor_transform IXSLProcessor_reset IXSLProcessor_get_readyState IXSLProcessor_addParameter IXSLProcessor_addObject IXSLProcessor_get_stylesheet
+            IXSLTemplate_putref_stylesheet IXSLTemplate_get_stylesheet IXSLTemplate_createProcessor
+            IXTLRuntime_uniqueID IXTLRuntime_depth IXTLRuntime_childNumber IXTLRuntime_ancestorChildNumber IXTLRuntime_absoluteChildNumber IXTLRuntime_formatIndex IXTLRuntime_formatNumber IXTLRuntime_formatDate IXTLRuntime_formatTime
+        """,
+    },
+    "tests/windows_system_ole_com_contracts_api.rs": {
+        "ole_com_contract_vtables_dispatch_all_methods": """
+            IAdviseSinkEx_OnViewStatusChange
+            IAdviseSink_OnDataChange IAdviseSink_OnViewChange IAdviseSink_OnRename IAdviseSink_OnSave IAdviseSink_OnClose
+            ICanHandleException_CanHandleException
+            IClassFactory2_GetLicInfo IClassFactory2_RequestLicKey IClassFactory2_CreateInstanceLic
+            IClassFactory_CreateInstance IClassFactory_LockServer
+            IContinue_FContinue
+            IContinueCallback_FContinue IContinueCallback_FContinuePrinting
+            ICreateErrorInfo_SetGUID ICreateErrorInfo_SetSource ICreateErrorInfo_SetDescription ICreateErrorInfo_SetHelpFile ICreateErrorInfo_SetHelpContext
+            ICreateTypeInfo_SetGuid ICreateTypeInfo_SetTypeFlags ICreateTypeInfo_SetDocString ICreateTypeInfo_SetHelpContext ICreateTypeInfo_SetVersion ICreateTypeInfo_AddRefTypeInfo ICreateTypeInfo_AddFuncDesc ICreateTypeInfo_AddImplType ICreateTypeInfo_SetImplTypeFlags ICreateTypeInfo_SetAlignment ICreateTypeInfo_SetSchema ICreateTypeInfo_AddVarDesc ICreateTypeInfo_SetFuncAndParamNames ICreateTypeInfo_SetVarName ICreateTypeInfo_SetTypeDescAlias ICreateTypeInfo_DefineFuncAsDllEntry ICreateTypeInfo_SetFuncDocString ICreateTypeInfo_SetVarDocString ICreateTypeInfo_SetFuncHelpContext ICreateTypeInfo_SetVarHelpContext ICreateTypeInfo_SetMops ICreateTypeInfo_SetTypeIdldesc ICreateTypeInfo_LayOut
+            ICreateTypeInfo2_DeleteFuncDesc ICreateTypeInfo2_DeleteFuncDescByMemId ICreateTypeInfo2_DeleteVarDesc ICreateTypeInfo2_DeleteVarDescByMemId ICreateTypeInfo2_DeleteImplType ICreateTypeInfo2_SetCustData ICreateTypeInfo2_SetFuncCustData ICreateTypeInfo2_SetParamCustData ICreateTypeInfo2_SetVarCustData ICreateTypeInfo2_SetImplTypeCustData ICreateTypeInfo2_SetHelpStringContext ICreateTypeInfo2_SetFuncHelpStringContext ICreateTypeInfo2_SetVarHelpStringContext ICreateTypeInfo2_Invalidate ICreateTypeInfo2_SetName
+            ICreateTypeLib_CreateTypeInfo ICreateTypeLib_SetName ICreateTypeLib_SetVersion ICreateTypeLib_SetGuid ICreateTypeLib_SetDocString ICreateTypeLib_SetHelpFileName ICreateTypeLib_SetHelpContext ICreateTypeLib_SetLcid ICreateTypeLib_SetLibFlags ICreateTypeLib_SaveAllChanges
+            ICreateTypeLib2_DeleteTypeInfo ICreateTypeLib2_SetCustData ICreateTypeLib2_SetHelpStringContext ICreateTypeLib2_SetHelpStringDll
+            IDispError_QueryErrorInfo IDispError_GetNext IDispError_GetHresult IDispError_GetSource IDispError_GetHelpInfo IDispError_GetDescription
+            IDispatchEx_GetDispID IDispatchEx_InvokeEx IDispatchEx_DeleteMemberByName IDispatchEx_DeleteMemberByDispID IDispatchEx_GetMemberProperties IDispatchEx_GetMemberName IDispatchEx_GetNextDispID IDispatchEx_GetNameSpaceParent
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IDropSource_QueryContinueDrag IDropSource_GiveFeedback
+            IDropSourceNotify_DragEnterTarget IDropSourceNotify_DragLeaveTarget
+            IDropTarget_DragEnter IDropTarget_DragOver IDropTarget_DragLeave IDropTarget_Drop
+            IEnterpriseDropTarget_SetDropSourceEnterpriseId IEnterpriseDropTarget_IsEvaluatingEdpPolicy
+            IEnumOLEVERB_Next IEnumOLEVERB_Skip IEnumOLEVERB_Reset IEnumOLEVERB_Clone
+            IEnumOleDocumentViews_Next IEnumOleDocumentViews_Skip IEnumOleDocumentViews_Reset IEnumOleDocumentViews_Clone
+            IEnumOleUndoUnits_Next IEnumOleUndoUnits_Skip IEnumOleUndoUnits_Reset IEnumOleUndoUnits_Clone
+            IEnumVARIANT_Next IEnumVARIANT_Skip IEnumVARIANT_Reset IEnumVARIANT_Clone
+            IFont_get_Name IFont_put_Name IFont_get_Size IFont_put_Size IFont_get_Bold IFont_put_Bold IFont_get_Italic IFont_put_Italic IFont_get_Underline IFont_put_Underline IFont_get_Strikethrough IFont_put_Strikethrough IFont_get_Weight IFont_put_Weight IFont_get_Charset IFont_put_Charset IFont_get_hFont IFont_Clone IFont_IsEqual IFont_SetRatio IFont_QueryTextMetrics IFont_AddRefHfont IFont_ReleaseHfont IFont_SetHdc
+            IGetOleObject_GetOleObject
+            IGetVBAObject_GetObject
+            IObjectIdentity_IsEqualObject
+            IObjectWithSite_SetSite IObjectWithSite_GetSite
+            IOleAdviseHolder_Advise IOleAdviseHolder_Unadvise IOleAdviseHolder_EnumAdvise IOleAdviseHolder_SendOnRename IOleAdviseHolder_SendOnSave IOleAdviseHolder_SendOnClose
+            IOleCache_Cache IOleCache_Uncache IOleCache_EnumCache IOleCache_InitCache IOleCache_SetData
+            IOleCache2_UpdateCache IOleCache2_DiscardCache
+            IOleCacheControl_OnRun IOleCacheControl_OnStop
+            IOleClientSite_SaveObject IOleClientSite_GetMoniker IOleClientSite_GetContainer IOleClientSite_ShowObject IOleClientSite_OnShowWindow IOleClientSite_RequestNewObjectLayout
+            IOleCommandTarget_QueryStatus IOleCommandTarget_Exec
+            IOleContainer_EnumObjects IOleContainer_LockContainer
+            IParseDisplayName_ParseDisplayName
+            IOleControl_GetControlInfo IOleControl_OnMnemonic IOleControl_OnAmbientPropertyChange IOleControl_FreezeEvents
+            IOleControlSite_OnControlInfoChanged IOleControlSite_LockInPlaceActive IOleControlSite_GetExtendedControl IOleControlSite_TransformCoords IOleControlSite_TranslateAccelerator IOleControlSite_OnFocus IOleControlSite_ShowPropertyFrame
+            IOleDocument_CreateView IOleDocument_GetDocMiscStatus IOleDocument_EnumViews
+            IOleDocumentSite_ActivateMe
+            IOleDocumentView_SetInPlaceSite IOleDocumentView_GetInPlaceSite IOleDocumentView_GetDocument IOleDocumentView_SetRect IOleDocumentView_GetRect IOleDocumentView_SetRectComplex IOleDocumentView_Show IOleDocumentView_UIActivate IOleDocumentView_Open IOleDocumentView_CloseView IOleDocumentView_SaveViewState IOleDocumentView_ApplyViewState IOleDocumentView_Clone
+            IOleInPlaceActiveObject_TranslateAccelerator IOleInPlaceActiveObject_OnFrameWindowActivate IOleInPlaceActiveObject_OnDocWindowActivate IOleInPlaceActiveObject_ResizeBorder IOleInPlaceActiveObject_EnableModeless
+            IOleWindow_GetWindow IOleWindow_ContextSensitiveHelp
+            IOleInPlaceFrame_InsertMenus IOleInPlaceFrame_SetMenu IOleInPlaceFrame_RemoveMenus IOleInPlaceFrame_SetStatusText IOleInPlaceFrame_EnableModeless IOleInPlaceFrame_TranslateAccelerator
+            IOleInPlaceUIWindow_GetBorder IOleInPlaceUIWindow_RequestBorderSpace IOleInPlaceUIWindow_SetBorderSpace IOleInPlaceUIWindow_SetActiveObject
+            IOleInPlaceObject_InPlaceDeactivate IOleInPlaceObject_UIDeactivate IOleInPlaceObject_SetObjectRects IOleInPlaceObject_ReactivateAndUndo
+            IOleInPlaceObjectWindowless_OnWindowMessage IOleInPlaceObjectWindowless_GetDropTarget
+            IOleInPlaceSite_CanInPlaceActivate IOleInPlaceSite_OnInPlaceActivate IOleInPlaceSite_OnUIActivate IOleInPlaceSite_GetWindowContext IOleInPlaceSite_Scroll IOleInPlaceSite_OnUIDeactivate IOleInPlaceSite_OnInPlaceDeactivate IOleInPlaceSite_DiscardUndoState IOleInPlaceSite_DeactivateAndUndo IOleInPlaceSite_OnPosRectChange
+            IOleInPlaceSiteEx_OnInPlaceActivateEx IOleInPlaceSiteEx_OnInPlaceDeactivateEx IOleInPlaceSiteEx_RequestUIActivate
+            IOleInPlaceSiteWindowless_CanWindowlessActivate IOleInPlaceSiteWindowless_GetCapture IOleInPlaceSiteWindowless_SetCapture IOleInPlaceSiteWindowless_GetFocus IOleInPlaceSiteWindowless_SetFocus IOleInPlaceSiteWindowless_GetDC IOleInPlaceSiteWindowless_ReleaseDC IOleInPlaceSiteWindowless_InvalidateRect IOleInPlaceSiteWindowless_InvalidateRgn IOleInPlaceSiteWindowless_ScrollRect IOleInPlaceSiteWindowless_AdjustRect IOleInPlaceSiteWindowless_OnDefWindowMessage
+            IOleItemContainer_GetObject IOleItemContainer_GetObjectStorage IOleItemContainer_IsRunning
+            IOleLink_SetUpdateOptions IOleLink_GetUpdateOptions IOleLink_SetSourceMoniker IOleLink_GetSourceMoniker IOleLink_SetSourceDisplayName IOleLink_GetSourceDisplayName IOleLink_BindToSource IOleLink_BindIfRunning IOleLink_GetBoundSource IOleLink_UnbindSource IOleLink_Update
+            IOleObject_SetClientSite IOleObject_GetClientSite IOleObject_SetHostNames IOleObject_Close IOleObject_SetMoniker IOleObject_GetMoniker IOleObject_InitFromData IOleObject_GetClipboardData IOleObject_DoVerb IOleObject_EnumVerbs IOleObject_Update IOleObject_IsUpToDate IOleObject_GetUserClassID IOleObject_GetUserType IOleObject_SetExtent IOleObject_GetExtent IOleObject_Advise IOleObject_Unadvise IOleObject_EnumAdvise IOleObject_GetMiscStatus IOleObject_SetColorScheme
+            IOleParentUndoUnit_Open IOleParentUndoUnit_Close IOleParentUndoUnit_Add IOleParentUndoUnit_FindUnit IOleParentUndoUnit_GetParentState
+            IOleUndoUnit_Do IOleUndoUnit_GetDescription IOleUndoUnit_GetUnitType IOleUndoUnit_OnNextAdd
+            IOleUILinkContainerA_GetNextLink IOleUILinkContainerA_SetLinkUpdateOptions IOleUILinkContainerA_GetLinkUpdateOptions IOleUILinkContainerA_SetLinkSource IOleUILinkContainerA_GetLinkSource IOleUILinkContainerA_OpenLinkSource IOleUILinkContainerA_UpdateLink IOleUILinkContainerA_CancelLink
+            IOleUILinkContainerW_GetNextLink IOleUILinkContainerW_SetLinkUpdateOptions IOleUILinkContainerW_GetLinkUpdateOptions IOleUILinkContainerW_SetLinkSource IOleUILinkContainerW_GetLinkSource IOleUILinkContainerW_OpenLinkSource IOleUILinkContainerW_UpdateLink IOleUILinkContainerW_CancelLink
+            IOleUILinkInfoA_GetLastUpdate
+            IOleUILinkInfoW_GetLastUpdate
+            IOleUIObjInfoA_GetObjectInfo IOleUIObjInfoA_GetConvertInfo IOleUIObjInfoA_ConvertObject IOleUIObjInfoA_GetViewInfo IOleUIObjInfoA_SetViewInfo
+            IOleUIObjInfoW_GetObjectInfo IOleUIObjInfoW_GetConvertInfo IOleUIObjInfoW_ConvertObject IOleUIObjInfoW_GetViewInfo IOleUIObjInfoW_SetViewInfo
+            IOleUndoManager_Open IOleUndoManager_Close IOleUndoManager_Add IOleUndoManager_GetOpenParentState IOleUndoManager_DiscardFrom IOleUndoManager_UndoTo IOleUndoManager_RedoTo IOleUndoManager_EnumUndoable IOleUndoManager_EnumRedoable IOleUndoManager_GetLastUndoDescription IOleUndoManager_GetLastRedoDescription IOleUndoManager_Enable
+            IPerPropertyBrowsing_GetDisplayString IPerPropertyBrowsing_MapPropertyToPage IPerPropertyBrowsing_GetPredefinedStrings IPerPropertyBrowsing_GetPredefinedValue
+            IPersistPropertyBag_InitNew IPersistPropertyBag_Load IPersistPropertyBag_Save
+            IPersist_GetClassID
+            IPersistPropertyBag2_InitNew IPersistPropertyBag2_Load IPersistPropertyBag2_Save IPersistPropertyBag2_IsDirty
+            IPicture_get_Handle IPicture_get_hPal IPicture_get_Type IPicture_get_Width IPicture_get_Height IPicture_Render IPicture_set_hPal IPicture_get_CurDC IPicture_SelectPicture IPicture_get_KeepOriginalFormat IPicture_put_KeepOriginalFormat IPicture_PictureChanged IPicture_SaveAsFile IPicture_get_Attributes
+            IPicture2_get_Handle IPicture2_get_hPal IPicture2_get_Type IPicture2_get_Width IPicture2_get_Height IPicture2_Render IPicture2_set_hPal IPicture2_get_CurDC IPicture2_SelectPicture IPicture2_get_KeepOriginalFormat IPicture2_put_KeepOriginalFormat IPicture2_PictureChanged IPicture2_SaveAsFile IPicture2_get_Attributes
+            IPointerInactive_GetActivationPolicy IPointerInactive_OnInactiveMouseMove IPointerInactive_OnInactiveSetCursor
+            IPrint_SetInitialPageNum IPrint_GetPageInfo IPrint_Print
+            IPropertyNotifySink_OnChanged IPropertyNotifySink_OnRequestEdit
+            IPropertyPage_SetPageSite IPropertyPage_Activate IPropertyPage_Deactivate IPropertyPage_GetPageInfo IPropertyPage_SetObjects IPropertyPage_Show IPropertyPage_Move IPropertyPage_IsPageDirty IPropertyPage_Apply IPropertyPage_Help IPropertyPage_TranslateAccelerator
+            IPropertyPage2_EditProperty
+            IPropertyPageSite_OnStatusChange IPropertyPageSite_GetLocaleID IPropertyPageSite_GetPageContainer IPropertyPageSite_TranslateAccelerator
+            IProtectFocus_AllowFocusChange
+            IProtectedModeMenuServices_CreateMenu IProtectedModeMenuServices_LoadMenu IProtectedModeMenuServices_LoadMenuID
+            IProvideClassInfo_GetClassInfo
+            IProvideClassInfo2_GetGUID
+            IProvideMultipleClassInfo_GetMultiTypeInfoCount IProvideMultipleClassInfo_GetInfoOfIndex
+            IProvideRuntimeContext_GetCurrentSourceContext
+            IQuickActivate_QuickActivate IQuickActivate_SetContentExtent IQuickActivate_GetContentExtent
+            IRecordInfo_RecordInit IRecordInfo_RecordClear IRecordInfo_RecordCopy IRecordInfo_GetGuid IRecordInfo_GetName IRecordInfo_GetSize IRecordInfo_GetTypeInfo IRecordInfo_GetField IRecordInfo_GetFieldNoCopy IRecordInfo_PutField IRecordInfo_PutFieldNoCopy IRecordInfo_GetFieldNames IRecordInfo_IsMatchingType IRecordInfo_RecordCreate IRecordInfo_RecordCreateCopy IRecordInfo_RecordDestroy
+            ISimpleFrameSite_PreMessageFilter ISimpleFrameSite_PostMessageFilter
+            ISpecifyPropertyPages_GetPages
+            ITypeChangeEvents_RequestTypeChange ITypeChangeEvents_AfterTypeChange
+            ITypeFactory_CreateFromTypeInfo
+            ITypeMarshal_Size ITypeMarshal_Marshal ITypeMarshal_Unmarshal ITypeMarshal_Free
+            IVBFormat_Format
+            IVBGetControl_EnumControls
+            IVariantChangeType_ChangeType
+            IViewObject_Draw IViewObject_GetColorSet IViewObject_Freeze IViewObject_Unfreeze IViewObject_SetAdvise IViewObject_GetAdvise
+            IViewObject2_GetExtent
+            IViewObjectEx_GetRect IViewObjectEx_GetViewStatus IViewObjectEx_QueryHitPoint IViewObjectEx_QueryHitRect IViewObjectEx_GetNaturalExtent
+            IZoomEvents_OnZoomPercentChanged
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
