@@ -65,6 +65,39 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_shutdown_api.rs": {
+        "shutdown_initiation_apis_fail_without_privilege_execute": """
+            InitiateSystemShutdownW InitiateSystemShutdownA InitiateSystemShutdownExW InitiateSystemShutdownExA
+            AbortSystemShutdownW AbortSystemShutdownA InitiateShutdownW InitiateShutdownA
+            ExitWindowsEx CheckForHiberboot LockWorkStation
+        """,
+        "shutdown_block_reason_lifecycle_execute": """
+            ShutdownBlockReasonCreate ShutdownBlockReasonQuery ShutdownBlockReasonDestroy
+        """,
+    },
+    "tests/windows_restore_api.rs": {
+        "restore_point_apis_reject_malformed_input_execute": """
+            SRSetRestorePointW SRSetRestorePointA SRRemoveRestorePoint
+        """,
+        "restore_point_valid_struct_failure_path_execute": """
+            SRSetRestorePointW
+        """,
+    },
+    "tests/windows_mapi_api.rs": {
+        "mapi_free_buffer_execute": """
+            MAPIFreeBuffer
+        """,
+    },
+    "tests/windows_password_management_api.rs": {
+        "mschap_server_password_change_failure_paths_execute": """
+            MSChapSrvChangePassword MSChapSrvChangePassword2
+        """,
+    },
+    "tests/windows_netbios_api.rs": {
+        "netbios_reset_and_status_execute": """
+            Netbios
+        """,
+    },
     "tests/windows_jobobjects_api.rs": {
         "job_object_lifecycle_and_information_execute": """
             CreateJobObjectW OpenJobObjectW CreateJobObjectA OpenJobObjectA SetInformationJobObject
