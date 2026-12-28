@@ -7409,6 +7409,13 @@ NATIVE_API_TESTS = {
             Windows.Win32.Media.Speech._ISpPrivateEngineCall.CallEngine Windows.Win32.Media.Speech._ISpPrivateEngineCall.CallEngineEx
         """,
     },
+    "tests/windows_media_format_factories_api.rs": {
+        "windows_media_format_factories_create_objects_and_query_protection": """
+            WMCreateBackupRestorer WMCreateEditor WMCreateIndexer WMCreateProfileManager WMCreateReader
+            WMCreateSyncReader WMCreateWriter WMCreateWriterFileSink WMCreateWriterNetworkSink
+            WMCreateWriterPushSink WMIsContentProtected
+        """,
+    },
     "tests/windows_media_format_com_contracts_api.rs": {
         "windows_media_format_com_contract_vtables_dispatch_all_methods": """
             INSNetSourceCreator_Initialize INSNetSourceCreator_CreateNetSource INSNetSourceCreator_GetNetSourceProperties INSNetSourceCreator_GetNetSourceSharedNamespace INSNetSourceCreator_GetNetSourceAdminInterface INSNetSourceCreator_GetNumProtocolsSupported INSNetSourceCreator_GetProtocolName INSNetSourceCreator_Shutdown
@@ -7517,6 +7524,1216 @@ NATIVE_API_TESTS = {
             IWMWriterPostViewCallback_OnPostViewSample IWMWriterPostViewCallback_AllocateForPostView
             IWMWriterPreprocess_GetMaxPreprocessingPasses IWMWriterPreprocess_SetNumPreprocessingPasses IWMWriterPreprocess_BeginPreprocessingPass IWMWriterPreprocess_PreprocessSample IWMWriterPreprocess_EndPreprocessingPass
             IWMWriterPushSink_Connect IWMWriterPushSink_Disconnect IWMWriterPushSink_EndSession
+        """,
+    },
+    "tests/windows_media_directshow_com_contracts_api.rs": {
+        "directshow_com_contract_vtables_dispatch_all_methods": """
+            IAMAnalogVideoDecoder_get_AvailableTVFormats IAMAnalogVideoDecoder_put_TVFormat IAMAnalogVideoDecoder_get_TVFormat IAMAnalogVideoDecoder_get_HorizontalLocked IAMAnalogVideoDecoder_put_VCRHorizontalLocking IAMAnalogVideoDecoder_get_VCRHorizontalLocking IAMAnalogVideoDecoder_get_NumberOfLines IAMAnalogVideoDecoder_put_OutputEnable IAMAnalogVideoDecoder_get_OutputEnable
+            IAMAnalogVideoEncoder_get_AvailableTVFormats IAMAnalogVideoEncoder_put_TVFormat IAMAnalogVideoEncoder_get_TVFormat IAMAnalogVideoEncoder_put_CopyProtection IAMAnalogVideoEncoder_get_CopyProtection IAMAnalogVideoEncoder_put_CCEnable IAMAnalogVideoEncoder_get_CCEnable
+            IAMAsyncReaderTimestampScaling_GetTimestampMode IAMAsyncReaderTimestampScaling_SetTimestampMode
+            IAMAudioInputMixer_put_Enable IAMAudioInputMixer_get_Enable IAMAudioInputMixer_put_Mono IAMAudioInputMixer_get_Mono IAMAudioInputMixer_put_MixLevel IAMAudioInputMixer_get_MixLevel IAMAudioInputMixer_put_Pan IAMAudioInputMixer_get_Pan IAMAudioInputMixer_put_Loudness IAMAudioInputMixer_get_Loudness IAMAudioInputMixer_put_Treble IAMAudioInputMixer_get_Treble IAMAudioInputMixer_get_TrebleRange IAMAudioInputMixer_put_Bass IAMAudioInputMixer_get_Bass IAMAudioInputMixer_get_BassRange
+            IAMAudioRendererStats_GetStatParam
+            IAMBufferNegotiation_SuggestAllocatorProperties IAMBufferNegotiation_GetAllocatorProperties
+            IAMCameraControl_GetRange IAMCameraControl_Set IAMCameraControl_Get
+            IAMCertifiedOutputProtection_KeyExchange IAMCertifiedOutputProtection_SessionSequenceStart IAMCertifiedOutputProtection_ProtectionCommand IAMCertifiedOutputProtection_ProtectionStatus
+            IAMChannelInfo_get_ChannelName IAMChannelInfo_get_ChannelDescription IAMChannelInfo_get_ChannelURL IAMChannelInfo_get_ContactAddress IAMChannelInfo_get_ContactPhone IAMChannelInfo_get_ContactEmail
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IAMClockAdjust_SetClockDelta
+            IAMClockSlave_SetErrorTolerance IAMClockSlave_GetErrorTolerance
+            IAMCollection_get_Count IAMCollection_Item IAMCollection_get__NewEnum
+            IAMCopyCaptureFileProgress_Progress
+            IAMCrossbar_get_PinCounts IAMCrossbar_CanRoute IAMCrossbar_Route IAMCrossbar_get_IsRoutedTo IAMCrossbar_get_CrossbarPinInfo
+            IAMDecoderCaps_GetDecoderCaps
+            IAMDevMemoryAllocator_GetInfo IAMDevMemoryAllocator_CheckMemory IAMDevMemoryAllocator_Alloc IAMDevMemoryAllocator_Free IAMDevMemoryAllocator_GetDevMemoryObject
+            IAMDevMemoryControl_QueryWriteSync IAMDevMemoryControl_WriteSync IAMDevMemoryControl_GetDevId
+            IAMDeviceRemoval_DeviceInfo IAMDeviceRemoval_Reassociate IAMDeviceRemoval_Disassociate
+            IAMDirectSound_GetDirectSoundInterface IAMDirectSound_GetPrimaryBufferInterface IAMDirectSound_GetSecondaryBufferInterface IAMDirectSound_ReleaseDirectSoundInterface IAMDirectSound_ReleasePrimaryBufferInterface IAMDirectSound_ReleaseSecondaryBufferInterface IAMDirectSound_SetFocusWindow IAMDirectSound_GetFocusWindow
+            IAMDroppedFrames_GetNumDropped IAMDroppedFrames_GetNumNotDropped IAMDroppedFrames_GetDroppedInfo IAMDroppedFrames_GetAverageFrameSize
+            IAMExtDevice_GetCapability IAMExtDevice_get_ExternalDeviceID IAMExtDevice_get_ExternalDeviceVersion IAMExtDevice_put_DevicePower IAMExtDevice_get_DevicePower IAMExtDevice_Calibrate IAMExtDevice_put_DevicePort IAMExtDevice_get_DevicePort
+            IAMExtTransport_GetCapability IAMExtTransport_put_MediaState IAMExtTransport_get_MediaState IAMExtTransport_put_LocalControl IAMExtTransport_get_LocalControl IAMExtTransport_GetStatus IAMExtTransport_GetTransportBasicParameters IAMExtTransport_SetTransportBasicParameters IAMExtTransport_GetTransportVideoParameters IAMExtTransport_SetTransportVideoParameters IAMExtTransport_GetTransportAudioParameters IAMExtTransport_SetTransportAudioParameters IAMExtTransport_put_Mode IAMExtTransport_get_Mode IAMExtTransport_put_Rate IAMExtTransport_get_Rate IAMExtTransport_GetChase IAMExtTransport_SetChase IAMExtTransport_GetBump IAMExtTransport_SetBump IAMExtTransport_get_AntiClogControl IAMExtTransport_put_AntiClogControl IAMExtTransport_GetEditPropertySet IAMExtTransport_SetEditPropertySet IAMExtTransport_GetEditProperty IAMExtTransport_SetEditProperty IAMExtTransport_get_EditStart IAMExtTransport_put_EditStart
+            IAMExtendedErrorInfo_get_HasError IAMExtendedErrorInfo_get_ErrorDescription IAMExtendedErrorInfo_get_ErrorCode
+            IAMExtendedSeeking_get_ExSeekCapabilities IAMExtendedSeeking_get_MarkerCount IAMExtendedSeeking_get_CurrentMarker IAMExtendedSeeking_GetMarkerTime IAMExtendedSeeking_GetMarkerName IAMExtendedSeeking_put_PlaybackSpeed IAMExtendedSeeking_get_PlaybackSpeed
+            IAMFilterGraphCallback_UnableToRender
+            IAMFilterMiscFlags_GetMiscFlags
+            IAMGraphBuilderCallback_SelectedFilter IAMGraphBuilderCallback_CreatedFilter
+            IAMGraphStreams_FindUpstreamInterface IAMGraphStreams_SyncUsingStreamOffset IAMGraphStreams_SetMaxGraphLatency
+            IAMLatency_GetLatency
+            IAMLine21Decoder_GetDecoderLevel IAMLine21Decoder_GetCurrentService IAMLine21Decoder_SetCurrentService IAMLine21Decoder_GetServiceState IAMLine21Decoder_SetServiceState IAMLine21Decoder_GetOutputFormat IAMLine21Decoder_SetOutputFormat IAMLine21Decoder_GetBackgroundColor IAMLine21Decoder_SetBackgroundColor IAMLine21Decoder_GetRedrawAlways IAMLine21Decoder_SetRedrawAlways IAMLine21Decoder_GetDrawBackgroundMode IAMLine21Decoder_SetDrawBackgroundMode
+            IAMMediaContent_get_AuthorName IAMMediaContent_get_Title IAMMediaContent_get_Rating IAMMediaContent_get_Description IAMMediaContent_get_Copyright IAMMediaContent_get_BaseURL IAMMediaContent_get_LogoURL IAMMediaContent_get_LogoIconURL IAMMediaContent_get_WatermarkURL IAMMediaContent_get_MoreInfoURL IAMMediaContent_get_MoreInfoBannerImage IAMMediaContent_get_MoreInfoBannerURL IAMMediaContent_get_MoreInfoText
+            IAMMediaContent2_get_MediaParameter IAMMediaContent2_get_MediaParameterName IAMMediaContent2_get_PlaylistCount
+            IAMMediaStream_Initialize IAMMediaStream_SetState IAMMediaStream_JoinAMMultiMediaStream IAMMediaStream_JoinFilter IAMMediaStream_JoinFilterGraph
+            IMediaStream_GetMultiMediaStream IMediaStream_GetInformation IMediaStream_SetSameFormat IMediaStream_AllocateSample IMediaStream_CreateSharedSample IMediaStream_SendEndOfStream
+            IAMMediaTypeSample_SetPointer IAMMediaTypeSample_GetPointer IAMMediaTypeSample_GetSize IAMMediaTypeSample_GetTime IAMMediaTypeSample_SetTime IAMMediaTypeSample_IsSyncPoint IAMMediaTypeSample_SetSyncPoint IAMMediaTypeSample_IsPreroll IAMMediaTypeSample_SetPreroll IAMMediaTypeSample_GetActualDataLength IAMMediaTypeSample_SetActualDataLength IAMMediaTypeSample_GetMediaType IAMMediaTypeSample_SetMediaType IAMMediaTypeSample_IsDiscontinuity IAMMediaTypeSample_SetDiscontinuity IAMMediaTypeSample_GetMediaTime IAMMediaTypeSample_SetMediaTime
+            IStreamSample_GetMediaStream IStreamSample_GetSampleTimes IStreamSample_SetSampleTimes IStreamSample_Update IStreamSample_CompletionStatus
+            IAMMediaTypeStream_GetFormat IAMMediaTypeStream_SetFormat IAMMediaTypeStream_CreateSample IAMMediaTypeStream_GetStreamAllocatorRequirements IAMMediaTypeStream_SetStreamAllocatorRequirements
+            IAMMultiMediaStream_Initialize IAMMultiMediaStream_GetFilterGraph IAMMultiMediaStream_GetFilter IAMMultiMediaStream_AddMediaStream IAMMultiMediaStream_OpenFile IAMMultiMediaStream_OpenMoniker IAMMultiMediaStream_Render
+            IMultiMediaStream_GetInformation IMultiMediaStream_GetMediaStream IMultiMediaStream_EnumMediaStreams IMultiMediaStream_GetState IMultiMediaStream_SetState IMultiMediaStream_GetTime IMultiMediaStream_GetDuration IMultiMediaStream_Seek IMultiMediaStream_GetEndOfStreamEventHandle
+            IAMNetShowConfig_get_BufferingTime IAMNetShowConfig_put_BufferingTime IAMNetShowConfig_get_UseFixedUDPPort IAMNetShowConfig_put_UseFixedUDPPort IAMNetShowConfig_get_FixedUDPPort IAMNetShowConfig_put_FixedUDPPort IAMNetShowConfig_get_UseHTTPProxy IAMNetShowConfig_put_UseHTTPProxy IAMNetShowConfig_get_EnableAutoProxy IAMNetShowConfig_put_EnableAutoProxy IAMNetShowConfig_get_HTTPProxyHost IAMNetShowConfig_put_HTTPProxyHost IAMNetShowConfig_get_HTTPProxyPort IAMNetShowConfig_put_HTTPProxyPort IAMNetShowConfig_get_EnableMulticast IAMNetShowConfig_put_EnableMulticast IAMNetShowConfig_get_EnableUDP IAMNetShowConfig_put_EnableUDP IAMNetShowConfig_get_EnableTCP IAMNetShowConfig_put_EnableTCP IAMNetShowConfig_get_EnableHTTP IAMNetShowConfig_put_EnableHTTP
+            IAMNetShowExProps_get_SourceProtocol IAMNetShowExProps_get_Bandwidth IAMNetShowExProps_get_ErrorCorrection IAMNetShowExProps_get_CodecCount IAMNetShowExProps_GetCodecInstalled IAMNetShowExProps_GetCodecDescription IAMNetShowExProps_GetCodecURL IAMNetShowExProps_get_CreationDate IAMNetShowExProps_get_SourceLink
+            IAMNetShowPreroll_put_Preroll IAMNetShowPreroll_get_Preroll
+            IAMNetworkStatus_get_ReceivedPackets IAMNetworkStatus_get_RecoveredPackets IAMNetworkStatus_get_LostPackets IAMNetworkStatus_get_ReceptionQuality IAMNetworkStatus_get_BufferingCount IAMNetworkStatus_get_IsBroadcast IAMNetworkStatus_get_BufferingProgress
+            IAMOpenProgress_QueryProgress IAMOpenProgress_AbortOperation
+            IAMOverlayFX_QueryOverlayFXCaps IAMOverlayFX_SetOverlayFX IAMOverlayFX_GetOverlayFX
+            IAMParse_GetParseTime IAMParse_SetParseTime IAMParse_Flush
+            IAMPhysicalPinInfo_GetPhysicalType
+            IAMPlayList_GetFlags IAMPlayList_GetItemCount IAMPlayList_GetItem IAMPlayList_GetNamedEvent IAMPlayList_GetRepeatInfo
+            IAMPlayListItem_GetFlags IAMPlayListItem_GetSourceCount IAMPlayListItem_GetSourceURL IAMPlayListItem_GetSourceStart IAMPlayListItem_GetSourceDuration IAMPlayListItem_GetSourceStartMarker IAMPlayListItem_GetSourceEndMarker IAMPlayListItem_GetSourceStartMarkerName IAMPlayListItem_GetSourceEndMarkerName IAMPlayListItem_GetLinkURL IAMPlayListItem_GetScanDuration
+            IAMPluginControl_GetPreferredClsid IAMPluginControl_GetPreferredClsidByIndex IAMPluginControl_SetPreferredClsid IAMPluginControl_IsDisabled IAMPluginControl_GetDisabledByIndex IAMPluginControl_SetDisabled IAMPluginControl_IsLegacyDisabled
+            IAMPushSource_GetPushSourceFlags IAMPushSource_SetPushSourceFlags IAMPushSource_SetStreamOffset IAMPushSource_GetStreamOffset IAMPushSource_GetMaxStreamOffset IAMPushSource_SetMaxStreamOffset
+            IAMRebuild_RebuildNow
+            IAMResourceControl_Reserve
+            IAMStats_Reset IAMStats_get_Count IAMStats_GetValueByIndex IAMStats_GetValueByName IAMStats_GetIndex IAMStats_AddValue
+            IAMStreamConfig_SetFormat IAMStreamConfig_GetFormat IAMStreamConfig_GetNumberOfCapabilities IAMStreamConfig_GetStreamCaps
+            IAMStreamControl_StartAt IAMStreamControl_StopAt IAMStreamControl_GetInfo
+            IAMStreamSelect_Count IAMStreamSelect_Info IAMStreamSelect_Enable
+            IAMTVAudio_GetHardwareSupportedTVAudioModes IAMTVAudio_GetAvailableTVAudioModes IAMTVAudio_get_TVAudioMode IAMTVAudio_put_TVAudioMode IAMTVAudio_RegisterNotificationCallBack IAMTVAudio_UnRegisterNotificationCallBack
+            IAMTVAudioNotification_OnEvent
+            IAMTVTuner_get_AvailableTVFormats IAMTVTuner_get_TVFormat IAMTVTuner_AutoTune IAMTVTuner_StoreAutoTune IAMTVTuner_get_NumInputConnections IAMTVTuner_put_InputType IAMTVTuner_get_InputType IAMTVTuner_put_ConnectInput IAMTVTuner_get_ConnectInput IAMTVTuner_get_VideoFrequency IAMTVTuner_get_AudioFrequency
+            IAMTuner_put_Channel IAMTuner_get_Channel IAMTuner_ChannelMinMax IAMTuner_put_CountryCode IAMTuner_get_CountryCode IAMTuner_put_TuningSpace IAMTuner_get_TuningSpace IAMTuner_Logon IAMTuner_Logout IAMTuner_SignalPresent IAMTuner_put_Mode IAMTuner_get_Mode IAMTuner_GetAvailableModes IAMTuner_RegisterNotificationCallBack IAMTuner_UnRegisterNotificationCallBack
+            IAMTimecodeDisplay_GetTCDisplayEnable IAMTimecodeDisplay_SetTCDisplayEnable IAMTimecodeDisplay_GetTCDisplay IAMTimecodeDisplay_SetTCDisplay
+            IAMTimecodeGenerator_GetTCGMode IAMTimecodeGenerator_SetTCGMode IAMTimecodeGenerator_put_VITCLine IAMTimecodeGenerator_get_VITCLine IAMTimecodeGenerator_SetTimecode IAMTimecodeGenerator_GetTimecode
+            IAMTimecodeReader_GetTCRMode IAMTimecodeReader_SetTCRMode IAMTimecodeReader_put_VITCLine IAMTimecodeReader_get_VITCLine IAMTimecodeReader_GetTimecode
+            IAMTunerNotification_OnEvent
+            IAMVfwCaptureDialogs_HasDialog IAMVfwCaptureDialogs_ShowDialog IAMVfwCaptureDialogs_SendDriverMessage
+            IAMVfwCompressDialogs_ShowDialog IAMVfwCompressDialogs_GetState IAMVfwCompressDialogs_SetState IAMVfwCompressDialogs_SendDriverMessage
+            IAMVideoAccelerator_GetVideoAcceleratorGUIDs IAMVideoAccelerator_GetUncompFormatsSupported IAMVideoAccelerator_GetInternalMemInfo IAMVideoAccelerator_GetCompBufferInfo IAMVideoAccelerator_GetInternalCompBufferInfo IAMVideoAccelerator_BeginFrame IAMVideoAccelerator_EndFrame IAMVideoAccelerator_GetBuffer IAMVideoAccelerator_ReleaseBuffer IAMVideoAccelerator_Execute IAMVideoAccelerator_QueryRenderStatus IAMVideoAccelerator_DisplayFrame
+            IAMVideoAcceleratorNotify_GetUncompSurfacesInfo IAMVideoAcceleratorNotify_SetUncompSurfacesInfo IAMVideoAcceleratorNotify_GetCreateVideoAcceleratorData
+            IAMVideoCompression_put_KeyFrameRate IAMVideoCompression_get_KeyFrameRate IAMVideoCompression_put_PFramesPerKeyFrame IAMVideoCompression_get_PFramesPerKeyFrame IAMVideoCompression_put_Quality IAMVideoCompression_get_Quality IAMVideoCompression_put_WindowSize IAMVideoCompression_get_WindowSize IAMVideoCompression_GetInfo IAMVideoCompression_OverrideKeyFrame IAMVideoCompression_OverrideFrameSize
+            IAMVideoControl_GetCaps IAMVideoControl_SetMode IAMVideoControl_GetMode IAMVideoControl_GetCurrentActualFrameRate IAMVideoControl_GetMaxAvailableFrameRate IAMVideoControl_GetFrameRateList
+            IAMVideoDecimationProperties_QueryDecimationUsage IAMVideoDecimationProperties_SetDecimationUsage
+            IAMVideoProcAmp_GetRange IAMVideoProcAmp_Set IAMVideoProcAmp_Get
+            IAMWMBufferPass_SetNotify
+            IAMWMBufferPassCallback_Notify
+            IAMWstDecoder_GetDecoderLevel IAMWstDecoder_GetCurrentService IAMWstDecoder_GetServiceState IAMWstDecoder_SetServiceState IAMWstDecoder_GetOutputFormat IAMWstDecoder_SetOutputFormat IAMWstDecoder_GetBackgroundColor IAMWstDecoder_SetBackgroundColor IAMWstDecoder_GetRedrawAlways IAMWstDecoder_SetRedrawAlways IAMWstDecoder_GetDrawBackgroundMode IAMWstDecoder_SetDrawBackgroundMode IAMWstDecoder_SetAnswerMode IAMWstDecoder_GetAnswerMode IAMWstDecoder_SetHoldPage IAMWstDecoder_GetHoldPage IAMWstDecoder_GetCurrentPage IAMWstDecoder_SetCurrentPage
+            IAMovieSetup_Register IAMovieSetup_Unregister
+            IAsyncReader_RequestAllocator IAsyncReader_Request IAsyncReader_WaitForNext IAsyncReader_SyncReadAligned IAsyncReader_SyncRead IAsyncReader_Length IAsyncReader_BeginFlush IAsyncReader_EndFlush
+            IAudioData_GetFormat IAudioData_SetFormat
+            IMemoryData_SetBuffer IMemoryData_GetInfo IMemoryData_SetActual
+            IAudioMediaStream_GetFormat IAudioMediaStream_SetFormat IAudioMediaStream_CreateSample
+            IAudioStreamSample_GetAudioData
+            Windows.Win32.Media.DirectShow.IBDA_AUX.QueryCapabilities Windows.Win32.Media.DirectShow.IBDA_AUX.EnumCapability
+            Windows.Win32.Media.DirectShow.IBDA_AutoDemodulate.put_AutoDemodulate
+            Windows.Win32.Media.DirectShow.IBDA_AutoDemodulateEx.get_SupportedDeviceNodeTypes Windows.Win32.Media.DirectShow.IBDA_AutoDemodulateEx.get_SupportedVideoFormats Windows.Win32.Media.DirectShow.IBDA_AutoDemodulateEx.get_AuxInputCount
+            Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.get_SmartCardStatus Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.get_SmartCardInfo Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.get_SmartCardApplications Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.get_Entitlement Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.TuneByChannel Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.SetProgram Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.AddProgram Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.RemoveProgram Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.GetModuleUI Windows.Win32.Media.DirectShow.IBDA_ConditionalAccess.InformUIClosed
+            Windows.Win32.Media.DirectShow.IBDA_ConditionalAccessEx.CheckEntitlementToken Windows.Win32.Media.DirectShow.IBDA_ConditionalAccessEx.SetCaptureToken Windows.Win32.Media.DirectShow.IBDA_ConditionalAccessEx.OpenBroadcastMmi Windows.Win32.Media.DirectShow.IBDA_ConditionalAccessEx.CloseMmiDialog Windows.Win32.Media.DirectShow.IBDA_ConditionalAccessEx.CreateDialogRequestNumber
+            Windows.Win32.Media.DirectShow.IBDA_DRIDRMService.SetDRM Windows.Win32.Media.DirectShow.IBDA_DRIDRMService.GetDRMStatus Windows.Win32.Media.DirectShow.IBDA_DRIDRMService.GetPairingStatus
+            Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.AcknowledgeLicense Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.ProcessLicenseChallenge Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.ProcessRegistrationChallenge Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.SetRevInfo Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.SetCrl Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.GetHMSAssociationData Windows.Win32.Media.DirectShow.IBDA_DRIWMDRMSession.GetLastCardeaError
+            Windows.Win32.Media.DirectShow.IBDA_DRM.GetDRMPairingStatus Windows.Win32.Media.DirectShow.IBDA_DRM.PerformDRMPairing
+            Windows.Win32.Media.DirectShow.IBDA_DRMService.SetDRM Windows.Win32.Media.DirectShow.IBDA_DRMService.GetDRMStatus
+            Windows.Win32.Media.DirectShow.IBDA_DeviceControl.StartChanges Windows.Win32.Media.DirectShow.IBDA_DeviceControl.CheckChanges Windows.Win32.Media.DirectShow.IBDA_DeviceControl.CommitChanges Windows.Win32.Media.DirectShow.IBDA_DeviceControl.GetChangeState
+            Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_ModulationType Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_ModulationType Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_InnerFECMethod Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_InnerFECMethod Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_InnerFECRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_InnerFECRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_OuterFECMethod Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_OuterFECMethod Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_OuterFECRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_OuterFECRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_SymbolRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_SymbolRate Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.put_SpectralInversion Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator.get_SpectralInversion
+            Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.put_GuardInterval Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.get_GuardInterval Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.put_TransmissionMode Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.get_TransmissionMode Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.put_RollOff Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.get_RollOff Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.put_Pilot Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator2.get_Pilot
+            Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator3.put_SignalTimeouts Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator3.get_SignalTimeouts Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator3.put_PLPNumber Windows.Win32.Media.DirectShow.IBDA_DigitalDemodulator3.get_PLPNumber
+            Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.put_EnableDiseqCommands Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.put_DiseqLNBSource Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.put_DiseqUseToneBurst Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.put_DiseqRepeats Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.put_DiseqSendCommand Windows.Win32.Media.DirectShow.IBDA_DiseqCommand.get_DiseqResponse
+            Windows.Win32.Media.DirectShow.IBDA_EasMessage.get_EasMessage
+            Windows.Win32.Media.DirectShow.IBDA_Encoder.QueryCapabilities Windows.Win32.Media.DirectShow.IBDA_Encoder.EnumAudioCapability Windows.Win32.Media.DirectShow.IBDA_Encoder.EnumVideoCapability Windows.Win32.Media.DirectShow.IBDA_Encoder.SetParameters Windows.Win32.Media.DirectShow.IBDA_Encoder.GetState
+            Windows.Win32.Media.DirectShow.IBDA_EthernetFilter.GetMulticastListSize Windows.Win32.Media.DirectShow.IBDA_EthernetFilter.PutMulticastList Windows.Win32.Media.DirectShow.IBDA_EthernetFilter.GetMulticastList Windows.Win32.Media.DirectShow.IBDA_EthernetFilter.PutMulticastMode Windows.Win32.Media.DirectShow.IBDA_EthernetFilter.GetMulticastMode
+            Windows.Win32.Media.DirectShow.IBDA_EventingService.CompleteEvent
+            Windows.Win32.Media.DirectShow.IBDA_FDC.GetStatus Windows.Win32.Media.DirectShow.IBDA_FDC.RequestTables Windows.Win32.Media.DirectShow.IBDA_FDC.AddPid Windows.Win32.Media.DirectShow.IBDA_FDC.RemovePid Windows.Win32.Media.DirectShow.IBDA_FDC.AddTid Windows.Win32.Media.DirectShow.IBDA_FDC.RemoveTid Windows.Win32.Media.DirectShow.IBDA_FDC.GetTableSection
+            Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_Autotune Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_Autotune Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_Frequency Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_Frequency Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_Polarity Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_Polarity Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_Range Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_Range Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_Bandwidth Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_Bandwidth Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.put_FrequencyMultiplier Windows.Win32.Media.DirectShow.IBDA_FrequencyFilter.get_FrequencyMultiplier
+            Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.GetGuideDataType Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.GetGuideData Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.RequestGuideDataUpdate Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.GetTuneXmlFromServiceIdx Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.GetServices Windows.Win32.Media.DirectShow.IBDA_GuideDataDeliveryService.GetServiceInfoFromTuneXml
+            Windows.Win32.Media.DirectShow.IBDA_IPSinkControl.GetMulticastList Windows.Win32.Media.DirectShow.IBDA_IPSinkControl.GetAdapterIPAddress
+            Windows.Win32.Media.DirectShow.IBDA_IPSinkInfo.get_MulticastList Windows.Win32.Media.DirectShow.IBDA_IPSinkInfo.get_AdapterIPAddress Windows.Win32.Media.DirectShow.IBDA_IPSinkInfo.get_AdapterDescription
+            Windows.Win32.Media.DirectShow.IBDA_IPV4Filter.GetMulticastListSize Windows.Win32.Media.DirectShow.IBDA_IPV4Filter.PutMulticastList Windows.Win32.Media.DirectShow.IBDA_IPV4Filter.GetMulticastList Windows.Win32.Media.DirectShow.IBDA_IPV4Filter.PutMulticastMode Windows.Win32.Media.DirectShow.IBDA_IPV4Filter.GetMulticastMode
+            Windows.Win32.Media.DirectShow.IBDA_IPV6Filter.GetMulticastListSize Windows.Win32.Media.DirectShow.IBDA_IPV6Filter.PutMulticastList Windows.Win32.Media.DirectShow.IBDA_IPV6Filter.GetMulticastList Windows.Win32.Media.DirectShow.IBDA_IPV6Filter.PutMulticastMode Windows.Win32.Media.DirectShow.IBDA_IPV6Filter.GetMulticastMode
+            Windows.Win32.Media.DirectShow.IBDA_ISDBConditionalAccess.SetIsdbCasRequest
+            Windows.Win32.Media.DirectShow.IBDA_LNBInfo.put_LocalOscilatorFrequencyLowBand Windows.Win32.Media.DirectShow.IBDA_LNBInfo.get_LocalOscilatorFrequencyLowBand Windows.Win32.Media.DirectShow.IBDA_LNBInfo.put_LocalOscilatorFrequencyHighBand Windows.Win32.Media.DirectShow.IBDA_LNBInfo.get_LocalOscilatorFrequencyHighBand Windows.Win32.Media.DirectShow.IBDA_LNBInfo.put_HighLowSwitchFrequency Windows.Win32.Media.DirectShow.IBDA_LNBInfo.get_HighLowSwitchFrequency
+            Windows.Win32.Media.DirectShow.IBDA_MUX.SetPidList Windows.Win32.Media.DirectShow.IBDA_MUX.GetPidList
+            Windows.Win32.Media.DirectShow.IBDA_NameValueService.GetValueNameByIndex Windows.Win32.Media.DirectShow.IBDA_NameValueService.GetValue Windows.Win32.Media.DirectShow.IBDA_NameValueService.SetValue
+            Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.PutSignalSource Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.GetSignalSource Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.GetNetworkType Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.PutTuningSpace Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.GetTuningSpace Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.RegisterDeviceFilter Windows.Win32.Media.DirectShow.IBDA_NetworkProvider.UnRegisterDeviceFilter
+            Windows.Win32.Media.DirectShow.IBDA_NullTransform.Start Windows.Win32.Media.DirectShow.IBDA_NullTransform.Stop
+            Windows.Win32.Media.DirectShow.IBDA_PinControl.GetPinID Windows.Win32.Media.DirectShow.IBDA_PinControl.GetPinType Windows.Win32.Media.DirectShow.IBDA_PinControl.RegistrationContext
+            Windows.Win32.Media.DirectShow.IBDA_SignalProperties.PutNetworkType Windows.Win32.Media.DirectShow.IBDA_SignalProperties.GetNetworkType Windows.Win32.Media.DirectShow.IBDA_SignalProperties.PutSignalSource Windows.Win32.Media.DirectShow.IBDA_SignalProperties.GetSignalSource Windows.Win32.Media.DirectShow.IBDA_SignalProperties.PutTuningSpace Windows.Win32.Media.DirectShow.IBDA_SignalProperties.GetTuningSpace
+            Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.put_SignalStrength Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.get_SignalStrength Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.put_SignalQuality Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.get_SignalQuality Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.put_SignalPresent Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.get_SignalPresent Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.put_SignalLocked Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.get_SignalLocked Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.put_SampleTime Windows.Win32.Media.DirectShow.IBDA_SignalStatistics.get_SampleTime
+            Windows.Win32.Media.DirectShow.IBDA_Topology.GetNodeTypes Windows.Win32.Media.DirectShow.IBDA_Topology.GetNodeDescriptors Windows.Win32.Media.DirectShow.IBDA_Topology.GetNodeInterfaces Windows.Win32.Media.DirectShow.IBDA_Topology.GetPinTypes Windows.Win32.Media.DirectShow.IBDA_Topology.GetTemplateConnections Windows.Win32.Media.DirectShow.IBDA_Topology.CreatePin Windows.Win32.Media.DirectShow.IBDA_Topology.DeletePin Windows.Win32.Media.DirectShow.IBDA_Topology.SetMediaType Windows.Win32.Media.DirectShow.IBDA_Topology.SetMedium Windows.Win32.Media.DirectShow.IBDA_Topology.CreateTopology Windows.Win32.Media.DirectShow.IBDA_Topology.GetControlNode
+            Windows.Win32.Media.DirectShow.IBDA_TransportStreamInfo.get_PatTableTickCount
+            Windows.Win32.Media.DirectShow.IBDA_TransportStreamSelector.SetTSID Windows.Win32.Media.DirectShow.IBDA_TransportStreamSelector.GetTSInformation
+            Windows.Win32.Media.DirectShow.IBDA_UserActivityService.SetCurrentTunerUseReason Windows.Win32.Media.DirectShow.IBDA_UserActivityService.GetUserActivityInterval Windows.Win32.Media.DirectShow.IBDA_UserActivityService.UserActivityDetected
+            Windows.Win32.Media.DirectShow.IBDA_VoidTransform.Start Windows.Win32.Media.DirectShow.IBDA_VoidTransform.Stop
+            Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.GetStatus Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.SetRevInfo Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.SetCrl Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.TransactMessage Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.GetLicense Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.ReissueLicense Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.RenewLicense Windows.Win32.Media.DirectShow.IBDA_WMDRMSession.GetKeyInfo
+            Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.PurchaseEntitlement Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.CancelCaptureToken Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.SetPidProtection Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.GetPidProtection Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.SetSyncValue Windows.Win32.Media.DirectShow.IBDA_WMDRMTuner.GetStartCodeProfile
+            IBPCSatelliteTuner_get_DefaultSubChannelTypes IBPCSatelliteTuner_put_DefaultSubChannelTypes IBPCSatelliteTuner_IsTapingPermitted
+            IBaseFilter_EnumPins IBaseFilter_FindPin IBaseFilter_QueryFilterInfo IBaseFilter_JoinFilterGraph IBaseFilter_QueryVendorInfo
+            IMediaFilter_Stop IMediaFilter_Pause IMediaFilter_Run IMediaFilter_GetState IMediaFilter_SetSyncSource IMediaFilter_GetSyncSource
+            IPersist_GetClassID
+            IBaseVideoMixer_SetLeadPin IBaseVideoMixer_GetLeadPin IBaseVideoMixer_GetInputPinCount IBaseVideoMixer_IsUsingClock IBaseVideoMixer_SetUsingClock IBaseVideoMixer_GetClockPeriod IBaseVideoMixer_SetClockPeriod
+            IBasicAudio_put_Volume IBasicAudio_get_Volume IBasicAudio_put_Balance IBasicAudio_get_Balance
+            IBasicVideo_get_AvgTimePerFrame IBasicVideo_get_BitRate IBasicVideo_get_BitErrorRate IBasicVideo_get_VideoWidth IBasicVideo_get_VideoHeight IBasicVideo_put_SourceLeft IBasicVideo_get_SourceLeft IBasicVideo_put_SourceWidth IBasicVideo_get_SourceWidth IBasicVideo_put_SourceTop IBasicVideo_get_SourceTop IBasicVideo_put_SourceHeight IBasicVideo_get_SourceHeight IBasicVideo_put_DestinationLeft IBasicVideo_get_DestinationLeft IBasicVideo_put_DestinationWidth IBasicVideo_get_DestinationWidth IBasicVideo_put_DestinationTop IBasicVideo_get_DestinationTop IBasicVideo_put_DestinationHeight IBasicVideo_get_DestinationHeight IBasicVideo_SetSourcePosition IBasicVideo_GetSourcePosition IBasicVideo_SetDefaultSourcePosition IBasicVideo_SetDestinationPosition IBasicVideo_GetDestinationPosition IBasicVideo_SetDefaultDestinationPosition IBasicVideo_GetVideoSize IBasicVideo_GetVideoPaletteEntries IBasicVideo_GetCurrentImage IBasicVideo_IsUsingDefaultSource IBasicVideo_IsUsingDefaultDestination
+            IBasicVideo2_GetPreferredAspectRatio
+            IBroadcastEvent_Fire
+            IBroadcastEventEx_FireEx
+            IBufferingTime_GetBufferingTime IBufferingTime_SetBufferingTime
+            ICCSubStreamFiltering_get_SubstreamTypes ICCSubStreamFiltering_put_SubstreamTypes
+            ICameraControl_get_Exposure ICameraControl_put_Exposure ICameraControl_getRange_Exposure ICameraControl_get_Focus ICameraControl_put_Focus ICameraControl_getRange_Focus ICameraControl_get_Iris ICameraControl_put_Iris ICameraControl_getRange_Iris ICameraControl_get_Zoom ICameraControl_put_Zoom ICameraControl_getRange_Zoom ICameraControl_get_FocalLengths ICameraControl_get_Pan ICameraControl_put_Pan ICameraControl_getRange_Pan ICameraControl_get_Tilt ICameraControl_put_Tilt ICameraControl_getRange_Tilt ICameraControl_get_PanTilt ICameraControl_put_PanTilt ICameraControl_get_Roll ICameraControl_put_Roll ICameraControl_getRange_Roll ICameraControl_get_ExposureRelative ICameraControl_put_ExposureRelative ICameraControl_getRange_ExposureRelative ICameraControl_get_FocusRelative ICameraControl_put_FocusRelative ICameraControl_getRange_FocusRelative ICameraControl_get_IrisRelative ICameraControl_put_IrisRelative ICameraControl_getRange_IrisRelative ICameraControl_get_ZoomRelative ICameraControl_put_ZoomRelative ICameraControl_getRange_ZoomRelative ICameraControl_get_PanRelative ICameraControl_put_PanRelative ICameraControl_get_TiltRelative ICameraControl_put_TiltRelative ICameraControl_getRange_TiltRelative ICameraControl_get_PanTiltRelative ICameraControl_put_PanTiltRelative ICameraControl_getRange_PanRelative ICameraControl_get_RollRelative ICameraControl_put_RollRelative ICameraControl_getRange_RollRelative ICameraControl_get_ScanMode ICameraControl_put_ScanMode ICameraControl_get_PrivacyMode ICameraControl_put_PrivacyMode
+            ICaptureGraphBuilder_SetFiltergraph ICaptureGraphBuilder_GetFiltergraph ICaptureGraphBuilder_SetOutputFileName ICaptureGraphBuilder_FindInterface ICaptureGraphBuilder_RenderStream ICaptureGraphBuilder_ControlStream ICaptureGraphBuilder_AllocCapFile ICaptureGraphBuilder_CopyCaptureFile
+            ICaptureGraphBuilder2_SetFiltergraph ICaptureGraphBuilder2_GetFiltergraph ICaptureGraphBuilder2_SetOutputFileName ICaptureGraphBuilder2_FindInterface ICaptureGraphBuilder2_RenderStream ICaptureGraphBuilder2_ControlStream ICaptureGraphBuilder2_AllocCapFile ICaptureGraphBuilder2_CopyCaptureFile ICaptureGraphBuilder2_FindPin
+            IConfigAsfWriter_ConfigureFilterUsingProfileId IConfigAsfWriter_GetCurrentProfileId IConfigAsfWriter_ConfigureFilterUsingProfileGuid IConfigAsfWriter_GetCurrentProfileGuid IConfigAsfWriter_ConfigureFilterUsingProfile IConfigAsfWriter_GetCurrentProfile IConfigAsfWriter_SetIndexMode IConfigAsfWriter_GetIndexMode
+            IConfigAsfWriter2_StreamNumFromPin IConfigAsfWriter2_SetParam IConfigAsfWriter2_GetParam IConfigAsfWriter2_ResetMultiPassState
+            IConfigAviMux_SetMasterStream IConfigAviMux_GetMasterStream IConfigAviMux_SetOutputCompatibilityIndex IConfigAviMux_GetOutputCompatibilityIndex
+            IConfigInterleaving_put_Mode IConfigInterleaving_get_Mode IConfigInterleaving_put_Interleaving IConfigInterleaving_get_Interleaving
+            ICreateDevEnum_CreateClassEnumerator
+            IDDrawExclModeVideo_SetDDrawObject IDDrawExclModeVideo_GetDDrawObject IDDrawExclModeVideo_SetDDrawSurface IDDrawExclModeVideo_GetDDrawSurface IDDrawExclModeVideo_SetDrawParameters IDDrawExclModeVideo_GetNativeVideoProps IDDrawExclModeVideo_SetCallbackInterface
+            IDDrawExclModeVideoCallback_OnUpdateOverlay IDDrawExclModeVideoCallback_OnUpdateColorKey IDDrawExclModeVideoCallback_OnUpdateSize
+            IDMOWrapperFilter_Init
+            IDShowPlugin_get_URL IDShowPlugin_get_UserAgent
+            IDVEnc_get_IFormatResolution IDVEnc_put_IFormatResolution
+            IDVRGB219_SetRGB219
+            IDVSplitter_DiscardAlternateVideoFrames
+            IDecimateVideoImage_SetDecimationImageSize IDecimateVideoImage_ResetDecimationImageSize
+            IDeferredCommand_Cancel IDeferredCommand_Confidence IDeferredCommand_Postpone IDeferredCommand_GetHResult
+            IDirectDrawMediaSample_GetSurfaceAndReleaseLock IDirectDrawMediaSample_LockMediaSamplePointer
+            IDirectDrawMediaSampleAllocator_GetDirectDraw
+            IDirectDrawMediaStream_GetFormat IDirectDrawMediaStream_SetFormat IDirectDrawMediaStream_GetDirectDraw IDirectDrawMediaStream_SetDirectDraw IDirectDrawMediaStream_CreateSample IDirectDrawMediaStream_GetTimePerFrame
+            IDirectDrawStreamSample_GetSurface IDirectDrawStreamSample_SetRect
+            IDirectDrawVideo_GetSwitches IDirectDrawVideo_SetSwitches IDirectDrawVideo_GetCaps IDirectDrawVideo_GetEmulatedCaps IDirectDrawVideo_GetSurfaceDesc IDirectDrawVideo_GetFourCCCodes IDirectDrawVideo_SetDirectDraw IDirectDrawVideo_GetDirectDraw IDirectDrawVideo_GetSurfaceType IDirectDrawVideo_SetDefault IDirectDrawVideo_UseScanLine IDirectDrawVideo_CanUseScanLine IDirectDrawVideo_UseOverlayStretch IDirectDrawVideo_CanUseOverlayStretch IDirectDrawVideo_UseWhenFullScreen IDirectDrawVideo_WillUseFullScreen
+            IDistributorNotify_Stop IDistributorNotify_Pause IDistributorNotify_Run IDistributorNotify_SetSyncSource IDistributorNotify_NotifyGraphChange
+            IDrawVideoImage_DrawVideoImageBegin IDrawVideoImage_DrawVideoImageEnd IDrawVideoImage_DrawVideoImageDraw
+            IDvdCmd_WaitForStart IDvdCmd_WaitForEnd
+            IDvdControl_TitlePlay IDvdControl_ChapterPlay IDvdControl_TimePlay IDvdControl_StopForResume IDvdControl_GoUp IDvdControl_TimeSearch IDvdControl_ChapterSearch IDvdControl_PrevPGSearch IDvdControl_TopPGSearch IDvdControl_NextPGSearch IDvdControl_ForwardScan IDvdControl_BackwardScan IDvdControl_MenuCall IDvdControl_Resume IDvdControl_UpperButtonSelect IDvdControl_LowerButtonSelect IDvdControl_LeftButtonSelect IDvdControl_RightButtonSelect IDvdControl_ButtonActivate IDvdControl_ButtonSelectAndActivate IDvdControl_StillOff IDvdControl_PauseOn IDvdControl_PauseOff IDvdControl_MenuLanguageSelect IDvdControl_AudioStreamChange IDvdControl_SubpictureStreamChange IDvdControl_AngleChange IDvdControl_ParentalLevelSelect IDvdControl_ParentalCountrySelect IDvdControl_KaraokeAudioPresentationModeChange IDvdControl_VideoModePreferrence IDvdControl_SetRoot IDvdControl_MouseActivate IDvdControl_MouseSelect IDvdControl_ChapterPlayAutoStop
+            IDvdControl2_PlayTitle IDvdControl2_PlayChapterInTitle IDvdControl2_PlayAtTimeInTitle IDvdControl2_Stop IDvdControl2_ReturnFromSubmenu IDvdControl2_PlayAtTime IDvdControl2_PlayChapter IDvdControl2_PlayPrevChapter IDvdControl2_ReplayChapter IDvdControl2_PlayNextChapter IDvdControl2_PlayForwards IDvdControl2_PlayBackwards IDvdControl2_ShowMenu IDvdControl2_Resume IDvdControl2_SelectRelativeButton IDvdControl2_ActivateButton IDvdControl2_SelectButton IDvdControl2_SelectAndActivateButton IDvdControl2_StillOff IDvdControl2_Pause IDvdControl2_SelectAudioStream IDvdControl2_SelectSubpictureStream IDvdControl2_SetSubpictureState IDvdControl2_SelectAngle IDvdControl2_SelectParentalLevel IDvdControl2_SelectParentalCountry IDvdControl2_SelectKaraokeAudioPresentationMode IDvdControl2_SelectVideoModePreference IDvdControl2_SetDVDDirectory IDvdControl2_ActivateAtPosition IDvdControl2_SelectAtPosition IDvdControl2_PlayChaptersAutoStop IDvdControl2_AcceptParentalLevelChange IDvdControl2_SetOption IDvdControl2_SetState IDvdControl2_PlayPeriodInTitleAutoStop IDvdControl2_SetGPRM IDvdControl2_SelectDefaultMenuLanguage IDvdControl2_SelectDefaultAudioLanguage IDvdControl2_SelectDefaultSubpictureLanguage
+            IDvdGraphBuilder_GetFiltergraph IDvdGraphBuilder_GetDvdInterface IDvdGraphBuilder_RenderDvdVideoVolume
+            IDvdInfo_GetCurrentDomain IDvdInfo_GetCurrentLocation IDvdInfo_GetTotalTitleTime IDvdInfo_GetCurrentButton IDvdInfo_GetCurrentAngle IDvdInfo_GetCurrentAudio IDvdInfo_GetCurrentSubpicture IDvdInfo_GetCurrentUOPS IDvdInfo_GetAllSPRMs IDvdInfo_GetAllGPRMs IDvdInfo_GetAudioLanguage IDvdInfo_GetSubpictureLanguage IDvdInfo_GetTitleAttributes IDvdInfo_GetVMGAttributes IDvdInfo_GetCurrentVideoAttributes IDvdInfo_GetCurrentAudioAttributes IDvdInfo_GetCurrentSubpictureAttributes IDvdInfo_GetCurrentVolumeInfo IDvdInfo_GetDVDTextInfo IDvdInfo_GetPlayerParentalLevel IDvdInfo_GetNumberOfChapters IDvdInfo_GetTitleParentalLevels IDvdInfo_GetRoot
+            IDvdInfo2_GetCurrentDomain IDvdInfo2_GetCurrentLocation IDvdInfo2_GetTotalTitleTime IDvdInfo2_GetCurrentButton IDvdInfo2_GetCurrentAngle IDvdInfo2_GetCurrentAudio IDvdInfo2_GetCurrentSubpicture IDvdInfo2_GetCurrentUOPS IDvdInfo2_GetAllSPRMs IDvdInfo2_GetAllGPRMs IDvdInfo2_GetAudioLanguage IDvdInfo2_GetSubpictureLanguage IDvdInfo2_GetTitleAttributes IDvdInfo2_GetVMGAttributes IDvdInfo2_GetCurrentVideoAttributes IDvdInfo2_GetAudioAttributes IDvdInfo2_GetKaraokeAttributes IDvdInfo2_GetSubpictureAttributes IDvdInfo2_GetDVDVolumeInfo IDvdInfo2_GetDVDTextNumberOfLanguages IDvdInfo2_GetDVDTextLanguageInfo IDvdInfo2_GetDVDTextStringAsNative IDvdInfo2_GetDVDTextStringAsUnicode IDvdInfo2_GetPlayerParentalLevel IDvdInfo2_GetNumberOfChapters IDvdInfo2_GetTitleParentalLevels IDvdInfo2_GetDVDDirectory IDvdInfo2_IsAudioStreamEnabled IDvdInfo2_GetDiscID IDvdInfo2_GetState IDvdInfo2_GetMenuLanguages IDvdInfo2_GetButtonAtPosition IDvdInfo2_GetCmdFromEvent IDvdInfo2_GetDefaultMenuLanguage IDvdInfo2_GetDefaultAudioLanguage IDvdInfo2_GetDefaultSubpictureLanguage IDvdInfo2_GetDecoderCaps IDvdInfo2_GetButtonRect IDvdInfo2_IsSubpictureStreamEnabled
+            IDvdState_GetDiscID IDvdState_GetParentalLevel
+            IESEvent_GetEventId IESEvent_GetEventType IESEvent_SetCompletionStatus IESEvent_GetData IESEvent_GetStringData
+            IESEvents_OnESEventReceived
+            IEncoderAPI_IsSupported IEncoderAPI_IsAvailable IEncoderAPI_GetParameterRange IEncoderAPI_GetParameterValues IEncoderAPI_GetDefaultValue IEncoderAPI_GetValue IEncoderAPI_SetValue
+            IEnumFilters_Next IEnumFilters_Skip IEnumFilters_Reset IEnumFilters_Clone
+            IEnumMediaTypes_Next IEnumMediaTypes_Skip IEnumMediaTypes_Reset IEnumMediaTypes_Clone
+            IEnumPIDMap_Next IEnumPIDMap_Skip IEnumPIDMap_Reset IEnumPIDMap_Clone
+            IEnumPins_Next IEnumPins_Skip IEnumPins_Reset IEnumPins_Clone
+            IEnumRegFilters_Next IEnumRegFilters_Skip IEnumRegFilters_Reset IEnumRegFilters_Clone
+            IEnumStreamIdMap_Next IEnumStreamIdMap_Skip IEnumStreamIdMap_Reset IEnumStreamIdMap_Clone
+            IFileSinkFilter_SetFileName IFileSinkFilter_GetCurFile
+            IFileSinkFilter2_SetMode IFileSinkFilter2_GetMode
+            IFileSourceFilter_Load IFileSourceFilter_GetCurFile
+            IFilterChain_StartChain IFilterChain_PauseChain IFilterChain_StopChain IFilterChain_RemoveChain
+            IFilterGraph_AddFilter IFilterGraph_RemoveFilter IFilterGraph_EnumFilters IFilterGraph_FindFilterByName IFilterGraph_ConnectDirect IFilterGraph_Reconnect IFilterGraph_Disconnect IFilterGraph_SetDefaultSyncSource
+            IFilterGraph2_AddSourceFilterForMoniker IFilterGraph2_ReconnectEx IFilterGraph2_RenderEx
+            IGraphBuilder_Connect IGraphBuilder_Render IGraphBuilder_RenderFile IGraphBuilder_AddSourceFilter IGraphBuilder_SetLogFile IGraphBuilder_Abort IGraphBuilder_ShouldOperationContinue
+            IFilterGraph3_SetSyncSourceEx
+            IFilterInfo_FindPin IFilterInfo_get_Name IFilterInfo_get_VendorInfo IFilterInfo_get_Filter IFilterInfo_get_Pins IFilterInfo_get_IsFileSource IFilterInfo_get_Filename IFilterInfo_put_Filename
+            IFilterMapper_RegisterFilter IFilterMapper_RegisterFilterInstance IFilterMapper_RegisterPin IFilterMapper_RegisterPinType IFilterMapper_UnregisterFilter IFilterMapper_UnregisterFilterInstance IFilterMapper_UnregisterPin IFilterMapper_EnumMatchingFilters
+            IFilterMapper2_CreateCategory IFilterMapper2_UnregisterFilter IFilterMapper2_RegisterFilter IFilterMapper2_EnumMatchingFilters
+            IFilterMapper3_GetICreateDevEnum
+            IFrequencyMap_get_FrequencyMapping IFrequencyMap_put_FrequencyMapping IFrequencyMap_get_CountryCode IFrequencyMap_put_CountryCode IFrequencyMap_get_DefaultFrequencyMapping IFrequencyMap_get_CountryCodeList
+            IFullScreenVideo_CountModes IFullScreenVideo_GetModeInfo IFullScreenVideo_GetCurrentMode IFullScreenVideo_IsModeAvailable IFullScreenVideo_IsModeEnabled IFullScreenVideo_SetEnabled IFullScreenVideo_GetClipFactor IFullScreenVideo_SetClipFactor IFullScreenVideo_SetMessageDrain IFullScreenVideo_GetMessageDrain IFullScreenVideo_SetMonitor IFullScreenVideo_GetMonitor IFullScreenVideo_HideOnDeactivate IFullScreenVideo_IsHideOnDeactivate IFullScreenVideo_SetCaption IFullScreenVideo_GetCaption IFullScreenVideo_SetDefault
+            IFullScreenVideoEx_SetAcceleratorTable IFullScreenVideoEx_GetAcceleratorTable IFullScreenVideoEx_KeepPixelAspectRatio IFullScreenVideoEx_IsKeepPixelAspectRatio
+            IGetCapabilitiesKey_GetCapabilitiesKey
+            IGraphConfig_Reconnect IGraphConfig_Reconfigure IGraphConfig_AddFilterToCache IGraphConfig_EnumCacheFilter IGraphConfig_RemoveFilterFromCache IGraphConfig_GetStartTime IGraphConfig_PushThroughData IGraphConfig_SetFilterFlags IGraphConfig_GetFilterFlags IGraphConfig_RemoveFilterEx
+            IGraphConfigCallback_Reconfigure
+            IGraphVersion_QueryVersion
+            IIPDVDec_get_IPDisplay IIPDVDec_put_IPDisplay
+            IMPEG2PIDMap_MapPID IMPEG2PIDMap_UnmapPID IMPEG2PIDMap_EnumPIDMap
+            IMPEG2StreamIdMap_MapStreamId IMPEG2StreamIdMap_UnmapStreamId IMPEG2StreamIdMap_EnumStreamIdMap
+            IMediaControl_Run IMediaControl_Pause IMediaControl_Stop IMediaControl_GetState IMediaControl_RenderFile IMediaControl_AddSourceFilter IMediaControl_get_FilterCollection IMediaControl_get_RegFilterCollection IMediaControl_StopWhenReady
+            IMediaEvent_GetEventHandle IMediaEvent_GetEvent IMediaEvent_WaitForCompletion IMediaEvent_CancelDefaultHandling IMediaEvent_RestoreDefaultHandling IMediaEvent_FreeEventParams
+            IMediaEventEx_SetNotifyWindow IMediaEventEx_SetNotifyFlags IMediaEventEx_GetNotifyFlags
+            IMediaEventSink_Notify
+            IMediaParamInfo_GetParamCount IMediaParamInfo_GetParamInfo IMediaParamInfo_GetParamText IMediaParamInfo_GetNumTimeFormats IMediaParamInfo_GetSupportedTimeFormat IMediaParamInfo_GetCurrentTimeFormat
+            IMediaParams_GetParam IMediaParams_SetParam IMediaParams_AddEnvelope IMediaParams_FlushEnvelope IMediaParams_SetTimeFormat
+            IMediaPosition_get_Duration IMediaPosition_put_CurrentPosition IMediaPosition_get_CurrentPosition IMediaPosition_get_StopTime IMediaPosition_put_StopTime IMediaPosition_get_PrerollTime IMediaPosition_put_PrerollTime IMediaPosition_put_Rate IMediaPosition_get_Rate IMediaPosition_CanSeekForward IMediaPosition_CanSeekBackward
+            IMediaPropertyBag_EnumProperty
+            IPropertyBag_Read IPropertyBag_Write
+            IMediaSample_GetPointer IMediaSample_GetSize IMediaSample_GetTime IMediaSample_SetTime IMediaSample_IsSyncPoint IMediaSample_SetSyncPoint IMediaSample_IsPreroll IMediaSample_SetPreroll IMediaSample_GetActualDataLength IMediaSample_SetActualDataLength IMediaSample_GetMediaType IMediaSample_SetMediaType IMediaSample_IsDiscontinuity IMediaSample_SetDiscontinuity IMediaSample_GetMediaTime IMediaSample_SetMediaTime
+            IMediaSample2_GetProperties IMediaSample2_SetProperties
+            IMediaSample2Config_GetSurface
+            IMediaSeeking_GetCapabilities IMediaSeeking_CheckCapabilities IMediaSeeking_IsFormatSupported IMediaSeeking_QueryPreferredFormat IMediaSeeking_GetTimeFormat IMediaSeeking_IsUsingTimeFormat IMediaSeeking_SetTimeFormat IMediaSeeking_GetDuration IMediaSeeking_GetStopPosition IMediaSeeking_GetCurrentPosition IMediaSeeking_ConvertTimeFormat IMediaSeeking_SetPositions IMediaSeeking_GetPositions IMediaSeeking_GetAvailable IMediaSeeking_SetRate IMediaSeeking_GetRate IMediaSeeking_GetPreroll
+            IMediaStreamFilter_AddMediaStream IMediaStreamFilter_GetMediaStream IMediaStreamFilter_EnumMediaStreams IMediaStreamFilter_SupportSeeking IMediaStreamFilter_ReferenceTimeToStreamTime IMediaStreamFilter_GetCurrentStreamTime IMediaStreamFilter_WaitUntil IMediaStreamFilter_Flush IMediaStreamFilter_EndOfStream
+            IMediaTypeInfo_get_Type IMediaTypeInfo_get_Subtype
+            IMemAllocator_SetProperties IMemAllocator_GetProperties IMemAllocator_Commit IMemAllocator_Decommit IMemAllocator_GetBuffer IMemAllocator_ReleaseBuffer
+            IMemAllocatorCallbackTemp_SetNotify IMemAllocatorCallbackTemp_GetFreeCount
+            IMemAllocatorNotifyCallbackTemp_NotifyRelease
+            IMemInputPin_GetAllocator IMemInputPin_NotifyAllocator IMemInputPin_GetAllocatorRequirements IMemInputPin_Receive IMemInputPin_ReceiveMultiple IMemInputPin_ReceiveCanBlock
+            IMixerOCX_OnDisplayChange IMixerOCX_GetAspectRatio IMixerOCX_GetVideoSize IMixerOCX_GetStatus IMixerOCX_OnDraw IMixerOCX_SetDrawRegion IMixerOCX_Advise IMixerOCX_UnAdvise
+            IMixerOCXNotify_OnInvalidateRect IMixerOCXNotify_OnStatusChange IMixerOCXNotify_OnDataChange
+            IMixerPinConfig_SetRelativePosition IMixerPinConfig_GetRelativePosition IMixerPinConfig_SetZOrder IMixerPinConfig_GetZOrder IMixerPinConfig_SetColorKey IMixerPinConfig_GetColorKey IMixerPinConfig_SetBlendingParameter IMixerPinConfig_GetBlendingParameter IMixerPinConfig_SetAspectRatioMode IMixerPinConfig_GetAspectRatioMode IMixerPinConfig_SetStreamTransparent IMixerPinConfig_GetStreamTransparent
+            IMixerPinConfig2_SetOverlaySurfaceColorControls IMixerPinConfig2_GetOverlaySurfaceColorControls
+            IMpeg2Demultiplexer_CreateOutputPin IMpeg2Demultiplexer_SetOutputPinMediaType IMpeg2Demultiplexer_DeleteOutputPin
+            IMpegAudioDecoder_get_FrequencyDivider IMpegAudioDecoder_put_FrequencyDivider IMpegAudioDecoder_get_DecoderAccuracy IMpegAudioDecoder_put_DecoderAccuracy IMpegAudioDecoder_get_Stereo IMpegAudioDecoder_put_Stereo IMpegAudioDecoder_get_DecoderWordSize IMpegAudioDecoder_put_DecoderWordSize IMpegAudioDecoder_get_IntegerDecode IMpegAudioDecoder_put_IntegerDecode IMpegAudioDecoder_get_DualMode IMpegAudioDecoder_put_DualMode IMpegAudioDecoder_get_AudioFormat
+            IOverlay_GetPalette IOverlay_SetPalette IOverlay_GetDefaultColorKey IOverlay_GetColorKey IOverlay_SetColorKey IOverlay_GetWindowHandle IOverlay_GetClipList IOverlay_GetVideoPosition IOverlay_Advise IOverlay_Unadvise
+            IOverlayNotify_OnPaletteChange IOverlayNotify_OnClipChange IOverlayNotify_OnColorKeyChange IOverlayNotify_OnPositionChange
+            IOverlayNotify2_OnDisplayChange
+            IPersistMediaPropertyBag_InitNew IPersistMediaPropertyBag_Load IPersistMediaPropertyBag_Save
+            IPin_Connect IPin_ReceiveConnection IPin_Disconnect IPin_ConnectedTo IPin_ConnectionMediaType IPin_QueryPinInfo IPin_QueryDirection IPin_QueryId IPin_QueryAccept IPin_EnumMediaTypes IPin_QueryInternalConnections IPin_EndOfStream IPin_BeginFlush IPin_EndFlush IPin_NewSegment
+            IPinConnection_DynamicQueryAccept IPinConnection_NotifyEndOfStream IPinConnection_IsEndPin IPinConnection_DynamicDisconnect
+            IPinFlowControl_Block
+            IPinInfo_get_Pin IPinInfo_get_ConnectedTo IPinInfo_get_ConnectionMediaType IPinInfo_get_FilterInfo IPinInfo_get_Name IPinInfo_get_Direction IPinInfo_get_PinID IPinInfo_get_MediaTypes IPinInfo_Connect IPinInfo_ConnectDirect IPinInfo_ConnectWithType IPinInfo_Disconnect IPinInfo_Render
+            IQualProp_get_FramesDroppedInRenderer IQualProp_get_FramesDrawn IQualProp_get_AvgFrameRate IQualProp_get_Jitter IQualProp_get_AvgSyncOffset IQualProp_get_DevSyncOffset
+            IQualityControl_Notify IQualityControl_SetSink
+            IQueueCommand_InvokeAtStreamTime IQueueCommand_InvokeAtPresentationTime
+            IRegFilterInfo_get_Name IRegFilterInfo_Filter
+            IRegisterServiceProvider_RegisterService
+            IResourceConsumer_AcquireResource IResourceConsumer_ReleaseResource
+            IResourceManager_Register IResourceManager_RegisterGroup IResourceManager_RequestResource IResourceManager_NotifyAcquire IResourceManager_NotifyRelease IResourceManager_CancelRequest IResourceManager_SetFocus IResourceManager_ReleaseFocus
+            ISeekingPassThru_Init
+            ISelector_get_NumSources ISelector_get_SourceNodeId ISelector_put_SourceNodeId
+            ISpecifyParticularPages_GetPages
+            IStreamBuilder_Render IStreamBuilder_Backout
+            IVMRAspectRatioControl_GetAspectRatioMode IVMRAspectRatioControl_SetAspectRatioMode
+            IVMRAspectRatioControl9_GetAspectRatioMode IVMRAspectRatioControl9_SetAspectRatioMode
+            IVMRDeinterlaceControl_GetNumberOfDeinterlaceModes IVMRDeinterlaceControl_GetDeinterlaceModeCaps IVMRDeinterlaceControl_GetDeinterlaceMode IVMRDeinterlaceControl_SetDeinterlaceMode IVMRDeinterlaceControl_GetDeinterlacePrefs IVMRDeinterlaceControl_SetDeinterlacePrefs IVMRDeinterlaceControl_GetActualDeinterlaceMode
+            IVMRDeinterlaceControl9_GetNumberOfDeinterlaceModes IVMRDeinterlaceControl9_GetDeinterlaceModeCaps IVMRDeinterlaceControl9_GetDeinterlaceMode IVMRDeinterlaceControl9_SetDeinterlaceMode IVMRDeinterlaceControl9_GetDeinterlacePrefs IVMRDeinterlaceControl9_SetDeinterlacePrefs IVMRDeinterlaceControl9_GetActualDeinterlaceMode
+            IVMRFilterConfig_SetImageCompositor IVMRFilterConfig_SetNumberOfStreams IVMRFilterConfig_GetNumberOfStreams IVMRFilterConfig_SetRenderingPrefs IVMRFilterConfig_GetRenderingPrefs IVMRFilterConfig_SetRenderingMode IVMRFilterConfig_GetRenderingMode
+            IVMRFilterConfig9_SetImageCompositor IVMRFilterConfig9_SetNumberOfStreams IVMRFilterConfig9_GetNumberOfStreams IVMRFilterConfig9_SetRenderingPrefs IVMRFilterConfig9_GetRenderingPrefs IVMRFilterConfig9_SetRenderingMode IVMRFilterConfig9_GetRenderingMode
+            IVMRImageCompositor_InitCompositionTarget IVMRImageCompositor_TermCompositionTarget IVMRImageCompositor_SetStreamMediaType IVMRImageCompositor_CompositeImage
+            IVMRImageCompositor9_InitCompositionDevice IVMRImageCompositor9_TermCompositionDevice IVMRImageCompositor9_SetStreamMediaType IVMRImageCompositor9_CompositeImage
+            IVMRImagePresenter_StartPresenting IVMRImagePresenter_StopPresenting IVMRImagePresenter_PresentImage
+            IVMRImagePresenter9_StartPresenting IVMRImagePresenter9_StopPresenting IVMRImagePresenter9_PresentImage
+            IVMRImagePresenterConfig_SetRenderingPrefs IVMRImagePresenterConfig_GetRenderingPrefs
+            IVMRImagePresenterConfig9_SetRenderingPrefs IVMRImagePresenterConfig9_GetRenderingPrefs
+            IVMRImagePresenterExclModeConfig_SetXlcModeDDObjAndPrimarySurface IVMRImagePresenterExclModeConfig_GetXlcModeDDObjAndPrimarySurface
+            IVMRMixerBitmap_SetAlphaBitmap IVMRMixerBitmap_UpdateAlphaBitmapParameters IVMRMixerBitmap_GetAlphaBitmapParameters
+            IVMRMixerBitmap9_SetAlphaBitmap IVMRMixerBitmap9_UpdateAlphaBitmapParameters IVMRMixerBitmap9_GetAlphaBitmapParameters
+            IVMRMixerControl_SetAlpha IVMRMixerControl_GetAlpha IVMRMixerControl_SetZOrder IVMRMixerControl_GetZOrder IVMRMixerControl_SetOutputRect IVMRMixerControl_GetOutputRect IVMRMixerControl_SetBackgroundClr IVMRMixerControl_GetBackgroundClr IVMRMixerControl_SetMixingPrefs IVMRMixerControl_GetMixingPrefs
+            IVMRMixerControl9_SetAlpha IVMRMixerControl9_GetAlpha IVMRMixerControl9_SetZOrder IVMRMixerControl9_GetZOrder IVMRMixerControl9_SetOutputRect IVMRMixerControl9_GetOutputRect IVMRMixerControl9_SetBackgroundClr IVMRMixerControl9_GetBackgroundClr IVMRMixerControl9_SetMixingPrefs IVMRMixerControl9_GetMixingPrefs IVMRMixerControl9_SetProcAmpControl IVMRMixerControl9_GetProcAmpControl IVMRMixerControl9_GetProcAmpControlRange
+            IVMRMonitorConfig_SetMonitor IVMRMonitorConfig_GetMonitor IVMRMonitorConfig_SetDefaultMonitor IVMRMonitorConfig_GetDefaultMonitor IVMRMonitorConfig_GetAvailableMonitors
+            IVMRMonitorConfig9_SetMonitor IVMRMonitorConfig9_GetMonitor IVMRMonitorConfig9_SetDefaultMonitor IVMRMonitorConfig9_GetDefaultMonitor IVMRMonitorConfig9_GetAvailableMonitors
+            IVMRSurface_IsSurfaceLocked IVMRSurface_LockSurface IVMRSurface_UnlockSurface IVMRSurface_GetSurface
+            IVMRSurface9_IsSurfaceLocked IVMRSurface9_LockSurface IVMRSurface9_UnlockSurface IVMRSurface9_GetSurface
+            IVMRSurfaceAllocator_AllocateSurface IVMRSurfaceAllocator_FreeSurface IVMRSurfaceAllocator_PrepareSurface IVMRSurfaceAllocator_AdviseNotify
+            IVMRSurfaceAllocator9_InitializeDevice IVMRSurfaceAllocator9_TerminateDevice IVMRSurfaceAllocator9_GetSurface IVMRSurfaceAllocator9_AdviseNotify
+            IVMRSurfaceAllocatorEx9_GetSurfaceEx
+            IVMRSurfaceAllocatorNotify_AdviseSurfaceAllocator IVMRSurfaceAllocatorNotify_SetDDrawDevice IVMRSurfaceAllocatorNotify_ChangeDDrawDevice IVMRSurfaceAllocatorNotify_RestoreDDrawSurfaces IVMRSurfaceAllocatorNotify_NotifyEvent IVMRSurfaceAllocatorNotify_SetBorderColor
+            IVMRSurfaceAllocatorNotify9_AdviseSurfaceAllocator IVMRSurfaceAllocatorNotify9_SetD3DDevice IVMRSurfaceAllocatorNotify9_ChangeD3DDevice IVMRSurfaceAllocatorNotify9_AllocateSurfaceHelper IVMRSurfaceAllocatorNotify9_NotifyEvent
+            IVMRVideoStreamControl_SetColorKey IVMRVideoStreamControl_GetColorKey IVMRVideoStreamControl_SetStreamActiveState IVMRVideoStreamControl_GetStreamActiveState
+            IVMRVideoStreamControl9_SetStreamActiveState IVMRVideoStreamControl9_GetStreamActiveState
+            IVMRWindowlessControl_GetNativeVideoSize IVMRWindowlessControl_GetMinIdealVideoSize IVMRWindowlessControl_GetMaxIdealVideoSize IVMRWindowlessControl_SetVideoPosition IVMRWindowlessControl_GetVideoPosition IVMRWindowlessControl_GetAspectRatioMode IVMRWindowlessControl_SetAspectRatioMode IVMRWindowlessControl_SetVideoClippingWindow IVMRWindowlessControl_RepaintVideo IVMRWindowlessControl_DisplayModeChanged IVMRWindowlessControl_GetCurrentImage IVMRWindowlessControl_SetBorderColor IVMRWindowlessControl_GetBorderColor IVMRWindowlessControl_SetColorKey IVMRWindowlessControl_GetColorKey
+            IVMRWindowlessControl9_GetNativeVideoSize IVMRWindowlessControl9_GetMinIdealVideoSize IVMRWindowlessControl9_GetMaxIdealVideoSize IVMRWindowlessControl9_SetVideoPosition IVMRWindowlessControl9_GetVideoPosition IVMRWindowlessControl9_GetAspectRatioMode IVMRWindowlessControl9_SetAspectRatioMode IVMRWindowlessControl9_SetVideoClippingWindow IVMRWindowlessControl9_RepaintVideo IVMRWindowlessControl9_DisplayModeChanged IVMRWindowlessControl9_GetCurrentImage IVMRWindowlessControl9_SetBorderColor IVMRWindowlessControl9_GetBorderColor
+            IVPBaseConfig_GetConnectInfo IVPBaseConfig_SetConnectInfo IVPBaseConfig_GetVPDataInfo IVPBaseConfig_GetMaxPixelRate IVPBaseConfig_InformVPInputFormats IVPBaseConfig_GetVideoFormats IVPBaseConfig_SetVideoFormat IVPBaseConfig_SetInvertPolarity IVPBaseConfig_GetOverlaySurface IVPBaseConfig_SetDirectDrawKernelHandle IVPBaseConfig_SetVideoPortID IVPBaseConfig_SetDDSurfaceKernelHandles IVPBaseConfig_SetSurfaceParameters
+            IVPBaseNotify_RenegotiateVPParameters
+            IVPConfig_IsVPDecimationAllowed IVPConfig_SetScalingFactors
+            IVPManager_SetVideoPortIndex IVPManager_GetVideoPortIndex
+            IVPNotify_SetDeinterlaceMode IVPNotify_GetDeinterlaceMode
+            IVPNotify2_SetVPSyncMaster IVPNotify2_GetVPSyncMaster
+            IVideoFrameStep_Step IVideoFrameStep_CanStep IVideoFrameStep_CancelStep
+            IVideoProcAmp_get_BacklightCompensation IVideoProcAmp_put_BacklightCompensation IVideoProcAmp_getRange_BacklightCompensation IVideoProcAmp_get_Brightness IVideoProcAmp_put_Brightness IVideoProcAmp_getRange_Brightness IVideoProcAmp_get_ColorEnable IVideoProcAmp_put_ColorEnable IVideoProcAmp_getRange_ColorEnable IVideoProcAmp_get_Contrast IVideoProcAmp_put_Contrast IVideoProcAmp_getRange_Contrast IVideoProcAmp_get_Gamma IVideoProcAmp_put_Gamma IVideoProcAmp_getRange_Gamma IVideoProcAmp_get_Saturation IVideoProcAmp_put_Saturation IVideoProcAmp_getRange_Saturation IVideoProcAmp_get_Sharpness IVideoProcAmp_put_Sharpness IVideoProcAmp_getRange_Sharpness IVideoProcAmp_get_WhiteBalance IVideoProcAmp_put_WhiteBalance IVideoProcAmp_getRange_WhiteBalance IVideoProcAmp_get_Gain IVideoProcAmp_put_Gain IVideoProcAmp_getRange_Gain IVideoProcAmp_get_Hue IVideoProcAmp_put_Hue IVideoProcAmp_getRange_Hue IVideoProcAmp_get_DigitalMultiplier IVideoProcAmp_put_DigitalMultiplier IVideoProcAmp_getRange_DigitalMultiplier IVideoProcAmp_get_PowerlineFrequency IVideoProcAmp_put_PowerlineFrequency IVideoProcAmp_getRange_PowerlineFrequency IVideoProcAmp_get_WhiteBalanceComponent IVideoProcAmp_put_WhiteBalanceComponent IVideoProcAmp_getRange_WhiteBalanceComponent
+            IVideoWindow_put_Caption IVideoWindow_get_Caption IVideoWindow_put_WindowStyle IVideoWindow_get_WindowStyle IVideoWindow_put_WindowStyleEx IVideoWindow_get_WindowStyleEx IVideoWindow_put_AutoShow IVideoWindow_get_AutoShow IVideoWindow_put_WindowState IVideoWindow_get_WindowState IVideoWindow_put_BackgroundPalette IVideoWindow_get_BackgroundPalette IVideoWindow_put_Visible IVideoWindow_get_Visible IVideoWindow_put_Left IVideoWindow_get_Left IVideoWindow_put_Width IVideoWindow_get_Width IVideoWindow_put_Top IVideoWindow_get_Top IVideoWindow_put_Height IVideoWindow_get_Height IVideoWindow_put_Owner IVideoWindow_get_Owner IVideoWindow_put_MessageDrain IVideoWindow_get_MessageDrain IVideoWindow_get_BorderColor IVideoWindow_put_BorderColor IVideoWindow_get_FullScreenMode IVideoWindow_put_FullScreenMode IVideoWindow_SetWindowForeground IVideoWindow_NotifyOwnerMessage IVideoWindow_SetWindowPosition IVideoWindow_GetWindowPosition IVideoWindow_GetMinIdealImageSize IVideoWindow_GetMaxIdealImageSize IVideoWindow_GetRestorePosition IVideoWindow_HideCursor IVideoWindow_IsCursorHidden
+            IWMCodecAMVideoAccelerator_SetAcceleratorInterface IWMCodecAMVideoAccelerator_NegotiateConnection IWMCodecAMVideoAccelerator_SetPlayerNotify
+            IWMCodecVideoAccelerator_NegotiateConnection IWMCodecVideoAccelerator_SetPlayerNotify
+        """,
+    },
+    "tests/windows_media_directshow_tv_com_contracts_api.rs": {
+        "directshow_tv_com_contract_vtables_dispatch_all_methods": """
+            IATSCChannelTuneRequest_get_MinorChannel IATSCChannelTuneRequest_put_MinorChannel
+            IChannelTuneRequest_get_Channel IChannelTuneRequest_put_Channel
+            ITuneRequest_get_TuningSpace ITuneRequest_get_Components ITuneRequest_Clone ITuneRequest_get_Locator ITuneRequest_put_Locator
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IATSCComponentType_get_Flags IATSCComponentType_put_Flags
+            IMPEG2ComponentType_get_StreamType IMPEG2ComponentType_put_StreamType
+            ILanguageComponentType_get_LangID ILanguageComponentType_put_LangID
+            IComponentType_get_Category IComponentType_put_Category IComponentType_get_MediaMajorType IComponentType_put_MediaMajorType IComponentType_get__MediaMajorType IComponentType_put__MediaMajorType IComponentType_get_MediaSubType IComponentType_put_MediaSubType IComponentType_get__MediaSubType IComponentType_put__MediaSubType IComponentType_get_MediaFormatType IComponentType_put_MediaFormatType IComponentType_get__MediaFormatType IComponentType_put__MediaFormatType IComponentType_get_MediaType IComponentType_put_MediaType IComponentType_Clone
+            IATSCLocator_get_PhysicalChannel IATSCLocator_put_PhysicalChannel IATSCLocator_get_TSID IATSCLocator_put_TSID
+            ILocator_get_CarrierFrequency ILocator_put_CarrierFrequency ILocator_get_InnerFEC ILocator_put_InnerFEC ILocator_get_InnerFECRate ILocator_put_InnerFECRate ILocator_get_OuterFEC ILocator_put_OuterFEC ILocator_get_OuterFECRate ILocator_put_OuterFECRate ILocator_get_Modulation ILocator_put_Modulation ILocator_get_SymbolRate ILocator_put_SymbolRate ILocator_Clone
+            IATSCLocator2_get_ProgramNumber IATSCLocator2_put_ProgramNumber
+            IATSCTuningSpace_get_MinMinorChannel IATSCTuningSpace_put_MinMinorChannel IATSCTuningSpace_get_MaxMinorChannel IATSCTuningSpace_put_MaxMinorChannel IATSCTuningSpace_get_MinPhysicalChannel IATSCTuningSpace_put_MinPhysicalChannel IATSCTuningSpace_get_MaxPhysicalChannel IATSCTuningSpace_put_MaxPhysicalChannel
+            IAnalogTVTuningSpace_get_MinChannel IAnalogTVTuningSpace_put_MinChannel IAnalogTVTuningSpace_get_MaxChannel IAnalogTVTuningSpace_put_MaxChannel IAnalogTVTuningSpace_get_InputType IAnalogTVTuningSpace_put_InputType IAnalogTVTuningSpace_get_CountryCode IAnalogTVTuningSpace_put_CountryCode
+            ITuningSpace_get_UniqueName ITuningSpace_put_UniqueName ITuningSpace_get_FriendlyName ITuningSpace_put_FriendlyName ITuningSpace_get_CLSID ITuningSpace_get_NetworkType ITuningSpace_put_NetworkType ITuningSpace_get__NetworkType ITuningSpace_put__NetworkType ITuningSpace_CreateTuneRequest ITuningSpace_EnumCategoryGUIDs ITuningSpace_EnumDeviceMonikers ITuningSpace_get_DefaultPreferredComponentTypes ITuningSpace_put_DefaultPreferredComponentTypes ITuningSpace_get_FrequencyMapping ITuningSpace_put_FrequencyMapping ITuningSpace_get_DefaultLocator ITuningSpace_put_DefaultLocator ITuningSpace_Clone
+            Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.Initialize Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetSourceId Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordEventId Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordStartTime Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordEtmLocation Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordDuration Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordTitleText Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_EIT.GetRecordDescriptorByTag
+            Windows.Win32.Media.DirectShow.Tv.IATSC_ETT.Initialize Windows.Win32.Media.DirectShow.Tv.IATSC_ETT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IATSC_ETT.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.IATSC_ETT.GetEtmId Windows.Win32.Media.DirectShow.Tv.IATSC_ETT.GetExtendedMessageText
+            Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.Initialize Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordType Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordTypePid Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordVersionNumber Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_MGT.GetTableDescriptorByTag
+            Windows.Win32.Media.DirectShow.Tv.IATSC_STT.Initialize Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetSystemTime Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetGpsUtcOffset Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetDaylightSavings Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_STT.GetTableDescriptorByTag
+            Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.Initialize Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetTransportStreamId Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordName Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordMajorChannelNumber Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordMinorChannelNumber Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordModulationMode Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordCarrierFrequency Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordTransportStreamId Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordProgramNumber Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordEtmLocation Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordIsAccessControlledBitSet Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordIsHiddenBitSet Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordIsPathSelectBitSet Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordIsOutOfBandBitSet Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordIsHideGuideBitSet Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordServiceType Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordSourceId Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IATSC_VCT.GetTableDescriptorByTag
+            IAnalogAudioComponentType_get_AnalogAudioMode IAnalogAudioComponentType_put_AnalogAudioMode
+            IAnalogLocator_get_VideoStandard IAnalogLocator_put_VideoStandard
+            IAnalogRadioTuningSpace_get_MinFrequency IAnalogRadioTuningSpace_put_MinFrequency IAnalogRadioTuningSpace_get_MaxFrequency IAnalogRadioTuningSpace_put_MaxFrequency IAnalogRadioTuningSpace_get_Step IAnalogRadioTuningSpace_put_Step
+            IAnalogRadioTuningSpace2_get_CountryCode IAnalogRadioTuningSpace2_put_CountryCode
+            IAtscContentAdvisoryDescriptor_GetTag IAtscContentAdvisoryDescriptor_GetLength IAtscContentAdvisoryDescriptor_GetRatingRegionCount IAtscContentAdvisoryDescriptor_GetRecordRatingRegion IAtscContentAdvisoryDescriptor_GetRecordRatedDimensions IAtscContentAdvisoryDescriptor_GetRecordRatingDimension IAtscContentAdvisoryDescriptor_GetRecordRatingValue IAtscContentAdvisoryDescriptor_GetRecordRatingDescriptionText
+            IAtscPsipParser_Initialize IAtscPsipParser_GetPAT IAtscPsipParser_GetCAT IAtscPsipParser_GetPMT IAtscPsipParser_GetTSDT IAtscPsipParser_GetMGT IAtscPsipParser_GetVCT IAtscPsipParser_GetEIT IAtscPsipParser_GetETT IAtscPsipParser_GetSTT IAtscPsipParser_GetEAS
+            IAttributeGet_GetCount IAttributeGet_GetAttribIndexed IAttributeGet_GetAttrib
+            IAttributeSet_SetAttrib
+            IAuxInTuningSpace2_get_CountryCode IAuxInTuningSpace2_put_CountryCode
+            IBDAComparable_CompareExact IBDAComparable_CompareEquivalent IBDAComparable_HashExact IBDAComparable_HashExactIncremental IBDAComparable_HashEquivalent IBDAComparable_HashEquivalentIncremental
+            IBDACreateTuneRequestEx_CreateTuneRequestEx
+            Windows.Win32.Media.DirectShow.Tv.IBDA_TIF_REGISTRATION.RegisterTIFEx Windows.Win32.Media.DirectShow.Tv.IBDA_TIF_REGISTRATION.UnregisterTIF
+            ICAT_Initialize ICAT_GetVersionNumber ICAT_GetCountOfTableDescriptors ICAT_GetTableDescriptorByIndex ICAT_GetTableDescriptorByTag ICAT_RegisterForNextTable ICAT_GetNextTable ICAT_RegisterForWhenCurrent ICAT_ConvertNextToCurrent
+            ICaptionServiceDescriptor_GetNumberOfServices ICaptionServiceDescriptor_GetLanguageCode ICaptionServiceDescriptor_GetCaptionServiceNumber ICaptionServiceDescriptor_GetCCType ICaptionServiceDescriptor_GetEasyReader ICaptionServiceDescriptor_GetWideAspectRatio
+            IChannelIDTuneRequest_get_ChannelID IChannelIDTuneRequest_put_ChannelID
+            IComponent_get_Type IComponent_put_Type IComponent_get_DescLangID IComponent_put_DescLangID IComponent_get_Status IComponent_put_Status IComponent_get_Description IComponent_put_Description IComponent_Clone
+            IComponentTypes_get_Count IComponentTypes_get__NewEnum IComponentTypes_EnumComponentTypes IComponentTypes_get_Item IComponentTypes_put_Item IComponentTypes_Add IComponentTypes_Remove IComponentTypes_Clone
+            IComponents_get_Count IComponents_get__NewEnum IComponents_EnumComponents IComponents_get_Item IComponents_Add IComponents_Remove IComponents_Clone IComponents_put_Item
+            IComponentsOld_get_Count IComponentsOld_get__NewEnum IComponentsOld_EnumComponents IComponentsOld_get_Item IComponentsOld_Add IComponentsOld_Remove IComponentsOld_Clone
+            ICreatePropBagOnRegKey_Create
+            IDTFilter_get_EvalRatObjOK IDTFilter_GetCurrRating IDTFilter_get_BlockedRatingAttributes IDTFilter_put_BlockedRatingAttributes IDTFilter_get_BlockUnRated IDTFilter_put_BlockUnRated IDTFilter_get_BlockUnRatedDelay IDTFilter_put_BlockUnRatedDelay
+            IDTFilter2_get_ChallengeUrl IDTFilter2_GetCurrLicenseExpDate IDTFilter2_GetLastErrorCode
+            IDTFilter3_GetProtectionType IDTFilter3_LicenseHasExpirationDate IDTFilter3_SetRights
+            IDTFilterConfig_GetSecureChannelObject
+            IDTFilterLicenseRenewal_GetLicenseRenewalData
+            IDVBSLocator_get_SignalPolarisation IDVBSLocator_put_SignalPolarisation IDVBSLocator_get_WestPosition IDVBSLocator_put_WestPosition IDVBSLocator_get_OrbitalPosition IDVBSLocator_put_OrbitalPosition IDVBSLocator_get_Azimuth IDVBSLocator_put_Azimuth IDVBSLocator_get_Elevation IDVBSLocator_put_Elevation
+            IDVBSLocator2_get_DiseqLNBSource IDVBSLocator2_put_DiseqLNBSource IDVBSLocator2_get_LocalOscillatorOverrideLow IDVBSLocator2_put_LocalOscillatorOverrideLow IDVBSLocator2_get_LocalOscillatorOverrideHigh IDVBSLocator2_put_LocalOscillatorOverrideHigh IDVBSLocator2_get_LocalLNBSwitchOverride IDVBSLocator2_put_LocalLNBSwitchOverride IDVBSLocator2_get_LocalSpectralInversionOverride IDVBSLocator2_put_LocalSpectralInversionOverride IDVBSLocator2_get_SignalRollOff IDVBSLocator2_put_SignalRollOff IDVBSLocator2_get_SignalPilot IDVBSLocator2_put_SignalPilot
+            IDVBSTuningSpace_get_LowOscillator IDVBSTuningSpace_put_LowOscillator IDVBSTuningSpace_get_HighOscillator IDVBSTuningSpace_put_HighOscillator IDVBSTuningSpace_get_LNBSwitch IDVBSTuningSpace_put_LNBSwitch IDVBSTuningSpace_get_InputRange IDVBSTuningSpace_put_InputRange IDVBSTuningSpace_get_SpectralInversion IDVBSTuningSpace_put_SpectralInversion
+            IDVBTuningSpace2_get_NetworkID IDVBTuningSpace2_put_NetworkID
+            IDVBTuningSpace_get_SystemType IDVBTuningSpace_put_SystemType
+            IDVBTLocator_get_Bandwidth IDVBTLocator_put_Bandwidth IDVBTLocator_get_LPInnerFEC IDVBTLocator_put_LPInnerFEC IDVBTLocator_get_LPInnerFECRate IDVBTLocator_put_LPInnerFECRate IDVBTLocator_get_HAlpha IDVBTLocator_put_HAlpha IDVBTLocator_get_Guard IDVBTLocator_put_Guard IDVBTLocator_get_Mode IDVBTLocator_put_Mode IDVBTLocator_get_OtherFrequencyInUse IDVBTLocator_put_OtherFrequencyInUse
+            IDVBTLocator2_get_PhysicalLayerPipeId IDVBTLocator2_put_PhysicalLayerPipeId
+            IDVBTuneRequest_get_ONID IDVBTuneRequest_put_ONID IDVBTuneRequest_get_TSID IDVBTuneRequest_put_TSID IDVBTuneRequest_get_SID IDVBTuneRequest_put_SID
+            Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetBouquetId Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetTableDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetRecordTransportStreamId Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetRecordOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.RegisterForNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.GetNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.RegisterForWhenCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_BAT.ConvertNextToCurrent
+            Windows.Win32.Media.DirectShow.Tv.IDVB_DIT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_DIT.GetTransitionFlag
+            Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetServiceId Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetTransportStreamId Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetSegmentLastSectionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetLastTableId Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordEventId Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordStartTime Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordDuration Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordRunningStatus Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordFreeCAMode Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.RegisterForNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.RegisterForWhenCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.ConvertNextToCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_EIT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IDVB_EIT2.GetSegmentInfo Windows.Win32.Media.DirectShow.Tv.IDVB_EIT2.GetRecordSection
+            Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetTableDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetRecordTransportStreamId Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetRecordOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.RegisterForNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.RegisterForWhenCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.ConvertNextToCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_NIT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IDVB_RST.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetRecordTransportStreamId Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetRecordOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetRecordServiceId Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetRecordEventId Windows.Win32.Media.DirectShow.Tv.IDVB_RST.GetRecordRunningStatus
+            Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetTransportStreamId Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordServiceId Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordEITScheduleFlag Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordEITPresentFollowingFlag Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordRunningStatus Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordFreeCAMode Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.RegisterForNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.RegisterForWhenCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.ConvertNextToCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_SDT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetTableDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetRecordServiceId Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetRecordRunningStatus Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.RegisterForNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.GetNextTable Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.RegisterForWhenCurrent Windows.Win32.Media.DirectShow.Tv.IDVB_SIT.ConvertNextToCurrent
+            Windows.Win32.Media.DirectShow.Tv.IDVB_ST.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_ST.GetDataLength Windows.Win32.Media.DirectShow.Tv.IDVB_ST.GetData
+            Windows.Win32.Media.DirectShow.Tv.IDVB_TDT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_TDT.GetUTCTime
+            Windows.Win32.Media.DirectShow.Tv.IDVB_TOT.Initialize Windows.Win32.Media.DirectShow.Tv.IDVB_TOT.GetUTCTime Windows.Win32.Media.DirectShow.Tv.IDVB_TOT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IDVB_TOT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IDVB_TOT.GetTableDescriptorByTag
+            IDigitalCableTuneRequest_get_MajorChannel IDigitalCableTuneRequest_put_MajorChannel IDigitalCableTuneRequest_get_SourceID IDigitalCableTuneRequest_put_SourceID
+            IDigitalCableTuningSpace_get_MinMajorChannel IDigitalCableTuningSpace_put_MinMajorChannel IDigitalCableTuningSpace_get_MaxMajorChannel IDigitalCableTuningSpace_put_MaxMajorChannel IDigitalCableTuningSpace_get_MinSourceID IDigitalCableTuningSpace_put_MinSourceID IDigitalCableTuningSpace_get_MaxSourceID IDigitalCableTuningSpace_put_MaxSourceID
+            IDvbCableDeliverySystemDescriptor_GetTag IDvbCableDeliverySystemDescriptor_GetLength IDvbCableDeliverySystemDescriptor_GetFrequency IDvbCableDeliverySystemDescriptor_GetFECOuter IDvbCableDeliverySystemDescriptor_GetModulation IDvbCableDeliverySystemDescriptor_GetSymbolRate IDvbCableDeliverySystemDescriptor_GetFECInner
+            IDvbComponentDescriptor_GetTag IDvbComponentDescriptor_GetLength IDvbComponentDescriptor_GetStreamContent IDvbComponentDescriptor_GetComponentType IDvbComponentDescriptor_GetComponentTag IDvbComponentDescriptor_GetLanguageCode IDvbComponentDescriptor_GetTextW
+            IDvbContentDescriptor_GetTag IDvbContentDescriptor_GetLength IDvbContentDescriptor_GetCountOfRecords IDvbContentDescriptor_GetRecordContentNibbles IDvbContentDescriptor_GetRecordUserNibbles
+            IDvbContentIdentifierDescriptor_GetTag IDvbContentIdentifierDescriptor_GetLength IDvbContentIdentifierDescriptor_GetCountOfRecords IDvbContentIdentifierDescriptor_GetRecordCrid
+            IDvbDataBroadcastDescriptor_GetTag IDvbDataBroadcastDescriptor_GetLength IDvbDataBroadcastDescriptor_GetDataBroadcastID IDvbDataBroadcastDescriptor_GetComponentTag IDvbDataBroadcastDescriptor_GetSelectorLength IDvbDataBroadcastDescriptor_GetSelectorBytes IDvbDataBroadcastDescriptor_GetLangID IDvbDataBroadcastDescriptor_GetTextLength IDvbDataBroadcastDescriptor_GetText
+            IDvbDataBroadcastIDDescriptor_GetTag IDvbDataBroadcastIDDescriptor_GetLength IDvbDataBroadcastIDDescriptor_GetDataBroadcastID IDvbDataBroadcastIDDescriptor_GetIDSelectorBytes
+            IDvbDefaultAuthorityDescriptor_GetTag IDvbDefaultAuthorityDescriptor_GetLength IDvbDefaultAuthorityDescriptor_GetDefaultAuthority
+            IDvbExtendedEventDescriptor_GetTag IDvbExtendedEventDescriptor_GetLength IDvbExtendedEventDescriptor_GetDescriptorNumber IDvbExtendedEventDescriptor_GetLastDescriptorNumber IDvbExtendedEventDescriptor_GetLanguageCode IDvbExtendedEventDescriptor_GetCountOfRecords IDvbExtendedEventDescriptor_GetRecordItemW IDvbExtendedEventDescriptor_GetConcatenatedItemW IDvbExtendedEventDescriptor_GetTextW IDvbExtendedEventDescriptor_GetConcatenatedTextW IDvbExtendedEventDescriptor_GetRecordItemRawBytes
+            IDvbFrequencyListDescriptor_GetTag IDvbFrequencyListDescriptor_GetLength IDvbFrequencyListDescriptor_GetCodingType IDvbFrequencyListDescriptor_GetCountOfRecords IDvbFrequencyListDescriptor_GetRecordCentreFrequency
+            IDvbLinkageDescriptor_GetTag IDvbLinkageDescriptor_GetLength IDvbLinkageDescriptor_GetTSId IDvbLinkageDescriptor_GetONId IDvbLinkageDescriptor_GetServiceId IDvbLinkageDescriptor_GetLinkageType IDvbLinkageDescriptor_GetPrivateDataLength IDvbLinkageDescriptor_GetPrivateData
+            IDvbLogicalChannel2Descriptor_GetCountOfLists IDvbLogicalChannel2Descriptor_GetListId IDvbLogicalChannel2Descriptor_GetListNameW IDvbLogicalChannel2Descriptor_GetListCountryCode IDvbLogicalChannel2Descriptor_GetListCountOfRecords IDvbLogicalChannel2Descriptor_GetListRecordServiceId IDvbLogicalChannel2Descriptor_GetListRecordLogicalChannelNumber IDvbLogicalChannel2Descriptor_GetListRecordLogicalChannelAndVisibility
+            IDvbLogicalChannelDescriptor2_GetRecordLogicalChannelAndVisibility
+            IDvbLogicalChannelDescriptor_GetTag IDvbLogicalChannelDescriptor_GetLength IDvbLogicalChannelDescriptor_GetCountOfRecords IDvbLogicalChannelDescriptor_GetRecordServiceId IDvbLogicalChannelDescriptor_GetRecordLogicalChannelNumber
+            IDvbMultilingualServiceNameDescriptor_GetTag IDvbMultilingualServiceNameDescriptor_GetLength IDvbMultilingualServiceNameDescriptor_GetCountOfRecords IDvbMultilingualServiceNameDescriptor_GetRecordLangId IDvbMultilingualServiceNameDescriptor_GetRecordServiceProviderNameW IDvbMultilingualServiceNameDescriptor_GetRecordServiceNameW
+            IDvbNetworkNameDescriptor_GetTag IDvbNetworkNameDescriptor_GetLength IDvbNetworkNameDescriptor_GetNetworkName IDvbNetworkNameDescriptor_GetNetworkNameW
+            IDvbParentalRatingDescriptor_GetTag IDvbParentalRatingDescriptor_GetLength IDvbParentalRatingDescriptor_GetCountOfRecords IDvbParentalRatingDescriptor_GetRecordRating
+            IDvbPrivateDataSpecifierDescriptor_GetTag IDvbPrivateDataSpecifierDescriptor_GetLength IDvbPrivateDataSpecifierDescriptor_GetPrivateDataSpecifier
+            IDvbSatelliteDeliverySystemDescriptor_GetTag IDvbSatelliteDeliverySystemDescriptor_GetLength IDvbSatelliteDeliverySystemDescriptor_GetFrequency IDvbSatelliteDeliverySystemDescriptor_GetOrbitalPosition IDvbSatelliteDeliverySystemDescriptor_GetWestEastFlag IDvbSatelliteDeliverySystemDescriptor_GetPolarization IDvbSatelliteDeliverySystemDescriptor_GetModulation IDvbSatelliteDeliverySystemDescriptor_GetSymbolRate IDvbSatelliteDeliverySystemDescriptor_GetFECInner
+            IDvbServiceAttributeDescriptor_GetTag IDvbServiceAttributeDescriptor_GetLength IDvbServiceAttributeDescriptor_GetCountOfRecords IDvbServiceAttributeDescriptor_GetRecordServiceId IDvbServiceAttributeDescriptor_GetRecordNumericSelectionFlag IDvbServiceAttributeDescriptor_GetRecordVisibleServiceFlag
+            IDvbServiceDescriptor_GetTag IDvbServiceDescriptor_GetLength IDvbServiceDescriptor_GetServiceType IDvbServiceDescriptor_GetServiceProviderName IDvbServiceDescriptor_GetServiceProviderNameW IDvbServiceDescriptor_GetServiceName IDvbServiceDescriptor_GetProcessedServiceName IDvbServiceDescriptor_GetServiceNameEmphasized
+            IDvbServiceDescriptor2_GetServiceProviderNameW IDvbServiceDescriptor2_GetServiceNameW
+            IDvbServiceListDescriptor_GetTag IDvbServiceListDescriptor_GetLength IDvbServiceListDescriptor_GetCountOfRecords IDvbServiceListDescriptor_GetRecordServiceId IDvbServiceListDescriptor_GetRecordServiceType
+            IDvbShortEventDescriptor_GetTag IDvbShortEventDescriptor_GetLength IDvbShortEventDescriptor_GetLanguageCode IDvbShortEventDescriptor_GetEventNameW IDvbShortEventDescriptor_GetTextW
+            IDvbSiParser_Initialize IDvbSiParser_GetPAT IDvbSiParser_GetCAT IDvbSiParser_GetPMT IDvbSiParser_GetTSDT IDvbSiParser_GetNIT IDvbSiParser_GetSDT IDvbSiParser_GetEIT IDvbSiParser_GetBAT IDvbSiParser_GetRST IDvbSiParser_GetST IDvbSiParser_GetTDT IDvbSiParser_GetTOT IDvbSiParser_GetDIT IDvbSiParser_GetSIT
+            IDvbSiParser2_GetEIT2
+            IDvbSubtitlingDescriptor_GetTag IDvbSubtitlingDescriptor_GetLength IDvbSubtitlingDescriptor_GetCountOfRecords IDvbSubtitlingDescriptor_GetRecordLangId IDvbSubtitlingDescriptor_GetRecordSubtitlingType IDvbSubtitlingDescriptor_GetRecordCompositionPageID IDvbSubtitlingDescriptor_GetRecordAncillaryPageID
+            IDvbTeletextDescriptor_GetTag IDvbTeletextDescriptor_GetLength IDvbTeletextDescriptor_GetCountOfRecords IDvbTeletextDescriptor_GetRecordLangId IDvbTeletextDescriptor_GetRecordTeletextType IDvbTeletextDescriptor_GetRecordMagazineNumber IDvbTeletextDescriptor_GetRecordPageNumber
+            IDvbTerrestrial2DeliverySystemDescriptor_GetTag IDvbTerrestrial2DeliverySystemDescriptor_GetLength IDvbTerrestrial2DeliverySystemDescriptor_GetTagExtension IDvbTerrestrial2DeliverySystemDescriptor_GetCentreFrequency IDvbTerrestrial2DeliverySystemDescriptor_GetPLPId IDvbTerrestrial2DeliverySystemDescriptor_GetT2SystemId IDvbTerrestrial2DeliverySystemDescriptor_GetMultipleInputMode IDvbTerrestrial2DeliverySystemDescriptor_GetBandwidth IDvbTerrestrial2DeliverySystemDescriptor_GetGuardInterval IDvbTerrestrial2DeliverySystemDescriptor_GetTransmissionMode IDvbTerrestrial2DeliverySystemDescriptor_GetCellId IDvbTerrestrial2DeliverySystemDescriptor_GetOtherFrequencyFlag IDvbTerrestrial2DeliverySystemDescriptor_GetTFSFlag
+            IDvbTerrestrialDeliverySystemDescriptor_GetTag IDvbTerrestrialDeliverySystemDescriptor_GetLength IDvbTerrestrialDeliverySystemDescriptor_GetCentreFrequency IDvbTerrestrialDeliverySystemDescriptor_GetBandwidth IDvbTerrestrialDeliverySystemDescriptor_GetConstellation IDvbTerrestrialDeliverySystemDescriptor_GetHierarchyInformation IDvbTerrestrialDeliverySystemDescriptor_GetCodeRateHPStream IDvbTerrestrialDeliverySystemDescriptor_GetCodeRateLPStream IDvbTerrestrialDeliverySystemDescriptor_GetGuardInterval IDvbTerrestrialDeliverySystemDescriptor_GetTransmissionMode IDvbTerrestrialDeliverySystemDescriptor_GetOtherFrequencyFlag
+            IESCloseMmiEvent_GetDialogNumber
+            IESEvent_GetEventId IESEvent_GetEventType IESEvent_SetCompletionStatus IESEvent_GetData IESEvent_GetStringData
+            IESEventFactory_CreateESEvent
+            IESEventService_FireESEvent
+            IESEventServiceConfiguration_SetParent IESEventServiceConfiguration_RemoveParent IESEventServiceConfiguration_SetOwner IESEventServiceConfiguration_RemoveOwner IESEventServiceConfiguration_SetGraph IESEventServiceConfiguration_RemoveGraph
+            IESFileExpiryDateEvent_GetTunerId IESFileExpiryDateEvent_GetExpiryDate IESFileExpiryDateEvent_GetFinalExpiryDate IESFileExpiryDateEvent_GetMaxRenewalCount IESFileExpiryDateEvent_IsEntitlementTokenPresent IESFileExpiryDateEvent_DoesExpireAfterFirstUse
+            IESIsdbCasResponseEvent_GetRequestId IESIsdbCasResponseEvent_GetStatus IESIsdbCasResponseEvent_GetDataLength IESIsdbCasResponseEvent_GetResponseData
+            IESLicenseRenewalResultEvent_GetCallersId IESLicenseRenewalResultEvent_GetFileName IESLicenseRenewalResultEvent_IsRenewalSuccessful IESLicenseRenewalResultEvent_IsCheckEntitlementCallRequired IESLicenseRenewalResultEvent_GetDescrambledStatus IESLicenseRenewalResultEvent_GetRenewalResultCode IESLicenseRenewalResultEvent_GetCASFailureCode IESLicenseRenewalResultEvent_GetRenewalHResult IESLicenseRenewalResultEvent_GetEntitlementTokenLength IESLicenseRenewalResultEvent_GetEntitlementToken IESLicenseRenewalResultEvent_GetExpiryDate
+            IESOpenMmiEvent_GetDialogNumber IESOpenMmiEvent_GetDialogType IESOpenMmiEvent_GetDialogData IESOpenMmiEvent_GetDialogStringData
+            IESRequestTunerEvent_GetPriority IESRequestTunerEvent_GetReason IESRequestTunerEvent_GetConsequences IESRequestTunerEvent_GetEstimatedTime
+            IESValueUpdatedEvent_GetValueNames
+            IETFilter_get_EvalRatObjOK IETFilter_GetCurrRating IETFilter_GetCurrLicenseExpDate IETFilter_GetLastErrorCode IETFilter_SetRecordingOn
+            IETFilterConfig_InitLicense IETFilterConfig_GetSecureChannelObject
+            IEnumComponentTypes_Next IEnumComponentTypes_Skip IEnumComponentTypes_Reset IEnumComponentTypes_Clone
+            IEnumComponents_Next IEnumComponents_Skip IEnumComponents_Reset IEnumComponents_Clone
+            IEnumGuideDataProperties_Next IEnumGuideDataProperties_Skip IEnumGuideDataProperties_Reset IEnumGuideDataProperties_Clone
+            IEnumMSVidGraphSegment_Next IEnumMSVidGraphSegment_Skip IEnumMSVidGraphSegment_Reset IEnumMSVidGraphSegment_Clone
+            IEnumStreamBufferRecordingAttrib_Next IEnumStreamBufferRecordingAttrib_Skip IEnumStreamBufferRecordingAttrib_Reset IEnumStreamBufferRecordingAttrib_Clone
+            IEnumTuneRequests_Next IEnumTuneRequests_Skip IEnumTuneRequests_Reset IEnumTuneRequests_Clone
+            IEnumTuningSpaces_Next IEnumTuningSpaces_Skip IEnumTuningSpaces_Reset IEnumTuningSpaces_Clone
+            IEvalRat_get_BlockedRatingAttributes IEvalRat_put_BlockedRatingAttributes IEvalRat_get_BlockUnRated IEvalRat_put_BlockUnRated IEvalRat_MostRestrictiveRating IEvalRat_TestRating
+            IGenericDescriptor_Initialize IGenericDescriptor_GetTag IGenericDescriptor_GetLength IGenericDescriptor_GetBody
+            IGenericDescriptor2_Initialize IGenericDescriptor2_GetLength
+            IGpnvsCommonBase_GetValueUpdateName
+            IGuideData_GetServices IGuideData_GetServiceProperties IGuideData_GetGuideProgramIDs IGuideData_GetProgramProperties IGuideData_GetScheduleEntryIDs IGuideData_GetScheduleEntryProperties
+            IGuideDataEvent_GuideDataAcquired IGuideDataEvent_ProgramChanged IGuideDataEvent_ServiceChanged IGuideDataEvent_ScheduleEntryChanged IGuideDataEvent_ProgramDeleted IGuideDataEvent_ServiceDeleted IGuideDataEvent_ScheduleDeleted
+            IGuideDataLoader_Init IGuideDataLoader_Terminate
+            IGuideDataProperty_get_Name IGuideDataProperty_get_Language IGuideDataProperty_get_Value
+            Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetBroadcastViewPropriety Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetTableDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetRecordBroadcasterId Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_BIT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetDownloadDataId Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetSectionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetDataType Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetTableDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetSizeOfDataModule Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetDataModule Windows.Win32.Media.DirectShow.Tv.IISDB_CDT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetTableIdExtension Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetDataBytes Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetSharedEmmMessage Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetIndividualEmmMessage Windows.Win32.Media.DirectShow.Tv.IISDB_EMM.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetOriginalServiceId Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetTransportStreamId Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetRecordDescriptionId Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_LDT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordInformationId Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordInformationType Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordDescriptionBodyLocation Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordMessageSectionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordUserDefined Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordNumberOfKeys Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordKeys Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_NBIT.GetVersionHash
+            Windows.Win32.Media.DirectShow.Tv.IISDB_SDT.GetRecordEITUserDefinedFlags
+            Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.Initialize Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetTableIdExt Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetTransportStreamId Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetOriginalNetworkId Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetServiceId Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordGroup Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordTargetVersion Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordNewVersion Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordDownloadLevel Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordVersionIndicator Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordScheduleTimeShiftInformation Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordCountOfSchedules Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordStartTimeByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordDurationByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetRecordDescriptorByTag Windows.Win32.Media.DirectShow.Tv.IISDB_SDTT.GetVersionHash
+            IIsdbAudioComponentDescriptor_GetTag IIsdbAudioComponentDescriptor_GetLength IIsdbAudioComponentDescriptor_GetStreamContent IIsdbAudioComponentDescriptor_GetComponentType IIsdbAudioComponentDescriptor_GetComponentTag IIsdbAudioComponentDescriptor_GetStreamType IIsdbAudioComponentDescriptor_GetSimulcastGroupTag IIsdbAudioComponentDescriptor_GetESMultiLingualFlag IIsdbAudioComponentDescriptor_GetMainComponentFlag IIsdbAudioComponentDescriptor_GetQualityIndicator IIsdbAudioComponentDescriptor_GetSamplingRate IIsdbAudioComponentDescriptor_GetLanguageCode IIsdbAudioComponentDescriptor_GetLanguageCode2 IIsdbAudioComponentDescriptor_GetTextW
+            IIsdbCAContractInformationDescriptor_GetTag IIsdbCAContractInformationDescriptor_GetLength IIsdbCAContractInformationDescriptor_GetCASystemId IIsdbCAContractInformationDescriptor_GetCAUnitId IIsdbCAContractInformationDescriptor_GetCountOfRecords IIsdbCAContractInformationDescriptor_GetRecordComponentTag IIsdbCAContractInformationDescriptor_GetContractVerificationInfoLength IIsdbCAContractInformationDescriptor_GetContractVerificationInfo IIsdbCAContractInformationDescriptor_GetFeeNameW
+            IIsdbCADescriptor_GetTag IIsdbCADescriptor_GetLength IIsdbCADescriptor_GetCASystemId IIsdbCADescriptor_GetReservedBits IIsdbCADescriptor_GetCAPID IIsdbCADescriptor_GetPrivateDataBytes
+            IIsdbCAServiceDescriptor_GetTag IIsdbCAServiceDescriptor_GetLength IIsdbCAServiceDescriptor_GetCASystemId IIsdbCAServiceDescriptor_GetCABroadcasterGroupId IIsdbCAServiceDescriptor_GetMessageControl IIsdbCAServiceDescriptor_GetServiceIds
+            IIsdbComponentGroupDescriptor_GetTag IIsdbComponentGroupDescriptor_GetLength IIsdbComponentGroupDescriptor_GetComponentGroupType IIsdbComponentGroupDescriptor_GetCountOfRecords IIsdbComponentGroupDescriptor_GetRecordGroupId IIsdbComponentGroupDescriptor_GetRecordNumberOfCAUnit IIsdbComponentGroupDescriptor_GetRecordCAUnitCAUnitId IIsdbComponentGroupDescriptor_GetRecordCAUnitNumberOfComponents IIsdbComponentGroupDescriptor_GetRecordCAUnitComponentTag IIsdbComponentGroupDescriptor_GetRecordTotalBitRate IIsdbComponentGroupDescriptor_GetRecordTextW
+            IIsdbDataContentDescriptor_GetTag IIsdbDataContentDescriptor_GetLength IIsdbDataContentDescriptor_GetDataComponentId IIsdbDataContentDescriptor_GetEntryComponent IIsdbDataContentDescriptor_GetSelectorLength IIsdbDataContentDescriptor_GetSelectorBytes IIsdbDataContentDescriptor_GetCountOfRecords IIsdbDataContentDescriptor_GetRecordComponentRef IIsdbDataContentDescriptor_GetLanguageCode IIsdbDataContentDescriptor_GetTextW
+            IIsdbDigitalCopyControlDescriptor_GetTag IIsdbDigitalCopyControlDescriptor_GetLength IIsdbDigitalCopyControlDescriptor_GetCopyControl IIsdbDigitalCopyControlDescriptor_GetCountOfRecords IIsdbDigitalCopyControlDescriptor_GetRecordCopyControl
+            IIsdbDownloadContentDescriptor_GetTag IIsdbDownloadContentDescriptor_GetLength IIsdbDownloadContentDescriptor_GetFlags IIsdbDownloadContentDescriptor_GetComponentSize IIsdbDownloadContentDescriptor_GetDownloadId IIsdbDownloadContentDescriptor_GetTimeOutValueDII IIsdbDownloadContentDescriptor_GetLeakRate IIsdbDownloadContentDescriptor_GetComponentTag IIsdbDownloadContentDescriptor_GetCompatiblityDescriptorLength IIsdbDownloadContentDescriptor_GetCompatiblityDescriptor IIsdbDownloadContentDescriptor_GetCountOfRecords IIsdbDownloadContentDescriptor_GetRecordModuleId IIsdbDownloadContentDescriptor_GetRecordModuleSize IIsdbDownloadContentDescriptor_GetRecordModuleInfoLength IIsdbDownloadContentDescriptor_GetRecordModuleInfo IIsdbDownloadContentDescriptor_GetTextLanguageCode IIsdbDownloadContentDescriptor_GetTextW
+            IIsdbEmergencyInformationDescriptor_GetTag IIsdbEmergencyInformationDescriptor_GetLength IIsdbEmergencyInformationDescriptor_GetCountOfRecords IIsdbEmergencyInformationDescriptor_GetServiceId IIsdbEmergencyInformationDescriptor_GetStartEndFlag IIsdbEmergencyInformationDescriptor_GetSignalLevel IIsdbEmergencyInformationDescriptor_GetAreaCode
+            IIsdbEventGroupDescriptor_GetTag IIsdbEventGroupDescriptor_GetLength IIsdbEventGroupDescriptor_GetGroupType IIsdbEventGroupDescriptor_GetCountOfRecords IIsdbEventGroupDescriptor_GetRecordEvent IIsdbEventGroupDescriptor_GetCountOfRefRecords IIsdbEventGroupDescriptor_GetRefRecordEvent
+            IIsdbHierarchicalTransmissionDescriptor_GetTag IIsdbHierarchicalTransmissionDescriptor_GetLength IIsdbHierarchicalTransmissionDescriptor_GetFutureUse1 IIsdbHierarchicalTransmissionDescriptor_GetQualityLevel IIsdbHierarchicalTransmissionDescriptor_GetFutureUse2 IIsdbHierarchicalTransmissionDescriptor_GetReferencePid
+            IIsdbLogoTransmissionDescriptor_GetTag IIsdbLogoTransmissionDescriptor_GetLength IIsdbLogoTransmissionDescriptor_GetLogoTransmissionType IIsdbLogoTransmissionDescriptor_GetLogoId IIsdbLogoTransmissionDescriptor_GetLogoVersion IIsdbLogoTransmissionDescriptor_GetDownloadDataId IIsdbLogoTransmissionDescriptor_GetLogoCharW
+            IIsdbSIParameterDescriptor_GetTag IIsdbSIParameterDescriptor_GetLength IIsdbSIParameterDescriptor_GetParameterVersion IIsdbSIParameterDescriptor_GetUpdateTime IIsdbSIParameterDescriptor_GetRecordNumberOfTable IIsdbSIParameterDescriptor_GetTableId IIsdbSIParameterDescriptor_GetTableDescriptionLength IIsdbSIParameterDescriptor_GetTableDescriptionBytes
+            IIsdbSeriesDescriptor_GetTag IIsdbSeriesDescriptor_GetLength IIsdbSeriesDescriptor_GetSeriesId IIsdbSeriesDescriptor_GetRepeatLabel IIsdbSeriesDescriptor_GetProgramPattern IIsdbSeriesDescriptor_GetExpireDate IIsdbSeriesDescriptor_GetEpisodeNumber IIsdbSeriesDescriptor_GetLastEpisodeNumber IIsdbSeriesDescriptor_GetSeriesNameW
+            IIsdbSiParser2_GetSDT IIsdbSiParser2_GetBIT IIsdbSiParser2_GetNBIT IIsdbSiParser2_GetLDT IIsdbSiParser2_GetSDTT IIsdbSiParser2_GetCDT IIsdbSiParser2_GetEMM
+            IIsdbTSInformationDescriptor_GetTag IIsdbTSInformationDescriptor_GetLength IIsdbTSInformationDescriptor_GetRemoteControlKeyId IIsdbTSInformationDescriptor_GetTSNameW IIsdbTSInformationDescriptor_GetCountOfRecords IIsdbTSInformationDescriptor_GetRecordTransmissionTypeInfo IIsdbTSInformationDescriptor_GetRecordNumberOfServices IIsdbTSInformationDescriptor_GetRecordServiceIdByIndex
+            IIsdbTerrestrialDeliverySystemDescriptor_GetTag IIsdbTerrestrialDeliverySystemDescriptor_GetLength IIsdbTerrestrialDeliverySystemDescriptor_GetAreaCode IIsdbTerrestrialDeliverySystemDescriptor_GetGuardInterval IIsdbTerrestrialDeliverySystemDescriptor_GetTransmissionMode IIsdbTerrestrialDeliverySystemDescriptor_GetCountOfRecords IIsdbTerrestrialDeliverySystemDescriptor_GetRecordFrequency
+            IMPEG2Component_get_PID IMPEG2Component_put_PID IMPEG2Component_get_PCRPID IMPEG2Component_put_PCRPID IMPEG2Component_get_ProgramNumber IMPEG2Component_put_ProgramNumber
+            IMPEG2TuneRequest_get_TSID IMPEG2TuneRequest_put_TSID IMPEG2TuneRequest_get_ProgNo IMPEG2TuneRequest_put_ProgNo
+            IMPEG2TuneRequestFactory_CreateTuneRequest
+            Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.RegisterTIF Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.UnregisterTIF Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.AddPIDs Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.DeletePIDs Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.GetPIDCount Windows.Win32.Media.DirectShow.Tv.IMPEG2_TIF_CONTROL.GetPIDs
+            IMSEventBinder_Bind IMSEventBinder_Unbind
+            IMSVidAnalogTuner_get_Channel IMSVidAnalogTuner_put_Channel IMSVidAnalogTuner_get_VideoFrequency IMSVidAnalogTuner_get_AudioFrequency IMSVidAnalogTuner_get_CountryCode IMSVidAnalogTuner_put_CountryCode IMSVidAnalogTuner_get_SAP IMSVidAnalogTuner_put_SAP IMSVidAnalogTuner_ChannelAvailable
+            IMSVidTuner_get_Tune IMSVidTuner_put_Tune IMSVidTuner_get_TuningSpace IMSVidTuner_put_TuningSpace
+            IMSVidInputDevice_IsViewable IMSVidInputDevice_View
+            IMSVidDevice_get_Name IMSVidDevice_get_Status IMSVidDevice_put_Power IMSVidDevice_get_Power IMSVidDevice_get_Category IMSVidDevice_get_ClassID IMSVidDevice_get__Category IMSVidDevice_get__ClassID IMSVidDevice_IsEqualDevice
+            IMSVidAnalogTuner2_get_TVFormats IMSVidAnalogTuner2_get_TunerModes IMSVidAnalogTuner2_get_NumAuxInputs
+            IMSVidAudioRenderer_put_Volume IMSVidAudioRenderer_get_Volume IMSVidAudioRenderer_put_Balance IMSVidAudioRenderer_get_Balance
+            IMSVidAudioRendererDevices_get_Count IMSVidAudioRendererDevices_get__NewEnum IMSVidAudioRendererDevices_get_Item IMSVidAudioRendererDevices_Add IMSVidAudioRendererDevices_Remove
+            IMSVidAudioRendererEvent2_AVDecAudioDualMono IMSVidAudioRendererEvent2_AVAudioSampleRate IMSVidAudioRendererEvent2_AVAudioChannelConfig IMSVidAudioRendererEvent2_AVAudioChannelCount IMSVidAudioRendererEvent2_AVDecCommonMeanBitRate IMSVidAudioRendererEvent2_AVDDSurroundMode IMSVidAudioRendererEvent2_AVDecCommonInputFormat IMSVidAudioRendererEvent2_AVDecCommonOutputFormat
+            IMSVidDeviceEvent_StateChange
+            IMSVidClosedCaptioning_get_Enable IMSVidClosedCaptioning_put_Enable
+            IMSVidClosedCaptioning2_get_Service IMSVidClosedCaptioning2_put_Service
+            IMSVidClosedCaptioning3_get_TeleTextFilter
+            IMSVidCompositionSegment_Compose IMSVidCompositionSegment_get_Up IMSVidCompositionSegment_get_Down
+            IMSVidGraphSegment_get_Init IMSVidGraphSegment_put_Init IMSVidGraphSegment_EnumFilters IMSVidGraphSegment_get_Container IMSVidGraphSegment_put_Container IMSVidGraphSegment_get_Type IMSVidGraphSegment_get_Category IMSVidGraphSegment_Build IMSVidGraphSegment_PostBuild IMSVidGraphSegment_PreRun IMSVidGraphSegment_PostRun IMSVidGraphSegment_PreStop IMSVidGraphSegment_PostStop IMSVidGraphSegment_OnEventNotify IMSVidGraphSegment_Decompose
+            IPersist_GetClassID
+            IMSVidCtl_get_AutoSize IMSVidCtl_put_AutoSize IMSVidCtl_get_BackColor IMSVidCtl_put_BackColor IMSVidCtl_get_Enabled IMSVidCtl_put_Enabled IMSVidCtl_get_TabStop IMSVidCtl_put_TabStop IMSVidCtl_get_Window IMSVidCtl_Refresh IMSVidCtl_get_DisplaySize IMSVidCtl_put_DisplaySize IMSVidCtl_get_MaintainAspectRatio IMSVidCtl_put_MaintainAspectRatio IMSVidCtl_get_ColorKey IMSVidCtl_put_ColorKey IMSVidCtl_get_InputsAvailable IMSVidCtl_get_OutputsAvailable IMSVidCtl_get__InputsAvailable IMSVidCtl_get__OutputsAvailable IMSVidCtl_get_VideoRenderersAvailable IMSVidCtl_get_AudioRenderersAvailable IMSVidCtl_get_FeaturesAvailable IMSVidCtl_get_InputActive IMSVidCtl_put_InputActive IMSVidCtl_get_OutputsActive IMSVidCtl_put_OutputsActive IMSVidCtl_get_VideoRendererActive IMSVidCtl_put_VideoRendererActive IMSVidCtl_get_AudioRendererActive IMSVidCtl_put_AudioRendererActive IMSVidCtl_get_FeaturesActive IMSVidCtl_put_FeaturesActive IMSVidCtl_get_State IMSVidCtl_View IMSVidCtl_Build IMSVidCtl_Pause IMSVidCtl_Run IMSVidCtl_Stop IMSVidCtl_Decompose IMSVidCtl_DisableVideo IMSVidCtl_DisableAudio IMSVidCtl_ViewNext
+            IMSVidDevice2_get_DevicePath
+            IMSVidEVR_get_Presenter IMSVidEVR_put_Presenter IMSVidEVR_put_SuppressEffects IMSVidEVR_get_SuppressEffects
+            IMSVidVideoRenderer_get_CustomCompositorClass IMSVidVideoRenderer_put_CustomCompositorClass IMSVidVideoRenderer_get__CustomCompositorClass IMSVidVideoRenderer_put__CustomCompositorClass IMSVidVideoRenderer_get__CustomCompositor IMSVidVideoRenderer_put__CustomCompositor IMSVidVideoRenderer_get_MixerBitmap IMSVidVideoRenderer_get__MixerBitmap IMSVidVideoRenderer_put_MixerBitmap IMSVidVideoRenderer_put__MixerBitmap IMSVidVideoRenderer_get_MixerBitmapPositionRect IMSVidVideoRenderer_put_MixerBitmapPositionRect IMSVidVideoRenderer_get_MixerBitmapOpacity IMSVidVideoRenderer_put_MixerBitmapOpacity IMSVidVideoRenderer_SetupMixerBitmap IMSVidVideoRenderer_get_SourceSize IMSVidVideoRenderer_put_SourceSize IMSVidVideoRenderer_get_OverScan IMSVidVideoRenderer_put_OverScan IMSVidVideoRenderer_get_AvailableSourceRect IMSVidVideoRenderer_get_MaxVidRect IMSVidVideoRenderer_get_MinVidRect IMSVidVideoRenderer_get_ClippedSourceRect IMSVidVideoRenderer_put_ClippedSourceRect IMSVidVideoRenderer_get_UsingOverlay IMSVidVideoRenderer_put_UsingOverlay IMSVidVideoRenderer_Capture IMSVidVideoRenderer_get_FramesPerSecond IMSVidVideoRenderer_get_DecimateInput IMSVidVideoRenderer_put_DecimateInput
+            IMSVidEVREvent_OnUserEvent
+            IMSVidEncoder_get_VideoEncoderInterface IMSVidEncoder_get_AudioEncoderInterface
+            IMSVidFeatures_get_Count IMSVidFeatures_get__NewEnum IMSVidFeatures_get_Item IMSVidFeatures_Add IMSVidFeatures_Remove
+            IMSVidFilePlayback_get_FileName IMSVidFilePlayback_put_FileName
+            IMSVidPlayback_get_EnableResetOnStop IMSVidPlayback_put_EnableResetOnStop IMSVidPlayback_Run IMSVidPlayback_Pause IMSVidPlayback_Stop IMSVidPlayback_get_CanStep IMSVidPlayback_Step IMSVidPlayback_put_Rate IMSVidPlayback_get_Rate IMSVidPlayback_put_CurrentPosition IMSVidPlayback_get_CurrentPosition IMSVidPlayback_put_PositionMode IMSVidPlayback_get_PositionMode IMSVidPlayback_get_Length
+            IMSVidFilePlayback2_put__SourceFilter IMSVidFilePlayback2_put___SourceFilter
+            IMSVidGenericSink_SetSinkFilter IMSVidGenericSink_get_SinkStreams IMSVidGenericSink_put_SinkStreams
+            IMSVidGenericSink2_AddFilter IMSVidGenericSink2_ResetFilterList
+            IMSVidGraphSegmentContainer_get_Graph IMSVidGraphSegmentContainer_get_Input IMSVidGraphSegmentContainer_get_Outputs IMSVidGraphSegmentContainer_get_VideoRenderer IMSVidGraphSegmentContainer_get_AudioRenderer IMSVidGraphSegmentContainer_get_Features IMSVidGraphSegmentContainer_get_Composites IMSVidGraphSegmentContainer_get_ParentContainer IMSVidGraphSegmentContainer_Decompose IMSVidGraphSegmentContainer_IsWindowless IMSVidGraphSegmentContainer_GetFocus
+            IMSVidGraphSegmentUserInput_Click IMSVidGraphSegmentUserInput_DblClick IMSVidGraphSegmentUserInput_KeyDown IMSVidGraphSegmentUserInput_KeyPress IMSVidGraphSegmentUserInput_KeyUp IMSVidGraphSegmentUserInput_MouseDown IMSVidGraphSegmentUserInput_MouseMove IMSVidGraphSegmentUserInput_MouseUp
+            IMSVidInputDevices_get_Count IMSVidInputDevices_get__NewEnum IMSVidInputDevices_get_Item IMSVidInputDevices_Add IMSVidInputDevices_Remove
+            IMSVidOutputDevices_get_Count IMSVidOutputDevices_get__NewEnum IMSVidOutputDevices_get_Item IMSVidOutputDevices_Add IMSVidOutputDevices_Remove
+            IMSVidPlaybackEvent_EndOfMedia
+            IMSVidRect_get_Top IMSVidRect_put_Top IMSVidRect_get_Left IMSVidRect_put_Left IMSVidRect_get_Width IMSVidRect_put_Width IMSVidRect_get_Height IMSVidRect_put_Height IMSVidRect_get_HWnd IMSVidRect_put_HWnd IMSVidRect_put_Rect
+            IMSVidStreamBufferRecordingControl_get_StartTime IMSVidStreamBufferRecordingControl_put_StartTime IMSVidStreamBufferRecordingControl_get_StopTime IMSVidStreamBufferRecordingControl_put_StopTime IMSVidStreamBufferRecordingControl_get_RecordingStopped IMSVidStreamBufferRecordingControl_get_RecordingStarted IMSVidStreamBufferRecordingControl_get_RecordingType IMSVidStreamBufferRecordingControl_get_RecordingAttribute
+            IMSVidStreamBufferSink_get_ContentRecorder IMSVidStreamBufferSink_get_ReferenceRecorder IMSVidStreamBufferSink_get_SinkName IMSVidStreamBufferSink_put_SinkName IMSVidStreamBufferSink_NameSetLock IMSVidStreamBufferSink_get_SBESink
+            IMSVidStreamBufferSink2_UnlockProfile
+            IMSVidStreamBufferSink3_SetMinSeek IMSVidStreamBufferSink3_get_AudioCounter IMSVidStreamBufferSink3_get_VideoCounter IMSVidStreamBufferSink3_get_CCCounter IMSVidStreamBufferSink3_get_WSTCounter IMSVidStreamBufferSink3_put_AudioAnalysisFilter IMSVidStreamBufferSink3_get_AudioAnalysisFilter IMSVidStreamBufferSink3_put__AudioAnalysisFilter IMSVidStreamBufferSink3_get__AudioAnalysisFilter IMSVidStreamBufferSink3_put_VideoAnalysisFilter IMSVidStreamBufferSink3_get_VideoAnalysisFilter IMSVidStreamBufferSink3_put__VideoAnalysisFilter IMSVidStreamBufferSink3_get__VideoAnalysisFilter IMSVidStreamBufferSink3_put_DataAnalysisFilter IMSVidStreamBufferSink3_get_DataAnalysisFilter IMSVidStreamBufferSink3_put__DataAnalysisFilter IMSVidStreamBufferSink3_get__DataAnalysisFilter IMSVidStreamBufferSink3_get_LicenseErrorCode
+            IMSVidStreamBufferSinkEvent_CertificateFailure IMSVidStreamBufferSinkEvent_CertificateSuccess IMSVidStreamBufferSinkEvent_WriteFailure
+            IMSVidStreamBufferSinkEvent2_EncryptionOn IMSVidStreamBufferSinkEvent2_EncryptionOff
+            IMSVidStreamBufferSinkEvent3_LicenseChange
+            IMSVidStreamBufferSinkEvent4_WriteFailureClear
+            IMSVidStreamBufferSource_get_Start IMSVidStreamBufferSource_get_RecordingAttribute IMSVidStreamBufferSource_CurrentRatings IMSVidStreamBufferSource_MaxRatingsLevel IMSVidStreamBufferSource_put_BlockUnrated IMSVidStreamBufferSource_put_UnratedDelay IMSVidStreamBufferSource_get_SBESource
+            IMSVidStreamBufferSource2_put_RateEx IMSVidStreamBufferSource2_get_AudioCounter IMSVidStreamBufferSource2_get_VideoCounter IMSVidStreamBufferSource2_get_CCCounter IMSVidStreamBufferSource2_get_WSTCounter
+            IMSVidStreamBufferSourceEvent_CertificateFailure IMSVidStreamBufferSourceEvent_CertificateSuccess IMSVidStreamBufferSourceEvent_RatingsBlocked IMSVidStreamBufferSourceEvent_RatingsUnblocked IMSVidStreamBufferSourceEvent_RatingsChanged IMSVidStreamBufferSourceEvent_TimeHole IMSVidStreamBufferSourceEvent_StaleDataRead IMSVidStreamBufferSourceEvent_ContentBecomingStale IMSVidStreamBufferSourceEvent_StaleFileDeleted
+            IMSVidStreamBufferSourceEvent2_RateChange
+            IMSVidStreamBufferSourceEvent3_BroadcastEvent IMSVidStreamBufferSourceEvent3_BroadcastEventEx IMSVidStreamBufferSourceEvent3_COPPBlocked IMSVidStreamBufferSourceEvent3_COPPUnblocked IMSVidStreamBufferSourceEvent3_ContentPrimarilyAudio
+            IMSVidStreamBufferV2SourceEvent_RatingsChanged IMSVidStreamBufferV2SourceEvent_TimeHole IMSVidStreamBufferV2SourceEvent_StaleDataRead IMSVidStreamBufferV2SourceEvent_ContentBecomingStale IMSVidStreamBufferV2SourceEvent_StaleFileDeleted IMSVidStreamBufferV2SourceEvent_RateChange IMSVidStreamBufferV2SourceEvent_BroadcastEvent IMSVidStreamBufferV2SourceEvent_BroadcastEventEx IMSVidStreamBufferV2SourceEvent_ContentPrimarilyAudio
+            IMSVidTunerEvent_TuneChanged
+            IMSVidVMR9_get_Allocator_ID IMSVidVMR9_SetAllocator IMSVidVMR9_put_SuppressEffects IMSVidVMR9_get_SuppressEffects IMSVidVMR9_get_Allocator
+            IMSVidVRGraphSegment_put__VMRendererMode IMSVidVRGraphSegment_put_Owner IMSVidVRGraphSegment_get_Owner IMSVidVRGraphSegment_get_UseOverlay IMSVidVRGraphSegment_put_UseOverlay IMSVidVRGraphSegment_get_Visible IMSVidVRGraphSegment_put_Visible IMSVidVRGraphSegment_get_ColorKey IMSVidVRGraphSegment_put_ColorKey IMSVidVRGraphSegment_get_Source IMSVidVRGraphSegment_put_Source IMSVidVRGraphSegment_get_Destination IMSVidVRGraphSegment_put_Destination IMSVidVRGraphSegment_get_NativeSize IMSVidVRGraphSegment_get_BorderColor IMSVidVRGraphSegment_put_BorderColor IMSVidVRGraphSegment_get_MaintainAspectRatio IMSVidVRGraphSegment_put_MaintainAspectRatio IMSVidVRGraphSegment_Refresh IMSVidVRGraphSegment_DisplayChange IMSVidVRGraphSegment_RePaint
+            IMSVidVideoRenderer2_get_Allocator IMSVidVideoRenderer2_get__Allocator IMSVidVideoRenderer2_get_Allocator_ID IMSVidVideoRenderer2_SetAllocator IMSVidVideoRenderer2__SetAllocator2 IMSVidVideoRenderer2_put_SuppressEffects IMSVidVideoRenderer2_get_SuppressEffects
+            IMSVidVideoRendererDevices_get_Count IMSVidVideoRendererDevices_get__NewEnum IMSVidVideoRendererDevices_get_Item IMSVidVideoRendererDevices_Add IMSVidVideoRendererDevices_Remove
+            IMSVidVideoRendererEvent_OverlayUnavailable
+            IMSVidVideoRendererEvent2_OverlayUnavailable
+            IMSVidWebDVD_OnDVDEvent IMSVidWebDVD_PlayTitle IMSVidWebDVD_PlayChapterInTitle IMSVidWebDVD_PlayChapter IMSVidWebDVD_PlayChaptersAutoStop IMSVidWebDVD_PlayAtTime IMSVidWebDVD_PlayAtTimeInTitle IMSVidWebDVD_PlayPeriodInTitleAutoStop IMSVidWebDVD_ReplayChapter IMSVidWebDVD_PlayPrevChapter IMSVidWebDVD_PlayNextChapter IMSVidWebDVD_StillOff IMSVidWebDVD_get_AudioLanguage IMSVidWebDVD_ShowMenu IMSVidWebDVD_Resume IMSVidWebDVD_ReturnFromSubmenu IMSVidWebDVD_get_ButtonsAvailable IMSVidWebDVD_get_CurrentButton IMSVidWebDVD_SelectAndActivateButton IMSVidWebDVD_ActivateButton IMSVidWebDVD_SelectRightButton IMSVidWebDVD_SelectLeftButton IMSVidWebDVD_SelectLowerButton IMSVidWebDVD_SelectUpperButton IMSVidWebDVD_ActivateAtPosition IMSVidWebDVD_SelectAtPosition IMSVidWebDVD_get_ButtonAtPosition IMSVidWebDVD_get_NumberOfChapters IMSVidWebDVD_get_TotalTitleTime IMSVidWebDVD_get_TitlesAvailable IMSVidWebDVD_get_VolumesAvailable IMSVidWebDVD_get_CurrentVolume IMSVidWebDVD_get_CurrentDiscSide IMSVidWebDVD_get_CurrentDomain IMSVidWebDVD_get_CurrentChapter IMSVidWebDVD_get_CurrentTitle IMSVidWebDVD_get_CurrentTime IMSVidWebDVD_DVDTimeCode2bstr IMSVidWebDVD_get_DVDDirectory IMSVidWebDVD_put_DVDDirectory IMSVidWebDVD_IsSubpictureStreamEnabled IMSVidWebDVD_IsAudioStreamEnabled IMSVidWebDVD_get_CurrentSubpictureStream IMSVidWebDVD_put_CurrentSubpictureStream IMSVidWebDVD_get_SubpictureLanguage IMSVidWebDVD_get_CurrentAudioStream IMSVidWebDVD_put_CurrentAudioStream IMSVidWebDVD_get_AudioStreamsAvailable IMSVidWebDVD_get_AnglesAvailable IMSVidWebDVD_get_CurrentAngle IMSVidWebDVD_put_CurrentAngle IMSVidWebDVD_get_SubpictureStreamsAvailable IMSVidWebDVD_get_SubpictureOn IMSVidWebDVD_put_SubpictureOn IMSVidWebDVD_get_DVDUniqueID IMSVidWebDVD_AcceptParentalLevelChange IMSVidWebDVD_NotifyParentalLevelChange IMSVidWebDVD_SelectParentalCountry IMSVidWebDVD_SelectParentalLevel IMSVidWebDVD_get_TitleParentalLevels IMSVidWebDVD_get_PlayerParentalCountry IMSVidWebDVD_get_PlayerParentalLevel IMSVidWebDVD_Eject IMSVidWebDVD_UOPValid IMSVidWebDVD_get_SPRM IMSVidWebDVD_get_GPRM IMSVidWebDVD_put_GPRM IMSVidWebDVD_get_DVDTextStringType IMSVidWebDVD_get_DVDTextString IMSVidWebDVD_get_DVDTextNumberOfStrings IMSVidWebDVD_get_DVDTextNumberOfLanguages IMSVidWebDVD_get_DVDTextLanguageLCID IMSVidWebDVD_RegionChange IMSVidWebDVD_get_DVDAdm IMSVidWebDVD_DeleteBookmark IMSVidWebDVD_RestoreBookmark IMSVidWebDVD_SaveBookmark IMSVidWebDVD_SelectDefaultAudioLanguage IMSVidWebDVD_SelectDefaultSubpictureLanguage IMSVidWebDVD_get_PreferredSubpictureStream IMSVidWebDVD_get_DefaultMenuLanguage IMSVidWebDVD_put_DefaultMenuLanguage IMSVidWebDVD_get_DefaultSubpictureLanguage IMSVidWebDVD_get_DefaultAudioLanguage IMSVidWebDVD_get_DefaultSubpictureLanguageExt IMSVidWebDVD_get_DefaultAudioLanguageExt IMSVidWebDVD_get_LanguageFromLCID IMSVidWebDVD_get_KaraokeAudioPresentationMode IMSVidWebDVD_put_KaraokeAudioPresentationMode IMSVidWebDVD_get_KaraokeChannelContent IMSVidWebDVD_get_KaraokeChannelAssignment IMSVidWebDVD_RestorePreferredSettings IMSVidWebDVD_get_ButtonRect IMSVidWebDVD_get_DVDScreenInMouseCoordinates IMSVidWebDVD_put_DVDScreenInMouseCoordinates
+            IMSVidWebDVD2_get_Bookmark IMSVidWebDVD2_put_Bookmark
+            IMSVidWebDVDAdm_ChangePassword IMSVidWebDVDAdm_SaveParentalLevel IMSVidWebDVDAdm_SaveParentalCountry IMSVidWebDVDAdm_ConfirmPassword IMSVidWebDVDAdm_GetParentalLevel IMSVidWebDVDAdm_GetParentalCountry IMSVidWebDVDAdm_get_DefaultAudioLCID IMSVidWebDVDAdm_put_DefaultAudioLCID IMSVidWebDVDAdm_get_DefaultSubpictureLCID IMSVidWebDVDAdm_put_DefaultSubpictureLCID IMSVidWebDVDAdm_get_DefaultMenuLCID IMSVidWebDVDAdm_put_DefaultMenuLCID IMSVidWebDVDAdm_get_BookmarkOnStop IMSVidWebDVDAdm_put_BookmarkOnStop
+            IMSVidWebDVDEvent_DVDNotify IMSVidWebDVDEvent_PlayForwards IMSVidWebDVDEvent_PlayBackwards IMSVidWebDVDEvent_ShowMenu IMSVidWebDVDEvent_Resume IMSVidWebDVDEvent_SelectOrActivateButton IMSVidWebDVDEvent_StillOff IMSVidWebDVDEvent_PauseOn IMSVidWebDVDEvent_ChangeCurrentAudioStream IMSVidWebDVDEvent_ChangeCurrentSubpictureStream IMSVidWebDVDEvent_ChangeCurrentAngle IMSVidWebDVDEvent_PlayAtTimeInTitle IMSVidWebDVDEvent_PlayAtTime IMSVidWebDVDEvent_PlayChapterInTitle IMSVidWebDVDEvent_PlayChapter IMSVidWebDVDEvent_ReplayChapter IMSVidWebDVDEvent_PlayNextChapter IMSVidWebDVDEvent_Stop IMSVidWebDVDEvent_ReturnFromSubmenu IMSVidWebDVDEvent_PlayTitle IMSVidWebDVDEvent_PlayPrevChapter IMSVidWebDVDEvent_ChangeKaraokePresMode IMSVidWebDVDEvent_ChangeVideoPresMode
+            IMSVidXDS_get_ChannelChangeInterface
+            IMSVidXDSEvent_RatingChange
+            IMceBurnerControl_GetBurnerNoDecryption
+            IMpeg2Data_GetSection IMpeg2Data_GetTable IMpeg2Data_GetStreamOfSections
+            IMpeg2Stream_Initialize IMpeg2Stream_SupplyDataBuffer
+            IMpeg2TableFilter_AddPID IMpeg2TableFilter_AddTable IMpeg2TableFilter_AddExtension IMpeg2TableFilter_RemovePID IMpeg2TableFilter_RemoveTable IMpeg2TableFilter_RemoveExtension
+            IPAT_Initialize IPAT_GetTransportStreamId IPAT_GetVersionNumber IPAT_GetCountOfRecords IPAT_GetRecordProgramNumber IPAT_GetRecordProgramMapPid IPAT_FindRecordProgramMapPid IPAT_RegisterForNextTable IPAT_GetNextTable IPAT_RegisterForWhenCurrent IPAT_ConvertNextToCurrent
+            IPBDAAttributesDescriptor_GetTag IPBDAAttributesDescriptor_GetLength IPBDAAttributesDescriptor_GetAttributePayload
+            IPBDAEntitlementDescriptor_GetTag IPBDAEntitlementDescriptor_GetLength IPBDAEntitlementDescriptor_GetToken
+            IPBDASiParser_Initialize IPBDASiParser_GetEIT IPBDASiParser_GetServices
+            Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.Initialize Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetTableId Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetServiceIdx Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordEventId Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordStartTime Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordDuration Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordCountOfDescriptors Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.IPBDA_EIT.GetRecordDescriptorByTag
+            Windows.Win32.Media.DirectShow.Tv.IPBDA_Services.Initialize Windows.Win32.Media.DirectShow.Tv.IPBDA_Services.GetCountOfRecords Windows.Win32.Media.DirectShow.Tv.IPBDA_Services.GetRecordByIndex
+            IPMT_Initialize IPMT_GetProgramNumber IPMT_GetVersionNumber IPMT_GetPcrPid IPMT_GetCountOfTableDescriptors IPMT_GetTableDescriptorByIndex IPMT_GetTableDescriptorByTag IPMT_GetCountOfRecords IPMT_GetRecordStreamType IPMT_GetRecordElementaryPid IPMT_GetRecordCountOfDescriptors IPMT_GetRecordDescriptorByIndex IPMT_GetRecordDescriptorByTag IPMT_QueryServiceGatewayInfo IPMT_QueryMPEInfo IPMT_RegisterForNextTable IPMT_GetNextTable IPMT_RegisterForWhenCurrent IPMT_ConvertNextToCurrent
+            IPSITables_GetTable
+            IPTFilterLicenseRenewal_RenewLicenses IPTFilterLicenseRenewal_CancelLicenseRenewal
+            IPersistTuneXml_InitNew IPersistTuneXml_Load IPersistTuneXml_Save
+            IPersistTuneXmlUtility_Deserialize
+            IPersistTuneXmlUtility2_Serialize
+            IRegisterTuner_Register IRegisterTuner_Unregister
+            ISBE2Crossbar_EnableDefaultMode ISBE2Crossbar_GetInitialProfile ISBE2Crossbar_SetOutputProfile ISBE2Crossbar_EnumStreams
+            ISBE2EnumStream_Next ISBE2EnumStream_Skip ISBE2EnumStream_Reset ISBE2EnumStream_Clone
+            ISBE2FileScan_RepairFile
+            ISBE2GlobalEvent_GetEvent
+            ISBE2GlobalEvent2_GetEventEx
+            ISBE2MediaTypeProfile_GetStreamCount ISBE2MediaTypeProfile_GetStream ISBE2MediaTypeProfile_AddStream ISBE2MediaTypeProfile_DeleteStream
+            ISBE2SpanningEvent_GetEvent
+            ISBE2StreamMap_MapStream ISBE2StreamMap_UnmapStream ISBE2StreamMap_EnumMappedStreams
+            Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.Initialize Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetVersionNumber Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetSequencyNumber Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetProtocolVersion Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetEASEventID Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetOriginatorCode Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetEASEventCodeLen Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetEASEventCode Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetRawNatureOfActivationTextLen Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetRawNatureOfActivationText Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetNatureOfActivationText Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetTimeRemaining Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetStartTime Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetDuration Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetAlertPriority Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetDetailsOOBSourceID Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetDetailsMajor Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetDetailsMinor Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetDetailsAudioOOBSourceID Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetAlertText Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetRawAlertTextLen Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetRawAlertText Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetLocationCount Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetLocationCodes Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetExceptionCount Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetExceptionService Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetCountOfTableDescriptors Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetTableDescriptorByIndex Windows.Win32.Media.DirectShow.Tv.ISCTE_EAS.GetTableDescriptorByTag
+            ISIInbandEPG_StartSIEPGScan ISIInbandEPG_StopSIEPGScan ISIInbandEPG_IsSIEPGScanRunning
+            ISIInbandEPGEvent_SIObjectEvent
+            IScanningTuner_SeekUp IScanningTuner_SeekDown IScanningTuner_ScanUp IScanningTuner_ScanDown IScanningTuner_AutoProgram
+            ITuner_get_TuningSpace ITuner_put_TuningSpace ITuner_EnumTuningSpaces ITuner_get_TuneRequest ITuner_put_TuneRequest ITuner_Validate ITuner_get_PreferredComponentTypes ITuner_put_PreferredComponentTypes ITuner_get_SignalStrength ITuner_TriggerSignalEvents
+            IScanningTunerEx_GetCurrentLocator IScanningTunerEx_PerformExhaustiveScan IScanningTunerEx_TerminateCurrentScan IScanningTunerEx_ResumeCurrentScan IScanningTunerEx_GetTunerScanningCapability IScanningTunerEx_GetTunerStatus IScanningTunerEx_GetCurrentTunerStandardCapability IScanningTunerEx_SetScanSignalTypeFilter
+            ISectionList_Initialize ISectionList_InitializeWithRawSections ISectionList_CancelPendingRequest ISectionList_GetNumberOfSections ISectionList_GetSectionData ISectionList_GetProgramIdentifier ISectionList_GetTableIdentifier
+            IServiceLocationDescriptor_GetPCR_PID IServiceLocationDescriptor_GetNumberOfElements IServiceLocationDescriptor_GetElementStreamType IServiceLocationDescriptor_GetElementPID IServiceLocationDescriptor_GetElementLanguageCode
+            IStreamBufferConfigure_SetDirectory IStreamBufferConfigure_GetDirectory IStreamBufferConfigure_SetBackingFileCount IStreamBufferConfigure_GetBackingFileCount IStreamBufferConfigure_SetBackingFileDuration IStreamBufferConfigure_GetBackingFileDuration
+            IStreamBufferConfigure2_SetMultiplexedPacketSize IStreamBufferConfigure2_GetMultiplexedPacketSize IStreamBufferConfigure2_SetFFTransitionRates IStreamBufferConfigure2_GetFFTransitionRates
+            IStreamBufferConfigure3_SetStartRecConfig IStreamBufferConfigure3_GetStartRecConfig IStreamBufferConfigure3_SetNamespace IStreamBufferConfigure3_GetNamespace
+            IStreamBufferDataCounters_GetData IStreamBufferDataCounters_ResetData
+            IStreamBufferInitialize_SetHKEY IStreamBufferInitialize_SetSIDs
+            IStreamBufferMediaSeeking2_SetRateEx
+            IMediaSeeking_GetCapabilities IMediaSeeking_CheckCapabilities IMediaSeeking_IsFormatSupported IMediaSeeking_QueryPreferredFormat IMediaSeeking_GetTimeFormat IMediaSeeking_IsUsingTimeFormat IMediaSeeking_SetTimeFormat IMediaSeeking_GetDuration IMediaSeeking_GetStopPosition IMediaSeeking_GetCurrentPosition IMediaSeeking_ConvertTimeFormat IMediaSeeking_SetPositions IMediaSeeking_GetPositions IMediaSeeking_GetAvailable IMediaSeeking_SetRate IMediaSeeking_GetRate IMediaSeeking_GetPreroll
+            IStreamBufferRecComp_Initialize IStreamBufferRecComp_Append IStreamBufferRecComp_AppendEx IStreamBufferRecComp_GetCurrentLength IStreamBufferRecComp_Close IStreamBufferRecComp_Cancel
+            IStreamBufferRecordControl_Start IStreamBufferRecordControl_Stop IStreamBufferRecordControl_GetRecordingStatus
+            IStreamBufferRecordingAttribute_SetAttribute IStreamBufferRecordingAttribute_GetAttributeCount IStreamBufferRecordingAttribute_GetAttributeByName IStreamBufferRecordingAttribute_GetAttributeByIndex IStreamBufferRecordingAttribute_EnumAttributes
+            IStreamBufferSink_LockProfile IStreamBufferSink_CreateRecorder IStreamBufferSink_IsProfileLocked
+            IStreamBufferSink2_UnlockProfile
+            IStreamBufferSink3_SetAvailableFilter
+            IStreamBufferSource_SetStreamSink
+            ITSDT_Initialize ITSDT_GetVersionNumber ITSDT_GetCountOfTableDescriptors ITSDT_GetTableDescriptorByIndex ITSDT_GetTableDescriptorByTag ITSDT_RegisterForNextTable ITSDT_GetNextTable ITSDT_RegisterForWhenCurrent ITSDT_ConvertNextToCurrent
+            ITuneRequestInfo_GetLocatorData ITuneRequestInfo_GetComponentData ITuneRequestInfo_CreateComponentList ITuneRequestInfo_GetNextProgram ITuneRequestInfo_GetPreviousProgram ITuneRequestInfo_GetNextLocator ITuneRequestInfo_GetPreviousLocator
+            ITuneRequestInfoEx_CreateComponentListEx
+            ITunerCap_get_SupportedNetworkTypes ITunerCap_get_SupportedVideoFormats ITunerCap_get_AuxInputCount
+            ITunerCapEx_get_Has608_708Caption
+            ITuningSpaceContainer_get_Count ITuningSpaceContainer_get__NewEnum ITuningSpaceContainer_get_Item ITuningSpaceContainer_put_Item ITuningSpaceContainer_TuningSpacesForCLSID ITuningSpaceContainer__TuningSpacesForCLSID2 ITuningSpaceContainer_TuningSpacesForName ITuningSpaceContainer_FindID ITuningSpaceContainer_Add ITuningSpaceContainer_get_EnumTuningSpaces ITuningSpaceContainer_Remove ITuningSpaceContainer_get_MaxCount ITuningSpaceContainer_put_MaxCount
+            ITuningSpaces_get_Count ITuningSpaces_get__NewEnum ITuningSpaces_get_Item ITuningSpaces_get_EnumTuningSpaces
+            IXDSCodec_get_XDSToRatObjOK IXDSCodec_put_CCSubstreamService IXDSCodec_get_CCSubstreamService IXDSCodec_GetContentAdvisoryRating IXDSCodec_GetXDSPacket IXDSCodec_GetCurrLicenseExpDate IXDSCodec_GetLastErrorCode
+            IXDSCodecConfig_GetSecureChannelObject IXDSCodecConfig_SetPauseBufferTime
+            IXDSToRat_Init IXDSToRat_ParseXDSBytePair
+        """,
+    },
+    "tests/windows_media_foundation_com_contracts_api.rs": {
+        "media_foundation_com_contract_vtables_dispatch_all_methods": """
+            IAdvancedMediaCapture_GetAdvancedMediaCaptureSettings
+            IAdvancedMediaCaptureInitializationSettings_SetDirectxDeviceManager
+            IAdvancedMediaCaptureSettings_GetDirectxDeviceManager
+            IAudioSourceProvider_ProvideInput
+            IClusterDetector_Initialize IClusterDetector_Detect
+            ICodecAPI_IsSupported ICodecAPI_IsModifiable ICodecAPI_GetParameterRange ICodecAPI_GetParameterValues ICodecAPI_GetDefaultValue ICodecAPI_GetValue ICodecAPI_SetValue ICodecAPI_RegisterForEvent ICodecAPI_UnregisterForEvent ICodecAPI_SetAllDefaults ICodecAPI_SetValueWithNotify ICodecAPI_SetAllDefaultsWithNotify ICodecAPI_GetAllSettings ICodecAPI_SetAllSettings ICodecAPI_SetAllSettingsWithNotify
+            ID3D12VideoDecodeCommandList_Close ID3D12VideoDecodeCommandList_Reset ID3D12VideoDecodeCommandList_ClearState ID3D12VideoDecodeCommandList_ResourceBarrier ID3D12VideoDecodeCommandList_DiscardResource ID3D12VideoDecodeCommandList_BeginQuery ID3D12VideoDecodeCommandList_EndQuery ID3D12VideoDecodeCommandList_ResolveQueryData ID3D12VideoDecodeCommandList_SetPredication ID3D12VideoDecodeCommandList_SetMarker ID3D12VideoDecodeCommandList_BeginEvent ID3D12VideoDecodeCommandList_EndEvent ID3D12VideoDecodeCommandList_DecodeFrame ID3D12VideoDecodeCommandList_WriteBufferImmediate
+            ID3D12CommandList_GetType
+            ID3D12DeviceChild_GetDevice
+            ID3D12Object_GetPrivateData ID3D12Object_SetPrivateData ID3D12Object_SetPrivateDataInterface ID3D12Object_SetName
+            ID3D12VideoDecodeCommandList1_DecodeFrame1
+            ID3D12VideoDecodeCommandList2_SetProtectedResourceSession ID3D12VideoDecodeCommandList2_InitializeExtensionCommand ID3D12VideoDecodeCommandList2_ExecuteExtensionCommand
+            ID3D12VideoDecodeCommandList3_Barrier
+            ID3D12VideoDecoder_GetDesc
+            ID3D12VideoDecoder1_GetProtectedResourceSession
+            ID3D12VideoDecoderHeap_GetDesc
+            ID3D12VideoDecoderHeap1_GetProtectedResourceSession
+            ID3D12VideoDevice_CheckFeatureSupport ID3D12VideoDevice_CreateVideoDecoder ID3D12VideoDevice_CreateVideoDecoderHeap ID3D12VideoDevice_CreateVideoProcessor
+            ID3D12VideoDevice1_CreateVideoMotionEstimator ID3D12VideoDevice1_CreateVideoMotionVectorHeap
+            ID3D12VideoDevice2_CreateVideoDecoder1 ID3D12VideoDevice2_CreateVideoDecoderHeap1 ID3D12VideoDevice2_CreateVideoProcessor1 ID3D12VideoDevice2_CreateVideoExtensionCommand ID3D12VideoDevice2_ExecuteExtensionCommand
+            ID3D12VideoDevice3_CreateVideoEncoder ID3D12VideoDevice3_CreateVideoEncoderHeap
+            ID3D12VideoEncodeCommandList_Close ID3D12VideoEncodeCommandList_Reset ID3D12VideoEncodeCommandList_ClearState ID3D12VideoEncodeCommandList_ResourceBarrier ID3D12VideoEncodeCommandList_DiscardResource ID3D12VideoEncodeCommandList_BeginQuery ID3D12VideoEncodeCommandList_EndQuery ID3D12VideoEncodeCommandList_ResolveQueryData ID3D12VideoEncodeCommandList_SetPredication ID3D12VideoEncodeCommandList_SetMarker ID3D12VideoEncodeCommandList_BeginEvent ID3D12VideoEncodeCommandList_EndEvent ID3D12VideoEncodeCommandList_EstimateMotion ID3D12VideoEncodeCommandList_ResolveMotionVectorHeap ID3D12VideoEncodeCommandList_WriteBufferImmediate ID3D12VideoEncodeCommandList_SetProtectedResourceSession
+            ID3D12VideoEncodeCommandList1_InitializeExtensionCommand ID3D12VideoEncodeCommandList1_ExecuteExtensionCommand
+            ID3D12VideoEncodeCommandList2_EncodeFrame ID3D12VideoEncodeCommandList2_ResolveEncoderOutputMetadata
+            ID3D12VideoEncodeCommandList3_Barrier
+            ID3D12VideoEncoder_GetNodeMask ID3D12VideoEncoder_GetEncoderFlags ID3D12VideoEncoder_GetCodec ID3D12VideoEncoder_GetCodecProfile ID3D12VideoEncoder_GetCodecConfiguration ID3D12VideoEncoder_GetInputFormat ID3D12VideoEncoder_GetMaxMotionEstimationPrecision
+            ID3D12VideoEncoderHeap_GetNodeMask ID3D12VideoEncoderHeap_GetEncoderHeapFlags ID3D12VideoEncoderHeap_GetCodec ID3D12VideoEncoderHeap_GetCodecProfile ID3D12VideoEncoderHeap_GetCodecLevel ID3D12VideoEncoderHeap_GetResolutionListCount ID3D12VideoEncoderHeap_GetResolutionList
+            ID3D12VideoExtensionCommand_GetDesc ID3D12VideoExtensionCommand_GetProtectedResourceSession
+            ID3D12VideoMotionEstimator_GetDesc ID3D12VideoMotionEstimator_GetProtectedResourceSession
+            ID3D12VideoMotionVectorHeap_GetDesc ID3D12VideoMotionVectorHeap_GetProtectedResourceSession
+            ID3D12VideoProcessCommandList_Close ID3D12VideoProcessCommandList_Reset ID3D12VideoProcessCommandList_ClearState ID3D12VideoProcessCommandList_ResourceBarrier ID3D12VideoProcessCommandList_DiscardResource ID3D12VideoProcessCommandList_BeginQuery ID3D12VideoProcessCommandList_EndQuery ID3D12VideoProcessCommandList_ResolveQueryData ID3D12VideoProcessCommandList_SetPredication ID3D12VideoProcessCommandList_SetMarker ID3D12VideoProcessCommandList_BeginEvent ID3D12VideoProcessCommandList_EndEvent ID3D12VideoProcessCommandList_ProcessFrames ID3D12VideoProcessCommandList_WriteBufferImmediate
+            ID3D12VideoProcessCommandList1_ProcessFrames1
+            ID3D12VideoProcessCommandList2_SetProtectedResourceSession ID3D12VideoProcessCommandList2_InitializeExtensionCommand ID3D12VideoProcessCommandList2_ExecuteExtensionCommand
+            ID3D12VideoProcessCommandList3_Barrier
+            ID3D12VideoProcessor_GetNodeMask ID3D12VideoProcessor_GetNumInputStreamDescs ID3D12VideoProcessor_GetInputStreamDescs ID3D12VideoProcessor_GetOutputStreamDesc
+            ID3D12VideoProcessor1_GetProtectedResourceSession
+            Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.CreateVideoSurface Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorDeviceCaps Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorOutputFormats Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorInputFormats Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorCaps Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorCustomRates Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.GetVideoProcessorFilterRange Windows.Win32.Media.MediaFoundation.IDXVAHD_Device.CreateVideoProcessor
+            Windows.Win32.Media.MediaFoundation.IDXVAHD_VideoProcessor.SetVideoProcessBltState Windows.Win32.Media.MediaFoundation.IDXVAHD_VideoProcessor.GetVideoProcessBltState Windows.Win32.Media.MediaFoundation.IDXVAHD_VideoProcessor.SetVideoProcessStreamState Windows.Win32.Media.MediaFoundation.IDXVAHD_VideoProcessor.GetVideoProcessStreamState Windows.Win32.Media.MediaFoundation.IDXVAHD_VideoProcessor.VideoProcessBltHD
+            IDirect3D9ExOverlayExtension_CheckDeviceOverlayType
+            IDirect3DAuthenticatedChannel9_GetCertificateSize IDirect3DAuthenticatedChannel9_GetCertificate IDirect3DAuthenticatedChannel9_NegotiateKeyExchange IDirect3DAuthenticatedChannel9_Query IDirect3DAuthenticatedChannel9_Configure
+            IDirect3DCryptoSession9_GetCertificateSize IDirect3DCryptoSession9_GetCertificate IDirect3DCryptoSession9_NegotiateKeyExchange IDirect3DCryptoSession9_EncryptionBlt IDirect3DCryptoSession9_DecryptionBlt IDirect3DCryptoSession9_GetSurfacePitch IDirect3DCryptoSession9_StartSessionKeyRefresh IDirect3DCryptoSession9_FinishSessionKeyRefresh IDirect3DCryptoSession9_GetEncryptionBltKey
+            IDirect3DDevice9Video_GetContentProtectionCaps IDirect3DDevice9Video_CreateAuthenticatedChannel IDirect3DDevice9Video_CreateCryptoSession
+            IDirect3DDeviceManager9_ResetDevice IDirect3DDeviceManager9_OpenDeviceHandle IDirect3DDeviceManager9_CloseDeviceHandle IDirect3DDeviceManager9_TestDevice IDirect3DDeviceManager9_LockDevice IDirect3DDeviceManager9_UnlockDevice IDirect3DDeviceManager9_GetVideoService
+            IDirectXVideoAccelerationService_CreateSurface
+            IDirectXVideoDecoder_GetVideoDecoderService IDirectXVideoDecoder_GetCreationParameters IDirectXVideoDecoder_GetBuffer IDirectXVideoDecoder_ReleaseBuffer IDirectXVideoDecoder_BeginFrame IDirectXVideoDecoder_EndFrame IDirectXVideoDecoder_Execute
+            IDirectXVideoDecoderService_GetDecoderDeviceGuids IDirectXVideoDecoderService_GetDecoderRenderTargets IDirectXVideoDecoderService_GetDecoderConfigurations IDirectXVideoDecoderService_CreateVideoDecoder
+            IDirectXVideoMemoryConfiguration_GetAvailableSurfaceTypeByIndex IDirectXVideoMemoryConfiguration_SetSurfaceType
+            IDirectXVideoProcessor_GetVideoProcessorService IDirectXVideoProcessor_GetCreationParameters IDirectXVideoProcessor_GetVideoProcessorCaps IDirectXVideoProcessor_GetProcAmpRange IDirectXVideoProcessor_GetFilterPropertyRange IDirectXVideoProcessor_VideoProcessBlt
+            IDirectXVideoProcessorService_RegisterVideoProcessorSoftwareDevice IDirectXVideoProcessorService_GetVideoProcessorDeviceGuids IDirectXVideoProcessorService_GetVideoProcessorRenderTargets IDirectXVideoProcessorService_GetVideoProcessorSubStreamFormats IDirectXVideoProcessorService_GetVideoProcessorCaps IDirectXVideoProcessorService_GetProcAmpRange IDirectXVideoProcessorService_GetFilterPropertyRange IDirectXVideoProcessorService_CreateVideoProcessor
+            IEVRFilterConfig_SetNumberOfStreams IEVRFilterConfig_GetNumberOfStreams
+            IEVRFilterConfigEx_SetConfigPrefs IEVRFilterConfigEx_GetConfigPrefs
+            IEVRTrustedVideoPlugin_IsInTrustedVideoMode IEVRTrustedVideoPlugin_CanConstrict IEVRTrustedVideoPlugin_SetConstriction IEVRTrustedVideoPlugin_DisableImageExport
+            IEVRVideoStreamControl_SetStreamActiveState IEVRVideoStreamControl_GetStreamActiveState
+            IFileClient_GetObjectDiskSize IFileClient_Write IFileClient_Read
+            IFileIo_Initialize IFileIo_GetLength IFileIo_SetLength IFileIo_GetCurrentPosition IFileIo_SetCurrentPosition IFileIo_IsEndOfStream IFileIo_Read IFileIo_Write IFileIo_Seek IFileIo_Close
+            IMF2DBuffer_Lock2D IMF2DBuffer_Unlock2D IMF2DBuffer_GetScanline0AndPitch IMF2DBuffer_IsContiguousFormat IMF2DBuffer_GetContiguousLength IMF2DBuffer_ContiguousCopyTo IMF2DBuffer_ContiguousCopyFrom
+            IMF2DBuffer2_Lock2DSize IMF2DBuffer2_Copy2DTo
+            IMFASFContentInfo_GetHeaderSize IMFASFContentInfo_ParseHeader IMFASFContentInfo_GenerateHeader IMFASFContentInfo_GetProfile IMFASFContentInfo_SetProfile IMFASFContentInfo_GeneratePresentationDescriptor IMFASFContentInfo_GetEncodingConfigurationPropertyStore
+            IMFASFIndexer_SetFlags IMFASFIndexer_GetFlags IMFASFIndexer_Initialize IMFASFIndexer_GetIndexPosition IMFASFIndexer_SetIndexByteStreams IMFASFIndexer_GetIndexByteStreamCount IMFASFIndexer_GetIndexStatus IMFASFIndexer_SetIndexStatus IMFASFIndexer_GetSeekPositionForValue IMFASFIndexer_GenerateIndexEntries IMFASFIndexer_CommitIndex IMFASFIndexer_GetIndexWriteSpace IMFASFIndexer_GetCompletedIndex
+            IMFASFMultiplexer_Initialize IMFASFMultiplexer_SetFlags IMFASFMultiplexer_GetFlags IMFASFMultiplexer_ProcessSample IMFASFMultiplexer_GetNextPacket IMFASFMultiplexer_Flush IMFASFMultiplexer_End IMFASFMultiplexer_GetStatistics IMFASFMultiplexer_SetSyncTolerance
+            IMFASFMutualExclusion_GetType IMFASFMutualExclusion_SetType IMFASFMutualExclusion_GetRecordCount IMFASFMutualExclusion_GetStreamsForRecord IMFASFMutualExclusion_AddStreamForRecord IMFASFMutualExclusion_RemoveStreamFromRecord IMFASFMutualExclusion_RemoveRecord IMFASFMutualExclusion_AddRecord IMFASFMutualExclusion_Clone
+            IMFASFProfile_GetStreamCount IMFASFProfile_GetStream IMFASFProfile_GetStreamByNumber IMFASFProfile_SetStream IMFASFProfile_RemoveStream IMFASFProfile_CreateStream IMFASFProfile_GetMutualExclusionCount IMFASFProfile_GetMutualExclusion IMFASFProfile_AddMutualExclusion IMFASFProfile_RemoveMutualExclusion IMFASFProfile_CreateMutualExclusion IMFASFProfile_GetStreamPrioritization IMFASFProfile_AddStreamPrioritization IMFASFProfile_RemoveStreamPrioritization IMFASFProfile_CreateStreamPrioritization IMFASFProfile_Clone
+            IMFAttributes_GetItem IMFAttributes_GetItemType IMFAttributes_CompareItem IMFAttributes_Compare IMFAttributes_GetUINT32 IMFAttributes_GetUINT64 IMFAttributes_GetDouble IMFAttributes_GetGUID IMFAttributes_GetStringLength IMFAttributes_GetString IMFAttributes_GetAllocatedString IMFAttributes_GetBlobSize IMFAttributes_GetBlob IMFAttributes_GetAllocatedBlob IMFAttributes_GetUnknown IMFAttributes_SetItem IMFAttributes_DeleteItem IMFAttributes_DeleteAllItems IMFAttributes_SetUINT32 IMFAttributes_SetUINT64 IMFAttributes_SetDouble IMFAttributes_SetGUID IMFAttributes_SetString IMFAttributes_SetBlob IMFAttributes_SetUnknown IMFAttributes_LockStore IMFAttributes_UnlockStore IMFAttributes_GetCount IMFAttributes_GetItemByIndex IMFAttributes_CopyAllItems
+            IMFASFSplitter_Initialize IMFASFSplitter_SetFlags IMFASFSplitter_GetFlags IMFASFSplitter_SelectStreams IMFASFSplitter_GetSelectedStreams IMFASFSplitter_ParseData IMFASFSplitter_GetNextSample IMFASFSplitter_Flush IMFASFSplitter_GetLastSendTime
+            IMFASFStreamConfig_GetStreamType IMFASFStreamConfig_GetStreamNumber IMFASFStreamConfig_SetStreamNumber IMFASFStreamConfig_GetMediaType IMFASFStreamConfig_SetMediaType IMFASFStreamConfig_GetPayloadExtensionCount IMFASFStreamConfig_GetPayloadExtension IMFASFStreamConfig_AddPayloadExtension IMFASFStreamConfig_RemoveAllPayloadExtensions IMFASFStreamConfig_Clone
+            IMFASFStreamPrioritization_GetStreamCount IMFASFStreamPrioritization_GetStream IMFASFStreamPrioritization_AddStream IMFASFStreamPrioritization_RemoveStream IMFASFStreamPrioritization_Clone
+            IMFASFStreamSelector_GetStreamCount IMFASFStreamSelector_GetOutputCount IMFASFStreamSelector_GetOutputStreamCount IMFASFStreamSelector_GetOutputStreamNumbers IMFASFStreamSelector_GetOutputFromStream IMFASFStreamSelector_GetOutputOverride IMFASFStreamSelector_SetOutputOverride IMFASFStreamSelector_GetOutputMutexCount IMFASFStreamSelector_GetOutputMutex IMFASFStreamSelector_SetOutputMutexSelection IMFASFStreamSelector_GetBandwidthStepCount IMFASFStreamSelector_GetBandwidthStep IMFASFStreamSelector_BitrateToStepNumber IMFASFStreamSelector_SetStreamSelectorFlags
+            IMFActivate_ActivateObject IMFActivate_ShutdownObject IMFActivate_DetachObject
+            IMFAsyncCallback_GetParameters IMFAsyncCallback_Invoke
+            IMFAsyncCallbackLogging_GetObjectPointer IMFAsyncCallbackLogging_GetObjectTag
+            IMFAsyncResult_GetState IMFAsyncResult_GetStatus IMFAsyncResult_SetStatus IMFAsyncResult_GetObject IMFAsyncResult_GetStateNoAddRef
+            IMFAudioMediaType_GetAudioFormat
+            IMFMediaType_GetMajorType IMFMediaType_IsCompressedFormat IMFMediaType_IsEqual IMFMediaType_GetRepresentation IMFMediaType_FreeRepresentation
+            IMFAudioPolicy_SetGroupingParam IMFAudioPolicy_GetGroupingParam IMFAudioPolicy_SetDisplayName IMFAudioPolicy_GetDisplayName IMFAudioPolicy_SetIconPath IMFAudioPolicy_GetIconPath
+            IMFAudioStreamVolume_GetChannelCount IMFAudioStreamVolume_SetChannelVolume IMFAudioStreamVolume_GetChannelVolume IMFAudioStreamVolume_SetAllVolumes IMFAudioStreamVolume_GetAllVolumes
+            IMFBufferListNotify_OnAddSourceBuffer IMFBufferListNotify_OnRemoveSourceBuffer
+            IMFByteStream_GetCapabilities IMFByteStream_GetLength IMFByteStream_SetLength IMFByteStream_GetCurrentPosition IMFByteStream_SetCurrentPosition IMFByteStream_IsEndOfStream IMFByteStream_Read IMFByteStream_BeginRead IMFByteStream_EndRead IMFByteStream_Write IMFByteStream_BeginWrite IMFByteStream_EndWrite IMFByteStream_Seek IMFByteStream_Flush IMFByteStream_Close
+            IMFByteStreamBuffering_SetBufferingParams IMFByteStreamBuffering_EnableBuffering IMFByteStreamBuffering_StopBuffering
+            IMFByteStreamCacheControl_StopBackgroundTransfer
+            IMFByteStreamCacheControl2_GetByteRanges IMFByteStreamCacheControl2_SetCacheLimit IMFByteStreamCacheControl2_IsBackgroundTransferActive
+            IMFByteStreamHandler_BeginCreateObject IMFByteStreamHandler_EndCreateObject IMFByteStreamHandler_CancelObjectCreation IMFByteStreamHandler_GetMaxNumberOfBytesRequiredForResolution
+            IMFByteStreamProxyClassFactory_CreateByteStreamProxy
+            IMFByteStreamTimeSeek_IsTimeSeekSupported IMFByteStreamTimeSeek_TimeSeek IMFByteStreamTimeSeek_GetTimeSeekResult
+            IMFCameraConfigurationManager_LoadDefaults IMFCameraConfigurationManager_SaveDefaults IMFCameraConfigurationManager_Shutdown
+            IMFCameraControlDefaults_GetType IMFCameraControlDefaults_GetRangeInfo IMFCameraControlDefaults_LockControlData IMFCameraControlDefaults_UnlockControlData
+            IMFCameraControlDefaultsCollection_GetControlCount IMFCameraControlDefaultsCollection_GetControl IMFCameraControlDefaultsCollection_GetOrAddExtendedControl IMFCameraControlDefaultsCollection_GetOrAddControl IMFCameraControlDefaultsCollection_RemoveControl IMFCameraControlDefaultsCollection_RemoveAllControls
+            IMFCameraControlMonitor_Start IMFCameraControlMonitor_Stop IMFCameraControlMonitor_AddControlSubscription IMFCameraControlMonitor_RemoveControlSubscription IMFCameraControlMonitor_Shutdown
+            IMFCameraControlNotify_OnChange IMFCameraControlNotify_OnError
+            IMFCameraOcclusionStateMonitor_Start IMFCameraOcclusionStateMonitor_Stop IMFCameraOcclusionStateMonitor_GetSupportedStates
+            IMFCameraOcclusionStateReport_GetOcclusionState
+            IMFCameraOcclusionStateReportCallback_OnOcclusionStateReport
+            IMFCameraSyncObject_WaitOnSignal IMFCameraSyncObject_Shutdown
+            IMFCaptureEngine_Initialize IMFCaptureEngine_StartPreview IMFCaptureEngine_StopPreview IMFCaptureEngine_StartRecord IMFCaptureEngine_StopRecord IMFCaptureEngine_TakePhoto IMFCaptureEngine_GetSink IMFCaptureEngine_GetSource
+            IMFCaptureEngineClassFactory_CreateInstance
+            IMFCaptureEngineOnEventCallback_OnEvent
+            IMFCaptureEngineOnSampleCallback_OnSample
+            IMFCaptureEngineOnSampleCallback2_OnSynchronizedEvent
+            IMFCapturePhotoConfirmation_SetPhotoConfirmationCallback IMFCapturePhotoConfirmation_SetPixelFormat IMFCapturePhotoConfirmation_GetPixelFormat
+            IMFCapturePhotoSink_SetOutputFileName IMFCapturePhotoSink_SetSampleCallback IMFCapturePhotoSink_SetOutputByteStream
+            IMFCaptureSink_GetOutputMediaType IMFCaptureSink_GetService IMFCaptureSink_AddStream IMFCaptureSink_Prepare IMFCaptureSink_RemoveAllStreams
+            IMFCapturePreviewSink_SetRenderHandle IMFCapturePreviewSink_SetRenderSurface IMFCapturePreviewSink_UpdateVideo IMFCapturePreviewSink_SetSampleCallback IMFCapturePreviewSink_GetMirrorState IMFCapturePreviewSink_SetMirrorState IMFCapturePreviewSink_GetRotation IMFCapturePreviewSink_SetRotation IMFCapturePreviewSink_SetCustomSink
+            IMFCaptureRecordSink_SetOutputByteStream IMFCaptureRecordSink_SetOutputFileName IMFCaptureRecordSink_SetSampleCallback IMFCaptureRecordSink_SetCustomSink IMFCaptureRecordSink_GetRotation IMFCaptureRecordSink_SetRotation
+            IMFCaptureSink2_SetOutputMediaType
+            IMFCaptureSource_GetCaptureDeviceSource IMFCaptureSource_GetCaptureDeviceActivate IMFCaptureSource_GetService IMFCaptureSource_AddEffect IMFCaptureSource_RemoveEffect IMFCaptureSource_RemoveAllEffects IMFCaptureSource_GetAvailableDeviceMediaType IMFCaptureSource_SetCurrentDeviceMediaType IMFCaptureSource_GetCurrentDeviceMediaType IMFCaptureSource_GetDeviceStreamCount IMFCaptureSource_GetDeviceStreamCategory IMFCaptureSource_GetMirrorState IMFCaptureSource_SetMirrorState IMFCaptureSource_GetStreamIndexFromFriendlyName
+            IMFCdmSuspendNotify_Begin IMFCdmSuspendNotify_End
+            IMFClock_GetClockCharacteristics IMFClock_GetCorrelatedTime IMFClock_GetContinuityKey IMFClock_GetState IMFClock_GetProperties
+            IMFClockConsumer_SetPresentationClock IMFClockConsumer_GetPresentationClock
+            IMFClockStateSink_OnClockStart IMFClockStateSink_OnClockStop IMFClockStateSink_OnClockPause IMFClockStateSink_OnClockRestart IMFClockStateSink_OnClockSetRate
+            IMFCollection_GetElementCount IMFCollection_GetElement IMFCollection_AddElement IMFCollection_RemoveElement IMFCollection_InsertElementAt IMFCollection_RemoveAllElements
+            IMFContentDecryptionModule_SetContentEnabler IMFContentDecryptionModule_GetSuspendNotify IMFContentDecryptionModule_SetPMPHostApp IMFContentDecryptionModule_CreateSession IMFContentDecryptionModule_SetServerCertificate IMFContentDecryptionModule_CreateTrustedInput IMFContentDecryptionModule_GetProtectionSystemIds
+            IMFContentDecryptionModuleAccess_CreateContentDecryptionModule IMFContentDecryptionModuleAccess_GetConfiguration IMFContentDecryptionModuleAccess_GetKeySystem
+            IMFContentDecryptionModuleFactory_IsTypeSupported IMFContentDecryptionModuleFactory_CreateContentDecryptionModuleAccess
+            IMFContentDecryptionModuleSession_GetSessionId IMFContentDecryptionModuleSession_GetExpiration IMFContentDecryptionModuleSession_GetKeyStatuses IMFContentDecryptionModuleSession_Load IMFContentDecryptionModuleSession_GenerateRequest IMFContentDecryptionModuleSession_Update IMFContentDecryptionModuleSession_Close IMFContentDecryptionModuleSession_Remove
+            IMFContentDecryptionModuleSessionCallbacks_KeyMessage IMFContentDecryptionModuleSessionCallbacks_KeyStatusChanged
+            IMFContentDecryptorContext_InitializeHardwareKey
+            IMFContentEnabler_GetEnableType IMFContentEnabler_GetEnableURL IMFContentEnabler_GetEnableData IMFContentEnabler_IsAutomaticSupported IMFContentEnabler_AutomaticEnable IMFContentEnabler_MonitorEnable IMFContentEnabler_Cancel
+            IMFContentProtectionDevice_InvokeFunction IMFContentProtectionDevice_GetPrivateDataByteCount
+            IMFContentProtectionManager_BeginEnableContent IMFContentProtectionManager_EndEnableContent
+            IMFD3D12SynchronizationObject_SignalEventOnFinalResourceRelease IMFD3D12SynchronizationObject_Reset
+            IMFD3D12SynchronizationObjectCommands_EnqueueResourceReady IMFD3D12SynchronizationObjectCommands_EnqueueResourceReadyWait IMFD3D12SynchronizationObjectCommands_SignalEventOnResourceReady IMFD3D12SynchronizationObjectCommands_EnqueueResourceRelease
+            IMFDLNASinkInit_Initialize
+            IMFDRMNetHelper_ProcessLicenseRequest IMFDRMNetHelper_GetChainedLicenseResponse
+            IMFDXGIBuffer_GetResource IMFDXGIBuffer_GetSubresourceIndex IMFDXGIBuffer_GetUnknown IMFDXGIBuffer_SetUnknown
+            IMFDXGIDeviceManager_CloseDeviceHandle IMFDXGIDeviceManager_GetVideoService IMFDXGIDeviceManager_LockDevice IMFDXGIDeviceManager_OpenDeviceHandle IMFDXGIDeviceManager_ResetDevice IMFDXGIDeviceManager_TestDevice IMFDXGIDeviceManager_UnlockDevice
+            IMFDXGIDeviceManagerSource_GetManager
+            IMFDesiredSample_GetDesiredSampleTimeAndDuration IMFDesiredSample_SetDesiredSampleTimeAndDuration IMFDesiredSample_Clear
+            IMFDeviceTransform_InitializeTransform IMFDeviceTransform_GetInputAvailableType IMFDeviceTransform_GetInputCurrentType IMFDeviceTransform_GetInputStreamAttributes IMFDeviceTransform_GetOutputAvailableType IMFDeviceTransform_GetOutputCurrentType IMFDeviceTransform_GetOutputStreamAttributes IMFDeviceTransform_GetStreamCount IMFDeviceTransform_GetStreamIDs IMFDeviceTransform_ProcessEvent IMFDeviceTransform_ProcessInput IMFDeviceTransform_ProcessMessage IMFDeviceTransform_ProcessOutput IMFDeviceTransform_SetInputStreamState IMFDeviceTransform_GetInputStreamState IMFDeviceTransform_SetOutputStreamState IMFDeviceTransform_GetOutputStreamState IMFDeviceTransform_GetInputStreamPreferredState IMFDeviceTransform_FlushInputStream IMFDeviceTransform_FlushOutputStream
+            IMFDeviceTransformCallback_OnBufferSent
+            IMFExtendedCameraControl_GetCapabilities IMFExtendedCameraControl_SetFlags IMFExtendedCameraControl_GetFlags IMFExtendedCameraControl_LockPayload IMFExtendedCameraControl_UnlockPayload IMFExtendedCameraControl_CommitSettings
+            IMFExtendedCameraController_GetExtendedCameraControl
+            IMFExtendedCameraIntrinsicModel_GetModel IMFExtendedCameraIntrinsicModel_SetModel IMFExtendedCameraIntrinsicModel_GetDistortionModelType
+            IMFExtendedCameraIntrinsics_InitializeFromBuffer IMFExtendedCameraIntrinsics_GetBufferSize IMFExtendedCameraIntrinsics_SerializeToBuffer IMFExtendedCameraIntrinsics_GetIntrinsicModelCount IMFExtendedCameraIntrinsics_GetIntrinsicModelByIndex IMFExtendedCameraIntrinsics_AddIntrinsicModel
+            IMFExtendedCameraIntrinsicsDistortionModel6KT_GetDistortionModel IMFExtendedCameraIntrinsicsDistortionModel6KT_SetDistortionModel
+            IMFExtendedCameraIntrinsicsDistortionModelArcTan_GetDistortionModel IMFExtendedCameraIntrinsicsDistortionModelArcTan_SetDistortionModel
+            IMFExtendedDRMTypeSupport_IsTypeSupportedEx
+            IMFFieldOfUseMFTUnlock_Unlock
+            IMFFinalizableMediaSink_BeginFinalize IMFFinalizableMediaSink_EndFinalize
+            IMFMediaSink_GetCharacteristics IMFMediaSink_AddStreamSink IMFMediaSink_RemoveStreamSink IMFMediaSink_GetStreamSinkCount IMFMediaSink_GetStreamSinkByIndex IMFMediaSink_GetStreamSinkById IMFMediaSink_SetPresentationClock IMFMediaSink_GetPresentationClock IMFMediaSink_Shutdown
+            IMFGetService_GetService
+            IMFHDCPStatus_Query IMFHDCPStatus_Set
+            IMFHttpDownloadRequest_AddHeader IMFHttpDownloadRequest_BeginSendRequest IMFHttpDownloadRequest_EndSendRequest IMFHttpDownloadRequest_BeginReceiveResponse IMFHttpDownloadRequest_EndReceiveResponse IMFHttpDownloadRequest_BeginReadPayload IMFHttpDownloadRequest_EndReadPayload IMFHttpDownloadRequest_QueryHeader IMFHttpDownloadRequest_GetURL IMFHttpDownloadRequest_HasNullSourceOrigin IMFHttpDownloadRequest_GetTimeSeekResult IMFHttpDownloadRequest_GetHttpStatus IMFHttpDownloadRequest_GetAtEndOfPayload IMFHttpDownloadRequest_GetTotalLength IMFHttpDownloadRequest_GetRangeEndOffset IMFHttpDownloadRequest_Close
+            IMFHttpDownloadSession_SetServer IMFHttpDownloadSession_CreateRequest IMFHttpDownloadSession_Close
+            IMFHttpDownloadSessionProvider_CreateHttpDownloadSession
+            IMFImageSharingEngine_SetSource IMFImageSharingEngine_GetDevice IMFImageSharingEngine_Shutdown
+            IMFImageSharingEngineClassFactory_CreateInstanceFromUDN
+            IMFInputTrustAuthority_GetDecrypter IMFInputTrustAuthority_RequestAccess IMFInputTrustAuthority_GetPolicy IMFInputTrustAuthority_BindAccess IMFInputTrustAuthority_UpdateAccess IMFInputTrustAuthority_Reset
+            IMFLocalMFTRegistration_RegisterMFTs
+            IMFMediaBuffer_Lock IMFMediaBuffer_Unlock IMFMediaBuffer_GetCurrentLength IMFMediaBuffer_SetCurrentLength IMFMediaBuffer_GetMaxLength
+            IMFMediaEngine_GetError IMFMediaEngine_SetErrorCode IMFMediaEngine_SetSourceElements IMFMediaEngine_SetSource IMFMediaEngine_GetCurrentSource IMFMediaEngine_GetNetworkState IMFMediaEngine_GetPreload IMFMediaEngine_SetPreload IMFMediaEngine_GetBuffered IMFMediaEngine_Load IMFMediaEngine_CanPlayType IMFMediaEngine_GetReadyState IMFMediaEngine_IsSeeking IMFMediaEngine_GetCurrentTime IMFMediaEngine_SetCurrentTime IMFMediaEngine_GetStartTime IMFMediaEngine_GetDuration IMFMediaEngine_IsPaused IMFMediaEngine_GetDefaultPlaybackRate IMFMediaEngine_SetDefaultPlaybackRate IMFMediaEngine_GetPlaybackRate IMFMediaEngine_SetPlaybackRate IMFMediaEngine_GetPlayed IMFMediaEngine_GetSeekable IMFMediaEngine_IsEnded IMFMediaEngine_GetAutoPlay IMFMediaEngine_SetAutoPlay IMFMediaEngine_GetLoop IMFMediaEngine_SetLoop IMFMediaEngine_Play IMFMediaEngine_Pause IMFMediaEngine_GetMuted IMFMediaEngine_SetMuted IMFMediaEngine_GetVolume IMFMediaEngine_SetVolume IMFMediaEngine_HasVideo IMFMediaEngine_HasAudio IMFMediaEngine_GetNativeVideoSize IMFMediaEngine_GetVideoAspectRatio IMFMediaEngine_Shutdown IMFMediaEngine_TransferVideoFrame IMFMediaEngine_OnVideoStreamTick
+            IMFMediaEngineAudioEndpointId_SetAudioEndpointId IMFMediaEngineAudioEndpointId_GetAudioEndpointId
+            IMFMediaEngineClassFactory_CreateInstance IMFMediaEngineClassFactory_CreateTimeRange IMFMediaEngineClassFactory_CreateError
+            IMFMediaEngineClassFactory2_CreateMediaKeys2
+            IMFMediaEngineClassFactory3_CreateMediaKeySystemAccess
+            IMFMediaEngineClassFactory4_CreateContentDecryptionModuleFactory
+            IMFMediaEngineClassFactoryEx_CreateMediaSourceExtension IMFMediaEngineClassFactoryEx_CreateMediaKeys IMFMediaEngineClassFactoryEx_IsTypeSupported
+            IMFMediaEngineEME_get_Keys IMFMediaEngineEME_SetMediaKeys
+            IMFMediaEngineEMENotify_Encrypted IMFMediaEngineEMENotify_WaitingForKey
+            IMFMediaEngineEx_SetSourceFromByteStream IMFMediaEngineEx_GetStatistics IMFMediaEngineEx_UpdateVideoStream IMFMediaEngineEx_GetBalance IMFMediaEngineEx_SetBalance IMFMediaEngineEx_IsPlaybackRateSupported IMFMediaEngineEx_FrameStep IMFMediaEngineEx_GetResourceCharacteristics IMFMediaEngineEx_GetPresentationAttribute IMFMediaEngineEx_GetNumberOfStreams IMFMediaEngineEx_GetStreamAttribute IMFMediaEngineEx_GetStreamSelection IMFMediaEngineEx_SetStreamSelection IMFMediaEngineEx_ApplyStreamSelections IMFMediaEngineEx_IsProtected IMFMediaEngineEx_InsertVideoEffect IMFMediaEngineEx_InsertAudioEffect IMFMediaEngineEx_RemoveAllEffects IMFMediaEngineEx_SetTimelineMarkerTimer IMFMediaEngineEx_GetTimelineMarkerTimer IMFMediaEngineEx_CancelTimelineMarkerTimer IMFMediaEngineEx_IsStereo3D IMFMediaEngineEx_GetStereo3DFramePackingMode IMFMediaEngineEx_SetStereo3DFramePackingMode IMFMediaEngineEx_GetStereo3DRenderMode IMFMediaEngineEx_SetStereo3DRenderMode IMFMediaEngineEx_EnableWindowlessSwapchainMode IMFMediaEngineEx_GetVideoSwapchainHandle IMFMediaEngineEx_EnableHorizontalMirrorMode IMFMediaEngineEx_GetAudioStreamCategory IMFMediaEngineEx_SetAudioStreamCategory IMFMediaEngineEx_GetAudioEndpointRole IMFMediaEngineEx_SetAudioEndpointRole IMFMediaEngineEx_GetRealTimeMode IMFMediaEngineEx_SetRealTimeMode IMFMediaEngineEx_SetCurrentTimeEx IMFMediaEngineEx_EnableTimeUpdateTimer
+            IMFMediaEngineExtension_CanPlayType IMFMediaEngineExtension_BeginCreateObject IMFMediaEngineExtension_CancelObjectCreation IMFMediaEngineExtension_EndCreateObject
+            IMFMediaEngineNeedKeyNotify_NeedKey
+            IMFMediaEngineNotify_EventNotify
+            IMFMediaEngineOPMInfo_GetOPMInfo
+            IMFMediaEngineProtectedContent_ShareResources IMFMediaEngineProtectedContent_GetRequiredProtections IMFMediaEngineProtectedContent_SetOPMWindow IMFMediaEngineProtectedContent_TransferVideoFrame IMFMediaEngineProtectedContent_SetContentProtectionManager IMFMediaEngineProtectedContent_SetApplicationCertificate
+            IMFMediaEngineSrcElements_GetLength IMFMediaEngineSrcElements_GetURL IMFMediaEngineSrcElements_GetType IMFMediaEngineSrcElements_GetMedia IMFMediaEngineSrcElements_AddElement IMFMediaEngineSrcElements_RemoveAllElements
+            IMFMediaEngineSrcElementsEx_AddElementEx IMFMediaEngineSrcElementsEx_GetKeySystem
+            IMFMediaEngineSupportsSourceTransfer_ShouldTransferSource IMFMediaEngineSupportsSourceTransfer_DetachMediaSource IMFMediaEngineSupportsSourceTransfer_AttachMediaSource
+            IMFMediaEngineTransferSource_TransferSourceToMediaEngine
+            IMFMediaEngineWebSupport_ShouldDelayTheLoadEvent IMFMediaEngineWebSupport_ConnectWebAudio IMFMediaEngineWebSupport_DisconnectWebAudio
+            IMFMediaError_GetErrorCode IMFMediaError_GetExtendedErrorCode IMFMediaError_SetErrorCode IMFMediaError_SetExtendedErrorCode
+            IMFMediaEvent_GetType IMFMediaEvent_GetExtendedType IMFMediaEvent_GetStatus IMFMediaEvent_GetValue
+            IMFMediaEventGenerator_GetEvent IMFMediaEventGenerator_BeginGetEvent IMFMediaEventGenerator_EndGetEvent IMFMediaEventGenerator_QueueEvent
+            IMFMediaEventQueue_GetEvent IMFMediaEventQueue_BeginGetEvent IMFMediaEventQueue_EndGetEvent IMFMediaEventQueue_QueueEvent IMFMediaEventQueue_QueueEventParamVar IMFMediaEventQueue_QueueEventParamUnk IMFMediaEventQueue_Shutdown
+            IMFMediaKeySession_GetError IMFMediaKeySession_get_KeySystem IMFMediaKeySession_get_SessionId IMFMediaKeySession_Update IMFMediaKeySession_Close
+            IMFMediaKeySession2_get_KeyStatuses IMFMediaKeySession2_Load IMFMediaKeySession2_GenerateRequest IMFMediaKeySession2_get_Expiration IMFMediaKeySession2_Remove IMFMediaKeySession2_Shutdown
+            IMFMediaKeySessionNotify_KeyMessage IMFMediaKeySessionNotify_KeyAdded IMFMediaKeySessionNotify_KeyError
+            IMFMediaKeySessionNotify2_KeyMessage2 IMFMediaKeySessionNotify2_KeyStatusChange
+            IMFMediaKeySystemAccess_CreateMediaKeys IMFMediaKeySystemAccess_get_SupportedConfiguration IMFMediaKeySystemAccess_get_KeySystem
+            IMFMediaKeys_CreateSession IMFMediaKeys_get_KeySystem IMFMediaKeys_Shutdown IMFMediaKeys_GetSuspendNotify
+            IMFMediaKeys2_CreateSession2 IMFMediaKeys2_SetServerCertificate IMFMediaKeys2_GetDOMException
+            IMFMediaSession_SetTopology IMFMediaSession_ClearTopologies IMFMediaSession_Start IMFMediaSession_Pause IMFMediaSession_Stop IMFMediaSession_Close IMFMediaSession_Shutdown IMFMediaSession_GetClock IMFMediaSession_GetSessionCapabilities IMFMediaSession_GetFullTopology
+            IMFMediaSharingEngine_GetDevice
+            IMFMediaSharingEngineClassFactory_CreateInstance
+            IMFMediaSinkPreroll_NotifyPreroll
+            IMFMediaSource_GetCharacteristics IMFMediaSource_CreatePresentationDescriptor IMFMediaSource_Start IMFMediaSource_Stop IMFMediaSource_Pause IMFMediaSource_Shutdown
+            IMFMediaSource2_SetMediaType
+            IMFMediaSourceEx_GetSourceAttributes IMFMediaSourceEx_GetStreamAttributes IMFMediaSourceEx_SetD3DManager
+            IMFMediaSourceExtension_GetSourceBuffers IMFMediaSourceExtension_GetActiveSourceBuffers IMFMediaSourceExtension_GetReadyState IMFMediaSourceExtension_GetDuration IMFMediaSourceExtension_SetDuration IMFMediaSourceExtension_AddSourceBuffer IMFMediaSourceExtension_RemoveSourceBuffer IMFMediaSourceExtension_SetEndOfStream IMFMediaSourceExtension_IsTypeSupported IMFMediaSourceExtension_GetSourceBuffer
+            IMFMediaSourceExtensionLiveSeekableRange_SetLiveSeekableRange IMFMediaSourceExtensionLiveSeekableRange_ClearLiveSeekableRange
+            IMFMediaSourceExtensionNotify_OnSourceOpen IMFMediaSourceExtensionNotify_OnSourceEnded IMFMediaSourceExtensionNotify_OnSourceClose
+            IMFMediaSourcePresentationProvider_ForceEndOfPresentation
+            IMFMediaSourceTopologyProvider_GetMediaSourceTopology
+            IMFMediaStream_GetMediaSource IMFMediaStream_GetStreamDescriptor IMFMediaStream_RequestSample
+            IMFMediaStream2_SetStreamState IMFMediaStream2_GetStreamState
+            IMFMediaStreamSourceSampleRequest_SetSample
+            IMFMediaTimeRange_GetLength IMFMediaTimeRange_GetStart IMFMediaTimeRange_GetEnd IMFMediaTimeRange_ContainsTime IMFMediaTimeRange_AddRange IMFMediaTimeRange_Clear
+            IMFMediaTypeHandler_IsMediaTypeSupported IMFMediaTypeHandler_GetMediaTypeCount IMFMediaTypeHandler_GetMediaTypeByIndex IMFMediaTypeHandler_SetCurrentMediaType IMFMediaTypeHandler_GetCurrentMediaType IMFMediaTypeHandler_GetMajorType
+            IMFMetadata_SetLanguage IMFMetadata_GetLanguage IMFMetadata_GetAllLanguages IMFMetadata_SetProperty IMFMetadata_GetProperty IMFMetadata_DeleteProperty IMFMetadata_GetAllPropertyNames
+            IMFMetadataProvider_GetMFMetadata
+            IMFMuxStreamAttributesManager_GetStreamCount IMFMuxStreamAttributesManager_GetAttributes
+            IMFMuxStreamMediaTypeManager_GetStreamCount IMFMuxStreamMediaTypeManager_GetMediaType IMFMuxStreamMediaTypeManager_GetStreamConfigurationCount IMFMuxStreamMediaTypeManager_AddStreamConfiguration IMFMuxStreamMediaTypeManager_RemoveStreamConfiguration IMFMuxStreamMediaTypeManager_GetStreamConfiguration
+            IMFMuxStreamSampleManager_GetStreamCount IMFMuxStreamSampleManager_GetSample IMFMuxStreamSampleManager_GetStreamConfiguration
+            IMFNetCredential_SetUser IMFNetCredential_SetPassword IMFNetCredential_GetUser IMFNetCredential_GetPassword IMFNetCredential_LoggedOnUser
+            IMFNetCredentialCache_GetCredential IMFNetCredentialCache_SetGood IMFNetCredentialCache_SetUserOptions
+            IMFNetCredentialManager_BeginGetCredentials IMFNetCredentialManager_EndGetCredentials IMFNetCredentialManager_SetGood
+            IMFNetCrossOriginSupport_GetCrossOriginPolicy IMFNetCrossOriginSupport_GetSourceOrigin IMFNetCrossOriginSupport_IsSameOrigin
+            IMFNetProxyLocator_FindFirstProxy IMFNetProxyLocator_FindNextProxy IMFNetProxyLocator_RegisterProxyResult IMFNetProxyLocator_GetCurrentProxy IMFNetProxyLocator_Clone
+            IMFNetProxyLocatorFactory_CreateProxyLocator
+            IMFNetResourceFilter_OnRedirect IMFNetResourceFilter_OnSendingRequest
+            IMFNetSchemeHandlerConfig_GetNumberOfSupportedProtocols IMFNetSchemeHandlerConfig_GetSupportedProtocolType IMFNetSchemeHandlerConfig_ResetProtocolRolloverSettings
+            IMFObjectReferenceStream_SaveReference IMFObjectReferenceStream_LoadReference
+            IMFOutputPolicy_GenerateRequiredSchemas IMFOutputPolicy_GetOriginatorID IMFOutputPolicy_GetMinimumGRLVersion
+            IMFOutputSchema_GetSchemaType IMFOutputSchema_GetConfigurationData IMFOutputSchema_GetOriginatorID
+            IMFOutputTrustAuthority_GetAction IMFOutputTrustAuthority_SetPolicy
+            IMFPMPClient_SetPMPHost
+            IMFPMPClientApp_SetPMPHost
+            IMFPMPHost_LockProcess IMFPMPHost_UnlockProcess IMFPMPHost_CreateObjectByCLSID
+            IMFPMPHostApp_LockProcess IMFPMPHostApp_UnlockProcess IMFPMPHostApp_ActivateClassById
+            IMFPMPServer_LockProcess IMFPMPServer_UnlockProcess IMFPMPServer_CreateObjectByCLSID
+            IMFPMediaItem_GetMediaPlayer IMFPMediaItem_GetURL IMFPMediaItem_GetObject IMFPMediaItem_GetUserData IMFPMediaItem_SetUserData IMFPMediaItem_GetStartStopPosition IMFPMediaItem_SetStartStopPosition IMFPMediaItem_HasVideo IMFPMediaItem_HasAudio IMFPMediaItem_IsProtected IMFPMediaItem_GetDuration IMFPMediaItem_GetNumberOfStreams IMFPMediaItem_GetStreamSelection IMFPMediaItem_SetStreamSelection IMFPMediaItem_GetStreamAttribute IMFPMediaItem_GetPresentationAttribute IMFPMediaItem_GetCharacteristics IMFPMediaItem_SetStreamSink IMFPMediaItem_GetMetadata
+            IMFPMediaPlayer_Play IMFPMediaPlayer_Pause IMFPMediaPlayer_Stop IMFPMediaPlayer_FrameStep IMFPMediaPlayer_SetPosition IMFPMediaPlayer_GetPosition IMFPMediaPlayer_GetDuration IMFPMediaPlayer_SetRate IMFPMediaPlayer_GetRate IMFPMediaPlayer_GetSupportedRates IMFPMediaPlayer_GetState IMFPMediaPlayer_CreateMediaItemFromURL IMFPMediaPlayer_CreateMediaItemFromObject IMFPMediaPlayer_SetMediaItem IMFPMediaPlayer_ClearMediaItem IMFPMediaPlayer_GetMediaItem IMFPMediaPlayer_GetVolume IMFPMediaPlayer_SetVolume IMFPMediaPlayer_GetBalance IMFPMediaPlayer_SetBalance IMFPMediaPlayer_GetMute IMFPMediaPlayer_SetMute IMFPMediaPlayer_GetNativeVideoSize IMFPMediaPlayer_GetIdealVideoSize IMFPMediaPlayer_SetVideoSourceRect IMFPMediaPlayer_GetVideoSourceRect IMFPMediaPlayer_SetAspectRatioMode IMFPMediaPlayer_GetAspectRatioMode IMFPMediaPlayer_GetVideoWindow IMFPMediaPlayer_UpdateVideo IMFPMediaPlayer_SetBorderColor IMFPMediaPlayer_GetBorderColor IMFPMediaPlayer_InsertEffect IMFPMediaPlayer_RemoveEffect IMFPMediaPlayer_RemoveAllEffects IMFPMediaPlayer_Shutdown
+            IMFPMediaPlayerCallback_OnMediaPlayerEvent
+            IMFPluginControl_GetPreferredClsid IMFPluginControl_GetPreferredClsidByIndex IMFPluginControl_SetPreferredClsid IMFPluginControl_IsDisabled IMFPluginControl_GetDisabledByIndex IMFPluginControl_SetDisabled
+            IMFPluginControl2_SetPolicy
+            IMFPresentationClock_SetTimeSource IMFPresentationClock_GetTimeSource IMFPresentationClock_GetTime IMFPresentationClock_AddClockStateSink IMFPresentationClock_RemoveClockStateSink IMFPresentationClock_Start IMFPresentationClock_Stop IMFPresentationClock_Pause
+            IMFPresentationDescriptor_GetStreamDescriptorCount IMFPresentationDescriptor_GetStreamDescriptorByIndex IMFPresentationDescriptor_SelectStream IMFPresentationDescriptor_DeselectStream IMFPresentationDescriptor_Clone
+            IMFPresentationTimeSource_GetUnderlyingClock
+            IMFProtectedEnvironmentAccess_Call IMFProtectedEnvironmentAccess_ReadGRL
+            IMFQualityAdvise_SetDropMode IMFQualityAdvise_SetQualityLevel IMFQualityAdvise_GetDropMode IMFQualityAdvise_GetQualityLevel IMFQualityAdvise_DropTime
+            IMFQualityAdvise2_NotifyQualityEvent
+            IMFQualityAdviseLimits_GetMaximumDropMode IMFQualityAdviseLimits_GetMinimumQualityLevel
+            IMFQualityManager_NotifyTopology IMFQualityManager_NotifyPresentationClock IMFQualityManager_NotifyProcessInput IMFQualityManager_NotifyProcessOutput IMFQualityManager_NotifyQualityEvent IMFQualityManager_Shutdown
+            IMFRateControl_SetRate IMFRateControl_GetRate
+            IMFRateSupport_GetSlowestRate IMFRateSupport_GetFastestRate IMFRateSupport_IsRateSupported
+            IMFReadWriteClassFactory_CreateInstanceFromURL IMFReadWriteClassFactory_CreateInstanceFromObject
+            IMFRealTimeClient_RegisterThreads IMFRealTimeClient_UnregisterThreads IMFRealTimeClient_SetWorkQueue
+            IMFRealTimeClientEx_RegisterThreadsEx IMFRealTimeClientEx_UnregisterThreads IMFRealTimeClientEx_SetWorkQueueEx
+            IMFRelativePanelReport_GetRelativePanel
+            IMFRelativePanelWatcher_BeginGetReport IMFRelativePanelWatcher_EndGetReport IMFRelativePanelWatcher_GetReport
+            IMFShutdown_Shutdown IMFShutdown_GetShutdownStatus
+            IMFRemoteAsyncCallback_Invoke
+            IMFRemoteDesktopPlugin_UpdateTopology
+            IMFRemoteProxy_GetRemoteObject IMFRemoteProxy_GetRemoteHost
+            IMFSAMIStyle_GetStyleCount IMFSAMIStyle_GetStyles IMFSAMIStyle_SetSelectedStyle IMFSAMIStyle_GetSelectedStyle
+            IMFSSLCertificateManager_GetClientCertificate IMFSSLCertificateManager_BeginGetClientCertificate IMFSSLCertificateManager_EndGetClientCertificate IMFSSLCertificateManager_GetCertificatePolicy IMFSSLCertificateManager_OnServerCertificate
+            IMFSample_GetSampleFlags IMFSample_SetSampleFlags IMFSample_GetSampleTime IMFSample_SetSampleTime IMFSample_GetSampleDuration IMFSample_SetSampleDuration IMFSample_GetBufferCount IMFSample_GetBufferByIndex IMFSample_ConvertToContiguousBuffer IMFSample_AddBuffer IMFSample_RemoveBufferByIndex IMFSample_RemoveAllBuffers IMFSample_GetTotalLength IMFSample_CopyToBuffer
+            IMFSampleAllocatorControl_SetDefaultAllocator IMFSampleAllocatorControl_GetAllocatorUsage
+            IMFSampleGrabberSinkCallback_OnSetPresentationClock IMFSampleGrabberSinkCallback_OnProcessSample IMFSampleGrabberSinkCallback_OnShutdown
+            IMFSampleGrabberSinkCallback2_OnProcessSampleEx
+            IMFSampleOutputStream_BeginWriteSample IMFSampleOutputStream_EndWriteSample IMFSampleOutputStream_Close
+            IMFSampleProtection_GetInputProtectionVersion IMFSampleProtection_GetOutputProtectionVersion IMFSampleProtection_GetProtectionCertificate IMFSampleProtection_InitOutputProtection IMFSampleProtection_InitInputProtection
+            IMFSaveJob_BeginSave IMFSaveJob_EndSave IMFSaveJob_CancelSave IMFSaveJob_GetProgress
+            IMFSchemeHandler_BeginCreateObject IMFSchemeHandler_EndCreateObject IMFSchemeHandler_CancelObjectCreation
+            IMFSecureBuffer_GetIdentifier
+            IMFSecureChannel_GetCertificate IMFSecureChannel_SetupSession
+            IMFSeekInfo_GetNearestKeyFrames
+            IMFSensorActivitiesReport_GetCount IMFSensorActivitiesReport_GetActivityReport IMFSensorActivitiesReport_GetActivityReportByDeviceName
+            IMFSensorActivitiesReportCallback_OnActivitiesReport
+            IMFSensorActivityMonitor_Start IMFSensorActivityMonitor_Stop
+            IMFSensorActivityReport_GetFriendlyName IMFSensorActivityReport_GetSymbolicLink IMFSensorActivityReport_GetProcessCount IMFSensorActivityReport_GetProcessActivity
+            IMFSensorDevice_GetDeviceId IMFSensorDevice_GetDeviceType IMFSensorDevice_GetFlags IMFSensorDevice_GetSymbolicLink IMFSensorDevice_GetDeviceAttributes IMFSensorDevice_GetStreamAttributesCount IMFSensorDevice_GetStreamAttributes IMFSensorDevice_SetSensorDeviceMode IMFSensorDevice_GetSensorDeviceMode
+            IMFSensorGroup_GetSymbolicLink IMFSensorGroup_GetFlags IMFSensorGroup_GetSensorGroupAttributes IMFSensorGroup_GetSensorDeviceCount IMFSensorGroup_GetSensorDevice IMFSensorGroup_SetDefaultSensorDeviceIndex IMFSensorGroup_GetDefaultSensorDeviceIndex IMFSensorGroup_CreateMediaSource
+            IMFSensorProcessActivity_GetProcessId IMFSensorProcessActivity_GetStreamingState IMFSensorProcessActivity_GetStreamingMode IMFSensorProcessActivity_GetReportTime
+            IMFSensorProfile_GetProfileId IMFSensorProfile_AddProfileFilter IMFSensorProfile_IsMediaTypeSupported IMFSensorProfile_AddBlockedControl
+            IMFSensorProfileCollection_GetProfileCount IMFSensorProfileCollection_GetProfile IMFSensorProfileCollection_AddProfile IMFSensorProfileCollection_FindProfile IMFSensorProfileCollection_RemoveProfileByIndex IMFSensorProfileCollection_RemoveProfile
+            IMFSensorStream_GetMediaTypeCount IMFSensorStream_GetMediaType IMFSensorStream_CloneSensorStream
+            IMFSensorTransformFactory_GetFactoryAttributes IMFSensorTransformFactory_InitializeFactory IMFSensorTransformFactory_GetTransformCount IMFSensorTransformFactory_GetTransformInformation IMFSensorTransformFactory_CreateTransform
+            IMFSequencerSource_AppendTopology IMFSequencerSource_DeleteTopology IMFSequencerSource_GetPresentationContext IMFSequencerSource_UpdateTopology IMFSequencerSource_UpdateTopologyFlags
+            IMFSharingEngineClassFactory_CreateInstance
+            IMFSignedLibrary_GetProcedureAddress
+            IMFSimpleAudioVolume_SetMasterVolume IMFSimpleAudioVolume_GetMasterVolume IMFSimpleAudioVolume_SetMute IMFSimpleAudioVolume_GetMute
+            IMFSinkWriter_AddStream IMFSinkWriter_SetInputMediaType IMFSinkWriter_BeginWriting IMFSinkWriter_WriteSample IMFSinkWriter_SendStreamTick IMFSinkWriter_PlaceMarker IMFSinkWriter_NotifyEndOfSegment IMFSinkWriter_Flush IMFSinkWriter_Finalize IMFSinkWriter_GetServiceForStream IMFSinkWriter_GetStatistics
+            IMFSinkWriterCallback_OnFinalize IMFSinkWriterCallback_OnMarker
+            IMFSinkWriterCallback2_OnTransformChange IMFSinkWriterCallback2_OnStreamError
+            IMFSinkWriterEncoderConfig_SetTargetMediaType IMFSinkWriterEncoderConfig_PlaceEncodingParameters
+            IMFSinkWriterEx_GetTransformForStream
+            IMFSourceBuffer_GetUpdating IMFSourceBuffer_GetBuffered IMFSourceBuffer_GetTimeStampOffset IMFSourceBuffer_SetTimeStampOffset IMFSourceBuffer_GetAppendWindowStart IMFSourceBuffer_SetAppendWindowStart IMFSourceBuffer_GetAppendWindowEnd IMFSourceBuffer_SetAppendWindowEnd IMFSourceBuffer_Append IMFSourceBuffer_AppendByteStream IMFSourceBuffer_Abort IMFSourceBuffer_Remove
+            IMFSourceBufferAppendMode_GetAppendMode IMFSourceBufferAppendMode_SetAppendMode
+            IMFSourceBufferList_GetLength IMFSourceBufferList_GetSourceBuffer
+            IMFSourceBufferNotify_OnUpdateStart IMFSourceBufferNotify_OnAbort IMFSourceBufferNotify_OnError IMFSourceBufferNotify_OnUpdate IMFSourceBufferNotify_OnUpdateEnd
+            IMFSourceOpenMonitor_OnSourceEvent
+            IMFSourceReader_GetStreamSelection IMFSourceReader_SetStreamSelection IMFSourceReader_GetNativeMediaType IMFSourceReader_GetCurrentMediaType IMFSourceReader_SetCurrentMediaType IMFSourceReader_SetCurrentPosition IMFSourceReader_ReadSample IMFSourceReader_Flush IMFSourceReader_GetServiceForStream IMFSourceReader_GetPresentationAttribute
+            IMFSourceReaderCallback_OnReadSample IMFSourceReaderCallback_OnFlush IMFSourceReaderCallback_OnEvent
+            IMFSourceReaderCallback2_OnTransformChange IMFSourceReaderCallback2_OnStreamError
+            IMFSourceReaderEx_SetNativeMediaType IMFSourceReaderEx_AddTransformForStream IMFSourceReaderEx_RemoveAllTransformsForStream IMFSourceReaderEx_GetTransformForStream
+            IMFSourceResolver_CreateObjectFromURL IMFSourceResolver_CreateObjectFromByteStream IMFSourceResolver_BeginCreateObjectFromURL IMFSourceResolver_EndCreateObjectFromURL IMFSourceResolver_BeginCreateObjectFromByteStream IMFSourceResolver_EndCreateObjectFromByteStream IMFSourceResolver_CancelObjectCreation
+            IMFSpatialAudioObjectBuffer_SetID IMFSpatialAudioObjectBuffer_GetID IMFSpatialAudioObjectBuffer_SetType IMFSpatialAudioObjectBuffer_GetType IMFSpatialAudioObjectBuffer_GetMetadataItems
+            IMFSpatialAudioSample_GetObjectCount IMFSpatialAudioSample_AddSpatialAudioObject IMFSpatialAudioSample_GetSpatialAudioObjectByIndex
+            IMFStreamDescriptor_GetStreamIdentifier IMFStreamDescriptor_GetMediaTypeHandler
+            IMFStreamSink_GetMediaSink IMFStreamSink_GetIdentifier IMFStreamSink_GetMediaTypeHandler IMFStreamSink_ProcessSample IMFStreamSink_PlaceMarker IMFStreamSink_Flush
+            IMFStreamingSinkConfig_StartStreaming
+            IMFSystemId_GetData IMFSystemId_Setup
+            IMFTimecodeTranslate_BeginConvertTimecodeToHNS IMFTimecodeTranslate_EndConvertTimecodeToHNS IMFTimecodeTranslate_BeginConvertHNSToTimecode IMFTimecodeTranslate_EndConvertHNSToTimecode
+            IMFTimedText_RegisterNotifications IMFTimedText_SelectTrack IMFTimedText_AddDataSource IMFTimedText_AddDataSourceFromUrl IMFTimedText_AddTrack IMFTimedText_RemoveTrack IMFTimedText_GetCueTimeOffset IMFTimedText_SetCueTimeOffset IMFTimedText_GetTracks IMFTimedText_GetActiveTracks IMFTimedText_GetTextTracks IMFTimedText_GetMetadataTracks IMFTimedText_SetInBandEnabled IMFTimedText_IsInBandEnabled
+            IMFTimedTextBinary_GetData
+            IMFTimedTextBouten_GetBoutenType IMFTimedTextBouten_GetBoutenColor IMFTimedTextBouten_GetBoutenPosition
+            IMFTimedTextCue_GetId IMFTimedTextCue_GetOriginalId IMFTimedTextCue_GetCueKind IMFTimedTextCue_GetStartTime IMFTimedTextCue_GetDuration IMFTimedTextCue_GetTrackId IMFTimedTextCue_GetData IMFTimedTextCue_GetRegion IMFTimedTextCue_GetStyle IMFTimedTextCue_GetLineCount IMFTimedTextCue_GetLine
+            IMFTimedTextCueList_GetLength IMFTimedTextCueList_GetCueByIndex IMFTimedTextCueList_GetCueById IMFTimedTextCueList_GetCueByOriginalId IMFTimedTextCueList_AddTextCue IMFTimedTextCueList_AddDataCue IMFTimedTextCueList_RemoveCue
+            IMFTimedTextFormattedText_GetText IMFTimedTextFormattedText_GetSubformattingCount IMFTimedTextFormattedText_GetSubformatting
+            IMFTimedTextNotify_TrackAdded IMFTimedTextNotify_TrackRemoved IMFTimedTextNotify_TrackSelected IMFTimedTextNotify_TrackReadyStateChanged IMFTimedTextNotify_Error IMFTimedTextNotify_Cue IMFTimedTextNotify_Reset
+            IMFTimedTextRegion_GetName IMFTimedTextRegion_GetPosition IMFTimedTextRegion_GetExtent IMFTimedTextRegion_GetBackgroundColor IMFTimedTextRegion_GetWritingMode IMFTimedTextRegion_GetDisplayAlignment IMFTimedTextRegion_GetLineHeight IMFTimedTextRegion_GetClipOverflow IMFTimedTextRegion_GetPadding IMFTimedTextRegion_GetWrap IMFTimedTextRegion_GetZIndex IMFTimedTextRegion_GetScrollMode
+            IMFTimedTextRuby_GetRubyText IMFTimedTextRuby_GetRubyPosition IMFTimedTextRuby_GetRubyAlign IMFTimedTextRuby_GetRubyReserve
+            IMFTimedTextStyle_GetName IMFTimedTextStyle_IsExternal IMFTimedTextStyle_GetFontFamily IMFTimedTextStyle_GetFontSize IMFTimedTextStyle_GetColor IMFTimedTextStyle_GetBackgroundColor IMFTimedTextStyle_GetShowBackgroundAlways IMFTimedTextStyle_GetFontStyle IMFTimedTextStyle_GetBold IMFTimedTextStyle_GetRightToLeft IMFTimedTextStyle_GetTextAlignment IMFTimedTextStyle_GetTextDecoration IMFTimedTextStyle_GetTextOutline
+            IMFTimedTextStyle2_GetRuby IMFTimedTextStyle2_GetBouten IMFTimedTextStyle2_IsTextCombined IMFTimedTextStyle2_GetFontAngleInDegrees
+            IMFTimedTextTrack_GetId IMFTimedTextTrack_GetLabel IMFTimedTextTrack_SetLabel IMFTimedTextTrack_GetLanguage IMFTimedTextTrack_GetTrackKind IMFTimedTextTrack_IsInBand IMFTimedTextTrack_GetInBandMetadataTrackDispatchType IMFTimedTextTrack_IsActive IMFTimedTextTrack_GetErrorCode IMFTimedTextTrack_GetExtendedErrorCode IMFTimedTextTrack_GetDataFormat IMFTimedTextTrack_GetReadyState IMFTimedTextTrack_GetCueList
+            IMFTimedTextTrackList_GetLength IMFTimedTextTrackList_GetTrack IMFTimedTextTrackList_GetTrackById
+            IMFTimer_SetTimer IMFTimer_CancelTimer
+            IMFTopoLoader_Load
+            IMFTopology_GetTopologyID IMFTopology_AddNode IMFTopology_RemoveNode IMFTopology_GetNodeCount IMFTopology_GetNode IMFTopology_Clear IMFTopology_CloneFrom IMFTopology_GetNodeByID IMFTopology_GetSourceNodeCollection IMFTopology_GetOutputNodeCollection
+            IMFTopologyNode_SetObject IMFTopologyNode_GetObject IMFTopologyNode_GetNodeType IMFTopologyNode_GetTopoNodeID IMFTopologyNode_SetTopoNodeID IMFTopologyNode_GetInputCount IMFTopologyNode_GetOutputCount IMFTopologyNode_ConnectOutput IMFTopologyNode_DisconnectOutput IMFTopologyNode_GetInput IMFTopologyNode_GetOutput IMFTopologyNode_SetOutputPrefType IMFTopologyNode_GetOutputPrefType IMFTopologyNode_SetInputPrefType IMFTopologyNode_GetInputPrefType IMFTopologyNode_CloneFrom
+            IMFTopologyNodeAttributeEditor_UpdateNodeAttributes
+            IMFTopologyServiceLookup_LookupService
+            IMFTopologyServiceLookupClient_InitServicePointers IMFTopologyServiceLookupClient_ReleaseServicePointers
+            IMFTrackedSample_SetAllocator
+            IMFTranscodeProfile_SetAudioAttributes IMFTranscodeProfile_GetAudioAttributes IMFTranscodeProfile_SetVideoAttributes IMFTranscodeProfile_GetVideoAttributes IMFTranscodeProfile_SetContainerAttributes IMFTranscodeProfile_GetContainerAttributes
+            IMFTranscodeSinkInfoProvider_SetOutputFile IMFTranscodeSinkInfoProvider_SetOutputByteStream IMFTranscodeSinkInfoProvider_SetProfile IMFTranscodeSinkInfoProvider_GetSinkInfo
+            IMFTransform_GetStreamLimits IMFTransform_GetStreamCount IMFTransform_GetStreamIDs IMFTransform_GetInputStreamInfo IMFTransform_GetOutputStreamInfo IMFTransform_GetAttributes IMFTransform_GetInputStreamAttributes IMFTransform_GetOutputStreamAttributes IMFTransform_DeleteInputStream IMFTransform_AddInputStreams IMFTransform_GetInputAvailableType IMFTransform_GetOutputAvailableType IMFTransform_SetInputType IMFTransform_SetOutputType IMFTransform_GetInputCurrentType IMFTransform_GetOutputCurrentType IMFTransform_GetInputStatus IMFTransform_GetOutputStatus IMFTransform_SetOutputBounds IMFTransform_ProcessEvent IMFTransform_ProcessMessage IMFTransform_ProcessInput IMFTransform_ProcessOutput
+            IMFTrustedInput_GetInputTrustAuthority
+            IMFTrustedOutput_GetOutputTrustAuthorityCount IMFTrustedOutput_GetOutputTrustAuthorityByIndex IMFTrustedOutput_IsFinal
+            IMFVideoCaptureSampleAllocator_InitializeCaptureSampleAllocator
+            IMFVideoSampleAllocator_SetDirectXManager IMFVideoSampleAllocator_UninitializeSampleAllocator IMFVideoSampleAllocator_InitializeSampleAllocator IMFVideoSampleAllocator_AllocateSample
+            IMFVideoDeviceID_GetDeviceID
+            IMFVideoDisplayControl_GetNativeVideoSize IMFVideoDisplayControl_GetIdealVideoSize IMFVideoDisplayControl_SetVideoPosition IMFVideoDisplayControl_GetVideoPosition IMFVideoDisplayControl_SetAspectRatioMode IMFVideoDisplayControl_GetAspectRatioMode IMFVideoDisplayControl_SetVideoWindow IMFVideoDisplayControl_GetVideoWindow IMFVideoDisplayControl_RepaintVideo IMFVideoDisplayControl_GetCurrentImage IMFVideoDisplayControl_SetBorderColor IMFVideoDisplayControl_GetBorderColor IMFVideoDisplayControl_SetRenderingPrefs IMFVideoDisplayControl_GetRenderingPrefs IMFVideoDisplayControl_SetFullscreen IMFVideoDisplayControl_GetFullscreen
+            IMFVideoMediaType_GetVideoFormat IMFVideoMediaType_GetVideoRepresentation
+            IMFVideoMixerBitmap_SetAlphaBitmap IMFVideoMixerBitmap_ClearAlphaBitmap IMFVideoMixerBitmap_UpdateAlphaBitmapParameters IMFVideoMixerBitmap_GetAlphaBitmapParameters
+            IMFVideoMixerControl_SetStreamZOrder IMFVideoMixerControl_GetStreamZOrder IMFVideoMixerControl_SetStreamOutputRect IMFVideoMixerControl_GetStreamOutputRect
+            IMFVideoMixerControl2_SetMixingPrefs IMFVideoMixerControl2_GetMixingPrefs
+            IMFVideoPositionMapper_MapOutputCoordinateToInputStream
+            IMFVideoPresenter_ProcessMessage IMFVideoPresenter_GetCurrentMediaType
+            IMFVideoProcessor_GetAvailableVideoProcessorModes IMFVideoProcessor_GetVideoProcessorCaps IMFVideoProcessor_GetVideoProcessorMode IMFVideoProcessor_SetVideoProcessorMode IMFVideoProcessor_GetProcAmpRange IMFVideoProcessor_GetProcAmpValues IMFVideoProcessor_SetProcAmpValues IMFVideoProcessor_GetFilteringRange IMFVideoProcessor_GetFilteringValue IMFVideoProcessor_SetFilteringValue IMFVideoProcessor_GetBackgroundColor IMFVideoProcessor_SetBackgroundColor
+            IMFVideoProcessorControl_SetBorderColor IMFVideoProcessorControl_SetSourceRectangle IMFVideoProcessorControl_SetDestinationRectangle IMFVideoProcessorControl_SetMirror IMFVideoProcessorControl_SetRotation IMFVideoProcessorControl_SetConstrictionSize
+            IMFVideoProcessorControl2_SetRotationOverride IMFVideoProcessorControl2_EnableHardwareEffects IMFVideoProcessorControl2_GetSupportedHardwareEffects
+            IMFVideoProcessorControl3_GetNaturalOutputType IMFVideoProcessorControl3_EnableSphericalVideoProcessing IMFVideoProcessorControl3_SetSphericalVideoProperties IMFVideoProcessorControl3_SetOutputDevice
+            IMFVideoRenderer_InitializeRenderer
+            IMFVideoRendererEffectControl_OnAppServiceConnectionEstablished
+            IMFVideoSampleAllocatorCallback_SetCallback IMFVideoSampleAllocatorCallback_GetFreeSampleCount
+            IMFVideoSampleAllocatorEx_InitializeSampleAllocatorEx
+            IMFVideoSampleAllocatorNotify_NotifyRelease
+            IMFVideoSampleAllocatorNotifyEx_NotifyPrune
+            IMFVirtualCamera_AddDeviceSourceInfo IMFVirtualCamera_AddProperty IMFVirtualCamera_AddRegistryEntry IMFVirtualCamera_Start IMFVirtualCamera_Stop IMFVirtualCamera_Remove IMFVirtualCamera_GetMediaSource IMFVirtualCamera_SendCameraProperty IMFVirtualCamera_CreateSyncEvent IMFVirtualCamera_CreateSyncSemaphore IMFVirtualCamera_Shutdown
+            IMFWorkQueueServices_BeginRegisterTopologyWorkQueuesWithMMCSS IMFWorkQueueServices_EndRegisterTopologyWorkQueuesWithMMCSS IMFWorkQueueServices_BeginUnregisterTopologyWorkQueuesWithMMCSS IMFWorkQueueServices_EndUnregisterTopologyWorkQueuesWithMMCSS IMFWorkQueueServices_GetTopologyWorkQueueMMCSSClass IMFWorkQueueServices_GetTopologyWorkQueueMMCSSTaskId IMFWorkQueueServices_BeginRegisterPlatformWorkQueueWithMMCSS IMFWorkQueueServices_EndRegisterPlatformWorkQueueWithMMCSS IMFWorkQueueServices_BeginUnregisterPlatformWorkQueueWithMMCSS IMFWorkQueueServices_EndUnregisterPlatformWorkQueueWithMMCSS IMFWorkQueueServices_GetPlaftormWorkQueueMMCSSClass IMFWorkQueueServices_GetPlatformWorkQueueMMCSSTaskId
+            IMFWorkQueueServicesEx_GetTopologyWorkQueueMMCSSPriority IMFWorkQueueServicesEx_BeginRegisterPlatformWorkQueueWithMMCSSEx IMFWorkQueueServicesEx_GetPlatformWorkQueueMMCSSPriority
+            IOPMVideoOutput_StartInitialization IOPMVideoOutput_FinishInitialization IOPMVideoOutput_GetInformation IOPMVideoOutput_COPPCompatibleGetInformation IOPMVideoOutput_Configure
+            IPlayToControl_Connect IPlayToControl_Disconnect
+            IPlayToControlWithCapabilities_GetCapabilities
+            IPlayToSourceClassFactory_CreateInstance
+            IToc_SetDescriptor IToc_GetDescriptor IToc_SetDescription IToc_GetDescription IToc_SetContext IToc_GetContext IToc_GetEntryListCount IToc_GetEntryListByIndex IToc_AddEntryList IToc_AddEntryListByIndex IToc_RemoveEntryListByIndex
+            ITocCollection_GetEntryCount ITocCollection_GetEntryByIndex ITocCollection_AddEntry ITocCollection_AddEntryByIndex ITocCollection_RemoveEntryByIndex
+            ITocEntry_SetTitle ITocEntry_GetTitle ITocEntry_SetDescriptor ITocEntry_GetDescriptor ITocEntry_SetSubEntries ITocEntry_GetSubEntries ITocEntry_SetDescriptionData ITocEntry_GetDescriptionData
+            ITocEntryList_GetEntryCount ITocEntryList_GetEntryByIndex ITocEntryList_AddEntry ITocEntryList_AddEntryByIndex ITocEntryList_RemoveEntryByIndex
+            ITocParser_Init ITocParser_GetTocCount ITocParser_GetTocByIndex ITocParser_GetTocByType ITocParser_AddToc ITocParser_RemoveTocByIndex ITocParser_RemoveTocByType ITocParser_Commit
+            IValidateBinding_GetIdentifier
+            IWMCodecLeakyBucket_SetBufferSizeBits IWMCodecLeakyBucket_GetBufferSizeBits IWMCodecLeakyBucket_SetBufferFullnessBits IWMCodecLeakyBucket_GetBufferFullnessBits
+            IWMCodecOutputTimestamp_GetNextOutputTime
+            IWMCodecPrivateData_SetPartialOutputType IWMCodecPrivateData_GetPrivateData
+            IWMCodecProps_GetFormatProp IWMCodecProps_GetCodecProp
+            IWMCodecStrings_GetName IWMCodecStrings_GetDescription
+            IWMColorConvProps_SetMode IWMColorConvProps_SetFullCroppingParam
+            IWMColorLegalizerProps_SetColorLegalizerQuality
+            IWMFrameInterpProps_SetFrameRateIn IWMFrameInterpProps_SetFrameRateOut IWMFrameInterpProps_SetFrameInterpEnabled IWMFrameInterpProps_SetComplexityLevel
+            IWMInterlaceProps_SetProcessType IWMInterlaceProps_SetInitInverseTeleCinePattern IWMInterlaceProps_SetLastFrame
+            IWMResamplerProps_SetHalfFilterLength IWMResamplerProps_SetUserChannelMtx
+            IWMResizerProps_SetResizerQuality IWMResizerProps_SetInterlaceMode IWMResizerProps_SetClipRegion IWMResizerProps_SetFullCropRegion IWMResizerProps_GetFullCropRegion
+            IWMSampleExtensionSupport_SetUseSampleExtensions
+            IWMValidate_SetIdentifier
+            IWMVideoDecoderHurryup_SetHurryup IWMVideoDecoderHurryup_GetHurryup
+            IWMVideoDecoderReconBuffer_GetReconstructedVideoFrameSize IWMVideoDecoderReconBuffer_GetReconstructedVideoFrame IWMVideoDecoderReconBuffer_SetReconstructedVideoFrame
+            IWMVideoForceKeyFrame_SetKeyFrame
+        """,
+    },
+    "tests/windows_devices_tapi_com_contracts_api.rs": {
+        "tapi_com_contract_vtables_dispatch_all_methods": """
+            IEnumACDGroup_Next IEnumACDGroup_Reset IEnumACDGroup_Skip IEnumACDGroup_Clone
+            IEnumAddress_Next IEnumAddress_Reset IEnumAddress_Skip IEnumAddress_Clone
+            IEnumAgent_Next IEnumAgent_Reset IEnumAgent_Skip IEnumAgent_Clone
+            IEnumAgentHandler_Next IEnumAgentHandler_Reset IEnumAgentHandler_Skip IEnumAgentHandler_Clone
+            IEnumAgentSession_Next IEnumAgentSession_Reset IEnumAgentSession_Skip IEnumAgentSession_Clone
+            IEnumBstr_Next IEnumBstr_Reset IEnumBstr_Skip IEnumBstr_Clone
+            IEnumCall_Next IEnumCall_Reset IEnumCall_Skip IEnumCall_Clone
+            IEnumCallHub_Next IEnumCallHub_Reset IEnumCallHub_Skip IEnumCallHub_Clone
+            IEnumCallingCard_Next IEnumCallingCard_Reset IEnumCallingCard_Skip IEnumCallingCard_Clone
+            IEnumDialableAddrs_Next IEnumDialableAddrs_Reset IEnumDialableAddrs_Skip IEnumDialableAddrs_Clone
+            IEnumDirectory_Next IEnumDirectory_Reset IEnumDirectory_Skip IEnumDirectory_Clone
+            IEnumDirectoryObject_Next IEnumDirectoryObject_Reset IEnumDirectoryObject_Skip IEnumDirectoryObject_Clone
+            IEnumLocation_Next IEnumLocation_Reset IEnumLocation_Skip IEnumLocation_Clone
+            IEnumMcastScope_Next IEnumMcastScope_Reset IEnumMcastScope_Skip IEnumMcastScope_Clone
+            IEnumPhone_Next IEnumPhone_Reset IEnumPhone_Skip IEnumPhone_Clone
+            IEnumPluggableSuperclassInfo_Next IEnumPluggableSuperclassInfo_Reset IEnumPluggableSuperclassInfo_Skip IEnumPluggableSuperclassInfo_Clone
+            IEnumPluggableTerminalClassInfo_Next IEnumPluggableTerminalClassInfo_Reset IEnumPluggableTerminalClassInfo_Skip IEnumPluggableTerminalClassInfo_Clone
+            IEnumQueue_Next IEnumQueue_Reset IEnumQueue_Skip IEnumQueue_Clone
+            IEnumStream_Next IEnumStream_Reset IEnumStream_Skip IEnumStream_Clone
+            IEnumSubStream_Next IEnumSubStream_Reset IEnumSubStream_Skip IEnumSubStream_Clone
+            IEnumTerminal_Next IEnumTerminal_Reset IEnumTerminal_Skip IEnumTerminal_Clone
+            IEnumTerminalClass_Next IEnumTerminalClass_Reset IEnumTerminalClass_Skip IEnumTerminalClass_Clone
+            IMcastAddressAllocation_get_Scopes IMcastAddressAllocation_EnumerateScopes IMcastAddressAllocation_RequestAddress IMcastAddressAllocation_RenewAddress IMcastAddressAllocation_ReleaseAddress IMcastAddressAllocation_CreateLeaseInfo IMcastAddressAllocation_CreateLeaseInfoFromVariant
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IMcastLeaseInfo_get_RequestID IMcastLeaseInfo_get_LeaseStartTime IMcastLeaseInfo_put_LeaseStartTime IMcastLeaseInfo_get_LeaseStopTime IMcastLeaseInfo_put_LeaseStopTime IMcastLeaseInfo_get_AddressCount IMcastLeaseInfo_get_ServerAddress IMcastLeaseInfo_get_TTL IMcastLeaseInfo_get_Addresses IMcastLeaseInfo_EnumerateAddresses
+            IMcastScope_get_ScopeID IMcastScope_get_ServerID IMcastScope_get_InterfaceID IMcastScope_get_ScopeDescription IMcastScope_get_TTL
+            ITACDGroup_get_Name ITACDGroup_EnumerateQueues ITACDGroup_get_Queues
+            ITACDGroupEvent_get_Group ITACDGroupEvent_get_Event
+            ITAMMediaFormat_get_MediaFormat ITAMMediaFormat_put_MediaFormat
+            ITASRTerminalEvent_get_Terminal ITASRTerminalEvent_get_Call ITASRTerminalEvent_get_Error
+            ITAddress_get_State ITAddress_get_AddressName ITAddress_get_ServiceProviderName ITAddress_get_TAPIObject ITAddress_CreateCall ITAddress_get_Calls ITAddress_EnumerateCalls ITAddress_get_DialableAddress ITAddress_CreateForwardInfoObject ITAddress_Forward ITAddress_get_CurrentForwardInfo ITAddress_put_MessageWaiting ITAddress_get_MessageWaiting ITAddress_put_DoNotDisturb ITAddress_get_DoNotDisturb
+            ITAddress2_get_Phones ITAddress2_EnumeratePhones ITAddress2_GetPhoneFromTerminal ITAddress2_get_PreferredPhones ITAddress2_EnumeratePreferredPhones ITAddress2_get_EventFilter ITAddress2_put_EventFilter ITAddress2_DeviceSpecific ITAddress2_DeviceSpecificVariant ITAddress2_NegotiateExtVersion
+            ITAddressCapabilities_get_AddressCapability ITAddressCapabilities_get_AddressCapabilityString ITAddressCapabilities_get_CallTreatments ITAddressCapabilities_EnumerateCallTreatments ITAddressCapabilities_get_CompletionMessages ITAddressCapabilities_EnumerateCompletionMessages ITAddressCapabilities_get_DeviceClasses ITAddressCapabilities_EnumerateDeviceClasses
+            ITAddressDeviceSpecificEvent_get_Address ITAddressDeviceSpecificEvent_get_Call ITAddressDeviceSpecificEvent_get_lParam1 ITAddressDeviceSpecificEvent_get_lParam2 ITAddressDeviceSpecificEvent_get_lParam3
+            ITAddressEvent_get_Address ITAddressEvent_get_Event ITAddressEvent_get_Terminal
+            ITAddressTranslation_TranslateAddress ITAddressTranslation_TranslateDialog ITAddressTranslation_EnumerateLocations ITAddressTranslation_get_Locations ITAddressTranslation_EnumerateCallingCards ITAddressTranslation_get_CallingCards
+            ITAddressTranslationInfo_get_DialableString ITAddressTranslationInfo_get_DisplayableString ITAddressTranslationInfo_get_CurrentCountryCode ITAddressTranslationInfo_get_DestinationCountryCode ITAddressTranslationInfo_get_TranslationResults
+            ITAgent_EnumerateAgentSessions ITAgent_CreateSession ITAgent_CreateSessionWithPIN ITAgent_get_ID ITAgent_get_User ITAgent_put_State ITAgent_get_State ITAgent_put_MeasurementPeriod ITAgent_get_MeasurementPeriod ITAgent_get_OverallCallRate ITAgent_get_NumberOfACDCalls ITAgent_get_NumberOfIncomingCalls ITAgent_get_NumberOfOutgoingCalls ITAgent_get_TotalACDTalkTime ITAgent_get_TotalACDCallTime ITAgent_get_TotalWrapUpTime ITAgent_get_AgentSessions
+            ITAgentEvent_get_Agent ITAgentEvent_get_Event
+            ITAgentHandler_get_Name ITAgentHandler_CreateAgent ITAgentHandler_CreateAgentWithID ITAgentHandler_EnumerateACDGroups ITAgentHandler_EnumerateUsableAddresses ITAgentHandler_get_ACDGroups ITAgentHandler_get_UsableAddresses
+            ITAgentHandlerEvent_get_AgentHandler ITAgentHandlerEvent_get_Event
+            ITAgentSession_get_Agent ITAgentSession_get_Address ITAgentSession_get_ACDGroup ITAgentSession_put_State ITAgentSession_get_State ITAgentSession_get_SessionStartTime ITAgentSession_get_SessionDuration ITAgentSession_get_NumberOfCalls ITAgentSession_get_TotalTalkTime ITAgentSession_get_AverageTalkTime ITAgentSession_get_TotalCallTime ITAgentSession_get_AverageCallTime ITAgentSession_get_TotalWrapUpTime ITAgentSession_get_AverageWrapUpTime ITAgentSession_get_ACDCallRate ITAgentSession_get_LongestTimeToAnswer ITAgentSession_get_AverageTimeToAnswer
+            ITAgentSessionEvent_get_Session ITAgentSessionEvent_get_Event
+            ITAllocatorProperties_SetAllocatorProperties ITAllocatorProperties_GetAllocatorProperties ITAllocatorProperties_SetAllocateBuffers ITAllocatorProperties_GetAllocateBuffers ITAllocatorProperties_SetBufferSize ITAllocatorProperties_GetBufferSize
+            ITAutomatedPhoneControl_StartTone ITAutomatedPhoneControl_StopTone ITAutomatedPhoneControl_get_Tone ITAutomatedPhoneControl_StartRinger ITAutomatedPhoneControl_StopRinger ITAutomatedPhoneControl_get_Ringer ITAutomatedPhoneControl_put_PhoneHandlingEnabled ITAutomatedPhoneControl_get_PhoneHandlingEnabled ITAutomatedPhoneControl_put_AutoEndOfNumberTimeout ITAutomatedPhoneControl_get_AutoEndOfNumberTimeout ITAutomatedPhoneControl_put_AutoDialtone ITAutomatedPhoneControl_get_AutoDialtone ITAutomatedPhoneControl_put_AutoStopTonesOnOnHook ITAutomatedPhoneControl_get_AutoStopTonesOnOnHook ITAutomatedPhoneControl_put_AutoStopRingOnOffHook ITAutomatedPhoneControl_get_AutoStopRingOnOffHook ITAutomatedPhoneControl_put_AutoKeypadTones ITAutomatedPhoneControl_get_AutoKeypadTones ITAutomatedPhoneControl_put_AutoKeypadTonesMinimumDuration ITAutomatedPhoneControl_get_AutoKeypadTonesMinimumDuration ITAutomatedPhoneControl_put_AutoVolumeControl ITAutomatedPhoneControl_get_AutoVolumeControl ITAutomatedPhoneControl_put_AutoVolumeControlStep ITAutomatedPhoneControl_get_AutoVolumeControlStep ITAutomatedPhoneControl_put_AutoVolumeControlRepeatDelay ITAutomatedPhoneControl_get_AutoVolumeControlRepeatDelay ITAutomatedPhoneControl_put_AutoVolumeControlRepeatPeriod ITAutomatedPhoneControl_get_AutoVolumeControlRepeatPeriod ITAutomatedPhoneControl_SelectCall ITAutomatedPhoneControl_UnselectCall ITAutomatedPhoneControl_EnumerateSelectedCalls ITAutomatedPhoneControl_get_SelectedCalls
+            ITBasicAudioTerminal_put_Volume ITBasicAudioTerminal_get_Volume ITBasicAudioTerminal_put_Balance ITBasicAudioTerminal_get_Balance
+            ITBasicCallControl_Connect ITBasicCallControl_Answer ITBasicCallControl_Disconnect ITBasicCallControl_Hold ITBasicCallControl_HandoffDirect ITBasicCallControl_HandoffIndirect ITBasicCallControl_Conference ITBasicCallControl_Transfer ITBasicCallControl_BlindTransfer ITBasicCallControl_SwapHold ITBasicCallControl_ParkDirect ITBasicCallControl_ParkIndirect ITBasicCallControl_Unpark ITBasicCallControl_SetQOS ITBasicCallControl_Pickup ITBasicCallControl_Dial ITBasicCallControl_Finish ITBasicCallControl_RemoveFromConference
+            ITBasicCallControl2_RequestTerminal ITBasicCallControl2_SelectTerminalOnCall ITBasicCallControl2_UnselectTerminalOnCall
+            ITCallHub_Clear ITCallHub_EnumerateCalls ITCallHub_get_Calls ITCallHub_get_NumCalls ITCallHub_get_State
+            ITCallHubEvent_get_Event ITCallHubEvent_get_CallHub ITCallHubEvent_get_Call
+            ITCallInfo_get_Address ITCallInfo_get_CallState ITCallInfo_get_Privilege ITCallInfo_get_CallHub ITCallInfo_get_CallInfoLong ITCallInfo_put_CallInfoLong ITCallInfo_get_CallInfoString ITCallInfo_put_CallInfoString ITCallInfo_get_CallInfoBuffer ITCallInfo_put_CallInfoBuffer ITCallInfo_GetCallInfoBuffer ITCallInfo_SetCallInfoBuffer ITCallInfo_ReleaseUserUserInfo
+            ITCallInfo2_get_EventFilter ITCallInfo2_put_EventFilter
+            ITCallInfoChangeEvent_get_Call ITCallInfoChangeEvent_get_Cause ITCallInfoChangeEvent_get_CallbackInstance
+            ITCallMediaEvent_get_Call ITCallMediaEvent_get_Event ITCallMediaEvent_get_Error ITCallMediaEvent_get_Terminal ITCallMediaEvent_get_Stream ITCallMediaEvent_get_Cause
+            ITCallNotificationEvent_get_Call ITCallNotificationEvent_get_Event ITCallNotificationEvent_get_CallbackInstance
+            ITCallStateEvent_get_Call ITCallStateEvent_get_State ITCallStateEvent_get_Cause ITCallStateEvent_get_CallbackInstance
+            ITCallingCard_get_PermanentCardID ITCallingCard_get_NumberOfDigits ITCallingCard_get_Options ITCallingCard_get_CardName ITCallingCard_get_SameAreaDialingRule ITCallingCard_get_LongDistanceDialingRule ITCallingCard_get_InternationalDialingRule
+            ITCollection_get_Count ITCollection_get_Item ITCollection_get__NewEnum
+            ITCollection2_Add ITCollection2_Remove
+            ITCustomTone_get_Frequency ITCustomTone_put_Frequency ITCustomTone_get_CadenceOn ITCustomTone_put_CadenceOn ITCustomTone_get_CadenceOff ITCustomTone_put_CadenceOff ITCustomTone_get_Volume ITCustomTone_put_Volume
+            ITDetectTone_get_AppSpecific ITDetectTone_put_AppSpecific ITDetectTone_get_Duration ITDetectTone_put_Duration ITDetectTone_get_Frequency ITDetectTone_put_Frequency
+            ITDigitDetectionEvent_get_Call ITDigitDetectionEvent_get_Digit ITDigitDetectionEvent_get_DigitMode ITDigitDetectionEvent_get_TickCount ITDigitDetectionEvent_get_CallbackInstance
+            ITDigitGenerationEvent_get_Call ITDigitGenerationEvent_get_GenerationTermination ITDigitGenerationEvent_get_TickCount ITDigitGenerationEvent_get_CallbackInstance
+            ITDigitsGatheredEvent_get_Call ITDigitsGatheredEvent_get_Digits ITDigitsGatheredEvent_get_GatherTermination ITDigitsGatheredEvent_get_TickCount ITDigitsGatheredEvent_get_CallbackInstance
+            ITDirectory_get_DirectoryType ITDirectory_get_DisplayName ITDirectory_get_IsDynamic ITDirectory_get_DefaultObjectTTL ITDirectory_put_DefaultObjectTTL ITDirectory_EnableAutoRefresh ITDirectory_Connect ITDirectory_Bind ITDirectory_AddDirectoryObject ITDirectory_ModifyDirectoryObject ITDirectory_RefreshDirectoryObject ITDirectory_DeleteDirectoryObject ITDirectory_get_DirectoryObjects ITDirectory_EnumerateDirectoryObjects
+            ITDirectoryObject_get_ObjectType ITDirectoryObject_get_Name ITDirectoryObject_put_Name ITDirectoryObject_get_DialableAddrs ITDirectoryObject_EnumerateDialableAddrs ITDirectoryObject_get_SecurityDescriptor ITDirectoryObject_put_SecurityDescriptor
+            ITDirectoryObjectConference_get_Protocol ITDirectoryObjectConference_get_Originator ITDirectoryObjectConference_put_Originator ITDirectoryObjectConference_get_AdvertisingScope ITDirectoryObjectConference_put_AdvertisingScope ITDirectoryObjectConference_get_Url ITDirectoryObjectConference_put_Url ITDirectoryObjectConference_get_Description ITDirectoryObjectConference_put_Description ITDirectoryObjectConference_get_IsEncrypted ITDirectoryObjectConference_put_IsEncrypted ITDirectoryObjectConference_get_StartTime ITDirectoryObjectConference_put_StartTime ITDirectoryObjectConference_get_StopTime ITDirectoryObjectConference_put_StopTime
+            ITDirectoryObjectUser_get_IPPhonePrimary ITDirectoryObjectUser_put_IPPhonePrimary
+            ITDispatchMapper_QueryDispatchInterface
+            ITFileTerminalEvent_get_Terminal ITFileTerminalEvent_get_Track ITFileTerminalEvent_get_Call ITFileTerminalEvent_get_State ITFileTerminalEvent_get_Cause ITFileTerminalEvent_get_Error
+            ITFileTrack_get_Format ITFileTrack_put_Format ITFileTrack_get_ControllingTerminal ITFileTrack_get_AudioFormatForScripting ITFileTrack_put_AudioFormatForScripting ITFileTrack_get_EmptyAudioFormatForScripting
+            ITForwardInformation_put_NumRingsNoAnswer ITForwardInformation_get_NumRingsNoAnswer ITForwardInformation_SetForwardType ITForwardInformation_get_ForwardTypeDestination ITForwardInformation_get_ForwardTypeCaller ITForwardInformation_GetForwardType ITForwardInformation_Clear
+            ITForwardInformation2_SetForwardType2 ITForwardInformation2_GetForwardType2 ITForwardInformation2_get_ForwardTypeDestinationAddressType ITForwardInformation2_get_ForwardTypeCallerAddressType
+            ITILSConfig_get_Port ITILSConfig_put_Port
+            ITLegacyAddressMediaControl_GetID ITLegacyAddressMediaControl_GetDevConfig ITLegacyAddressMediaControl_SetDevConfig
+            ITLegacyAddressMediaControl2_ConfigDialog ITLegacyAddressMediaControl2_ConfigDialogEdit
+            ITLegacyCallMediaControl_DetectDigits ITLegacyCallMediaControl_GenerateDigits ITLegacyCallMediaControl_GetID ITLegacyCallMediaControl_SetMediaType ITLegacyCallMediaControl_MonitorMedia
+            ITLegacyCallMediaControl2_GenerateDigits2 ITLegacyCallMediaControl2_GatherDigits ITLegacyCallMediaControl2_DetectTones ITLegacyCallMediaControl2_DetectTonesByCollection ITLegacyCallMediaControl2_GenerateTone ITLegacyCallMediaControl2_GenerateCustomTones ITLegacyCallMediaControl2_GenerateCustomTonesByCollection ITLegacyCallMediaControl2_CreateDetectToneObject ITLegacyCallMediaControl2_CreateCustomToneObject ITLegacyCallMediaControl2_GetIDAsVariant
+            ITLegacyWaveSupport_IsFullDuplex
+            ITLocationInfo_get_PermanentLocationID ITLocationInfo_get_CountryCode ITLocationInfo_get_CountryID ITLocationInfo_get_Options ITLocationInfo_get_PreferredCardID ITLocationInfo_get_LocationName ITLocationInfo_get_CityCode ITLocationInfo_get_LocalAccessCode ITLocationInfo_get_LongDistanceAccessCode ITLocationInfo_get_TollPrefixList ITLocationInfo_get_CancelCallWaitingCode
+            ITMSPAddress_Initialize ITMSPAddress_Shutdown ITMSPAddress_CreateMSPCall ITMSPAddress_ShutdownMSPCall ITMSPAddress_ReceiveTSPData ITMSPAddress_GetEvent
+            ITMediaControl_Start ITMediaControl_Stop ITMediaControl_Pause ITMediaControl_get_MediaState
+            ITMediaPlayback_put_PlayList ITMediaPlayback_get_PlayList
+            ITMediaRecord_put_FileName ITMediaRecord_get_FileName
+            ITMediaSupport_get_MediaTypes ITMediaSupport_QueryMediaType
+            ITMultiTrackTerminal_get_TrackTerminals ITMultiTrackTerminal_EnumerateTrackTerminals ITMultiTrackTerminal_CreateTrackTerminal ITMultiTrackTerminal_get_MediaTypesInUse ITMultiTrackTerminal_get_DirectionsInUse ITMultiTrackTerminal_RemoveTrackTerminal
+            ITPhone_Open ITPhone_Close ITPhone_get_Addresses ITPhone_EnumerateAddresses ITPhone_get_PhoneCapsLong ITPhone_get_PhoneCapsString ITPhone_get_Terminals ITPhone_EnumerateTerminals ITPhone_get_ButtonMode ITPhone_put_ButtonMode ITPhone_get_ButtonFunction ITPhone_put_ButtonFunction ITPhone_get_ButtonText ITPhone_put_ButtonText ITPhone_get_ButtonState ITPhone_get_HookSwitchState ITPhone_put_HookSwitchState ITPhone_put_RingMode ITPhone_get_RingMode ITPhone_put_RingVolume ITPhone_get_RingVolume ITPhone_get_Privilege ITPhone_GetPhoneCapsBuffer ITPhone_get_PhoneCapsBuffer ITPhone_get_LampMode ITPhone_put_LampMode ITPhone_get_Display ITPhone_SetDisplay ITPhone_get_PreferredAddresses ITPhone_EnumeratePreferredAddresses ITPhone_DeviceSpecific ITPhone_DeviceSpecificVariant ITPhone_NegotiateExtVersion
+            ITPhoneDeviceSpecificEvent_get_Phone ITPhoneDeviceSpecificEvent_get_lParam1 ITPhoneDeviceSpecificEvent_get_lParam2 ITPhoneDeviceSpecificEvent_get_lParam3
+            ITPhoneEvent_get_Phone ITPhoneEvent_get_Event ITPhoneEvent_get_ButtonState ITPhoneEvent_get_HookSwitchState ITPhoneEvent_get_HookSwitchDevice ITPhoneEvent_get_RingMode ITPhoneEvent_get_ButtonLampId ITPhoneEvent_get_NumberGathered ITPhoneEvent_get_Call
+            ITPluggableTerminalClassInfo_get_Name ITPluggableTerminalClassInfo_get_Company ITPluggableTerminalClassInfo_get_Version ITPluggableTerminalClassInfo_get_TerminalClass ITPluggableTerminalClassInfo_get_CLSID ITPluggableTerminalClassInfo_get_Direction ITPluggableTerminalClassInfo_get_MediaTypes
+            ITPluggableTerminalEventSink_FireEvent
+            ITPluggableTerminalEventSinkRegistration_RegisterSink ITPluggableTerminalEventSinkRegistration_UnregisterSink
+            ITPluggableTerminalSuperclassInfo_get_Name ITPluggableTerminalSuperclassInfo_get_CLSID
+            ITPrivateEvent_get_Address ITPrivateEvent_get_Call ITPrivateEvent_get_CallHub ITPrivateEvent_get_EventCode ITPrivateEvent_get_EventInterface
+            ITQOSEvent_get_Call ITQOSEvent_get_Event ITQOSEvent_get_MediaType
+            ITQueue_put_MeasurementPeriod ITQueue_get_MeasurementPeriod ITQueue_get_TotalCallsQueued ITQueue_get_CurrentCallsQueued ITQueue_get_TotalCallsAbandoned ITQueue_get_TotalCallsFlowedIn ITQueue_get_TotalCallsFlowedOut ITQueue_get_LongestEverWaitTime ITQueue_get_CurrentLongestWaitTime ITQueue_get_AverageWaitTime ITQueue_get_FinalDisposition ITQueue_get_Name
+            ITQueueEvent_get_Queue ITQueueEvent_get_Event
+            ITRendezvous_get_DefaultDirectories ITRendezvous_EnumerateDefaultDirectories ITRendezvous_CreateDirectory ITRendezvous_CreateDirectoryObject
+            ITRequest_MakeCall
+            ITRequestEvent_get_RegistrationInstance ITRequestEvent_get_RequestMode ITRequestEvent_get_DestAddress ITRequestEvent_get_AppName ITRequestEvent_get_CalledParty ITRequestEvent_get_Comment
+            ITScriptableAudioFormat_get_Channels ITScriptableAudioFormat_put_Channels ITScriptableAudioFormat_get_SamplesPerSec ITScriptableAudioFormat_put_SamplesPerSec ITScriptableAudioFormat_get_AvgBytesPerSec ITScriptableAudioFormat_put_AvgBytesPerSec ITScriptableAudioFormat_get_BlockAlign ITScriptableAudioFormat_put_BlockAlign ITScriptableAudioFormat_get_BitsPerSample ITScriptableAudioFormat_put_BitsPerSample ITScriptableAudioFormat_get_FormatTag ITScriptableAudioFormat_put_FormatTag
+            ITStaticAudioTerminal_get_WaveId
+            ITStream_get_MediaType ITStream_get_Direction ITStream_get_Name ITStream_StartStream ITStream_PauseStream ITStream_StopStream ITStream_SelectTerminal ITStream_UnselectTerminal ITStream_EnumerateTerminals ITStream_get_Terminals
+            ITStreamControl_CreateStream ITStreamControl_RemoveStream ITStreamControl_EnumerateStreams ITStreamControl_get_Streams
+            ITSubStream_StartSubStream ITSubStream_PauseSubStream ITSubStream_StopSubStream ITSubStream_SelectTerminal ITSubStream_UnselectTerminal ITSubStream_EnumerateTerminals ITSubStream_get_Terminals ITSubStream_get_Stream
+            ITSubStreamControl_CreateSubStream ITSubStreamControl_RemoveSubStream ITSubStreamControl_EnumerateSubStreams ITSubStreamControl_get_SubStreams
+            ITTAPI_Initialize ITTAPI_Shutdown ITTAPI_get_Addresses ITTAPI_EnumerateAddresses ITTAPI_RegisterCallNotifications ITTAPI_UnregisterNotifications ITTAPI_get_CallHubs ITTAPI_EnumerateCallHubs ITTAPI_SetCallHubTracking ITTAPI_EnumeratePrivateTAPIObjects ITTAPI_get_PrivateTAPIObjects ITTAPI_RegisterRequestRecipient ITTAPI_SetAssistedTelephonyPriority ITTAPI_SetApplicationPriority ITTAPI_put_EventFilter ITTAPI_get_EventFilter
+            ITTAPI2_get_Phones ITTAPI2_EnumeratePhones ITTAPI2_CreateEmptyCollectionObject
+            ITTAPICallCenter_EnumerateAgentHandlers ITTAPICallCenter_get_AgentHandlers
+            ITTAPIEventNotification_Event
+            ITTAPIObjectEvent_get_TAPIObject ITTAPIObjectEvent_get_Event ITTAPIObjectEvent_get_Address ITTAPIObjectEvent_get_CallbackInstance
+            ITTAPIObjectEvent2_get_Phone
+            ITTTSTerminalEvent_get_Terminal ITTTSTerminalEvent_get_Call ITTTSTerminalEvent_get_Error
+            ITTerminal_get_Name ITTerminal_get_State ITTerminal_get_TerminalType ITTerminal_get_TerminalClass ITTerminal_get_MediaType ITTerminal_get_Direction
+            ITTerminalSupport_get_StaticTerminals ITTerminalSupport_EnumerateStaticTerminals ITTerminalSupport_get_DynamicTerminalClasses ITTerminalSupport_EnumerateDynamicTerminalClasses ITTerminalSupport_CreateTerminal ITTerminalSupport_GetDefaultStaticTerminal
+            ITTerminalSupport2_get_PluggableSuperclasses ITTerminalSupport2_EnumeratePluggableSuperclasses ITTerminalSupport2_get_PluggableTerminalClasses ITTerminalSupport2_EnumeratePluggableTerminalClasses
+            ITToneDetectionEvent_get_Call ITToneDetectionEvent_get_AppSpecific ITToneDetectionEvent_get_TickCount ITToneDetectionEvent_get_CallbackInstance
+            ITToneTerminalEvent_get_Terminal ITToneTerminalEvent_get_Call ITToneTerminalEvent_get_Error
+            ITnef_AddProps ITnef_ExtractProps ITnef_Finish ITnef_OpenTaggedBody ITnef_SetProps ITnef_EncodeRecips ITnef_FinishComponent
+        """,
+    },
+    "tests/windows_media_audio_com_contracts_api.rs": {
+        "audio_com_contract_vtables_dispatch_all_methods": """
+            IAcousticEchoCancellationControl_SetEchoCancellationRenderEndpoint
+            IActivateAudioInterfaceAsyncOperation_GetActivateResult
+            IActivateAudioInterfaceCompletionHandler_ActivateCompleted
+            IAudioAmbisonicsControl_SetData IAudioAmbisonicsControl_SetHeadTracking IAudioAmbisonicsControl_GetHeadTracking IAudioAmbisonicsControl_SetRotation
+            IAudioAutoGainControl_GetEnabled IAudioAutoGainControl_SetEnabled
+            IAudioCaptureClient_GetBuffer IAudioCaptureClient_ReleaseBuffer IAudioCaptureClient_GetNextPacketSize
+            IAudioChannelConfig_SetChannelConfig IAudioChannelConfig_GetChannelConfig
+            IAudioClient_Initialize IAudioClient_GetBufferSize IAudioClient_GetStreamLatency IAudioClient_GetCurrentPadding IAudioClient_IsFormatSupported IAudioClient_GetMixFormat IAudioClient_GetDevicePeriod IAudioClient_Start IAudioClient_Stop IAudioClient_Reset IAudioClient_SetEventHandle IAudioClient_GetService
+            IAudioClient2_IsOffloadCapable IAudioClient2_SetClientProperties IAudioClient2_GetBufferSizeLimits
+            IAudioClient3_GetSharedModeEnginePeriod IAudioClient3_GetCurrentSharedModeEnginePeriod IAudioClient3_InitializeSharedAudioStream
+            IAudioClientDuckingControl_SetDuckingOptionsForCurrentStream
+            IAudioClock_GetFrequency IAudioClock_GetPosition IAudioClock_GetCharacteristics
+            IAudioClock2_GetDevicePosition
+            IAudioClockAdjustment_SetSampleRate
+            IAudioEffectsChangedNotificationClient_OnAudioEffectsChanged
+            IAudioEffectsManager_RegisterAudioEffectsChangedNotificationCallback IAudioEffectsManager_UnregisterAudioEffectsChangedNotificationCallback IAudioEffectsManager_GetAudioEffects IAudioEffectsManager_SetAudioEffectState
+            IAudioFormatEnumerator_GetCount IAudioFormatEnumerator_GetFormat
+            IAudioInputSelector_GetSelection IAudioInputSelector_SetSelection
+            IAudioLoudness_GetEnabled IAudioLoudness_SetEnabled
+            IAudioMute_SetMute IAudioMute_GetMute
+            IAudioOutputSelector_GetSelection IAudioOutputSelector_SetSelection
+            IAudioPeakMeter_GetChannelCount IAudioPeakMeter_GetLevel
+            IAudioRenderClient_GetBuffer IAudioRenderClient_ReleaseBuffer
+            IAudioSessionControl_GetState IAudioSessionControl_GetDisplayName IAudioSessionControl_SetDisplayName IAudioSessionControl_GetIconPath IAudioSessionControl_SetIconPath IAudioSessionControl_GetGroupingParam IAudioSessionControl_SetGroupingParam IAudioSessionControl_RegisterAudioSessionNotification IAudioSessionControl_UnregisterAudioSessionNotification
+            IAudioSessionControl2_GetSessionIdentifier IAudioSessionControl2_GetSessionInstanceIdentifier IAudioSessionControl2_GetProcessId IAudioSessionControl2_IsSystemSoundsSession IAudioSessionControl2_SetDuckingPreference
+            IAudioSessionEnumerator_GetCount IAudioSessionEnumerator_GetSession
+            IAudioSessionEvents_OnDisplayNameChanged IAudioSessionEvents_OnIconPathChanged IAudioSessionEvents_OnSimpleVolumeChanged IAudioSessionEvents_OnChannelVolumeChanged IAudioSessionEvents_OnGroupingParamChanged IAudioSessionEvents_OnStateChanged IAudioSessionEvents_OnSessionDisconnected
+            IAudioSessionManager_GetAudioSessionControl IAudioSessionManager_GetSimpleAudioVolume
+            IAudioSessionManager2_GetSessionEnumerator IAudioSessionManager2_RegisterSessionNotification IAudioSessionManager2_UnregisterSessionNotification IAudioSessionManager2_RegisterDuckNotification IAudioSessionManager2_UnregisterDuckNotification
+            IAudioSessionNotification_OnSessionCreated
+            IAudioStateMonitor_RegisterCallback IAudioStateMonitor_UnregisterCallback IAudioStateMonitor_GetSoundLevel
+            IAudioStreamVolume_GetChannelCount IAudioStreamVolume_SetChannelVolume IAudioStreamVolume_GetChannelVolume IAudioStreamVolume_SetAllVolumes IAudioStreamVolume_GetAllVolumes
+            IAudioSystemEffectsPropertyChangeNotificationClient_OnPropertyChanged
+            IAudioSystemEffectsPropertyStore_OpenDefaultPropertyStore IAudioSystemEffectsPropertyStore_OpenUserPropertyStore IAudioSystemEffectsPropertyStore_OpenVolatilePropertyStore IAudioSystemEffectsPropertyStore_ResetUserPropertyStore IAudioSystemEffectsPropertyStore_ResetVolatilePropertyStore IAudioSystemEffectsPropertyStore_RegisterPropertyChangeNotification IAudioSystemEffectsPropertyStore_UnregisterPropertyChangeNotification
+            IAudioViewManagerService_SetAudioStreamWindow
+            IAudioVolumeDuckNotification_OnVolumeDuckNotification IAudioVolumeDuckNotification_OnVolumeUnduckNotification
+            IChannelAudioVolume_GetChannelCount IChannelAudioVolume_SetChannelVolume IChannelAudioVolume_GetChannelVolume IChannelAudioVolume_SetAllVolumes IChannelAudioVolume_GetAllVolumes
+            IConnector_GetType IConnector_GetDataFlow IConnector_ConnectTo IConnector_Disconnect IConnector_IsConnected IConnector_GetConnectedTo IConnector_GetConnectorIdConnectedTo IConnector_GetDeviceIdConnectedTo
+            IControlChangeNotify_OnNotify
+            IControlInterface_GetName IControlInterface_GetIID
+            IDeviceSpecificProperty_GetType IDeviceSpecificProperty_GetValue IDeviceSpecificProperty_SetValue IDeviceSpecificProperty_Get4BRange
+            IDeviceTopology_GetConnectorCount IDeviceTopology_GetConnector IDeviceTopology_GetSubunitCount IDeviceTopology_GetSubunit IDeviceTopology_GetPartById IDeviceTopology_GetDeviceId IDeviceTopology_GetSignalPath
+            IMMDevice_Activate IMMDevice_OpenPropertyStore IMMDevice_GetId IMMDevice_GetState
+            IMMDeviceActivator_Activate
+            IMMDeviceCollection_GetCount IMMDeviceCollection_Item
+            IMMDeviceEnumerator_EnumAudioEndpoints IMMDeviceEnumerator_GetDefaultAudioEndpoint IMMDeviceEnumerator_GetDevice IMMDeviceEnumerator_RegisterEndpointNotificationCallback IMMDeviceEnumerator_UnregisterEndpointNotificationCallback
+            IMMEndpoint_GetDataFlow
+            IMMNotificationClient_OnDeviceStateChanged IMMNotificationClient_OnDeviceAdded IMMNotificationClient_OnDeviceRemoved IMMNotificationClient_OnDefaultDeviceChanged IMMNotificationClient_OnPropertyValueChanged
+            IMessageFilter_HandleInComingCall IMessageFilter_RetryRejectedCall IMessageFilter_MessagePending
+            IPart_GetName IPart_GetLocalId IPart_GetGlobalId IPart_GetPartType IPart_GetSubType IPart_GetControlInterfaceCount IPart_GetControlInterface IPart_EnumPartsIncoming IPart_EnumPartsOutgoing IPart_GetTopologyObject IPart_Activate IPart_RegisterControlChangeCallback IPart_UnregisterControlChangeCallback
+            IPartsList_GetCount IPartsList_GetPart
+            IPerChannelDbLevel_GetChannelCount IPerChannelDbLevel_GetLevelRange IPerChannelDbLevel_GetLevel IPerChannelDbLevel_SetLevel IPerChannelDbLevel_SetLevelUniform IPerChannelDbLevel_SetLevelAllChannels
+            ISimpleAudioVolume_SetMasterVolume ISimpleAudioVolume_GetMasterVolume ISimpleAudioVolume_SetMute ISimpleAudioVolume_GetMute
+            ISpatialAudioClient_GetStaticObjectPosition ISpatialAudioClient_GetNativeStaticObjectTypeMask ISpatialAudioClient_GetMaxDynamicObjectCount ISpatialAudioClient_GetSupportedAudioObjectFormatEnumerator ISpatialAudioClient_GetMaxFrameCount ISpatialAudioClient_IsAudioObjectFormatSupported ISpatialAudioClient_IsSpatialAudioStreamAvailable ISpatialAudioClient_ActivateSpatialAudioStream
+            ISpatialAudioClient2_IsOffloadCapable ISpatialAudioClient2_GetMaxFrameCountForCategory
+            ISpatialAudioMetadataClient_ActivateSpatialAudioMetadataItems ISpatialAudioMetadataClient_GetSpatialAudioMetadataItemsBufferLength ISpatialAudioMetadataClient_ActivateSpatialAudioMetadataWriter ISpatialAudioMetadataClient_ActivateSpatialAudioMetadataCopier ISpatialAudioMetadataClient_ActivateSpatialAudioMetadataReader
+            ISpatialAudioMetadataCopier_Open ISpatialAudioMetadataCopier_CopyMetadataForFrames ISpatialAudioMetadataCopier_Close
+            ISpatialAudioMetadataItems_GetFrameCount ISpatialAudioMetadataItems_GetItemCount ISpatialAudioMetadataItems_GetMaxItemCount ISpatialAudioMetadataItems_GetMaxValueBufferLength ISpatialAudioMetadataItems_GetInfo
+            ISpatialAudioMetadataItemsBuffer_AttachToBuffer ISpatialAudioMetadataItemsBuffer_AttachToPopulatedBuffer ISpatialAudioMetadataItemsBuffer_DetachBuffer
+            ISpatialAudioMetadataReader_Open ISpatialAudioMetadataReader_ReadNextItem ISpatialAudioMetadataReader_ReadNextItemCommand ISpatialAudioMetadataReader_Close
+            ISpatialAudioMetadataWriter_Open ISpatialAudioMetadataWriter_WriteNextItem ISpatialAudioMetadataWriter_WriteNextItemCommand ISpatialAudioMetadataWriter_Close
+            ISpatialAudioObject_SetPosition ISpatialAudioObject_SetVolume
+            ISpatialAudioObjectBase_GetBuffer ISpatialAudioObjectBase_SetEndOfStream ISpatialAudioObjectBase_IsActive ISpatialAudioObjectBase_GetAudioObjectType
+            ISpatialAudioObjectForHrtf_SetPosition ISpatialAudioObjectForHrtf_SetGain ISpatialAudioObjectForHrtf_SetOrientation ISpatialAudioObjectForHrtf_SetEnvironment ISpatialAudioObjectForHrtf_SetDistanceDecay ISpatialAudioObjectForHrtf_SetDirectivity
+            ISpatialAudioObjectForMetadataCommands_WriteNextMetadataCommand
+            ISpatialAudioObjectForMetadataItems_GetSpatialAudioMetadataItems
+            ISpatialAudioObjectRenderStream_ActivateSpatialAudioObject
+            ISpatialAudioObjectRenderStreamBase_GetAvailableDynamicObjectCount ISpatialAudioObjectRenderStreamBase_GetService ISpatialAudioObjectRenderStreamBase_Start ISpatialAudioObjectRenderStreamBase_Stop ISpatialAudioObjectRenderStreamBase_Reset ISpatialAudioObjectRenderStreamBase_BeginUpdatingAudioObjects ISpatialAudioObjectRenderStreamBase_EndUpdatingAudioObjects
+            ISpatialAudioObjectRenderStreamForHrtf_ActivateSpatialAudioObjectForHrtf
+            ISpatialAudioObjectRenderStreamForMetadata_ActivateSpatialAudioObjectForMetadataCommands ISpatialAudioObjectRenderStreamForMetadata_ActivateSpatialAudioObjectForMetadataItems
+            ISpatialAudioObjectRenderStreamNotify_OnAvailableDynamicObjectCountChange
+        """,
+    },
+    "tests/windows_media_multimedia_com_contracts_api.rs": {
+        "multimedia_com_contract_vtables_dispatch_all_methods": """
+            IAVIEditStream_Cut IAVIEditStream_Copy IAVIEditStream_Paste IAVIEditStream_Clone IAVIEditStream_SetInfo
+            IAVIFile_Info IAVIFile_GetStream IAVIFile_CreateStream IAVIFile_WriteData IAVIFile_ReadData IAVIFile_EndRecord IAVIFile_DeleteStream
+            IAVIPersistFile_Reserved1
+            IPersistFile_IsDirty IPersistFile_Load IPersistFile_Save IPersistFile_SaveCompleted IPersistFile_GetCurFile
+            IPersist_GetClassID
+            IAVIStream_Create IAVIStream_Info IAVIStream_FindSample IAVIStream_ReadFormat IAVIStream_SetFormat IAVIStream_Read IAVIStream_Write IAVIStream_Delete IAVIStream_ReadData IAVIStream_WriteData IAVIStream_SetInfo
+            IAVIStreaming_Begin IAVIStreaming_End
+            IGetFrame_GetFrame IGetFrame_Begin IGetFrame_End IGetFrame_SetFormat
+        """,
+    },
+    "tests/windows_system_real_time_communications_com_contracts_api.rs": {
+        "real_time_communications_com_contract_vtables_dispatch_all_methods": """
+            INetworkTransportSettings_ApplySetting INetworkTransportSettings_QuerySetting
+            INotificationTransportSync_CompleteDelivery INotificationTransportSync_Flush
+            IRTCBuddy_get_Status IRTCBuddy_get_Notes
+            IRTCPresenceContact_get_PresentityURI IRTCPresenceContact_put_PresentityURI IRTCPresenceContact_get_Name IRTCPresenceContact_put_Name IRTCPresenceContact_get_Data IRTCPresenceContact_put_Data IRTCPresenceContact_get_Persistent IRTCPresenceContact_put_Persistent
+            IRTCBuddy2_get_Profile IRTCBuddy2_Refresh IRTCBuddy2_EnumerateGroups IRTCBuddy2_get_Groups IRTCBuddy2_get_PresenceProperty IRTCBuddy2_EnumeratePresenceDevices IRTCBuddy2_get_PresenceDevices IRTCBuddy2_get_SubscriptionType
+            IRTCBuddyEvent_get_Buddy
+            IDispatch_GetTypeInfoCount IDispatch_GetTypeInfo IDispatch_GetIDsOfNames IDispatch_Invoke
+            IRTCBuddyEvent2_get_EventType IRTCBuddyEvent2_get_StatusCode IRTCBuddyEvent2_get_StatusText
+            IRTCBuddyGroup_get_Name IRTCBuddyGroup_put_Name IRTCBuddyGroup_AddBuddy IRTCBuddyGroup_RemoveBuddy IRTCBuddyGroup_EnumerateBuddies IRTCBuddyGroup_get_Buddies IRTCBuddyGroup_get_Data IRTCBuddyGroup_put_Data IRTCBuddyGroup_get_Profile
+            IRTCBuddyGroupEvent_get_EventType IRTCBuddyGroupEvent_get_Group IRTCBuddyGroupEvent_get_Buddy IRTCBuddyGroupEvent_get_StatusCode
+            IRTCClient_Initialize IRTCClient_Shutdown IRTCClient_PrepareForShutdown IRTCClient_put_EventFilter IRTCClient_get_EventFilter IRTCClient_SetPreferredMediaTypes IRTCClient_get_PreferredMediaTypes IRTCClient_get_MediaCapabilities IRTCClient_CreateSession IRTCClient_put_ListenForIncomingSessions IRTCClient_get_ListenForIncomingSessions IRTCClient_get_NetworkAddresses IRTCClient_put_Volume IRTCClient_get_Volume IRTCClient_put_AudioMuted IRTCClient_get_AudioMuted IRTCClient_get_IVideoWindow IRTCClient_put_PreferredAudioDevice IRTCClient_get_PreferredAudioDevice IRTCClient_put_PreferredVolume IRTCClient_get_PreferredVolume IRTCClient_put_PreferredAEC IRTCClient_get_PreferredAEC IRTCClient_put_PreferredVideoDevice IRTCClient_get_PreferredVideoDevice IRTCClient_get_ActiveMedia IRTCClient_put_MaxBitrate IRTCClient_get_MaxBitrate IRTCClient_put_TemporalSpatialTradeOff IRTCClient_get_TemporalSpatialTradeOff IRTCClient_get_NetworkQuality IRTCClient_StartT120Applet IRTCClient_StopT120Applets IRTCClient_get_IsT120AppletRunning IRTCClient_get_LocalUserURI IRTCClient_put_LocalUserURI IRTCClient_get_LocalUserName IRTCClient_put_LocalUserName IRTCClient_PlayRing IRTCClient_SendDTMF IRTCClient_InvokeTuningWizard IRTCClient_get_IsTuned
+            IRTCClient2_put_AnswerMode IRTCClient2_get_AnswerMode IRTCClient2_InvokeTuningWizardEx IRTCClient2_get_Version IRTCClient2_put_ClientName IRTCClient2_put_ClientCurVer IRTCClient2_InitializeEx IRTCClient2_CreateSessionWithDescription IRTCClient2_SetSessionDescriptionManager IRTCClient2_put_PreferredSecurityLevel IRTCClient2_get_PreferredSecurityLevel IRTCClient2_put_AllowedPorts IRTCClient2_get_AllowedPorts
+            IRTCClientEvent_get_EventType IRTCClientEvent_get_Client
+            IRTCClientPortManagement_StartListenAddressAndPort IRTCClientPortManagement_StopListenAddressAndPort IRTCClientPortManagement_GetPortRange
+            IRTCClientPresence_EnablePresence IRTCClientPresence_Export IRTCClientPresence_Import IRTCClientPresence_EnumerateBuddies IRTCClientPresence_get_Buddies IRTCClientPresence_get_Buddy IRTCClientPresence_AddBuddy IRTCClientPresence_RemoveBuddy IRTCClientPresence_EnumerateWatchers IRTCClientPresence_get_Watchers IRTCClientPresence_get_Watcher IRTCClientPresence_AddWatcher IRTCClientPresence_RemoveWatcher IRTCClientPresence_SetLocalPresenceInfo IRTCClientPresence_get_OfferWatcherMode IRTCClientPresence_put_OfferWatcherMode IRTCClientPresence_get_PrivacyMode IRTCClientPresence_put_PrivacyMode
+            IRTCClientPresence2_EnablePresenceEx IRTCClientPresence2_DisablePresence IRTCClientPresence2_AddGroup IRTCClientPresence2_RemoveGroup IRTCClientPresence2_EnumerateGroups IRTCClientPresence2_get_Groups IRTCClientPresence2_get_Group IRTCClientPresence2_AddWatcherEx IRTCClientPresence2_get_WatcherEx IRTCClientPresence2_put_PresenceProperty IRTCClientPresence2_get_PresenceProperty IRTCClientPresence2_SetPresenceData IRTCClientPresence2_GetPresenceData IRTCClientPresence2_GetLocalPresenceInfo IRTCClientPresence2_AddBuddyEx
+            IRTCClientProvisioning_CreateProfile IRTCClientProvisioning_EnableProfile IRTCClientProvisioning_DisableProfile IRTCClientProvisioning_EnumerateProfiles IRTCClientProvisioning_get_Profiles IRTCClientProvisioning_GetProfile IRTCClientProvisioning_get_SessionCapabilities
+            IRTCClientProvisioning2_EnableProfileEx
+            IRTCCollection_get_Count IRTCCollection_get_Item IRTCCollection_get__NewEnum
+            IRTCEnumBuddies_Next IRTCEnumBuddies_Reset IRTCEnumBuddies_Skip IRTCEnumBuddies_Clone
+            IRTCEnumGroups_Next IRTCEnumGroups_Reset IRTCEnumGroups_Skip IRTCEnumGroups_Clone
+            IRTCEnumParticipants_Next IRTCEnumParticipants_Reset IRTCEnumParticipants_Skip IRTCEnumParticipants_Clone
+            IRTCEnumPresenceDevices_Next IRTCEnumPresenceDevices_Reset IRTCEnumPresenceDevices_Skip IRTCEnumPresenceDevices_Clone
+            IRTCEnumProfiles_Next IRTCEnumProfiles_Reset IRTCEnumProfiles_Skip IRTCEnumProfiles_Clone
+            IRTCEnumUserSearchResults_Next IRTCEnumUserSearchResults_Reset IRTCEnumUserSearchResults_Skip IRTCEnumUserSearchResults_Clone
+            IRTCEnumWatchers_Next IRTCEnumWatchers_Reset IRTCEnumWatchers_Skip IRTCEnumWatchers_Clone
+            IRTCEventNotification_Event
+            IRTCInfoEvent_get_Session IRTCInfoEvent_get_Participant IRTCInfoEvent_get_Info IRTCInfoEvent_get_InfoHeader
+            IRTCIntensityEvent_get_Level IRTCIntensityEvent_get_Min IRTCIntensityEvent_get_Max IRTCIntensityEvent_get_Direction
+            IRTCMediaEvent_get_MediaType IRTCMediaEvent_get_EventType IRTCMediaEvent_get_EventReason
+            IRTCMediaRequestEvent_get_Session IRTCMediaRequestEvent_get_ProposedMedia IRTCMediaRequestEvent_get_CurrentMedia IRTCMediaRequestEvent_Accept IRTCMediaRequestEvent_get_RemotePreferredSecurityLevel IRTCMediaRequestEvent_Reject IRTCMediaRequestEvent_get_State
+            IRTCMessagingEvent_get_Session IRTCMessagingEvent_get_Participant IRTCMessagingEvent_get_EventType IRTCMessagingEvent_get_Message IRTCMessagingEvent_get_MessageHeader IRTCMessagingEvent_get_UserStatus
+            IRTCParticipant_get_UserURI IRTCParticipant_get_Name IRTCParticipant_get_Removable IRTCParticipant_get_State IRTCParticipant_get_Session
+            IRTCParticipantStateChangeEvent_get_Participant IRTCParticipantStateChangeEvent_get_State IRTCParticipantStateChangeEvent_get_StatusCode
+            IRTCPortManager_GetMapping IRTCPortManager_UpdateRemoteAddress IRTCPortManager_ReleaseMapping
+            IRTCPresenceDataEvent_get_StatusCode IRTCPresenceDataEvent_get_StatusText IRTCPresenceDataEvent_GetPresenceData
+            IRTCPresenceDevice_get_Status IRTCPresenceDevice_get_Notes IRTCPresenceDevice_get_PresenceProperty IRTCPresenceDevice_GetPresenceData
+            IRTCPresencePropertyEvent_get_StatusCode IRTCPresencePropertyEvent_get_StatusText IRTCPresencePropertyEvent_get_PresenceProperty IRTCPresencePropertyEvent_get_Value
+            IRTCPresenceStatusEvent_get_StatusCode IRTCPresenceStatusEvent_get_StatusText IRTCPresenceStatusEvent_GetLocalPresenceInfo
+            IRTCProfile_get_Key IRTCProfile_get_Name IRTCProfile_get_XML IRTCProfile_get_ProviderName IRTCProfile_get_ProviderURI IRTCProfile_get_ProviderData IRTCProfile_get_ClientName IRTCProfile_get_ClientBanner IRTCProfile_get_ClientMinVer IRTCProfile_get_ClientCurVer IRTCProfile_get_ClientUpdateURI IRTCProfile_get_ClientData IRTCProfile_get_UserURI IRTCProfile_get_UserName IRTCProfile_get_UserAccount IRTCProfile_SetCredentials IRTCProfile_get_SessionCapabilities IRTCProfile_get_State
+            IRTCProfile2_get_Realm IRTCProfile2_put_Realm IRTCProfile2_get_AllowedAuth IRTCProfile2_put_AllowedAuth
+            IRTCProfileEvent_get_Profile IRTCProfileEvent_get_Cookie IRTCProfileEvent_get_StatusCode
+            IRTCProfileEvent2_get_EventType
+            IRTCReInviteEvent_get_Session IRTCReInviteEvent_Accept IRTCReInviteEvent_Reject IRTCReInviteEvent_get_State IRTCReInviteEvent_GetRemoteSessionDescription
+            IRTCRegistrationStateChangeEvent_get_Profile IRTCRegistrationStateChangeEvent_get_State IRTCRegistrationStateChangeEvent_get_StatusCode IRTCRegistrationStateChangeEvent_get_StatusText
+            IRTCRoamingEvent_get_EventType IRTCRoamingEvent_get_Profile IRTCRoamingEvent_get_StatusCode IRTCRoamingEvent_get_StatusText
+            IRTCSession_get_Client IRTCSession_get_State IRTCSession_get_Type IRTCSession_get_Profile IRTCSession_get_Participants IRTCSession_Answer IRTCSession_Terminate IRTCSession_Redirect IRTCSession_AddParticipant IRTCSession_RemoveParticipant IRTCSession_EnumerateParticipants IRTCSession_get_CanAddParticipants IRTCSession_get_RedirectedUserURI IRTCSession_get_RedirectedUserName IRTCSession_NextRedirectedUser IRTCSession_SendMessage IRTCSession_SendMessageStatus IRTCSession_AddStream IRTCSession_RemoveStream IRTCSession_put_EncryptionKey
+            IRTCSession2_SendInfo IRTCSession2_put_PreferredSecurityLevel IRTCSession2_get_PreferredSecurityLevel IRTCSession2_IsSecurityEnabled IRTCSession2_AnswerWithSessionDescription IRTCSession2_ReInviteWithSessionDescription
+            IRTCSessionCallControl_Hold IRTCSessionCallControl_UnHold IRTCSessionCallControl_Forward IRTCSessionCallControl_Refer IRTCSessionCallControl_put_ReferredByURI IRTCSessionCallControl_get_ReferredByURI IRTCSessionCallControl_put_ReferCookie IRTCSessionCallControl_get_ReferCookie IRTCSessionCallControl_get_IsReferred
+            IRTCSessionDescriptionManager_EvaluateSessionDescription
+            IRTCSessionOperationCompleteEvent_get_Session IRTCSessionOperationCompleteEvent_get_Cookie IRTCSessionOperationCompleteEvent_get_StatusCode IRTCSessionOperationCompleteEvent_get_StatusText
+            IRTCSessionOperationCompleteEvent2_get_Participant IRTCSessionOperationCompleteEvent2_GetRemoteSessionDescription
+            IRTCSessionPortManagement_SetPortManager
+            IRTCSessionReferStatusEvent_get_Session IRTCSessionReferStatusEvent_get_ReferStatus IRTCSessionReferStatusEvent_get_StatusCode IRTCSessionReferStatusEvent_get_StatusText
+            IRTCSessionReferredEvent_get_Session IRTCSessionReferredEvent_get_ReferredByURI IRTCSessionReferredEvent_get_ReferToURI IRTCSessionReferredEvent_get_ReferCookie IRTCSessionReferredEvent_Accept IRTCSessionReferredEvent_Reject IRTCSessionReferredEvent_SetReferredSessionState
+            IRTCSessionStateChangeEvent_get_Session IRTCSessionStateChangeEvent_get_State IRTCSessionStateChangeEvent_get_StatusCode IRTCSessionStateChangeEvent_get_StatusText
+            IRTCSessionStateChangeEvent2_get_MediaTypes IRTCSessionStateChangeEvent2_get_RemotePreferredSecurityLevel IRTCSessionStateChangeEvent2_get_IsForked IRTCSessionStateChangeEvent2_GetRemoteSessionDescription
+            IRTCUserSearch_CreateQuery IRTCUserSearch_ExecuteSearch
+            IRTCUserSearchQuery_put_SearchTerm IRTCUserSearchQuery_get_SearchTerm IRTCUserSearchQuery_get_SearchTerms IRTCUserSearchQuery_put_SearchPreference IRTCUserSearchQuery_get_SearchPreference IRTCUserSearchQuery_put_SearchDomain IRTCUserSearchQuery_get_SearchDomain
+            IRTCUserSearchResult_get_Value
+            IRTCUserSearchResultsEvent_EnumerateResults IRTCUserSearchResultsEvent_get_Results IRTCUserSearchResultsEvent_get_Profile IRTCUserSearchResultsEvent_get_Query IRTCUserSearchResultsEvent_get_Cookie IRTCUserSearchResultsEvent_get_StatusCode IRTCUserSearchResultsEvent_get_MoreAvailable
+            IRTCWatcher_get_State IRTCWatcher_put_State
+            IRTCWatcher2_get_Profile IRTCWatcher2_get_Scope
+            IRTCWatcherEvent_get_Watcher
+            IRTCWatcherEvent2_get_EventType IRTCWatcherEvent2_get_StatusCode
+            ITransportSettingsInternal_ApplySetting ITransportSettingsInternal_QuerySetting
         """,
     },
 }
