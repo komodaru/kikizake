@@ -73,6 +73,16 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_shutdown_api.rs": {
+        "shutdown_initiation_apis_fail_without_privilege_execute": """
+            InitiateSystemShutdownW InitiateSystemShutdownA InitiateSystemShutdownExW InitiateSystemShutdownExA
+            AbortSystemShutdownW AbortSystemShutdownA InitiateShutdownW InitiateShutdownA
+            ExitWindowsEx CheckForHiberboot LockWorkStation
+        """,
+        "shutdown_block_reason_lifecycle_execute": """
+            ShutdownBlockReasonCreate ShutdownBlockReasonQuery ShutdownBlockReasonDestroy
+        """,
+    },
     "tests/windows_jobobjects_api.rs": {
         "job_object_lifecycle_and_information_execute": """
             CreateJobObjectW OpenJobObjectW CreateJobObjectA OpenJobObjectA SetInformationJobObject
