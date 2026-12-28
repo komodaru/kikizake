@@ -65,6 +65,50 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_char_api.rs": {
+        "char_case_conversion_and_semantics_execute": """
+            CharLowerA CharUpperA CharLowerW CharUpperW CharLowerBuffA CharUpperBuffA CharLowerBuffW CharUpperBuffW
+            IsCharAlphaA IsCharAlphaW IsCharAlphaNumericA IsCharAlphaNumericW IsCharLowerA IsCharLowerW IsCharUpperA IsCharUpperW
+        """,
+        "char_pointer_walking_and_oem_conversion_execute": """
+            CharNextA CharNextW CharPrevA CharPrevW CharNextExA CharPrevExA
+            CharToOemA CharToOemW CharToOemBuffA CharToOemBuffW OemToCharA OemToCharW OemToCharBuffA OemToCharBuffW
+        """,
+    },
+    "tests/windows_user32_window_api.rs": {
+        "class_registration_and_creation_execute": """
+            RegisterClassExW GetClassInfoExW GetClassInfoW RegisterClassExA UnregisterClassA RegisterClassA
+            GetClassInfoA RegisterClassW UnregisterClassW CreateWindowExW CreateWindowExA IsWindow DestroyWindow
+        """,
+        "geometry_placement_and_rects_execute": """
+            GetClientRect GetWindowRect AdjustWindowRect AdjustWindowRectEx MoveWindow SetWindowPos
+            BeginDeferWindowPos DeferWindowPos EndDeferWindowPos GetWindowPlacement SetWindowPlacement
+            BringWindowToTop CascadeWindows TileWindows ArrangeIconicWindows CloseWindow IsIconic OpenIcon
+            IsZoomed ShowWindow IsWindowVisible ShowWindowAsync FlashWindow FlashWindowEx
+        """,
+        "hierarchy_enumeration_and_hit_testing_execute": """
+            GetParent IsChild GetAncestor GetTopWindow GetWindow GetLastActivePopup AnyPopup SetParent
+            EnumChildWindows EnumWindows FindWindowW FindWindowExW FindWindowExA FindWindowA WindowFromPoint
+            ChildWindowFromPoint ChildWindowFromPointEx GetDlgCtrlID GetDlgItem GetDlgItemInt GetDlgItemTextW GetDlgItemTextA
+        """,
+        "properties_text_and_info_execute": """
+            SetPropW GetPropW SetPropA GetPropA EnumPropsW EnumPropsExW EnumPropsExA EnumPropsA RemovePropW RemovePropA
+            SetWindowTextW GetWindowTextLengthW GetWindowTextW SetWindowTextA GetWindowTextLengthA GetWindowTextA
+            GetWindowModuleFileNameW GetWindowModuleFileNameA GetWindowThreadProcessId
+        """,
+        "class_window_longs_and_info_structs_execute": """
+            GetClassLongW GetClassLongA GetClassLongPtrW GetClassLongPtrA GetClassWord GetClassNameW GetClassNameA
+            GetWindowLongW GetWindowLongA SetWindowLongW SetWindowLongA SetWindowWord GetWindowWord
+            GetWindowLongPtrW GetWindowLongPtrA SetWindowLongPtrW SetWindowLongPtrA
+            GetWindowInfo GetTitleBarInfo GetGUIThreadInfo GetScrollBarInfo GetScrollInfo GetScrollPos GetScrollRange
+            SetScrollPos SetScrollInfo IsWindowUnicode IsWindowArranged GetSystemMetrics
+            GetWindowDisplayAffinity SetWindowDisplayAffinity CalculatePopupWindowPosition
+        """,
+        "thread_scoped_hooks_execute_and_unhook": """
+            SetWindowsHookExW SetWindowsHookExA UnhookWindowsHookEx SetWindowsHookW SetWindowsHookA
+            UnhookWindowsHook CallNextHookEx CallMsgFilterW CallMsgFilterA
+        """,
+    },
     "tests/windows_media_reference_clock_api.rs": {
         "reference_clock_time_and_advisories_execute": """
             IReferenceClock_GetTime IReferenceClock_AdviseTime IReferenceClock_AdvisePeriodic
