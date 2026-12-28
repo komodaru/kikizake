@@ -11431,6 +11431,2213 @@ NATIVE_API_TESTS = {
             Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetWindowsCredential Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetUserNameCredential Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetClientCertificateFromStore Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetClientCertificateFromStoreByName Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetClientCertificateFromFile Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetDefaultServiceCertificateFromStore Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetDefaultServiceCertificateFromStoreByName Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetDefaultServiceCertificateFromFile Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetServiceCertificateAuthentication Windows.Win32.System.Com.ChannelCredentials.IChannelCredentials.SetIssuedToken
         """,
     },
+    "tests/windows_export_resolution_01_api.rs": {
+        "windows_export_resolution_01_resolve_catalog_exports": """
+            CreateSecurityPage EditSecurity EditSecurityAdvanced OpenCommPort HRGN_UserFree64 HRGN_UserMarshal64 HRGN_UserSize64 HRGN_UserUnmarshal64
+            RoGetBufferMarshaler CanSetGamingFullScreenExperience IsGamingFullScreenExperienceActive IsGamingFullScreenExperienceSupported
+            RegisterGamingFullScreenExperienceChangeNotification SetGamingFullScreenExperience UnregisterGamingFullScreenExperienceChangeNotification
+            ProcessPendingGameUI ShowChangeFriendRelationshipUI ShowGameInviteUI ShowPlayerPickerUI ShowProfileCardUI ShowTitleAchievementsUI
+            TryCancelPendingGameUI CheckGamingPrivilegeSilently CheckGamingPrivilegeWithUI NetworkIsolationDiagnoseConnectFailureAndGetInfo
+            NetworkIsolationEnumAppContainers NetworkIsolationFreeAppContainers NetworkIsolationGetAppContainerConfig
+            NetworkIsolationRegisterForAppContainerChanges NetworkIsolationSetAppContainerConfig NetworkIsolationSetupAppContainerBinaries
+            NetworkIsolationUnregisterForAppContainerChanges IsProcessInIsolatedContainer GetScaleFactorForDevice RegisterScaleChangeNotifications
+            RevokeScaleChangeNotifications BCryptAddContextFunction BCryptAddContextFunctionProvider BCryptCloseAlgorithmProvider BCryptConfigureContext
+            BCryptConfigureContextFunction BCryptCreateContext BCryptCreateHash BCryptCreateMultiHash BCryptDecapsulate BCryptDecrypt BCryptDeleteContext
+            BCryptDeriveKey BCryptDeriveKeyCapi BCryptDeriveKeyPBKDF2 BCryptDestroyHash BCryptDestroyKey BCryptDestroySecret BCryptDuplicateHash
+            BCryptDuplicateKey BCryptEncapsulate BCryptEncrypt BCryptEnumAlgorithms BCryptEnumContextFunctionProviders BCryptEnumContextFunctions
+            BCryptEnumContexts BCryptEnumProviders BCryptEnumRegisteredProviders BCryptExportKey BCryptFinalizeKeyPair BCryptFinishHash BCryptFreeBuffer
+            BCryptGenRandom BCryptGenerateKeyPair BCryptGenerateSymmetricKey BCryptGetFipsAlgorithmMode BCryptGetProperty BCryptHash BCryptHashData
+            BCryptImportKey BCryptImportKeyPair BCryptKeyDerivation BCryptOpenAlgorithmProvider BCryptProcessMultiOperations BCryptQueryContextConfiguration
+            BCryptQueryContextFunctionConfiguration BCryptQueryContextFunctionProperty BCryptQueryProviderRegistration BCryptRegisterConfigChangeNotify
+            BCryptRegisterProvider BCryptRemoveContextFunction BCryptRemoveContextFunctionProvider BCryptResolveProviders BCryptSecretAgreement
+            BCryptSetContextFunctionProperty BCryptSetProperty BCryptSignHash BCryptUnregisterConfigChangeNotify BCryptUnregisterProvider BCryptVerifySignature
+            GetAsymmetricEncryptionInterface GetCipherInterface GetHashInterface GetKeyDerivationInterface GetRngInterface GetSecretAgreementInterface
+            GetSignatureInterface ProcessPrng SystemPrng CMP_WaitNoPendingInstallEvents CM_Add_Empty_Log_Conf CM_Add_Empty_Log_Conf_Ex CM_Add_IDA CM_Add_IDW
+            CM_Add_ID_ExA CM_Add_ID_ExW CM_Add_Range CM_Add_Res_Des CM_Add_Res_Des_Ex CM_Connect_MachineA CM_Connect_MachineW CM_Create_DevNodeA
+            CM_Create_DevNodeW CM_Create_DevNode_ExA CM_Create_DevNode_ExW CM_Create_Range_List CM_Delete_Class_Key CM_Delete_Class_Key_Ex CM_Delete_DevNode_Key
+            CM_Delete_DevNode_Key_Ex CM_Delete_Device_Interface_KeyA CM_Delete_Device_Interface_KeyW CM_Delete_Device_Interface_Key_ExA
+            CM_Delete_Device_Interface_Key_ExW CM_Delete_Range CM_Detect_Resource_Conflict CM_Detect_Resource_Conflict_Ex CM_Disable_DevNode
+            CM_Disable_DevNode_Ex CM_Disconnect_Machine CM_Dup_Range_List CM_Enable_DevNode CM_Enable_DevNode_Ex CM_Enumerate_Classes CM_Enumerate_Classes_Ex
+            CM_Enumerate_EnumeratorsA CM_Enumerate_EnumeratorsW CM_Enumerate_Enumerators_ExA CM_Enumerate_Enumerators_ExW CM_Find_Range CM_First_Range
+            CM_Free_Log_Conf CM_Free_Log_Conf_Ex CM_Free_Log_Conf_Handle CM_Free_Range_List CM_Free_Res_Des CM_Free_Res_Des_Ex CM_Free_Res_Des_Handle
+            CM_Free_Resource_Conflict_Handle CM_Get_Child CM_Get_Child_Ex CM_Get_Class_Key_NameA CM_Get_Class_Key_NameW CM_Get_Class_Key_Name_ExA
+            CM_Get_Class_Key_Name_ExW CM_Get_Class_NameA CM_Get_Class_NameW CM_Get_Class_Name_ExA CM_Get_Class_Name_ExW CM_Get_Class_PropertyW
+            CM_Get_Class_Property_ExW CM_Get_Class_Property_Keys CM_Get_Class_Property_Keys_Ex CM_Get_Class_Registry_PropertyA CM_Get_Class_Registry_PropertyW
+            CM_Get_Depth CM_Get_Depth_Ex CM_Get_DevNode_Custom_PropertyA CM_Get_DevNode_Custom_PropertyW CM_Get_DevNode_Custom_Property_ExA
+            CM_Get_DevNode_Custom_Property_ExW CM_Get_DevNode_PropertyW CM_Get_DevNode_Property_ExW CM_Get_DevNode_Property_Keys CM_Get_DevNode_Property_Keys_Ex
+            CM_Get_DevNode_Registry_PropertyA CM_Get_DevNode_Registry_PropertyW CM_Get_DevNode_Registry_Property_ExA CM_Get_DevNode_Registry_Property_ExW
+            CM_Get_DevNode_Status CM_Get_DevNode_Status_Ex CM_Get_Device_IDA CM_Get_Device_IDW CM_Get_Device_ID_ExA CM_Get_Device_ID_ExW CM_Get_Device_ID_ListA
+            CM_Get_Device_ID_ListW CM_Get_Device_ID_List_ExA CM_Get_Device_ID_List_ExW CM_Get_Device_ID_List_SizeA CM_Get_Device_ID_List_SizeW
+            CM_Get_Device_ID_List_Size_ExA CM_Get_Device_ID_List_Size_ExW CM_Get_Device_ID_Size CM_Get_Device_ID_Size_Ex CM_Get_Device_Interface_AliasA
+            CM_Get_Device_Interface_AliasW CM_Get_Device_Interface_Alias_ExA CM_Get_Device_Interface_Alias_ExW CM_Get_Device_Interface_ListA
+            CM_Get_Device_Interface_ListW CM_Get_Device_Interface_List_ExA CM_Get_Device_Interface_List_ExW CM_Get_Device_Interface_List_SizeA
+            CM_Get_Device_Interface_List_SizeW CM_Get_Device_Interface_List_Size_ExA CM_Get_Device_Interface_List_Size_ExW CM_Get_Device_Interface_PropertyW
+            CM_Get_Device_Interface_Property_ExW CM_Get_Device_Interface_Property_KeysW CM_Get_Device_Interface_Property_Keys_ExW CM_Get_First_Log_Conf
+            CM_Get_First_Log_Conf_Ex CM_Get_Global_State CM_Get_Global_State_Ex CM_Get_HW_Prof_FlagsA CM_Get_HW_Prof_FlagsW CM_Get_HW_Prof_Flags_ExA
+            CM_Get_HW_Prof_Flags_ExW CM_Get_Hardware_Profile_InfoA CM_Get_Hardware_Profile_InfoW CM_Get_Hardware_Profile_Info_ExA
+            CM_Get_Hardware_Profile_Info_ExW CM_Get_Log_Conf_Priority CM_Get_Log_Conf_Priority_Ex CM_Get_Next_Log_Conf CM_Get_Next_Log_Conf_Ex
+            CM_Get_Next_Res_Des CM_Get_Next_Res_Des_Ex CM_Get_Parent CM_Get_Parent_Ex CM_Get_Res_Des_Data CM_Get_Res_Des_Data_Ex CM_Get_Res_Des_Data_Size
+            CM_Get_Res_Des_Data_Size_Ex CM_Get_Resource_Conflict_Count CM_Get_Resource_Conflict_DetailsA CM_Get_Resource_Conflict_DetailsW CM_Get_Sibling
+            CM_Get_Sibling_Ex CM_Get_Version CM_Get_Version_Ex CM_Intersect_Range_List CM_Invert_Range_List CM_Is_Dock_Station_Present
+            CM_Is_Dock_Station_Present_Ex CM_Is_Version_Available CM_Is_Version_Available_Ex CM_Locate_DevNodeA CM_Locate_DevNodeW CM_Locate_DevNode_ExA
+            CM_Locate_DevNode_ExW CM_MapCrToWin32Err CM_Merge_Range_List CM_Modify_Res_Des CM_Modify_Res_Des_Ex CM_Move_DevNode CM_Move_DevNode_Ex CM_Next_Range
+            CM_Open_Class_KeyA CM_Open_Class_KeyW CM_Open_Class_Key_ExA CM_Open_Class_Key_ExW CM_Open_DevNode_Key CM_Open_DevNode_Key_Ex
+            CM_Open_Device_Interface_KeyA CM_Open_Device_Interface_KeyW CM_Open_Device_Interface_Key_ExA CM_Open_Device_Interface_Key_ExW
+            CM_Query_And_Remove_SubTreeA CM_Query_And_Remove_SubTreeW CM_Query_And_Remove_SubTree_ExA CM_Query_And_Remove_SubTree_ExW
+            CM_Query_Arbitrator_Free_Data CM_Query_Arbitrator_Free_Data_Ex CM_Query_Arbitrator_Free_Size CM_Query_Arbitrator_Free_Size_Ex CM_Query_Remove_SubTree
+            CM_Query_Remove_SubTree_Ex CM_Query_Resource_Conflict_List CM_Reenumerate_DevNode CM_Reenumerate_DevNode_Ex CM_Register_Device_Driver
+            CM_Register_Device_Driver_Ex CM_Register_Device_InterfaceA CM_Register_Device_InterfaceW CM_Register_Device_Interface_ExA
+            CM_Register_Device_Interface_ExW CM_Register_Notification CM_Remove_SubTree CM_Remove_SubTree_Ex CM_Request_Device_EjectA CM_Request_Device_EjectW
+            CM_Request_Device_Eject_ExA CM_Request_Device_Eject_ExW CM_Request_Eject_PC CM_Request_Eject_PC_Ex CM_Run_Detection CM_Run_Detection_Ex
+            CM_Set_Class_PropertyW CM_Set_Class_Property_ExW CM_Set_Class_Registry_PropertyA CM_Set_Class_Registry_PropertyW CM_Set_DevNode_Problem
+            CM_Set_DevNode_Problem_Ex CM_Set_DevNode_PropertyW CM_Set_DevNode_Property_ExW CM_Set_DevNode_Registry_PropertyA CM_Set_DevNode_Registry_PropertyW
+            CM_Set_DevNode_Registry_Property_ExA CM_Set_DevNode_Registry_Property_ExW CM_Set_Device_Interface_PropertyW CM_Set_Device_Interface_Property_ExW
+            CM_Set_HW_Prof CM_Set_HW_Prof_Ex CM_Set_HW_Prof_FlagsA CM_Set_HW_Prof_FlagsW CM_Set_HW_Prof_Flags_ExA CM_Set_HW_Prof_Flags_ExW CM_Setup_DevNode
+            CM_Setup_DevNode_Ex CM_Test_Range_Available CM_Uninstall_DevNode CM_Uninstall_DevNode_Ex CM_Unregister_Device_InterfaceA
+            CM_Unregister_Device_InterfaceW CM_Unregister_Device_Interface_ExA CM_Unregister_Device_Interface_ExW CM_Unregister_Notification SwDeviceClose
+            SwDeviceCreate SwDeviceGetLifetime SwDeviceInterfacePropertySet SwDeviceInterfaceRegister SwDeviceInterfaceSetState SwDevicePropertySet
+            SwDeviceSetLifetime SwMemFree JsAddRef JsBoolToBoolean JsBooleanToBool JsCallFunction JsCollectGarbage JsConstructObject JsConvertValueToBoolean
+            JsConvertValueToNumber JsConvertValueToObject JsConvertValueToString JsCreateArray JsCreateContext JsCreateError JsCreateExternalObject
+            JsCreateFunction JsCreateObject JsCreateRangeError JsCreateReferenceError JsCreateRuntime JsCreateSyntaxError JsCreateTypeError JsCreateURIError
+            JsDefineProperty JsDeleteIndexedProperty JsDeleteProperty JsDisableRuntimeExecution JsDisposeRuntime JsDoubleToNumber JsEnableRuntimeExecution
+            JsEnumerateHeap JsEquals JsGetAndClearException JsGetCurrentContext JsGetExtensionAllowed JsGetExternalData JsGetFalseValue JsGetGlobalObject
+            JsGetIndexedProperty JsGetNullValue JsGetOwnPropertyDescriptor JsGetOwnPropertyNames JsGetProperty JsGetPropertyIdFromName JsGetPropertyNameFromId
+            JsGetPrototype JsGetRuntime JsGetRuntimeMemoryLimit JsGetRuntimeMemoryUsage JsGetStringLength JsGetTrueValue JsGetUndefinedValue JsGetValueType
+            JsHasException JsHasExternalData JsHasIndexedProperty JsHasProperty JsIdle JsIntToNumber JsIsEnumeratingHeap JsIsRuntimeExecutionDisabled
+            JsNumberToDouble JsParseScript JsParseSerializedScript JsPointerToString JsPreventExtension JsRelease JsRunScript JsRunSerializedScript
+            JsSerializeScript JsSetCurrentContext JsSetException JsSetExternalData JsSetIndexedProperty JsSetProperty JsSetPrototype
+            JsSetRuntimeBeforeCollectCallback JsSetRuntimeMemoryAllocationCallback JsSetRuntimeMemoryLimit JsStartDebugging JsStartProfiling JsStopProfiling
+            JsStrictEquals JsStringToPointer JsValueToVariant JsVariantToValue AddClusterGroupDependency AddClusterGroupDependencyEx AddClusterGroupSetDependency
+            AddClusterGroupSetDependencyEx AddClusterGroupToGroupSetDependency AddClusterGroupToGroupSetDependencyEx AddClusterNode AddClusterNodeEx
+            AddClusterResourceDependency AddClusterResourceDependencyEx AddClusterResourceNode AddClusterResourceNodeEx AddClusterStorageNode
+            AddCrossClusterGroupSetDependency AddResourceToClusterSharedVolumes BackupClusterDatabase CanResourceBeDependent CancelClusterGroupOperation
+            ChangeClusterResourceGroup ChangeClusterResourceGroupEx ChangeClusterResourceGroupEx2 CloseCluster CloseClusterGroup CloseClusterGroupSet
+            CloseClusterNetInterface CloseClusterNetwork CloseClusterNode CloseClusterNotifyPort CloseClusterResource ClusapiSetReasonHandler
+            ClusterAddGroupToAffinityRule ClusterAddGroupToGroupSet ClusterAddGroupToGroupSetWithDomains ClusterAddGroupToGroupSetWithDomainsEx
+            ClusterAffinityRuleControl ClusterCloseEnum ClusterCloseEnumEx ClusterControl ClusterControlEx ClusterCreateAffinityRule ClusterEnum ClusterEnumEx
+            ClusterGetEnumCount ClusterGetEnumCountEx ClusterGroupCloseEnum ClusterGroupCloseEnumEx ClusterGroupControl ClusterGroupControlEx ClusterGroupEnum
+            ClusterGroupEnumEx ClusterGroupGetEnumCount ClusterGroupGetEnumCountEx ClusterGroupOpenEnum ClusterGroupOpenEnumEx ClusterGroupSetCloseEnum
+            ClusterGroupSetControl ClusterGroupSetControlEx ClusterGroupSetEnum ClusterGroupSetGetEnumCount ClusterGroupSetOpenEnum ClusterNetInterfaceCloseEnum
+            ClusterNetInterfaceControl ClusterNetInterfaceControlEx ClusterNetInterfaceEnum ClusterNetInterfaceOpenEnum ClusterNetworkCloseEnum
+            ClusterNetworkControl ClusterNetworkControlEx ClusterNetworkEnum ClusterNetworkGetEnumCount ClusterNetworkOpenEnum ClusterNodeCloseEnum
+            ClusterNodeCloseEnumEx ClusterNodeControl ClusterNodeControlEx ClusterNodeEnum ClusterNodeEnumEx ClusterNodeGetEnumCount ClusterNodeGetEnumCountEx
+            ClusterNodeOpenEnum ClusterNodeOpenEnumEx ClusterNodeReplacement ClusterOpenEnum ClusterOpenEnumEx ClusterRegBatchAddCommand
+            ClusterRegBatchCloseNotification ClusterRegBatchReadCommand ClusterRegCloseBatch ClusterRegCloseBatchEx ClusterRegCloseBatchNotifyPort
+            ClusterRegCloseKey ClusterRegCloseReadBatch ClusterRegCloseReadBatchEx ClusterRegCloseReadBatchReply ClusterRegCreateBatch
+            ClusterRegCreateBatchNotifyPort ClusterRegCreateKey ClusterRegCreateKeyEx ClusterRegCreateReadBatch ClusterRegDeleteKey ClusterRegDeleteKeyEx
+            ClusterRegDeleteValue ClusterRegDeleteValueEx ClusterRegEnumKey ClusterRegEnumValue ClusterRegGetBatchNotification ClusterRegGetKeySecurity
+            ClusterRegOpenKey ClusterRegQueryInfoKey ClusterRegQueryValue ClusterRegReadBatchAddCommand ClusterRegReadBatchReplyNextCommand
+            ClusterRegSetKeySecurity ClusterRegSetKeySecurityEx ClusterRegSetValue ClusterRegSetValueEx ClusterRegSyncDatabase ClusterRemoveAffinityRule
+            ClusterRemoveGroupFromAffinityRule ClusterRemoveGroupFromGroupSet ClusterRemoveGroupFromGroupSetEx ClusterResourceCloseEnum
+            ClusterResourceCloseEnumEx ClusterResourceControl ClusterResourceControlAsUser ClusterResourceControlAsUserEx ClusterResourceControlEx
+            ClusterResourceEnum ClusterResourceEnumEx ClusterResourceGetEnumCount ClusterResourceGetEnumCountEx ClusterResourceOpenEnum ClusterResourceOpenEnumEx
+            ClusterResourceTypeCloseEnum ClusterResourceTypeControl ClusterResourceTypeControlAsUser ClusterResourceTypeControlAsUserEx
+            ClusterResourceTypeControlEx ClusterResourceTypeEnum ClusterResourceTypeGetEnumCount ClusterResourceTypeOpenEnum ClusterSetAccountAccess
+            ClusterSharedVolumeSetSnapshotState ClusterUpgradeFunctionalLevel CreateCluster CreateClusterAvailabilitySet CreateClusterGroup CreateClusterGroupEx
+            CreateClusterGroupSet CreateClusterNameAccount CreateClusterNotifyPort CreateClusterNotifyPortV2 CreateClusterResource CreateClusterResourceEx
+            CreateClusterResourceType CreateClusterResourceTypeEx DeleteClusterGroup DeleteClusterGroupEx DeleteClusterGroupSet DeleteClusterGroupSetEx
+            DeleteClusterResource DeleteClusterResourceEx DeleteClusterResourceType DeleteClusterResourceTypeEx DestroyCluster DestroyClusterGroup
+            DestroyClusterGroupEx DetermineCNOResTypeFromCluster DetermineCNOResTypeFromNodelist DetermineClusterCloudTypeFromCluster
+            DetermineClusterCloudTypeFromNodelist EvictClusterNode EvictClusterNodeEx EvictClusterNodeEx2 FailClusterResource FailClusterResourceEx
+            GetClusterFromGroup GetClusterFromNetInterface GetClusterFromNetwork GetClusterFromNode GetClusterFromResource GetClusterGroupKey
+            GetClusterGroupState GetClusterInformation GetClusterKey GetClusterNetInterface GetClusterNetInterfaceKey GetClusterNetInterfaceState
+            GetClusterNetworkId GetClusterNetworkKey GetClusterNetworkState GetClusterNodeId GetClusterNodeKey GetClusterNodeState GetClusterNotify
+            GetClusterNotifyV2 GetClusterQuorumResource GetClusterResourceDependencyExpression GetClusterResourceKey GetClusterResourceNetworkName
+            GetClusterResourceState GetClusterResourceTypeKey GetNodeCloudTypeDW GetNodeClusterState GetNotifyEventHandle IsFileOnClusterSharedVolume
+            MoveClusterGroup MoveClusterGroupEx MoveClusterGroupEx2 OfflineClusterGroup OfflineClusterGroupEx OfflineClusterGroupEx2 OfflineClusterResource
+            OfflineClusterResourceEx OfflineClusterResourceEx2 OnlineClusterGroup OnlineClusterGroupEx OnlineClusterGroupEx2 OnlineClusterResource
+            OnlineClusterResourceEx OnlineClusterResourceEx2 OpenCluster OpenClusterEx OpenClusterGroup OpenClusterGroupEx OpenClusterGroupSet
+            OpenClusterNetInterface OpenClusterNetInterfaceEx OpenClusterNetwork OpenClusterNetworkEx OpenClusterNode OpenClusterNodeById OpenClusterNodeEx
+            OpenClusterResource OpenClusterResourceEx PauseClusterNode PauseClusterNodeEx PauseClusterNodeEx2 RegisterClusterNotify RegisterClusterNotifyV2
+            RegisterClusterResourceTypeNotifyV2 RemoveClusterGroupDependency RemoveClusterGroupDependencyEx RemoveClusterGroupSetDependency
+            RemoveClusterGroupSetDependencyEx RemoveClusterGroupToGroupSetDependency RemoveClusterGroupToGroupSetDependencyEx RemoveClusterNameAccount
+            RemoveClusterResourceDependency RemoveClusterResourceDependencyEx RemoveClusterResourceNode RemoveClusterResourceNodeEx RemoveClusterStorageNode
+            RemoveCrossClusterGroupSetDependency RemoveResourceFromClusterSharedVolumes RepairClusterNameAccount RestartClusterResource RestartClusterResourceEx
+            RestoreClusterDatabase ResumeClusterNode ResumeClusterNodeEx ResumeClusterNodeEx2 SetClusterGroupName SetClusterGroupNameEx SetClusterGroupNodeList
+            SetClusterGroupNodeListEx SetClusterGroupSetDependencyExpression SetClusterGroupSetDependencyExpressionEx SetClusterName SetClusterNameEx
+            SetClusterNetworkName SetClusterNetworkNameEx SetClusterNetworkPriorityOrder SetClusterQuorumResource SetClusterQuorumResourceEx
+            SetClusterResourceDependencyExpression SetClusterResourceName SetClusterResourceNameEx SetClusterServiceAccountPassword SetGroupDependencyExpression
+            SetGroupDependencyExpressionEx CryptGetObjectUrl CryptInstallCancelRetrieval CryptRetrieveObjectByUrlA CryptRetrieveObjectByUrlW
+            CryptUninstallCancelRetrieval DCIBeginAccess DCICloseProvider DCICreateOffscreen DCICreateOverlay DCICreatePrimary DCIDestroy DCIDraw DCIEndAccess
+            DCIEnum DCIOpenProvider DCISetClipList DCISetDestination DCISetSrcDestClip GetDCRegionData GetWindowRegionData WinWatchClose WinWatchDidStatusChange
+            WinWatchGetClipList WinWatchNotify WinWatchOpen CreateDeviceAccessInstance MFCreateVideoMixer MFCreateVideoMixerAndPresenter MFCreateVideoPresenter
+            MFCreateVideoSampleAllocator MFCreateVideoSampleFromSurface MFGetPlaneSize MFIsFormatYUV AddERExcludedApplicationA AddERExcludedApplicationW
+            ReportFault WerReportHang FwpmCalloutAdd0 FwpmCalloutCreateEnumHandle0 FwpmCalloutDeleteById0 FwpmCalloutDeleteByKey0 FwpmCalloutDestroyEnumHandle0
+            FwpmCalloutEnum0 FwpmCalloutGetById0 FwpmCalloutGetByKey0 FwpmCalloutGetSecurityInfoByKey0 FwpmCalloutSetSecurityInfoByKey0
+            FwpmCalloutSubscribeChanges0 FwpmCalloutSubscriptionsGet0 FwpmCalloutUnsubscribeChanges0 FwpmConnectionCreateEnumHandle0
+            FwpmConnectionDestroyEnumHandle0 FwpmConnectionEnum0 FwpmConnectionGetById0 FwpmConnectionGetSecurityInfo0 FwpmConnectionPolicyAdd0
+            FwpmConnectionPolicyDeleteByKey0 FwpmConnectionSetSecurityInfo0 FwpmConnectionSubscribe0 FwpmConnectionUnsubscribe0 FwpmDynamicKeywordSubscribe0
+            FwpmDynamicKeywordUnsubscribe0 FwpmEngineClose0 FwpmEngineGetOption0 FwpmEngineGetSecurityInfo0 FwpmEngineOpen0 FwpmEngineSetOption0
+            FwpmEngineSetSecurityInfo0 FwpmFilterAdd0 FwpmFilterCreateEnumHandle0 FwpmFilterDeleteById0 FwpmFilterDeleteByKey0 FwpmFilterDestroyEnumHandle0
+            FwpmFilterEnum0 FwpmFilterGetById0 FwpmFilterGetByKey0 FwpmFilterGetSecurityInfoByKey0 FwpmFilterSetSecurityInfoByKey0 FwpmFilterSubscribeChanges0
+            FwpmFilterSubscriptionsGet0 FwpmFilterUnsubscribeChanges0 FwpmFreeMemory0 FwpmGetAppIdFromFileName0 FwpmIPsecTunnelAdd0 FwpmIPsecTunnelAdd1
+            FwpmIPsecTunnelAdd2 FwpmIPsecTunnelAdd3 FwpmIPsecTunnelDeleteByKey0 FwpmLayerCreateEnumHandle0 FwpmLayerDestroyEnumHandle0 FwpmLayerEnum0
+            FwpmLayerGetById0 FwpmLayerGetByKey0 FwpmLayerGetSecurityInfoByKey0 FwpmLayerSetSecurityInfoByKey0 FwpmNetEventCreateEnumHandle0
+            FwpmNetEventDestroyEnumHandle0 FwpmNetEventEnum0 FwpmNetEventEnum1 FwpmNetEventEnum2 FwpmNetEventEnum3 FwpmNetEventEnum4 FwpmNetEventEnum5
+            FwpmNetEventSubscribe0 FwpmNetEventSubscribe1 FwpmNetEventSubscribe2 FwpmNetEventSubscribe3 FwpmNetEventSubscribe4 FwpmNetEventSubscriptionsGet0
+            FwpmNetEventUnsubscribe0 FwpmNetEventsGetSecurityInfo0 FwpmNetEventsSetSecurityInfo0 FwpmProviderAdd0 FwpmProviderContextAdd0 FwpmProviderContextAdd1
+            FwpmProviderContextAdd2 FwpmProviderContextAdd3 FwpmProviderContextCreateEnumHandle0 FwpmProviderContextDeleteById0 FwpmProviderContextDeleteByKey0
+            FwpmProviderContextDestroyEnumHandle0 FwpmProviderContextEnum0 FwpmProviderContextEnum1 FwpmProviderContextEnum2 FwpmProviderContextEnum3
+            FwpmProviderContextGetById0 FwpmProviderContextGetById1 FwpmProviderContextGetById2 FwpmProviderContextGetById3 FwpmProviderContextGetByKey0
+            FwpmProviderContextGetByKey1 FwpmProviderContextGetByKey2 FwpmProviderContextGetByKey3 FwpmProviderContextGetSecurityInfoByKey0
+            FwpmProviderContextSetSecurityInfoByKey0 FwpmProviderContextSubscribeChanges0 FwpmProviderContextSubscriptionsGet0
+            FwpmProviderContextUnsubscribeChanges0 FwpmProviderCreateEnumHandle0 FwpmProviderDeleteByKey0 FwpmProviderDestroyEnumHandle0 FwpmProviderEnum0
+            FwpmProviderGetByKey0 FwpmProviderGetSecurityInfoByKey0 FwpmProviderSetSecurityInfoByKey0 FwpmProviderSubscribeChanges0 FwpmProviderSubscriptionsGet0
+            FwpmProviderUnsubscribeChanges0 FwpmSessionCreateEnumHandle0 FwpmSessionDestroyEnumHandle0 FwpmSessionEnum0 FwpmSubLayerAdd0
+            FwpmSubLayerCreateEnumHandle0 FwpmSubLayerDeleteByKey0 FwpmSubLayerDestroyEnumHandle0 FwpmSubLayerEnum0 FwpmSubLayerGetByKey0
+            FwpmSubLayerGetSecurityInfoByKey0 FwpmSubLayerSetSecurityInfoByKey0 FwpmSubLayerSubscribeChanges0 FwpmSubLayerSubscriptionsGet0
+            FwpmSubLayerUnsubscribeChanges0 FwpmSystemPortsGet0 FwpmSystemPortsSubscribe0 FwpmSystemPortsUnsubscribe0 FwpmTransactionAbort0 FwpmTransactionBegin0
+            FwpmTransactionCommit0 FwpmvSwitchEventSubscribe0 FwpmvSwitchEventUnsubscribe0 FwpmvSwitchEventsGetSecurityInfo0 FwpmvSwitchEventsSetSecurityInfo0
+            IPsecDospGetSecurityInfo0 IPsecDospGetStatistics0 IPsecDospSetSecurityInfo0 IPsecDospStateCreateEnumHandle0 IPsecDospStateDestroyEnumHandle0
+            IPsecDospStateEnum0 IPsecGetStatistics0 IPsecGetStatistics1 IPsecKeyManagerAddAndRegister0 IPsecKeyManagerGetSecurityInfoByKey0
+            IPsecKeyManagerSetSecurityInfoByKey0 IPsecKeyManagerUnregisterAndDelete0 IPsecKeyManagersGet0 IPsecSaContextAddInbound0 IPsecSaContextAddInbound1
+            IPsecSaContextAddOutbound0 IPsecSaContextAddOutbound1 IPsecSaContextCreate0 IPsecSaContextCreate1 IPsecSaContextCreateEnumHandle0
+            IPsecSaContextDeleteById0 IPsecSaContextDestroyEnumHandle0 IPsecSaContextEnum0 IPsecSaContextEnum1 IPsecSaContextExpire0 IPsecSaContextGetById0
+            IPsecSaContextGetById1 IPsecSaContextGetSpi0 IPsecSaContextGetSpi1 IPsecSaContextSetSpi0 IPsecSaContextSubscribe0 IPsecSaContextSubscriptionsGet0
+            IPsecSaContextUnsubscribe0 IPsecSaContextUpdate0 IPsecSaCreateEnumHandle0 IPsecSaDbGetSecurityInfo0 IPsecSaDbSetSecurityInfo0
+            IPsecSaDestroyEnumHandle0 IPsecSaEnum0 IPsecSaEnum1 IkeextGetStatistics0 IkeextGetStatistics1 IkeextSaCreateEnumHandle0 IkeextSaDbGetSecurityInfo0
+            IkeextSaDbSetSecurityInfo0 IkeextSaDeleteById0 IkeextSaDestroyEnumHandle0 IkeextSaEnum0 IkeextSaEnum1 IkeextSaEnum2 IkeextSaGetById0 IkeextSaGetById1
+            IkeextSaGetById2 WSADeleteSocketPeerTargetName WSAImpersonateSocketPeer WSAQuerySocketSecurity WSARevertImpersonation WSASetSocketPeerTargetName
+            WSASetSocketSecurity CanSendToFaxRecipient SendToFaxRecipient HlinkClone HlinkCreateBrowseContext HlinkCreateExtensionServices HlinkCreateFromData
+            HlinkCreateFromMoniker HlinkCreateFromString HlinkCreateShortcut HlinkCreateShortcutFromMoniker HlinkCreateShortcutFromString
+            HlinkGetSpecialReference HlinkGetValueFromParams HlinkIsShortcut HlinkNavigate HlinkNavigateToStringReference HlinkOnNavigate HlinkOnRenameDocument
+            HlinkParseDisplayName HlinkPreprocessMoniker HlinkQueryCreateFromData HlinkResolveMonikerForData HlinkResolveShortcut HlinkResolveShortcutToMoniker
+            HlinkResolveShortcutToString HlinkResolveStringForData HlinkSetSpecialReference HlinkTranslateURL HlinkUpdateStackItem OleSaveToStreamEx
+            ImmAssociateContext ImmAssociateContextEx ImmConfigureIMEA ImmConfigureIMEW ImmCreateContext ImmCreateIMCC ImmCreateSoftKeyboard ImmDestroyContext
+            ImmDestroyIMCC ImmDestroySoftKeyboard ImmDisableIME ImmDisableLegacyIME ImmDisableTextFrameService ImmEnumInputContext ImmEnumRegisterWordA
+            ImmEnumRegisterWordW ImmEscapeA ImmEscapeW ImmGenerateMessage ImmGetCandidateListA ImmGetCandidateListCountA ImmGetCandidateListCountW
+            ImmGetCandidateListW ImmGetCandidateWindow ImmGetCompositionFontA ImmGetCompositionFontW ImmGetCompositionStringA ImmGetCompositionStringW
+            ImmGetCompositionWindow ImmGetContext ImmGetConversionListA ImmGetConversionListW ImmGetConversionStatus ImmGetDefaultIMEWnd ImmGetDescriptionA
+            ImmGetDescriptionW ImmGetGuideLineA ImmGetGuideLineW ImmGetHotKey ImmGetIMCCLockCount ImmGetIMCCSize ImmGetIMCLockCount ImmGetIMEFileNameA
+            ImmGetIMEFileNameW ImmGetImeMenuItemsA ImmGetImeMenuItemsW ImmGetOpenStatus ImmGetProperty ImmGetRegisterWordStyleA ImmGetRegisterWordStyleW
+            ImmGetStatusWindowPos ImmGetVirtualKey ImmInstallIMEA ImmInstallIMEW ImmIsIME ImmIsUIMessageA ImmIsUIMessageW ImmLockIMC ImmLockIMCC ImmNotifyIME
+            ImmReSizeIMCC ImmRegisterWordA ImmRegisterWordW ImmReleaseContext ImmRequestMessageA ImmRequestMessageW ImmSetCandidateWindow ImmSetCompositionFontA
+            ImmSetCompositionFontW ImmSetCompositionStringA ImmSetCompositionStringW ImmSetCompositionWindow ImmSetConversionStatus ImmSetHotKey ImmSetOpenStatus
+            ImmSetStatusWindowPos ImmShowSoftKeyboard ImmSimulateHotKey ImmUnlockIMC ImmUnlockIMCC ImmUnregisterWordA ImmUnregisterWordW
+            BackupPerfRegistryToFileW InstallPerfDllA InstallPerfDllW LoadPerfCounterTextStringsA LoadPerfCounterTextStringsW RestorePerfRegistryFromFileW
+            SetServiceAsTrustedA SetServiceAsTrustedW UnloadPerfCounterTextStringsA UnloadPerfCounterTextStringsW UpdatePerfNameFilesA UpdatePerfNameFilesW
+            CreateNamedPropertyStore MFCreate3GPMediaSink MFCreateAC3MediaSink MFCreateADTSMediaSink MFCreateASFContentInfo MFCreateASFIndexer
+            MFCreateASFIndexerByteStream MFCreateASFMediaSink MFCreateASFMediaSinkActivate MFCreateASFMultiplexer MFCreateASFProfile
+            MFCreateASFProfileFromPresentationDescriptor MFCreateASFSplitter MFCreateASFStreamSelector MFCreateASFStreamingMediaSink
+            MFCreateASFStreamingMediaSinkActivate MFCreateAggregateSource MFCreateAudioRenderer MFCreateAudioRendererActivate MFCreateCredentialCache
+            MFCreateDeviceSource MFCreateDeviceSourceActivate MFCreateEncryptedMediaExtensionsStoreActivate MFCreateFMPEG4MediaSink MFCreateMP3MediaSink
+            MFCreateMPEG4MediaSink MFCreateMediaSession MFCreateMuxSink MFCreateNetSchemePlugin MFCreatePMPMediaSession MFCreatePMPServer
+            MFCreatePresentationClock MFCreatePresentationDescriptorFromASFProfile MFCreateProtectedEnvironmentAccess MFCreateProxyLocator
+            MFCreateRemoteDesktopPlugin MFCreateSampleCopierMFT MFCreateSampleGrabberSinkActivate MFCreateSequencerSegmentOffset MFCreateSequencerSource
+            MFCreateSimpleTypeHandler MFCreateStandardQualityManager MFCreateTopoLoader MFCreateTopology MFCreateTopologyNode MFCreateTranscodeProfile
+            MFCreateTranscodeSinkActivate MFCreateTranscodeTopology MFCreateTranscodeTopologyFromByteStream MFCreateVideoRenderer MFCreateVideoRendererActivate
+            MFCreateWMAEncoderActivate MFCreateWMVEncoderActivate MFEnumDeviceSources MFGetLocalId MFGetService MFGetSystemId MFGetTopoNodeCurrentType
+            MFLoadSignedLibrary MFRequireProtectedEnvironment MFShutdownObject MFTranscodeGetAudioOutputAvailableTypes CreatePropertyStore MFAddPeriodicCallback
+            MFAllocateSerialWorkQueue MFAllocateWorkQueue MFAllocateWorkQueueEx MFAverageTimePerFrameToFrameRate MFBeginCreateFile
+            MFBeginRegisterWorkQueueWithMMCSS MFBeginRegisterWorkQueueWithMMCSSEx MFBeginUnregisterWorkQueueWithMMCSS MFCalculateBitmapImageSize
+            MFCalculateImageSize MFCancelCreateFile MFCancelWorkItem MFCombineSamples MFCompareFullToPartialMediaType MFConvertColorInfoFromDXVA
+            MFConvertColorInfoToDXVA MFConvertFromFP16Array MFConvertToFP16Array MFCopyImage MFCreate2DMediaBuffer MFCreateAMMediaTypeFromMFMediaType
+            MFCreateAlignedMemoryBuffer MFCreateAsyncResult MFCreateAttributes MFCreateAudioMediaType MFCreateCollection MFCreateContentDecryptorContext
+            MFCreateContentProtectionDevice MFCreateD3D12SynchronizationObject MFCreateDXGICrossAdapterBuffer MFCreateDXGIDeviceManager MFCreateDXGISurfaceBuffer
+            MFCreateDXSurfaceBuffer MFCreateEventQueue MFCreateFile MFCreateLegacyMediaBufferOnMFMediaBuffer MFCreateMFByteStreamOnStream
+            MFCreateMFByteStreamOnStreamEx MFCreateMFByteStreamWrapper MFCreateMFVideoFormatFromMFMediaType MFCreateMediaBufferFromMediaType
+            MFCreateMediaBufferWrapper MFCreateMediaEvent MFCreateMediaExtensionActivate MFCreateMediaType MFCreateMediaTypeFromProperties
+            MFCreateMediaTypeFromRepresentation MFCreateMemoryBuffer MFCreateMuxStreamAttributes MFCreateMuxStreamMediaType MFCreateMuxStreamSample
+            MFCreatePresentationDescriptor MFCreatePropertiesFromMediaType MFCreateSample MFCreateSourceResolver MFCreateStreamDescriptor
+            MFCreateStreamOnMFByteStream MFCreateStreamOnMFByteStreamEx MFCreateSystemTimeSource MFCreateTempFile MFCreateTrackedSample MFCreateTransformActivate
+            MFCreateVideoMediaType MFCreateVideoMediaTypeFromBitMapInfoHeader MFCreateVideoMediaTypeFromBitMapInfoHeaderEx MFCreateVideoMediaTypeFromSubtype
+            MFCreateVideoSampleAllocatorEx MFCreateWICBitmapBuffer MFCreateWaveFormatExFromMFMediaType MFDeserializeAttributesFromStream
+            MFDeserializePresentationDescriptor MFEndCreateFile MFEndRegisterWorkQueueWithMMCSS MFEndUnregisterWorkQueueWithMMCSS
+            MFFrameRateToAverageTimePerFrame MFGetAttributesAsBlob MFGetAttributesAsBlobSize MFGetContentProtectionSystemCLSID MFGetDXGIDeviceManageMode
+            MFGetMFTMerit MFGetPluginControl MFGetStrideForBitmapInfoHeader MFGetSupportedMimeTypes MFGetSupportedSchemes MFGetSystemTime MFGetTimerPeriodicity
+            MFGetUncompressedVideoFormat MFGetWorkQueueMMCSSClass MFGetWorkQueueMMCSSPriority MFGetWorkQueueMMCSSTaskId MFHeapAlloc MFHeapFree
+            MFInitAMMediaTypeFromMFMediaType MFInitAttributesFromBlob MFInitMediaTypeFromAMMediaType MFInitMediaTypeFromMFVideoFormat
+            MFInitMediaTypeFromMPEG1VideoInfo MFInitMediaTypeFromMPEG2VideoInfo MFInitMediaTypeFromVideoInfoHeader MFInitMediaTypeFromVideoInfoHeader2
+            MFInitMediaTypeFromWaveFormatEx MFInitVideoFormat MFInitVideoFormat_RGB MFInvokeCallback MFIsContentProtectionDeviceSupported MFLockDXGIDeviceManager
+            MFLockPlatform MFLockSharedWorkQueue MFLockWorkQueue MFMapDX9FormatToDXGIFormat MFMapDXGIFormatToDX9Format MFPutWaitingWorkItem MFPutWorkItem
+            MFPutWorkItem2 MFPutWorkItemEx MFPutWorkItemEx2 MFRegisterLocalByteStreamHandler MFRegisterLocalSchemeHandler MFRegisterPlatformWithMMCSS
+            MFRemovePeriodicCallback MFScheduleWorkItem MFScheduleWorkItemEx MFSerializeAttributesToStream MFSerializePresentationDescriptor MFShutdown
+            MFSplitSample MFStartup MFTEnum MFTEnum2 MFTEnumEx MFTGetInfo MFTRegister MFTRegisterLocal MFTRegisterLocalByCLSID MFTUnregister MFTUnregisterLocal
+            MFTUnregisterLocalByCLSID MFUnlockDXGIDeviceManager MFUnlockPlatform MFUnlockWorkQueue MFUnregisterPlatformFromMMCSS MFUnwrapMediaType
+            MFValidateMediaTypeSize MFWrapMediaType MFllMulDiv MFCreateCameraControlMonitor MFCreateCameraOcclusionStateMonitor MFCreateRelativePanelWatcher
+            MFCreateSensorActivityMonitor MFCreateSensorGroup MFCreateSensorProfile MFCreateSensorProfileCollection MFCreateSensorStream MFCreateVirtualCamera
+            MFIsVirtualCameraTypeSupported ActivateAudioInterfaceAsync MQADsPathToFormatName MQBeginTransaction MQCloseCursor MQCloseQueue MQCreateCursor
+            MQCreateQueue MQDeleteQueue MQFreeMemory MQFreeSecurityContext MQGetMachineProperties MQGetOverlappedResult MQGetPrivateComputerInformation
+            MQGetQueueProperties MQGetQueueSecurity MQGetSecurityContext MQGetSecurityContextEx MQHandleToFormatName MQInstanceToFormatName MQLocateBegin
+            MQLocateEnd MQLocateNext MQMarkMessageRejected MQMgmtAction MQMgmtGetInfo MQMoveMessage MQOpenQueue MQPathNameToFormatName MQPurgeQueue
+            MQReceiveMessage MQReceiveMessageByLookupId MQRegisterCertificate MQSendMessage MQSetQueueProperties MQSetQueueSecurity AllJoynAcceptBusConnection
+            AllJoynCloseBusHandle AllJoynConnectToBus AllJoynCreateBus AllJoynEnumEvents AllJoynEventSelect AllJoynReceiveFromBus AllJoynSendToBus QCC_StatusText
+            alljoyn_aboutdata_create alljoyn_aboutdata_create_empty alljoyn_aboutdata_create_full alljoyn_aboutdata_createfrommsgarg
+            alljoyn_aboutdata_createfromxml alljoyn_aboutdata_destroy alljoyn_aboutdata_getaboutdata alljoyn_aboutdata_getajsoftwareversion
+            alljoyn_aboutdata_getannouncedaboutdata alljoyn_aboutdata_getappid alljoyn_aboutdata_getappname alljoyn_aboutdata_getdateofmanufacture
+            alljoyn_aboutdata_getdefaultlanguage alljoyn_aboutdata_getdescription alljoyn_aboutdata_getdeviceid alljoyn_aboutdata_getdevicename
+            alljoyn_aboutdata_getfield alljoyn_aboutdata_getfields alljoyn_aboutdata_getfieldsignature alljoyn_aboutdata_gethardwareversion
+            alljoyn_aboutdata_getmanufacturer alljoyn_aboutdata_getmodelnumber alljoyn_aboutdata_getsoftwareversion alljoyn_aboutdata_getsupportedlanguages
+            alljoyn_aboutdata_getsupporturl alljoyn_aboutdata_isfieldannounced alljoyn_aboutdata_isfieldlocalized alljoyn_aboutdata_isfieldrequired
+            alljoyn_aboutdata_isvalid alljoyn_aboutdata_setappid alljoyn_aboutdata_setappid_fromstring alljoyn_aboutdata_setappname
+            alljoyn_aboutdata_setdateofmanufacture alljoyn_aboutdata_setdefaultlanguage alljoyn_aboutdata_setdescription alljoyn_aboutdata_setdeviceid
+            alljoyn_aboutdata_setdevicename alljoyn_aboutdata_setfield alljoyn_aboutdata_sethardwareversion alljoyn_aboutdata_setmanufacturer
+            alljoyn_aboutdata_setmodelnumber alljoyn_aboutdata_setsoftwareversion alljoyn_aboutdata_setsupportedlanguage alljoyn_aboutdata_setsupporturl
+            alljoyn_aboutdatalistener_create alljoyn_aboutdatalistener_destroy alljoyn_abouticon_clear alljoyn_abouticon_create alljoyn_abouticon_destroy
+            alljoyn_abouticon_getcontent alljoyn_abouticon_geturl alljoyn_abouticon_setcontent alljoyn_abouticon_setcontent_frommsgarg alljoyn_abouticon_seturl
+            alljoyn_abouticonobj_create alljoyn_abouticonobj_destroy alljoyn_abouticonproxy_create alljoyn_abouticonproxy_destroy alljoyn_abouticonproxy_geticon
+            alljoyn_abouticonproxy_getversion alljoyn_aboutlistener_create alljoyn_aboutlistener_destroy alljoyn_aboutobj_announce
+            alljoyn_aboutobj_announce_using_datalistener alljoyn_aboutobj_create alljoyn_aboutobj_destroy alljoyn_aboutobj_unannounce
+            alljoyn_aboutobjectdescription_clear alljoyn_aboutobjectdescription_create alljoyn_aboutobjectdescription_create_full
+            alljoyn_aboutobjectdescription_createfrommsgarg alljoyn_aboutobjectdescription_destroy alljoyn_aboutobjectdescription_getinterfacepaths
+            alljoyn_aboutobjectdescription_getinterfaces alljoyn_aboutobjectdescription_getmsgarg alljoyn_aboutobjectdescription_getpaths
+            alljoyn_aboutobjectdescription_hasinterface alljoyn_aboutobjectdescription_hasinterfaceatpath alljoyn_aboutobjectdescription_haspath
+            alljoyn_aboutproxy_create alljoyn_aboutproxy_destroy alljoyn_aboutproxy_getaboutdata alljoyn_aboutproxy_getobjectdescription
+            alljoyn_aboutproxy_getversion alljoyn_applicationstatelistener_create alljoyn_applicationstatelistener_destroy alljoyn_authlistener_create
+            alljoyn_authlistener_destroy alljoyn_authlistener_requestcredentialsresponse alljoyn_authlistener_setsharedsecret
+            alljoyn_authlistener_verifycredentialsresponse alljoyn_authlistenerasync_create alljoyn_authlistenerasync_destroy alljoyn_autopinger_adddestination
+            alljoyn_autopinger_addpinggroup alljoyn_autopinger_create alljoyn_autopinger_destroy alljoyn_autopinger_pause alljoyn_autopinger_removedestination
+            alljoyn_autopinger_removepinggroup alljoyn_autopinger_resume alljoyn_autopinger_setpinginterval alljoyn_busattachment_addlogonentry
+            alljoyn_busattachment_addmatch alljoyn_busattachment_advertisename alljoyn_busattachment_bindsessionport alljoyn_busattachment_canceladvertisename
+            alljoyn_busattachment_cancelfindadvertisedname alljoyn_busattachment_cancelfindadvertisednamebytransport
+            alljoyn_busattachment_cancelwhoimplements_interface alljoyn_busattachment_cancelwhoimplements_interfaces alljoyn_busattachment_clearkeys
+            alljoyn_busattachment_clearkeystore alljoyn_busattachment_connect alljoyn_busattachment_create alljoyn_busattachment_create_concurrency
+            alljoyn_busattachment_createinterface alljoyn_busattachment_createinterface_secure alljoyn_busattachment_createinterfacesfromxml
+            alljoyn_busattachment_deletedefaultkeystore alljoyn_busattachment_deleteinterface alljoyn_busattachment_destroy alljoyn_busattachment_disconnect
+            alljoyn_busattachment_enableconcurrentcallbacks alljoyn_busattachment_enablepeersecurity
+            alljoyn_busattachment_enablepeersecuritywithpermissionconfigurationlistener alljoyn_busattachment_findadvertisedname
+            alljoyn_busattachment_findadvertisednamebytransport alljoyn_busattachment_getalljoyndebugobj alljoyn_busattachment_getalljoynproxyobj
+            alljoyn_busattachment_getconcurrency alljoyn_busattachment_getconnectspec alljoyn_busattachment_getdbusproxyobj
+            alljoyn_busattachment_getglobalguidstring alljoyn_busattachment_getinterface alljoyn_busattachment_getinterfaces
+            alljoyn_busattachment_getkeyexpiration alljoyn_busattachment_getpeerguid alljoyn_busattachment_getpermissionconfigurator
+            alljoyn_busattachment_gettimestamp alljoyn_busattachment_getuniquename alljoyn_busattachment_isconnected alljoyn_busattachment_ispeersecurityenabled
+            alljoyn_busattachment_isstarted alljoyn_busattachment_isstopping alljoyn_busattachment_join alljoyn_busattachment_joinsession
+            alljoyn_busattachment_joinsessionasync alljoyn_busattachment_leavesession alljoyn_busattachment_namehasowner alljoyn_busattachment_ping
+            alljoyn_busattachment_registeraboutlistener alljoyn_busattachment_registerapplicationstatelistener alljoyn_busattachment_registerbuslistener
+            alljoyn_busattachment_registerbusobject alljoyn_busattachment_registerbusobject_secure alljoyn_busattachment_registerkeystorelistener
+            alljoyn_busattachment_registersignalhandler alljoyn_busattachment_registersignalhandlerwithrule alljoyn_busattachment_releasename
+            alljoyn_busattachment_reloadkeystore alljoyn_busattachment_removematch alljoyn_busattachment_removesessionmember alljoyn_busattachment_requestname
+            alljoyn_busattachment_secureconnection alljoyn_busattachment_secureconnectionasync alljoyn_busattachment_setdaemondebug
+            alljoyn_busattachment_setkeyexpiration alljoyn_busattachment_setlinktimeout alljoyn_busattachment_setlinktimeoutasync
+            alljoyn_busattachment_setsessionlistener alljoyn_busattachment_start alljoyn_busattachment_stop alljoyn_busattachment_unbindsessionport
+            alljoyn_busattachment_unregisteraboutlistener alljoyn_busattachment_unregisterallaboutlisteners alljoyn_busattachment_unregisterallhandlers
+            alljoyn_busattachment_unregisterapplicationstatelistener alljoyn_busattachment_unregisterbuslistener alljoyn_busattachment_unregisterbusobject
+            alljoyn_busattachment_unregistersignalhandler alljoyn_busattachment_unregistersignalhandlerwithrule alljoyn_busattachment_whoimplements_interface
+            alljoyn_busattachment_whoimplements_interfaces alljoyn_buslistener_create alljoyn_buslistener_destroy alljoyn_busobject_addinterface
+            alljoyn_busobject_addinterface_announced alljoyn_busobject_addmethodhandler alljoyn_busobject_addmethodhandlers
+            alljoyn_busobject_cancelsessionlessmessage alljoyn_busobject_cancelsessionlessmessage_serial alljoyn_busobject_create alljoyn_busobject_destroy
+            alljoyn_busobject_emitpropertieschanged alljoyn_busobject_emitpropertychanged alljoyn_busobject_getannouncedinterfacenames
+            alljoyn_busobject_getbusattachment alljoyn_busobject_getname alljoyn_busobject_getpath alljoyn_busobject_issecure alljoyn_busobject_methodreply_args
+            alljoyn_busobject_methodreply_err alljoyn_busobject_methodreply_status alljoyn_busobject_setannounceflag alljoyn_busobject_signal
+            alljoyn_credentials_clear alljoyn_credentials_create alljoyn_credentials_destroy alljoyn_credentials_getcertchain alljoyn_credentials_getexpiration
+            alljoyn_credentials_getlogonentry alljoyn_credentials_getpassword alljoyn_credentials_getprivateKey alljoyn_credentials_getusername
+            alljoyn_credentials_isset alljoyn_credentials_setcertchain alljoyn_credentials_setexpiration alljoyn_credentials_setlogonentry
+            alljoyn_credentials_setpassword alljoyn_credentials_setprivatekey alljoyn_credentials_setusername alljoyn_getbuildinfo alljoyn_getnumericversion
+            alljoyn_getversion alljoyn_init alljoyn_interfacedescription_activate alljoyn_interfacedescription_addannotation
+            alljoyn_interfacedescription_addargannotation alljoyn_interfacedescription_addmember alljoyn_interfacedescription_addmemberannotation
+            alljoyn_interfacedescription_addmethod alljoyn_interfacedescription_addproperty alljoyn_interfacedescription_addpropertyannotation
+            alljoyn_interfacedescription_addsignal alljoyn_interfacedescription_eql alljoyn_interfacedescription_getannotation
+            alljoyn_interfacedescription_getannotationatindex alljoyn_interfacedescription_getannotationscount
+            alljoyn_interfacedescription_getargdescriptionforlanguage alljoyn_interfacedescription_getdescriptionforlanguage
+            alljoyn_interfacedescription_getdescriptionlanguages alljoyn_interfacedescription_getdescriptionlanguages2
+            alljoyn_interfacedescription_getdescriptiontranslationcallback alljoyn_interfacedescription_getmember
+            alljoyn_interfacedescription_getmemberannotation alljoyn_interfacedescription_getmemberargannotation
+            alljoyn_interfacedescription_getmemberdescriptionforlanguage alljoyn_interfacedescription_getmembers alljoyn_interfacedescription_getmethod
+            alljoyn_interfacedescription_getname alljoyn_interfacedescription_getproperties alljoyn_interfacedescription_getproperty
+            alljoyn_interfacedescription_getpropertyannotation alljoyn_interfacedescription_getpropertydescriptionforlanguage
+            alljoyn_interfacedescription_getsecuritypolicy alljoyn_interfacedescription_getsignal alljoyn_interfacedescription_hasdescription
+            alljoyn_interfacedescription_hasmember alljoyn_interfacedescription_hasproperties alljoyn_interfacedescription_hasproperty
+            alljoyn_interfacedescription_introspect alljoyn_interfacedescription_issecure alljoyn_interfacedescription_member_eql
+            alljoyn_interfacedescription_member_getannotation alljoyn_interfacedescription_member_getannotationatindex
+            alljoyn_interfacedescription_member_getannotationscount alljoyn_interfacedescription_member_getargannotation
+            alljoyn_interfacedescription_member_getargannotationatindex alljoyn_interfacedescription_member_getargannotationscount
+            alljoyn_interfacedescription_property_eql alljoyn_interfacedescription_property_getannotation
+            alljoyn_interfacedescription_property_getannotationatindex alljoyn_interfacedescription_property_getannotationscount
+            alljoyn_interfacedescription_setargdescription alljoyn_interfacedescription_setargdescriptionforlanguage alljoyn_interfacedescription_setdescription
+            alljoyn_interfacedescription_setdescriptionforlanguage alljoyn_interfacedescription_setdescriptionlanguage
+            alljoyn_interfacedescription_setdescriptiontranslationcallback alljoyn_interfacedescription_setmemberdescription
+            alljoyn_interfacedescription_setmemberdescriptionforlanguage alljoyn_interfacedescription_setpropertydescription
+            alljoyn_interfacedescription_setpropertydescriptionforlanguage alljoyn_keystorelistener_create alljoyn_keystorelistener_destroy
+            alljoyn_keystorelistener_getkeys alljoyn_keystorelistener_putkeys alljoyn_keystorelistener_with_synchronization_create alljoyn_message_create
+            alljoyn_message_description alljoyn_message_destroy alljoyn_message_eql alljoyn_message_getarg alljoyn_message_getargs
+            alljoyn_message_getauthmechanism alljoyn_message_getcallserial alljoyn_message_getcompressiontoken alljoyn_message_getdestination
+            alljoyn_message_geterrorname alljoyn_message_getflags alljoyn_message_getinterface alljoyn_message_getmembername alljoyn_message_getobjectpath
+            alljoyn_message_getreceiveendpointname alljoyn_message_getreplyserial alljoyn_message_getsender alljoyn_message_getsessionid
+            alljoyn_message_getsignature alljoyn_message_gettimestamp alljoyn_message_gettype alljoyn_message_isbroadcastsignal alljoyn_message_isencrypted
+            alljoyn_message_isexpired alljoyn_message_isglobalbroadcast alljoyn_message_issessionless alljoyn_message_isunreliable alljoyn_message_parseargs
+            alljoyn_message_setendianess alljoyn_message_tostring alljoyn_msgarg_array_create alljoyn_msgarg_array_element alljoyn_msgarg_array_get
+            alljoyn_msgarg_array_set alljoyn_msgarg_array_set_offset alljoyn_msgarg_array_signature alljoyn_msgarg_array_tostring alljoyn_msgarg_clear
+            alljoyn_msgarg_clone alljoyn_msgarg_copy alljoyn_msgarg_create alljoyn_msgarg_create_and_set alljoyn_msgarg_destroy alljoyn_msgarg_equal
+            alljoyn_msgarg_get alljoyn_msgarg_get_array_element alljoyn_msgarg_get_array_elementsignature alljoyn_msgarg_get_array_numberofelements
+            alljoyn_msgarg_get_bool alljoyn_msgarg_get_bool_array alljoyn_msgarg_get_double alljoyn_msgarg_get_double_array alljoyn_msgarg_get_int16
+            alljoyn_msgarg_get_int16_array alljoyn_msgarg_get_int32 alljoyn_msgarg_get_int32_array alljoyn_msgarg_get_int64 alljoyn_msgarg_get_int64_array
+            alljoyn_msgarg_get_objectpath alljoyn_msgarg_get_signature alljoyn_msgarg_get_string alljoyn_msgarg_get_uint16 alljoyn_msgarg_get_uint16_array
+            alljoyn_msgarg_get_uint32 alljoyn_msgarg_get_uint32_array alljoyn_msgarg_get_uint64 alljoyn_msgarg_get_uint64_array alljoyn_msgarg_get_uint8
+            alljoyn_msgarg_get_uint8_array alljoyn_msgarg_get_variant alljoyn_msgarg_get_variant_array alljoyn_msgarg_getdictelement alljoyn_msgarg_getkey
+            alljoyn_msgarg_getmember alljoyn_msgarg_getnummembers alljoyn_msgarg_gettype alljoyn_msgarg_getvalue alljoyn_msgarg_hassignature alljoyn_msgarg_set
+            alljoyn_msgarg_set_and_stabilize alljoyn_msgarg_set_bool alljoyn_msgarg_set_bool_array alljoyn_msgarg_set_double alljoyn_msgarg_set_double_array
+            alljoyn_msgarg_set_int16 alljoyn_msgarg_set_int16_array alljoyn_msgarg_set_int32 alljoyn_msgarg_set_int32_array alljoyn_msgarg_set_int64
+            alljoyn_msgarg_set_int64_array alljoyn_msgarg_set_objectpath alljoyn_msgarg_set_objectpath_array alljoyn_msgarg_set_signature
+            alljoyn_msgarg_set_signature_array alljoyn_msgarg_set_string alljoyn_msgarg_set_string_array alljoyn_msgarg_set_uint16
+            alljoyn_msgarg_set_uint16_array alljoyn_msgarg_set_uint32 alljoyn_msgarg_set_uint32_array alljoyn_msgarg_set_uint64 alljoyn_msgarg_set_uint64_array
+            alljoyn_msgarg_set_uint8 alljoyn_msgarg_set_uint8_array alljoyn_msgarg_setdictentry alljoyn_msgarg_setstruct alljoyn_msgarg_signature
+            alljoyn_msgarg_stabilize alljoyn_msgarg_tostring alljoyn_observer_create alljoyn_observer_destroy alljoyn_observer_get alljoyn_observer_getfirst
+            alljoyn_observer_getnext alljoyn_observer_registerlistener alljoyn_observer_unregisteralllisteners alljoyn_observer_unregisterlistener
+            alljoyn_observerlistener_create alljoyn_observerlistener_destroy alljoyn_passwordmanager_setcredentials
+            alljoyn_permissionconfigurationlistener_create alljoyn_permissionconfigurationlistener_destroy
+            alljoyn_permissionconfigurator_certificatechain_destroy alljoyn_permissionconfigurator_certificateid_cleanup
+            alljoyn_permissionconfigurator_certificateidarray_cleanup alljoyn_permissionconfigurator_claim alljoyn_permissionconfigurator_endmanagement
+            alljoyn_permissionconfigurator_getapplicationstate alljoyn_permissionconfigurator_getclaimcapabilities
+            alljoyn_permissionconfigurator_getclaimcapabilitiesadditionalinfo alljoyn_permissionconfigurator_getdefaultclaimcapabilities
+            alljoyn_permissionconfigurator_getdefaultpolicy alljoyn_permissionconfigurator_getidentity alljoyn_permissionconfigurator_getidentitycertificateid
+            alljoyn_permissionconfigurator_getmanifests alljoyn_permissionconfigurator_getmanifesttemplate alljoyn_permissionconfigurator_getmembershipsummaries
+            alljoyn_permissionconfigurator_getpolicy alljoyn_permissionconfigurator_getpublickey alljoyn_permissionconfigurator_installmanifests
+            alljoyn_permissionconfigurator_installmembership alljoyn_permissionconfigurator_manifestarray_cleanup
+            alljoyn_permissionconfigurator_manifesttemplate_destroy alljoyn_permissionconfigurator_policy_destroy
+            alljoyn_permissionconfigurator_publickey_destroy alljoyn_permissionconfigurator_removemembership alljoyn_permissionconfigurator_reset
+            alljoyn_permissionconfigurator_resetpolicy alljoyn_permissionconfigurator_setapplicationstate alljoyn_permissionconfigurator_setclaimcapabilities
+            alljoyn_permissionconfigurator_setclaimcapabilitiesadditionalinfo alljoyn_permissionconfigurator_setmanifesttemplatefromxml
+            alljoyn_permissionconfigurator_startmanagement alljoyn_permissionconfigurator_updateidentity alljoyn_permissionconfigurator_updatepolicy
+            alljoyn_pinglistener_create alljoyn_pinglistener_destroy alljoyn_proxybusobject_addchild alljoyn_proxybusobject_addinterface
+            alljoyn_proxybusobject_addinterface_by_name alljoyn_proxybusobject_copy alljoyn_proxybusobject_create alljoyn_proxybusobject_create_secure
+            alljoyn_proxybusobject_destroy alljoyn_proxybusobject_enablepropertycaching alljoyn_proxybusobject_getallproperties
+            alljoyn_proxybusobject_getallpropertiesasync alljoyn_proxybusobject_getchild alljoyn_proxybusobject_getchildren alljoyn_proxybusobject_getinterface
+            alljoyn_proxybusobject_getinterfaces alljoyn_proxybusobject_getpath alljoyn_proxybusobject_getproperty alljoyn_proxybusobject_getpropertyasync
+            alljoyn_proxybusobject_getservicename alljoyn_proxybusobject_getsessionid alljoyn_proxybusobject_getuniquename
+            alljoyn_proxybusobject_implementsinterface alljoyn_proxybusobject_introspectremoteobject alljoyn_proxybusobject_introspectremoteobjectasync
+            alljoyn_proxybusobject_issecure alljoyn_proxybusobject_isvalid alljoyn_proxybusobject_methodcall alljoyn_proxybusobject_methodcall_member
+            alljoyn_proxybusobject_methodcall_member_noreply alljoyn_proxybusobject_methodcall_noreply alljoyn_proxybusobject_methodcallasync
+            alljoyn_proxybusobject_methodcallasync_member alljoyn_proxybusobject_parsexml alljoyn_proxybusobject_ref_create alljoyn_proxybusobject_ref_decref
+            alljoyn_proxybusobject_ref_get alljoyn_proxybusobject_ref_incref alljoyn_proxybusobject_registerpropertieschangedlistener
+            alljoyn_proxybusobject_removechild alljoyn_proxybusobject_secureconnection alljoyn_proxybusobject_secureconnectionasync
+            alljoyn_proxybusobject_setproperty alljoyn_proxybusobject_setpropertyasync alljoyn_proxybusobject_unregisterpropertieschangedlistener
+            alljoyn_routerinit alljoyn_routerinitwithconfig alljoyn_routershutdown alljoyn_securityapplicationproxy_claim
+            alljoyn_securityapplicationproxy_computemanifestdigest alljoyn_securityapplicationproxy_create alljoyn_securityapplicationproxy_destroy
+            alljoyn_securityapplicationproxy_digest_destroy alljoyn_securityapplicationproxy_eccpublickey_destroy alljoyn_securityapplicationproxy_endmanagement
+            alljoyn_securityapplicationproxy_getapplicationstate alljoyn_securityapplicationproxy_getclaimcapabilities
+            alljoyn_securityapplicationproxy_getclaimcapabilitiesadditionalinfo alljoyn_securityapplicationproxy_getdefaultpolicy
+            alljoyn_securityapplicationproxy_geteccpublickey alljoyn_securityapplicationproxy_getmanifesttemplate
+            alljoyn_securityapplicationproxy_getpermissionmanagementsessionport alljoyn_securityapplicationproxy_getpolicy
+            alljoyn_securityapplicationproxy_installmembership alljoyn_securityapplicationproxy_manifest_destroy
+            alljoyn_securityapplicationproxy_manifesttemplate_destroy alljoyn_securityapplicationproxy_policy_destroy alljoyn_securityapplicationproxy_reset
+            alljoyn_securityapplicationproxy_resetpolicy alljoyn_securityapplicationproxy_setmanifestsignature alljoyn_securityapplicationproxy_signmanifest
+            alljoyn_securityapplicationproxy_startmanagement alljoyn_securityapplicationproxy_updateidentity alljoyn_securityapplicationproxy_updatepolicy
+            alljoyn_sessionlistener_create alljoyn_sessionlistener_destroy alljoyn_sessionopts_cmp alljoyn_sessionopts_create alljoyn_sessionopts_destroy
+            alljoyn_sessionopts_get_multipoint alljoyn_sessionopts_get_proximity alljoyn_sessionopts_get_traffic alljoyn_sessionopts_get_transports
+            alljoyn_sessionopts_iscompatible alljoyn_sessionopts_set_multipoint alljoyn_sessionopts_set_proximity alljoyn_sessionopts_set_traffic
+            alljoyn_sessionopts_set_transports alljoyn_sessionportlistener_create alljoyn_sessionportlistener_destroy alljoyn_shutdown
+            alljoyn_unity_deferred_callbacks_process alljoyn_unity_set_deferred_callback_mainthread_only ApplyDeltaA ApplyDeltaB ApplyDeltaGetReverseB
+            ApplyDeltaProvidedB ApplyDeltaW CreateDeltaA CreateDeltaB CreateDeltaW DeltaFree DeltaNormalizeProvidedB GetDeltaInfoA GetDeltaInfoB GetDeltaInfoW
+            GetDeltaSignatureA GetDeltaSignatureB GetDeltaSignatureW GetNetScheduleAccountInformation SetNetScheduleAccountInformation DrawDibBegin
+            DrawDibChangePalette DrawDibClose DrawDibDraw DrawDibEnd DrawDibGetBuffer DrawDibGetPalette DrawDibOpen DrawDibProfileDisplay DrawDibRealize
+            DrawDibSetPalette DrawDibStart DrawDibStop DrawDibTime GetOpenFileNamePreviewA GetOpenFileNamePreviewW GetSaveFileNamePreviewA
+            GetSaveFileNamePreviewW ICClose ICCompress ICCompressorChoose ICCompressorFree ICDecompress ICDraw ICDrawBegin ICGetDisplayFormat ICGetInfo
+            ICImageCompress ICImageDecompress ICInfo ICInstall ICLocate ICOpen ICOpenFunction ICRemove ICSendMessage ICSeqCompressFrame ICSeqCompressFrameEnd
+            ICSeqCompressFrameStart MCIWndCreateA MCIWndCreateW MCIWndRegisterClass VideoForWindowsVersion AccNotifyTouchInteraction AccSetRunningUtilityState
+            AccessibleChildren AccessibleObjectFromEvent AccessibleObjectFromPoint AccessibleObjectFromWindow CreateStdAccessibleObject CreateStdAccessibleProxyA
+            CreateStdAccessibleProxyW GetOleaccVersionInfo GetRoleTextA GetRoleTextW GetStateTextA GetStateTextW LresultFromObject ObjectFromLresult
+            WindowFromAccessibleObject PeerCollabAddContact PeerCollabAsyncInviteContact PeerCollabAsyncInviteEndpoint PeerCollabCancelInvitation
+            PeerCollabCloseHandle PeerCollabDeleteContact PeerCollabDeleteEndpointData PeerCollabDeleteObject PeerCollabEnumApplicationRegistrationInfo
+            PeerCollabEnumApplications PeerCollabEnumContacts PeerCollabEnumEndpoints PeerCollabEnumObjects PeerCollabEnumPeopleNearMe PeerCollabExportContact
+            PeerCollabGetAppLaunchInfo PeerCollabGetApplicationRegistrationInfo PeerCollabGetContact PeerCollabGetEndpointName PeerCollabGetEventData
+            PeerCollabGetInvitationResponse PeerCollabGetPresenceInfo PeerCollabGetSigninOptions PeerCollabInviteContact PeerCollabInviteEndpoint
+            PeerCollabParseContact PeerCollabQueryContactData PeerCollabRefreshEndpointData PeerCollabRegisterApplication PeerCollabRegisterEvent
+            PeerCollabSetEndpointName PeerCollabSetObject PeerCollabSetPresenceInfo PeerCollabShutdown PeerCollabSignin PeerCollabSignout PeerCollabStartup
+            PeerCollabSubscribeEndpointData PeerCollabUnregisterApplication PeerCollabUnregisterEvent PeerCollabUnsubscribeEndpointData PeerCollabUpdateContact
+            PeerCreatePeerName PeerEndEnumeration PeerEnumGroups PeerEnumIdentities PeerFreeData PeerGetItemCount PeerGetNextItem PeerGroupAddRecord
+            PeerGroupClose PeerGroupCloseDirectConnection PeerGroupConnect PeerGroupConnectByAddress PeerGroupCreate PeerGroupCreateInvitation
+            PeerGroupCreatePasswordInvitation PeerGroupDelete PeerGroupDeleteRecord PeerGroupEnumConnections PeerGroupEnumMembers PeerGroupEnumRecords
+            PeerGroupExportConfig PeerGroupExportDatabase PeerGroupGetEventData PeerGroupGetProperties PeerGroupGetRecord PeerGroupGetStatus
+            PeerGroupImportConfig PeerGroupImportDatabase PeerGroupIssueCredentials PeerGroupJoin PeerGroupOpen PeerGroupOpenDirectConnection
+            PeerGroupParseInvitation PeerGroupPasswordJoin PeerGroupPeerTimeToUniversalTime PeerGroupRegisterEvent PeerGroupResumePasswordAuthentication
+            PeerGroupSearchRecords PeerGroupSendData PeerGroupSetProperties PeerGroupShutdown PeerGroupStartup PeerGroupUniversalTimeToPeerTime
+            PeerGroupUnregisterEvent PeerGroupUpdateRecord PeerHostNameToPeerName PeerIdentityCreate PeerIdentityDelete PeerIdentityExport
+            PeerIdentityGetCryptKey PeerIdentityGetDefault PeerIdentityGetFriendlyName PeerIdentityGetXML PeerIdentityImport PeerIdentitySetFriendlyName
+            PeerNameToPeerHostName PeerPnrpEndResolve PeerPnrpGetCloudInfo PeerPnrpGetEndpoint PeerPnrpRegister PeerPnrpResolve PeerPnrpShutdown
+            PeerPnrpStartResolve PeerPnrpStartup PeerPnrpUnregister PeerPnrpUpdateRegistration SfcGetNextProtectedFile SfcIsFileProtected SfcIsKeyProtected
+            SfpVerifyFile QueryContextAttributesExA QueryContextAttributesExW QueryCredentialsAttributesExA QueryCredentialsAttributesExW
+            SecAllocateAndSetCallTarget SecAllocateAndSetIPAddress SecFreeCallContext SspiDecryptAuthIdentityEx SspiEncryptAuthIdentityEx
+            SspiSetChannelBindingFlags Tbsi_Tpm_Vendor_Maintenance_Mode CreateAppContainerProfile CreateProfile DeleteAppContainerProfile DeleteProfileA
+            DeleteProfileW DeriveAppContainerSidFromAppContainerName DeriveRestrictedAppContainerSidFromAppContainerSidAndRestrictedName
+            EnterCriticalPolicySection FreeGPOListA FreeGPOListW GenerateGPNotification GetAllUsersProfileDirectoryA GetAllUsersProfileDirectoryW
+            GetAppContainerFolderPath GetAppContainerRegistryLocation GetAppliedGPOListA GetAppliedGPOListW GetDefaultUserProfileDirectoryA
+            GetDefaultUserProfileDirectoryW GetGPOListA GetGPOListW GetProfileType GetProfilesDirectoryA GetProfilesDirectoryW GetUserProfileDirectoryA
+            GetUserProfileDirectoryW LeaveCriticalPolicySection LoadUserProfileA LoadUserProfileW ProcessGroupPolicyCompleted ProcessGroupPolicyCompletedEx
+            RefreshPolicy RefreshPolicyEx RegisterGPNotification RsopAccessCheckByType RsopFileAccessCheck RsopResetPolicySettingStatus
+            RsopSetPolicySettingStatus UnloadUserProfile UnregisterGPNotification PxeAsyncRecvDone PxeDhcpAppendOption PxeDhcpAppendOptionRaw
+            PxeDhcpGetOptionValue PxeDhcpGetVendorOptionValue PxeDhcpInitialize PxeDhcpIsValid PxeDhcpv6AppendOption PxeDhcpv6AppendOptionRaw
+            PxeDhcpv6CreateRelayRepl PxeDhcpv6GetOptionValue PxeDhcpv6GetVendorOptionValue PxeDhcpv6Initialize PxeDhcpv6IsValid PxeDhcpv6ParseRelayForw
+            PxeGetServerInfo PxeGetServerInfoEx PxePacketAllocate PxePacketFree PxeProviderEnumClose PxeProviderEnumFirst PxeProviderEnumNext PxeProviderFreeInfo
+            PxeProviderQueryIndex PxeProviderRegister PxeProviderSetAttribute PxeProviderUnRegister PxeRegisterCallback PxeSendReply PxeTrace PxeTraceV
+            WebAuthNAuthenticatorGetAssertion WebAuthNAuthenticatorMakeCredential WebAuthNCancelCurrentOperation WebAuthNDecodeGetAssertionRequest
+            WebAuthNDecodeMakeCredentialRequest WebAuthNDeletePlatformCredential WebAuthNEncodeGetAssertionResponse WebAuthNEncodeMakeCredentialResponse
+            WebAuthNFreeAssertion WebAuthNFreeAuthenticatorList WebAuthNFreeCredentialAttestation WebAuthNFreeDecodedGetAssertionRequest
+            WebAuthNFreeDecodedMakeCredentialRequest WebAuthNFreePlatformCredentialList WebAuthNGetApiVersionNumber WebAuthNGetAuthenticatorList
+            WebAuthNGetCancellationId WebAuthNGetErrorName WebAuthNGetPlatformCredentialList WebAuthNGetW3CExceptionDOMError
+            WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable WebAuthNPluginAddAuthenticator WebAuthNPluginAddAuthenticator2
+            WebAuthNPluginAuthenticatorAddCredentials WebAuthNPluginAuthenticatorFreeCredentialDetailsArray WebAuthNPluginAuthenticatorGetAllCredentials
+            WebAuthNPluginAuthenticatorRemoveAllCredentials WebAuthNPluginAuthenticatorRemoveCredentials WebAuthNPluginFreeAddAuthenticatorResponse
+            WebAuthNPluginFreePublicKeyResponse WebAuthNPluginFreeUserVerificationResponse WebAuthNPluginGetAuthenticatorState
+            WebAuthNPluginGetOperationSigningPublicKey WebAuthNPluginGetUserVerificationCount WebAuthNPluginGetUserVerificationPublicKey
+            WebAuthNPluginPerformUserVerification WebAuthNPluginPerformUserVerification2 WebAuthNPluginRegisterStatusChangeCallback
+            WebAuthNPluginRemoveAuthenticator WebAuthNPluginUnregisterStatusChangeCallback WebAuthNPluginUpdateAuthenticatorDetails
+            WebAuthNPluginUpdateAuthenticatorDetails2 WerAddExcludedApplication WerFreeString WerRemoveExcludedApplication WerReportAddDump WerReportAddFile
+            WerReportCloseHandle WerReportCreate WerReportSetParameter WerReportSetUIOption WerReportSubmit WerStoreClose WerStoreGetFirstReportKey
+            WerStoreGetNextReportKey WerStoreGetReportCount WerStoreGetSizeOnDisk WerStoreOpen WerStorePurge WerStoreQueryReportMetadataV1
+            WerStoreQueryReportMetadataV2 WerStoreQueryReportMetadataV3 WerStoreUploadReport SetSocketMediaStreamingMode WldpCanExecuteBuffer WldpCanExecuteFile
+            WldpCanExecuteFileFromDetachedSignature WldpCanExecuteStream WldpGetApplicationSettingBoolean WldpGetApplicationSettingStringList
+            WldpGetApplicationSettingStringSet WldpGetLockdownPolicy WldpIsAppApprovedByPolicy WldpIsClassInApprovedList WldpIsDynamicCodePolicyEnabled
+            WldpIsProductionConfiguration WldpIsWcosProductionConfiguration WldpQueryDeviceSecurityInformation WldpQueryDynamicCodeTrust
+            WldpQueryPolicySettingEnabled WldpQueryPolicySettingEnabled2 WldpQuerySecurityPolicy WldpQueryWindowsLockdownMode WldpQueryWindowsLockdownRestriction
+            WldpResetProductionConfiguration WldpResetWcosProductionConfiguration WldpSetDynamicCodeTrust WldpSetWindowsLockdownRestriction
+            WTSActiveSessionExists WTSCloseServer WTSCloudAuthClose WTSCloudAuthConvertAssertionToSerializedUserCredential
+            WTSCloudAuthDuplicateSerializedUserCredential WTSCloudAuthGetServerNonce WTSCloudAuthNetworkLogonWithSerializedCredential WTSCloudAuthOpen
+            WTSConnectSessionA WTSConnectSessionW WTSCreateListenerA WTSCreateListenerW WTSDisconnectSession WTSEnableChildSessions WTSEnumerateListenersA
+            WTSEnumerateListenersW WTSEnumerateProcessesA WTSEnumerateProcessesExA WTSEnumerateProcessesExW WTSEnumerateProcessesW WTSEnumerateServersA
+            WTSEnumerateServersW WTSEnumerateSessionsA WTSEnumerateSessionsExA WTSEnumerateSessionsExW WTSEnumerateSessionsW WTSFreeMemory WTSFreeMemoryExA
+            WTSFreeMemoryExW WTSGetChildSessionId WTSGetListenerSecurityA WTSGetListenerSecurityW WTSIsChildSessionsEnabled WTSLogoffSession WTSOpenServerA
+            WTSOpenServerExA WTSOpenServerExW WTSOpenServerW WTSQueryListenerConfigA WTSQueryListenerConfigW WTSQuerySessionInformationA
+            WTSQuerySessionInformationW WTSQueryUserConfigA WTSQueryUserConfigW WTSQueryUserToken WTSRegisterSessionNotification WTSRegisterSessionNotificationEx
+            WTSSendMessageA WTSSendMessageW WTSSetListenerSecurityA WTSSetListenerSecurityW WTSSetRenderHint WTSSetUserConfigA WTSSetUserConfigW
+            WTSShutdownSystem WTSStartRemoteControlSessionA WTSStartRemoteControlSessionW WTSStopRemoteControlSession WTSTerminateProcess
+            WTSUnRegisterSessionNotification WTSUnRegisterSessionNotificationEx WTSVirtualChannelClose WTSVirtualChannelOpen WTSVirtualChannelOpenEx
+            WTSVirtualChannelPurgeInput WTSVirtualChannelPurgeOutput WTSVirtualChannelQuery WTSVirtualChannelRead WTSVirtualChannelWrite WTSWaitSystemEvent
+        """,
+    },
+    "tests/windows_export_resolution_02_api.rs": {
+        "windows_export_resolution_02_resolve_catalog_exports": """
+            RaiseCustomSystemEventTrigger GetFeatureEnabledState RecordFeatureError RecordFeatureUsage SubscribeFeatureStateChangeNotification
+            UnsubscribeFeatureStateChangeNotification PathAllocCanonicalize PathAllocCombine PathCchAddBackslash PathCchAddBackslashEx PathCchAddExtension
+            PathCchAppend PathCchAppendEx PathCchCanonicalize PathCchCanonicalizeEx PathCchCombine PathCchCombineEx PathCchFindExtension PathCchIsRoot
+            PathCchRemoveBackslash PathCchRemoveBackslashEx PathCchRemoveExtension PathCchRemoveFileSpec PathCchRenameExtension PathCchSkipRoot
+            PathCchStripPrefix PathCchStripToRoot PathIsUNCEx DecodeRemotePointer EncodeRemotePointer RoActivateInstance RoGetActivationFactory
+            RoGetApartmentIdentifier RoInitialize RoRegisterActivationFactories RoRegisterForApartmentShutdown RoRevokeActivationFactories RoUninitialize
+            RoUnregisterForApartmentShutdown RoGetServerActivatableClasses ShowCustomizeUserProfileUI ShowCustomizeUserProfileUIForUser ShowFindFriendsUI
+            ShowFindFriendsUIForUser ShowGameInfoUI ShowGameInfoUIForUser ShowUserSettingsUI ShowUserSettingsUIForUser RoGetMetaDataFile RoParseTypeName
+            RoResolveNamespace DeriveCapabilitySidsFromName AuthzAccessCheck AuthzAddSidsToContext AuthzCachedAccessCheck AuthzEnumerateSecurityEventSources
+            AuthzEvaluateSacl AuthzFreeAuditEvent AuthzFreeCentralAccessPolicyCache AuthzFreeContext AuthzFreeHandle AuthzFreeResourceManager
+            AuthzGetInformationFromContext AuthzInitializeCompoundContext AuthzInitializeContextFromAuthzContext AuthzInitializeContextFromSid
+            AuthzInitializeContextFromToken AuthzInitializeObjectAccessAuditEvent AuthzInitializeObjectAccessAuditEvent2 AuthzInitializeRemoteResourceManager
+            AuthzInitializeResourceManager AuthzInitializeResourceManagerEx AuthzInstallSecurityEventSource AuthzModifyClaims AuthzModifySecurityAttributes
+            AuthzModifySids AuthzOpenObjectAudit AuthzRegisterCapChangeNotification AuthzRegisterSecurityEventSource AuthzReportSecurityEvent
+            AuthzReportSecurityEventFromParams AuthzSetAppContainerInformation AuthzUninstallSecurityEventSource AuthzUnregisterCapChangeNotification
+            AuthzUnregisterSecurityEventSource CertSelectionGetSerializedBlob CryptUIDlgCertMgr CryptUIDlgSelectCertificateFromStore CryptUIDlgViewCertificateA
+            CryptUIDlgViewCertificateW CryptUIDlgViewContext CryptUIWizDigitalSign CryptUIWizExport CryptUIWizFreeDigitalSignContext CryptUIWizImport
+            CreateDataModelManager DhcpAddFilterV4 DhcpAddSecurityGroup DhcpAddServer DhcpAddSubnetElement DhcpAddSubnetElementV4 DhcpAddSubnetElementV5
+            DhcpAddSubnetElementV6 DhcpAuditLogGetParams DhcpAuditLogSetParams DhcpCreateClass DhcpCreateClassV6 DhcpCreateClientInfo DhcpCreateClientInfoV4
+            DhcpCreateClientInfoVQ DhcpCreateOption DhcpCreateOptionV5 DhcpCreateOptionV6 DhcpCreateSubnet DhcpCreateSubnetV6 DhcpCreateSubnetVQ DhcpDeleteClass
+            DhcpDeleteClassV6 DhcpDeleteClientInfo DhcpDeleteClientInfoV6 DhcpDeleteFilterV4 DhcpDeleteServer DhcpDeleteSubnet DhcpDeleteSubnetV6
+            DhcpDeleteSuperScopeV4 DhcpDsCleanup DhcpDsInit DhcpEnumClasses DhcpEnumClassesV6 DhcpEnumFilterV4 DhcpEnumOptionValues DhcpEnumOptionValuesV5
+            DhcpEnumOptionValuesV6 DhcpEnumOptions DhcpEnumOptionsV5 DhcpEnumOptionsV6 DhcpEnumServers DhcpEnumSubnetClients
+            DhcpEnumSubnetClientsFilterStatusInfo DhcpEnumSubnetClientsV4 DhcpEnumSubnetClientsV5 DhcpEnumSubnetClientsV6 DhcpEnumSubnetClientsVQ
+            DhcpEnumSubnetElements DhcpEnumSubnetElementsV4 DhcpEnumSubnetElementsV5 DhcpEnumSubnetElementsV6 DhcpEnumSubnets DhcpEnumSubnetsV6
+            DhcpGetAllOptionValues DhcpGetAllOptionValuesV6 DhcpGetAllOptions DhcpGetAllOptionsV6 DhcpGetClassInfo DhcpGetClientInfo DhcpGetClientInfoV4
+            DhcpGetClientInfoV6 DhcpGetClientInfoVQ DhcpGetClientOptions DhcpGetFilterV4 DhcpGetMibInfo DhcpGetMibInfoV5 DhcpGetMibInfoV6 DhcpGetOptionInfo
+            DhcpGetOptionInfoV5 DhcpGetOptionInfoV6 DhcpGetOptionValue DhcpGetOptionValueV5 DhcpGetOptionValueV6 DhcpGetServerBindingInfo
+            DhcpGetServerBindingInfoV6 DhcpGetServerSpecificStrings DhcpGetSubnetDelayOffer DhcpGetSubnetInfo DhcpGetSubnetInfoV6 DhcpGetSubnetInfoVQ
+            DhcpGetSuperScopeInfoV4 DhcpGetThreadOptions DhcpGetVersion DhcpHlprAddV4PolicyCondition DhcpHlprAddV4PolicyExpr DhcpHlprAddV4PolicyRange
+            DhcpHlprCreateV4Policy DhcpHlprCreateV4PolicyEx DhcpHlprFindV4DhcpProperty DhcpHlprFreeV4DhcpProperty DhcpHlprFreeV4DhcpPropertyArray
+            DhcpHlprFreeV4Policy DhcpHlprFreeV4PolicyArray DhcpHlprFreeV4PolicyEx DhcpHlprFreeV4PolicyExArray DhcpHlprIsV4PolicySingleUC DhcpHlprIsV4PolicyValid
+            DhcpHlprIsV4PolicyWellFormed DhcpHlprModifyV4PolicyExpr DhcpHlprResetV4PolicyExpr DhcpModifyClass DhcpModifyClassV6 DhcpRemoveOption
+            DhcpRemoveOptionV5 DhcpRemoveOptionV6 DhcpRemoveOptionValue DhcpRemoveOptionValueV5 DhcpRemoveOptionValueV6 DhcpRemoveSubnetElement
+            DhcpRemoveSubnetElementV4 DhcpRemoveSubnetElementV5 DhcpRemoveSubnetElementV6 DhcpRpcFreeMemory DhcpScanDatabase DhcpServerAuditlogParamsFree
+            DhcpServerBackupDatabase DhcpServerGetConfig DhcpServerGetConfigV4 DhcpServerGetConfigV6 DhcpServerGetConfigVQ DhcpServerQueryAttribute
+            DhcpServerQueryAttributes DhcpServerQueryDnsRegCredentials DhcpServerRedoAuthorization DhcpServerRestoreDatabase DhcpServerSetConfig
+            DhcpServerSetConfigV4 DhcpServerSetConfigV6 DhcpServerSetConfigVQ DhcpServerSetDnsRegCredentials DhcpServerSetDnsRegCredentialsV5 DhcpSetClientInfo
+            DhcpSetClientInfoV4 DhcpSetClientInfoV6 DhcpSetClientInfoVQ DhcpSetFilterV4 DhcpSetOptionInfo DhcpSetOptionInfoV5 DhcpSetOptionInfoV6
+            DhcpSetOptionValue DhcpSetOptionValueV5 DhcpSetOptionValueV6 DhcpSetOptionValues DhcpSetOptionValuesV5 DhcpSetServerBindingInfo
+            DhcpSetServerBindingInfoV6 DhcpSetSubnetDelayOffer DhcpSetSubnetInfo DhcpSetSubnetInfoV6 DhcpSetSubnetInfoVQ DhcpSetSuperScopeV4 DhcpSetThreadOptions
+            DhcpV4AddPolicyRange DhcpV4CreateClientInfo DhcpV4CreateClientInfoEx DhcpV4CreatePolicy DhcpV4CreatePolicyEx DhcpV4DeletePolicy DhcpV4EnumPolicies
+            DhcpV4EnumPoliciesEx DhcpV4EnumSubnetClients DhcpV4EnumSubnetClientsEx DhcpV4EnumSubnetReservations DhcpV4FailoverAddScopeToRelationship
+            DhcpV4FailoverCreateRelationship DhcpV4FailoverDeleteRelationship DhcpV4FailoverDeleteScopeFromRelationship DhcpV4FailoverEnumRelationship
+            DhcpV4FailoverGetAddressStatus DhcpV4FailoverGetClientInfo DhcpV4FailoverGetRelationship DhcpV4FailoverGetScopeRelationship
+            DhcpV4FailoverGetScopeStatistics DhcpV4FailoverGetSystemTime DhcpV4FailoverSetRelationship DhcpV4FailoverTriggerAddrAllocation
+            DhcpV4GetAllOptionValues DhcpV4GetClientInfo DhcpV4GetClientInfoEx DhcpV4GetFreeIPAddress DhcpV4GetOptionValue DhcpV4GetPolicy DhcpV4GetPolicyEx
+            DhcpV4QueryPolicyEnforcement DhcpV4RemoveOptionValue DhcpV4RemovePolicyRange DhcpV4SetOptionValue DhcpV4SetOptionValues DhcpV4SetPolicy
+            DhcpV4SetPolicyEnforcement DhcpV4SetPolicyEx DhcpV6CreateClientInfo DhcpV6GetFreeIPAddress DhcpV6GetStatelessStatistics DhcpV6GetStatelessStoreParams
+            DhcpV6SetStatelessStoreParams DrtClose DrtContinueSearch DrtEndSearch DrtGetEventData DrtGetEventDataSize DrtGetInstanceName DrtGetInstanceNameSize
+            DrtGetSearchPath DrtGetSearchPathSize DrtGetSearchResult DrtGetSearchResultSize DrtOpen DrtRegisterKey DrtStartSearch DrtUnregisterKey DrtUpdateKey
+            ADsPropCheckIfWritable ADsPropCreateNotifyObj ADsPropGetInitInfo ADsPropSendErrorMessage ADsPropSetHwnd ADsPropSetHwndWithTitle
+            ADsPropShowErrorDialog DsBrowseForContainerA DsBrowseForContainerW DsGetFriendlyClassName DsGetIcon EapHostPeerBeginSession
+            EapHostPeerClearConnection EapHostPeerEndSession EapHostPeerFreeEapError EapHostPeerFreeRuntimeMemory EapHostPeerGetAuthStatus
+            EapHostPeerGetDataToUnplumbCredentials EapHostPeerGetEncryptedPassword EapHostPeerGetIdentity EapHostPeerGetResponseAttributes EapHostPeerGetResult
+            EapHostPeerGetSendPacket EapHostPeerGetUIContext EapHostPeerInitialize EapHostPeerProcessReceivedPacket EapHostPeerSetResponseAttributes
+            EapHostPeerSetUIContext EapHostPeerUninitialize ProtectFileToEnterpriseIdentity UnprotectFile JetAddColumnA JetAddColumnW JetAttachDatabase2A
+            JetAttachDatabase2W JetAttachDatabaseA JetAttachDatabaseW JetBackupA JetBackupInstanceA JetBackupInstanceW JetBackupW JetBeginExternalBackup
+            JetBeginExternalBackupInstance JetBeginSessionA JetBeginSessionW JetBeginTransaction JetBeginTransaction2 JetBeginTransaction3 JetCloseDatabase
+            JetCloseFile JetCloseFileInstance JetCloseTable JetCommitTransaction JetCommitTransaction2 JetCompactA JetCompactW JetComputeStats
+            JetConfigureProcessForCrashDump JetCreateDatabase2A JetCreateDatabase2W JetCreateDatabaseA JetCreateDatabaseW JetCreateIndex2A JetCreateIndex2W
+            JetCreateIndex3A JetCreateIndex3W JetCreateIndex4A JetCreateIndex4W JetCreateIndexA JetCreateIndexW JetCreateInstance2A JetCreateInstance2W
+            JetCreateInstanceA JetCreateInstanceW JetCreateTableA JetCreateTableColumnIndex2A JetCreateTableColumnIndex2W JetCreateTableColumnIndex3A
+            JetCreateTableColumnIndex3W JetCreateTableColumnIndex4A JetCreateTableColumnIndex4W JetCreateTableColumnIndexA JetCreateTableColumnIndexW
+            JetCreateTableW JetDefragment2A JetDefragment2W JetDefragment3A JetDefragment3W JetDefragmentA JetDefragmentW JetDelete JetDeleteColumn2A
+            JetDeleteColumn2W JetDeleteColumnA JetDeleteColumnW JetDeleteIndexA JetDeleteIndexW JetDeleteTableA JetDeleteTableW JetDetachDatabase2A
+            JetDetachDatabase2W JetDetachDatabaseA JetDetachDatabaseW JetDupCursor JetDupSession JetEnableMultiInstanceA JetEnableMultiInstanceW
+            JetEndExternalBackup JetEndExternalBackupInstance JetEndExternalBackupInstance2 JetEndSession JetEnumerateColumns JetEscrowUpdate
+            JetExternalRestore2A JetExternalRestore2W JetExternalRestoreA JetExternalRestoreW JetFreeBuffer JetGetAttachInfoA JetGetAttachInfoInstanceA
+            JetGetAttachInfoInstanceW JetGetAttachInfoW JetGetBookmark JetGetColumnInfoA JetGetColumnInfoW JetGetCurrentIndexA JetGetCurrentIndexW
+            JetGetCursorInfo JetGetDatabaseFileInfoA JetGetDatabaseFileInfoW JetGetDatabaseInfoA JetGetDatabaseInfoW JetGetErrorInfoW JetGetIndexInfoA
+            JetGetIndexInfoW JetGetInstanceInfoA JetGetInstanceInfoW JetGetInstanceMiscInfo JetGetLS JetGetLock JetGetLogInfoA JetGetLogInfoInstance2A
+            JetGetLogInfoInstance2W JetGetLogInfoInstanceA JetGetLogInfoInstanceW JetGetLogInfoW JetGetObjectInfoA JetGetObjectInfoW JetGetRecordPosition
+            JetGetRecordSize JetGetRecordSize2 JetGetSecondaryIndexBookmark JetGetSessionParameter JetGetSystemParameterA JetGetSystemParameterW
+            JetGetTableColumnInfoA JetGetTableColumnInfoW JetGetTableIndexInfoA JetGetTableIndexInfoW JetGetTableInfoA JetGetTableInfoW JetGetThreadStats
+            JetGetTruncateLogInfoInstanceA JetGetTruncateLogInfoInstanceW JetGetVersion JetGotoBookmark JetGotoPosition JetGotoSecondaryIndexBookmark
+            JetGrowDatabase JetIdle JetIndexRecordCount JetInit JetInit2 JetInit3A JetInit3W JetIntersectIndexes JetMakeKey JetMove JetOSSnapshotAbort
+            JetOSSnapshotEnd JetOSSnapshotFreezeA JetOSSnapshotFreezeW JetOSSnapshotGetFreezeInfoA JetOSSnapshotGetFreezeInfoW JetOSSnapshotPrepare
+            JetOSSnapshotPrepareInstance JetOSSnapshotThaw JetOSSnapshotTruncateLog JetOSSnapshotTruncateLogInstance JetOpenDatabaseA JetOpenDatabaseW
+            JetOpenFileA JetOpenFileInstanceA JetOpenFileInstanceW JetOpenFileW JetOpenTableA JetOpenTableW JetOpenTempTable JetOpenTempTable2 JetOpenTempTable3
+            JetOpenTemporaryTable JetOpenTemporaryTable2 JetPrepareUpdate JetPrereadIndexRanges JetPrereadKeys JetReadFile JetReadFileInstance
+            JetRegisterCallback JetRenameColumnA JetRenameColumnW JetRenameTableA JetRenameTableW JetResetSessionContext JetResetTableSequential
+            JetResizeDatabase JetRestore2A JetRestore2W JetRestoreA JetRestoreInstanceA JetRestoreInstanceW JetRestoreW JetRetrieveColumn JetRetrieveColumns
+            JetRetrieveKey JetRollback JetSeek JetSetColumn JetSetColumnDefaultValueA JetSetColumnDefaultValueW JetSetColumns JetSetCurrentIndex2A
+            JetSetCurrentIndex2W JetSetCurrentIndex3A JetSetCurrentIndex3W JetSetCurrentIndex4A JetSetCurrentIndex4W JetSetCurrentIndexA JetSetCurrentIndexW
+            JetSetCursorFilter JetSetDatabaseSizeA JetSetDatabaseSizeW JetSetIndexRange JetSetLS JetSetSessionContext JetSetSessionParameter
+            JetSetSystemParameterA JetSetSystemParameterW JetSetTableSequential JetStopBackup JetStopBackupInstance JetStopService JetStopServiceInstance
+            JetStopServiceInstance2 JetTerm JetTerm2 JetTruncateLog JetTruncateLogInstance JetUnregisterCallback JetUpdate JetUpdate2 BRUSHOBJ_hGetColorTransform
+            BRUSHOBJ_pvAllocRbrush BRUSHOBJ_pvGetRbrush BRUSHOBJ_ulGetBrushColor CLIPOBJ_bEnum CLIPOBJ_cEnumStart CLIPOBJ_ppoGetPath CheckColorsInGamut
+            ColorCorrectPalette ColorMatchToTarget CreateColorSpaceA CreateColorSpaceW DeleteColorSpace EngAcquireSemaphore EngAlphaBlend EngAssociateSurface
+            EngBitBlt EngCheckAbort EngComputeGlyphSet EngCopyBits EngCreateBitmap EngCreateClip EngCreateDeviceBitmap EngCreateDeviceSurface EngCreatePalette
+            EngCreateSemaphore EngDeleteClip EngDeletePalette EngDeletePath EngDeleteSemaphore EngDeleteSurface EngEraseSurface EngFillPath EngFindResource
+            EngFreeModule EngGetCurrentCodePage EngGetDriverName EngGetPrinterDataFileName EngGradientFill EngLineTo EngLoadModule EngLockSurface
+            EngMarkBandingSurface EngMultiByteToUnicodeN EngMultiByteToWideChar EngPaint EngPlgBlt EngQueryEMFInfo EngQueryLocalTime EngReleaseSemaphore
+            EngStretchBlt EngStretchBltROP EngStrokeAndFillPath EngStrokePath EngTextOut EngTransparentBlt EngUnicodeToMultiByteN EngUnlockSurface
+            EngWideCharToMultiByte EnumICMProfilesA EnumICMProfilesW FONTOBJ_cGetAllGlyphHandles FONTOBJ_cGetGlyphs FONTOBJ_pQueryGlyphAttrs FONTOBJ_pfdg
+            FONTOBJ_pifi FONTOBJ_pvTrueTypeFontFile FONTOBJ_pxoGetXform FONTOBJ_vGetInfo GetColorSpace GetDeviceGammaRamp GetICMProfileA GetICMProfileW
+            GetLogColorSpaceA GetLogColorSpaceW GetTextCharset GetTextCharsetInfo HT_Get8BPPFormatPalette HT_Get8BPPMaskPalette PATHOBJ_bEnum
+            PATHOBJ_bEnumClipLines PATHOBJ_vEnumStart PATHOBJ_vEnumStartClipLines PATHOBJ_vGetBounds STROBJ_bEnum STROBJ_bEnumPositionsOnly
+            STROBJ_bGetAdvanceWidths STROBJ_dwGetCodePage STROBJ_vEnumStart SetColorSpace SetDeviceGammaRamp SetICMMode SetICMProfileA SetICMProfileW
+            SetWinMetaFileBits UpdateICMRegKeyA UpdateICMRegKeyW XFORMOBJ_bApplyXform XFORMOBJ_iGetXform XLATEOBJ_cGetPalette XLATEOBJ_hGetColorTransform
+            XLATEOBJ_iXlate XLATEOBJ_piVector HttpAddFragmentToCache HttpAddUrl HttpAddUrlToUrlGroup HttpCancelHttpRequest HttpCloseRequestQueue
+            HttpCloseServerSession HttpCloseUrlGroup HttpCreateHttpHandle HttpCreateRequestQueue HttpCreateServerSession HttpCreateUrlGroup HttpDeclarePush
+            HttpDelegateRequestEx HttpDeleteServiceConfiguration HttpFindUrlGroupId HttpFlushResponseCache HttpGetExtension HttpInitialize HttpIsFeatureSupported
+            HttpPrepareUrl HttpQueryRequestProperty HttpQueryRequestQueueProperty HttpQueryServerSessionProperty HttpQueryServiceConfiguration
+            HttpQueryUrlGroupProperty HttpReadFragmentFromCache HttpReceiveClientCertificate HttpReceiveHttpRequest HttpReceiveRequestEntityBody HttpRemoveUrl
+            HttpRemoveUrlFromUrlGroup HttpSendHttpResponse HttpSendResponseEntityBody HttpSetRequestProperty HttpSetRequestQueueProperty
+            HttpSetServerSessionProperty HttpSetServiceConfiguration HttpSetUrlGroupProperty HttpShutdownRequestQueue HttpTerminate
+            HttpUpdateServiceConfiguration HttpWaitForDemandStart HttpWaitForDisconnect HttpWaitForDisconnectEx UCNV_FROM_U_CALLBACK_ESCAPE
+            UCNV_FROM_U_CALLBACK_SKIP UCNV_FROM_U_CALLBACK_STOP UCNV_FROM_U_CALLBACK_SUBSTITUTE UCNV_TO_U_CALLBACK_ESCAPE UCNV_TO_U_CALLBACK_SKIP
+            UCNV_TO_U_CALLBACK_STOP UCNV_TO_U_CALLBACK_SUBSTITUTE u_UCharsToChars u_austrcpy u_austrncpy u_catclose u_catgets u_catopen u_charAge
+            u_charDigitValue u_charDirection u_charFromName u_charMirror u_charName u_charType u_charsToUChars u_cleanup u_countChar32 u_digit u_enumCharNames
+            u_enumCharTypes u_errorName u_foldCase u_forDigit u_getBidiPairedBracket u_getCombiningClass u_getDataVersion u_getFC_NFKC_Closure
+            u_getIntPropertyMaxValue u_getIntPropertyMinValue u_getIntPropertyValue u_getNumericValue u_getPropertyEnum u_getPropertyName u_getPropertyValueEnum
+            u_getPropertyValueName u_getUnicodeVersion u_getVersion u_hasBinaryProperty u_init u_isIDIgnorable u_isIDPart u_isIDStart u_isISOControl
+            u_isJavaIDPart u_isJavaIDStart u_isJavaSpaceChar u_isMirrored u_isUAlphabetic u_isULowercase u_isUUppercase u_isUWhiteSpace u_isWhitespace u_isalnum
+            u_isalpha u_isbase u_isblank u_iscntrl u_isdefined u_isdigit u_isgraph u_islower u_isprint u_ispunct u_isspace u_istitle u_isupper u_isxdigit
+            u_memcasecmp u_memchr u_memchr32 u_memcmp u_memcmpCodePointOrder u_memcpy u_memmove u_memrchr u_memrchr32 u_memset u_setMemoryFunctions u_shapeArabic
+            u_strCaseCompare u_strCompare u_strCompareIter u_strFindFirst u_strFindLast u_strFoldCase u_strFromJavaModifiedUTF8WithSub u_strFromUTF32
+            u_strFromUTF32WithSub u_strFromUTF8 u_strFromUTF8Lenient u_strFromUTF8WithSub u_strFromWCS u_strHasMoreChar32Than u_strToJavaModifiedUTF8
+            u_strToLower u_strToTitle u_strToUTF32 u_strToUTF32WithSub u_strToUTF8 u_strToUTF8WithSub u_strToUpper u_strToWCS u_strcasecmp u_strcat u_strchr
+            u_strchr32 u_strcmp u_strcmpCodePointOrder u_strcpy u_strcspn u_strlen u_strncasecmp u_strncat u_strncmp u_strncmpCodePointOrder u_strncpy u_strpbrk
+            u_strrchr u_strrchr32 u_strrstr u_strspn u_strstr u_strtok_r u_tolower u_totitle u_toupper u_uastrcpy u_uastrncpy u_unescape u_unescapeAt
+            u_versionFromString u_versionFromUString u_versionToString ubidi_close ubidi_countParagraphs ubidi_countRuns ubidi_getBaseDirection
+            ubidi_getClassCallback ubidi_getCustomizedClass ubidi_getDirection ubidi_getLength ubidi_getLevelAt ubidi_getLevels ubidi_getLogicalIndex
+            ubidi_getLogicalMap ubidi_getLogicalRun ubidi_getParaLevel ubidi_getParagraph ubidi_getParagraphByIndex ubidi_getProcessedLength
+            ubidi_getReorderingMode ubidi_getReorderingOptions ubidi_getResultLength ubidi_getText ubidi_getVisualIndex ubidi_getVisualMap ubidi_getVisualRun
+            ubidi_invertMap ubidi_isInverse ubidi_isOrderParagraphsLTR ubidi_open ubidi_openSized ubidi_orderParagraphsLTR ubidi_reorderLogical
+            ubidi_reorderVisual ubidi_setClassCallback ubidi_setContext ubidi_setInverse ubidi_setLine ubidi_setPara ubidi_setReorderingMode
+            ubidi_setReorderingOptions ubidi_writeReordered ubidi_writeReverse ubiditransform_close ubiditransform_open ubiditransform_transform ublock_getCode
+            ubrk_close ubrk_countAvailable ubrk_current ubrk_first ubrk_following ubrk_getAvailable ubrk_getBinaryRules ubrk_getLocaleByType ubrk_getRuleStatus
+            ubrk_getRuleStatusVec ubrk_isBoundary ubrk_last ubrk_next ubrk_open ubrk_openBinaryRules ubrk_openRules ubrk_preceding ubrk_previous
+            ubrk_refreshUText ubrk_safeClone ubrk_setText ubrk_setUText ucasemap_close ucasemap_getBreakIterator ucasemap_getLocale ucasemap_getOptions
+            ucasemap_open ucasemap_setBreakIterator ucasemap_setLocale ucasemap_setOptions ucasemap_toTitle ucasemap_utf8FoldCase ucasemap_utf8ToLower
+            ucasemap_utf8ToTitle ucasemap_utf8ToUpper ucnv_cbFromUWriteBytes ucnv_cbFromUWriteSub ucnv_cbFromUWriteUChars ucnv_cbToUWriteSub
+            ucnv_cbToUWriteUChars ucnv_close ucnv_compareNames ucnv_convert ucnv_convertEx ucnv_countAliases ucnv_countAvailable ucnv_countStandards
+            ucnv_detectUnicodeSignature ucnv_fixFileSeparator ucnv_flushCache ucnv_fromAlgorithmic ucnv_fromUChars ucnv_fromUCountPending ucnv_fromUnicode
+            ucnv_getAlias ucnv_getAliases ucnv_getAvailableName ucnv_getCCSID ucnv_getCanonicalName ucnv_getDefaultName ucnv_getDisplayName ucnv_getFromUCallBack
+            ucnv_getInvalidChars ucnv_getInvalidUChars ucnv_getMaxCharSize ucnv_getMinCharSize ucnv_getName ucnv_getNextUChar ucnv_getPlatform ucnv_getStandard
+            ucnv_getStandardName ucnv_getStarters ucnv_getSubstChars ucnv_getToUCallBack ucnv_getType ucnv_getUnicodeSet ucnv_isAmbiguous ucnv_isFixedWidth
+            ucnv_open ucnv_openAllNames ucnv_openCCSID ucnv_openPackage ucnv_openStandardNames ucnv_openU ucnv_reset ucnv_resetFromUnicode ucnv_resetToUnicode
+            ucnv_safeClone ucnv_setDefaultName ucnv_setFallback ucnv_setFromUCallBack ucnv_setSubstChars ucnv_setSubstString ucnv_setToUCallBack
+            ucnv_toAlgorithmic ucnv_toUChars ucnv_toUCountPending ucnv_toUnicode ucnv_usesFallback ucnvsel_close ucnvsel_open ucnvsel_openFromSerialized
+            ucnvsel_selectForString ucnvsel_selectForUTF8 ucnvsel_serialize ucurr_countCurrencies ucurr_forLocale ucurr_forLocaleAndDate
+            ucurr_getDefaultFractionDigits ucurr_getDefaultFractionDigitsForUsage ucurr_getKeywordValuesForLocale ucurr_getName ucurr_getNumericCode
+            ucurr_getPluralName ucurr_getRoundingIncrement ucurr_getRoundingIncrementForUsage ucurr_isAvailable ucurr_openISOCurrencies ucurr_register
+            ucurr_unregister uenum_close uenum_count uenum_next uenum_openCharStringsEnumeration uenum_openUCharStringsEnumeration uenum_reset uenum_unext
+            uidna_close uidna_labelToASCII uidna_labelToASCII_UTF8 uidna_labelToUnicode uidna_labelToUnicodeUTF8 uidna_nameToASCII uidna_nameToASCII_UTF8
+            uidna_nameToUnicode uidna_nameToUnicodeUTF8 uidna_openUTS46 uiter_current32 uiter_getState uiter_next32 uiter_previous32 uiter_setState
+            uiter_setString uiter_setUTF16BE uiter_setUTF8 uldn_close uldn_getContext uldn_getDialectHandling uldn_getLocale uldn_keyDisplayName
+            uldn_keyValueDisplayName uldn_languageDisplayName uldn_localeDisplayName uldn_open uldn_openForContext uldn_regionDisplayName
+            uldn_scriptCodeDisplayName uldn_scriptDisplayName uldn_variantDisplayName ulistfmt_close ulistfmt_format ulistfmt_open uloc_acceptLanguage
+            uloc_acceptLanguageFromHTTP uloc_addLikelySubtags uloc_canonicalize uloc_countAvailable uloc_forLanguageTag uloc_getAvailable uloc_getBaseName
+            uloc_getCharacterOrientation uloc_getCountry uloc_getDefault uloc_getDisplayCountry uloc_getDisplayKeyword uloc_getDisplayKeywordValue
+            uloc_getDisplayLanguage uloc_getDisplayName uloc_getDisplayScript uloc_getDisplayVariant uloc_getISO3Country uloc_getISO3Language
+            uloc_getISOCountries uloc_getISOLanguages uloc_getKeywordValue uloc_getLCID uloc_getLanguage uloc_getLineOrientation uloc_getLocaleForLCID
+            uloc_getName uloc_getParent uloc_getScript uloc_getVariant uloc_isRightToLeft uloc_minimizeSubtags uloc_openKeywords uloc_setDefault
+            uloc_setKeywordValue uloc_toLanguageTag uloc_toLegacyKey uloc_toLegacyType uloc_toUnicodeLocaleKey uloc_toUnicodeLocaleType unorm2_append
+            unorm2_close unorm2_composePair unorm2_getCombiningClass unorm2_getDecomposition unorm2_getInstance unorm2_getNFCInstance unorm2_getNFDInstance
+            unorm2_getNFKCCasefoldInstance unorm2_getNFKCInstance unorm2_getNFKDInstance unorm2_getRawDecomposition unorm2_hasBoundaryAfter
+            unorm2_hasBoundaryBefore unorm2_isInert unorm2_isNormalized unorm2_normalize unorm2_normalizeSecondAndAppend unorm2_openFiltered unorm2_quickCheck
+            unorm2_spanQuickCheckYes unorm_compare ures_close ures_getBinary ures_getByIndex ures_getByKey ures_getInt ures_getIntVector ures_getKey
+            ures_getLocaleByType ures_getNextResource ures_getNextString ures_getSize ures_getString ures_getStringByIndex ures_getStringByKey ures_getType
+            ures_getUInt ures_getUTF8String ures_getUTF8StringByIndex ures_getUTF8StringByKey ures_getVersion ures_hasNext ures_open ures_openAvailableLocales
+            ures_openDirect ures_openU ures_resetIterator uscript_breaksBetweenLetters uscript_getCode uscript_getName uscript_getSampleString uscript_getScript
+            uscript_getScriptExtensions uscript_getShortName uscript_getUsage uscript_hasScript uscript_isCased uscript_isRightToLeft uset_add uset_addAll
+            uset_addAllCodePoints uset_addRange uset_addString uset_applyIntPropertyValue uset_applyPattern uset_applyPropertyAlias uset_charAt uset_clear
+            uset_clone uset_cloneAsThawed uset_close uset_closeOver uset_compact uset_complement uset_complementAll uset_contains uset_containsAll
+            uset_containsAllCodePoints uset_containsNone uset_containsRange uset_containsSome uset_containsString uset_equals uset_freeze uset_getItem
+            uset_getItemCount uset_getSerializedRange uset_getSerializedRangeCount uset_getSerializedSet uset_indexOf uset_isEmpty uset_isFrozen uset_open
+            uset_openEmpty uset_openPattern uset_openPatternOptions uset_remove uset_removeAll uset_removeAllStrings uset_removeRange uset_removeString
+            uset_resemblesPattern uset_retain uset_retainAll uset_serialize uset_serializedContains uset_set uset_setSerializedToOne uset_size uset_span
+            uset_spanBack uset_spanBackUTF8 uset_spanUTF8 uset_toPattern usprep_close usprep_open usprep_openByType usprep_prepare utext_char32At utext_clone
+            utext_close utext_copy utext_current32 utext_equals utext_extract utext_freeze utext_getNativeIndex utext_getPreviousNativeIndex utext_hasMetaData
+            utext_isLengthExpensive utext_isWritable utext_moveIndex32 utext_nativeLength utext_next32 utext_next32From utext_openUChars utext_openUTF8
+            utext_previous32 utext_previous32From utext_replace utext_setNativeIndex utext_setup utf8_appendCharSafeBody utf8_back1SafeBody utf8_nextCharSafeBody
+            utf8_prevCharSafeBody utrace_format utrace_functionName utrace_getFunctions utrace_getLevel utrace_setFunctions utrace_setLevel utrace_vformat
+            AddISNSServerA AddISNSServerW AddIScsiConnectionA AddIScsiConnectionW AddIScsiSendTargetPortalA AddIScsiSendTargetPortalW AddIScsiStaticTargetA
+            AddIScsiStaticTargetW AddPersistentIScsiDeviceA AddPersistentIScsiDeviceW AddRadiusServerA AddRadiusServerW ClearPersistentIScsiDevices
+            GetDevicesForIScsiSessionA GetDevicesForIScsiSessionW GetIScsiIKEInfoA GetIScsiIKEInfoW GetIScsiInitiatorNodeNameA GetIScsiInitiatorNodeNameW
+            GetIScsiSessionListA GetIScsiSessionListEx GetIScsiSessionListW GetIScsiTargetInformationA GetIScsiTargetInformationW GetIScsiVersionInformation
+            LoginIScsiTargetA LoginIScsiTargetW LogoutIScsiTarget RefreshISNSServerA RefreshISNSServerW RefreshIScsiSendTargetPortalA
+            RefreshIScsiSendTargetPortalW RemoveISNSServerA RemoveISNSServerW RemoveIScsiConnection RemoveIScsiPersistentTargetA RemoveIScsiPersistentTargetW
+            RemoveIScsiSendTargetPortalA RemoveIScsiSendTargetPortalW RemoveIScsiStaticTargetA RemoveIScsiStaticTargetW RemovePersistentIScsiDeviceA
+            RemovePersistentIScsiDeviceW RemoveRadiusServerA RemoveRadiusServerW ReportActiveIScsiTargetMappingsA ReportActiveIScsiTargetMappingsW
+            ReportISNSServerListA ReportISNSServerListW ReportIScsiInitiatorListA ReportIScsiInitiatorListW ReportIScsiPersistentLoginsA
+            ReportIScsiPersistentLoginsW ReportIScsiSendTargetPortalsA ReportIScsiSendTargetPortalsExA ReportIScsiSendTargetPortalsExW
+            ReportIScsiSendTargetPortalsW ReportIScsiTargetPortalsA ReportIScsiTargetPortalsW ReportIScsiTargetsA ReportIScsiTargetsW
+            ReportPersistentIScsiDevicesA ReportPersistentIScsiDevicesW ReportRadiusServerListA ReportRadiusServerListW SendScsiInquiry SendScsiReadCapacity
+            SendScsiReportLuns SetIScsiGroupPresharedKey SetIScsiIKEInfoA SetIScsiIKEInfoW SetIScsiInitiatorCHAPSharedSecret SetIScsiInitiatorNodeNameA
+            SetIScsiInitiatorNodeNameW SetIScsiInitiatorRADIUSSharedSecret SetIScsiTunnelModeOuterAddressA SetIScsiTunnelModeOuterAddressW
+            SetupPersistentIScsiDevices SetupPersistentIScsiVolumes KsGetMediaType KsGetMediaTypeCount KsGetMultiplePinFactoryItems KsOpenDefaultDevice
+            KsResolveRequiredAttributes KsSynchronousDeviceControl MFPCreateMediaPlayer MFCreateAVIMediaSink MFCreateWAVEMediaSink DoMsCtfMonitor
+            InitLocalMsCtfMonitor UninitLocalMsCtfMonitor GetKeyStorageInterface GetSChannelInterface NCryptCloseProtectionDescriptor NCryptCreateClaim
+            NCryptCreatePersistedKey NCryptCreateProtectionDescriptor NCryptDecapsulate NCryptDecrypt NCryptDeleteKey NCryptDeriveKey NCryptEncapsulate
+            NCryptEncrypt NCryptEnumAlgorithms NCryptEnumKeys NCryptEnumStorageProviders NCryptExportKey NCryptFinalizeKey NCryptFreeBuffer NCryptFreeObject
+            NCryptGetProperty NCryptGetProtectionDescriptorInfo NCryptImportKey NCryptIsAlgSupported NCryptIsKeyHandle NCryptKeyDerivation NCryptNotifyChangeKey
+            NCryptOpenKey NCryptOpenStorageProvider NCryptProtectSecret NCryptQueryProtectionDescriptorName NCryptRegisterProtectionDescriptorName
+            NCryptSecretAgreement NCryptSetProperty NCryptSignHash NCryptStreamClose NCryptStreamOpenToProtect NCryptStreamOpenToUnprotect
+            NCryptStreamOpenToUnprotectEx NCryptStreamUpdate NCryptTranslateHandle NCryptUnprotectSecret NCryptVerifyClaim NCryptVerifySignature SslChangeNotify
+            SslComputeClientAuthHash SslComputeEapKeyBlock SslComputeFinishedHash SslComputeSessionHash SslCreateClientAuthHash SslCreateEphemeralKey
+            SslCreateHandshakeHash SslDecrementProviderReferenceCount SslDecryptPacket SslDuplicateTranscriptHash SslEncryptPacket SslEnumCipherSuites
+            SslEnumCipherSuitesEx SslEnumEccCurves SslEnumProtocolProviders SslExpandBinderKey SslExpandExporterMasterKey SslExpandPreSharedKey
+            SslExpandResumptionMasterKey SslExpandTrafficKeys SslExpandWriteKey SslExportKey SslExportKeyingMaterial SslExtractEarlyKey SslExtractHandshakeKey
+            SslExtractMasterKey SslFreeBuffer SslFreeObject SslGenerateMasterKey SslGeneratePreMasterKey SslGenerateSessionKeys SslGetCipherSuitePRFHashAlgorithm
+            SslGetKeyProperty SslGetProviderProperty SslHashHandshake SslImportKey SslImportMasterKey SslIncrementProviderReferenceCount SslLookupCipherLengths
+            SslLookupCipherSuiteInfo SslOpenPrivateKey SslOpenProvider SslSignHash SslVerifySignature DiInstallDevice DiInstallDriverA DiInstallDriverW
+            DiRollbackDriver DiShowUpdateDevice DiShowUpdateDriver DiUninstallDevice DiUninstallDriverA DiUninstallDriverW UpdateDriverForPlugAndPlayDevicesA
+            UpdateDriverForPlugAndPlayDevicesW RtlAddGrowableFunctionTable RtlConvertSidToUnicodeString RtlDeleteGrowableFunctionTable
+            RtlEthernetAddressToStringA RtlEthernetAddressToStringW RtlEthernetStringToAddressA RtlEthernetStringToAddressW RtlFreeAnsiString RtlFreeOemString
+            RtlFreeUnicodeString RtlGetReturnAddressHijackTarget RtlGrowFunctionTable RtlInitAnsiString RtlInitAnsiStringEx RtlInitString RtlInitStringEx
+            RtlInitUnicodeString RtlIpv4AddressToStringA RtlIpv4AddressToStringExA RtlIpv4AddressToStringExW RtlIpv4AddressToStringW RtlIpv4StringToAddressA
+            RtlIpv4StringToAddressExA RtlIpv4StringToAddressExW RtlIpv4StringToAddressW RtlIpv6AddressToStringA RtlIpv6AddressToStringExA
+            RtlIpv6AddressToStringExW RtlIpv6AddressToStringW RtlIpv6StringToAddressA RtlIpv6StringToAddressExA RtlIpv6StringToAddressExW RtlIpv6StringToAddressW
+            RtlIsNameLegalDOS8Dot3 RtlLocalTimeToSystemTime RtlNormalizeSecurityDescriptor RtlRaiseCustomSystemEventTrigger RtlTimeToSecondsSince1970
+            RtlUnicodeStringToAnsiString RtlUnicodeStringToOemString RtlUnicodeToMultiByteSize RtlUniform ODBCGetTryWaitValue ODBCSetTryWaitValue SQLAllocConnect
+            SQLAllocEnv SQLAllocHandle SQLAllocHandleStd SQLAllocStmt SQLBindCol SQLBindParam SQLBindParameter SQLBrowseConnect SQLBrowseConnectA
+            SQLBrowseConnectW SQLBulkOperations SQLCancel SQLCancelHandle SQLCloseCursor SQLColAttribute SQLColAttributeA SQLColAttributeW SQLColAttributes
+            SQLColAttributesA SQLColAttributesW SQLColumnPrivileges SQLColumnPrivilegesA SQLColumnPrivilegesW SQLColumns SQLColumnsA SQLColumnsW SQLCompleteAsync
+            SQLConnect SQLConnectA SQLConnectW SQLCopyDesc SQLDataSources SQLDataSourcesA SQLDataSourcesW SQLDescribeCol SQLDescribeColA SQLDescribeColW
+            SQLDescribeParam SQLDisconnect SQLDriverConnect SQLDriverConnectA SQLDriverConnectW SQLDrivers SQLDriversA SQLDriversW SQLEndTran SQLError SQLErrorA
+            SQLErrorW SQLExecDirect SQLExecDirectA SQLExecDirectW SQLExecute SQLExtendedFetch SQLFetch SQLFetchScroll SQLForeignKeys SQLForeignKeysA
+            SQLForeignKeysW SQLFreeConnect SQLFreeEnv SQLFreeHandle SQLFreeStmt SQLGetConnectAttr SQLGetConnectAttrA SQLGetConnectAttrW SQLGetConnectOption
+            SQLGetConnectOptionA SQLGetConnectOptionW SQLGetCursorName SQLGetCursorNameA SQLGetCursorNameW SQLGetData SQLGetDescField SQLGetDescFieldA
+            SQLGetDescFieldW SQLGetDescRec SQLGetDescRecA SQLGetDescRecW SQLGetDiagField SQLGetDiagFieldA SQLGetDiagFieldW SQLGetDiagRec SQLGetDiagRecA
+            SQLGetDiagRecW SQLGetEnvAttr SQLGetFunctions SQLGetInfo SQLGetInfoA SQLGetInfoW SQLGetStmtAttr SQLGetStmtAttrA SQLGetStmtAttrW SQLGetStmtOption
+            SQLGetTypeInfo SQLGetTypeInfoA SQLGetTypeInfoW SQLMoreResults SQLNativeSql SQLNativeSqlA SQLNativeSqlW SQLNumParams SQLNumResultCols SQLParamData
+            SQLParamOptions SQLPrepare SQLPrepareA SQLPrepareW SQLPrimaryKeys SQLPrimaryKeysA SQLPrimaryKeysW SQLProcedureColumns SQLProcedureColumnsA
+            SQLProcedureColumnsW SQLProcedures SQLProceduresA SQLProceduresW SQLPutData SQLRowCount SQLSetConnectAttr SQLSetConnectAttrA SQLSetConnectAttrW
+            SQLSetConnectOption SQLSetConnectOptionA SQLSetConnectOptionW SQLSetCursorName SQLSetCursorNameA SQLSetCursorNameW SQLSetDescField SQLSetDescFieldW
+            SQLSetDescRec SQLSetEnvAttr SQLSetParam SQLSetPos SQLSetScrollOptions SQLSetStmtAttr SQLSetStmtAttrW SQLSetStmtOption SQLSpecialColumns
+            SQLSpecialColumnsA SQLSpecialColumnsW SQLStatistics SQLStatisticsA SQLStatisticsW SQLTablePrivileges SQLTablePrivilegesA SQLTablePrivilegesW
+            SQLTables SQLTablesA SQLTablesW SQLTransact SQLCloseEnumServers SQLGetNextEnumeration SQLInitEnumServers SQLLinkedCatalogsA SQLLinkedCatalogsW
+            SQLLinkedServers bcp_batch bcp_bind bcp_colfmt bcp_collen bcp_colptr bcp_columns bcp_control bcp_done bcp_exec bcp_getcolfmt bcp_initA bcp_initW
+            bcp_moretext bcp_readfmtA bcp_readfmtW bcp_sendrow bcp_setcolfmt bcp_writefmtA bcp_writefmtW dbprtypeA dbprtypeW BSTR_UserFree BSTR_UserFree64
+            BSTR_UserMarshal BSTR_UserMarshal64 BSTR_UserSize BSTR_UserSize64 BSTR_UserUnmarshal BSTR_UserUnmarshal64 BstrFromVector ClearCustData
+            CreateDispTypeInfo CreateErrorInfo CreateStdDispatch CreateTypeLib CreateTypeLib2 DispCallFunc DispGetIDsOfNames DispGetParam DispInvoke
+            GetActiveObject GetAltMonthNames GetErrorInfo GetRecordInfoFromGuids GetRecordInfoFromTypeInfo LHashValOfNameSys LHashValOfNameSysA
+            LPSAFEARRAY_UserFree LPSAFEARRAY_UserFree64 LPSAFEARRAY_UserMarshal LPSAFEARRAY_UserMarshal64 LPSAFEARRAY_UserSize LPSAFEARRAY_UserSize64
+            LPSAFEARRAY_UserUnmarshal LPSAFEARRAY_UserUnmarshal64 LoadRegTypeLib LoadTypeLib LoadTypeLibEx OaBuildVersion OaEnablePerUserTLibRegistration
+            OleCreateFontIndirect OleCreatePictureIndirect OleCreatePropertyFrame OleCreatePropertyFrameIndirect OleIconToCursor OleLoadPicture OleLoadPictureEx
+            OleLoadPictureFile OleLoadPictureFileEx OleLoadPicturePath OleSavePictureFile OleTranslateColor QueryPathOfRegTypeLib RegisterActiveObject
+            RegisterTypeLib RegisterTypeLibForUser RevokeActiveObject SafeArrayAddRef SafeArrayAllocData SafeArrayAllocDescriptor SafeArrayAllocDescriptorEx
+            SafeArrayCopyData SafeArrayCreateEx SafeArrayCreateVector SafeArrayCreateVectorEx SafeArrayDestroyData SafeArrayDestroyDescriptor SafeArrayGetIID
+            SafeArrayGetRecordInfo SafeArrayReleaseData SafeArrayReleaseDescriptor SafeArraySetIID SafeArraySetRecordInfo SetErrorInfo UnRegisterTypeLib
+            UnRegisterTypeLibForUser VarAbs VarAdd VarAnd VarBoolFromCy VarBoolFromDate VarBoolFromDec VarBoolFromDisp VarBoolFromI4 VarBoolFromI8 VarBoolFromR4
+            VarBoolFromR8 VarBoolFromStr VarBoolFromUI4 VarBoolFromUI8 VarBstrCat VarBstrCmp VarBstrFromBool VarBstrFromCy VarBstrFromDate VarBstrFromDec
+            VarBstrFromDisp VarBstrFromI1 VarBstrFromI2 VarBstrFromI4 VarBstrFromI8 VarBstrFromR4 VarBstrFromR8 VarBstrFromUI1 VarBstrFromUI2 VarBstrFromUI4
+            VarBstrFromUI8 VarCat VarCmp VarCyAbs VarCyAdd VarCyCmp VarCyCmpR8 VarCyFix VarCyFromBool VarCyFromDate VarCyFromDec VarCyFromDisp VarCyFromI4
+            VarCyFromI8 VarCyFromR4 VarCyFromR8 VarCyFromStr VarCyFromUI4 VarCyFromUI8 VarCyInt VarCyNeg VarCyRound VarCySub VarDateFromBool VarDateFromCy
+            VarDateFromDec VarDateFromDisp VarDateFromI1 VarDateFromI2 VarDateFromI4 VarDateFromI8 VarDateFromR4 VarDateFromR8 VarDateFromStr VarDateFromUI1
+            VarDateFromUI2 VarDateFromUI4 VarDateFromUI8 VarDateFromUdate VarDateFromUdateEx VarDecAbs VarDecAdd VarDecCmp VarDecCmpR8 VarDecDiv VarDecFix
+            VarDecFromBool VarDecFromCy VarDecFromDate VarDecFromDisp VarDecFromI4 VarDecFromI8 VarDecFromR4 VarDecFromR8 VarDecFromStr VarDecFromUI4
+            VarDecFromUI8 VarDecInt VarDecMul VarDecNeg VarDecRound VarDecSub VarDiv VarEqv VarFix VarFormat VarFormatCurrency VarFormatDateTime
+            VarFormatFromTokens VarFormatNumber VarFormatPercent VarI1FromBool VarI1FromCy VarI1FromDate VarI1FromDec VarI1FromDisp VarI1FromI4 VarI1FromI8
+            VarI1FromStr VarI1FromUI4 VarI1FromUI8 VarI2FromBool VarI2FromCy VarI2FromDate VarI2FromDec VarI2FromDisp VarI2FromI4 VarI2FromI8 VarI2FromStr
+            VarI2FromUI4 VarI2FromUI8 VarI4FromBool VarI4FromCy VarI4FromDate VarI4FromDec VarI4FromDisp VarI4FromI8 VarI4FromStr VarI4FromUI4 VarI4FromUI8
+            VarI8FromBool VarI8FromCy VarI8FromDate VarI8FromDisp VarI8FromStr VarI8FromUI4 VarIdiv VarImp VarInt VarMod VarMonthName VarMul VarNeg VarNot
+            VarNumFromParseNum VarOr VarParseNumFromStr VarPow VarR4CmpR8 VarR4FromBool VarR4FromCy VarR4FromDate VarR4FromDec VarR4FromDisp VarR4FromI4
+            VarR4FromI8 VarR4FromR8 VarR4FromStr VarR4FromUI4 VarR4FromUI8 VarR8FromBool VarR8FromCy VarR8FromDate VarR8FromDisp VarR8FromI4 VarR8FromI8
+            VarR8FromR4 VarR8FromStr VarR8FromUI4 VarR8FromUI8 VarR8Pow VarR8Round VarRound VarSub VarTokenizeFormatString VarUI1FromBool VarUI1FromCy
+            VarUI1FromDate VarUI1FromDec VarUI1FromDisp VarUI1FromI4 VarUI1FromI8 VarUI1FromStr VarUI1FromUI4 VarUI1FromUI8 VarUI2FromBool VarUI2FromCy
+            VarUI2FromDate VarUI2FromDec VarUI2FromDisp VarUI2FromI4 VarUI2FromI8 VarUI2FromStr VarUI2FromUI4 VarUI2FromUI8 VarUI4FromBool VarUI4FromCy
+            VarUI4FromDate VarUI4FromDec VarUI4FromDisp VarUI4FromI4 VarUI4FromI8 VarUI4FromStr VarUI4FromUI8 VarUI8FromBool VarUI8FromCy VarUI8FromDate
+            VarUI8FromDec VarUI8FromDisp VarUI8FromI8 VarUI8FromStr VarUI8FromUI4 VarUdateFromDate VarWeekdayName VarXor VectorFromBstr OleUIAddVerbMenuA
+            OleUIAddVerbMenuW OleUIBusyA OleUIBusyW OleUICanConvertOrActivateAs OleUIChangeIconA OleUIChangeIconW OleUIChangeSourceA OleUIChangeSourceW
+            OleUIConvertA OleUIConvertW OleUIEditLinksA OleUIEditLinksW OleUIInsertObjectA OleUIInsertObjectW OleUIObjectPropertiesA OleUIObjectPropertiesW
+            OleUIPasteSpecialA OleUIPasteSpecialW OleUIPromptUserA OleUIPromptUserW OleUIUpdateLinksA OleUIUpdateLinksW PrjAllocateAlignedBuffer
+            PrjClearNegativePathCache PrjCompleteCommand PrjDeleteFile PrjDoesNameContainWildCards PrjFileNameCompare PrjFileNameMatch PrjFillDirEntryBuffer
+            PrjFillDirEntryBuffer2 PrjFreeAlignedBuffer PrjGetOnDiskFileState PrjGetVirtualizationInstanceInfo PrjMarkDirectoryAsPlaceholder PrjStartVirtualizing
+            PrjStopVirtualizing PrjUpdateFileIfNeeded PrjWriteFileData PrjWritePlaceholderInfo PrjWritePlaceholderInfo2 QOSAddSocketToFlow QOSCancel
+            QOSCloseHandle QOSCreateHandle QOSEnumerateFlows QOSNotifyFlow QOSQueryFlow QOSRemoveSocketFromFlow QOSSetFlow QOSStartTrackingClient
+            QOSStopTrackingClient CollectionsListAllocateBufferAndSerialize CollectionsListCopyAndMarshall CollectionsListDeserializeFromBuffer
+            CollectionsListGetFillableCount CollectionsListGetMarshalledSize CollectionsListGetMarshalledSizeWithoutSerialization
+            CollectionsListGetSerializedSize CollectionsListMarshall CollectionsListSerializeToBuffer CollectionsListSortSubscribedActivitiesByConfidence
+            CollectionsListUpdateMarshalledPointer EvaluateActivityThresholds GetPerformanceTime InitPropVariantFromCLSIDArray InitPropVariantFromFloat
+            IsCollectionListSame IsGUIDPresentInList IsKeyPresentInCollectionList IsKeyPresentInPropertyList IsSensorSubscribed PropKeyFindKeyGetBool
+            PropKeyFindKeyGetDouble PropKeyFindKeyGetFileTime PropKeyFindKeyGetFloat PropKeyFindKeyGetGuid PropKeyFindKeyGetInt32 PropKeyFindKeyGetInt64
+            PropKeyFindKeyGetNthInt64 PropKeyFindKeyGetNthUlong PropKeyFindKeyGetNthUshort PropKeyFindKeyGetPropVariant PropKeyFindKeyGetUlong
+            PropKeyFindKeyGetUshort PropKeyFindKeySetPropVariant PropVariantGetInformation PropertiesListCopy PropertiesListGetFillableCount
+            SensorCollectionGetAt SerializationBufferAllocate SerializationBufferFree DoPrivacyDlg ImportPrivacySettings SoftwareUpdateMessageBox
+            StiCreateInstanceW BeginBufferedAnimation BeginBufferedPaint BeginPanningFeedback BufferedPaintClear BufferedPaintInit BufferedPaintRenderAnimation
+            BufferedPaintSetAlpha BufferedPaintStopAllAnimations BufferedPaintUnInit CloseThemeData DrawThemeBackground DrawThemeBackgroundEx DrawThemeEdge
+            DrawThemeIcon DrawThemeParentBackground DrawThemeParentBackgroundEx DrawThemeText DrawThemeTextEx EnableThemeDialogTexture EnableTheming
+            EndBufferedAnimation EndBufferedPaint EndPanningFeedback GetBufferedPaintBits GetBufferedPaintDC GetBufferedPaintTargetDC GetBufferedPaintTargetRect
+            GetCurrentThemeName GetThemeAnimationProperty GetThemeAnimationTransform GetThemeAppProperties GetThemeBackgroundContentRect GetThemeBackgroundExtent
+            GetThemeBackgroundRegion GetThemeBitmap GetThemeBool GetThemeColor GetThemeDocumentationProperty GetThemeEnumValue GetThemeFilename GetThemeFont
+            GetThemeInt GetThemeIntList GetThemeMargins GetThemeMetric GetThemePartSize GetThemePosition GetThemePropertyOrigin GetThemeRect GetThemeStream
+            GetThemeString GetThemeSysBool GetThemeSysColor GetThemeSysColorBrush GetThemeSysFont GetThemeSysInt GetThemeSysSize GetThemeSysString
+            GetThemeTextExtent GetThemeTextMetrics GetThemeTimingFunction GetThemeTransitionDuration GetWindowTheme HitTestThemeBackground IsAppThemed
+            IsCompositionActive IsThemeActive IsThemeBackgroundPartiallyTransparent IsThemeDialogTextureEnabled IsThemePartDefined OpenThemeData OpenThemeDataEx
+            SetThemeAppProperties SetWindowTheme SetWindowThemeAttribute UpdatePanningFeedback WcmFreeMemory WcmGetProfileList WcmQueryProperty WcmSetProfileList
+            WcmSetProperty WinBioAcquireFocus WinBioAsyncEnumBiometricUnits WinBioAsyncEnumDatabases WinBioAsyncEnumServiceProviders
+            WinBioAsyncMonitorFrameworkChanges WinBioAsyncOpenFramework WinBioAsyncOpenSession WinBioCancel WinBioCaptureSample WinBioCaptureSampleWithCallback
+            WinBioCloseFramework WinBioCloseSession WinBioControlUnit WinBioControlUnitPrivileged WinBioDeleteTemplate WinBioEnrollBegin WinBioEnrollCapture
+            WinBioEnrollCaptureWithCallback WinBioEnrollCommit WinBioEnrollDiscard WinBioEnrollSelect WinBioEnumBiometricUnits WinBioEnumDatabases
+            WinBioEnumEnrollments WinBioEnumServiceProviders WinBioFree WinBioGetCredentialState WinBioGetDomainLogonSetting WinBioGetEnabledSetting
+            WinBioGetEnrolledFactors WinBioGetLogonSetting WinBioGetProperty WinBioIdentify WinBioIdentifyWithCallback WinBioImproveBegin WinBioImproveEnd
+            WinBioIsESSCapable WinBioLocateSensor WinBioLocateSensorWithCallback WinBioLockUnit WinBioLogonIdentifiedUser WinBioMonitorPresence WinBioOpenSession
+            WinBioRegisterEventMonitor WinBioReleaseFocus WinBioRemoveAllCredentials WinBioRemoveAllDomainCredentials WinBioRemoveCredential WinBioSetCredential
+            WinBioSetProperty WinBioUnlockUnit WinBioUnregisterEventMonitor WinBioVerify WinBioVerifyWithCallback WinBioWait InitializeXamlDiagnostic
+            InitializeXamlDiagnosticsEx WFDCancelOpenSession WFDCloseHandle WFDCloseSession WFDOpenHandle WFDOpenLegacySession WFDStartOpenSession
+            WFDUpdateDeviceVisibility WlanAllocateMemory WlanCloseHandle WlanConnect WlanConnect2 WlanDeleteProfile WlanDeviceServiceCommand WlanDisconnect
+            WlanEnumInterfaces WlanExtractPsdIEDataList WlanFreeMemory WlanGetAvailableNetworkList WlanGetAvailableNetworkList2 WlanGetFilterList
+            WlanGetInterfaceCapability WlanGetNetworkBssList WlanGetProfile WlanGetProfileCustomUserData WlanGetProfileList WlanGetSecuritySettings
+            WlanGetSupportedDeviceServices WlanHostedNetworkForceStart WlanHostedNetworkForceStop WlanHostedNetworkInitSettings WlanHostedNetworkQueryProperty
+            WlanHostedNetworkQuerySecondaryKey WlanHostedNetworkQueryStatus WlanHostedNetworkRefreshSecuritySettings WlanHostedNetworkSetProperty
+            WlanHostedNetworkSetSecondaryKey WlanHostedNetworkStartUsing WlanHostedNetworkStopUsing WlanIhvControl WlanOpenHandle WlanQueryAutoConfigParameter
+            WlanQueryInterface WlanReasonCodeToString WlanRegisterDeviceServiceNotification WlanRegisterNotification WlanRegisterVirtualStationNotification
+            WlanRenameProfile WlanSaveTemporaryProfile WlanScan WlanSetAutoConfigParameter WlanSetFilterList WlanSetInterface WlanSetProfile
+            WlanSetProfileCustomUserData WlanSetProfileEapUserData WlanSetProfileEapXmlUserData WlanSetProfileList WlanSetProfilePosition WlanSetPsdIEDataList
+            WlanSetSecuritySettings WscGetAntiMalwareUri WscGetSecurityProviderHealth WscQueryAntiMalwareUri WscRegisterForChanges
+            WscRegisterForUserNotifications WscUnRegisterChanges WSManCloseCommand WSManCloseOperation WSManCloseSession WSManCloseShell WSManConnectShell
+            WSManConnectShellCommand WSManCreateSession WSManCreateShell WSManCreateShellEx WSManDeinitialize WSManDisconnectShell WSManGetErrorMessage
+            WSManGetSessionOptionAsDword WSManGetSessionOptionAsString WSManInitialize WSManPluginAuthzOperationComplete WSManPluginAuthzQueryQuotaComplete
+            WSManPluginAuthzUserComplete WSManPluginFreeRequestDetails WSManPluginGetConfiguration WSManPluginGetOperationParameters WSManPluginOperationComplete
+            WSManPluginReceiveResult WSManPluginReportCompletion WSManPluginReportContext WSManReceiveShellOutput WSManReconnectShell WSManReconnectShellCommand
+            WSManRunShellCommand WSManRunShellCommandEx WSManSendShellInput WSManSetSessionOption WSManSignalShell
+        """,
+    },
+    "tests/windows_export_resolution_03_api.rs": {
+        "windows_export_resolution_03_resolve_catalog_exports": """
+            AddDelBackupEntryA AddDelBackupEntryW AdvInstallFileA AdvInstallFileW CloseINFEngine DelNodeA DelNodeRunDLL32W DelNodeW ExecuteCabA ExecuteCabW
+            ExtractFilesA ExtractFilesW FileSaveMarkNotExistA FileSaveMarkNotExistW FileSaveRestoreOnINFA FileSaveRestoreOnINFW FileSaveRestoreW
+            GetVersionFromFileA GetVersionFromFileExA GetVersionFromFileExW GetVersionFromFileW IsNTAdmin LaunchINFSectionExW LaunchINFSectionW NeedReboot
+            NeedRebootInit OpenINFEngineA OpenINFEngineW RebootCheckOnInstallA RebootCheckOnInstallW RegInstallA RegInstallW RegRestoreAllA RegRestoreAllW
+            RegSaveRestoreA RegSaveRestoreOnINFA RegSaveRestoreOnINFW RegSaveRestoreW RunSetupCommandA RunSetupCommandW SetPerUserSecValuesA SetPerUserSecValuesW
+            TranslateInfStringA TranslateInfStringExA TranslateInfStringExW TranslateInfStringW UserInstStubWrapperA UserInstStubWrapperW UserUnInstStubWrapperA
+            UserUnInstStubWrapperW GetApplicationUserModelIdFromToken GetPackageFamilyNameFromToken GetPackageFullNameFromToken GetStagedPackageOrigin
+            OpenPackageInfoByFullNameForUser VerifyApplicationUserModelId VerifyPackageFamilyName VerifyPackageFullName VerifyPackageId
+            VerifyPackageRelativeApplicationId GetCurrentPackageInfo2 GetCurrentPackagePath2 GetPackageInfo2 GetPackagePathByFullName2
+            GetStagedPackagePathByFullName2 GetApiSetModuleBaseName RegisterAppConstrainedChangeNotification UnregisterAppConstrainedChangeNotification
+            SLQueryLicenseValueFromApp IsErrorPropagationEnabled RoClearError RoGetMatchingRestrictedErrorInfo RoInspectCapturedStackBackTrace
+            RoInspectThreadErrorInfo RoOriginateLanguageException RoReportFailedDelegate RoReportUnhandledError GetExpandedResourceExclusiveCpuCount
+            HasExpandedResources ReleaseExclusiveCpuSets sndOpenSound AVIBuildFilterA AVIBuildFilterW AVIClearClipboard AVIFileAddRef AVIFileCreateStreamA
+            AVIFileCreateStreamW AVIFileEndRecord AVIFileExit AVIFileGetStream AVIFileInfoA AVIFileInfoW AVIFileInit AVIFileOpenA AVIFileOpenW AVIFileReadData
+            AVIFileRelease AVIFileWriteData AVIGetFromClipboard AVIMakeCompressedStream AVIMakeFileFromStreams AVIMakeStreamFromClipboard AVIPutFileOnClipboard
+            AVISaveA AVISaveOptions AVISaveOptionsFree AVISaveVA AVISaveVW AVISaveW AVIStreamAddRef AVIStreamBeginStreaming AVIStreamCreate AVIStreamEndStreaming
+            AVIStreamFindSample AVIStreamGetFrame AVIStreamGetFrameClose AVIStreamGetFrameOpen AVIStreamInfoA AVIStreamInfoW AVIStreamLength
+            AVIStreamOpenFromFileA AVIStreamOpenFromFileW AVIStreamRead AVIStreamReadData AVIStreamReadFormat AVIStreamRelease AVIStreamSampleToTime
+            AVIStreamSetFormat AVIStreamStart AVIStreamTimeToSample AVIStreamWrite AVIStreamWriteData CreateEditableStream EditStreamClone EditStreamCopy
+            EditStreamCut EditStreamPaste EditStreamSetInfoA EditStreamSetInfoW EditStreamSetNameA EditStreamSetNameW CfCloseHandle CfConnectSyncRoot
+            CfConvertToPlaceholder CfCreatePlaceholders CfDehydratePlaceholder CfDisconnectSyncRoot CfExecute CfGetCorrelationVector CfGetPlaceholderInfo
+            CfGetPlaceholderRangeInfo CfGetPlaceholderRangeInfoForHydration CfGetPlaceholderStateFromAttributeTag CfGetPlaceholderStateFromFileInfo
+            CfGetPlaceholderStateFromFindData CfGetPlatformInfo CfGetSyncRootInfoByHandle CfGetSyncRootInfoByPath CfGetTransferKey
+            CfGetWin32HandleFromProtectedHandle CfHydratePlaceholder CfOpenFileWithOplock CfQuerySyncProviderStatus CfReferenceProtectedHandle CfRegisterSyncRoot
+            CfReleaseProtectedHandle CfReleaseTransferKey CfReportProviderProgress CfReportProviderProgress2 CfReportSyncStatus CfRevertPlaceholder
+            CfSetCorrelationVector CfSetInSyncState CfSetPinState CfUnregisterSyncRoot CfUpdatePlaceholder CfUpdateSyncProviderStatus CreateMappedBitmap
+            CreatePropertySheetPageA CreatePropertySheetPageW CreateStatusWindowA CreateStatusWindowW CreateToolbarEx CreateUpDownControl DPA_Clone DPA_Create
+            DPA_CreateEx DPA_DeleteAllPtrs DPA_DeletePtr DPA_Destroy DPA_DestroyCallback DPA_EnumCallback DPA_GetPtr DPA_GetPtrIndex DPA_GetSize DPA_Grow
+            DPA_InsertPtr DPA_LoadStream DPA_Merge DPA_SaveStream DPA_Search DPA_SetPtr DPA_Sort DSA_Clone DSA_Create DSA_DeleteAllItems DSA_DeleteItem
+            DSA_Destroy DSA_DestroyCallback DSA_EnumCallback DSA_GetItem DSA_GetItemPtr DSA_GetSize DSA_InsertItem DSA_SetItem DSA_Sort DefSubclassProc
+            DestroyPropertySheetPage DrawInsert DrawShadowText DrawStatusTextA DrawStatusTextW FlatSB_EnableScrollBar FlatSB_GetScrollInfo FlatSB_GetScrollPos
+            FlatSB_GetScrollProp FlatSB_GetScrollRange FlatSB_SetScrollInfo FlatSB_SetScrollPos FlatSB_SetScrollProp FlatSB_SetScrollRange FlatSB_ShowScrollBar
+            GetEffectiveClientRect GetMUILanguage GetWindowSubclass HIMAGELIST_QueryInterface ImageList_Add ImageList_AddMasked ImageList_BeginDrag
+            ImageList_CoCreateInstance ImageList_Copy ImageList_Create ImageList_Destroy ImageList_DragEnter ImageList_DragLeave ImageList_DragMove
+            ImageList_DragShowNolock ImageList_Draw ImageList_DrawEx ImageList_DrawIndirect ImageList_Duplicate ImageList_EndDrag ImageList_GetBkColor
+            ImageList_GetDragImage ImageList_GetIcon ImageList_GetIconSize ImageList_GetImageCount ImageList_GetImageInfo ImageList_LoadImageA
+            ImageList_LoadImageW ImageList_Merge ImageList_Read ImageList_ReadEx ImageList_Remove ImageList_Replace ImageList_ReplaceIcon ImageList_SetBkColor
+            ImageList_SetDragCursorImage ImageList_SetIconSize ImageList_SetImageCount ImageList_SetOverlayImage ImageList_Write ImageList_WriteEx
+            InitCommonControls InitCommonControlsEx InitMUILanguage InitializeFlatSB LBItemFromPt LoadIconMetric LoadIconWithScaleDown MakeDragList MenuHelp
+            PropertySheetA PropertySheetW RemoveWindowSubclass SetWindowSubclass ShowHideMenuCtl Str_SetPtrW TaskDialog TaskDialogIndirect UninitializeFlatSB
+            _TrackMouseEvent ChooseColorA ChooseColorW ChooseFontA ChooseFontW CommDlgExtendedError FindTextA FindTextW GetFileTitleA GetFileTitleW
+            GetOpenFileNameA GetOpenFileNameW GetSaveFileNameA GetSaveFileNameW PageSetupDlgA PageSetupDlgW PrintDlgA PrintDlgExA PrintDlgExW PrintDlgW
+            ReplaceTextA ReplaceTextW CreateDispatcherQueueController CredPackAuthenticationBufferA CredPackAuthenticationBufferW
+            CredUICmdLinePromptForCredentialsA CredUICmdLinePromptForCredentialsW CredUIConfirmCredentialsA CredUIConfirmCredentialsW CredUIParseUserNameA
+            CredUIParseUserNameW CredUIPromptForCredentialsA CredUIPromptForCredentialsW CredUIPromptForWindowsCredentialsA CredUIPromptForWindowsCredentialsW
+            CredUIReadSSOCredW CredUIStoreSSOCredW CredUnPackAuthenticationBufferA CredUnPackAuthenticationBufferW SspiIsPromptingNeeded
+            SspiPromptForCredentialsA SspiPromptForCredentialsW CertAddCRLContextToStore CertAddCRLLinkToStore CertAddCTLContextToStore CertAddCTLLinkToStore
+            CertAddCertificateContextToStore CertAddCertificateLinkToStore CertAddEncodedCRLToStore CertAddEncodedCTLToStore CertAddEncodedCertificateToStore
+            CertAddEncodedCertificateToSystemStoreA CertAddEncodedCertificateToSystemStoreW CertAddEnhancedKeyUsageIdentifier CertAddRefServerOcspResponse
+            CertAddRefServerOcspResponseContext CertAddSerializedElementToStore CertAddStoreToCollection CertAlgIdToOID CertCloseServerOcspResponse
+            CertCloseStore CertCompareCertificate CertCompareCertificateName CertCompareIntegerBlob CertComparePublicKeyInfo CertControlStore
+            CertCreateCRLContext CertCreateCTLContext CertCreateCTLEntryFromCertificateContextProperties CertCreateCertificateChainEngine
+            CertCreateCertificateContext CertCreateContext CertCreateSelfSignCertificate CertDeleteCRLFromStore CertDeleteCTLFromStore
+            CertDeleteCertificateFromStore CertDuplicateCRLContext CertDuplicateCTLContext CertDuplicateCertificateChain CertDuplicateCertificateContext
+            CertDuplicateStore CertEnumCRLContextProperties CertEnumCRLsInStore CertEnumCTLContextProperties CertEnumCTLsInStore
+            CertEnumCertificateContextProperties CertEnumCertificatesInStore CertEnumPhysicalStore CertEnumSubjectInSortedCTL CertEnumSystemStore
+            CertEnumSystemStoreLocation CertFindAttribute CertFindCRLInStore CertFindCTLInStore CertFindCertificateInCRL CertFindCertificateInStore
+            CertFindChainInStore CertFindExtension CertFindRDNAttr CertFindSubjectInCTL CertFindSubjectInSortedCTL CertFreeCRLContext CertFreeCTLContext
+            CertFreeCertificateChain CertFreeCertificateChainEngine CertFreeCertificateChainList CertFreeCertificateContext CertFreeServerOcspResponseContext
+            CertGetCRLContextProperty CertGetCRLFromStore CertGetCTLContextProperty CertGetCertificateChain CertGetCertificateContextProperty
+            CertGetEnhancedKeyUsage CertGetIntendedKeyUsage CertGetIssuerCertificateFromStore CertGetNameStringA CertGetNameStringW CertGetPublicKeyLength
+            CertGetServerOcspResponseContext CertGetStoreProperty CertGetSubjectCertificateFromStore CertGetValidUsages CertIsRDNAttrsInCertificateName
+            CertIsStrongHashToSign CertIsValidCRLForCertificate CertIsWeakHash CertNameToStrA CertNameToStrW CertOIDToAlgId CertOpenServerOcspResponse
+            CertOpenStore CertOpenSystemStoreA CertOpenSystemStoreW CertRDNValueToStrA CertRDNValueToStrW CertRegisterPhysicalStore CertRegisterSystemStore
+            CertRemoveEnhancedKeyUsageIdentifier CertRemoveStoreFromCollection CertResyncCertificateChainEngine CertRetrieveLogoOrBiometricInfo CertSaveStore
+            CertSelectCertificateChains CertSerializeCRLStoreElement CertSerializeCTLStoreElement CertSerializeCertificateStoreElement CertSetCRLContextProperty
+            CertSetCTLContextProperty CertSetCertificateContextPropertiesFromCTLEntry CertSetCertificateContextProperty CertSetEnhancedKeyUsage
+            CertSetStoreProperty CertStrToNameA CertStrToNameW CertUnregisterPhysicalStore CertUnregisterSystemStore CertVerifyCRLRevocation
+            CertVerifyCRLTimeValidity CertVerifyCTLUsage CertVerifyCertificateChainPolicy CertVerifyRevocation CertVerifySubjectCertificateContext
+            CertVerifyTimeValidity CertVerifyValidityNesting CryptAcquireCertificatePrivateKey CryptBinaryToStringA CryptBinaryToStringW CryptCloseAsyncHandle
+            CryptCreateAsyncHandle CryptCreateKeyIdentifierFromCSP CryptDecodeMessage CryptDecodeObject CryptDecodeObjectEx CryptDecryptAndVerifyMessageSignature
+            CryptDecryptMessage CryptEncodeObject CryptEncodeObjectEx CryptEncryptMessage CryptEnumKeyIdentifierProperties CryptEnumOIDFunction CryptEnumOIDInfo
+            CryptExportPKCS8 CryptExportPublicKeyInfo CryptExportPublicKeyInfoEx CryptExportPublicKeyInfoFromBCryptKeyHandle CryptFindCertificateKeyProvInfo
+            CryptFindLocalizedName CryptFindOIDInfo CryptFormatObject CryptFreeOIDFunctionAddress CryptGetAsyncParam CryptGetDefaultOIDDllList
+            CryptGetDefaultOIDFunctionAddress CryptGetKeyIdentifierProperty CryptGetMessageCertificates CryptGetMessageSignerCount CryptGetOIDFunctionAddress
+            CryptGetOIDFunctionValue CryptHashCertificate CryptHashCertificate2 CryptHashMessage CryptHashPublicKeyInfo CryptHashToBeSigned CryptImportPKCS8
+            CryptImportPublicKeyInfo CryptImportPublicKeyInfoEx CryptImportPublicKeyInfoEx2 CryptInitOIDFunctionSet CryptInstallDefaultContext
+            CryptInstallOIDFunctionAddress CryptMemAlloc CryptMemFree CryptMemRealloc CryptMsgCalculateEncodedLength CryptMsgClose CryptMsgControl
+            CryptMsgCountersign CryptMsgCountersignEncoded CryptMsgDuplicate CryptMsgEncodeAndSignCTL CryptMsgGetAndVerifySigner CryptMsgGetParam
+            CryptMsgOpenToDecode CryptMsgOpenToEncode CryptMsgSignCTL CryptMsgUpdate CryptMsgVerifyCountersignatureEncoded
+            CryptMsgVerifyCountersignatureEncodedEx CryptProtectData CryptProtectMemory CryptQueryObject CryptRegisterDefaultOIDFunction CryptRegisterOIDFunction
+            CryptRegisterOIDInfo CryptRetrieveTimeStamp CryptSetAsyncParam CryptSetKeyIdentifierProperty CryptSetOIDFunctionValue CryptSignAndEncodeCertificate
+            CryptSignAndEncryptMessage CryptSignCertificate CryptSignMessage CryptSignMessageWithKey CryptStringToBinaryA CryptStringToBinaryW
+            CryptUninstallDefaultContext CryptUnprotectData CryptUnprotectMemory CryptUnregisterDefaultOIDFunction CryptUnregisterOIDFunction
+            CryptUnregisterOIDInfo CryptUpdateProtectedState CryptVerifyCertificateSignature CryptVerifyCertificateSignatureEx CryptVerifyDetachedMessageHash
+            CryptVerifyDetachedMessageSignature CryptVerifyMessageHash CryptVerifyMessageSignature CryptVerifyMessageSignatureWithKey
+            CryptVerifyTimeStampSignature PFXExportCertStore PFXExportCertStoreEx PFXImportCertStore PFXIsPFXBlob PFXVerifyPassword NPAddConnection
+            NPAddConnection3 NPCancelConnection NPCloseEnum NPEnumResource NPFormatNetworkName NPGetCaps NPGetConnection NPGetResourceInformation
+            NPGetResourceParent NPGetUniversalName NPGetUser NPOpenEnum DebugConnect DebugConnectWide DebugCreate DebugCreateEx DrtCreateIpv6UdpTransport
+            DrtDeleteIpv6UdpTransport GameInputCreate AddStroke AddWordsToWordList AdviseInkChange CloneContext CreateContext CreateRecognizer DestroyAlternate
+            DestroyContext DestroyRecognizer DestroyWordList EndInkInput GetAllRecognizers GetBestResultString GetContextPreferenceFlags GetContextPropertyList
+            GetContextPropertyValue GetEnabledUnicodeRanges GetGuide GetLatticePtr GetLeftSeparator GetPreferredPacketDescription GetRecoAttributes
+            GetResultPropertyList GetRightSeparator GetUnicodeRanges IsStringSupported LoadCachedAttributes MakeWordList Process ResetContext SetCACMode
+            SetContextPropertyValue SetEnabledUnicodeRanges SetFactoid SetFlags SetGuide SetTextContext SetWordList AddPackageDependency DeletePackageDependency
+            GetIdForPackageDependencyContext GetResolvedPackageFullNameForPackageDependency RemovePackageDependency TryCreatePackageDependency
+            ApplyLocalManagementSyncML RegisterDeviceWithLocalManagement UnregisterDeviceWithLocalManagement DiscoverManagementService
+            DiscoverManagementServiceEx GetDeviceManagementConfigInfo GetDeviceRegistrationInfo GetManagementAppHyperlink IsDeviceRegisteredWithManagement
+            IsManagementRegistrationAllowed IsMdmUxWithoutAadAllowed RegisterDeviceWithManagement RegisterDeviceWithManagementUsingAADCredentials
+            RegisterDeviceWithManagementUsingAADDeviceCredentials RegisterDeviceWithManagementUsingAADDeviceCredentials2 SetDeviceManagementConfigInfo
+            SetManagedExternally UnregisterDeviceWithManagement MFCreateExtendedCameraIntrinsicModel MFCreateExtendedCameraIntrinsics acmDriverAddA acmDriverAddW
+            acmDriverClose acmDriverDetailsA acmDriverDetailsW acmDriverEnum acmDriverID acmDriverMessage acmDriverOpen acmDriverPriority acmDriverRemove
+            acmFilterChooseA acmFilterChooseW acmFilterDetailsA acmFilterDetailsW acmFilterEnumA acmFilterEnumW acmFilterTagDetailsA acmFilterTagDetailsW
+            acmFilterTagEnumA acmFilterTagEnumW acmFormatChooseA acmFormatChooseW acmFormatDetailsA acmFormatDetailsW acmFormatEnumA acmFormatEnumW
+            acmFormatSuggest acmFormatTagDetailsA acmFormatTagDetailsW acmFormatTagEnumA acmFormatTagEnumW acmGetVersion acmMetrics acmStreamClose
+            acmStreamConvert acmStreamMessage acmStreamOpen acmStreamPrepareHeader acmStreamReset acmStreamSize acmStreamUnprepareHeader CLRCreateInstance
+            CallFunctionShim ClrCreateManagedInstance CorBindToCurrentRuntime CorBindToRuntime CorBindToRuntimeByCfg CorBindToRuntimeEx CorBindToRuntimeHost
+            CorExitProcess CorLaunchApplication CorMarkThreadInThreadPool CreateDebuggingInterfaceFromVersion GetCLRIdentityManager GetCORRequiredVersion
+            GetCORSystemDirectory GetCORVersion GetFileVersion GetRealProcAddress GetRequestedRuntimeInfo GetRequestedRuntimeVersion
+            GetRequestedRuntimeVersionForCLSID GetVersionFromProcess LoadLibraryShim LoadStringRC LoadStringRCEx LockClrVersion RunDll32ShimW AcceptEx
+            EnumProtocolsA EnumProtocolsW GetAcceptExSockaddrs GetAddressByNameA GetAddressByNameW GetNameByTypeA GetNameByTypeW GetServiceA GetServiceW
+            GetTypeByNameA GetTypeByNameW SetServiceA SetServiceW TransmitFile WSARecvEx MatchEnumTag MatchToken PreprocessCommand PrintError PrintMessage
+            PrintMessageFromModule RegisterContext RegisterHelper AddPointerInteractionContext BufferPointerPacketsInteractionContext CreateInteractionContext
+            DestroyInteractionContext GetCrossSlideParameterInteractionContext GetHoldParameterInteractionContext GetInertiaParameterInteractionContext
+            GetInteractionConfigurationInteractionContext GetMouseWheelParameterInteractionContext GetPropertyInteractionContext GetStateInteractionContext
+            GetTapParameterInteractionContext GetTranslationParameterInteractionContext ProcessBufferedPacketsInteractionContext ProcessInertiaInteractionContext
+            ProcessPointerFramesInteractionContext RegisterOutputCallbackInteractionContext RegisterOutputCallbackInteractionContext2
+            RemovePointerInteractionContext ResetInteractionContext SetCrossSlideParametersInteractionContext SetHoldParameterInteractionContext
+            SetInertiaParameterInteractionContext SetInteractionConfigurationInteractionContext SetMouseWheelParameterInteractionContext
+            SetPivotInteractionContext SetPropertyInteractionContext SetTapParameterInteractionContext SetTranslationParameterInteractionContext
+            StopInteractionContext NPAddConnection4 NPCancelConnection2 NPGetConnection3 NPGetConnectionPerformance NPGetPersistentUseOptionsForConnection
+            QueryAppInstanceVersion RegisterAppInstance RegisterAppInstanceVersion ResetAllAppInstanceVersions SetAppInstanceCsvFlags OPMXboxEnableHDCP
+            OPMXboxGetHDCPStatus OPMXboxGetHDCPStatusAndType PeerDistClientAddContentInformation PeerDistClientAddData PeerDistClientBlockRead
+            PeerDistClientCancelAsyncOperation PeerDistClientCloseContent PeerDistClientCompleteContentInformation PeerDistClientFlushContent
+            PeerDistClientGetInformationByHandle PeerDistClientOpenContent PeerDistClientStreamRead PeerDistGetOverlappedResult PeerDistGetStatus
+            PeerDistGetStatusEx PeerDistRegisterForStatusChangeNotification PeerDistRegisterForStatusChangeNotificationEx PeerDistServerCancelAsyncOperation
+            PeerDistServerCloseContentInformation PeerDistServerCloseStreamHandle PeerDistServerOpenContentInformation PeerDistServerOpenContentInformationEx
+            PeerDistServerPublishAddToStream PeerDistServerPublishCompleteStream PeerDistServerPublishStream PeerDistServerRetrieveContentInformation
+            PeerDistServerUnpublish PeerDistShutdown PeerDistStartup PeerDistUnregisterForStatusChangeNotification RasClearConnectionStatistics
+            RasClearLinkStatistics RasConnectionNotificationA RasConnectionNotificationW RasCreatePhonebookEntryA RasCreatePhonebookEntryW RasDeleteEntryA
+            RasDeleteEntryW RasDeleteSubEntryA RasDeleteSubEntryW RasDialA RasDialW RasEditPhonebookEntryA RasEditPhonebookEntryW RasEnumAutodialAddressesA
+            RasEnumAutodialAddressesW RasEnumConnectionsA RasEnumConnectionsW RasEnumDevicesA RasEnumDevicesW RasEnumEntriesA RasEnumEntriesW
+            RasFreeEapUserIdentityA RasFreeEapUserIdentityW RasGetAutodialAddressA RasGetAutodialAddressW RasGetAutodialEnableA RasGetAutodialEnableW
+            RasGetAutodialParamA RasGetAutodialParamW RasGetConnectStatusA RasGetConnectStatusW RasGetConnectionStatistics RasGetCountryInfoA RasGetCountryInfoW
+            RasGetCredentialsA RasGetCredentialsW RasGetCustomAuthDataA RasGetCustomAuthDataW RasGetEapUserDataA RasGetEapUserDataW RasGetEapUserIdentityA
+            RasGetEapUserIdentityW RasGetEntryDialParamsA RasGetEntryDialParamsW RasGetEntryPropertiesA RasGetEntryPropertiesW RasGetErrorStringA
+            RasGetErrorStringW RasGetLinkStatistics RasGetPCscf RasGetProjectionInfoA RasGetProjectionInfoEx RasGetProjectionInfoW RasGetSubEntryHandleA
+            RasGetSubEntryHandleW RasGetSubEntryPropertiesA RasGetSubEntryPropertiesW RasHangUpA RasHangUpW RasInvokeEapUI RasRenameEntryA RasRenameEntryW
+            RasSetAutodialAddressA RasSetAutodialAddressW RasSetAutodialEnableA RasSetAutodialEnableW RasSetAutodialParamA RasSetAutodialParamW
+            RasSetCredentialsA RasSetCredentialsW RasSetCustomAuthDataA RasSetCustomAuthDataW RasSetEapUserDataA RasSetEapUserDataW RasSetEntryDialParamsA
+            RasSetEntryDialParamsW RasSetEntryPropertiesA RasSetEntryPropertiesW RasSetSubEntryPropertiesA RasSetSubEntryPropertiesW RasUpdateConnection
+            RasValidateEntryNameA RasValidateEntryNameW DceErrorInqTextA DceErrorInqTextW Windows.Win32.System.Rpc.Apis.IUnknown_AddRef_Proxy
+            Windows.Win32.System.Rpc.Apis.IUnknown_QueryInterface_Proxy Windows.Win32.System.Rpc.Apis.IUnknown_Release_Proxy I_RpcAllocate I_RpcAsyncAbortCall
+            I_RpcAsyncSetHandle I_RpcBindingCopy I_RpcBindingCreateNP I_RpcBindingHandleToAsyncHandle I_RpcBindingInqClientTokenAttributes
+            I_RpcBindingInqDynamicEndpointA I_RpcBindingInqDynamicEndpointW I_RpcBindingInqLocalClientPID I_RpcBindingInqMarshalledTargetInfo
+            I_RpcBindingInqSecurityContext I_RpcBindingInqSecurityContextKeyInfo I_RpcBindingInqTransportType I_RpcBindingInqWireIdForSnego
+            I_RpcBindingIsClientLocal I_RpcBindingIsServerLocal I_RpcBindingSetPrivateOption I_RpcBindingToStaticStringBindingW I_RpcClearMutex I_RpcDeleteMutex
+            I_RpcExceptionFilter I_RpcFree I_RpcFreeBuffer I_RpcFreePipeBuffer I_RpcGetBuffer I_RpcGetBufferWithObject I_RpcGetCurrentCallHandle
+            I_RpcGetDefaultSD I_RpcGetExtendedError I_RpcIfInqTransferSyntaxes I_RpcMapWin32Status I_RpcMgmtEnableDedicatedThreadPool
+            I_RpcNegotiateTransferSyntax I_RpcNsBindingSetEntryNameA I_RpcNsBindingSetEntryNameW I_RpcNsInterfaceExported I_RpcNsInterfaceUnexported
+            I_RpcOpenClientProcess I_RpcPauseExecution I_RpcReallocPipeBuffer I_RpcReceive I_RpcRecordCalloutFailure I_RpcRequestMutex I_RpcSend I_RpcSendReceive
+            I_RpcServerCheckClientRestriction I_RpcServerDisableExceptionFilter I_RpcServerGetAssociationID I_RpcServerInqAddressChangeFn
+            I_RpcServerInqLocalConnAddress I_RpcServerInqRemoteConnAddress I_RpcServerInqTransportType I_RpcServerRegisterForwardFunction
+            I_RpcServerSetAddressChangeFn I_RpcServerStartService I_RpcServerSubscribeForDisconnectNotification I_RpcServerSubscribeForDisconnectNotification2
+            I_RpcServerUnsubscribeForDisconnectNotification I_RpcServerUseProtseq2A I_RpcServerUseProtseq2W I_RpcServerUseProtseqEp2A I_RpcServerUseProtseqEp2W
+            I_RpcSessionStrictContextHandle I_RpcSsDontSerializeContext I_RpcSystemHandleTypeSpecificWork I_RpcTurnOnEEInfoPropagation I_UuidCreate
+            MesBufferHandleReset MesDecodeBufferHandleCreate MesDecodeIncrementalHandleCreate MesEncodeDynBufferHandleCreate MesEncodeFixedBufferHandleCreate
+            MesEncodeIncrementalHandleCreate MesHandleFree MesIncrementalHandleReset MesInqProcEncodingId NDRCContextBinding NDRCContextMarshall
+            NDRCContextUnmarshall NDRSContextMarshall NDRSContextMarshall2 NDRSContextMarshallEx NDRSContextUnmarshall NDRSContextUnmarshall2
+            NDRSContextUnmarshallEx Ndr64AsyncClientCall Ndr64AsyncServerCall64 Ndr64AsyncServerCallAll Ndr64DcomAsyncClientCall Ndr64DcomAsyncStubCall
+            NdrAllocate NdrAsyncClientCall NdrAsyncServerCall NdrByteCountPointerBufferSize NdrByteCountPointerFree NdrByteCountPointerMarshall
+            NdrByteCountPointerUnmarshall NdrClearOutParameters NdrClientCall2 NdrClientCall3 NdrClientContextMarshall NdrClientContextUnmarshall
+            NdrClientInitialize NdrClientInitializeNew NdrComplexArrayBufferSize NdrComplexArrayFree NdrComplexArrayMarshall NdrComplexArrayMemorySize
+            NdrComplexArrayUnmarshall NdrComplexStructBufferSize NdrComplexStructFree NdrComplexStructMarshall NdrComplexStructMemorySize
+            NdrComplexStructUnmarshall NdrConformantArrayBufferSize NdrConformantArrayFree NdrConformantArrayMarshall NdrConformantArrayMemorySize
+            NdrConformantArrayUnmarshall NdrConformantStringBufferSize NdrConformantStringMarshall NdrConformantStringMemorySize NdrConformantStringUnmarshall
+            NdrConformantStructBufferSize NdrConformantStructFree NdrConformantStructMarshall NdrConformantStructMemorySize NdrConformantStructUnmarshall
+            NdrConformantVaryingArrayBufferSize NdrConformantVaryingArrayFree NdrConformantVaryingArrayMarshall NdrConformantVaryingArrayMemorySize
+            NdrConformantVaryingArrayUnmarshall NdrConformantVaryingStructBufferSize NdrConformantVaryingStructFree NdrConformantVaryingStructMarshall
+            NdrConformantVaryingStructMemorySize NdrConformantVaryingStructUnmarshall NdrContextHandleInitialize NdrContextHandleSize NdrConvert NdrConvert2
+            NdrCorrelationFree NdrCorrelationInitialize NdrCorrelationPass NdrCreateServerInterfaceFromStub NdrDcomAsyncClientCall NdrDcomAsyncStubCall
+            NdrEncapsulatedUnionBufferSize NdrEncapsulatedUnionFree NdrEncapsulatedUnionMarshall NdrEncapsulatedUnionMemorySize NdrEncapsulatedUnionUnmarshall
+            NdrFixedArrayBufferSize NdrFixedArrayFree NdrFixedArrayMarshall NdrFixedArrayMemorySize NdrFixedArrayUnmarshall NdrFreeBuffer NdrFullPointerXlatFree
+            NdrFullPointerXlatInit NdrGetBuffer NdrGetDcomProtocolVersion NdrGetUserMarshalInfo NdrInterfacePointerBufferSize NdrInterfacePointerFree
+            NdrInterfacePointerMarshall NdrInterfacePointerMemorySize NdrInterfacePointerUnmarshall NdrMapCommAndFaultStatus NdrMesProcEncodeDecode
+            NdrMesProcEncodeDecode2 NdrMesProcEncodeDecode3 NdrMesSimpleTypeAlignSize NdrMesSimpleTypeAlignSizeAll NdrMesSimpleTypeDecode
+            NdrMesSimpleTypeDecodeAll NdrMesSimpleTypeEncode NdrMesSimpleTypeEncodeAll NdrMesTypeAlignSize NdrMesTypeAlignSize2 NdrMesTypeAlignSize3
+            NdrMesTypeDecode NdrMesTypeDecode2 NdrMesTypeDecode3 NdrMesTypeEncode NdrMesTypeEncode2 NdrMesTypeEncode3 NdrMesTypeFree2 NdrMesTypeFree3
+            NdrNonConformantStringBufferSize NdrNonConformantStringMarshall NdrNonConformantStringMemorySize NdrNonConformantStringUnmarshall
+            NdrNonEncapsulatedUnionBufferSize NdrNonEncapsulatedUnionFree NdrNonEncapsulatedUnionMarshall NdrNonEncapsulatedUnionMemorySize
+            NdrNonEncapsulatedUnionUnmarshall NdrNsGetBuffer NdrNsSendReceive NdrOleAllocate NdrOleFree NdrPartialIgnoreClientBufferSize
+            NdrPartialIgnoreClientMarshall NdrPartialIgnoreServerInitialize NdrPartialIgnoreServerUnmarshall NdrPointerBufferSize NdrPointerFree
+            NdrPointerMarshall NdrPointerMemorySize NdrPointerUnmarshall NdrRangeUnmarshall NdrRpcSmClientAllocate NdrRpcSmClientFree NdrRpcSmSetClientToOsf
+            NdrRpcSsDefaultAllocate NdrRpcSsDefaultFree NdrRpcSsDisableAllocate NdrRpcSsEnableAllocate NdrSendReceive NdrServerCall2 NdrServerCallAll
+            NdrServerCallNdr64 NdrServerContextMarshall NdrServerContextNewMarshall NdrServerContextNewUnmarshall NdrServerContextUnmarshall NdrServerInitialize
+            NdrServerInitializeMarshall NdrServerInitializeNew NdrServerInitializePartial NdrServerInitializeUnmarshall NdrSimpleStructBufferSize
+            NdrSimpleStructFree NdrSimpleStructMarshall NdrSimpleStructMemorySize NdrSimpleStructUnmarshall NdrSimpleTypeMarshall NdrSimpleTypeUnmarshall
+            NdrStubCall2 NdrStubCall3 NdrUserMarshalBufferSize NdrUserMarshalFree NdrUserMarshalMarshall NdrUserMarshalMemorySize NdrUserMarshalSimpleTypeConvert
+            NdrUserMarshalUnmarshall NdrVaryingArrayBufferSize NdrVaryingArrayFree NdrVaryingArrayMarshall NdrVaryingArrayMemorySize NdrVaryingArrayUnmarshall
+            NdrXmitOrRepAsBufferSize NdrXmitOrRepAsFree NdrXmitOrRepAsMarshall NdrXmitOrRepAsMemorySize NdrXmitOrRepAsUnmarshall RpcAsyncAbortCall
+            RpcAsyncCancelCall RpcAsyncCompleteCall RpcAsyncGetCallStatus RpcAsyncInitializeHandle RpcAsyncRegisterInfo RpcBindingBind RpcBindingCopy
+            RpcBindingCreateA RpcBindingCreateW RpcBindingFree RpcBindingFromStringBindingA RpcBindingFromStringBindingW RpcBindingInqAuthClientA
+            RpcBindingInqAuthClientExA RpcBindingInqAuthClientExW RpcBindingInqAuthClientW RpcBindingInqAuthInfoA RpcBindingInqAuthInfoExA
+            RpcBindingInqAuthInfoExW RpcBindingInqAuthInfoW RpcBindingInqMaxCalls RpcBindingInqObject RpcBindingInqOption RpcBindingReset
+            RpcBindingServerFromClient RpcBindingSetAuthInfoA RpcBindingSetAuthInfoExA RpcBindingSetAuthInfoExW RpcBindingSetAuthInfoW RpcBindingSetObject
+            RpcBindingSetOption RpcBindingToStringBindingA RpcBindingToStringBindingW RpcBindingUnbind RpcBindingVectorFree RpcCancelThread RpcCancelThreadEx
+            RpcCertGeneratePrincipalNameA RpcCertGeneratePrincipalNameW RpcEpRegisterA RpcEpRegisterNoReplaceA RpcEpRegisterNoReplaceW RpcEpRegisterW
+            RpcEpResolveBinding RpcEpUnregister RpcErrorAddRecord RpcErrorClearInformation RpcErrorEndEnumeration RpcErrorGetNextRecord
+            RpcErrorGetNumberOfRecords RpcErrorLoadErrorInfo RpcErrorResetEnumeration RpcErrorSaveErrorInfo RpcErrorStartEnumeration RpcExceptionFilter
+            RpcFreeAuthorizationContext RpcGetAuthorizationContextForClient RpcIfInqId RpcImpersonateClient RpcImpersonateClient2 RpcImpersonateClientContainer
+            RpcMgmtEnableIdleCleanup RpcMgmtEpEltInqBegin RpcMgmtEpEltInqDone RpcMgmtEpEltInqNextA RpcMgmtEpEltInqNextW RpcMgmtEpUnregister RpcMgmtInqComTimeout
+            RpcMgmtInqDefaultProtectLevel RpcMgmtInqIfIds RpcMgmtInqServerPrincNameA RpcMgmtInqServerPrincNameW RpcMgmtInqStats RpcMgmtIsServerListening
+            RpcMgmtSetAuthorizationFn RpcMgmtSetCancelTimeout RpcMgmtSetComTimeout RpcMgmtSetServerStackSize RpcMgmtStatsVectorFree RpcMgmtStopServerListening
+            RpcMgmtWaitServerListen RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcNetworkIsProtseqValidA RpcNetworkIsProtseqValidW RpcNsBindingInqEntryNameA
+            RpcNsBindingInqEntryNameW RpcObjectInqType RpcObjectSetInqFn RpcObjectSetType RpcProtseqVectorFreeA RpcProtseqVectorFreeW RpcRaiseException
+            RpcRevertContainerImpersonation RpcRevertToSelf RpcRevertToSelfEx RpcServerCompleteSecurityCallback RpcServerInqBindingHandle RpcServerInqBindings
+            RpcServerInqBindingsEx RpcServerInqCallAttributesA RpcServerInqCallAttributesW RpcServerInqDefaultPrincNameA RpcServerInqDefaultPrincNameW
+            RpcServerInqIf RpcServerInterfaceGroupActivate RpcServerInterfaceGroupClose RpcServerInterfaceGroupCreateA RpcServerInterfaceGroupCreateW
+            RpcServerInterfaceGroupDeactivate RpcServerInterfaceGroupInqBindings RpcServerListen RpcServerRegisterAuthInfoA RpcServerRegisterAuthInfoW
+            RpcServerRegisterIf RpcServerRegisterIf2 RpcServerRegisterIf3 RpcServerRegisterIfEx RpcServerSubscribeForNotification RpcServerTestCancel
+            RpcServerUnregisterIf RpcServerUnregisterIfEx RpcServerUnsubscribeForNotification RpcServerUseAllProtseqs RpcServerUseAllProtseqsEx
+            RpcServerUseAllProtseqsIf RpcServerUseAllProtseqsIfEx RpcServerUseProtseqA RpcServerUseProtseqEpA RpcServerUseProtseqEpExA RpcServerUseProtseqEpExW
+            RpcServerUseProtseqEpW RpcServerUseProtseqExA RpcServerUseProtseqExW RpcServerUseProtseqIfA RpcServerUseProtseqIfExA RpcServerUseProtseqIfExW
+            RpcServerUseProtseqIfW RpcServerUseProtseqW RpcServerYield RpcSmAllocate RpcSmClientFree RpcSmDestroyClientContext RpcSmDisableAllocate
+            RpcSmEnableAllocate RpcSmFree RpcSmGetThreadHandle RpcSmSetClientAllocFree RpcSmSetThreadHandle RpcSmSwapClientAllocFree RpcSsAllocate
+            RpcSsContextLockExclusive RpcSsContextLockShared RpcSsDestroyClientContext RpcSsDisableAllocate RpcSsDontSerializeContext RpcSsEnableAllocate
+            RpcSsFree RpcSsGetContextBinding RpcSsGetThreadHandle RpcSsSetClientAllocFree RpcSsSetThreadHandle RpcSsSwapClientAllocFree RpcStringBindingComposeA
+            RpcStringBindingComposeW RpcStringBindingParseA RpcStringBindingParseW RpcStringFreeA RpcStringFreeW RpcTestCancel RpcUserFree UuidCompare UuidCreate
+            UuidCreateNil UuidCreateSequential UuidEqual UuidFromStringA UuidFromStringW UuidHash UuidIsNil UuidToStringA UuidToStringW CreateTable
+            MgmAddGroupMembershipEntry MgmDeRegisterMProtocol MgmDeleteGroupMembershipEntry MgmGetFirstMfe MgmGetFirstMfeStats MgmGetMfe MgmGetMfeStats
+            MgmGetNextMfe MgmGetNextMfeStats MgmGetProtocolOnInterface MgmGroupEnumerationEnd MgmGroupEnumerationGetNext MgmGroupEnumerationStart
+            MgmRegisterMProtocol MgmReleaseInterfaceOwnership MgmTakeInterfaceOwnership RtmAddNextHop RtmAddRouteToDest RtmBlockMethods
+            RtmConvertIpv6AddressAndLengthToNetAddress RtmConvertNetAddressToIpv6AddressAndLength RtmCreateDestEnum RtmCreateNextHopEnum RtmCreateRouteEnum
+            RtmCreateRouteList RtmCreateRouteListEnum RtmDeleteEnumHandle RtmDeleteNextHop RtmDeleteRouteList RtmDeleteRouteToDest RtmDeregisterEntity
+            RtmDeregisterFromChangeNotification RtmFindNextHop RtmGetChangeStatus RtmGetChangedDests RtmGetDestInfo RtmGetEntityInfo RtmGetEntityMethods
+            RtmGetEnumDests RtmGetEnumNextHops RtmGetEnumRoutes RtmGetExactMatchDestination RtmGetExactMatchRoute RtmGetLessSpecificDestination
+            RtmGetListEnumRoutes RtmGetMostSpecificDestination RtmGetNextHopInfo RtmGetNextHopPointer RtmGetOpaqueInformationPointer RtmGetRegisteredEntities
+            RtmGetRouteInfo RtmGetRoutePointer RtmHoldDestination RtmIgnoreChangedDests RtmInsertInRouteList RtmInvokeMethod RtmIsBestRoute
+            RtmIsMarkedForChangeNotification RtmLockDestination RtmLockNextHop RtmLockRoute RtmMarkDestForChangeNotification RtmReferenceHandles
+            RtmRegisterEntity RtmRegisterForChangeNotification RtmReleaseChangedDests RtmReleaseDestInfo RtmReleaseDests RtmReleaseEntities RtmReleaseEntityInfo
+            RtmReleaseNextHopInfo RtmReleaseNextHops RtmReleaseRouteInfo RtmReleaseRoutes RtmUpdateAndUnlockRoute GetOpenCardNameA GetOpenCardNameW
+            SCardDlgExtendedError SCardUIDlgSelectCardA SCardUIDlgSelectCardW SLIsGenuineLocal lineAccept lineAddProvider lineAddProviderA lineAddProviderW
+            lineAddToConference lineAgentSpecific lineAnswer lineBlindTransfer lineBlindTransferA lineBlindTransferW lineClose lineCompleteCall
+            lineCompleteTransfer lineConfigDialog lineConfigDialogA lineConfigDialogEdit lineConfigDialogEditA lineConfigDialogEditW lineConfigDialogW
+            lineConfigProvider lineCreateAgentA lineCreateAgentSessionA lineCreateAgentSessionW lineCreateAgentW lineDeallocateCall lineDevSpecific
+            lineDevSpecificFeature lineDial lineDialA lineDialW lineDrop lineForward lineForwardA lineForwardW lineGatherDigits lineGatherDigitsA
+            lineGatherDigitsW lineGenerateDigits lineGenerateDigitsA lineGenerateDigitsW lineGenerateTone lineGetAddressCaps lineGetAddressCapsA
+            lineGetAddressCapsW lineGetAddressID lineGetAddressIDA lineGetAddressIDW lineGetAddressStatus lineGetAddressStatusA lineGetAddressStatusW
+            lineGetAgentActivityListA lineGetAgentActivityListW lineGetAgentCapsA lineGetAgentCapsW lineGetAgentGroupListA lineGetAgentGroupListW
+            lineGetAgentInfo lineGetAgentSessionInfo lineGetAgentSessionList lineGetAgentStatusA lineGetAgentStatusW lineGetAppPriority lineGetAppPriorityA
+            lineGetAppPriorityW lineGetCallInfo lineGetCallInfoA lineGetCallInfoW lineGetCallStatus lineGetConfRelatedCalls lineGetCountry lineGetCountryA
+            lineGetCountryW lineGetDevCaps lineGetDevCapsA lineGetDevCapsW lineGetDevConfig lineGetDevConfigA lineGetDevConfigW lineGetGroupListA
+            lineGetGroupListW lineGetID lineGetIDA lineGetIDW lineGetIcon lineGetIconA lineGetIconW lineGetLineDevStatus lineGetLineDevStatusA
+            lineGetLineDevStatusW lineGetMessage lineGetNewCalls lineGetNumRings lineGetProviderList lineGetProviderListA lineGetProviderListW lineGetProxyStatus
+            lineGetQueueInfo lineGetQueueListA lineGetQueueListW lineGetRequest lineGetRequestA lineGetRequestW lineGetStatusMessages lineGetTranslateCaps
+            lineGetTranslateCapsA lineGetTranslateCapsW lineHandoff lineHandoffA lineHandoffW lineHold lineInitialize lineInitializeExA lineInitializeExW
+            lineMakeCall lineMakeCallA lineMakeCallW lineMonitorDigits lineMonitorMedia lineMonitorTones lineNegotiateAPIVersion lineNegotiateExtVersion lineOpen
+            lineOpenA lineOpenW linePark lineParkA lineParkW linePickup linePickupA linePickupW linePrepareAddToConference linePrepareAddToConferenceA
+            linePrepareAddToConferenceW lineProxyMessage lineProxyResponse lineRedirect lineRedirectA lineRedirectW lineRegisterRequestRecipient
+            lineReleaseUserUserInfo lineRemoveFromConference lineRemoveProvider lineSecureCall lineSendUserUserInfo lineSetAgentActivity lineSetAgentGroup
+            lineSetAgentMeasurementPeriod lineSetAgentSessionState lineSetAgentState lineSetAgentStateEx lineSetAppPriority lineSetAppPriorityA
+            lineSetAppPriorityW lineSetAppSpecific lineSetCallData lineSetCallParams lineSetCallPrivilege lineSetCallQualityOfService lineSetCallTreatment
+            lineSetCurrentLocation lineSetDevConfig lineSetDevConfigA lineSetDevConfigW lineSetLineDevStatus lineSetMediaControl lineSetMediaMode lineSetNumRings
+            lineSetQueueMeasurementPeriod lineSetStatusMessages lineSetTerminal lineSetTollList lineSetTollListA lineSetTollListW lineSetupConference
+            lineSetupConferenceA lineSetupConferenceW lineSetupTransfer lineSetupTransferA lineSetupTransferW lineShutdown lineSwapHold lineTranslateAddress
+            lineTranslateAddressA lineTranslateAddressW lineTranslateDialog lineTranslateDialogA lineTranslateDialogW lineUncompleteCall lineUnhold lineUnpark
+            lineUnparkA lineUnparkW phoneClose phoneConfigDialog phoneConfigDialogA phoneConfigDialogW phoneDevSpecific phoneGetButtonInfo phoneGetButtonInfoA
+            phoneGetButtonInfoW phoneGetData phoneGetDevCaps phoneGetDevCapsA phoneGetDevCapsW phoneGetDisplay phoneGetGain phoneGetHookSwitch phoneGetID
+            phoneGetIDA phoneGetIDW phoneGetIcon phoneGetIconA phoneGetIconW phoneGetLamp phoneGetMessage phoneGetRing phoneGetStatus phoneGetStatusA
+            phoneGetStatusMessages phoneGetStatusW phoneGetVolume phoneInitialize phoneInitializeExA phoneInitializeExW phoneNegotiateAPIVersion
+            phoneNegotiateExtVersion phoneOpen phoneSetButtonInfo phoneSetButtonInfoA phoneSetButtonInfoW phoneSetData phoneSetDisplay phoneSetGain
+            phoneSetHookSwitch phoneSetLamp phoneSetRing phoneSetStatusMessages phoneSetVolume phoneShutdown tapiGetLocationInfo tapiGetLocationInfoA
+            tapiGetLocationInfoW tapiRequestDrop tapiRequestMakeCall tapiRequestMakeCallA tapiRequestMakeCallW tapiRequestMediaCall tapiRequestMediaCallA
+            tapiRequestMediaCallW DockPattern_SetDockPosition ExpandCollapsePattern_Collapse ExpandCollapsePattern_Expand GridPattern_GetItem
+            InvokePattern_Invoke ItemContainerPattern_FindItemByProperty LegacyIAccessiblePattern_DoDefaultAction LegacyIAccessiblePattern_GetIAccessible
+            LegacyIAccessiblePattern_Select LegacyIAccessiblePattern_SetValue MultipleViewPattern_GetViewName MultipleViewPattern_SetCurrentView
+            RangeValuePattern_SetValue ScrollItemPattern_ScrollIntoView ScrollPattern_Scroll ScrollPattern_SetScrollPercent SelectionItemPattern_AddToSelection
+            SelectionItemPattern_RemoveFromSelection SelectionItemPattern_Select SynchronizedInputPattern_Cancel SynchronizedInputPattern_StartListening
+            TextPattern_GetSelection TextPattern_GetVisibleRanges TextPattern_RangeFromChild TextPattern_RangeFromPoint TextPattern_get_DocumentRange
+            TextPattern_get_SupportedTextSelection TextRange_AddToSelection TextRange_Clone TextRange_Compare TextRange_CompareEndpoints
+            TextRange_ExpandToEnclosingUnit TextRange_FindAttribute TextRange_FindText TextRange_GetAttributeValue TextRange_GetBoundingRectangles
+            TextRange_GetChildren TextRange_GetEnclosingElement TextRange_GetText TextRange_Move TextRange_MoveEndpointByRange TextRange_MoveEndpointByUnit
+            TextRange_RemoveFromSelection TextRange_ScrollIntoView TextRange_Select TogglePattern_Toggle TransformPattern_Move TransformPattern_Resize
+            TransformPattern_Rotate UiaAddEvent UiaClientsAreListening UiaDisconnectAllProviders UiaDisconnectProvider UiaEventAddWindow UiaEventRemoveWindow
+            UiaFind UiaGetErrorDescription UiaGetPatternProvider UiaGetPropertyValue UiaGetReservedMixedAttributeValue UiaGetReservedNotSupportedValue
+            UiaGetRootNode UiaGetRuntimeId UiaGetUpdatedCache UiaHPatternObjectFromVariant UiaHTextRangeFromVariant UiaHUiaNodeFromVariant
+            UiaHasServerSideProvider UiaHostProviderFromHwnd UiaIAccessibleFromProvider UiaLookupId UiaNavigate UiaNodeFromFocus UiaNodeFromHandle
+            UiaNodeFromPoint UiaNodeFromProvider UiaNodeRelease UiaPatternRelease UiaProviderForNonClient UiaProviderFromIAccessible
+            UiaRaiseActiveTextPositionChangedEvent UiaRaiseAsyncContentLoadedEvent UiaRaiseAutomationEvent UiaRaiseAutomationPropertyChangedEvent
+            UiaRaiseChangesEvent UiaRaiseNotificationEvent UiaRaiseStructureChangedEvent UiaRaiseTextEditTextChangedEvent UiaRegisterProviderCallback
+            UiaRemoveEvent UiaReturnRawElementProvider UiaSetFocus UiaTextRangeRelease ValuePattern_SetValue VirtualizedItemPattern_Realize WindowPattern_Close
+            WindowPattern_SetWindowVisualState WindowPattern_WaitForInputIdle WdsTransportServerAllocateBuffer WdsTransportServerCompleteRead
+            WdsTransportServerFreeBuffer WdsTransportServerRegisterCallback WdsTransportServerTrace WdsTransportServerTraceV CreateCaptureAudioStateMonitor
+            CreateCaptureAudioStateMonitorForCategory CreateCaptureAudioStateMonitorForCategoryAndDeviceId CreateCaptureAudioStateMonitorForCategoryAndDeviceRole
+            CreateRenderAudioStateMonitor CreateRenderAudioStateMonitorForCategory CreateRenderAudioStateMonitorForCategoryAndDeviceId
+            CreateRenderAudioStateMonitorForCategoryAndDeviceRole CreateControlInput CreateControlInputEx AppCacheCheckManifest AppCacheCloseHandle
+            AppCacheCreateAndCommitFile AppCacheDeleteGroup AppCacheDeleteIEGroup AppCacheDuplicateHandle AppCacheFinalize AppCacheFreeDownloadList
+            AppCacheFreeGroupList AppCacheFreeIESpace AppCacheFreeSpace AppCacheGetDownloadList AppCacheGetFallbackUrl AppCacheGetGroupList
+            AppCacheGetIEGroupList AppCacheGetInfo AppCacheGetManifestUrl AppCacheLookup CommitUrlCacheEntryA CommitUrlCacheEntryBinaryBlob CommitUrlCacheEntryW
+            CreateMD5SSOHash CreateUrlCacheContainerA CreateUrlCacheContainerW CreateUrlCacheEntryA CreateUrlCacheEntryExW CreateUrlCacheEntryW
+            CreateUrlCacheGroup DeleteIE3Cache DeleteUrlCacheContainerA DeleteUrlCacheContainerW DeleteUrlCacheEntry DeleteUrlCacheEntryA DeleteUrlCacheEntryW
+            DeleteUrlCacheGroup DeleteWpadCacheForNetworks DetectAutoProxyUrl DoConnectoidsExist ExportCookieFileA ExportCookieFileW FindCloseUrlCache
+            FindFirstUrlCacheContainerA FindFirstUrlCacheContainerW FindFirstUrlCacheEntryA FindFirstUrlCacheEntryExA FindFirstUrlCacheEntryExW
+            FindFirstUrlCacheEntryW FindFirstUrlCacheGroup FindNextUrlCacheContainerA FindNextUrlCacheContainerW FindNextUrlCacheEntryA FindNextUrlCacheEntryExA
+            FindNextUrlCacheEntryExW FindNextUrlCacheEntryW FindNextUrlCacheGroup FindP3PPolicySymbol FreeUrlCacheSpaceA FreeUrlCacheSpaceW FtpCommandA
+            FtpCommandW FtpCreateDirectoryA FtpCreateDirectoryW FtpDeleteFileA FtpDeleteFileW FtpFindFirstFileA FtpFindFirstFileW FtpGetCurrentDirectoryA
+            FtpGetCurrentDirectoryW FtpGetFileA FtpGetFileEx FtpGetFileSize FtpGetFileW FtpOpenFileA FtpOpenFileW FtpPutFileA FtpPutFileEx FtpPutFileW
+            FtpRemoveDirectoryA FtpRemoveDirectoryW FtpRenameFileA FtpRenameFileW FtpSetCurrentDirectoryA FtpSetCurrentDirectoryW GetDiskInfoA
+            GetUrlCacheConfigInfoA GetUrlCacheConfigInfoW GetUrlCacheEntryBinaryBlob GetUrlCacheEntryInfoA GetUrlCacheEntryInfoExA GetUrlCacheEntryInfoExW
+            GetUrlCacheEntryInfoW GetUrlCacheGroupAttributeA GetUrlCacheGroupAttributeW GetUrlCacheHeaderData GopherCreateLocatorA GopherCreateLocatorW
+            GopherFindFirstFileA GopherFindFirstFileW GopherGetAttributeA GopherGetAttributeW GopherGetLocatorTypeA GopherGetLocatorTypeW GopherOpenFileA
+            GopherOpenFileW HttpAddRequestHeadersA HttpAddRequestHeadersW HttpCheckDavComplianceA HttpCheckDavComplianceW HttpCloseDependencyHandle
+            HttpDuplicateDependencyHandle HttpEndRequestA HttpEndRequestW HttpGetServerCredentials HttpIndicatePageLoadComplete HttpIsHostHstsEnabled
+            HttpOpenDependencyHandle HttpOpenRequestA HttpOpenRequestW HttpPushClose HttpPushEnable HttpPushWait HttpQueryInfoA HttpQueryInfoW HttpSendRequestA
+            HttpSendRequestExA HttpSendRequestExW HttpSendRequestW HttpWebSocketClose HttpWebSocketCompleteUpgrade HttpWebSocketQueryCloseStatus
+            HttpWebSocketReceive HttpWebSocketSend HttpWebSocketShutdown ImportCookieFileA ImportCookieFileW IncrementUrlCacheHeaderData
+            InternalInternetGetCookie InternetAlgIdToStringA InternetAlgIdToStringW InternetAttemptConnect InternetAutodial InternetAutodialHangup
+            InternetCanonicalizeUrlA InternetCanonicalizeUrlW InternetCheckConnectionA InternetCheckConnectionW InternetClearAllPerSiteCookieDecisions
+            InternetCloseHandle InternetCombineUrlA InternetCombineUrlW InternetConfirmZoneCrossing InternetConfirmZoneCrossingA InternetConfirmZoneCrossingW
+            InternetConnectA InternetConnectW InternetConvertUrlFromWireToWideChar InternetCrackUrlA InternetCrackUrlW InternetCreateUrlA InternetCreateUrlW
+            InternetDial InternetDialA InternetDialW InternetEnumPerSiteCookieDecisionA InternetEnumPerSiteCookieDecisionW InternetErrorDlg InternetFindNextFileA
+            InternetFindNextFileW InternetFortezzaCommand InternetFreeCookies InternetFreeProxyInfoList InternetGetConnectedState InternetGetConnectedStateEx
+            InternetGetConnectedStateExA InternetGetConnectedStateExW InternetGetCookieA InternetGetCookieEx2 InternetGetCookieExA InternetGetCookieExW
+            InternetGetCookieW InternetGetLastResponseInfoA InternetGetLastResponseInfoW InternetGetPerSiteCookieDecisionA InternetGetPerSiteCookieDecisionW
+            InternetGetProxyForUrl InternetGetSecurityInfoByURL InternetGetSecurityInfoByURLA InternetGetSecurityInfoByURLW InternetGoOnline InternetGoOnlineA
+            InternetGoOnlineW InternetHangUp InternetInitializeAutoProxyDll InternetLockRequestFile InternetOpenA InternetOpenUrlA InternetOpenUrlW InternetOpenW
+            InternetQueryDataAvailable InternetQueryFortezzaStatus InternetQueryOptionA InternetQueryOptionW InternetReadFile InternetReadFileExA
+            InternetReadFileExW InternetSecurityProtocolToStringA InternetSecurityProtocolToStringW InternetSetCookieA InternetSetCookieEx2 InternetSetCookieExA
+            InternetSetCookieExW InternetSetCookieW InternetSetDialState InternetSetDialStateA InternetSetDialStateW InternetSetFilePointer InternetSetOptionA
+            InternetSetOptionExA InternetSetOptionExW InternetSetOptionW InternetSetPerSiteCookieDecisionA InternetSetPerSiteCookieDecisionW
+            InternetSetStatusCallback InternetSetStatusCallbackA InternetSetStatusCallbackW InternetShowSecurityInfoByURL InternetShowSecurityInfoByURLA
+            InternetShowSecurityInfoByURLW InternetTimeFromSystemTime InternetTimeFromSystemTimeA InternetTimeFromSystemTimeW InternetTimeToSystemTime
+            InternetTimeToSystemTimeA InternetTimeToSystemTimeW InternetUnlockRequestFile InternetWriteFile InternetWriteFileExA InternetWriteFileExW
+            IsDomainLegalCookieDomainA IsDomainLegalCookieDomainW IsHostInProxyBypassList IsProfilesEnabled IsUrlCacheEntryExpiredA IsUrlCacheEntryExpiredW
+            LoadUrlCacheContent ParseX509EncodedCertificateForListBoxEntry PerformOperationOverUrlCacheA PrivacyGetZonePreferenceW PrivacySetZonePreferenceW
+            ReadGuidsForConnectedNetworks ReadUrlCacheEntryStream ReadUrlCacheEntryStreamEx RegisterUrlCacheNotification ResumeSuspendedDownload
+            RetrieveUrlCacheEntryFileA RetrieveUrlCacheEntryFileW RetrieveUrlCacheEntryStreamA RetrieveUrlCacheEntryStreamW RunOnceUrlCache
+            SetUrlCacheConfigInfoA SetUrlCacheConfigInfoW SetUrlCacheEntryGroup SetUrlCacheEntryGroupA SetUrlCacheEntryGroupW SetUrlCacheEntryInfoA
+            SetUrlCacheEntryInfoW SetUrlCacheGroupAttributeA SetUrlCacheGroupAttributeW SetUrlCacheHeaderData ShowClientAuthCerts ShowSecurityInfo
+            ShowX509EncodedCertificate UnlockUrlCacheEntryFile UnlockUrlCacheEntryFileA UnlockUrlCacheEntryFileW UnlockUrlCacheEntryStream
+            UpdateUrlCacheContentPath UrlCacheCheckEntriesExist UrlCacheCloseEntryHandle UrlCacheContainerSetEntryMaximumAge UrlCacheCreateContainer
+            UrlCacheFindFirstEntry UrlCacheFindNextEntry UrlCacheFreeEntryInfo UrlCacheFreeGlobalSpace UrlCacheGetContentPaths UrlCacheGetEntryInfo
+            UrlCacheGetGlobalCacheSize UrlCacheGetGlobalLimit UrlCacheReadEntryStream UrlCacheReloadSettings UrlCacheRetrieveEntryFile
+            UrlCacheRetrieveEntryStream UrlCacheServer UrlCacheSetGlobalLimit UrlCacheUpdateEntryExtraData CloseDriver DefDriverProc DriverCallback
+            DrvGetModuleHandle GetDriverModuleHandle OpenDriver PlaySoundA PlaySoundW SendDriverMessage auxGetDevCapsA auxGetDevCapsW auxGetNumDevs auxGetVolume
+            auxOutMessage auxSetVolume joyConfigChanged joyGetDevCapsA joyGetDevCapsW joyGetNumDevs joyGetPos joyGetPosEx joyGetThreshold joyReleaseCapture
+            joySetCapture joySetThreshold mciDriverNotify mciDriverYield mciFreeCommandResource mciGetCreatorTask mciGetDeviceIDA mciGetDeviceIDFromElementIDA
+            mciGetDeviceIDFromElementIDW mciGetDeviceIDW mciGetDriverData mciGetErrorStringA mciGetErrorStringW mciGetYieldProc mciLoadCommandResource
+            mciSendCommandA mciSendCommandW mciSendStringA mciSendStringW mciSetDriverData mciSetYieldProc midiConnect midiDisconnect midiInAddBuffer midiInClose
+            midiInGetDevCapsA midiInGetDevCapsW midiInGetErrorTextA midiInGetErrorTextW midiInGetID midiInGetNumDevs midiInMessage midiInOpen midiInPrepareHeader
+            midiInReset midiInStart midiInStop midiInUnprepareHeader midiOutCacheDrumPatches midiOutCachePatches midiOutClose midiOutGetDevCapsA
+            midiOutGetDevCapsW midiOutGetErrorTextA midiOutGetErrorTextW midiOutGetID midiOutGetNumDevs midiOutGetVolume midiOutLongMsg midiOutMessage
+            midiOutOpen midiOutPrepareHeader midiOutReset midiOutSetVolume midiOutShortMsg midiOutUnprepareHeader midiStreamClose midiStreamOpen midiStreamOut
+            midiStreamPause midiStreamPosition midiStreamProperty midiStreamRestart midiStreamStop mixerClose mixerGetControlDetailsA mixerGetControlDetailsW
+            mixerGetDevCapsA mixerGetDevCapsW mixerGetID mixerGetLineControlsA mixerGetLineControlsW mixerGetLineInfoA mixerGetLineInfoW mixerGetNumDevs
+            mixerMessage mixerOpen mixerSetControlDetails mmDrvInstall mmGetCurrentTask mmTaskBlock mmTaskCreate mmTaskSignal mmTaskYield mmioAdvance mmioAscend
+            mmioClose mmioCreateChunk mmioDescend mmioFlush mmioGetInfo mmioInstallIOProcA mmioInstallIOProcW mmioOpenA mmioOpenW mmioRead mmioRenameA
+            mmioRenameW mmioSeek mmioSendMessage mmioSetBuffer mmioSetInfo mmioStringToFOURCCA mmioStringToFOURCCW mmioWrite sndPlaySoundA sndPlaySoundW
+            waveInAddBuffer waveInClose waveInGetDevCapsA waveInGetDevCapsW waveInGetErrorTextA waveInGetErrorTextW waveInGetID waveInGetNumDevs
+            waveInGetPosition waveInMessage waveInOpen waveInPrepareHeader waveInReset waveInStart waveInStop waveInUnprepareHeader waveOutBreakLoop waveOutClose
+            waveOutGetDevCapsA waveOutGetDevCapsW waveOutGetErrorTextA waveOutGetErrorTextW waveOutGetID waveOutGetNumDevs waveOutGetPitch waveOutGetPlaybackRate
+            waveOutGetPosition waveOutGetVolume waveOutMessage waveOutOpen waveOutPause waveOutPrepareHeader waveOutReset waveOutRestart waveOutSetPitch
+            waveOutSetPlaybackRate waveOutSetVolume waveOutUnprepareHeader waveOutWrite SnmpCancelMsg SnmpCleanup SnmpCleanupEx SnmpClose SnmpContextToStr
+            SnmpCountVbl SnmpCreatePdu SnmpCreateSession SnmpCreateVbl SnmpDecodeMsg SnmpDeleteVb SnmpDuplicatePdu SnmpDuplicateVbl SnmpEncodeMsg SnmpEntityToStr
+            SnmpFreeContext SnmpFreeDescriptor SnmpFreeEntity SnmpFreePdu SnmpFreeVbl SnmpGetLastError SnmpGetPduData SnmpGetRetransmitMode SnmpGetRetry
+            SnmpGetTimeout SnmpGetTranslateMode SnmpGetVb SnmpGetVendorInfo SnmpListen SnmpListenEx SnmpOidCompare SnmpOidCopy SnmpOidToStr SnmpOpen SnmpRecvMsg
+            SnmpRegister SnmpSendMsg SnmpSetPduData SnmpSetPort SnmpSetRetransmitMode SnmpSetRetry SnmpSetTimeout SnmpSetTranslateMode SnmpSetVb SnmpStartup
+            SnmpStartupEx SnmpStrToContext SnmpStrToEntity SnmpStrToOid
+        """,
+    },
+    "tests/windows_export_resolution_04_api.rs": {
+        "windows_export_resolution_04_resolve_catalog_exports": """
+            ADsBuildEnumerator ADsBuildVarArrayInt ADsBuildVarArrayStr ADsDecodeBinaryData ADsEncodeBinaryData ADsEnumerateNext ADsFreeEnumerator ADsGetLastError
+            ADsGetObject ADsOpenObject ADsSetLastError AdsFreeAdsValues AdsTypeToPropVariant AllocADsMem AllocADsStr BinarySDToSecurityDescriptor FreeADsMem
+            FreeADsStr PropVariantToAdsType ReallocADsMem ReallocADsStr SecurityDescriptorToBinarySD AccessCheck AccessCheckAndAuditAlarmA
+            AccessCheckAndAuditAlarmW AccessCheckByType AccessCheckByTypeAndAuditAlarmA AccessCheckByTypeAndAuditAlarmW AccessCheckByTypeResultList
+            AccessCheckByTypeResultListAndAuditAlarmA AccessCheckByTypeResultListAndAuditAlarmByHandleA AccessCheckByTypeResultListAndAuditAlarmByHandleW
+            AccessCheckByTypeResultListAndAuditAlarmW AddAccessAllowedAce AddAccessAllowedAceEx AddAccessAllowedObjectAce AddAccessDeniedAce AddAccessDeniedAceEx
+            AddAccessDeniedObjectAce AddAce AddAuditAccessAce AddAuditAccessAceEx AddAuditAccessObjectAce AddConditionalAce AddMandatoryAce AdjustTokenGroups
+            AdjustTokenPrivileges AllocateAndInitializeSid AllocateLocallyUniqueId AreAllAccessesGranted AreAnyAccessesGranted AuditComputeEffectivePolicyBySid
+            AuditComputeEffectivePolicyByToken AuditEnumerateCategories AuditEnumeratePerUserPolicy AuditEnumerateSubCategories AuditFree
+            AuditLookupCategoryGuidFromCategoryId AuditLookupCategoryIdFromCategoryGuid AuditLookupCategoryNameA AuditLookupCategoryNameW
+            AuditLookupSubCategoryNameA AuditLookupSubCategoryNameW AuditQueryGlobalSaclA AuditQueryGlobalSaclW AuditQueryPerUserPolicy AuditQuerySecurity
+            AuditQuerySystemPolicy AuditSetGlobalSaclA AuditSetGlobalSaclW AuditSetPerUserPolicy AuditSetSecurity AuditSetSystemPolicy
+            BuildExplicitAccessWithNameA BuildExplicitAccessWithNameW BuildImpersonateExplicitAccessWithNameA BuildImpersonateExplicitAccessWithNameW
+            BuildImpersonateTrusteeA BuildImpersonateTrusteeW BuildSecurityDescriptorA BuildSecurityDescriptorW BuildTrusteeWithNameA BuildTrusteeWithNameW
+            BuildTrusteeWithObjectsAndNameA BuildTrusteeWithObjectsAndNameW BuildTrusteeWithObjectsAndSidA BuildTrusteeWithObjectsAndSidW BuildTrusteeWithSidA
+            BuildTrusteeWithSidW CheckTokenMembership CloseThreadWaitChainSession CloseTrace CommandLineFromMsiDescriptor ControlTraceA ControlTraceW
+            ConvertSecurityDescriptorToStringSecurityDescriptorA ConvertSecurityDescriptorToStringSecurityDescriptorW ConvertSidToStringSidA
+            ConvertSidToStringSidW ConvertStringSecurityDescriptorToSecurityDescriptorA ConvertStringSecurityDescriptorToSecurityDescriptorW
+            ConvertStringSidToSidA ConvertStringSidToSidW ConvertToAutoInheritPrivateObjectSecurity CopySid CreatePrivateObjectSecurity
+            CreatePrivateObjectSecurityEx CreatePrivateObjectSecurityWithMultipleInheritance CreateRestrictedToken CreateTraceInstanceId CreateWellKnownSid
+            CredDeleteA CredDeleteW CredEnumerateA CredEnumerateW CredFindBestCredentialA CredFindBestCredentialW CredFree CredGetSessionTypes CredGetTargetInfoA
+            CredGetTargetInfoW CredIsMarshaledCredentialA CredIsMarshaledCredentialW CredIsProtectedA CredIsProtectedW CredMarshalCredentialA
+            CredMarshalCredentialW CredProtectA CredProtectW CredReadA CredReadDomainCredentialsA CredReadDomainCredentialsW CredReadW CredRenameA CredRenameW
+            CredUnmarshalCredentialA CredUnmarshalCredentialW CredUnprotectA CredUnprotectW CredWriteA CredWriteDomainCredentialsA CredWriteDomainCredentialsW
+            CredWriteW CryptAcquireContextA CryptAcquireContextW CryptContextAddRef CryptCreateHash CryptDecrypt CryptDeriveKey CryptDestroyHash CryptDestroyKey
+            CryptDuplicateHash CryptDuplicateKey CryptEncrypt CryptEnumProviderTypesA CryptEnumProviderTypesW CryptEnumProvidersA CryptEnumProvidersW
+            CryptExportKey CryptGenKey CryptGenRandom CryptGetDefaultProviderA CryptGetDefaultProviderW CryptGetHashParam CryptGetKeyParam CryptGetProvParam
+            CryptGetUserKey CryptHashData CryptHashSessionKey CryptImportKey CryptReleaseContext CryptSetHashParam CryptSetKeyParam CryptSetProvParam
+            CryptSetProviderA CryptSetProviderExA CryptSetProviderExW CryptSetProviderW CryptSignHashA CryptSignHashW CryptVerifySignatureA CryptVerifySignatureW
+            CveEventWrite DeleteAce DestroyPrivateObjectSecurity DuplicateToken DuplicateTokenEx EnableTrace EnableTraceEx EnableTraceEx2 EnumerateTraceGuids
+            EnumerateTraceGuidsEx EqualDomainSid EqualPrefixSid EqualSid EventAccessControl EventAccessQuery EventAccessRemove EventActivityIdControl
+            EventEnabled EventProviderEnabled EventRegister EventSetInformation EventUnregister EventWrite EventWriteEx EventWriteString EventWriteTransfer
+            FindFirstFreeAce FlushTraceA FlushTraceW FreeInheritedFromArray FreeSid GetAce GetAclInformation GetAuditedPermissionsFromAclA
+            GetAuditedPermissionsFromAclW GetCurrentHwProfileA GetCurrentHwProfileW GetEffectiveRightsFromAclA GetEffectiveRightsFromAclW
+            GetExplicitEntriesFromAclA GetExplicitEntriesFromAclW GetFileSecurityA GetFileSecurityW GetInheritanceSourceA GetInheritanceSourceW
+            GetKernelObjectSecurity GetLengthSid GetLocalManagedApplicationData GetLocalManagedApplications GetManagedApplicationCategories
+            GetManagedApplications GetMultipleTrusteeA GetMultipleTrusteeOperationA GetMultipleTrusteeOperationW GetMultipleTrusteeW GetNamedSecurityInfoA
+            GetNamedSecurityInfoW GetPrivateObjectSecurity GetSecurityDescriptorControl GetSecurityDescriptorDacl GetSecurityDescriptorGroup
+            GetSecurityDescriptorLength GetSecurityDescriptorOwner GetSecurityDescriptorRMControl GetSecurityDescriptorSacl GetSecurityInfo
+            GetSidIdentifierAuthority GetSidLengthRequired GetSidSubAuthority GetSidSubAuthorityCount GetThreadWaitChain GetTokenInformation GetTraceEnableFlags
+            GetTraceEnableLevel GetTraceLoggerHandle GetTrusteeFormA GetTrusteeFormW GetTrusteeNameA GetTrusteeNameW GetTrusteeTypeA GetTrusteeTypeW GetUserNameA
+            GetUserNameW GetWindowsAccountDomainSid ImpersonateAnonymousToken ImpersonateLoggedOnUser ImpersonateSelf InitializeAcl InitializeSecurityDescriptor
+            InitializeSid InstallApplication IsTextUnicode IsTokenRestricted IsTokenUntrusted IsValidAcl IsValidSecurityDescriptor IsValidSid IsWellKnownSid
+            LogonUserA LogonUserExA LogonUserExW LogonUserW LookupAccountNameA LookupAccountNameW LookupAccountSidA LookupAccountSidW LookupPrivilegeDisplayNameA
+            LookupPrivilegeDisplayNameW LookupPrivilegeNameA LookupPrivilegeNameW LookupPrivilegeValueA LookupPrivilegeValueW LookupSecurityDescriptorPartsA
+            LookupSecurityDescriptorPartsW LsaAddAccountRights LsaClose LsaCreateTrustedDomainEx LsaDeleteTrustedDomain LsaEnumerateAccountRights
+            LsaEnumerateAccountsWithUserRight LsaEnumerateTrustedDomains LsaEnumerateTrustedDomainsEx LsaFreeMemory LsaGetAppliedCAPIDs LsaLookupNames
+            LsaLookupNames2 LsaLookupSids LsaLookupSids2 LsaNtStatusToWinError LsaOpenPolicy LsaOpenTrustedDomainByName LsaQueryCAPs
+            LsaQueryDomainInformationPolicy LsaQueryForestTrustInformation LsaQueryForestTrustInformation2 LsaQueryInformationPolicy LsaQueryTrustedDomainInfo
+            LsaQueryTrustedDomainInfoByName LsaRemoveAccountRights LsaRetrievePrivateData LsaSetCAPs LsaSetDomainInformationPolicy LsaSetForestTrustInformation
+            LsaSetForestTrustInformation2 LsaSetInformationPolicy LsaSetTrustedDomainInfoByName LsaSetTrustedDomainInformation LsaStorePrivateData MakeAbsoluteSD
+            MakeSelfRelativeSD MapGenericMask ObjectCloseAuditAlarmA ObjectCloseAuditAlarmW ObjectDeleteAuditAlarmA ObjectDeleteAuditAlarmW ObjectOpenAuditAlarmA
+            ObjectOpenAuditAlarmW ObjectPrivilegeAuditAlarmA ObjectPrivilegeAuditAlarmW OpenThreadWaitChainSession OpenTraceA OpenTraceFromBufferStream
+            OpenTraceFromFile OpenTraceFromRealTimeLogger OpenTraceFromRealTimeLoggerWithAllocationOptions OpenTraceW PerfAddCounters PerfCloseQueryHandle
+            PerfCreateInstance PerfDecrementULongCounterValue PerfDecrementULongLongCounterValue PerfDeleteCounters PerfDeleteInstance PerfEnumerateCounterSet
+            PerfEnumerateCounterSetInstances PerfIncrementULongCounterValue PerfIncrementULongLongCounterValue PerfOpenQueryHandle PerfQueryCounterData
+            PerfQueryCounterInfo PerfQueryCounterSetRegistrationInfo PerfQueryInstance PerfSetCounterRefValue PerfSetCounterSetInfo PerfSetULongCounterValue
+            PerfSetULongLongCounterValue PerfStartProvider PerfStartProviderEx PerfStopProvider PrivilegeCheck PrivilegedServiceAuditAlarmA
+            PrivilegedServiceAuditAlarmW ProcessTrace ProcessTraceAddBufferToBufferStream ProcessTraceBufferDecrementReference
+            ProcessTraceBufferIncrementReference QueryAllTracesA QueryAllTracesW QuerySecurityAccessMask QueryTraceA QueryTraceProcessingHandle QueryTraceW
+            RegisterTraceGuidsA RegisterTraceGuidsW RegisterWaitChainCOMCallback RemoveTraceCallback RevertToSelf SaferCloseLevel SaferComputeTokenFromLevel
+            SaferCreateLevel SaferGetLevelInformation SaferGetPolicyInformation SaferIdentifyLevel SaferRecordEventLogEntry SaferSetLevelInformation
+            SaferSetPolicyInformation SaferiIsExecutableFileType SetAclInformation SetEntriesInAclA SetEntriesInAclW SetFileSecurityA SetFileSecurityW
+            SetKernelObjectSecurity SetNamedSecurityInfoA SetNamedSecurityInfoW SetPrivateObjectSecurity SetPrivateObjectSecurityEx SetSecurityAccessMask
+            SetSecurityDescriptorControl SetSecurityDescriptorDacl SetSecurityDescriptorGroup SetSecurityDescriptorOwner SetSecurityDescriptorRMControl
+            SetSecurityDescriptorSacl SetSecurityInfo SetTokenInformation SetTraceCallback StartTraceA StartTraceW StopTraceA StopTraceW RtlGenRandom
+            RtlEncryptMemory RtlDecryptMemory TraceConfigureLastBranchRecord TraceEvent TraceEventInstance TraceMessage TraceMessageVa TraceQueryInformation
+            TraceSetInformation TreeResetNamedSecurityInfoA TreeResetNamedSecurityInfoW TreeSetNamedSecurityInfoA TreeSetNamedSecurityInfoW UninstallApplication
+            UnregisterTraceGuids UpdateTraceA UpdateTraceW AddPackageDependency2 FindPackageDependency GetPackageDependencyInformation
+            GetProcessesUsingPackageDependency GetResolvedPackageFullNameForPackageDependency2 GetStagedPackageOrigin2 IsPackageFeatureSupported
+            TryCreatePackageDependency2 IsApiSetImplemented GetFeatureVariant RegisterAppStateChangeNotification UnregisterAppStateChangeNotification
+            RoFreeParameterizedTypeExtra RoGetParameterizedTypeInstanceIID RoParameterizedTypeExtraGetTypeSignature GetGamingDeviceModelInformation
+            ApphelpCheckShellObject CertSrvBackupClose CertSrvBackupEnd CertSrvBackupFree CertSrvBackupGetBackupLogsW CertSrvBackupGetDatabaseNamesW
+            CertSrvBackupGetDynamicFileListW CertSrvBackupOpenFileW CertSrvBackupPrepareW CertSrvBackupRead CertSrvBackupTruncateLogs CertSrvIsServerOnlineW
+            CertSrvRestoreEnd CertSrvRestoreGetDatabaseLocationsW CertSrvRestorePrepareW CertSrvRestoreRegisterComplete CertSrvRestoreRegisterThroughFile
+            CertSrvRestoreRegisterW CertSrvServerControlW OfflineFilesEnable OfflineFilesQueryStatus OfflineFilesQueryStatusEx OfflineFilesStart DMLCreateDevice
+            DMLCreateDevice1 DMProcessConfigXMLFiltered EapHostPeerConfigBlob2Xml EapHostPeerConfigXml2Blob EapHostPeerCredentialsXml2Blob
+            EapHostPeerFreeErrorMemory EapHostPeerFreeMemory EapHostPeerGetMethodProperties EapHostPeerGetMethods EapHostPeerInvokeConfigUI
+            EapHostPeerInvokeIdentityUI EapHostPeerInvokeInteractiveUI EapHostPeerQueryCredentialInputFields EapHostPeerQueryInteractiveUIInputFields
+            EapHostPeerQueryUIBlobFromInteractiveUIInputFields EapHostPeerQueryUserBlobFromCredentialInputFields NetworkIsolationEnumerateAppContainerRules
+            NetworkIsolationGetEnterpriseIdAsync NetworkIsolationGetEnterpriseIdClose FilterAttach FilterAttachAtAltitude FilterClose
+            FilterConnectCommunicationPort FilterCreate FilterDetach FilterFindClose FilterFindFirst FilterFindNext FilterGetDosName FilterGetInformation
+            FilterGetMessage FilterInstanceClose FilterInstanceCreate FilterInstanceFindClose FilterInstanceFindFirst FilterInstanceFindNext
+            FilterInstanceGetInformation FilterLoad FilterReplyMessage FilterSendMessage FilterUnload FilterVolumeFindClose FilterVolumeFindFirst
+            FilterVolumeFindNext FilterVolumeInstanceFindClose FilterVolumeInstanceFindFirst FilterVolumeInstanceFindNext BrowseForGPO CreateGPOLink
+            DeleteAllGPOLinks DeleteGPOLink ExportRSoPData ImportRSoPData HidD_FlushQueue HidD_FreePreparsedData HidD_GetAttributes HidD_GetConfiguration
+            HidD_GetFeature HidD_GetHidGuid HidD_GetIndexedString HidD_GetInputReport HidD_GetManufacturerString HidD_GetMsGenreDescriptor
+            HidD_GetNumInputBuffers HidD_GetPhysicalDescriptor HidD_GetPreparsedData HidD_GetProductString HidD_GetSerialNumberString HidD_SetConfiguration
+            HidD_SetFeature HidD_SetNumInputBuffers HidD_SetOutputReport HidP_GetButtonArray HidP_GetButtonCaps HidP_GetCaps HidP_GetData
+            HidP_GetExtendedAttributes HidP_GetLinkCollectionNodes HidP_GetScaledUsageValue HidP_GetSpecificButtonCaps HidP_GetSpecificValueCaps
+            HidP_GetUsageValue HidP_GetUsageValueArray HidP_GetUsages HidP_GetUsagesEx HidP_GetValueCaps HidP_InitializeReportForID HidP_MaxDataListLength
+            HidP_MaxUsageListLength HidP_SetButtonArray HidP_SetData HidP_SetScaledUsageValue HidP_SetUsageValue HidP_SetUsageValueArray HidP_SetUsages
+            HidP_TranslateUsagesToI8042ScanCodes HidP_UnsetUsages HidP_UsageListDifference BindImage BindImageEx CheckSumMappedFile GetImageConfigInformation
+            GetImageUnusedHeaderBytes ImageAddCertificate ImageEnumerateCertificates ImageGetCertificateData ImageGetCertificateHeader ImageGetDigestStream
+            ImageLoad ImageRemoveCertificate ImageUnload MapAndLoad MapFileAndCheckSumA MapFileAndCheckSumW ReBaseImage ReBaseImage64 SetImageConfigInformation
+            TouchFileTimes UnMapAndLoad UpdateDebugInfoFile UpdateDebugInfoFileEx AddIPAddress CancelIPChangeNotify CancelIfTimestampConfigChange
+            CancelMibChangeNotify2 CaptureInterfaceHardwareCrossTimestamp ConvertCompartmentGuidToId ConvertCompartmentIdToGuid ConvertInterfaceAliasToLuid
+            ConvertInterfaceGuidToLuid ConvertInterfaceIndexToLuid ConvertInterfaceLuidToAlias ConvertInterfaceLuidToGuid ConvertInterfaceLuidToIndex
+            ConvertInterfaceLuidToNameA ConvertInterfaceLuidToNameW ConvertInterfaceNameToLuidA ConvertInterfaceNameToLuidW ConvertIpv4MaskToLength
+            ConvertLengthToIpv4Mask CreateAnycastIpAddressEntry CreateFlVirtualInterface CreateIpForwardEntry CreateIpForwardEntry2 CreateIpNetEntry
+            CreateIpNetEntry2 CreatePersistentTcpPortReservation CreatePersistentUdpPortReservation CreateProxyArpEntry CreateSortedAddressPairs
+            CreateUnicastIpAddressEntry DeleteAnycastIpAddressEntry DeleteFlVirtualInterface DeleteIPAddress DeleteIpForwardEntry DeleteIpForwardEntry2
+            DeleteIpNetEntry DeleteIpNetEntry2 DeletePersistentTcpPortReservation DeletePersistentUdpPortReservation DeleteProxyArpEntry
+            DeleteUnicastIpAddressEntry DisableMediaSense EnableRouter FlushIpNetTable FlushIpNetTable2 FlushIpPathTable FreeDnsSettings FreeInterfaceDnsSettings
+            FreeMibTable GetAdapterIndex GetAdapterOrderMap GetAdaptersAddresses GetAdaptersInfo GetAnycastIpAddressEntry GetAnycastIpAddressTable
+            GetBestInterface GetBestInterfaceEx GetBestRoute GetBestRoute2 GetCurrentThreadCompartmentId GetCurrentThreadCompartmentScope GetDefaultCompartmentId
+            GetDnsSettings GetExtendedTcpTable GetExtendedUdpTable GetFlVirtualInterface GetFlVirtualInterfaceTable GetFriendlyIfIndex GetIcmpStatistics
+            GetIcmpStatisticsEx GetIfEntry GetIfEntry2 GetIfEntry2Ex GetIfStackTable GetIfTable GetIfTable2 GetIfTable2Ex GetInterfaceActiveTimestampCapabilities
+            GetInterfaceCurrentTimestampCapabilities GetInterfaceDnsSettings GetInterfaceHardwareTimestampCapabilities GetInterfaceInfo
+            GetInterfaceSupportedTimestampCapabilities GetInvertedIfStackTable GetIpAddrTable GetIpErrorString GetIpForwardEntry2 GetIpForwardTable
+            GetIpForwardTable2 GetIpInterfaceEntry GetIpInterfaceTable GetIpNetEntry2 GetIpNetTable GetIpNetTable2 GetIpNetworkConnectionBandwidthEstimates
+            GetIpPathEntry GetIpPathTable GetIpStatistics GetIpStatisticsEx GetJobCompartmentId GetMulticastIpAddressEntry GetMulticastIpAddressTable
+            GetNetworkConnectivityHint GetNetworkConnectivityHintForInterface GetNetworkInformation GetNetworkParams GetNumberOfInterfaces
+            GetOwnerModuleFromPidAndInfo GetOwnerModuleFromTcp6Entry GetOwnerModuleFromTcpEntry GetOwnerModuleFromUdp6Entry GetOwnerModuleFromUdpEntry
+            GetPerAdapterInfo GetPerTcp6ConnectionEStats GetPerTcpConnectionEStats GetRTTAndHopCount GetSessionCompartmentId GetTcp6Table GetTcp6Table2
+            GetTcpStatistics GetTcpStatisticsEx GetTcpStatisticsEx2 GetTcpTable GetTcpTable2 GetTeredoPort GetUdp6Table GetUdpStatistics GetUdpStatisticsEx
+            GetUdpStatisticsEx2 GetUdpTable GetUniDirectionalAdapterInfo GetUnicastIpAddressEntry GetUnicastIpAddressTable Icmp6CreateFile Icmp6ParseReplies
+            Icmp6SendEcho2 IcmpCloseHandle IcmpCreateFile IcmpParseReplies IcmpSendEcho IcmpSendEcho2 IcmpSendEcho2Ex InitializeFlVirtualInterfaceEntry
+            InitializeIpForwardEntry InitializeIpInterfaceEntry InitializeUnicastIpAddressEntry IpReleaseAddress IpRenewAddress
+            LookupPersistentTcpPortReservation LookupPersistentUdpPortReservation NhpAllocateAndGetInterfaceInfoFromStack NotifyAddrChange
+            NotifyIfTimestampConfigChange NotifyIpInterfaceChange NotifyNetworkConnectivityHintChange NotifyRouteChange NotifyRouteChange2
+            NotifyStableUnicastIpAddressTable NotifyTeredoPortChange NotifyUnicastIpAddressChange ParseNetworkString PfAddFiltersToInterface
+            PfAddGlobalFilterToInterface PfBindInterfaceToIPAddress PfBindInterfaceToIndex PfCreateInterface PfDeleteInterface PfDeleteLog
+            PfGetInterfaceStatistics PfMakeLog PfRebindFilters PfRemoveFilterHandles PfRemoveFiltersFromInterface PfRemoveGlobalFilterFromInterface
+            PfSetLogBuffer PfTestPacket PfUnBindInterface RegisterInterfaceTimestampConfigChange ResolveIpNetEntry2 ResolveNeighbor RestoreMediaSense SendARP
+            SetCurrentThreadCompartmentId SetCurrentThreadCompartmentScope SetDnsSettings SetFlVirtualInterface SetIfEntry SetInterfaceDnsSettings
+            SetIpForwardEntry SetIpForwardEntry2 SetIpInterfaceEntry SetIpNetEntry SetIpNetEntry2 SetIpStatistics SetIpStatisticsEx SetIpTTL SetJobCompartmentId
+            SetNetworkInformation SetPerTcp6ConnectionEStats SetPerTcpConnectionEStats SetSessionCompartmentId SetTcpEntry SetUnicastIpAddressEntry
+            UnenableRouter UnregisterInterfaceTimestampConfigChange if_indextoname if_nametoindex IsCrossIsolatedEnvironmentClipboardContent
+            IsProcessInIsolatedWindowsEnvironment KsCreateAllocator KsCreateAllocator2 KsCreateClock KsCreateClock2 KsCreatePin KsCreatePin2 KsCreateTopologyNode
+            KsCreateTopologyNode2 SnmpMgrClose SnmpMgrCtl SnmpMgrGetTrap SnmpMgrGetTrapEx SnmpMgrOidToStr SnmpMgrOpen SnmpMgrRequest SnmpMgrStrToOid
+            SnmpMgrTrapListen MprAdminBufferFree MprAdminConnectionClearStats MprAdminConnectionEnum MprAdminConnectionEnumEx MprAdminConnectionGetInfo
+            MprAdminConnectionGetInfoEx MprAdminConnectionRemoveQuarantine MprAdminDeregisterConnectionNotification MprAdminDeviceEnum
+            MprAdminEstablishDomainRasServer MprAdminGetErrorString MprAdminGetPDCServer MprAdminInterfaceConnect MprAdminInterfaceCreate MprAdminInterfaceDelete
+            MprAdminInterfaceDeviceGetInfo MprAdminInterfaceDeviceSetInfo MprAdminInterfaceDisconnect MprAdminInterfaceEnum MprAdminInterfaceGetCredentials
+            MprAdminInterfaceGetCredentialsEx MprAdminInterfaceGetCustomInfoEx MprAdminInterfaceGetHandle MprAdminInterfaceGetInfo
+            MprAdminInterfaceQueryUpdateResult MprAdminInterfaceSetCredentials MprAdminInterfaceSetCredentialsEx MprAdminInterfaceSetCustomInfoEx
+            MprAdminInterfaceSetInfo MprAdminInterfaceTransportAdd MprAdminInterfaceTransportGetInfo MprAdminInterfaceTransportRemove
+            MprAdminInterfaceTransportSetInfo MprAdminInterfaceUpdatePhonebookInfo MprAdminInterfaceUpdateRoutes MprAdminIsDomainRasServer
+            MprAdminIsServiceInitialized MprAdminIsServiceRunning MprAdminMIBBufferFree MprAdminMIBEntryCreate MprAdminMIBEntryDelete MprAdminMIBEntryGet
+            MprAdminMIBEntryGetFirst MprAdminMIBEntryGetNext MprAdminMIBEntrySet MprAdminMIBServerConnect MprAdminMIBServerDisconnect MprAdminPortClearStats
+            MprAdminPortDisconnect MprAdminPortEnum MprAdminPortGetInfo MprAdminPortReset MprAdminRegisterConnectionNotification MprAdminSendUserMessage
+            MprAdminServerConnect MprAdminServerDisconnect MprAdminServerGetCredentials MprAdminServerGetInfo MprAdminServerGetInfoEx
+            MprAdminServerSetCredentials MprAdminServerSetInfo MprAdminServerSetInfoEx MprAdminTransportCreate MprAdminTransportGetInfo MprAdminTransportSetInfo
+            MprAdminUpdateConnection MprAdminUserGetInfo MprAdminUserSetInfo MprConfigBufferFree MprConfigFilterGetInfo MprConfigFilterSetInfo
+            MprConfigGetFriendlyName MprConfigGetGuidName MprConfigInterfaceCreate MprConfigInterfaceDelete MprConfigInterfaceEnum
+            MprConfigInterfaceGetCustomInfoEx MprConfigInterfaceGetHandle MprConfigInterfaceGetInfo MprConfigInterfaceSetCustomInfoEx MprConfigInterfaceSetInfo
+            MprConfigInterfaceTransportAdd MprConfigInterfaceTransportEnum MprConfigInterfaceTransportGetHandle MprConfigInterfaceTransportGetInfo
+            MprConfigInterfaceTransportRemove MprConfigInterfaceTransportSetInfo MprConfigServerBackup MprConfigServerConnect MprConfigServerDisconnect
+            MprConfigServerGetInfo MprConfigServerGetInfoEx MprConfigServerInstall MprConfigServerRefresh MprConfigServerRestore MprConfigServerSetInfo
+            MprConfigServerSetInfoEx MprConfigTransportCreate MprConfigTransportDelete MprConfigTransportEnum MprConfigTransportGetHandle
+            MprConfigTransportGetInfo MprConfigTransportSetInfo MprInfoBlockAdd MprInfoBlockFind MprInfoBlockQuerySize MprInfoBlockRemove MprInfoBlockSet
+            MprInfoCreate MprInfoDelete MprInfoDuplicate MprInfoRemoveAll AssociateColorProfileWithDeviceA AssociateColorProfileWithDeviceW CheckBitmapBits
+            CheckColors CloseColorProfile ColorProfileAddDisplayAssociation ColorProfileGetDeviceCapabilities ColorProfileGetDisplayDefault
+            ColorProfileGetDisplayList ColorProfileGetDisplayUserScope ColorProfileRemoveDisplayAssociation ColorProfileSetDisplayDefaultAssociation
+            ConvertColorNameToIndex ConvertIndexToColorName CreateColorTransformA CreateColorTransformW CreateDeviceLinkProfile CreateMultiProfileTransform
+            CreateProfileFromLogColorSpaceA CreateProfileFromLogColorSpaceW DeleteColorTransform DisassociateColorProfileFromDeviceA
+            DisassociateColorProfileFromDeviceW EnumColorProfilesA EnumColorProfilesW GetCMMInfo GetColorDirectoryA GetColorDirectoryW GetColorProfileElement
+            GetColorProfileElementTag GetColorProfileFromHandle GetColorProfileHeader GetCountColorProfileElements GetNamedProfileInfo
+            GetPS2ColorRenderingDictionary GetPS2ColorRenderingIntent GetPS2ColorSpaceArray GetStandardColorSpaceProfileA GetStandardColorSpaceProfileW
+            InstallColorProfileA InstallColorProfileW IsColorProfileTagPresent IsColorProfileValid OpenColorProfileA OpenColorProfileW RegisterCMMA RegisterCMMW
+            SelectCMM SetColorProfileElement SetColorProfileElementReference SetColorProfileElementSize SetColorProfileHeader SetStandardColorSpaceProfileA
+            SetStandardColorSpaceProfileW TranslateBitmapBits TranslateColors UninstallColorProfileA UninstallColorProfileW UnregisterCMMA UnregisterCMMW
+            WcsAssociateColorProfileWithDevice WcsCheckColors WcsCreateIccProfile WcsDisassociateColorProfileFromDevice WcsEnumColorProfiles
+            WcsEnumColorProfilesSize WcsGetCalibrationManagementState WcsGetDefaultColorProfile WcsGetDefaultColorProfileSize WcsGetDefaultRenderingIntent
+            WcsGetUsePerUserProfiles WcsOpenColorProfileA WcsOpenColorProfileW WcsSetCalibrationManagementState WcsSetDefaultColorProfile
+            WcsSetDefaultRenderingIntent WcsSetUsePerUserProfiles WcsTranslateColors DMOEnum DMOGetName DMOGetTypes DMORegister DMOUnregister MoCopyMediaType
+            MoCreateMediaType MoDeleteMediaType MoDuplicateMediaType MoFreeMediaType MoInitMediaType MsiAdvertiseProductA MsiAdvertiseProductExA
+            MsiAdvertiseProductExW MsiAdvertiseProductW MsiAdvertiseScriptA MsiAdvertiseScriptW MsiApplyMultiplePatchesA MsiApplyMultiplePatchesW MsiApplyPatchA
+            MsiApplyPatchW MsiBeginTransactionA MsiBeginTransactionW MsiCloseAllHandles MsiCloseHandle MsiCollectUserInfoA MsiCollectUserInfoW
+            MsiConfigureFeatureA MsiConfigureFeatureW MsiConfigureProductA MsiConfigureProductExA MsiConfigureProductExW MsiConfigureProductW MsiCreateRecord
+            MsiCreateTransformSummaryInfoA MsiCreateTransformSummaryInfoW MsiDatabaseApplyTransformA MsiDatabaseApplyTransformW MsiDatabaseCommit
+            MsiDatabaseExportA MsiDatabaseExportW MsiDatabaseGenerateTransformA MsiDatabaseGenerateTransformW MsiDatabaseGetPrimaryKeysA
+            MsiDatabaseGetPrimaryKeysW MsiDatabaseImportA MsiDatabaseImportW MsiDatabaseIsTablePersistentA MsiDatabaseIsTablePersistentW MsiDatabaseMergeA
+            MsiDatabaseMergeW MsiDatabaseOpenViewA MsiDatabaseOpenViewW MsiDetermineApplicablePatchesA MsiDetermineApplicablePatchesW MsiDeterminePatchSequenceA
+            MsiDeterminePatchSequenceW MsiDoActionA MsiDoActionW MsiEnableLogA MsiEnableLogW MsiEnableUIPreview MsiEndTransaction MsiEnumClientsA
+            MsiEnumClientsExA MsiEnumClientsExW MsiEnumClientsW MsiEnumComponentCostsA MsiEnumComponentCostsW MsiEnumComponentQualifiersA
+            MsiEnumComponentQualifiersW MsiEnumComponentsA MsiEnumComponentsExA MsiEnumComponentsExW MsiEnumComponentsW MsiEnumFeaturesA MsiEnumFeaturesW
+            MsiEnumPatchesA MsiEnumPatchesExA MsiEnumPatchesExW MsiEnumPatchesW MsiEnumProductsA MsiEnumProductsExA MsiEnumProductsExW MsiEnumProductsW
+            MsiEnumRelatedProductsA MsiEnumRelatedProductsW MsiEvaluateConditionA MsiEvaluateConditionW MsiExtractPatchXMLDataA MsiExtractPatchXMLDataW
+            MsiFormatRecordA MsiFormatRecordW MsiGetActiveDatabase MsiGetComponentPathA MsiGetComponentPathExA MsiGetComponentPathExW MsiGetComponentPathW
+            MsiGetComponentStateA MsiGetComponentStateW MsiGetDatabaseState MsiGetFeatureCostA MsiGetFeatureCostW MsiGetFeatureInfoA MsiGetFeatureInfoW
+            MsiGetFeatureStateA MsiGetFeatureStateW MsiGetFeatureUsageA MsiGetFeatureUsageW MsiGetFeatureValidStatesA MsiGetFeatureValidStatesW MsiGetFileHashA
+            MsiGetFileHashW MsiGetFileSignatureInformationA MsiGetFileSignatureInformationW MsiGetFileVersionA MsiGetFileVersionW MsiGetLanguage
+            MsiGetLastErrorRecord MsiGetMode MsiGetPatchFileListA MsiGetPatchFileListW MsiGetPatchInfoA MsiGetPatchInfoExA MsiGetPatchInfoExW MsiGetPatchInfoW
+            MsiGetProductCodeA MsiGetProductCodeW MsiGetProductInfoA MsiGetProductInfoExA MsiGetProductInfoExW MsiGetProductInfoFromScriptA
+            MsiGetProductInfoFromScriptW MsiGetProductInfoW MsiGetProductPropertyA MsiGetProductPropertyW MsiGetPropertyA MsiGetPropertyW MsiGetShortcutTargetA
+            MsiGetShortcutTargetW MsiGetSourcePathA MsiGetSourcePathW MsiGetSummaryInformationA MsiGetSummaryInformationW MsiGetTargetPathA MsiGetTargetPathW
+            MsiGetUserInfoA MsiGetUserInfoW MsiInstallMissingComponentA MsiInstallMissingComponentW MsiInstallMissingFileA MsiInstallMissingFileW
+            MsiInstallProductA MsiInstallProductW MsiIsProductElevatedA MsiIsProductElevatedW MsiJoinTransaction MsiLocateComponentA MsiLocateComponentW
+            MsiNotifySidChangeA MsiNotifySidChangeW MsiOpenDatabaseA MsiOpenDatabaseW MsiOpenPackageA MsiOpenPackageExA MsiOpenPackageExW MsiOpenPackageW
+            MsiOpenProductA MsiOpenProductW MsiPreviewBillboardA MsiPreviewBillboardW MsiPreviewDialogA MsiPreviewDialogW MsiProcessAdvertiseScriptA
+            MsiProcessAdvertiseScriptW MsiProcessMessage MsiProvideAssemblyA MsiProvideAssemblyW MsiProvideComponentA MsiProvideComponentW
+            MsiProvideQualifiedComponentA MsiProvideQualifiedComponentExA MsiProvideQualifiedComponentExW MsiProvideQualifiedComponentW MsiQueryComponentStateA
+            MsiQueryComponentStateW MsiQueryFeatureStateA MsiQueryFeatureStateExA MsiQueryFeatureStateExW MsiQueryFeatureStateW MsiQueryProductStateA
+            MsiQueryProductStateW MsiRecordClearData MsiRecordDataSize MsiRecordGetFieldCount MsiRecordGetInteger MsiRecordGetStringA MsiRecordGetStringW
+            MsiRecordIsNull MsiRecordReadStream MsiRecordSetInteger MsiRecordSetStreamA MsiRecordSetStreamW MsiRecordSetStringA MsiRecordSetStringW
+            MsiReinstallFeatureA MsiReinstallFeatureW MsiReinstallProductA MsiReinstallProductW MsiRemovePatchesA MsiRemovePatchesW MsiSequenceA MsiSequenceW
+            MsiSetComponentStateA MsiSetComponentStateW MsiSetExternalUIA MsiSetExternalUIRecord MsiSetExternalUIW MsiSetFeatureAttributesA
+            MsiSetFeatureAttributesW MsiSetFeatureStateA MsiSetFeatureStateW MsiSetInstallLevel MsiSetInternalUI MsiSetMode MsiSetPropertyA MsiSetPropertyW
+            MsiSetTargetPathA MsiSetTargetPathW MsiSourceListAddMediaDiskA MsiSourceListAddMediaDiskW MsiSourceListAddSourceA MsiSourceListAddSourceExA
+            MsiSourceListAddSourceExW MsiSourceListAddSourceW MsiSourceListClearAllA MsiSourceListClearAllExA MsiSourceListClearAllExW MsiSourceListClearAllW
+            MsiSourceListClearMediaDiskA MsiSourceListClearMediaDiskW MsiSourceListClearSourceA MsiSourceListClearSourceW MsiSourceListEnumMediaDisksA
+            MsiSourceListEnumMediaDisksW MsiSourceListEnumSourcesA MsiSourceListEnumSourcesW MsiSourceListForceResolutionA MsiSourceListForceResolutionExA
+            MsiSourceListForceResolutionExW MsiSourceListForceResolutionW MsiSourceListGetInfoA MsiSourceListGetInfoW MsiSourceListSetInfoA MsiSourceListSetInfoW
+            MsiSummaryInfoGetPropertyA MsiSummaryInfoGetPropertyCount MsiSummaryInfoGetPropertyW MsiSummaryInfoPersist MsiSummaryInfoSetPropertyA
+            MsiSummaryInfoSetPropertyW MsiUseFeatureA MsiUseFeatureExA MsiUseFeatureExW MsiUseFeatureW MsiVerifyDiskSpace MsiVerifyPackageA MsiVerifyPackageW
+            MsiViewClose MsiViewExecute MsiViewFetch MsiViewGetColumnInfo MsiViewGetErrorA MsiViewGetErrorW MsiViewModify RatingAccessDeniedDialog
+            RatingAccessDeniedDialog2 RatingAccessDeniedDialog2W RatingAccessDeniedDialogW RatingAddToApprovedSites RatingCheckUserAccess RatingCheckUserAccessW
+            RatingClickedOnPRFInternal RatingClickedOnRATInternal RatingEnable RatingEnableW RatingEnabledQuery RatingFreeDetails RatingInit RatingObtainCancel
+            RatingObtainQuery RatingObtainQueryW RatingSetupUI RatingSetupUIW BindMoniker CLIPFORMAT_UserFree CLIPFORMAT_UserFree64 CLIPFORMAT_UserMarshal
+            CLIPFORMAT_UserMarshal64 CLIPFORMAT_UserSize CLIPFORMAT_UserSize64 CLIPFORMAT_UserUnmarshal CLIPFORMAT_UserUnmarshal64 CLSIDFromProgID
+            CLSIDFromProgIDEx CLSIDFromString CoAddRefServerProcess CoAllowSetForegroundWindow CoAllowUnmarshalerCLSID CoBuildVersion CoCancelCall CoCopyProxy
+            CoCreateFreeThreadedMarshaler CoCreateGuid CoCreateInstance CoCreateInstanceEx CoCreateInstanceFromApp CoDecodeProxy CoDecrementMTAUsage
+            CoDisableCallCancellation CoDisconnectContext CoDisconnectObject CoDosDateTimeToFileTime CoEnableCallCancellation CoFileTimeNow
+            CoFileTimeToDosDateTime CoFreeAllLibraries CoFreeLibrary CoFreeUnusedLibraries CoFreeUnusedLibrariesEx CoGetApartmentType CoGetCallContext
+            CoGetCallerTID CoGetCancelObject CoGetClassObject CoGetContextToken CoGetCurrentLogicalThreadId CoGetCurrentProcess CoGetDefaultContext
+            CoGetInstanceFromFile CoGetInstanceFromIStorage CoGetInterceptor CoGetInterceptorFromTypeInfo CoGetInterfaceAndReleaseStream CoGetMalloc
+            CoGetMarshalSizeMax CoGetObject CoGetObjectContext CoGetPSClsid CoGetStandardMarshal CoGetStdMarshalEx CoGetSystemSecurityPermissions
+            CoGetTreatAsClass CoImpersonateClient CoIncrementMTAUsage CoInitialize CoInitializeEx CoInitializeSecurity CoInstall
+            CoInvalidateRemoteMachineBindings CoIsHandlerConnected CoIsOle1Class CoLoadLibrary CoLockObjectExternal CoMarshalHresult
+            CoMarshalInterThreadInterfaceInStream CoMarshalInterface CoQueryAuthenticationServices CoQueryClientBlanket CoQueryProxyBlanket
+            CoRegisterActivationFilter CoRegisterChannelHook CoRegisterClassObject CoRegisterDeviceCatalog CoRegisterInitializeSpy CoRegisterMallocSpy
+            CoRegisterMessageFilter CoRegisterPSClsid CoRegisterSurrogate CoReleaseMarshalData CoReleaseServerProcess CoResumeClassObjects CoRevertToSelf
+            CoRevokeClassObject CoRevokeDeviceCatalog CoRevokeInitializeSpy CoRevokeMallocSpy CoSetCancelObject CoSetProxyBlanket CoSuspendClassObjects
+            CoSwitchCallContext CoTaskMemAlloc CoTaskMemFree CoTaskMemRealloc CoTestCancel CoTreatAsClass CoUninitialize CoUnmarshalHresult CoUnmarshalInterface
+            CoWaitForMultipleHandles CoWaitForMultipleObjects CreateAntiMoniker CreateBindCtx CreateClassMoniker CreateDataAdviseHolder CreateDataCache
+            CreateFileMoniker CreateGenericComposite CreateILockBytesOnHGlobal CreateItemMoniker CreateObjrefMoniker CreateOleAdviseHolder CreatePointerMoniker
+            CreateStdProgressIndicator CreateStreamOnHGlobal DcomChannelSetHResult DoDragDrop FmtIdToPropStgName FreePropVariantArray GetClassFile GetConvertStg
+            GetHGlobalFromILockBytes GetHGlobalFromStream GetRunningObjectTable HACCEL_UserFree HACCEL_UserFree64 HACCEL_UserMarshal HACCEL_UserMarshal64
+            HACCEL_UserSize HACCEL_UserSize64 HACCEL_UserUnmarshal HACCEL_UserUnmarshal64 HBITMAP_UserFree HBITMAP_UserFree64 HBITMAP_UserMarshal
+            HBITMAP_UserMarshal64 HBITMAP_UserSize HBITMAP_UserSize64 HBITMAP_UserUnmarshal HBITMAP_UserUnmarshal64 HDC_UserFree HDC_UserFree64 HDC_UserMarshal
+            HDC_UserMarshal64 HDC_UserSize HDC_UserSize64 HDC_UserUnmarshal HDC_UserUnmarshal64 HGLOBAL_UserFree HGLOBAL_UserFree64 HGLOBAL_UserMarshal
+            HGLOBAL_UserMarshal64 HGLOBAL_UserSize HGLOBAL_UserSize64 HGLOBAL_UserUnmarshal HGLOBAL_UserUnmarshal64 HICON_UserFree HICON_UserFree64
+            HICON_UserMarshal HICON_UserMarshal64 HICON_UserSize HICON_UserSize64 HICON_UserUnmarshal HICON_UserUnmarshal64 HMENU_UserFree HMENU_UserFree64
+            HMENU_UserMarshal HMENU_UserMarshal64 HMENU_UserSize HMENU_UserSize64 HMENU_UserUnmarshal HMENU_UserUnmarshal64 HMONITOR_UserFree HMONITOR_UserFree64
+            HMONITOR_UserMarshal HMONITOR_UserMarshal64 HMONITOR_UserSize HMONITOR_UserSize64 HMONITOR_UserUnmarshal HMONITOR_UserUnmarshal64 HPALETTE_UserFree
+            HPALETTE_UserFree64 HPALETTE_UserMarshal HPALETTE_UserMarshal64 HPALETTE_UserSize HPALETTE_UserSize64 HPALETTE_UserUnmarshal HPALETTE_UserUnmarshal64
+            HRGN_UserFree HRGN_UserMarshal HRGN_UserSize HRGN_UserUnmarshal HWND_UserFree HWND_UserFree64 HWND_UserMarshal HWND_UserMarshal64 HWND_UserSize
+            HWND_UserSize64 HWND_UserUnmarshal HWND_UserUnmarshal64 IIDFromString IsAccelerator MkParseDisplayName MonikerCommonPrefixWith MonikerRelativePathTo
+            OleBuildVersion OleConvertIStorageToOLESTREAM OleConvertIStorageToOLESTREAMEx OleConvertOLESTREAMToIStorage OleConvertOLESTREAMToIStorage2
+            OleConvertOLESTREAMToIStorageEx OleConvertOLESTREAMToIStorageEx2 OleCreate OleCreateDefaultHandler OleCreateEmbeddingHelper OleCreateEx
+            OleCreateFromData OleCreateFromDataEx OleCreateFromFile OleCreateFromFileEx OleCreateLink OleCreateLinkEx OleCreateLinkFromData
+            OleCreateLinkFromDataEx OleCreateLinkToFile OleCreateLinkToFileEx OleCreateMenuDescriptor OleCreateStaticFromData OleDestroyMenuDescriptor
+            OleDoAutoConvert OleDraw OleDuplicateData OleFlushClipboard OleGetAutoConvert OleGetClipboard OleGetClipboardWithEnterpriseInfo OleGetIconOfClass
+            OleGetIconOfFile OleInitialize OleIsCurrentClipboard OleIsRunning OleLoad OleLoadFromStream OleLockRunning OleMetafilePictFromIconAndLabel
+            OleNoteObjectVisible OleQueryCreateFromData OleQueryLinkFromData OleRegEnumFormatEtc OleRegEnumVerbs OleRegGetMiscStatus OleRegGetUserType OleRun
+            OleSave OleSaveToStream OleSetAutoConvert OleSetClipboard OleSetContainedObject OleSetMenuDescriptor OleTranslateAccelerator OleUninitialize
+            ProgIDFromCLSID PropStgNameToFmtId PropVariantClear PropVariantCopy ReadClassStg ReadClassStm ReadFmtUserTypeStg RegisterDragDrop ReleaseStgMedium
+            RevokeDragDrop RoGetAgileReference SNB_UserFree SNB_UserFree64 SNB_UserMarshal SNB_UserMarshal64 SNB_UserSize SNB_UserSize64 SNB_UserUnmarshal
+            SNB_UserUnmarshal64 STGMEDIUM_UserFree STGMEDIUM_UserFree64 STGMEDIUM_UserMarshal STGMEDIUM_UserMarshal64 STGMEDIUM_UserSize STGMEDIUM_UserSize64
+            STGMEDIUM_UserUnmarshal STGMEDIUM_UserUnmarshal64 SetConvertStg StgConvertPropertyToVariant StgConvertVariantToProperty StgCreateDocfile
+            StgCreateDocfileOnILockBytes StgCreatePropSetStg StgCreatePropStg StgCreateStorageEx StgGetIFillLockBytesOnFile StgGetIFillLockBytesOnILockBytes
+            StgIsStorageFile StgIsStorageILockBytes StgOpenAsyncDocfileOnIFillLockBytes StgOpenPropStg StgOpenStorage StgOpenStorageEx StgOpenStorageOnILockBytes
+            StgPropertyLengthAsVariant StgSetTimes StringFromCLSID StringFromGUID2 StringFromIID WriteClassStg WriteClassStm WriteFmtUserTypeStg
+            FreeInterfaceContextTable GetInterfaceContextTableForHostName OnDemandGetRoutingHint OnDemandRegisterNotification OnDemandUnRegisterNotification
+            PowerReplaceDefaultPowerSchemes PowerRestoreDefaultPowerSchemes RasDialDlgA RasDialDlgW RasEntryDlgA RasEntryDlgW RasPhonebookDlgA RasPhonebookDlgW
+            GetExtensionVersion GetFilterVersion HttpExtensionProc HttpFilterProc LogErrorA LogErrorW LogEventA LogEventW MprSetupProtocolEnum
+            MprSetupProtocolFree RouterAssert RouterGetErrorStringA RouterGetErrorStringW RouterLogDeregisterA RouterLogDeregisterW RouterLogEventA
+            RouterLogEventDataA RouterLogEventDataW RouterLogEventExA RouterLogEventExW RouterLogEventStringA RouterLogEventStringW RouterLogEventValistExA
+            RouterLogEventValistExW RouterLogEventW RouterLogRegisterA RouterLogRegisterW TraceDeregisterA TraceDeregisterExA TraceDeregisterExW TraceDeregisterW
+            TraceDumpExA TraceDumpExW TraceGetConsoleA TraceGetConsoleW TracePrintfA TracePrintfExA TracePrintfExW TracePrintfW TracePutsExA TracePutsExW
+            TraceRegisterExA TraceRegisterExW TraceVprintfExA TraceVprintfExW SendSAS SslCrackCertificate SslDeserializeCertificateStore SslEmptyCacheA
+            SslEmptyCacheW SslFreeCertificate SslGenerateRandomBits SslGetExtensions SslGetMaximumKeySize SslGetServerIdentity AcceptSecurityContext
+            AcquireCredentialsHandleA AcquireCredentialsHandleW AddCredentialsA AddCredentialsW AddSecurityPackageA AddSecurityPackageW ApplyControlToken
+            ChangeAccountPasswordA ChangeAccountPasswordW CompleteAuthToken CredMarshalTargetInfo CredUnmarshalTargetInfo DecryptMessage DeleteSecurityContext
+            DeleteSecurityPackageA DeleteSecurityPackageW EncryptMessage EnumerateSecurityPackagesA EnumerateSecurityPackagesW ExportSecurityContext
+            FreeContextBuffer FreeCredentialsHandle GetComputerObjectNameA GetComputerObjectNameW GetUserNameExA GetUserNameExW ImpersonateSecurityContext
+            ImportSecurityContextA ImportSecurityContextW InitSecurityInterfaceA InitSecurityInterfaceW InitializeSecurityContextA InitializeSecurityContextW
+            LsaCallAuthenticationPackage LsaConnectUntrusted LsaDeregisterLogonProcess LsaEnumerateLogonSessions LsaFreeReturnBuffer LsaGetLogonSessionData
+            LsaLogonUser LsaLookupAuthenticationPackage LsaRegisterLogonProcess LsaRegisterPolicyChangeNotification LsaUnregisterPolicyChangeNotification
+            MakeSignature QueryContextAttributesA QueryContextAttributesW QueryCredentialsAttributesA QueryCredentialsAttributesW QuerySecurityContextToken
+            QuerySecurityPackageInfoA QuerySecurityPackageInfoW RevertSecurityContext SaslAcceptSecurityContext SaslEnumerateProfilesA SaslEnumerateProfilesW
+            SaslGetContextOption SaslGetProfilePackageA SaslGetProfilePackageW SaslIdentifyPackageA SaslIdentifyPackageW SaslInitializeSecurityContextA
+            SaslInitializeSecurityContextW SaslSetContextOption SetContextAttributesA SetContextAttributesW SetCredentialsAttributesA SetCredentialsAttributesW
+            SspiCompareAuthIdentities SspiCopyAuthIdentity SspiDecryptAuthIdentity SspiEncodeAuthIdentityAsStrings SspiEncodeStringsAsAuthIdentity
+            SspiEncryptAuthIdentity SspiExcludePackage SspiFreeAuthIdentity SspiGetTargetHostName SspiIsAuthIdentityEncrypted SspiLocalFree
+            SspiMarshalAuthIdentity SspiPrepareForCredRead SspiPrepareForCredWrite SspiUnmarshalAuthIdentity SspiValidateAuthIdentity SspiZeroAuthIdentity
+            TranslateNameA TranslateNameW VerifySignature CoGetClassObjectFromURL CoInternetCombineIUri CoInternetCombineUrl CoInternetCombineUrlEx
+            CoInternetCompareUrl CoInternetCreateSecurityManager CoInternetCreateZoneManager CoInternetGetProtocolFlags CoInternetGetSecurityUrl
+            CoInternetGetSecurityUrlEx CoInternetGetSession CoInternetIsFeatureEnabled CoInternetIsFeatureEnabledForIUri CoInternetIsFeatureEnabledForUrl
+            CoInternetIsFeatureZoneElevationEnabled CoInternetParseIUri CoInternetParseUrl CoInternetQueryInfo CoInternetSetFeatureEnabled CompareSecurityIds
+            CompatFlagsFromClsid CopyBindInfo CopyStgMedium CreateAsyncBindCtx CreateAsyncBindCtxEx CreateFormatEnumerator CreateIUriBuilder CreateURLMoniker
+            CreateURLMonikerEx CreateURLMonikerEx2 CreateUri CreateUriFromMultiByteString CreateUriWithFragment FaultInIEFeature FindMediaType FindMediaTypeClass
+            FindMimeFromData GetClassFileOrMime GetClassURL GetComponentIDFromCLSSPEC GetSoftwareUpdateInfo HlinkGoBack HlinkGoForward HlinkNavigateMoniker
+            HlinkNavigateString HlinkSimpleNavigateToMoniker HlinkSimpleNavigateToString IEGetUserPrivateNamespaceName IEInstallScope IsAsyncMoniker
+            IsLoggingEnabledA IsLoggingEnabledW IsValidURL MkParseDisplayNameEx ObtainUserAgentString RegisterBindStatusCallback RegisterFormatEnumerator
+            RegisterMediaTypeClass RegisterMediaTypes ReleaseBindInfo RevokeBindStatusCallback RevokeFormatEnumerator SetAccessForIEAppContainer
+            SetSoftwareUpdateAdvertisementState URLDownloadToCacheFileA URLDownloadToCacheFileW URLDownloadToFileA URLDownloadToFileW URLOpenBlockingStreamA
+            URLOpenBlockingStreamW URLOpenPullStreamA URLOpenPullStreamW URLOpenStreamA URLOpenStreamW UrlMkGetSessionOption UrlMkSetSessionOption
+            WriteHitLogging ScriptApplyDigitSubstitution ScriptApplyLogicalWidth ScriptBreak ScriptCPtoX ScriptCacheGetHeight ScriptFreeCache ScriptGetCMap
+            ScriptGetFontAlternateGlyphs ScriptGetFontFeatureTags ScriptGetFontLanguageTags ScriptGetFontProperties ScriptGetFontScriptTags
+            ScriptGetGlyphABCWidth ScriptGetLogicalWidths ScriptGetProperties ScriptIsComplex ScriptItemize ScriptItemizeOpenType ScriptJustify ScriptLayout
+            ScriptPlace ScriptPlaceOpenType ScriptPositionSingleGlyph ScriptRecordDigitSubstitution ScriptShape ScriptShapeOpenType ScriptStringAnalyse
+            ScriptStringCPtoX ScriptStringFree ScriptStringGetLogicalWidths ScriptStringGetOrder ScriptStringOut ScriptStringValidate ScriptStringXtoCP
+            ScriptString_pLogAttr ScriptString_pSize ScriptString_pcOutChars ScriptSubstituteSingleGlyph ScriptTextOut ScriptXtoCP WdsTransportClientAddRefBuffer
+            WdsTransportClientCancelSession WdsTransportClientCancelSessionEx WdsTransportClientCloseSession WdsTransportClientCompleteReceive
+            WdsTransportClientInitialize WdsTransportClientInitializeSession WdsTransportClientQueryStatus WdsTransportClientRegisterCallback
+            WdsTransportClientReleaseBuffer WdsTransportClientShutdown WdsTransportClientStartSession WdsTransportClientWaitForCompletion WsAbandonCall
+            WsAbandonMessage WsAbortChannel WsAbortListener WsAbortServiceHost WsAbortServiceProxy WsAcceptChannel WsAddCustomHeader WsAddErrorString
+            WsAddMappedHeader WsAddressMessage WsAlloc WsAsyncExecute WsCall WsCheckMustUnderstandHeaders WsCloseChannel WsCloseListener WsCloseServiceHost
+            WsCloseServiceProxy WsCombineUrl WsCopyError WsCopyNode WsCreateChannel WsCreateChannelForListener WsCreateError WsCreateFaultFromError WsCreateHeap
+            WsCreateListener WsCreateMessage WsCreateMessageForChannel WsCreateMetadata WsCreateReader WsCreateServiceEndpointFromTemplate WsCreateServiceHost
+            WsCreateServiceProxy WsCreateServiceProxyFromTemplate WsCreateWriter WsCreateXmlBuffer WsCreateXmlSecurityToken WsDateTimeToFileTime WsDecodeUrl
+            WsEncodeUrl WsEndReaderCanonicalization WsEndWriterCanonicalization WsFileTimeToDateTime WsFillBody WsFillReader WsFindAttribute WsFlushBody
+            WsFlushWriter WsFreeChannel WsFreeError WsFreeHeap WsFreeListener WsFreeMessage WsFreeMetadata WsFreeReader WsFreeSecurityToken WsFreeServiceHost
+            WsFreeServiceProxy WsFreeWriter WsGetChannelProperty WsGetCustomHeader WsGetDictionary WsGetErrorProperty WsGetErrorString WsGetFaultErrorDetail
+            WsGetFaultErrorProperty WsGetHeader WsGetHeaderAttributes WsGetHeapProperty WsGetListenerProperty WsGetMappedHeader WsGetMessageProperty
+            WsGetMetadataEndpoints WsGetMetadataProperty WsGetMissingMetadataDocumentAddress WsGetNamespaceFromPrefix WsGetOperationContextProperty
+            WsGetPolicyAlternativeCount WsGetPolicyProperty WsGetPrefixFromNamespace WsGetReaderNode WsGetReaderPosition WsGetReaderProperty
+            WsGetSecurityContextProperty WsGetSecurityTokenProperty WsGetServiceHostProperty WsGetServiceProxyProperty WsGetWriterPosition WsGetWriterProperty
+            WsGetXmlAttribute WsInitializeMessage WsMarkHeaderAsUnderstood WsMatchPolicyAlternative WsMoveReader WsMoveWriter WsOpenChannel WsOpenListener
+            WsOpenServiceHost WsOpenServiceProxy WsPullBytes WsPushBytes WsReadArray WsReadAttribute WsReadBody WsReadBytes WsReadChars WsReadCharsUtf8
+            WsReadElement WsReadEndAttribute WsReadEndElement WsReadEndpointAddressExtension WsReadEnvelopeEnd WsReadEnvelopeStart WsReadMessageEnd
+            WsReadMessageStart WsReadMetadata WsReadNode WsReadQualifiedName WsReadStartAttribute WsReadStartElement WsReadToStartElement WsReadType WsReadValue
+            WsReadXmlBuffer WsReadXmlBufferFromBytes WsReceiveMessage WsRegisterOperationForCancel WsRemoveCustomHeader WsRemoveHeader WsRemoveMappedHeader
+            WsRemoveNode WsRequestReply WsRequestSecurityToken WsResetChannel WsResetError WsResetHeap WsResetListener WsResetMessage WsResetMetadata
+            WsResetServiceHost WsResetServiceProxy WsRevokeSecurityContext WsSendFaultMessageForError WsSendMessage WsSendReplyMessage WsSetChannelProperty
+            WsSetErrorProperty WsSetFaultErrorDetail WsSetFaultErrorProperty WsSetHeader WsSetInput WsSetInputToBuffer WsSetListenerProperty WsSetMessageProperty
+            WsSetOutput WsSetOutputToBuffer WsSetReaderPosition WsSetWriterPosition WsShutdownSessionChannel WsSkipNode WsStartReaderCanonicalization
+            WsStartWriterCanonicalization WsTrimXmlWhitespace WsVerifyXmlNCName WsWriteArray WsWriteAttribute WsWriteBody WsWriteBytes WsWriteChars
+            WsWriteCharsUtf8 WsWriteElement WsWriteEndAttribute WsWriteEndCData WsWriteEndElement WsWriteEndStartElement WsWriteEnvelopeEnd WsWriteEnvelopeStart
+            WsWriteMessageEnd WsWriteMessageStart WsWriteNode WsWriteQualifiedName WsWriteStartAttribute WsWriteStartCData WsWriteStartElement WsWriteText
+            WsWriteType WsWriteValue WsWriteXmlBuffer WsWriteXmlBufferToBytes WsWriteXmlnsAttribute WsXmlStringEquals WinHttpAddRequestHeaders
+            WinHttpAddRequestHeadersEx WinHttpCheckPlatform WinHttpCloseHandle WinHttpConnect WinHttpCrackUrl WinHttpCreateProxyResolver WinHttpCreateUrl
+            WinHttpDetectAutoProxyConfigUrl WinHttpFreeProxyResult WinHttpFreeProxyResultEx WinHttpFreeProxySettings WinHttpFreeProxySettingsEx
+            WinHttpFreeQueryConnectionGroupResult WinHttpGetDefaultProxyConfiguration WinHttpGetIEProxyConfigForCurrentUser WinHttpGetProxyForUrl
+            WinHttpGetProxyForUrlEx WinHttpGetProxyForUrlEx2 WinHttpGetProxyResult WinHttpGetProxyResultEx WinHttpGetProxySettingsEx
+            WinHttpGetProxySettingsResultEx WinHttpGetProxySettingsVersion WinHttpOpen WinHttpOpenRequest WinHttpProtocolCompleteUpgrade WinHttpProtocolReceive
+            WinHttpProtocolSend WinHttpQueryAuthSchemes WinHttpQueryConnectionGroup WinHttpQueryDataAvailable WinHttpQueryHeaders WinHttpQueryHeadersEx
+            WinHttpQueryOption WinHttpReadData WinHttpReadDataEx WinHttpReadProxySettings WinHttpReceiveResponse WinHttpRegisterProxyChangeNotification
+            WinHttpResetAutoProxy WinHttpSendRequest WinHttpSetCredentials WinHttpSetDefaultProxyConfiguration WinHttpSetOption WinHttpSetProxySettingsPerUser
+            WinHttpSetStatusCallback WinHttpSetTimeouts WinHttpTimeFromSystemTime WinHttpTimeToSystemTime WinHttpUnregisterProxyChangeNotification
+            WinHttpWebSocketClose WinHttpWebSocketCompleteUpgrade WinHttpWebSocketQueryCloseStatus WinHttpWebSocketReceive WinHttpWebSocketSend
+            WinHttpWebSocketShutdown WinHttpWriteData WinHttpWriteProxySettings WHvEmulatorCreateEmulator WHvEmulatorDestroyEmulator WHvEmulatorTryIoEmulation
+            WHvEmulatorTryMmioEmulation CryptCATAdminAcquireContext CryptCATAdminAcquireContext2 CryptCATAdminAddCatalog CryptCATAdminCalcHashFromFileHandle
+            CryptCATAdminCalcHashFromFileHandle2 CryptCATAdminEnumCatalogFromHash CryptCATAdminPauseServiceForBackup CryptCATAdminReleaseCatalogContext
+            CryptCATAdminReleaseContext CryptCATAdminRemoveCatalog CryptCATAdminResolveCatalogPath CryptCATAllocSortedMemberInfo CryptCATCDFClose
+            CryptCATCDFEnumAttributes CryptCATCDFEnumAttributesWithCDFTag CryptCATCDFEnumCatAttributes CryptCATCDFEnumMembers CryptCATCDFEnumMembersByCDFTagEx
+            CryptCATCDFOpen CryptCATCatalogInfoFromContext CryptCATClose CryptCATEnumerateAttr CryptCATEnumerateCatAttr CryptCATEnumerateMember
+            CryptCATFreeSortedMemberInfo CryptCATGetAttrInfo CryptCATGetCatAttrInfo CryptCATGetMemberInfo CryptCATHandleFromStore CryptCATOpen
+            CryptCATPersistStore CryptCATPutAttrInfo CryptCATPutCatAttrInfo CryptCATPutMemberInfo CryptCATStoreFromHandle FindCertsByIssuer IsCatalogFile
+            OpenPersonalTrustDBDialog OpenPersonalTrustDBDialogEx WTHelperCertCheckValidSignature WTHelperCertIsSelfSigned WTHelperGetProvCertFromChain
+            WTHelperGetProvPrivateDataFromChain WTHelperGetProvSignerFromChain WTHelperProvDataFromStateData WinVerifyTrust WinVerifyTrustEx WintrustAddActionID
+            WintrustAddDefaultForUsage WintrustGetDefaultForUsage WintrustGetRegPolicyFlags WintrustLoadFunctionPointers WintrustRemoveActionID
+            WintrustSetDefaultIncludePEPageHashes WintrustSetRegPolicyFlags WinUsb_AbortPipe WinUsb_ControlTransfer WinUsb_FlushPipe WinUsb_Free
+            WinUsb_GetAdjustedFrameNumber WinUsb_GetAssociatedInterface WinUsb_GetCurrentAlternateSetting WinUsb_GetCurrentFrameNumber
+            WinUsb_GetCurrentFrameNumberAndQpc WinUsb_GetDescriptor WinUsb_GetOverlappedResult WinUsb_GetPipePolicy WinUsb_GetPowerPolicy WinUsb_Initialize
+            WinUsb_ParseConfigurationDescriptor WinUsb_ParseDescriptors WinUsb_QueryDeviceInformation WinUsb_QueryInterfaceSettings WinUsb_QueryPipe
+            WinUsb_QueryPipeEx WinUsb_ReadIsochPipe WinUsb_ReadIsochPipeAsap WinUsb_ReadPipe WinUsb_RegisterIsochBuffer WinUsb_ResetPipe
+            WinUsb_SetCurrentAlternateSetting WinUsb_SetPipePolicy WinUsb_SetPowerPolicy WinUsb_StartTrackingForTimeSync WinUsb_StopTrackingForTimeSync
+            WinUsb_UnregisterIsochBuffer WinUsb_WriteIsochPipe WinUsb_WriteIsochPipeAsap WinUsb_WritePipe WSDAllocateLinkedMemory WSDAttachLinkedMemory
+            WSDCreateDeviceHost WSDCreateDeviceHost2 WSDCreateDeviceHostAdvanced WSDCreateDeviceProxy WSDCreateDeviceProxy2 WSDCreateDeviceProxyAdvanced
+            WSDCreateDiscoveryProvider WSDCreateDiscoveryProvider2 WSDCreateDiscoveryPublisher WSDCreateDiscoveryPublisher2 WSDCreateHttpAddress
+            WSDCreateHttpMessageParameters WSDCreateOutboundAttachment WSDCreateUdpAddress WSDCreateUdpMessageParameters WSDDetachLinkedMemory
+            WSDFreeLinkedMemory WSDGenerateFault WSDGenerateFaultEx WSDGetConfigurationOption WSDSetConfigurationOption WSDUriDecode WSDUriEncode WSDXMLAddChild
+            WSDXMLAddSibling WSDXMLBuildAnyForSingleElement WSDXMLCleanupElement WSDXMLCreateContext WSDXMLGetNameFromBuiltinNamespace WSDXMLGetValueFromAny
+        """,
+    },
+    "tests/windows_export_resolution_05_api.rs": {
+        "windows_export_resolution_05_resolve_catalog_exports": """
+            GetPackageGraphRevisionId TerminateProcessOnMemoryExhaustion ConvertAuxiliaryCounterToPerformanceCounter ConvertPerformanceCounterToAuxiliaryCounter
+            QueryAuxiliaryCounterFrequency GetRestrictedErrorInfo RoCaptureErrorContext RoFailFastWithErrorContext RoGetErrorReportingFlags RoOriginateError
+            RoOriginateErrorW RoResolveRestrictedErrorInfoReference RoSetErrorReportingFlags RoTransformError RoTransformErrorW SetRestrictedErrorInfo
+            HSTRING_UserFree HSTRING_UserFree64 HSTRING_UserMarshal HSTRING_UserMarshal64 HSTRING_UserSize HSTRING_UserSize64 HSTRING_UserUnmarshal
+            HSTRING_UserUnmarshal64 WindowsCompareStringOrdinal WindowsConcatString WindowsCreateString WindowsCreateStringReference WindowsDeleteString
+            WindowsDeleteStringBuffer WindowsDuplicateString WindowsGetStringLen WindowsGetStringRawBuffer WindowsInspectString WindowsIsStringEmpty
+            WindowsPreallocateStringBuffer WindowsPromoteStringBuffer WindowsReplaceString WindowsStringHasEmbeddedNull WindowsSubstring
+            WindowsSubstringWithSpecifiedLength WindowsTrimStringEnd WindowsTrimStringStart GdiEntry13 GetDpiForShellUIComponent CreateRandomAccessStreamOnFile
+            CreateRandomAccessStreamOverStream CreateStreamOverRandomAccessStream capCreateCaptureWindowA capCreateCaptureWindowW capGetDriverDescriptionA
+            capGetDriverDescriptionW GetDistanceOfClosestLanguageInList IsWellFormedTag HcsAddResourceToOperation HcsCancelOperation HcsCloseComputeSystem
+            HcsCloseOperation HcsCloseProcess HcsCrashComputeSystem HcsCreateComputeSystem HcsCreateComputeSystemInNamespace HcsCreateEmptyGuestStateFile
+            HcsCreateEmptyRuntimeStateFile HcsCreateOperation HcsCreateOperationWithNotifications HcsCreateProcess HcsEnumerateComputeSystems
+            HcsEnumerateComputeSystemsInNamespace HcsFinalizeLiveMigration HcsGetComputeSystemFromOperation HcsGetComputeSystemProperties HcsGetOperationContext
+            HcsGetOperationId HcsGetOperationProperties HcsGetOperationResult HcsGetOperationResultAndProcessInfo HcsGetOperationType HcsGetProcessFromOperation
+            HcsGetProcessInfo HcsGetProcessProperties HcsGetProcessorCompatibilityFromSavedState HcsGetServiceProperties HcsGrantVmAccess HcsGrantVmGroupAccess
+            HcsInitializeLiveMigrationOnSource HcsModifyComputeSystem HcsModifyProcess HcsModifyServiceSettings HcsOpenComputeSystem
+            HcsOpenComputeSystemInNamespace HcsOpenProcess HcsPauseComputeSystem HcsResumeComputeSystem HcsRevokeVmAccess HcsRevokeVmGroupAccess
+            HcsSaveComputeSystem HcsSetComputeSystemCallback HcsSetOperationCallback HcsSetOperationContext HcsSetProcessCallback HcsShutDownComputeSystem
+            HcsSignalProcess HcsStartComputeSystem HcsStartLiveMigrationOnSource HcsStartLiveMigrationTransfer HcsSubmitWerReport HcsTerminateComputeSystem
+            HcsTerminateProcess HcsWaitForComputeSystemExit HcsWaitForOperationResult HcsWaitForOperationResultAndProcessInfo HcsWaitForProcessExit
+            HcnCloseEndpoint HcnCloseGuestNetworkService HcnCloseLoadBalancer HcnCloseNamespace HcnCloseNetwork HcnCreateEndpoint HcnCreateGuestNetworkService
+            HcnCreateLoadBalancer HcnCreateNamespace HcnCreateNetwork HcnDeleteEndpoint HcnDeleteGuestNetworkService HcnDeleteLoadBalancer HcnDeleteNamespace
+            HcnDeleteNetwork HcnEnumerateEndpoints HcnEnumerateGuestNetworkPortReservations HcnEnumerateLoadBalancers HcnEnumerateNamespaces HcnEnumerateNetworks
+            HcnFreeGuestNetworkPortReservations HcnModifyEndpoint HcnModifyGuestNetworkService HcnModifyLoadBalancer HcnModifyNamespace HcnModifyNetwork
+            HcnOpenEndpoint HcnOpenLoadBalancer HcnOpenNamespace HcnOpenNetwork HcnQueryEndpointAddresses HcnQueryEndpointProperties HcnQueryEndpointStats
+            HcnQueryLoadBalancerProperties HcnQueryNamespaceProperties HcnQueryNetworkProperties HcnRegisterGuestNetworkServiceCallback
+            HcnRegisterServiceCallback HcnReleaseGuestNetworkServicePortReservationHandle HcnReserveGuestNetworkServicePort
+            HcnReserveGuestNetworkServicePortRange HcnUnregisterGuestNetworkServiceCallback HcnUnregisterServiceCallback HcsAttachLayerStorageFilter
+            HcsAttachOverlayFilter HcsDestroyLayer HcsDetachLayerStorageFilter HcsDetachOverlayFilter HcsExportLayer HcsExportLegacyWritableLayer
+            HcsFormatWritableLayerVhd HcsGetLayerVhdMountPath HcsImportLayer HcsInitializeLegacyWritableLayer HcsInitializeWritableLayer HcsSetupBaseOSLayer
+            HcsSetupBaseOSVolume CoCreateActivity CoEnterServiceDomain CoLeaveServiceDomain GetManagedExtensions MTSCreateActivity RecycleSurrogate SafeRef
+            DhcpCApiCleanup DhcpCApiInitialize DhcpDeRegisterParamChange DhcpGetOriginalSubnetMask DhcpRegisterParamChange DhcpRemoveDNSRegistrations
+            DhcpRequestParams DhcpUndoRequestParams Dhcpv6CApiCleanup Dhcpv6CApiInitialize Dhcpv6ReleasePrefix Dhcpv6RenewPrefix Dhcpv6RequestParams
+            Dhcpv6RequestPrefix DdqCancelDiagnosticRecordOperation DdqCloseSession DdqCreateSession DdqExtractDiagnosticReport DdqFreeDiagnosticRecordLocaleTags
+            DdqFreeDiagnosticRecordPage DdqFreeDiagnosticRecordProducerCategories DdqFreeDiagnosticRecordProducers DdqFreeDiagnosticReport
+            DdqGetDiagnosticDataAccessLevelAllowed DdqGetDiagnosticRecordAtIndex DdqGetDiagnosticRecordBinaryDistribution DdqGetDiagnosticRecordCategoryAtIndex
+            DdqGetDiagnosticRecordCategoryCount DdqGetDiagnosticRecordCount DdqGetDiagnosticRecordLocaleTagAtIndex DdqGetDiagnosticRecordLocaleTagCount
+            DdqGetDiagnosticRecordLocaleTags DdqGetDiagnosticRecordPage DdqGetDiagnosticRecordPayload DdqGetDiagnosticRecordProducerAtIndex
+            DdqGetDiagnosticRecordProducerCategories DdqGetDiagnosticRecordProducerCount DdqGetDiagnosticRecordProducers DdqGetDiagnosticRecordStats
+            DdqGetDiagnosticRecordSummary DdqGetDiagnosticRecordTagDistribution DdqGetDiagnosticReport DdqGetDiagnosticReportAtIndex DdqGetDiagnosticReportCount
+            DdqGetDiagnosticReportStoreReportCount DdqGetSessionAccessLevel DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn
+            DdqSetTranscriptConfiguration DirectInput8Create DsCrackSpn2A DsCrackSpn2W DsCrackSpn3W DsCrackSpn4W DsCrackSpnA DsCrackSpnW
+            DsCrackUnquotedMangledRdnA DsCrackUnquotedMangledRdnW DsGetRdnW DsIsMangledDnA DsIsMangledDnW DsIsMangledRdnValueA DsIsMangledRdnValueW DsMakeSpnA
+            DsMakeSpnW DsQuoteRdnValueA DsQuoteRdnValueW DsUnquoteRdnValueA DsUnquoteRdnValueW CapabilitiesRequestAndCapabilitiesReply
+            DXVA2CreateDirect3DDeviceManager9 DXVA2CreateVideoService DXVAHD_CreateDevice DegaussMonitor DestroyPhysicalMonitor DestroyPhysicalMonitors
+            GetCapabilitiesStringLength GetMonitorBrightness GetMonitorCapabilities GetMonitorColorTemperature GetMonitorContrast GetMonitorDisplayAreaPosition
+            GetMonitorDisplayAreaSize GetMonitorRedGreenOrBlueDrive GetMonitorRedGreenOrBlueGain GetMonitorTechnologyType GetNumberOfPhysicalMonitorsFromHMONITOR
+            GetNumberOfPhysicalMonitorsFromIDirect3DDevice9 GetPhysicalMonitorsFromHMONITOR GetPhysicalMonitorsFromIDirect3DDevice9 GetTimingReport
+            GetVCPFeatureAndVCPFeatureReply OPMGetVideoOutputForTarget OPMGetVideoOutputsFromHMONITOR OPMGetVideoOutputsFromIDirect3DDevice9Object
+            RestoreMonitorFactoryColorDefaults RestoreMonitorFactoryDefaults SaveCurrentMonitorSettings SaveCurrentSettings SetMonitorBrightness
+            SetMonitorColorTemperature SetMonitorContrast SetMonitorDisplayAreaPosition SetMonitorDisplayAreaSize SetMonitorRedGreenOrBlueDrive
+            SetMonitorRedGreenOrBlueGain SetVCPFeature SetupColorMatchingA SetupColorMatchingW ComputeInvCMAP CreateDDrawSurfaceOnDIB CreateMIMEMap DecodeImage
+            DecodeImageEx DitherTo8 GetMaxMIMEIDBytes IdentifyMIMEType SniffStream CloseCryptoHandle Decrypt Encrypt FreeToken GenerateDerivedKey GetBrowserToken
+            GetCryptoTransform GetKeyedHash GetToken HashCore HashFinal ImportInformationCard ManageCardSpace SignHash TransformBlock TransformFinalBlock
+            VerifyHash ActivateActCtx ActivatePackageVirtualizationContext AddAtomA AddAtomW AddRefActCtx AddResourceAttributeAce AddScopedPolicyIDAce
+            AddVectoredContinueHandler AddVectoredExceptionHandler AdjustCalendarDate AppPolicyGetClrCompat AppPolicyGetCreateFileAccess
+            AppPolicyGetLifecycleManagement AppPolicyGetMediaFoundationCodecLoading AppPolicyGetProcessTerminationMethod AppPolicyGetShowDeveloperDiagnostic
+            AppPolicyGetThreadInitializationType AppPolicyGetWindowingModel Beep BuildCommDCBA BuildCommDCBAndTimeoutsA BuildCommDCBAndTimeoutsW BuildCommDCBW
+            CancelDeviceWakeupRequest CheckIsMSIXPackage CheckRemoteDebuggerPresent CheckTokenCapability CheckTokenMembershipEx ClearCommBreak ClearCommError
+            ClosePackageInfo CommConfigDialogA CommConfigDialogW CompareStringA CompareStringEx CompareStringOrdinal CompareStringW ContinueDebugEvent
+            ConvertCalDateTimeToSystemTime ConvertDefaultLocale ConvertSystemTimeToCalDateTime CopyContext CreateActCtxA CreateActCtxW
+            CreatePackageVirtualizationContext DeactivateActCtx DeactivatePackageVirtualizationContext DebugActiveProcess DebugActiveProcessStop DebugBreak
+            DebugBreakProcess DebugSetProcessKillOnExit DecodePointer DecodeSystemPointer DeleteAtom DnsHostnameToComputerNameA DnsHostnameToComputerNameW
+            DosDateTimeToFileTime DuplicatePackageVirtualizationContext EnableProcessOptionalXStateFeatures EncodePointer EncodeSystemPointer EnumCalendarInfoA
+            EnumCalendarInfoExA EnumCalendarInfoExEx EnumCalendarInfoExW EnumCalendarInfoW EnumDateFormatsA EnumDateFormatsExA EnumDateFormatsExEx
+            EnumDateFormatsExW EnumDateFormatsW EnumLanguageGroupLocalesA EnumLanguageGroupLocalesW EnumSystemCodePagesA EnumSystemCodePagesW EnumSystemGeoID
+            EnumSystemGeoNames EnumSystemLanguageGroupsA EnumSystemLanguageGroupsW EnumSystemLocalesA EnumSystemLocalesEx EnumSystemLocalesW EnumTimeFormatsA
+            EnumTimeFormatsEx EnumTimeFormatsW EnumUILanguagesA EnumUILanguagesW EscapeCommFunction FatalAppExitA FatalAppExitW FatalExit FileTimeToDosDateTime
+            FindActCtxSectionGuid FindActCtxSectionStringA FindActCtxSectionStringW FindAtomA FindAtomW FindNLSString FindNLSStringEx FindPackagesByPackageFamily
+            FindStringOrdinal FlushInstructionCache FoldStringA FoldStringW FormatApplicationUserModelId FormatMessageA FormatMessageW GetACP GetAppContainerAce
+            GetAppContainerNamedObjectPath GetApplicationUserModelId GetAtomNameA GetAtomNameW GetCPInfo GetCPInfoExA GetCPInfoExW GetCachedSigningLevel
+            GetCalendarDateFormatEx GetCalendarInfoA GetCalendarInfoEx GetCalendarInfoW GetCalendarSupportedDateRange GetCommConfig GetCommMask
+            GetCommModemStatus GetCommProperties GetCommState GetCommTimeouts GetComputerNameA GetComputerNameW GetCurrencyFormatA GetCurrencyFormatEx
+            GetCurrencyFormatW GetCurrentActCtx GetCurrentApplicationUserModelId GetCurrentPackageFamilyName GetCurrentPackageFullName GetCurrentPackageId
+            GetCurrentPackageInfo GetCurrentPackageInfo3 GetCurrentPackagePath GetCurrentPackageVirtualizationContext GetDateFormatA GetDateFormatEx
+            GetDateFormatW GetDefaultCommConfigA GetDefaultCommConfigW GetDurationFormat GetDurationFormatEx GetEnabledXStateFeatures GetErrorMode GetFileMUIInfo
+            GetFileMUIPath GetFirmwareEnvironmentVariableA GetFirmwareEnvironmentVariableExA GetFirmwareEnvironmentVariableExW GetFirmwareEnvironmentVariableW
+            GetGeoInfoA GetGeoInfoEx GetGeoInfoW GetLocaleInfoA GetLocaleInfoEx GetLocaleInfoW GetNLSVersion GetNLSVersionEx GetNumberFormatA GetNumberFormatEx
+            GetNumberFormatW GetOEMCP GetPackageApplicationIds GetPackageFamilyName GetPackageFullName GetPackageId GetPackageInfo GetPackagePath
+            GetPackagePathByFullName GetPackagesByPackageFamily GetPrivateProfileIntA GetPrivateProfileIntW GetPrivateProfileSectionA
+            GetPrivateProfileSectionNamesA GetPrivateProfileSectionNamesW GetPrivateProfileSectionW GetPrivateProfileStringA GetPrivateProfileStringW
+            GetPrivateProfileStructA GetPrivateProfileStructW GetProcessPreferredUILanguages GetProcessesInVirtualizationContext GetProfileIntA GetProfileIntW
+            GetProfileSectionA GetProfileSectionW GetProfileStringA GetProfileStringW GetStagedPackagePathByFullName GetStringScripts GetStringTypeA
+            GetStringTypeExA GetStringTypeExW GetSystemDefaultLCID GetSystemDefaultLangID GetSystemDefaultLocaleName GetSystemDefaultUILanguage
+            GetSystemPreferredUILanguages GetSystemRegistryQuota GetThreadContext GetThreadEnabledXStateFeatures GetThreadErrorMode GetThreadLocale
+            GetThreadPreferredUILanguages GetThreadSelectorEntry GetThreadUILanguage GetTimeFormatA GetTimeFormatEx GetTimeFormatW GetUILanguageInfo
+            GetUserDefaultGeoName GetUserDefaultLCID GetUserDefaultLangID GetUserDefaultLocaleName GetUserDefaultUILanguage GetUserGeoID
+            GetUserPreferredUILanguages GetXStateFeaturesMask GlobalAddAtomA GlobalAddAtomExA GlobalAddAtomExW GlobalAddAtomW GlobalCompact GlobalDeleteAtom
+            GlobalFindAtomA GlobalFindAtomW GlobalFix GlobalGetAtomNameA GlobalGetAtomNameW GlobalUnWire GlobalUnfix GlobalWire IdnToNameprepUnicode
+            InitAtomTable InitializeContext InitializeContext2 IsBadHugeReadPtr IsBadHugeWritePtr IsCalendarLeapYear IsDBCSLeadByte IsDBCSLeadByteEx
+            IsDebuggerPresent IsNLSDefinedString IsNativeVhdBoot IsNormalizedString IsValidCodePage IsValidLanguageGroup IsValidLocale IsValidLocaleName
+            IsValidNLSVersion LCIDToLocaleName LCMapStringA LCMapStringEx LCMapStringW LocalCompact LocalShrink LocaleNameToLCID LocateXStateFeature MulDiv
+            NormalizeString NotifyUILanguageChange OpenMutexA OpenPackageInfoByFullName OpenSemaphoreA OutputDebugStringA OutputDebugStringW
+            PackageFamilyNameFromFullName PackageFamilyNameFromId PackageFullNameFromId PackageIdFromFullName PackageNameAndPublisherIdFromFamilyName
+            ParseApplicationUserModelId ProcessIdToSessionId PurgeComm QueryActCtxSettingsW QueryActCtxW QueryIdleProcessorCycleTime
+            QueryIdleProcessorCycleTimeEx QueryPerformanceCounter QueryPerformanceFrequency QueryProcessCycleTime QueryThreadCycleTime QueryUnbiasedInterruptTime
+            RaiseException RaiseFailFastException ReadProcessMemory ReleaseActCtx ReleasePackageVirtualizationContext RemoveVectoredContinueHandler
+            RemoveVectoredExceptionHandler ReplacePartitionUnit RequestDeviceWakeup ResolveLocaleName RestoreThreadPreferredUILanguages RtlAddFunctionTable
+            RtlCaptureContext RtlCaptureContext2 RtlCaptureStackBackTrace RtlDeleteFunctionTable RtlInstallFunctionTableCallback RtlLookupFunctionEntry
+            RtlPcToFileHeader RtlRaiseException RtlRestoreContext RtlUnwind RtlUnwindEx RtlVirtualUnwind RtlVirtualUnwind2 SetCachedSigningLevel SetCalendarInfoA
+            SetCalendarInfoW SetCommBreak SetCommConfig SetCommMask SetCommState SetCommTimeouts SetDefaultCommConfigA SetDefaultCommConfigW
+            SetEnvironmentStringsA SetErrorMode SetFirmwareEnvironmentVariableA SetFirmwareEnvironmentVariableExA SetFirmwareEnvironmentVariableExW
+            SetFirmwareEnvironmentVariableW SetHandleCount SetLocaleInfoA SetLocaleInfoW SetMessageWaitingIndicator SetProcessPreferredUILanguages
+            SetThreadContext SetThreadErrorMode SetThreadLocale SetThreadPreferredUILanguages SetThreadPreferredUILanguages2 SetThreadUILanguage
+            SetUnhandledExceptionFilter SetUserGeoID SetUserGeoName SetXStateFeaturesMask SetupComm TransmitCommChar UnhandledExceptionFilter
+            UpdateCalendarDayOfWeek VerifyScripts WTSGetActiveConsoleSessionId WaitCommEvent WaitForDebugEvent WaitForDebugEventEx WerGetFlags
+            WerRegisterAdditionalProcess WerRegisterAppLocalDump WerRegisterCustomMetadata WerRegisterExcludedMemoryBlock WerRegisterFile WerRegisterMemoryBlock
+            WerRegisterRuntimeExceptionModule WerSetFlags WerUnregisterAdditionalProcess WerUnregisterAppLocalDump WerUnregisterCustomMetadata
+            WerUnregisterExcludedMemoryBlock WerUnregisterFile WerUnregisterMemoryBlock WerUnregisterRuntimeExceptionModule WideCharToMultiByte
+            Wow64GetThreadContext Wow64GetThreadSelectorEntry Wow64SetThreadContext WritePrivateProfileSectionA WritePrivateProfileSectionW
+            WritePrivateProfileStringA WritePrivateProfileStringW WritePrivateProfileStructA WritePrivateProfileStructW WriteProcessMemory WriteProfileSectionA
+            WriteProfileSectionW WriteProfileStringA WriteProfileStringW ZombifyActCtx _hread _hwrite _lclose _lcreat _llseek _lopen _lread _lwrite lstrcatA
+            lstrcatW lstrcmpA lstrcmpW lstrcmpiA lstrcmpiW lstrcpyA lstrcpyW lstrcpynA lstrcpynW lstrlenA lstrlenW uaw_lstrcmpW uaw_lstrcmpiW uaw_lstrlenW
+            uaw_wcschr uaw_wcscpy uaw_wcsicmp uaw_wcslen uaw_wcsrchr MFCreateSinkWriterFromMediaSink MFCreateSinkWriterFromURL MFCreateSourceReaderFromByteStream
+            MFCreateSourceReaderFromMediaSource MFCreateSourceReaderFromURL CreatePatchFileA CreatePatchFileByHandles CreatePatchFileByHandlesEx
+            CreatePatchFileExA CreatePatchFileExW CreatePatchFileW ExtractPatchHeaderToFileA ExtractPatchHeaderToFileByHandles ExtractPatchHeaderToFileW
+            IdnToAscii IdnToUnicode DsAddSidHistoryA DsAddSidHistoryW DsBindA DsBindByInstanceA DsBindByInstanceW DsBindToISTGA DsBindToISTGW DsBindW
+            DsBindWithCredA DsBindWithCredW DsBindWithSpnA DsBindWithSpnExA DsBindWithSpnExW DsBindWithSpnW DsBindingSetTimeout DsClientMakeSpnForTargetServerA
+            DsClientMakeSpnForTargetServerW DsCrackNamesA DsCrackNamesW DsFreeDomainControllerInfoA DsFreeDomainControllerInfoW DsFreeNameResultA
+            DsFreeNameResultW DsFreePasswordCredentials DsFreeSchemaGuidMapA DsFreeSchemaGuidMapW DsFreeSpnArrayA DsFreeSpnArrayW DsGetDomainControllerInfoA
+            DsGetDomainControllerInfoW DsGetSpnA DsGetSpnW DsInheritSecurityIdentityA DsInheritSecurityIdentityW DsListDomainsInSiteA DsListDomainsInSiteW
+            DsListInfoForServerA DsListInfoForServerW DsListRolesA DsListRolesW DsListServersForDomainInSiteA DsListServersForDomainInSiteW DsListServersInSiteA
+            DsListServersInSiteW DsListSitesA DsListSitesW DsMakePasswordCredentialsA DsMakePasswordCredentialsW DsMapSchemaGuidsA DsMapSchemaGuidsW
+            DsQuerySitesByCostA DsQuerySitesByCostW DsQuerySitesFree DsRemoveDsDomainA DsRemoveDsDomainW DsRemoveDsServerA DsRemoveDsServerW DsReplicaAddA
+            DsReplicaAddW DsReplicaConsistencyCheck DsReplicaDelA DsReplicaDelW DsReplicaFreeInfo DsReplicaGetInfo2W DsReplicaGetInfoW DsReplicaModifyA
+            DsReplicaModifyW DsReplicaSyncA DsReplicaSyncAllA DsReplicaSyncAllW DsReplicaSyncW DsReplicaUpdateRefsA DsReplicaUpdateRefsW DsReplicaVerifyObjectsA
+            DsReplicaVerifyObjectsW DsServerRegisterSpnA DsServerRegisterSpnW DsUnBindA DsUnBindW DsWriteAccountSpnA DsWriteAccountSpnW PdhAddCounterA
+            PdhAddCounterW PdhAddEnglishCounterA PdhAddEnglishCounterW PdhBindInputDataSourceA PdhBindInputDataSourceW PdhBrowseCountersA PdhBrowseCountersHA
+            PdhBrowseCountersHW PdhBrowseCountersW PdhCalculateCounterFromRawValue PdhCloseLog PdhCloseQuery PdhCollectQueryData PdhCollectQueryDataEx
+            PdhCollectQueryDataWithTime PdhComputeCounterStatistics PdhConnectMachineA PdhConnectMachineW PdhCreateSQLTablesA PdhCreateSQLTablesW
+            PdhEnumLogSetNamesA PdhEnumLogSetNamesW PdhEnumMachinesA PdhEnumMachinesHA PdhEnumMachinesHW PdhEnumMachinesW PdhEnumObjectItemsA
+            PdhEnumObjectItemsHA PdhEnumObjectItemsHW PdhEnumObjectItemsW PdhEnumObjectsA PdhEnumObjectsHA PdhEnumObjectsHW PdhEnumObjectsW PdhExpandCounterPathA
+            PdhExpandCounterPathW PdhExpandWildCardPathA PdhExpandWildCardPathHA PdhExpandWildCardPathHW PdhExpandWildCardPathW PdhFormatFromRawValue
+            PdhGetCounterInfoA PdhGetCounterInfoW PdhGetCounterTimeBase PdhGetDataSourceTimeRangeA PdhGetDataSourceTimeRangeH PdhGetDataSourceTimeRangeW
+            PdhGetDefaultPerfCounterA PdhGetDefaultPerfCounterHA PdhGetDefaultPerfCounterHW PdhGetDefaultPerfCounterW PdhGetDefaultPerfObjectA
+            PdhGetDefaultPerfObjectHA PdhGetDefaultPerfObjectHW PdhGetDefaultPerfObjectW PdhGetDllVersion PdhGetFormattedCounterArrayA
+            PdhGetFormattedCounterArrayW PdhGetFormattedCounterValue PdhGetLogFileSize PdhGetLogSetGUID PdhGetRawCounterArrayA PdhGetRawCounterArrayW
+            PdhGetRawCounterValue PdhIsRealTimeQuery PdhLookupPerfIndexByNameA PdhLookupPerfIndexByNameW PdhLookupPerfNameByIndexA PdhLookupPerfNameByIndexW
+            PdhMakeCounterPathA PdhMakeCounterPathW PdhOpenLogA PdhOpenLogW PdhOpenQueryA PdhOpenQueryH PdhOpenQueryW PdhParseCounterPathA PdhParseCounterPathW
+            PdhParseInstanceNameA PdhParseInstanceNameW PdhReadRawLogRecord PdhRemoveCounter PdhSelectDataSourceA PdhSelectDataSourceW PdhSetCounterScaleFactor
+            PdhSetDefaultRealTimeDataSource PdhSetLogSetRunID PdhSetQueryTimeRange PdhUpdateLogA PdhUpdateLogFileCatalog PdhUpdateLogW PdhValidatePathA
+            PdhValidatePathExA PdhValidatePathExW PdhValidatePathW PdhVerifySQLDBA PdhVerifySQLDBW BindIFilterFromStorage BindIFilterFromStream LoadIFilter
+            LoadIFilterEx CloseClusterCryptProvider ClusAddClusterHealthFault ClusGetClusterHealthFaults ClusRemoveClusterHealthFault ClusWorkerCheckTerminate
+            ClusWorkerCreate ClusWorkerTerminate ClusWorkerTerminateEx ClusWorkersTerminate ClusterClearBackupStateForSharedVolume ClusterDecrypt ClusterEncrypt
+            ClusterGetVolumeNameForVolumeMountPoint ClusterGetVolumePathName ClusterIsPathOnSharedVolume ClusterPrepareSharedVolumeForBackup FreeClusterCrypt
+            FreeClusterHealthFault FreeClusterHealthFaultArray InitializeClusterHealthFault InitializeClusterHealthFaultArray OpenClusterCryptProvider
+            OpenClusterCryptProviderEx ResUtilAddUnknownProperties ResUtilCreateDirectoryTree ResUtilDupGroup ResUtilDupParameterBlock ResUtilDupResource
+            ResUtilDupString ResUtilEnumGroups ResUtilEnumGroupsEx ResUtilEnumPrivateProperties ResUtilEnumProperties ResUtilEnumResources ResUtilEnumResourcesEx
+            ResUtilEnumResourcesEx2 ResUtilExpandEnvironmentStrings ResUtilFindBinaryProperty ResUtilFindDependentDiskResourceDriveLetter
+            ResUtilFindDwordProperty ResUtilFindExpandSzProperty ResUtilFindExpandedSzProperty ResUtilFindFileTimeProperty ResUtilFindLongProperty
+            ResUtilFindMultiSzProperty ResUtilFindSzProperty ResUtilFindULargeIntegerProperty ResUtilFreeEnvironment ResUtilFreeParameterBlock
+            ResUtilGetAllProperties ResUtilGetBinaryProperty ResUtilGetBinaryValue ResUtilGetClusterGroupType ResUtilGetClusterId ResUtilGetClusterRoleState
+            ResUtilGetCoreClusterResources ResUtilGetCoreClusterResourcesEx ResUtilGetCoreGroup ResUtilGetDwordProperty ResUtilGetDwordValue
+            ResUtilGetEnvironmentWithNetName ResUtilGetFileTimeProperty ResUtilGetLongProperty ResUtilGetMultiSzProperty ResUtilGetPrivateProperties
+            ResUtilGetProperties ResUtilGetPropertiesToParameterBlock ResUtilGetProperty ResUtilGetPropertyFormats ResUtilGetPropertySize ResUtilGetQwordValue
+            ResUtilGetResourceDependency ResUtilGetResourceDependencyByClass ResUtilGetResourceDependencyByClassEx ResUtilGetResourceDependencyByName
+            ResUtilGetResourceDependencyByNameEx ResUtilGetResourceDependencyEx ResUtilGetResourceDependentIPAddressProps ResUtilGetResourceName
+            ResUtilGetResourceNameDependency ResUtilGetResourceNameDependencyEx ResUtilGetSzProperty ResUtilGetSzValue ResUtilGroupsEqual ResUtilIsPathValid
+            ResUtilIsResourceClassEqual ResUtilLeftPaxosIsLessThanRight ResUtilNodeEnum ResUtilPaxosComparer ResUtilPropertyListFromParameterBlock
+            ResUtilRemoveResourceServiceEnvironment ResUtilResourceDepEnum ResUtilResourceTypesEqual ResUtilResourcesEqual ResUtilSetBinaryValue
+            ResUtilSetDwordValue ResUtilSetExpandSzValue ResUtilSetMultiSzValue ResUtilSetPrivatePropertyList ResUtilSetPropertyParameterBlock
+            ResUtilSetPropertyParameterBlockEx ResUtilSetPropertyTable ResUtilSetPropertyTableEx ResUtilSetQwordValue ResUtilSetResourceServiceEnvironment
+            ResUtilSetResourceServiceStartParameters ResUtilSetResourceServiceStartParametersEx ResUtilSetSzValue ResUtilSetUnknownProperties ResUtilSetValueEx
+            ResUtilStartResourceService ResUtilStopResourceService ResUtilStopService ResUtilTerminateServiceProcessFromResDll ResUtilVerifyPrivatePropertyList
+            ResUtilVerifyPropertyTable ResUtilVerifyResourceService ResUtilVerifyService ResUtilVerifyShutdownSafe ResUtilsDeleteKeyTree MetaDataGetDispenser
+            I_RpcNsGetBuffer I_RpcNsRaiseException I_RpcNsSendReceive I_RpcReBindBuffer RpcIfIdVectorFree RpcNsBindingExportA RpcNsBindingExportPnPA
+            RpcNsBindingExportPnPW RpcNsBindingExportW RpcNsBindingImportBeginA RpcNsBindingImportBeginW RpcNsBindingImportDone RpcNsBindingImportNext
+            RpcNsBindingLookupBeginA RpcNsBindingLookupBeginW RpcNsBindingLookupDone RpcNsBindingLookupNext RpcNsBindingSelect RpcNsBindingUnexportA
+            RpcNsBindingUnexportPnPA RpcNsBindingUnexportPnPW RpcNsBindingUnexportW RpcNsEntryExpandNameA RpcNsEntryExpandNameW RpcNsEntryObjectInqBeginA
+            RpcNsEntryObjectInqBeginW RpcNsEntryObjectInqDone RpcNsEntryObjectInqNext RpcNsGroupDeleteA RpcNsGroupDeleteW RpcNsGroupMbrAddA RpcNsGroupMbrAddW
+            RpcNsGroupMbrInqBeginA RpcNsGroupMbrInqBeginW RpcNsGroupMbrInqDone RpcNsGroupMbrInqNextA RpcNsGroupMbrInqNextW RpcNsGroupMbrRemoveA
+            RpcNsGroupMbrRemoveW RpcNsMgmtBindingUnexportA RpcNsMgmtBindingUnexportW RpcNsMgmtEntryCreateA RpcNsMgmtEntryCreateW RpcNsMgmtEntryDeleteA
+            RpcNsMgmtEntryDeleteW RpcNsMgmtEntryInqIfIdsA RpcNsMgmtEntryInqIfIdsW RpcNsMgmtHandleSetExpAge RpcNsMgmtInqExpAge RpcNsMgmtSetExpAge
+            RpcNsProfileDeleteA RpcNsProfileDeleteW RpcNsProfileEltAddA RpcNsProfileEltAddW RpcNsProfileEltInqBeginA RpcNsProfileEltInqBeginW
+            RpcNsProfileEltInqDone RpcNsProfileEltInqNextA RpcNsProfileEltInqNextW RpcNsProfileEltRemoveA RpcNsProfileEltRemoveW AssocCreate
+            AssocGetPerceivedType AssocIsDangerous AssocQueryKeyA AssocQueryKeyW AssocQueryStringA AssocQueryStringByKeyA AssocQueryStringByKeyW
+            AssocQueryStringW ChrCmpIA ChrCmpIW ColorAdjustLuma ColorHLSToRGB ColorRGBToHLS ConnectToConnectionPoint GetAcceptLanguagesA GetAcceptLanguagesW
+            GetMenuPosFromID HashData Windows.Win32.UI.Shell.Apis.IStream_Copy Windows.Win32.UI.Shell.Apis.IStream_Read
+            Windows.Win32.UI.Shell.Apis.IStream_ReadPidl Windows.Win32.UI.Shell.Apis.IStream_ReadStr Windows.Win32.UI.Shell.Apis.IStream_Reset
+            Windows.Win32.UI.Shell.Apis.IStream_Size Windows.Win32.UI.Shell.Apis.IStream_Write Windows.Win32.UI.Shell.Apis.IStream_WritePidl
+            Windows.Win32.UI.Shell.Apis.IStream_WriteStr Windows.Win32.UI.Shell.Apis.IUnknown_AtomicRelease Windows.Win32.UI.Shell.Apis.IUnknown_GetSite
+            Windows.Win32.UI.Shell.Apis.IUnknown_GetWindow Windows.Win32.UI.Shell.Apis.IUnknown_QueryService Windows.Win32.UI.Shell.Apis.IUnknown_Set
+            Windows.Win32.UI.Shell.Apis.IUnknown_SetSite IntlStrEqWorkerA IntlStrEqWorkerW IsCharSpaceA IsCharSpaceW IsInternetESCEnabled IsOS ParseURLA
+            ParseURLW PathAddBackslashA PathAddBackslashW PathAddExtensionA PathAddExtensionW PathAppendA PathAppendW PathBuildRootA PathBuildRootW
+            PathCanonicalizeA PathCanonicalizeW PathCombineA PathCombineW PathCommonPrefixA PathCommonPrefixW PathCompactPathA PathCompactPathExA
+            PathCompactPathExW PathCompactPathW PathCreateFromUrlA PathCreateFromUrlAlloc PathCreateFromUrlW PathFileExistsA PathFileExistsW PathFindExtensionA
+            PathFindExtensionW PathFindFileNameA PathFindFileNameW PathFindNextComponentA PathFindNextComponentW PathFindOnPathA PathFindOnPathW
+            PathFindSuffixArrayA PathFindSuffixArrayW PathGetArgsA PathGetArgsW PathGetCharTypeA PathGetCharTypeW PathGetDriveNumberA PathGetDriveNumberW
+            PathIsContentTypeA PathIsContentTypeW PathIsDirectoryA PathIsDirectoryEmptyA PathIsDirectoryEmptyW PathIsDirectoryW PathIsFileSpecA PathIsFileSpecW
+            PathIsLFNFileSpecA PathIsLFNFileSpecW PathIsNetworkPathA PathIsNetworkPathW PathIsPrefixA PathIsPrefixW PathIsRelativeA PathIsRelativeW PathIsRootA
+            PathIsRootW PathIsSameRootA PathIsSameRootW PathIsSystemFolderA PathIsSystemFolderW PathIsUNCA PathIsUNCServerA PathIsUNCServerShareA
+            PathIsUNCServerShareW PathIsUNCServerW PathIsUNCW PathIsURLA PathIsURLW PathMakePrettyA PathMakePrettyW PathMakeSystemFolderA PathMakeSystemFolderW
+            PathMatchSpecA PathMatchSpecExA PathMatchSpecExW PathMatchSpecW PathParseIconLocationA PathParseIconLocationW PathQuoteSpacesA PathQuoteSpacesW
+            PathRelativePathToA PathRelativePathToW PathRemoveArgsA PathRemoveArgsW PathRemoveBackslashA PathRemoveBackslashW PathRemoveBlanksA PathRemoveBlanksW
+            PathRemoveExtensionA PathRemoveExtensionW PathRemoveFileSpecA PathRemoveFileSpecW PathRenameExtensionA PathRenameExtensionW PathSearchAndQualifyA
+            PathSearchAndQualifyW PathSetDlgItemPathA PathSetDlgItemPathW PathSkipRootA PathSkipRootW PathStripPathA PathStripPathW PathStripToRootA
+            PathStripToRootW PathUnExpandEnvStringsA PathUnExpandEnvStringsW PathUndecorateA PathUndecorateW PathUnmakeSystemFolderA PathUnmakeSystemFolderW
+            PathUnquoteSpacesA PathUnquoteSpacesW QISearch SHAllocShared SHAnsiToAnsi SHAnsiToUnicode SHAutoComplete SHCopyKeyA SHCopyKeyW SHCreateMemStream
+            SHCreateShellPalette SHCreateStreamOnFileA SHCreateStreamOnFileEx SHCreateStreamOnFileW SHCreateThread SHCreateThreadRef SHCreateThreadWithHandle
+            SHDeleteEmptyKeyA SHDeleteEmptyKeyW SHDeleteKeyA SHDeleteKeyW SHDeleteValueA SHDeleteValueW SHEnumKeyExA SHEnumKeyExW SHEnumValueA SHEnumValueW
+            SHFormatDateTimeA SHFormatDateTimeW SHFreeShared SHGetInverseCMAP SHGetThreadRef SHGetValueA SHGetValueW SHGetViewStatePropertyBag
+            SHGlobalCounterDecrement SHGlobalCounterGetValue SHGlobalCounterIncrement SHIsLowMemoryMachine SHLoadIndirectString SHLockShared SHMessageBoxCheckA
+            SHMessageBoxCheckW SHOpenRegStream2A SHOpenRegStream2W SHOpenRegStreamA SHOpenRegStreamW SHQueryInfoKeyA SHQueryInfoKeyW SHQueryValueExA
+            SHQueryValueExW SHRegCloseUSKey SHRegCreateUSKeyA SHRegCreateUSKeyW SHRegDeleteEmptyUSKeyA SHRegDeleteEmptyUSKeyW SHRegDeleteUSValueA
+            SHRegDeleteUSValueW SHRegDuplicateHKey SHRegEnumUSKeyA SHRegEnumUSKeyW SHRegEnumUSValueA SHRegEnumUSValueW SHRegGetBoolUSValueA SHRegGetBoolUSValueW
+            SHRegGetIntW SHRegGetPathA SHRegGetPathW SHRegGetUSValueA SHRegGetUSValueW SHRegGetValueA SHRegGetValueFromHKCUHKLM SHRegGetValueW SHRegOpenUSKeyA
+            SHRegOpenUSKeyW SHRegQueryInfoUSKeyA SHRegQueryInfoUSKeyW SHRegQueryUSValueA SHRegQueryUSValueW SHRegSetPathA SHRegSetPathW SHRegSetUSValueA
+            SHRegSetUSValueW SHRegWriteUSValueA SHRegWriteUSValueW SHReleaseThreadRef SHSendMessageBroadcastA SHSendMessageBroadcastW SHSetThreadRef SHSetValueA
+            SHSetValueW SHSkipJunction SHStrDupA SHStrDupW SHStripMneumonicA SHStripMneumonicW SHUnicodeToAnsi SHUnicodeToUnicode SHUnlockShared ShellMessageBoxA
+            ShellMessageBoxW StrCSpnA StrCSpnIA StrCSpnIW StrCSpnW StrCatBuffA StrCatBuffW StrCatChainW StrCatW StrChrA StrChrIA StrChrIW StrChrNIW StrChrNW
+            StrChrW StrCmpCA StrCmpCW StrCmpICA StrCmpICW StrCmpIW StrCmpLogicalW StrCmpNA StrCmpNCA StrCmpNCW StrCmpNIA StrCmpNICA StrCmpNICW StrCmpNIW StrCmpNW
+            StrCmpW StrCpyNW StrCpyW StrDupA StrDupW StrFormatByteSize64A StrFormatByteSizeA StrFormatByteSizeEx StrFormatByteSizeW StrFormatKBSizeA
+            StrFormatKBSizeW StrFromTimeIntervalA StrFromTimeIntervalW StrIsIntlEqualA StrIsIntlEqualW StrNCatA StrNCatW StrPBrkA StrPBrkW StrRChrA StrRChrIA
+            StrRChrIW StrRChrW StrRStrIA StrRStrIW StrRetToBSTR StrRetToBufA StrRetToBufW StrRetToStrA StrRetToStrW StrSpnA StrSpnW StrStrA StrStrIA StrStrIW
+            StrStrNIW StrStrNW StrStrW StrToInt64ExA StrToInt64ExW StrToIntA StrToIntExA StrToIntExW StrToIntW StrTrimA StrTrimW UrlApplySchemeA UrlApplySchemeW
+            UrlCanonicalizeA UrlCanonicalizeW UrlCombineA UrlCombineW UrlCompareA UrlCompareW UrlCreateFromPathA UrlCreateFromPathW UrlEscapeA UrlEscapeW
+            UrlFixupW UrlGetLocationA UrlGetLocationW UrlGetPartA UrlGetPartW UrlHashA UrlHashW UrlIsA UrlIsNoHistoryA UrlIsNoHistoryW UrlIsOpaqueA UrlIsOpaqueW
+            UrlIsW UrlUnescapeA UrlUnescapeW WhichPlatform wnsprintfA wnsprintfW wvnsprintfA wvnsprintfW SLClose SLConsumeRight SLDepositOfflineConfirmationId
+            SLDepositOfflineConfirmationIdEx SLFireEvent SLGenerateOfflineInstallationId SLGenerateOfflineInstallationIdEx SLGetApplicationInformation
+            SLGetGenuineInformation SLGetInstalledProductKeyIds SLGetLicense SLGetLicenseFileId SLGetLicenseInformation SLGetLicensingStatusInformation
+            SLGetPKeyId SLGetPKeyInformation SLGetPolicyInformation SLGetPolicyInformationDWORD SLGetProductSkuInformation SLGetSLIDList SLGetServiceInformation
+            SLGetWindowsInformation SLGetWindowsInformationDWORD SLInstallLicense SLInstallProofOfPurchase SLOpen SLRegisterEvent SLSetCurrentProductKey
+            SLSetGenuineInformation SLUninstallLicense SLUninstallProofOfPurchase SLUnregisterEvent TdhAggregatePayloadFilters
+            TdhCleanupPayloadEventFilterDescriptor TdhCloseDecodingHandle TdhCreatePayloadFilter TdhDeletePayloadFilter TdhEnumerateManifestProviderEvents
+            TdhEnumerateProviderFieldInformation TdhEnumerateProviderFilters TdhEnumerateProviders TdhEnumerateProvidersForDecodingSource TdhFormatProperty
+            TdhGetDecodingParameter TdhGetEventInformation TdhGetEventMapInformation TdhGetManifestEventInformation TdhGetProperty TdhGetPropertySize
+            TdhGetWppMessage TdhGetWppProperty TdhLoadManifest TdhLoadManifestFromBinary TdhLoadManifestFromMemory TdhOpenDecodingHandle
+            TdhQueryProviderFieldInformation TdhSetDecodingParameter TdhUnloadManifest TdhUnloadManifestFromMemory TcAddFilter TcAddFlow TcCloseInterface
+            TcDeleteFilter TcDeleteFlow TcDeregisterClient TcEnumerateFlows TcEnumerateInterfaces TcGetFlowNameA TcGetFlowNameW TcModifyFlow TcOpenInterfaceA
+            TcOpenInterfaceW TcQueryFlowA TcQueryFlowW TcQueryInterface TcRegisterClient TcSetFlowA TcSetFlowW TcSetInterface UalInstrument UalRegisterProduct
+            UalStart UalStop ActivateKeyboardLayout AddClipboardFormatListener BlockInput ChangeClipboardChain CheckDlgButton CheckRadioButton CloseClipboard
+            CountClipboardFormats CreateSyntheticPointerDevice CreateSyntheticPointerDevice2 DdeAbandonTransaction DdeAccessData DdeAddData DdeClientTransaction
+            DdeCmpStringHandles DdeConnect DdeConnectList DdeCreateDataHandle DdeCreateStringHandleA DdeCreateStringHandleW DdeDisconnect DdeDisconnectList
+            DdeEnableCallback DdeFreeDataHandle DdeFreeStringHandle DdeGetData DdeGetLastError DdeImpersonateClient DdeInitializeA DdeInitializeW
+            DdeKeepStringHandle DdeNameService DdePostAdvise DdeQueryConvInfo DdeQueryNextServer DdeQueryStringA DdeQueryStringW DdeReconnect
+            DdeSetQualityOfService DdeSetUserHandle DdeUnaccessData DdeUninitialize DestroySyntheticPointerDevice DisplayConfigGetDeviceInfo
+            DisplayConfigSetDeviceInfo DlgDirListA DlgDirListComboBoxA DlgDirListComboBoxW DlgDirListW DlgDirSelectComboBoxExA DlgDirSelectComboBoxExW
+            DlgDirSelectExA DlgDirSelectExW DragDetect EmptyClipboard EnableMouseInPointer EnableScrollBar EnableWindow EnumClipboardFormats
+            EvaluateProximityToPolygon EvaluateProximityToRect FreeDDElParam GetActiveWindow GetAsyncKeyState GetAutoRotationState GetCapture GetClipboardData
+            GetClipboardFormatNameA GetClipboardFormatNameW GetClipboardOwner GetClipboardSequenceNumber GetClipboardViewer GetComboBoxInfo
+            GetDisplayAutoRotationPreferences GetDisplayConfigBufferSizes GetDoubleClickTime GetFocus GetKBCodePage GetKeyNameTextA GetKeyNameTextW GetKeyState
+            GetKeyboardLayout GetKeyboardLayoutList GetKeyboardLayoutNameA GetKeyboardLayoutNameW GetKeyboardState GetKeyboardType GetLastInputInfo
+            GetListBoxInfo GetMenuContextHelpId GetMouseMovePointsEx GetOpenClipboardWindow GetPointerCursorId GetPointerDevice GetPointerDeviceCursors
+            GetPointerDeviceProperties GetPointerDeviceRects GetPointerDevices GetPointerFrameInfo GetPointerFrameInfoHistory GetPointerFramePenInfo
+            GetPointerFramePenInfoHistory GetPointerFrameTouchInfo GetPointerFrameTouchInfoHistory GetPointerFrameTouchpadInfo GetPointerFrameTouchpadInfoHistory
+            GetPointerInfo GetPointerInfoHistory GetPointerInputTransform GetPointerPenInfo GetPointerPenInfoHistory GetPointerTouchInfo
+            GetPointerTouchInfoHistory GetPointerTouchpadInfo GetPointerTouchpadInfoHistory GetPointerType GetPriorityClipboardFormat GetRawPointerDeviceData
+            GetUnpredictedMessagePos GetUpdatedClipboardFormats GetUserObjectSecurity GetWindowContextHelpId GetWindowFeedbackSetting IMPGetIMEA IMPGetIMEW
+            IMPQueryIMEA IMPQueryIMEW IMPSetIMEA IMPSetIMEW ImpersonateDdeClientWindow InitializeTouchInjection InjectSyntheticPointerInput InjectTouchInput
+            InjectTouchpadAction IsClipboardFormatAvailable IsDlgButtonChecked IsMouseInPointerEnabled IsWinEventHookInstalled IsWindowEnabled
+            LoadKeyboardLayoutA LoadKeyboardLayoutW MapVirtualKeyA MapVirtualKeyExA MapVirtualKeyExW MapVirtualKeyW MessageBeep NotifyWinEvent OemKeyScan
+            OpenClipboard PackDDElParam PackTouchHitTestingProximityEvaluation QueryDisplayConfig RegisterClipboardFormatA RegisterClipboardFormatW
+            RegisterHotKey RegisterPointerDeviceNotifications RegisterPointerInputTarget RegisterPointerInputTargetEx RegisterTouchHitTestingWindow
+            ReleaseCapture RemoveClipboardFormatListener ReuseDDElParam SendIMEMessageExA SendIMEMessageExW SendInput SetActiveWindow SetCapture SetClipboardData
+            SetClipboardViewer SetDisplayAutoRotationPreferences SetDisplayConfig SetDoubleClickTime SetFocus SetKeyboardState SetMenuContextHelpId
+            SetScrollRange SetUserObjectSecurity SetWinEventHook SetWindowContextHelpId SetWindowFeedbackSetting ShowScrollBar SkipPointerFrameMessages
+            SwapMouseButton ToAscii ToAsciiEx ToUnicode ToUnicodeEx TrackMouseEvent UnhookWinEvent UnloadKeyboardLayout UnpackDDElParam UnregisterHotKey
+            UnregisterPointerInputTarget UnregisterPointerInputTargetEx VkKeyScanA VkKeyScanExA VkKeyScanExW VkKeyScanW WINNLSEnableIME WINNLSGetEnableStatus
+            WINNLSGetIMEHotkey WinHelpA WinHelpW keybd_event mouse_event HdvCreateDeviceInstance HdvCreateGuestMemoryAperture HdvCreateSectionBackedMmioRange
+            HdvDeliverGuestInterrupt HdvDestroyGuestMemoryAperture HdvDestroySectionBackedMmioRange HdvInitializeDeviceHost HdvInitializeDeviceHostEx
+            HdvReadGuestMemory HdvRegisterDoorbell HdvTeardownDeviceHost HdvUnregisterDoorbell HdvWriteGuestMemory ApplyGuestMemoryFix
+            ApplyPendingSavedStateFileReplayLog CallStackUnwind FindSavedStateSymbolFieldInType ForceActiveVirtualTrustLevel ForceArchitecture
+            ForceNestedHostMode ForcePagingMode GetActiveVirtualTrustLevel GetArchitecture GetEnabledVirtualTrustLevels GetGuestEnabledVirtualTrustLevels
+            GetGuestOsInfo GetGuestPhysicalMemoryChunks GetGuestRawSavedMemorySize GetMemoryBlockCacheLimit GetNestedVirtualizationMode GetPagingMode
+            GetRegisterValue GetSavedStateSymbolFieldInfo GetSavedStateSymbolProviderHandle GetSavedStateSymbolTypeSize GetVpCount
+            GuestPhysicalAddressToRawSavedMemoryOffset GuestVirtualAddressToPhysicalAddress InKernelSpace IsActiveVirtualTrustLevelEnabled
+            IsNestedVirtualizationEnabled LoadSavedStateFile LoadSavedStateFiles LoadSavedStateModuleSymbols LoadSavedStateModuleSymbolsEx
+            LoadSavedStateSymbolProvider LocateSavedStateFiles ReadGuestPhysicalAddress ReadGuestRawSavedMemory ReadSavedStateGlobalVariable
+            ReleaseSavedStateFiles ReleaseSavedStateSymbolProvider ResolveSavedStateGlobalVariableAddress ScanMemoryForDosImages SetMemoryBlockCacheLimit
+            SetSavedStateSymbolProviderDebugInfoCallback WdsBpAddOption WdsBpCloseHandle WdsBpGetOptionBuffer WdsBpInitialize WdsBpParseInitialize
+            WdsBpParseInitializev6 WdsBpQueryOption PdfCreateRenderer SCardAccessStartedEvent SCardAddReaderToGroupA SCardAddReaderToGroupW SCardAudit
+            SCardBeginTransaction SCardCancel SCardConnectA SCardConnectW SCardControl SCardDisconnect SCardEndTransaction SCardEstablishContext
+            SCardForgetCardTypeA SCardForgetCardTypeW SCardForgetReaderA SCardForgetReaderGroupA SCardForgetReaderGroupW SCardForgetReaderW SCardFreeMemory
+            SCardGetAttrib SCardGetCardTypeProviderNameA SCardGetCardTypeProviderNameW SCardGetDeviceTypeIdA SCardGetDeviceTypeIdW SCardGetProviderIdA
+            SCardGetProviderIdW SCardGetReaderDeviceInstanceIdA SCardGetReaderDeviceInstanceIdW SCardGetReaderIconA SCardGetReaderIconW SCardGetStatusChangeA
+            SCardGetStatusChangeW SCardGetTransmitCount SCardIntroduceCardTypeA SCardIntroduceCardTypeW SCardIntroduceReaderA SCardIntroduceReaderGroupA
+            SCardIntroduceReaderGroupW SCardIntroduceReaderW SCardIsValidContext SCardListCardsA SCardListCardsW SCardListInterfacesA SCardListInterfacesW
+            SCardListReaderGroupsA SCardListReaderGroupsW SCardListReadersA SCardListReadersW SCardListReadersWithDeviceInstanceIdA
+            SCardListReadersWithDeviceInstanceIdW SCardLocateCardsA SCardLocateCardsByATRA SCardLocateCardsByATRW SCardLocateCardsW SCardReadCacheA
+            SCardReadCacheW SCardReconnect SCardReleaseContext SCardReleaseStartedEvent SCardRemoveReaderFromGroupA SCardRemoveReaderFromGroupW SCardSetAttrib
+            SCardSetCardTypeProviderNameA SCardSetCardTypeProviderNameW SCardState SCardStatusA SCardStatusW SCardTransmit SCardWriteCacheA SCardWriteCacheW
+            WlanUIEditProfile LdapGetLastError LdapMapErrorToWin32 LdapUTF8ToUnicode LdapUnicodeToUTF8 ber_alloc_t ber_bvdup ber_bvecfree ber_bvfree
+            ber_first_element ber_flatten ber_free ber_init ber_next_element ber_peek_tag ber_printf ber_scanf ber_skip_tag cldap_open cldap_openA cldap_openW
+            ldap_abandon ldap_add ldap_addA ldap_addW ldap_add_ext ldap_add_extA ldap_add_extW ldap_add_ext_s ldap_add_ext_sA ldap_add_ext_sW ldap_add_s
+            ldap_add_sA ldap_add_sW ldap_bind ldap_bindA ldap_bindW ldap_bind_s ldap_bind_sA ldap_bind_sW ldap_check_filterA ldap_check_filterW ldap_cleanup
+            ldap_close_extended_op ldap_compare ldap_compareA ldap_compareW ldap_compare_ext ldap_compare_extA ldap_compare_extW ldap_compare_ext_s
+            ldap_compare_ext_sA ldap_compare_ext_sW ldap_compare_s ldap_compare_sA ldap_compare_sW ldap_conn_from_msg ldap_connect ldap_control_free
+            ldap_control_freeA ldap_control_freeW ldap_controls_free ldap_controls_freeA ldap_controls_freeW ldap_count_entries ldap_count_references
+            ldap_count_values ldap_count_valuesA ldap_count_valuesW ldap_count_values_len ldap_create_page_control ldap_create_page_controlA
+            ldap_create_page_controlW ldap_create_sort_control ldap_create_sort_controlA ldap_create_sort_controlW ldap_create_vlv_controlA
+            ldap_create_vlv_controlW ldap_delete ldap_deleteA ldap_deleteW ldap_delete_ext ldap_delete_extA ldap_delete_extW ldap_delete_ext_s ldap_delete_ext_sA
+            ldap_delete_ext_sW ldap_delete_s ldap_delete_sA ldap_delete_sW ldap_dn2ufn ldap_dn2ufnA ldap_dn2ufnW ldap_encode_sort_controlA
+            ldap_encode_sort_controlW ldap_err2string ldap_err2stringA ldap_err2stringW ldap_escape_filter_element ldap_escape_filter_elementA
+            ldap_escape_filter_elementW ldap_explode_dn ldap_explode_dnA ldap_explode_dnW ldap_extended_operation ldap_extended_operationA
+            ldap_extended_operationW ldap_extended_operation_sA ldap_extended_operation_sW ldap_first_attribute ldap_first_attributeA ldap_first_attributeW
+            ldap_first_entry ldap_first_reference ldap_free_controls ldap_free_controlsA ldap_free_controlsW ldap_get_dn ldap_get_dnA ldap_get_dnW
+            ldap_get_next_page ldap_get_next_page_s ldap_get_option ldap_get_optionW ldap_get_paged_count ldap_get_values ldap_get_valuesA ldap_get_valuesW
+            ldap_get_values_len ldap_get_values_lenA ldap_get_values_lenW ldap_init ldap_initA ldap_initW ldap_memfree ldap_memfreeA ldap_memfreeW ldap_modify
+            ldap_modifyA ldap_modifyW ldap_modify_ext ldap_modify_extA ldap_modify_extW ldap_modify_ext_s ldap_modify_ext_sA ldap_modify_ext_sW ldap_modify_s
+            ldap_modify_sA ldap_modify_sW ldap_modrdn ldap_modrdn2 ldap_modrdn2A ldap_modrdn2W ldap_modrdn2_s ldap_modrdn2_sA ldap_modrdn2_sW ldap_modrdnA
+            ldap_modrdnW ldap_modrdn_s ldap_modrdn_sA ldap_modrdn_sW ldap_msgfree ldap_next_attribute ldap_next_attributeA ldap_next_attributeW ldap_next_entry
+            ldap_next_reference ldap_open ldap_openA ldap_openW ldap_parse_extended_resultA ldap_parse_extended_resultW ldap_parse_page_control
+            ldap_parse_page_controlA ldap_parse_page_controlW ldap_parse_reference ldap_parse_referenceA ldap_parse_referenceW ldap_parse_result
+            ldap_parse_resultA ldap_parse_resultW ldap_parse_sort_control ldap_parse_sort_controlA ldap_parse_sort_controlW ldap_parse_vlv_controlA
+            ldap_parse_vlv_controlW ldap_perror ldap_rename_ext ldap_rename_extA ldap_rename_extW ldap_rename_ext_s ldap_rename_ext_sA ldap_rename_ext_sW
+            ldap_result ldap_result2error ldap_sasl_bindA ldap_sasl_bindW ldap_sasl_bind_sA ldap_sasl_bind_sW ldap_search ldap_searchA ldap_searchW
+            ldap_search_abandon_page ldap_search_ext ldap_search_extA ldap_search_extW ldap_search_ext_s ldap_search_ext_sA ldap_search_ext_sW
+            ldap_search_init_page ldap_search_init_pageA ldap_search_init_pageW ldap_search_s ldap_search_sA ldap_search_sW ldap_search_st ldap_search_stA
+            ldap_search_stW ldap_set_dbg_flags ldap_set_dbg_routine ldap_set_option ldap_set_optionW ldap_simple_bind ldap_simple_bindA ldap_simple_bindW
+            ldap_simple_bind_s ldap_simple_bind_sA ldap_simple_bind_sW ldap_sslinit ldap_sslinitA ldap_sslinitW ldap_start_tls_sA ldap_start_tls_sW ldap_startup
+            ldap_stop_tls_s ldap_ufn2dn ldap_ufn2dnA ldap_ufn2dnW ldap_unbind ldap_unbind_s ldap_value_free ldap_value_freeA ldap_value_freeW ldap_value_free_len
+            FreeAddrInfoEx FreeAddrInfoExW FreeAddrInfoW GetAddrInfoExA GetAddrInfoExCancel GetAddrInfoExOverlappedResult GetAddrInfoExW GetAddrInfoW
+            GetHostNameW GetNameInfoW InetNtopW InetPtonW ProcessSocketNotifications SetAddrInfoExA SetAddrInfoExW WPUCompleteOverlappedRequest WSAAccept
+            WSAAddressToStringA WSAAddressToStringW WSAAdvertiseProvider WSAAsyncGetHostByAddr WSAAsyncGetHostByName WSAAsyncGetProtoByName
+            WSAAsyncGetProtoByNumber WSAAsyncGetServByName WSAAsyncGetServByPort WSAAsyncSelect WSACancelAsyncRequest WSACancelBlockingCall WSACleanup
+            WSACloseEvent WSAConnect WSAConnectByList WSAConnectByNameA WSAConnectByNameW WSACreateEvent WSADuplicateSocketA WSADuplicateSocketW
+            WSAEnumNameSpaceProvidersA WSAEnumNameSpaceProvidersExA WSAEnumNameSpaceProvidersExW WSAEnumNameSpaceProvidersW WSAEnumNetworkEvents
+            WSAEnumProtocolsA WSAEnumProtocolsW WSAEventSelect WSAGetLastError WSAGetOverlappedResult WSAGetQOSByName WSAGetServiceClassInfoA
+            WSAGetServiceClassInfoW WSAGetServiceClassNameByClassIdA WSAGetServiceClassNameByClassIdW WSAHtonl WSAHtons WSAInstallServiceClassA
+            WSAInstallServiceClassW WSAIoctl WSAIsBlocking WSAJoinLeaf WSALookupServiceBeginA WSALookupServiceBeginW WSALookupServiceEnd WSALookupServiceNextA
+            WSALookupServiceNextW WSANSPIoctl WSANtohl WSANtohs WSAPoll WSAProviderCompleteAsyncCall WSAProviderConfigChange WSARecv WSARecvDisconnect
+            WSARecvFrom WSARemoveServiceClass WSAResetEvent WSASend WSASendDisconnect WSASendMsg WSASendTo WSASetBlockingHook WSASetEvent WSASetLastError
+            WSASetServiceA WSASetServiceW WSASocketA WSASocketW WSAStartup WSAStringToAddressA WSAStringToAddressW WSAUnadvertiseProvider WSAUnhookBlockingHook
+            WSAWaitForMultipleEvents WSCDeinstallProvider WSCDeinstallProvider32 WSCEnableNSProvider WSCEnableNSProvider32 WSCEnumNameSpaceProviders32
+            WSCEnumNameSpaceProvidersEx32 WSCEnumProtocols WSCEnumProtocols32 WSCGetApplicationCategory WSCGetProviderInfo WSCGetProviderInfo32
+            WSCGetProviderPath WSCGetProviderPath32 WSCInstallNameSpace WSCInstallNameSpace32 WSCInstallNameSpaceEx WSCInstallNameSpaceEx32 WSCInstallProvider
+            WSCInstallProvider64_32 WSCInstallProviderAndChains64_32 WSCSetApplicationCategory WSCSetProviderInfo WSCSetProviderInfo32 WSCUnInstallNameSpace
+            WSCUnInstallNameSpace32 WSCUpdateProvider WSCUpdateProvider32 WSCWriteNameSpaceOrder WSCWriteNameSpaceOrder32 WSCWriteProviderOrder
+            WSCWriteProviderOrder32 __WSAFDIsSet accept bind closesocket connect freeaddrinfo getaddrinfo gethostbyaddr gethostbyname gethostname getnameinfo
+            getpeername getprotobyname getprotobynumber getservbyname getservbyport getsockname getsockopt htonl htons inet_addr inet_ntoa inet_ntop inet_pton
+            ioctlsocket listen ntohl ntohs recv recvfrom select send sendto setsockopt shutdown socket
+        """,
+    },
+    "tests/windows_export_resolution_06_api.rs": {
+        "windows_export_resolution_06_resolve_catalog_exports": """
+            GetCommPorts QueryInterruptTime QueryInterruptTimePrecise QueryUnbiasedInterruptTimePrecise WindowsInspectString2 CheckGamingPrivilegeSilentlyForUser
+            CheckGamingPrivilegeWithUIForUser ShowChangeFriendRelationshipUIForUser ShowGameInviteUIForUser ShowPlayerPickerUIForUser ShowProfileCardUIForUser
+            ShowTitleAchievementsUIForUser ShowGameInviteUIWithContext ShowGameInviteUIWithContextForUser RoCreateNonAgilePropertySet
+            RoCreatePropertySetSerializer RoIsApiContractMajorVersionPresent RoIsApiContractPresent IsProcessInWDAGContainer GetScaleFactorForMonitor
+            RegisterScaleChangeEvent UnregisterScaleChangeEvent BluetoothEnableDiscovery BluetoothEnableIncomingConnections BluetoothEnumerateInstalledServices
+            BluetoothFindDeviceClose BluetoothFindFirstDevice BluetoothFindFirstRadio BluetoothFindNextDevice BluetoothFindNextRadio BluetoothFindRadioClose
+            BluetoothGATTAbortReliableWrite BluetoothGATTBeginReliableWrite BluetoothGATTEndReliableWrite BluetoothGATTGetCharacteristicValue
+            BluetoothGATTGetCharacteristics BluetoothGATTGetDescriptorValue BluetoothGATTGetDescriptors BluetoothGATTGetIncludedServices BluetoothGATTGetServices
+            BluetoothGATTRegisterEvent BluetoothGATTSetCharacteristicValue BluetoothGATTSetDescriptorValue BluetoothGATTUnregisterEvent BluetoothGetDeviceInfo
+            BluetoothGetRadioInfo BluetoothIsConnectable BluetoothIsDiscoverable BluetoothIsVersionAvailable BluetoothRegisterForAuthentication
+            BluetoothRegisterForAuthenticationEx BluetoothRemoveDevice BluetoothSdpEnumAttributes BluetoothSdpGetAttributeValue
+            BluetoothSdpGetContainerElementData BluetoothSdpGetElementData BluetoothSdpGetString BluetoothSendAuthenticationResponse
+            BluetoothSendAuthenticationResponseEx BluetoothSetLocalServiceInfo BluetoothSetServiceState BluetoothUnregisterAuthentication
+            BluetoothUpdateDeviceRecord BluetoothAuthenticateDevice BluetoothAuthenticateDeviceEx BluetoothAuthenticateMultipleDevices
+            BluetoothDisplayDeviceProperties BluetoothSelectDevices BluetoothSelectDevicesFree PstAcquirePrivateKey PstGetCertificateChain PstGetCertificates
+            PstGetTrustAnchors PstGetTrustAnchorsEx PstGetUserNameForCertificate PstMapCertificate PstValidate CryptXmlAddObject CryptXmlClose
+            CryptXmlCreateReference CryptXmlDigestReference CryptXmlEncode CryptXmlEnumAlgorithmInfo CryptXmlFindAlgorithmInfo CryptXmlGetAlgorithmInfo
+            CryptXmlGetDocContext CryptXmlGetReference CryptXmlGetSignature CryptXmlGetStatus CryptXmlGetTransforms CryptXmlImportPublicKey CryptXmlOpenToDecode
+            CryptXmlOpenToEncode CryptXmlSetHMACSecret CryptXmlSign CryptXmlVerifySignature DbgHelpCreateUserDump DbgHelpCreateUserDumpW EnumDirTree EnumDirTreeW
+            EnumerateLoadedModules EnumerateLoadedModules64 EnumerateLoadedModulesEx EnumerateLoadedModulesExW EnumerateLoadedModulesW64 FindDebugInfoFile
+            FindDebugInfoFileEx FindDebugInfoFileExW FindExecutableImage FindExecutableImageEx FindExecutableImageExW FindFileInPath FindFileInSearchPath
+            GetSymLoadError GetTimestampForLoadedLibrary ImageDirectoryEntryToData ImageDirectoryEntryToDataEx ImageNtHeader ImageRvaToSection ImageRvaToVa
+            ImagehlpApiVersion ImagehlpApiVersionEx MakeSureDirectoryPathExists MiniDumpReadDumpStream MiniDumpWriteDump RangeMapAddPeImageSections
+            RangeMapCreate RangeMapFree RangeMapRead RangeMapRemove RangeMapWrite RemoveInvalidModuleList ReportSymbolLoadSummary SearchTreeForFile
+            SearchTreeForFileW SetCheckUserInterruptShared SetSymLoadError StackWalk StackWalk2 StackWalk64 StackWalkEx SymAddSourceStream SymAddSourceStreamA
+            SymAddSourceStreamW SymAddSymbol SymAddSymbolW SymAddrIncludeInlineTrace SymCleanup SymCompareInlineTrace SymDeleteSymbol SymDeleteSymbolW
+            SymEnumLines SymEnumLinesW SymEnumProcesses SymEnumSourceFileTokens SymEnumSourceFiles SymEnumSourceFilesW SymEnumSourceLines SymEnumSourceLinesW
+            SymEnumSym SymEnumSymbols SymEnumSymbolsEx SymEnumSymbolsExW SymEnumSymbolsForAddr SymEnumSymbolsForAddrW SymEnumSymbolsW SymEnumTypes
+            SymEnumTypesByName SymEnumTypesByNameW SymEnumTypesW SymEnumerateModules SymEnumerateModules64 SymEnumerateModulesW64 SymEnumerateSymbols
+            SymEnumerateSymbols64 SymEnumerateSymbolsW SymEnumerateSymbolsW64 SymFindDebugInfoFile SymFindDebugInfoFileW SymFindExecutableImage
+            SymFindExecutableImageW SymFindFileInPath SymFindFileInPathW SymFromAddr SymFromAddrW SymFromIndex SymFromIndexW SymFromInlineContext
+            SymFromInlineContextW SymFromName SymFromNameW SymFromToken SymFromTokenW SymFunctionTableAccess SymFunctionTableAccess64
+            SymFunctionTableAccess64AccessRoutines SymGetExtendedOption SymGetFileLineOffsets64 SymGetHomeDirectory SymGetHomeDirectoryW SymGetLineFromAddr
+            SymGetLineFromAddr64 SymGetLineFromAddrW64 SymGetLineFromInlineContext SymGetLineFromInlineContextW SymGetLineFromName SymGetLineFromName64
+            SymGetLineFromNameW64 SymGetLineNext SymGetLineNext64 SymGetLineNextW64 SymGetLinePrev SymGetLinePrev64 SymGetLinePrevW64 SymGetModuleBase
+            SymGetModuleBase64 SymGetModuleInfo SymGetModuleInfo64 SymGetModuleInfoW SymGetModuleInfoW64 SymGetOmaps SymGetOptions SymGetParentWindow SymGetScope
+            SymGetScopeW SymGetSearchPath SymGetSearchPathW SymGetSourceFile SymGetSourceFileChecksum SymGetSourceFileChecksumW SymGetSourceFileFromToken
+            SymGetSourceFileFromTokenByTokenName SymGetSourceFileFromTokenByTokenNameW SymGetSourceFileFromTokenW SymGetSourceFileToken
+            SymGetSourceFileTokenByTokenName SymGetSourceFileTokenByTokenNameW SymGetSourceFileTokenW SymGetSourceFileW SymGetSourceVarFromToken
+            SymGetSourceVarFromTokenW SymGetSymFromAddr SymGetSymFromAddr64 SymGetSymFromName SymGetSymFromName64 SymGetSymNext SymGetSymNext64 SymGetSymPrev
+            SymGetSymPrev64 SymGetSymbolFile SymGetSymbolFileW SymGetTypeFromName SymGetTypeFromNameW SymGetTypeInfo SymGetTypeInfoEx SymGetUnwindInfo
+            SymInitialize SymInitializeW SymLoadModule SymLoadModule64 SymLoadModuleEx SymLoadModuleExW SymMatchFileName SymMatchFileNameW SymMatchString
+            SymMatchStringA SymMatchStringW SymNext SymNextW SymPrev SymPrevW SymQueryInlineTrace SymRefreshModuleList SymRegisterCallback SymRegisterCallback64
+            SymRegisterCallbackW64 SymRegisterFunctionEntryCallback SymRegisterFunctionEntryCallback64 SymSearch SymSearchW SymSetContext SymSetExtendedOption
+            SymSetHomeDirectory SymSetHomeDirectoryW SymSetOptions SymSetParentWindow SymSetScopeFromAddr SymSetScopeFromIndex SymSetScopeFromInlineContext
+            SymSetSearchPath SymSetSearchPathW SymSrvDeltaName SymSrvDeltaNameW SymSrvGetFileIndexInfo SymSrvGetFileIndexInfoW SymSrvGetFileIndexString
+            SymSrvGetFileIndexStringW SymSrvGetFileIndexes SymSrvGetFileIndexesW SymSrvGetSupplement SymSrvGetSupplementW SymSrvIsStore SymSrvIsStoreW
+            SymSrvStoreFile SymSrvStoreFileW SymSrvStoreSupplement SymSrvStoreSupplementW SymUnDName SymUnDName64 SymUnloadModule SymUnloadModule64
+            UnDecorateSymbolName UnDecorateSymbolNameW StgOpenLayoutDocfile DrtCreateDerivedKey DrtCreateDerivedKeySecurityProvider DrtCreateDnsBootstrapResolver
+            DrtCreateNullSecurityProvider DrtCreatePnrpBootstrapResolver DrtDeleteDerivedKeySecurityProvider DrtDeleteDnsBootstrapResolver
+            DrtDeleteNullSecurityProvider DrtDeletePnrpBootstrapResolver MappingDoAction MappingFreePropertyBag MappingFreeServices MappingGetServices
+            MappingRecognizeText HtmlHelpA HtmlHelpW CMCheckColors CMCheckColorsInGamut CMCheckRGBs CMConvertColorNameToIndex CMConvertIndexToColorName
+            CMCreateDeviceLinkProfile CMCreateMultiProfileTransform CMCreateProfile CMCreateProfileW CMCreateTransform CMCreateTransformExt CMCreateTransformExtW
+            CMCreateTransformW CMDeleteTransform CMGetInfo CMGetNamedProfileInfo CMIsProfileValid CMTranslateColors CMTranslateRGB CMTranslateRGBs
+            CMTranslateRGBsExt u_getBinaryPropertySet u_getIntPropertyMap u_stringHasBinaryProperty ubrk_clone ucal_getHostTimeZone
+            ucal_getTimeZoneOffsetFromLocal ucfpos_close ucfpos_constrainCategory ucfpos_constrainField ucfpos_getCategory ucfpos_getField ucfpos_getIndexes
+            ucfpos_getInt64IterationContext ucfpos_matchesField ucfpos_open ucfpos_reset ucfpos_setInt64IterationContext ucfpos_setState ucnv_clone ucol_clone
+            ucpmap_get ucpmap_getRange ucptrie_close ucptrie_get ucptrie_getRange ucptrie_getType ucptrie_getValueWidth ucptrie_internalSmallIndex
+            ucptrie_internalSmallU8Index ucptrie_internalU8PrevIndex ucptrie_openFromBinary ucptrie_toBinary udatpg_getDefaultHourCycle
+            udatpg_getFieldDisplayName udtitvfmt_closeResult udtitvfmt_formatToResult udtitvfmt_getContext udtitvfmt_openResult udtitvfmt_resultAsValue
+            udtitvfmt_setContext ufmtval_getString ufmtval_nextPosition ulistfmt_closeResult ulistfmt_formatStringsToResult ulistfmt_openForType
+            ulistfmt_openResult ulistfmt_resultAsValue uloc_openAvailableByType umutablecptrie_buildImmutable umutablecptrie_clone umutablecptrie_close
+            umutablecptrie_fromUCPMap umutablecptrie_fromUCPTrie umutablecptrie_get umutablecptrie_getRange umutablecptrie_open umutablecptrie_set
+            umutablecptrie_setRange unumf_close unumf_closeResult unumf_formatDecimal unumf_formatDouble unumf_formatInt unumf_openForSkeletonAndLocale
+            unumf_openForSkeletonAndLocaleWithError unumf_openResult unumf_resultAsValue unumf_resultGetAllFieldPositions unumf_resultNextFieldPosition
+            unumf_resultToDecimalNumber unumf_resultToString unumrf_close unumrf_closeResult unumrf_formatDecimalRange unumrf_formatDoubleRange
+            unumrf_openForSkeletonWithCollapseAndIdentityFallback unumrf_openResult unumrf_resultAsValue unumrf_resultGetFirstDecimalNumber
+            unumrf_resultGetIdentityResult unumrf_resultGetSecondDecimalNumber uplrules_selectFormatted ureldatefmt_closeResult ureldatefmt_formatNumericToResult
+            ureldatefmt_formatToResult ureldatefmt_openResult ureldatefmt_resultAsValue uset_complementAllCodePoints uset_complementRange uset_complementString
+            uset_getRangeCount uset_hasStrings uset_removeAllCodePoints uset_retainAllCodePoints uset_retainString u_formatMessage u_formatMessageWithError
+            u_parseMessage u_parseMessageWithError u_vformatMessage u_vformatMessageWithError u_vparseMessage u_vparseMessageWithError ucal_add ucal_clear
+            ucal_clearField ucal_clone ucal_close ucal_countAvailable ucal_equivalentTo ucal_get ucal_getAttribute ucal_getAvailable ucal_getCanonicalTimeZoneID
+            ucal_getDSTSavings ucal_getDayOfWeekType ucal_getDefaultTimeZone ucal_getFieldDifference ucal_getGregorianChange ucal_getKeywordValuesForLocale
+            ucal_getLimit ucal_getLocaleByType ucal_getMillis ucal_getNow ucal_getTZDataVersion ucal_getTimeZoneDisplayName ucal_getTimeZoneID
+            ucal_getTimeZoneIDForWindowsID ucal_getTimeZoneTransitionDate ucal_getType ucal_getWeekendTransition ucal_getWindowsTimeZoneID ucal_inDaylightTime
+            ucal_isSet ucal_isWeekend ucal_open ucal_openCountryTimeZones ucal_openTimeZoneIDEnumeration ucal_openTimeZones ucal_roll ucal_set ucal_setAttribute
+            ucal_setDate ucal_setDateTime ucal_setDefaultTimeZone ucal_setGregorianChange ucal_setMillis ucal_setTimeZone ucol_cloneBinary ucol_close
+            ucol_closeElements ucol_countAvailable ucol_equal ucol_getAttribute ucol_getAvailable ucol_getBound ucol_getContractionsAndExpansions
+            ucol_getDisplayName ucol_getEquivalentReorderCodes ucol_getFunctionalEquivalent ucol_getKeywordValues ucol_getKeywordValuesForLocale ucol_getKeywords
+            ucol_getLocaleByType ucol_getMaxExpansion ucol_getMaxVariable ucol_getOffset ucol_getReorderCodes ucol_getRules ucol_getRulesEx ucol_getSortKey
+            ucol_getStrength ucol_getTailoredSet ucol_getUCAVersion ucol_getVariableTop ucol_getVersion ucol_greater ucol_greaterOrEqual ucol_keyHashCode
+            ucol_mergeSortkeys ucol_next ucol_nextSortKeyPart ucol_open ucol_openAvailableLocales ucol_openBinary ucol_openElements ucol_openRules ucol_previous
+            ucol_primaryOrder ucol_reset ucol_safeClone ucol_secondaryOrder ucol_setAttribute ucol_setMaxVariable ucol_setOffset ucol_setReorderCodes
+            ucol_setStrength ucol_setText ucol_strcoll ucol_strcollIter ucol_strcollUTF8 ucol_tertiaryOrder ucsdet_close ucsdet_detect ucsdet_detectAll
+            ucsdet_enableInputFilter ucsdet_getAllDetectableCharsets ucsdet_getConfidence ucsdet_getLanguage ucsdet_getName ucsdet_getUChars
+            ucsdet_isInputFilterEnabled ucsdet_open ucsdet_setDeclaredEncoding ucsdet_setText udat_adoptNumberFormat udat_adoptNumberFormatForFields
+            udat_applyPattern udat_clone udat_close udat_countAvailable udat_countSymbols udat_format udat_formatCalendar udat_formatCalendarForFields
+            udat_formatForFields udat_get2DigitYearStart udat_getAvailable udat_getBooleanAttribute udat_getCalendar udat_getContext udat_getLocaleByType
+            udat_getNumberFormat udat_getNumberFormatForField udat_getSymbols udat_isLenient udat_open udat_parse udat_parseCalendar udat_set2DigitYearStart
+            udat_setBooleanAttribute udat_setCalendar udat_setContext udat_setLenient udat_setNumberFormat udat_setSymbols udat_toCalendarDateField
+            udat_toPattern udatpg_addPattern udatpg_clone udatpg_close udatpg_getAppendItemFormat udatpg_getAppendItemName udatpg_getBaseSkeleton
+            udatpg_getBestPattern udatpg_getBestPatternWithOptions udatpg_getDateTimeFormat udatpg_getDecimal udatpg_getPatternForSkeleton udatpg_getSkeleton
+            udatpg_open udatpg_openBaseSkeletons udatpg_openEmpty udatpg_openSkeletons udatpg_replaceFieldTypes udatpg_replaceFieldTypesWithOptions
+            udatpg_setAppendItemFormat udatpg_setAppendItemName udatpg_setDateTimeFormat udatpg_setDecimal udtitvfmt_close udtitvfmt_format udtitvfmt_open
+            ufieldpositer_close ufieldpositer_next ufieldpositer_open ufmt_close ufmt_getArrayItemByIndex ufmt_getArrayLength ufmt_getDate ufmt_getDecNumChars
+            ufmt_getDouble ufmt_getInt64 ufmt_getLong ufmt_getObject ufmt_getType ufmt_getUChars ufmt_isNumeric ufmt_open ugender_getInstance
+            ugender_getListGender ulocdata_close ulocdata_getCLDRVersion ulocdata_getDelimiter ulocdata_getExemplarSet ulocdata_getLocaleDisplayPattern
+            ulocdata_getLocaleSeparator ulocdata_getMeasurementSystem ulocdata_getNoSubstitute ulocdata_getPaperSize ulocdata_open ulocdata_setNoSubstitute
+            umsg_applyPattern umsg_autoQuoteApostrophe umsg_clone umsg_close umsg_format umsg_getLocale umsg_open umsg_parse umsg_setLocale umsg_toPattern
+            umsg_vformat umsg_vparse unum_applyPattern unum_clone unum_close unum_countAvailable unum_format unum_formatDecimal unum_formatDouble
+            unum_formatDoubleCurrency unum_formatDoubleForFields unum_formatInt64 unum_formatUFormattable unum_getAttribute unum_getAvailable unum_getContext
+            unum_getDoubleAttribute unum_getLocaleByType unum_getSymbol unum_getTextAttribute unum_open unum_parse unum_parseDecimal unum_parseDouble
+            unum_parseDoubleCurrency unum_parseInt64 unum_parseToUFormattable unum_setAttribute unum_setContext unum_setDoubleAttribute unum_setSymbol
+            unum_setTextAttribute unum_toPattern unumsys_close unumsys_getDescription unumsys_getName unumsys_getRadix unumsys_isAlgorithmic unumsys_open
+            unumsys_openAvailableNames unumsys_openByName uplrules_close uplrules_getKeywords uplrules_open uplrules_openForType uplrules_select
+            uregex_appendReplacement uregex_appendReplacementUText uregex_appendTail uregex_appendTailUText uregex_clone uregex_close uregex_end uregex_end64
+            uregex_find uregex_find64 uregex_findNext uregex_flags uregex_getFindProgressCallback uregex_getMatchCallback uregex_getStackLimit uregex_getText
+            uregex_getTimeLimit uregex_getUText uregex_group uregex_groupCount uregex_groupNumberFromCName uregex_groupNumberFromName uregex_groupUText
+            uregex_hasAnchoringBounds uregex_hasTransparentBounds uregex_hitEnd uregex_lookingAt uregex_lookingAt64 uregex_matches uregex_matches64 uregex_open
+            uregex_openC uregex_openUText uregex_pattern uregex_patternUText uregex_refreshUText uregex_regionEnd uregex_regionEnd64 uregex_regionStart
+            uregex_regionStart64 uregex_replaceAll uregex_replaceAllUText uregex_replaceFirst uregex_replaceFirstUText uregex_requireEnd uregex_reset
+            uregex_reset64 uregex_setFindProgressCallback uregex_setMatchCallback uregex_setRegion uregex_setRegion64 uregex_setRegionAndStart
+            uregex_setStackLimit uregex_setText uregex_setTimeLimit uregex_setUText uregex_split uregex_splitUText uregex_start uregex_start64
+            uregex_useAnchoringBounds uregex_useTransparentBounds uregion_areEqual uregion_contains uregion_getAvailable uregion_getContainedRegions
+            uregion_getContainedRegionsOfType uregion_getContainingRegion uregion_getContainingRegionOfType uregion_getNumericCode uregion_getPreferredValues
+            uregion_getRegionCode uregion_getRegionFromCode uregion_getRegionFromNumericCode uregion_getType ureldatefmt_close ureldatefmt_combineDateAndTime
+            ureldatefmt_format ureldatefmt_formatNumeric ureldatefmt_open usearch_close usearch_first usearch_following usearch_getAttribute
+            usearch_getBreakIterator usearch_getCollator usearch_getMatchedLength usearch_getMatchedStart usearch_getMatchedText usearch_getOffset
+            usearch_getPattern usearch_getText usearch_last usearch_next usearch_open usearch_openFromCollator usearch_preceding usearch_previous usearch_reset
+            usearch_setAttribute usearch_setBreakIterator usearch_setCollator usearch_setOffset usearch_setPattern usearch_setText uspoof_areConfusable
+            uspoof_areConfusableUTF8 uspoof_check uspoof_check2 uspoof_check2UTF8 uspoof_checkUTF8 uspoof_clone uspoof_close uspoof_closeCheckResult
+            uspoof_getAllowedChars uspoof_getAllowedLocales uspoof_getCheckResultChecks uspoof_getCheckResultNumerics uspoof_getCheckResultRestrictionLevel
+            uspoof_getChecks uspoof_getInclusionSet uspoof_getRecommendedSet uspoof_getRestrictionLevel uspoof_getSkeleton uspoof_getSkeletonUTF8 uspoof_open
+            uspoof_openCheckResult uspoof_openFromSerialized uspoof_openFromSource uspoof_serialize uspoof_setAllowedChars uspoof_setAllowedLocales
+            uspoof_setChecks uspoof_setRestrictionLevel utmscale_fromInt64 utmscale_getTimeScaleValue utmscale_toInt64 utrans_clone utrans_close
+            utrans_countAvailableIDs utrans_getSourceSet utrans_getUnicodeID utrans_openIDs utrans_openInverse utrans_openU utrans_register utrans_setFilter
+            utrans_toRules utrans_trans utrans_transIncremental utrans_transIncrementalUChars utrans_transUChars utrans_unregisterID IEAssociateThreadWithTab
+            IECancelSaveFile IECreateDirectory IECreateFile IEDeleteFile IEDisassociateThreadWithTab IEFindFirstFile IEGetFileAttributesEx
+            IEGetProtectedModeCookie IEGetWriteableFolderPath IEGetWriteableLowHKCU IEInPrivateFilteringEnabled IEIsInPrivateBrowsing IEIsProtectedModeProcess
+            IEIsProtectedModeURL IELaunchURL IEMoveFileEx IERefreshElevationPolicy IERegCreateKeyEx IERegSetValueEx IERegisterWritableRegistryKey
+            IERegisterWritableRegistryValue IERemoveDirectory IESaveFile IESetProtectedModeCookie IEShowOpenFileDialog IEShowSaveFileDialog
+            IETrackingProtectionEnabled IEUnregisterWritableRegistry KeyCredentialManagerFreeInformation KeyCredentialManagerGetInformation
+            KeyCredentialManagerGetOperationErrorStates KeyCredentialManagerShowUIOperation BuildDisplayTable ChangeIdleRoutine CloseIMsgSession CreateIProp
+            DeinitMapiUtil DeregisterIdleRoutine EnableIdleRoutine FEqualNames FPropCompareProp FPropContainsProp FPropExists FreePadrlist FreeProws FtAddFt
+            FtMulDw FtMulDwDw FtNegFt FtSubFt FtgRegisterIdleRoutine GetAttribIMsgOnIStg GetTnefStreamCodepage HrAddColumns HrAddColumnsEx HrAllocAdviseSink
+            HrDispatchNotifications HrGetOneProp HrIStorageFromStream HrQueryAllRows HrSetOneProp HrThisThreadAdviseSink LPropCompareProp LpValFindProp
+            MAPIDeinitIdle MAPIGetDefaultMalloc MAPIInitIdle MapStorageSCode OpenIMsgOnIStg OpenIMsgSession OpenStreamOnFile OpenTnefStream OpenTnefStreamEx
+            PpropFindProp PropCopyMore RTFSync ScCopyNotifications ScCopyProps ScCountNotifications ScCountProps ScCreateConversationIndex ScDupPropset
+            ScInitMapiUtil ScLocalPathFromUNC ScRelocNotifications ScRelocProps ScUNCFromLocalPath SetAttribIMsgOnIStg SzFindCh SzFindLastCh SzFindSz UFromSz
+            UlAddRef UlPropSize UlRelease WrapCompressedRTFStream WrapStoreEntryID MultinetGetConnectionPerformanceA MultinetGetConnectionPerformanceW
+            WNetAddConnection2A WNetAddConnection2W WNetAddConnection3A WNetAddConnection3W WNetAddConnection4A WNetAddConnection4W WNetAddConnectionA
+            WNetAddConnectionW WNetCancelConnection2A WNetCancelConnection2W WNetCancelConnectionA WNetCancelConnectionW WNetCloseEnum WNetConnectionDialog
+            WNetConnectionDialog1A WNetConnectionDialog1W WNetDisconnectDialog WNetDisconnectDialog1A WNetDisconnectDialog1W WNetEnumResourceA WNetEnumResourceW
+            WNetGetConnectionA WNetGetConnectionW WNetGetLastErrorA WNetGetLastErrorW WNetGetNetworkInformationA WNetGetNetworkInformationW WNetGetProviderNameA
+            WNetGetProviderNameW WNetGetResourceInformationA WNetGetResourceInformationW WNetGetResourceParentA WNetGetResourceParentW WNetGetUniversalNameA
+            WNetGetUniversalNameW WNetGetUserA WNetGetUserW WNetOpenEnumA WNetOpenEnumW WNetSetLastErrorA WNetSetLastErrorW WNetUseConnection4A
+            WNetUseConnection4W WNetUseConnectionA WNetUseConnectionW DRMAcquireAdvisories DRMAcquireIssuanceLicenseTemplate DRMAcquireLicense DRMActivate
+            DRMAddLicense DRMAddRightWithUser DRMAttest DRMCheckSecurity DRMClearAllRights DRMCloseEnvironmentHandle DRMCloseHandle DRMClosePubHandle
+            DRMCloseQueryHandle DRMCloseSession DRMConstructCertificateChain DRMCreateBoundLicense DRMCreateClientSession DRMCreateEnablingBitsDecryptor
+            DRMCreateEnablingBitsEncryptor DRMCreateEnablingPrincipal DRMCreateIssuanceLicense DRMCreateLicenseStorageSession DRMCreateRight DRMCreateUser
+            DRMDecode DRMDeconstructCertificateChain DRMDecrypt DRMDeleteLicense DRMDuplicateEnvironmentHandle DRMDuplicateHandle DRMDuplicatePubHandle
+            DRMDuplicateSession DRMEncode DRMEncrypt DRMEnumerateLicense DRMGetApplicationSpecificData DRMGetBoundLicenseAttribute
+            DRMGetBoundLicenseAttributeCount DRMGetBoundLicenseObject DRMGetBoundLicenseObjectCount DRMGetCertificateChainCount DRMGetClientVersion
+            DRMGetEnvironmentInfo DRMGetInfo DRMGetIntervalTime DRMGetIssuanceLicenseInfo DRMGetIssuanceLicenseTemplate DRMGetMetaData DRMGetNameAndDescription
+            DRMGetOwnerLicense DRMGetProcAddress DRMGetRevocationPoint DRMGetRightExtendedInfo DRMGetRightInfo DRMGetSecurityProvider DRMGetServiceLocation
+            DRMGetSignedIssuanceLicense DRMGetSignedIssuanceLicenseEx DRMGetTime DRMGetUnboundLicenseAttribute DRMGetUnboundLicenseAttributeCount
+            DRMGetUnboundLicenseObject DRMGetUnboundLicenseObjectCount DRMGetUsagePolicy DRMGetUserInfo DRMGetUserRights DRMGetUsers DRMInitEnvironment
+            DRMIsActivated DRMIsWindowProtected DRMLoadLibrary DRMParseUnboundLicense DRMRegisterContent DRMRegisterProtectedWindow DRMRegisterRevocationList
+            DRMRepair DRMSetApplicationSpecificData DRMSetGlobalOptions DRMSetIntervalTime DRMSetMetaData DRMSetNameAndDescription DRMSetRevocationPoint
+            DRMSetUsagePolicy DRMVerify ApplyPatchToFileA ApplyPatchToFileByBuffers ApplyPatchToFileByHandles ApplyPatchToFileByHandlesEx ApplyPatchToFileExA
+            ApplyPatchToFileExW ApplyPatchToFileW GetFilePatchSignatureA GetFilePatchSignatureByBuffer GetFilePatchSignatureByHandle GetFilePatchSignatureW
+            NormalizeFileForPatchSignature TestApplyPatchToFileA TestApplyPatchToFileByBuffers TestApplyPatchToFileByHandles TestApplyPatchToFileW SignError
+            SignerFreeSignerContext SignerSign SignerSignEx SignerSignEx2 SignerSignEx3 SignerTimeStamp SignerTimeStampEx SignerTimeStampEx2 SignerTimeStampEx3
+            GetDispenserManager NdfCancelIncident NdfCloseIncident NdfCreateConnectivityIncident NdfCreateDNSIncident NdfCreateGroupingIncident NdfCreateIncident
+            NdfCreateNetConnectionIncident NdfCreatePnrpIncident NdfCreateSharingIncident NdfCreateWebIncident NdfCreateWebIncidentEx NdfCreateWinSockIncident
+            NdfDiagnoseIncident NdfExecuteDiagnosis NdfGetTraceFile NdfRepairIncident DsAddressToSiteNamesA DsAddressToSiteNamesExA DsAddressToSiteNamesExW
+            DsAddressToSiteNamesW DsDeregisterDnsHostRecordsA DsDeregisterDnsHostRecordsW DsEnumerateDomainTrustsA DsEnumerateDomainTrustsW DsGetDcCloseW
+            DsGetDcNameA DsGetDcNameW DsGetDcNextA DsGetDcNextW DsGetDcOpenA DsGetDcOpenW DsGetDcSiteCoverageA DsGetDcSiteCoverageW DsGetForestTrustInformationW
+            DsGetSiteNameA DsGetSiteNameW DsMergeForestTrustInformationW DsRoleFreeMemory DsRoleGetPrimaryDomainInformation DsValidateSubnetNameA
+            DsValidateSubnetNameW I_NetLogonControl2 NetAccessAdd NetAccessDel NetAccessEnum NetAccessGetInfo NetAccessGetUserPerms NetAccessSetInfo
+            NetAddAlternateComputerName NetAddServiceAccount NetAlertRaise NetAlertRaiseEx NetApiBufferAllocate NetApiBufferFree NetApiBufferReallocate
+            NetApiBufferSize NetAuditClear NetAuditRead NetAuditWrite NetConfigGet NetConfigGetAll NetConfigSet NetCreateProvisioningPackage NetDfsAdd
+            NetDfsAddFtRoot NetDfsAddRootTarget NetDfsAddStdRoot NetDfsEnum NetDfsGetClientInfo NetDfsGetFtContainerSecurity NetDfsGetInfo NetDfsGetSecurity
+            NetDfsGetStdContainerSecurity NetDfsGetSupportedNamespaceVersion NetDfsMove NetDfsRemove NetDfsRemoveFtRoot NetDfsRemoveFtRootForced
+            NetDfsRemoveRootTarget NetDfsRemoveStdRoot NetDfsSetClientInfo NetDfsSetFtContainerSecurity NetDfsSetInfo NetDfsSetSecurity
+            NetDfsSetStdContainerSecurity NetEnumerateComputerNames NetEnumerateServiceAccounts NetErrorLogClear NetErrorLogRead NetErrorLogWrite
+            NetFreeAadJoinInformation NetGetAadJoinInformation NetGetAnyDCName NetGetDCName NetGetDisplayInformationIndex NetGetJoinInformation NetGetJoinableOUs
+            NetGroupAdd NetGroupAddUser NetGroupDel NetGroupDelUser NetGroupEnum NetGroupGetInfo NetGroupGetUsers NetGroupSetInfo NetGroupSetUsers
+            NetIsServiceAccount NetIsServiceAccount2 NetJoinDomain NetLocalGroupAdd NetLocalGroupAddMember NetLocalGroupAddMembers NetLocalGroupDel
+            NetLocalGroupDelMember NetLocalGroupDelMembers NetLocalGroupEnum NetLocalGroupGetInfo NetLocalGroupGetMembers NetLocalGroupSetInfo
+            NetLocalGroupSetMembers NetMessageBufferSend NetMessageNameAdd NetMessageNameDel NetMessageNameEnum NetMessageNameGetInfo NetProvisionComputerAccount
+            NetQueryDisplayInformation NetQueryServiceAccount NetRemoteComputerSupports NetRemoteTOD NetRemoveAlternateComputerName NetRemoveServiceAccount
+            NetRenameMachineInDomain NetReplExportDirAdd NetReplExportDirDel NetReplExportDirEnum NetReplExportDirGetInfo NetReplExportDirLock
+            NetReplExportDirSetInfo NetReplExportDirUnlock NetReplGetInfo NetReplImportDirAdd NetReplImportDirDel NetReplImportDirEnum NetReplImportDirGetInfo
+            NetReplImportDirLock NetReplImportDirUnlock NetReplSetInfo NetRequestOfflineDomainJoin NetRequestProvisioningPackageInstall NetScheduleJobAdd
+            NetScheduleJobDel NetScheduleJobEnum NetScheduleJobGetInfo NetServerComputerNameAdd NetServerComputerNameDel NetServerDiskEnum NetServerEnum
+            NetServerGetInfo NetServerSetInfo NetServerTransportAdd NetServerTransportAddEx NetServerTransportDel NetServerTransportEnum NetServiceControl
+            NetServiceEnum NetServiceGetInfo NetServiceInstall NetSetPrimaryComputerName NetUnjoinDomain NetUseAdd NetUseDel NetUseEnum NetUseGetInfo NetUserAdd
+            NetUserChangePassword NetUserDel NetUserEnum NetUserGetGroups NetUserGetInfo NetUserGetLocalGroups NetUserModalsGet NetUserModalsSet NetUserSetGroups
+            NetUserSetInfo NetValidateName NetValidatePasswordPolicy NetValidatePasswordPolicyFree NetWkstaGetInfo NetWkstaSetInfo NetWkstaTransportAdd
+            NetWkstaTransportDel NetWkstaTransportEnum NetWkstaUserEnum NetWkstaUserGetInfo NetWkstaUserSetInfo NcFreeNetconProperties NcIsValidConnectionName
+            PeerGraphAddRecord PeerGraphClose PeerGraphCloseDirectConnection PeerGraphConnect PeerGraphCreate PeerGraphDelete PeerGraphDeleteRecord
+            PeerGraphEndEnumeration PeerGraphEnumConnections PeerGraphEnumNodes PeerGraphEnumRecords PeerGraphExportDatabase PeerGraphFreeData
+            PeerGraphGetEventData PeerGraphGetItemCount PeerGraphGetNextItem PeerGraphGetNodeInfo PeerGraphGetProperties PeerGraphGetRecord PeerGraphGetStatus
+            PeerGraphImportDatabase PeerGraphListen PeerGraphOpen PeerGraphOpenDirectConnection PeerGraphPeerTimeToUniversalTime PeerGraphRegisterEvent
+            PeerGraphSearchRecords PeerGraphSendData PeerGraphSetNodeAttributes PeerGraphSetPresence PeerGraphSetProperties PeerGraphShutdown PeerGraphStartup
+            PeerGraphUniversalTimeToPeerTime PeerGraphUnregisterEvent PeerGraphUpdateRecord PeerGraphValidateDeferredRecords ClearPropVariantArray
+            InitPropVariantFromBooleanVector InitPropVariantFromBuffer InitPropVariantFromCLSID InitPropVariantFromDoubleVector InitPropVariantFromFileTime
+            InitPropVariantFromFileTimeVector InitPropVariantFromGUIDAsString InitPropVariantFromPropVariantVectorElem InitPropVariantFromResource
+            InitPropVariantFromStrRet InitPropVariantFromStringAsVector InitPropVariantFromStringVector InitPropVariantVectorFromPropVariant
+            InitVariantFromStrRet PSCoerceToCanonicalValue PSCreateAdapterFromPropertyStore PSCreateDelayedMultiplexPropertyStore PSCreateMemoryPropertyStore
+            PSCreateMultiplexPropertyStore PSCreatePropertyChangeArray PSCreatePropertyStoreFromObject PSCreatePropertyStoreFromPropertySetStorage
+            PSCreateSimplePropertyChange PSEnumeratePropertyDescriptions PSFormatForDisplay PSFormatForDisplayAlloc PSFormatPropertyValue
+            PSGetImageReferenceForValue PSGetItemPropertyHandler PSGetItemPropertyHandlerWithCreateObject PSGetNameFromPropertyKey
+            PSGetNamedPropertyFromPropertyStorage PSGetPropertyDescription PSGetPropertyDescriptionByName PSGetPropertyDescriptionListFromString
+            PSGetPropertyFromPropertyStorage PSGetPropertyKeyFromName PSGetPropertySystem PSGetPropertyValue PSLookupPropertyHandlerCLSID PSPropertyBag_Delete
+            PSPropertyBag_ReadBOOL PSPropertyBag_ReadBSTR PSPropertyBag_ReadDWORD PSPropertyBag_ReadGUID PSPropertyBag_ReadInt PSPropertyBag_ReadLONG
+            PSPropertyBag_ReadPOINTL PSPropertyBag_ReadPOINTS PSPropertyBag_ReadPropertyKey PSPropertyBag_ReadRECTL PSPropertyBag_ReadSHORT PSPropertyBag_ReadStr
+            PSPropertyBag_ReadStrAlloc PSPropertyBag_ReadStream PSPropertyBag_ReadType PSPropertyBag_ReadULONGLONG PSPropertyBag_ReadUnknown
+            PSPropertyBag_WriteBOOL PSPropertyBag_WriteBSTR PSPropertyBag_WriteDWORD PSPropertyBag_WriteGUID PSPropertyBag_WriteInt PSPropertyBag_WriteLONG
+            PSPropertyBag_WritePOINTL PSPropertyBag_WritePOINTS PSPropertyBag_WritePropertyKey PSPropertyBag_WriteRECTL PSPropertyBag_WriteSHORT
+            PSPropertyBag_WriteStr PSPropertyBag_WriteStream PSPropertyBag_WriteULONGLONG PSPropertyBag_WriteUnknown PSPropertyKeyFromString
+            PSRefreshPropertySchema PSRegisterPropertySchema PSSetPropertyValue PSStringFromPropertyKey PSUnregisterPropertySchema PropVariantChangeType
+            PropVariantCompareEx PropVariantGetBooleanElem PropVariantGetDoubleElem PropVariantGetElementCount PropVariantGetFileTimeElem
+            PropVariantGetStringElem PropVariantToBSTR PropVariantToBoolean PropVariantToBooleanVector PropVariantToBooleanVectorAlloc
+            PropVariantToBooleanWithDefault PropVariantToBuffer PropVariantToDouble PropVariantToDoubleVector PropVariantToDoubleVectorAlloc
+            PropVariantToDoubleWithDefault PropVariantToFileTime PropVariantToFileTimeVector PropVariantToFileTimeVectorAlloc PropVariantToGUID
+            PropVariantToStrRet PropVariantToString PropVariantToStringAlloc PropVariantToStringVector PropVariantToStringVectorAlloc
+            PropVariantToStringWithDefault PropVariantToVariant PropVariantToWinRTPropertyValue StgDeserializePropVariant StgSerializePropVariant
+            VariantToPropVariant VariantToStrRet WinRTPropertyValueToPropVariant InstallHinfSectionA InstallHinfSectionW SetupAddInstallSectionToDiskSpaceListA
+            SetupAddInstallSectionToDiskSpaceListW SetupAddSectionToDiskSpaceListA SetupAddSectionToDiskSpaceListW SetupAddToDiskSpaceListA
+            SetupAddToDiskSpaceListW SetupAddToSourceListA SetupAddToSourceListW SetupAdjustDiskSpaceListA SetupAdjustDiskSpaceListW SetupBackupErrorA
+            SetupBackupErrorW SetupCancelTemporarySourceList SetupCloseFileQueue SetupCloseInfFile SetupCloseLog SetupCommitFileQueueA SetupCommitFileQueueW
+            SetupConfigureWmiFromInfSectionA SetupConfigureWmiFromInfSectionW SetupCopyErrorA SetupCopyErrorW SetupCopyOEMInfA SetupCopyOEMInfW
+            SetupCreateDiskSpaceListA SetupCreateDiskSpaceListW SetupDecompressOrCopyFileA SetupDecompressOrCopyFileW SetupDefaultQueueCallbackA
+            SetupDefaultQueueCallbackW SetupDeleteErrorA SetupDeleteErrorW SetupDestroyDiskSpaceList SetupDiAskForOEMDisk SetupDiBuildClassInfoList
+            SetupDiBuildClassInfoListExA SetupDiBuildClassInfoListExW SetupDiBuildDriverInfoList SetupDiCallClassInstaller SetupDiCancelDriverInfoSearch
+            SetupDiChangeState SetupDiClassGuidsFromNameA SetupDiClassGuidsFromNameExA SetupDiClassGuidsFromNameExW SetupDiClassGuidsFromNameW
+            SetupDiClassNameFromGuidA SetupDiClassNameFromGuidExA SetupDiClassNameFromGuidExW SetupDiClassNameFromGuidW SetupDiCreateDevRegKeyA
+            SetupDiCreateDevRegKeyW SetupDiCreateDeviceInfoA SetupDiCreateDeviceInfoList SetupDiCreateDeviceInfoListExA SetupDiCreateDeviceInfoListExW
+            SetupDiCreateDeviceInfoW SetupDiCreateDeviceInterfaceA SetupDiCreateDeviceInterfaceRegKeyA SetupDiCreateDeviceInterfaceRegKeyW
+            SetupDiCreateDeviceInterfaceW SetupDiDeleteDevRegKey SetupDiDeleteDeviceInfo SetupDiDeleteDeviceInterfaceData SetupDiDeleteDeviceInterfaceRegKey
+            SetupDiDestroyClassImageList SetupDiDestroyDeviceInfoList SetupDiDestroyDriverInfoList SetupDiDrawMiniIcon SetupDiEnumDeviceInfo
+            SetupDiEnumDeviceInterfaces SetupDiEnumDriverInfoA SetupDiEnumDriverInfoW SetupDiGetActualModelsSectionA SetupDiGetActualModelsSectionW
+            SetupDiGetActualSectionToInstallA SetupDiGetActualSectionToInstallExA SetupDiGetActualSectionToInstallExW SetupDiGetActualSectionToInstallW
+            SetupDiGetClassBitmapIndex SetupDiGetClassDescriptionA SetupDiGetClassDescriptionExA SetupDiGetClassDescriptionExW SetupDiGetClassDescriptionW
+            SetupDiGetClassDevPropertySheetsA SetupDiGetClassDevPropertySheetsW SetupDiGetClassDevsA SetupDiGetClassDevsExA SetupDiGetClassDevsExW
+            SetupDiGetClassDevsW SetupDiGetClassImageIndex SetupDiGetClassImageList SetupDiGetClassImageListExA SetupDiGetClassImageListExW
+            SetupDiGetClassInstallParamsA SetupDiGetClassInstallParamsW SetupDiGetClassPropertyExW SetupDiGetClassPropertyKeys SetupDiGetClassPropertyKeysExW
+            SetupDiGetClassPropertyW SetupDiGetClassRegistryPropertyA SetupDiGetClassRegistryPropertyW SetupDiGetCustomDevicePropertyA
+            SetupDiGetCustomDevicePropertyW SetupDiGetDeviceInfoListClass SetupDiGetDeviceInfoListDetailA SetupDiGetDeviceInfoListDetailW
+            SetupDiGetDeviceInstallParamsA SetupDiGetDeviceInstallParamsW SetupDiGetDeviceInstanceIdA SetupDiGetDeviceInstanceIdW SetupDiGetDeviceInterfaceAlias
+            SetupDiGetDeviceInterfaceDetailA SetupDiGetDeviceInterfaceDetailW SetupDiGetDeviceInterfacePropertyKeys SetupDiGetDeviceInterfacePropertyW
+            SetupDiGetDevicePropertyKeys SetupDiGetDevicePropertyW SetupDiGetDeviceRegistryPropertyA SetupDiGetDeviceRegistryPropertyW
+            SetupDiGetDriverInfoDetailA SetupDiGetDriverInfoDetailW SetupDiGetDriverInstallParamsA SetupDiGetDriverInstallParamsW
+            SetupDiGetHwProfileFriendlyNameA SetupDiGetHwProfileFriendlyNameExA SetupDiGetHwProfileFriendlyNameExW SetupDiGetHwProfileFriendlyNameW
+            SetupDiGetHwProfileList SetupDiGetHwProfileListExA SetupDiGetHwProfileListExW SetupDiGetINFClassA SetupDiGetINFClassW SetupDiGetSelectedDevice
+            SetupDiGetSelectedDriverA SetupDiGetSelectedDriverW SetupDiGetWizardPage SetupDiInstallClassA SetupDiInstallClassExA SetupDiInstallClassExW
+            SetupDiInstallClassW SetupDiInstallDevice SetupDiInstallDeviceInterfaces SetupDiInstallDriverFiles SetupDiLoadClassIcon SetupDiLoadDeviceIcon
+            SetupDiOpenClassRegKey SetupDiOpenClassRegKeyExA SetupDiOpenClassRegKeyExW SetupDiOpenDevRegKey SetupDiOpenDeviceInfoA SetupDiOpenDeviceInfoW
+            SetupDiOpenDeviceInterfaceA SetupDiOpenDeviceInterfaceRegKey SetupDiOpenDeviceInterfaceW SetupDiRegisterCoDeviceInstallers SetupDiRegisterDeviceInfo
+            SetupDiRemoveDevice SetupDiRemoveDeviceInterface SetupDiRestartDevices SetupDiSelectBestCompatDrv SetupDiSelectDevice SetupDiSelectOEMDrv
+            SetupDiSetClassInstallParamsA SetupDiSetClassInstallParamsW SetupDiSetClassPropertyExW SetupDiSetClassPropertyW SetupDiSetClassRegistryPropertyA
+            SetupDiSetClassRegistryPropertyW SetupDiSetDeviceInstallParamsA SetupDiSetDeviceInstallParamsW SetupDiSetDeviceInterfaceDefault
+            SetupDiSetDeviceInterfacePropertyW SetupDiSetDevicePropertyW SetupDiSetDeviceRegistryPropertyA SetupDiSetDeviceRegistryPropertyW
+            SetupDiSetDriverInstallParamsA SetupDiSetDriverInstallParamsW SetupDiSetSelectedDevice SetupDiSetSelectedDriverA SetupDiSetSelectedDriverW
+            SetupDiUnremoveDevice SetupDuplicateDiskSpaceListA SetupDuplicateDiskSpaceListW SetupEnumInfSectionsA SetupEnumInfSectionsW SetupFindFirstLineA
+            SetupFindFirstLineW SetupFindNextLine SetupFindNextMatchLineA SetupFindNextMatchLineW SetupFreeSourceListA SetupFreeSourceListW
+            SetupGetBackupInformationA SetupGetBackupInformationW SetupGetBinaryField SetupGetFieldCount SetupGetFileCompressionInfoA
+            SetupGetFileCompressionInfoExA SetupGetFileCompressionInfoExW SetupGetFileCompressionInfoW SetupGetFileQueueCount SetupGetFileQueueFlags
+            SetupGetInfDriverStoreLocationA SetupGetInfDriverStoreLocationW SetupGetInfFileListA SetupGetInfFileListW SetupGetInfInformationA
+            SetupGetInfInformationW SetupGetInfPublishedNameA SetupGetInfPublishedNameW SetupGetIntField SetupGetLineByIndexA SetupGetLineByIndexW
+            SetupGetLineCountA SetupGetLineCountW SetupGetLineTextA SetupGetLineTextW SetupGetMultiSzFieldA SetupGetMultiSzFieldW SetupGetNonInteractiveMode
+            SetupGetSourceFileLocationA SetupGetSourceFileLocationW SetupGetSourceFileSizeA SetupGetSourceFileSizeW SetupGetSourceInfoA SetupGetSourceInfoW
+            SetupGetStringFieldA SetupGetStringFieldW SetupGetTargetPathA SetupGetTargetPathW SetupGetThreadLogToken SetupInitDefaultQueueCallback
+            SetupInitDefaultQueueCallbackEx SetupInitializeFileLogA SetupInitializeFileLogW SetupInstallFileA SetupInstallFileExA SetupInstallFileExW
+            SetupInstallFileW SetupInstallFilesFromInfSectionA SetupInstallFilesFromInfSectionW SetupInstallFromInfSectionA SetupInstallFromInfSectionW
+            SetupInstallServicesFromInfSectionA SetupInstallServicesFromInfSectionExA SetupInstallServicesFromInfSectionExW SetupInstallServicesFromInfSectionW
+            SetupIterateCabinetA SetupIterateCabinetW SetupLogErrorA SetupLogErrorW SetupLogFileA SetupLogFileW SetupOpenAppendInfFileA SetupOpenAppendInfFileW
+            SetupOpenFileQueue SetupOpenInfFileA SetupOpenInfFileW SetupOpenLog SetupOpenMasterInf SetupPrepareQueueForRestoreA SetupPrepareQueueForRestoreW
+            SetupPromptForDiskA SetupPromptForDiskW SetupPromptReboot SetupQueryDrivesInDiskSpaceListA SetupQueryDrivesInDiskSpaceListW SetupQueryFileLogA
+            SetupQueryFileLogW SetupQueryInfFileInformationA SetupQueryInfFileInformationW SetupQueryInfOriginalFileInformationA
+            SetupQueryInfOriginalFileInformationW SetupQueryInfVersionInformationA SetupQueryInfVersionInformationW SetupQuerySourceListA SetupQuerySourceListW
+            SetupQuerySpaceRequiredOnDriveA SetupQuerySpaceRequiredOnDriveW SetupQueueCopyA SetupQueueCopyIndirectA SetupQueueCopyIndirectW
+            SetupQueueCopySectionA SetupQueueCopySectionW SetupQueueCopyW SetupQueueDefaultCopyA SetupQueueDefaultCopyW SetupQueueDeleteA
+            SetupQueueDeleteSectionA SetupQueueDeleteSectionW SetupQueueDeleteW SetupQueueRenameA SetupQueueRenameSectionA SetupQueueRenameSectionW
+            SetupQueueRenameW SetupRemoveFileLogEntryA SetupRemoveFileLogEntryW SetupRemoveFromDiskSpaceListA SetupRemoveFromDiskSpaceListW
+            SetupRemoveFromSourceListA SetupRemoveFromSourceListW SetupRemoveInstallSectionFromDiskSpaceListA SetupRemoveInstallSectionFromDiskSpaceListW
+            SetupRemoveSectionFromDiskSpaceListA SetupRemoveSectionFromDiskSpaceListW SetupRenameErrorA SetupRenameErrorW SetupScanFileQueueA SetupScanFileQueueW
+            SetupSetDirectoryIdA SetupSetDirectoryIdExA SetupSetDirectoryIdExW SetupSetDirectoryIdW SetupSetFileQueueAlternatePlatformA
+            SetupSetFileQueueAlternatePlatformW SetupSetFileQueueFlags SetupSetNonInteractiveMode SetupSetPlatformPathOverrideA SetupSetPlatformPathOverrideW
+            SetupSetSourceListA SetupSetSourceListW SetupSetThreadLogToken SetupTermDefaultQueueCallback SetupTerminateFileLog SetupUninstallNewlyCopiedInfs
+            SetupUninstallOEMInfA SetupUninstallOEMInfW SetupVerifyInfFileA SetupVerifyInfFileW SetupWriteTextLog SetupWriteTextLogError SetupWriteTextLogInfLine
+            FileIconInit AssocCreateForClasses AssocGetDetailsOfPropKey CDefFolderMenu_Create2 CIDLData_CreateFromIDArray CommandLineToArgvW DAD_AutoScroll
+            DAD_DragEnterEx DAD_DragEnterEx2 DAD_DragLeave DAD_DragMove DAD_SetDragImage DAD_ShowDragImage DoEnvironmentSubstA DoEnvironmentSubstW
+            DragAcceptFiles DragFinish DragQueryFileA DragQueryFileW DragQueryPoint DriveType DuplicateIcon ExtractAssociatedIconA ExtractAssociatedIconExA
+            ExtractAssociatedIconExW ExtractAssociatedIconW ExtractIconA ExtractIconExA ExtractIconExW ExtractIconW FindExecutableA FindExecutableW
+            GetCurrentProcessExplicitAppUserModelID GetFileNameFromBrowse ILAppendID ILClone ILCloneFirst ILCombine ILCreateFromPathA ILCreateFromPathW
+            ILFindChild ILFindLastID ILFree ILGetNext ILGetSize ILIsEqual ILIsParent ILLoadFromStreamEx ILRemoveLastID ILSaveToStream InitNetworkAddressControl
+            IsLFNDriveA IsLFNDriveW IsNetDrive IsUserAnAdmin OpenRegStream PathCleanupSpec PathGetShortPath PathIsExe PathIsSlowA PathIsSlowW PathMakeUniqueName
+            PathQualify PathResolve PathYetAnotherMakeUniqueName PickIconDlg PifMgr_CloseProperties PifMgr_GetProperties PifMgr_OpenProperties
+            PifMgr_SetProperties ReadCabinetState RealDriveType RestartDialog RestartDialogEx SHAddDefaultPropertiesByExt SHAddFromPropSheetExtArray
+            SHAddToRecentDocs SHAlloc SHAppBarMessage SHAssocEnumHandlers SHAssocEnumHandlersForProtocolByApplication SHBindToFolderIDListParent
+            SHBindToFolderIDListParentEx SHBindToObject SHBindToParent SHBrowseForFolderA SHBrowseForFolderW SHCLSIDFromString SHChangeNotification_Lock
+            SHChangeNotification_Unlock SHChangeNotify SHChangeNotifyDeregister SHChangeNotifyRegister SHChangeNotifyRegisterThread SHCloneSpecialIDList
+            SHCoCreateInstance SHCreateAssociationRegistration SHCreateDataObject SHCreateDefaultContextMenu SHCreateDefaultExtractIcon
+            SHCreateDefaultPropertiesOp SHCreateDirectory SHCreateDirectoryExA SHCreateDirectoryExW SHCreateFileExtractIconW SHCreateItemFromIDList
+            SHCreateItemFromParsingName SHCreateItemFromRelativeName SHCreateItemInKnownFolder SHCreateItemWithParent SHCreateProcessAsUserW
+            SHCreatePropSheetExtArray SHCreateQueryCancelAutoPlayMoniker SHCreateShellFolderView SHCreateShellFolderViewEx SHCreateShellItem
+            SHCreateShellItemArray SHCreateShellItemArrayFromDataObject SHCreateShellItemArrayFromIDLists SHCreateShellItemArrayFromShellItem
+            SHCreateStdEnumFmtEtc SHDefExtractIconA SHDefExtractIconW SHDestroyPropSheetExtArray SHDoDragDrop SHEmptyRecycleBinA SHEmptyRecycleBinW
+            SHEnumerateUnreadMailAccountsW SHEvaluateSystemCommandTemplate SHFileOperationA SHFileOperationW SHFindFiles SHFind_InitMenuPopup SHFlushSFCache
+            SHFormatDrive SHFree SHFreeNameMappings SHGetAttributesFromDataObject SHGetDataFromIDListA SHGetDataFromIDListW SHGetDesktopFolder
+            SHGetDiskFreeSpaceExA SHGetDiskFreeSpaceExW SHGetDriveMedia SHGetFileInfoA SHGetFileInfoW SHGetFolderLocation SHGetFolderPathA
+            SHGetFolderPathAndSubDirA SHGetFolderPathAndSubDirW SHGetFolderPathW SHGetIDListFromObject SHGetIconOverlayIndexA SHGetIconOverlayIndexW
+            SHGetImageList SHGetInstanceExplorer SHGetItemFromDataObject SHGetItemFromObject SHGetKnownFolderIDList SHGetKnownFolderItem SHGetKnownFolderPath
+            SHGetLocalizedName SHGetMalloc SHGetNameFromIDList SHGetNewLinkInfoA SHGetNewLinkInfoW SHGetPathFromIDListA SHGetPathFromIDListEx
+            SHGetPathFromIDListW SHGetPropertyStoreForWindow SHGetPropertyStoreFromIDList SHGetPropertyStoreFromParsingName SHGetRealIDL
+            SHGetSetFolderCustomSettings SHGetSetSettings SHGetSettings SHGetSpecialFolderLocation SHGetSpecialFolderPathA SHGetSpecialFolderPathW
+            SHGetStockIconInfo SHGetTemporaryPropertyForItem SHGetUnreadMailCountW SHHandleUpdateImage SHILCreateFromPath SHInvokePrinterCommandA
+            SHInvokePrinterCommandW SHIsFileAvailableOffline SHLimitInputEdit SHLoadInProc SHLoadNonloadedIconOverlayIdentifiers SHMapPIDLToSystemImageListIndex
+            SHMultiFileProperties SHObjectProperties SHOpenFolderAndSelectItems SHOpenPropSheetW SHOpenWithDialog SHParseDisplayName SHPathPrepareForWriteA
+            SHPathPrepareForWriteW SHPropStgCreate SHPropStgReadMultiple SHPropStgWriteMultiple SHQueryRecycleBinA SHQueryRecycleBinW
+            SHQueryUserNotificationState SHRemoveLocalizedName SHReplaceFromPropSheetExtArray SHResolveLibrary SHRestricted SHSetDefaultProperties
+            SHSetFolderPathA SHSetFolderPathW SHSetInstanceExplorer SHSetKnownFolderPath SHSetLocalizedName SHSetTemporaryPropertyForItem SHSetUnreadMailCountW
+            SHShellFolderView_Message SHShowManageLibraryUI SHSimpleIDListFromPath SHStartNetConnectionDialogW SHTestTokenMembership SHUpdateImageA
+            SHUpdateImageW SHValidateUNC SetCurrentProcessExplicitAppUserModelID ShellAboutA ShellAboutW ShellExecuteA ShellExecuteExA ShellExecuteExW
+            ShellExecuteW Shell_GetCachedImageIndex Shell_GetCachedImageIndexA Shell_GetCachedImageIndexW Shell_GetImageLists Shell_MergeMenus Shell_NotifyIconA
+            Shell_NotifyIconGetRect Shell_NotifyIconW SignalFileOpen StgMakeUniqueName Win32DeleteFile WriteCabinetState SLAcquireGenuineTicket SLActivateProduct
+            SLGetReferralInformation SLGetServerStatus SnmpSvcGetUptime SnmpSvcSetLogLevel SnmpSvcSetLogType SnmpUtilAsnAnyCpy SnmpUtilAsnAnyFree
+            SnmpUtilDbgPrint SnmpUtilIdsToA SnmpUtilMemAlloc SnmpUtilMemFree SnmpUtilMemReAlloc SnmpUtilOctetsCmp SnmpUtilOctetsCpy SnmpUtilOctetsFree
+            SnmpUtilOctetsNCmp SnmpUtilOidAppend SnmpUtilOidCmp SnmpUtilOidCpy SnmpUtilOidFree SnmpUtilOidNCmp SnmpUtilOidToA SnmpUtilPrintAsnAny
+            SnmpUtilPrintOid SnmpUtilVarBindCpy SnmpUtilVarBindFree SnmpUtilVarBindListCpy SnmpUtilVarBindListFree SrpCloseThreadNetworkContext
+            SrpCreateThreadNetworkContext SrpDisablePermissiveModeFileEncryption SrpDoesPolicyAllowAppExecution SrpEnablePermissiveModeFileEncryption
+            SrpGetEnterpriseIds SrpGetEnterprisePolicy SrpHostingInitialize SrpHostingTerminate SrpIsAllowed SrpIsTokenService SrpSetTokenEnterpriseId
+            TokenBindingDeleteAllBindings TokenBindingDeleteBinding TokenBindingGenerateBinding TokenBindingGenerateID TokenBindingGenerateIDForUri
+            TokenBindingGenerateMessage TokenBindingGetHighestSupportedVersion TokenBindingGetKeyTypesClient TokenBindingGetKeyTypesServer
+            TokenBindingVerifyMessage AddVirtualDiskParent ApplySnapshotVhdSet AttachVirtualDisk BreakMirrorVirtualDisk CompactVirtualDisk
+            CompleteForkVirtualDisk CreateVirtualDisk DeleteSnapshotVhdSet DeleteVirtualDiskMetadata DetachVirtualDisk EnumerateVirtualDiskMetadata
+            ExpandVirtualDisk ForkVirtualDisk GetAllAttachedVirtualDiskPhysicalPaths GetStorageDependencyInformation GetVirtualDiskInformation
+            GetVirtualDiskMetadata GetVirtualDiskOperationProgress GetVirtualDiskPhysicalPath MergeVirtualDisk MirrorVirtualDisk ModifyVhdSet OpenVirtualDisk
+            QueryChangesVirtualDisk RawSCSIVirtualDisk ResizeVirtualDisk SetVirtualDiskInformation SetVirtualDiskMetadata TakeSnapshotVhdSet
+            CreateVssBackupComponentsInternal CreateVssExamineWriterMetadataInternal CreateVssExpressWriterInternal GetProviderMgmtInterfaceInternal
+            IsVolumeSnapshottedInternal ShouldBlockRevertInternal VssFreeSnapshotPropertiesInternal WdsCliAuthorizeSession WdsCliCancelTransfer WdsCliClose
+            WdsCliCreateSession WdsCliFindFirstImage WdsCliFindNextImage WdsCliFreeStringArray WdsCliGetDriverQueryXml WdsCliGetEnumerationFlags
+            WdsCliGetImageArchitecture WdsCliGetImageDescription WdsCliGetImageFiles WdsCliGetImageGroup WdsCliGetImageHalName WdsCliGetImageHandleFromFindHandle
+            WdsCliGetImageHandleFromTransferHandle WdsCliGetImageIndex WdsCliGetImageLanguage WdsCliGetImageLanguages WdsCliGetImageLastModifiedTime
+            WdsCliGetImageName WdsCliGetImageNamespace WdsCliGetImageParameter WdsCliGetImagePath WdsCliGetImageSize WdsCliGetImageType WdsCliGetImageVersion
+            WdsCliGetTransferSize WdsCliInitializeLog WdsCliLog WdsCliObtainDriverPackages WdsCliObtainDriverPackagesEx WdsCliRegisterTrace
+            WdsCliSetTransferBufferSize WdsCliTransferFile WdsCliTransferImage WdsCliWaitForTransfer MLCreateOperatorRegistry FaxAbort FaxAccessCheck FaxClose
+            FaxCompleteJobParamsA FaxCompleteJobParamsW FaxConnectFaxServerA FaxConnectFaxServerW FaxEnableRoutingMethodA FaxEnableRoutingMethodW
+            FaxEnumGlobalRoutingInfoA FaxEnumGlobalRoutingInfoW FaxEnumJobsA FaxEnumJobsW FaxEnumPortsA FaxEnumPortsW FaxEnumRoutingMethodsA
+            FaxEnumRoutingMethodsW FaxFreeBuffer FaxGetConfigurationA FaxGetConfigurationW FaxGetDeviceStatusA FaxGetDeviceStatusW FaxGetJobA FaxGetJobW
+            FaxGetLoggingCategoriesA FaxGetLoggingCategoriesW FaxGetPageData FaxGetPortA FaxGetPortW FaxGetRoutingInfoA FaxGetRoutingInfoW
+            FaxInitializeEventQueue FaxOpenPort FaxPrintCoverPageA FaxPrintCoverPageW FaxRegisterRoutingExtensionW FaxRegisterServiceProviderW FaxSendDocumentA
+            FaxSendDocumentForBroadcastA FaxSendDocumentForBroadcastW FaxSendDocumentW FaxSetConfigurationA FaxSetConfigurationW FaxSetGlobalRoutingInfoA
+            FaxSetGlobalRoutingInfoW FaxSetJobA FaxSetJobW FaxSetLoggingCategoriesA FaxSetLoggingCategoriesW FaxSetPortA FaxSetPortW FaxSetRoutingInfoA
+            FaxSetRoutingInfoW FaxStartPrintJobA FaxStartPrintJobW FaxUnregisterServiceProviderW WHvAcceptPartitionMigration WHvAdviseGpaRange
+            WHvAllocateVpciResource WHvCancelPartitionMigration WHvCancelRunVirtualProcessor WHvCompletePartitionMigration WHvCreateNotificationPort
+            WHvCreatePartition WHvCreateTrigger WHvCreateVirtualProcessor WHvCreateVirtualProcessor2 WHvCreateVpciDevice WHvDeleteNotificationPort
+            WHvDeletePartition WHvDeleteTrigger WHvDeleteVirtualProcessor WHvDeleteVpciDevice WHvGetCapability WHvGetInterruptTargetVpSet WHvGetPartitionCounters
+            WHvGetPartitionProperty WHvGetVirtualProcessorCounters WHvGetVirtualProcessorCpuidOutput WHvGetVirtualProcessorInterruptControllerState
+            WHvGetVirtualProcessorInterruptControllerState2 WHvGetVirtualProcessorRegisters WHvGetVirtualProcessorState WHvGetVirtualProcessorXsaveState
+            WHvGetVpciDeviceInterruptTarget WHvGetVpciDeviceNotification WHvGetVpciDeviceProperty WHvMapGpaRange WHvMapGpaRange2 WHvMapVpciDeviceInterrupt
+            WHvMapVpciDeviceMmioRanges WHvPostVirtualProcessorSynicMessage WHvQueryGpaRangeDirtyBitmap WHvReadGpaRange WHvReadVpciDeviceRegister
+            WHvRegisterPartitionDoorbellEvent WHvRequestInterrupt WHvRequestVpciDeviceInterrupt WHvResetPartition WHvResumePartitionTime
+            WHvRetargetVpciDeviceInterrupt WHvRunVirtualProcessor WHvSetNotificationPortProperty WHvSetPartitionProperty
+            WHvSetVirtualProcessorInterruptControllerState WHvSetVirtualProcessorInterruptControllerState2 WHvSetVirtualProcessorRegisters
+            WHvSetVirtualProcessorState WHvSetVirtualProcessorXsaveState WHvSetVpciDevicePowerState WHvSetupPartition WHvSignalVirtualProcessorSynicEvent
+            WHvStartPartitionMigration WHvSuspendPartitionTime WHvTranslateGva WHvUnmapGpaRange WHvUnmapVpciDeviceInterrupt WHvUnmapVpciDeviceMmioRanges
+            WHvUnregisterPartitionDoorbellEvent WHvUpdateTriggerParameters WHvWriteGpaRange WHvWriteVpciDeviceRegister WinMLCreateRuntime
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
