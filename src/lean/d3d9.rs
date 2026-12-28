@@ -37,6 +37,22 @@ fn attribute(rng: &mut crate::rng::Sample64) -> i64 {
 }
 /// a binary64 rounded to binary32 (exact for these: on the 1/256 and 1/2^24 grids)
 fn to_f32(x: f64) -> f32 {
+    let b = x.to_bits();
+    let sign = if b >> 63 == 0 { 0 } else { 0x8000_0000 };
+    if b & 0x7fff_ffff_ffff_ffff == 0 {
+        return f32::from_bits(sign);
+    }
+    let exponent = (b >> 52) & 0x7ff;
+    let fraction = b & 0x000f_ffff_ffff_ffff;
+    // An exact normal binary32 has a binary64 exponent in 897..=1150,
+    // and no bits below its 23-bit fraction. Repack those values directly.
+    if (897..=1150).contains(&exponent) && fraction & 0x1fff_ffff == 0 {
+        let word = (exponent.wrapping_sub(896) << 23) | (fraction >> 29);
+        if let Ok(word) = u32::try_from(word) {
+            return f32::from_bits(sign | word);
+        }
+    }
+    // Keep the original rounding for all other binary64 values.
     format!("{x:.1100e}").parse().unwrap_or(0.0)
 }
 fn bits32(a: &[i64], i: usize) -> Option<f32> {
@@ -1212,4 +1228,31 @@ fn byte64(k: i64) -> f64 {
 /// the f32 of 32 bits, as f64
 fn f32w(x: i64) -> f64 {
     u32::try_from(x).map(|b| f64::from(f32::from_bits(b))).unwrap_or(0.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_f32;
+
+    #[test]
+    fn exact_f32_words_and_decimal_fallback() {
+        for sign in [0, 0x8000_0000] {
+            for word in [0, 1, 0x007f_ffff, 0x0080_0000, 0x0080_0001, 0x3f80_0000, 0x3f80_0001, 0x7f7f_ffff] {
+                let w = sign | word;
+                assert_eq!(to_f32(f64::from(f32::from_bits(w))).to_bits(), w);
+            }
+        }
+        for sign in [0, 0x8000_0000_0000_0000] {
+            for word in [
+                1, 0x0010_0000_0000_0000, 0x3690_0000_0000_0000,
+                0x380f_ffff_ffff_ffff, 0x3ff0_0000_1000_0000, 0x3ff0_0000_1000_0001,
+                0x47ef_ffff_f000_0000, 0x7fef_ffff_ffff_ffff,
+                0x7ff0_0000_0000_0000, 0x7ff8_0000_0000_0001,
+            ] {
+                let x = f64::from_bits(sign | word);
+                let expected: f32 = format!("{x:.1100e}").parse().unwrap_or(0.0);
+                assert_eq!(to_f32(x).to_bits(), expected.to_bits());
+            }
+        }
+    }
 }
