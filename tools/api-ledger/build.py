@@ -73,6 +73,17 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_msmq_api.rs": {
+        "msmq_surface_is_genuinely_absent_on_this_machine": """
+            MQADsPathToFormatName MQBeginTransaction MQCloseCursor MQCloseQueue MQCreateCursor
+            MQCreateQueue MQDeleteQueue MQFreeMemory MQFreeSecurityContext MQGetMachineProperties
+            MQGetOverlappedResult MQGetPrivateComputerInformation MQGetQueueProperties MQGetQueueSecurity MQGetSecurityContext
+            MQGetSecurityContextEx MQHandleToFormatName MQInstanceToFormatName MQLocateBegin MQLocateEnd
+            MQLocateNext MQMarkMessageRejected MQMgmtAction MQMgmtGetInfo MQMoveMessage
+            MQOpenQueue MQPathNameToFormatName MQPurgeQueue MQReceiveMessage MQReceiveMessageByLookupId
+            MQRegisterCertificate MQSendMessage MQSetQueueProperties MQSetQueueSecurity
+        """,
+    },
     "tests/windows_credentials_api.rs": {
         "cred_domain_target_info_and_sso_surface": """
             CredGetTargetInfoA CredGetTargetInfoW CredReadDomainCredentialsA CredReadDomainCredentialsW CredUICmdLinePromptForCredentialsA
