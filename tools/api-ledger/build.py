@@ -67,7 +67,9 @@ RUNNER = {
 NATIVE_API_TESTS = {
     "tests/windows_media_reference_clock_api.rs": {
         "reference_clock_time_and_advisories_execute": """
-            GetTime AdviseTime AdvisePeriodic Unadvise GetDefaultTimerResolution SetDefaultTimerResolution
+            IReferenceClock_GetTime IReferenceClock_AdviseTime IReferenceClock_AdvisePeriodic
+            IReferenceClock_Unadvise IReferenceClockTimerControl_GetDefaultTimerResolution
+            IReferenceClockTimerControl_SetDefaultTimerResolution
         """,
     },
     "tests/windows_media_timer_api.rs": {
