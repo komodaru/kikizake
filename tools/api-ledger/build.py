@@ -971,6 +971,392 @@ NATIVE_API_TESTS = {
             WriteConsoleInputVDMA WriteConsoleInputVDMW
         """,
     },
+    "tests/windows_globalization_api.rs": {
+        "globalization_icu_break_search_and_transliteration_surface": """
+            u_stringHasBinaryProperty ubrk_close ubrk_countAvailable ubrk_current
+            ubrk_first ubrk_following ubrk_getAvailable ubrk_getBinaryRules
+            ubrk_getLocaleByType ubrk_getRuleStatus ubrk_getRuleStatusVec ubrk_isBoundary
+            ubrk_last ubrk_next ubrk_open ubrk_openBinaryRules
+            ubrk_openRules ubrk_preceding ubrk_previous ubrk_refreshUText
+            ubrk_safeClone ubrk_setText ubrk_setUText uenum_openCharStringsEnumeration
+            uenum_openUCharStringsEnumeration uenum_reset uenum_unext usearch_close
+            usearch_first usearch_following usearch_getAttribute usearch_getBreakIterator
+            usearch_getCollator usearch_getMatchedLength usearch_getMatchedStart usearch_getMatchedText
+            usearch_getOffset usearch_getPattern usearch_getText usearch_last
+            usearch_next usearch_open usearch_openFromCollator usearch_preceding
+            usearch_previous usearch_reset usearch_setAttribute usearch_setCollator
+            usearch_setOffset usearch_setPattern usearch_setText usprep_close
+            usprep_open usprep_openByType usprep_prepare utrans_clone
+            utrans_close utrans_countAvailableIDs utrans_getSourceSet utrans_getUnicodeID
+            utrans_openIDs utrans_openInverse utrans_openU utrans_register
+            utrans_setFilter utrans_toRules utrans_trans utrans_transIncremental
+            utrans_transIncrementalUChars utrans_transUChars utrans_unregisterID
+        """,
+        "globalization_icu_calendar_and_dateformat_surface": """
+            ucal_add ucal_clear ucal_clearField ucal_clone
+            ucal_close ucal_countAvailable ucal_get ucal_getAttribute
+            ucal_getAvailable ucal_getCanonicalTimeZoneID ucal_getDSTSavings ucal_getDayOfWeekType
+            ucal_getDefaultTimeZone ucal_getFieldDifference ucal_getGregorianChange ucal_getHostTimeZone
+            ucal_getKeywordValuesForLocale ucal_getLimit ucal_getMillis ucal_getNow
+            ucal_getTZDataVersion ucal_getTimeZoneDisplayName ucal_getTimeZoneID ucal_getTimeZoneIDForWindowsID
+            ucal_getType ucal_getWeekendTransition ucal_getWindowsTimeZoneID ucal_inDaylightTime
+            ucal_isSet ucal_isWeekend ucal_open ucal_openCountryTimeZones
+            ucal_openTimeZoneIDEnumeration ucal_openTimeZones ucal_roll ucal_set
+            ucal_setAttribute ucal_setDate ucal_setDateTime ucal_setGregorianChange
+            ucal_setMillis ucal_setTimeZone udat_applyPattern udat_close
+            udat_countAvailable udat_countSymbols udat_format udat_formatCalendar
+            udat_get2DigitYearStart udat_getAvailable udat_getCalendar udat_getNumberFormat
+            udat_getSymbols udat_isLenient udat_open udat_parse
+            udat_parseCalendar udat_set2DigitYearStart udat_setLenient udat_toCalendarDateField
+            udat_toPattern
+        """,
+        "globalization_icu_calendar_remainder_and_interval_relative_formatting": """
+            ucal_equivalentTo ucal_getLocaleByType ucal_getTimeZoneTransitionDate ucal_setDefaultTimeZone
+            ucnv_clone udat_adoptNumberFormat udat_adoptNumberFormatForFields udat_clone
+            udat_formatCalendarForFields udat_formatForFields udat_getBooleanAttribute udat_getContext
+            udat_getLocaleByType udat_setBooleanAttribute udat_setCalendar udat_setContext
+            udat_setSymbols udtitvfmt_close udtitvfmt_closeResult udtitvfmt_open
+            udtitvfmt_openResult udtitvfmt_resultAsValue ureldatefmt_close ureldatefmt_closeResult
+            ureldatefmt_combineDateAndTime ureldatefmt_format ureldatefmt_formatNumeric ureldatefmt_formatNumericToResult
+            ureldatefmt_formatToResult ureldatefmt_open ureldatefmt_openResult ureldatefmt_resultAsValue
+        """,
+        "globalization_icu_casemap_pluralrules_gender_and_formattable": """
+            ucasemap_close ucasemap_getBreakIterator ucasemap_getLocale ucasemap_getOptions
+            ucasemap_open ucasemap_setBreakIterator ucasemap_setLocale ucasemap_setOptions
+            ucasemap_toTitle ucasemap_utf8FoldCase ucasemap_utf8ToLower ucasemap_utf8ToTitle
+            ucasemap_utf8ToUpper ucfpos_close ucfpos_open ufmt_close
+            ufmt_getArrayItemByIndex ufmt_getArrayLength ufmt_getDate ufmt_getDecNumChars
+            ufmt_getDouble ufmt_getInt64 ufmt_getLong ufmt_getObject
+            ufmt_getType ufmt_getUChars ufmt_isNumeric ufmt_open
+            ufmtval_getString ufmtval_nextPosition ugender_getInstance ugender_getListGender
+            uplrules_close uplrules_getKeywords uplrules_open uplrules_openForType
+            uplrules_select
+        """,
+        "globalization_icu_collation_surface": """
+            ucol_clone ucol_cloneBinary ucol_close ucol_countAvailable
+            ucol_getAttribute ucol_getAvailable ucol_getBound ucol_getContractionsAndExpansions
+            ucol_getDisplayName ucol_getEquivalentReorderCodes ucol_getFunctionalEquivalent ucol_getKeywordValues
+            ucol_getKeywordValuesForLocale ucol_getLocaleByType ucol_getReorderCodes ucol_getRules
+            ucol_getRulesEx ucol_getSortKey ucol_getStrength ucol_getTailoredSet
+            ucol_getVariableTop ucol_getVersion ucol_mergeSortkeys ucol_open
+            ucol_openAvailableLocales ucol_openRules ucol_safeClone ucol_setAttribute
+            ucol_setReorderCodes ucol_setStrength ucol_strcoll ucol_strcollUTF8
+        """,
+        "globalization_icu_converter_and_collation_mopup": """
+            ucnv_getDisplayName ucnv_getFromUCallBack ucnv_getInvalidUChars ucnv_getToUCallBack
+            ucnv_getUnicodeSet ucnv_isAmbiguous ucnv_openPackage ucnv_openStandardNames
+            ucnv_safeClone ucnv_setSubstString ucnvsel_openFromSerialized ucol_setText
+            ucol_strcollIter ucol_tertiaryOrder udat_getNumberFormatForField udat_setNumberFormat
+        """,
+        "globalization_icu_converter_extended_and_collation_extended_surface": """
+            UCNV_FROM_U_CALLBACK_ESCAPE UCNV_FROM_U_CALLBACK_SKIP UCNV_FROM_U_CALLBACK_STOP UCNV_FROM_U_CALLBACK_SUBSTITUTE
+            UCNV_TO_U_CALLBACK_ESCAPE UCNV_TO_U_CALLBACK_SKIP UCNV_TO_U_CALLBACK_STOP UCNV_TO_U_CALLBACK_SUBSTITUTE
+            u_strCompareIter ubidi_setClassCallback ucnv_cbFromUWriteBytes ucnv_cbFromUWriteSub
+            ucnv_cbFromUWriteUChars ucnv_cbToUWriteSub ucnv_cbToUWriteUChars ucnv_compareNames
+            ucnv_detectUnicodeSignature ucnv_flushCache ucnv_fromAlgorithmic ucnv_fromUChars
+            ucnv_getCanonicalName ucnv_setFromUCallBack ucnv_setToUCallBack ucnv_toAlgorithmic
+            ucnv_toUChars ucol_closeElements ucol_equal ucol_getKeywords
+            ucol_getMaxExpansion ucol_getMaxVariable ucol_getOffset ucol_getUCAVersion
+            ucol_greater ucol_greaterOrEqual ucol_keyHashCode ucol_next
+            ucol_nextSortKeyPart ucol_openBinary ucol_openElements ucol_previous
+            ucol_primaryOrder ucol_reset ucol_secondaryOrder ucol_setMaxVariable
+            ucol_setOffset unorm2_getInstance uregex_find64 uregex_groupNumberFromCName
+            uregex_groupNumberFromName uregex_openUText uregex_reset64 ures_getBinary
+            ures_getInt ures_getIntVector ures_getUInt ures_getUTF8String
+            ures_getUTF8StringByIndex ures_getUTF8StringByKey usearch_setBreakIterator uset_applyPattern
+            uset_containsAllCodePoints uspoof_getAllowedLocales
+        """,
+        "globalization_icu_converter_surface": """
+            ucnv_close ucnv_convert ucnv_convertEx ucnv_countAliases
+            ucnv_countAvailable ucnv_countStandards ucnv_fixFileSeparator ucnv_fromUCountPending
+            ucnv_fromUnicode ucnv_getAlias ucnv_getAliases ucnv_getAvailableName
+            ucnv_getCCSID ucnv_getDefaultName ucnv_getInvalidChars ucnv_getMaxCharSize
+            ucnv_getMinCharSize ucnv_getName ucnv_getNextUChar ucnv_getPlatform
+            ucnv_getStandard ucnv_getStandardName ucnv_getStarters ucnv_getSubstChars
+            ucnv_getType ucnv_isFixedWidth ucnv_open ucnv_openAllNames
+            ucnv_openCCSID ucnv_openU ucnv_reset ucnv_resetFromUnicode
+            ucnv_resetToUnicode ucnv_setDefaultName ucnv_setFallback ucnv_setSubstChars
+            ucnv_toUCountPending ucnv_toUnicode ucnv_usesFallback ucnvsel_close
+            ucnvsel_open ucnvsel_selectForString ucnvsel_selectForUTF8 ucnvsel_serialize
+            uenum_close uenum_count uenum_next
+        """,
+        "globalization_icu_datetime_pattern_generator_and_field_positions": """
+            ucfpos_constrainCategory ucfpos_constrainField ucfpos_getCategory ucfpos_getField
+            ucfpos_getIndexes ucfpos_getInt64IterationContext ucfpos_matchesField ucfpos_reset
+            ucfpos_setInt64IterationContext ucfpos_setState udatpg_addPattern udatpg_clone
+            udatpg_close udatpg_getAppendItemFormat udatpg_getAppendItemName udatpg_getBaseSkeleton
+            udatpg_getBestPattern udatpg_getBestPatternWithOptions udatpg_getDateTimeFormat udatpg_getDecimal
+            udatpg_getFieldDisplayName udatpg_getPatternForSkeleton udatpg_getSkeleton udatpg_open
+            udatpg_openBaseSkeletons udatpg_openEmpty udatpg_openSkeletons udatpg_replaceFieldTypes
+            udatpg_replaceFieldTypesWithOptions udatpg_setAppendItemFormat udatpg_setAppendItemName udatpg_setDateTimeFormat
+            udatpg_setDecimal
+        """,
+        "globalization_icu_fluent_number_and_range_surface": """
+            ufieldpositer_close ufieldpositer_next ufieldpositer_open unum_formatDoubleForFields
+            unum_formatUFormattable unum_parseToUFormattable unumf_close unumf_closeResult
+            unumf_formatDecimal unumf_formatDouble unumf_formatInt unumf_openForSkeletonAndLocale
+            unumf_openForSkeletonAndLocaleWithError unumf_openResult unumf_resultAsValue unumf_resultGetAllFieldPositions
+            unumf_resultNextFieldPosition unumf_resultToString
+        """,
+        "globalization_icu_locale_displaynames_and_regions": """
+            uldn_close uldn_getContext uldn_getDialectHandling uldn_getLocale
+            uldn_keyDisplayName uldn_keyValueDisplayName uldn_languageDisplayName uldn_localeDisplayName
+            uldn_open uldn_openForContext uldn_regionDisplayName uldn_scriptCodeDisplayName
+            uldn_scriptDisplayName uldn_variantDisplayName uloc_acceptLanguage uloc_acceptLanguageFromHTTP
+            uloc_addLikelySubtags uloc_canonicalize uloc_countAvailable uloc_forLanguageTag
+            uloc_getAvailable uloc_getBaseName uloc_getCharacterOrientation uloc_getCountry
+            uloc_getDefault uloc_getDisplayCountry uloc_getDisplayKeyword uloc_getDisplayKeywordValue
+            uloc_getDisplayLanguage uloc_getDisplayName uloc_getDisplayScript uloc_getDisplayVariant
+            uloc_getISO3Country uloc_getISO3Language uloc_getISOCountries uloc_getISOLanguages
+            uloc_getKeywordValue uloc_getLCID uloc_getLanguage uloc_getLineOrientation
+            uloc_getLocaleForLCID uloc_getName uloc_getParent uloc_getScript
+            uloc_getVariant uloc_isRightToLeft uloc_minimizeSubtags uloc_openAvailableByType
+            uloc_openKeywords uloc_setDefault uloc_setKeywordValue uloc_toLanguageTag
+            uloc_toLegacyKey uloc_toLegacyType uloc_toUnicodeLocaleKey uloc_toUnicodeLocaleType
+            uregion_areEqual uregion_contains uregion_getAvailable uregion_getContainedRegions
+            uregion_getContainedRegionsOfType uregion_getContainingRegion uregion_getContainingRegionOfType uregion_getNumericCode
+            uregion_getPreferredValues uregion_getRegionCode uregion_getRegionFromCode uregion_getRegionFromNumericCode
+            uregion_getType
+        """,
+        "globalization_icu_message_catalog_properties_and_timescales": """
+            u_UCharsToChars u_austrcpy u_austrncpy u_catclose
+            u_catgets u_catopen u_forDigit u_formatMessage
+            u_formatMessageWithError u_getBinaryPropertySet u_getDataVersion u_getFC_NFKC_Closure
+            u_getIntPropertyMap u_getUnicodeVersion u_parseMessage u_shapeArabic
+            u_uastrcpy u_uastrncpy u_versionFromUString u_vformatMessage
+            u_vparseMessage ucpmap_get ucpmap_getRange uiter_current32
+            uiter_getState uiter_next32 uiter_previous32 uiter_setState
+            uiter_setString uiter_setUTF16BE uiter_setUTF8 umsg_applyPattern
+            umsg_autoQuoteApostrophe umsg_clone umsg_close umsg_format
+            umsg_getLocale umsg_open umsg_parse umsg_setLocale
+            umsg_toPattern utmscale_fromInt64 utmscale_getTimeScaleValue utmscale_toInt64
+        """,
+        "globalization_icu_normalization_and_bidi_surface": """
+            ubidi_close ubidi_countParagraphs ubidi_countRuns ubidi_getBaseDirection
+            ubidi_getClassCallback ubidi_getCustomizedClass ubidi_getDirection ubidi_getLength
+            ubidi_getLevelAt ubidi_getLevels ubidi_getLogicalIndex ubidi_getLogicalMap
+            ubidi_getLogicalRun ubidi_getParaLevel ubidi_getParagraph ubidi_getParagraphByIndex
+            ubidi_getProcessedLength ubidi_getReorderingMode ubidi_getReorderingOptions ubidi_getResultLength
+            ubidi_getText ubidi_getVisualIndex ubidi_getVisualMap ubidi_getVisualRun
+            ubidi_invertMap ubidi_isInverse ubidi_isOrderParagraphsLTR ubidi_open
+            ubidi_openSized ubidi_orderParagraphsLTR ubidi_reorderLogical ubidi_reorderVisual
+            ubidi_setContext ubidi_setInverse ubidi_setLine ubidi_setPara
+            ubidi_setReorderingMode ubidi_setReorderingOptions ubidi_writeReordered ubidi_writeReverse
+            ubiditransform_close ubiditransform_open ubiditransform_transform unorm2_append
+            unorm2_close unorm2_composePair unorm2_getCombiningClass unorm2_getDecomposition
+            unorm2_getNFCInstance unorm2_getNFDInstance unorm2_getNFKCCasefoldInstance unorm2_getNFKCInstance
+            unorm2_getNFKDInstance unorm2_getRawDecomposition unorm2_hasBoundaryAfter unorm2_hasBoundaryBefore
+            unorm2_isInert unorm2_isNormalized unorm2_normalize unorm2_normalizeSecondAndAppend
+            unorm2_openFiltered unorm2_quickCheck unorm2_spanQuickCheckYes unorm_compare
+            uset_complement uset_complementAll uset_complementAllCodePoints uset_complementRange
+            uset_complementString uset_getRangeCount uset_hasStrings uset_open
+            uset_remove uset_removeAll uset_removeAllCodePoints uset_retain
+            uset_retainAll uset_retainAllCodePoints uset_retainString
+        """,
+        "globalization_icu_number_format_surface": """
+            ucurr_countCurrencies ucurr_forLocale ucurr_forLocaleAndDate ucurr_getDefaultFractionDigits
+            ucurr_getDefaultFractionDigitsForUsage ucurr_getKeywordValuesForLocale ucurr_getName ucurr_getNumericCode
+            ucurr_getPluralName ucurr_getRoundingIncrement ucurr_getRoundingIncrementForUsage ucurr_isAvailable
+            ucurr_openISOCurrencies ucurr_register ucurr_unregister unum_applyPattern
+            unum_clone unum_close unum_countAvailable unum_format
+            unum_formatDecimal unum_formatDouble unum_formatDoubleCurrency unum_formatInt64
+            unum_getAttribute unum_getAvailable unum_getContext unum_getDoubleAttribute
+            unum_getLocaleByType unum_getSymbol unum_getTextAttribute unum_open
+            unum_parse unum_parseDecimal unum_parseDouble unum_parseDoubleCurrency
+            unum_parseInt64 unum_setAttribute unum_setContext unum_setDoubleAttribute
+            unum_setSymbol unum_setTextAttribute unum_toPattern unumf_resultToDecimalNumber
+            unumrf_close unumrf_closeResult unumrf_formatDecimalRange unumrf_formatDoubleRange
+            unumrf_openForSkeletonWithCollapseAndIdentityFallback unumrf_openResult unumrf_resultAsValue unumrf_resultGetFirstDecimalNumber
+            unumrf_resultGetIdentityResult unumrf_resultGetSecondDecimalNumber unumsys_close unumsys_getDescription
+            unumsys_getName unumsys_getRadix unumsys_isAlgorithmic unumsys_open
+            unumsys_openAvailableNames unumsys_openByName
+        """,
+        "globalization_icu_regex_surface": """
+            uregex_appendReplacement uregex_appendTail uregex_clone uregex_close
+            uregex_end uregex_end64 uregex_find uregex_findNext
+            uregex_flags uregex_getFindProgressCallback uregex_getMatchCallback uregex_getStackLimit
+            uregex_getText uregex_getTimeLimit uregex_getUText uregex_group
+            uregex_groupCount uregex_hasAnchoringBounds uregex_hasTransparentBounds uregex_hitEnd
+            uregex_lookingAt uregex_lookingAt64 uregex_matches uregex_matches64
+            uregex_open uregex_openC uregex_pattern uregex_regionEnd
+            uregex_regionEnd64 uregex_regionStart uregex_regionStart64 uregex_replaceAll
+            uregex_replaceFirst uregex_requireEnd uregex_reset uregex_setFindProgressCallback
+            uregex_setMatchCallback uregex_setRegion uregex_setRegion64 uregex_setRegionAndStart
+            uregex_setStackLimit uregex_setText uregex_setTimeLimit uregex_split
+            uregex_start uregex_start64 uregex_useAnchoringBounds uregex_useTransparentBounds
+            utext_close
+        """,
+        "globalization_icu_resources_localedata_and_listfmt": """
+            ulistfmt_close ulistfmt_closeResult ulistfmt_format ulistfmt_formatStringsToResult
+            ulistfmt_open ulistfmt_openForType ulistfmt_openResult ulistfmt_resultAsValue
+            ulocdata_close ulocdata_getCLDRVersion ulocdata_getDelimiter ulocdata_getExemplarSet
+            ulocdata_getLocaleDisplayPattern ulocdata_getLocaleSeparator ulocdata_getMeasurementSystem ulocdata_getNoSubstitute
+            ulocdata_getPaperSize ulocdata_open ulocdata_setNoSubstitute ures_close
+            ures_getByIndex ures_getByKey ures_getKey ures_getLocaleByType
+            ures_getNextResource ures_getNextString ures_getSize ures_getString
+            ures_getStringByIndex ures_getStringByKey ures_getType ures_getVersion
+            ures_hasNext ures_open ures_openAvailableLocales ures_openDirect
+            ures_openU ures_resetIterator uset_close uset_contains
+            uset_size
+        """,
+        "globalization_icu_spoof_idna_and_utext_regex_surface": """
+            ubrk_clone uidna_close uidna_labelToASCII uidna_labelToASCII_UTF8
+            uidna_labelToUnicode uidna_labelToUnicodeUTF8 uidna_nameToASCII uidna_nameToASCII_UTF8
+            uidna_nameToUnicode uidna_nameToUnicodeUTF8 uidna_openUTS46 uregex_appendReplacementUText
+            uregex_appendTailUText uregex_groupUText uregex_patternUText uregex_refreshUText
+            uregex_replaceAllUText uregex_replaceFirstUText uregex_setUText uregex_splitUText
+            uspoof_areConfusable uspoof_areConfusableUTF8 uspoof_check uspoof_check2
+            uspoof_check2UTF8 uspoof_checkUTF8 uspoof_clone uspoof_close
+            uspoof_closeCheckResult uspoof_getAllowedChars uspoof_getCheckResultChecks uspoof_getCheckResultNumerics
+            uspoof_getCheckResultRestrictionLevel uspoof_getChecks uspoof_getInclusionSet uspoof_getRecommendedSet
+            uspoof_getRestrictionLevel uspoof_getSkeleton uspoof_getSkeletonUTF8 uspoof_open
+            uspoof_openCheckResult uspoof_openFromSerialized uspoof_openFromSource uspoof_serialize
+            uspoof_setAllowedChars uspoof_setAllowedLocales uspoof_setChecks uspoof_setRestrictionLevel
+        """,
+        "globalization_icu_string_and_memory_surface": """
+            u_charAge u_charDigitValue u_charDirection u_charFromName
+            u_charName u_charType u_cleanup u_countChar32
+            u_digit u_errorName u_foldCase u_getBidiPairedBracket
+            u_getCombiningClass u_getIntPropertyMaxValue u_getIntPropertyMinValue u_getIntPropertyValue
+            u_getNumericValue u_getPropertyEnum u_getPropertyName u_getPropertyValueEnum
+            u_getPropertyValueName u_getVersion u_hasBinaryProperty u_init
+            u_isIDIgnorable u_isIDPart u_isIDStart u_isJavaIDPart
+            u_isJavaIDStart u_isMirrored u_isUAlphabetic u_isWhitespace
+            u_isalnum u_isalpha u_isbase u_isblank
+            u_iscntrl u_isdefined u_isdigit u_isgraph
+            u_islower u_isprint u_ispunct u_isspace
+            u_isupper u_isxdigit u_memcasecmp u_memchr
+            u_memcmp u_memcmpCodePointOrder u_memcpy u_memmove
+            u_memrchr u_memset u_strCaseCompare u_strCompare
+            u_strFindFirst u_strFindLast u_strFoldCase u_strFromUTF32
+            u_strFromUTF8 u_strHasMoreChar32Than u_strToLower u_strToTitle
+            u_strToUTF32 u_strToUTF8 u_strToUpper u_strcasecmp
+            u_strcat u_strchr u_strchr32 u_strcmp
+            u_strcmpCodePointOrder u_strcpy u_strcspn u_strlen
+            u_strncasecmp u_strncat u_strncmp u_strncpy
+            u_strpbrk u_strrchr u_strrchr32 u_strrstr
+            u_strspn u_strstr u_strtok_r u_tolower
+            u_totitle u_toupper u_versionFromString u_versionToString
+        """,
+        "globalization_icu_string_extended_and_bytelevel_surface": """
+            u_charMirror u_charsToUChars u_enumCharNames u_enumCharTypes
+            u_isISOControl u_isJavaSpaceChar u_isULowercase u_isUUppercase
+            u_isUWhiteSpace u_istitle u_memchr32 u_memrchr32
+            u_setMemoryFunctions u_strFromJavaModifiedUTF8WithSub u_strFromUTF32WithSub u_strFromUTF8Lenient
+            u_strFromUTF8WithSub u_strFromWCS u_strToJavaModifiedUTF8 u_strToUTF32WithSub
+            u_strToUTF8WithSub u_strToWCS u_strncmpCodePointOrder u_unescape
+            u_unescapeAt utf8_appendCharSafeBody utf8_back1SafeBody utf8_nextCharSafeBody
+            utf8_prevCharSafeBody
+        """,
+        "globalization_icu_uset_script_and_detection_surface": """
+            ublock_getCode ucptrie_close ucptrie_get ucptrie_getRange
+            ucptrie_getType ucptrie_getValueWidth ucptrie_internalSmallIndex ucptrie_internalSmallU8Index
+            ucptrie_internalU8PrevIndex ucptrie_openFromBinary ucptrie_toBinary ucsdet_close
+            ucsdet_detect ucsdet_detectAll ucsdet_enableInputFilter ucsdet_getAllDetectableCharsets
+            ucsdet_getConfidence ucsdet_getLanguage ucsdet_getName ucsdet_getUChars
+            ucsdet_isInputFilterEnabled ucsdet_open ucsdet_setDeclaredEncoding ucsdet_setText
+            umutablecptrie_buildImmutable umutablecptrie_clone umutablecptrie_close umutablecptrie_fromUCPMap
+            umutablecptrie_fromUCPTrie umutablecptrie_get umutablecptrie_getRange umutablecptrie_open
+            umutablecptrie_set umutablecptrie_setRange uscript_breaksBetweenLetters uscript_getCode
+            uscript_getName uscript_getSampleString uscript_getScript uscript_getScriptExtensions
+            uscript_getShortName uscript_getUsage uscript_hasScript uscript_isCased
+            uscript_isRightToLeft uset_add uset_addAll uset_addAllCodePoints
+            uset_addRange uset_addString uset_applyIntPropertyValue uset_applyPropertyAlias
+            uset_charAt uset_clear uset_clone uset_cloneAsThawed
+            uset_closeOver uset_compact uset_containsAll uset_containsNone
+            uset_containsRange uset_containsSome uset_containsString uset_equals
+            uset_freeze uset_getItem uset_getItemCount uset_getSerializedRange
+            uset_getSerializedRangeCount uset_getSerializedSet uset_indexOf uset_isEmpty
+            uset_isFrozen uset_openEmpty uset_openPattern uset_openPatternOptions
+            uset_removeAllStrings uset_removeRange uset_removeString uset_resemblesPattern
+            uset_serialize uset_serializedContains uset_set uset_setSerializedToOne
+            uset_span uset_spanBack uset_spanBackUTF8 uset_spanUTF8
+            uset_toPattern
+        """,
+        "globalization_icu_utext_full_surface": """
+            utext_char32At utext_clone utext_copy utext_current32
+            utext_equals utext_extract utext_freeze utext_getNativeIndex
+            utext_getPreviousNativeIndex utext_hasMetaData utext_isLengthExpensive utext_isWritable
+            utext_moveIndex32 utext_nativeLength utext_next32 utext_next32From
+            utext_openUChars utext_openUTF8 utext_previous32 utext_previous32From
+            utext_replace utext_setNativeIndex utext_setup
+        """,
+        "globalization_nls_calendar_geo_and_enums": """
+            AdjustCalendarDate ConvertCalDateTimeToSystemTime ConvertSystemTimeToCalDateTime EnumCalendarInfoA
+            EnumCalendarInfoExA EnumCalendarInfoExEx EnumCalendarInfoExW EnumCalendarInfoW
+            EnumDateFormatsA EnumDateFormatsExA EnumDateFormatsExEx EnumDateFormatsExW
+            EnumDateFormatsW EnumLanguageGroupLocalesA EnumLanguageGroupLocalesW EnumSystemCodePagesA
+            EnumSystemCodePagesW EnumSystemGeoID EnumSystemGeoNames EnumSystemLanguageGroupsA
+            EnumSystemLanguageGroupsW EnumSystemLocalesA EnumSystemLocalesEx EnumSystemLocalesW
+            EnumTimeFormatsA EnumTimeFormatsEx EnumTimeFormatsW EnumUILanguagesA
+            EnumUILanguagesW GetCalendarDateFormatEx GetCalendarInfoA GetCalendarInfoEx
+            GetCalendarInfoW GetCalendarSupportedDateRange GetGeoInfoA GetGeoInfoEx
+            GetGeoInfoW GetUserDefaultGeoName GetUserGeoID IsCalendarLeapYear
+            IsValidLanguageGroup RestoreThreadPreferredUILanguages SetCalendarInfoA SetCalendarInfoW
+            SetUserGeoID SetUserGeoName UpdateCalendarDayOfWeek
+        """,
+        "globalization_nls_codepages_and_conversion": """
+            GetACP GetCPInfo GetCPInfoExA GetCPInfoExW
+            GetOEMCP IsDBCSLeadByte IsDBCSLeadByteEx IsValidCodePage
+            MultiByteToWideChar TranslateCharsetInfo WideCharToMultiByte
+        """,
+        "globalization_nls_comparison_mapping_and_string_types": """
+            CompareStringA CompareStringEx CompareStringOrdinal CompareStringW
+            FindNLSString FindNLSStringEx FindStringOrdinal FoldStringW
+            GetStringTypeA GetStringTypeExA GetStringTypeExW GetStringTypeW
+            IsNLSDefinedString IsNormalizedString LCMapStringA LCMapStringEx
+            LCMapStringW NormalizeString
+        """,
+        "globalization_nls_formatting_surface": """
+            GetCurrencyFormatA GetCurrencyFormatEx GetCurrencyFormatW GetDateFormatA
+            GetDateFormatEx GetDateFormatW GetDurationFormat GetDurationFormatEx
+            GetNumberFormatA GetNumberFormatEx GetNumberFormatW GetTimeFormatA
+            GetTimeFormatEx GetTimeFormatW
+        """,
+        "globalization_nls_locale_identity_and_info": """
+            ConvertDefaultLocale GetLocaleInfoA GetLocaleInfoEx GetLocaleInfoW
+            GetSystemDefaultLCID GetSystemDefaultLangID GetSystemDefaultLocaleName GetSystemDefaultUILanguage
+            GetThreadLocale GetThreadUILanguage GetUserDefaultLCID GetUserDefaultLangID
+            GetUserDefaultLocaleName GetUserDefaultUILanguage IsValidLocale IsValidLocaleName
+            LCIDToLocaleName LocaleNameToLCID ResolveLocaleName SetLocaleInfoA
+            SetLocaleInfoW SetThreadLocale SetThreadUILanguage
+        """,
+        "globalization_nls_trace_valist_and_hdc_remainder": """
+            GetTextCharset GetTextCharsetInfo u_parseMessageWithError u_vformatMessageWithError
+            u_vparseMessageWithError ucal_getTimeZoneOffsetFromLocal udatpg_getDefaultHourCycle udtitvfmt_format
+            udtitvfmt_formatToResult udtitvfmt_getContext udtitvfmt_setContext umsg_vformat
+            umsg_vparse uplrules_selectFormatted utrace_format utrace_functionName
+            utrace_getFunctions utrace_getLevel utrace_setFunctions utrace_setLevel
+            utrace_vformat
+        """,
+        "globalization_nls_uilanguages_versions_scripts_and_misc_win32": """
+            FoldStringA GetDistanceOfClosestLanguageInList GetFileMUIInfo GetFileMUIPath
+            GetNLSVersion GetNLSVersionEx GetProcessPreferredUILanguages GetStringScripts
+            GetSystemPreferredUILanguages GetThreadPreferredUILanguages GetUILanguageInfo GetUserPreferredUILanguages
+            IdnToAscii IdnToNameprepUnicode IdnToUnicode IsTextUnicode
+            IsValidNLSVersion IsWellFormedTag MappingDoAction MappingFreePropertyBag
+            MappingFreeServices MappingGetServices MappingRecognizeText NotifyUILanguageChange
+            SetProcessPreferredUILanguages SetThreadPreferredUILanguages SetThreadPreferredUILanguages2 VerifyScripts
+            lstrcatA lstrcatW lstrcmpA lstrcmpW
+            lstrcmpiA lstrcmpiW lstrcpyA lstrcpyW
+            lstrcpynA lstrcpynW lstrlenA lstrlenW
+        """,
+        "globalization_uniscribe_core_shaping_pipeline": """
+            ScriptApplyDigitSubstitution ScriptApplyLogicalWidth ScriptBreak ScriptCPtoX
+            ScriptCacheGetHeight ScriptFreeCache ScriptGetCMap ScriptGetFontAlternateGlyphs
+            ScriptGetFontFeatureTags ScriptGetFontLanguageTags ScriptGetFontProperties ScriptGetFontScriptTags
+            ScriptGetGlyphABCWidth ScriptGetLogicalWidths ScriptGetProperties ScriptIsComplex
+            ScriptItemize ScriptItemizeOpenType ScriptJustify ScriptLayout
+            ScriptPlace ScriptPlaceOpenType ScriptPositionSingleGlyph ScriptRecordDigitSubstitution
+            ScriptShape ScriptShapeOpenType ScriptSubstituteSingleGlyph ScriptTextOut
+            ScriptXtoCP
+        """,
+        "globalization_uniscribe_scriptstring_pipeline": """
+            ScriptStringAnalyse ScriptStringCPtoX ScriptStringFree ScriptStringGetLogicalWidths
+            ScriptStringGetOrder ScriptStringOut ScriptStringValidate ScriptStringXtoCP
+            ScriptString_pLogAttr ScriptString_pSize ScriptString_pcOutChars
+        """,
+    },
     "tests/windows_power_api.rs": {
         "power_legacy_schemes_capabilities_and_policies": """
             CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
