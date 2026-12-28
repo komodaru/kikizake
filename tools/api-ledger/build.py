@@ -65,6 +65,48 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_crypto_sip_api.rs": {
+        "sip_subject_guid_retrieval_and_load_execute": """
+            CryptSIPRetrieveSubjectGuid CryptSIPRetrieveSubjectGuidForCatalogFile CryptSIPLoad
+            CryptSIPGetSignedDataMsg CryptSIPGetCaps CryptSIPCreateIndirectData CryptSIPVerifyIndirectData
+            CryptSIPGetSealedDigest CryptSIPRemoveSignedDataMsg CryptSIPPutSignedDataMsg
+        """,
+        "sip_provider_registration_failure_paths_execute": """
+            CryptSIPAddProvider CryptSIPRemoveProvider
+        """,
+    },
+    "tests/windows_magnification_api.rs": {
+        "magnification_lifecycle_and_windowed_transform_execute": """
+            MagInitialize MagSetWindowSource MagGetWindowSource MagSetWindowTransform MagGetWindowTransform
+            MagSetWindowFilterList MagGetWindowFilterList MagSetColorEffect MagGetColorEffect
+            MagGetImageScalingCallback MagSetImageScalingCallback MagUninitialize
+        """,
+        "magnification_fullscreen_state_roundtrip_execute": """
+            MagGetFullscreenTransform MagSetFullscreenTransform MagGetFullscreenColorEffect
+            MagSetFullscreenColorEffect MagGetInputTransform MagSetInputTransform MagShowSystemCursor
+        """,
+    },
+    "tests/windows_nonvolatile_memory_api.rs": {
+        "nonvolatile_memory_token_lifecycle_execute": """
+            RtlGetNonVolatileToken RtlWriteNonVolatileMemory RtlFillNonVolatileMemory RtlFlushNonVolatileMemory
+            RtlFlushNonVolatileMemoryRanges RtlDrainNonVolatileFlush RtlFreeNonVolatileToken
+        """,
+    },
+    "tests/windows_serial_communication_api.rs": {
+        "comdb_claim_release_and_usage_execute": """
+            ComDBOpen ComDBClaimNextFreePort ComDBClaimPort ComDBReleasePort ComDBGetCurrentPortUsage
+            ComDBResizeDatabase ComDBClose
+        """,
+    },
+    "tests/windows_webdav_api.rs": {
+        "webdav_path_conversion_and_cache_execute": """
+            DavGetHTTPFromUNCPath DavGetUNCFromHTTPPath DavInvalidateCache DavGetTheLockOwnerOfTheFile DavFlushFile
+        """,
+        "webdav_extended_error_and_connections_execute": """
+            DavGetExtendedError DavDeleteConnection DavRegisterAuthCallback DavUnregisterAuthCallback
+            DavCancelConnectionsToServer DavAddConnection
+        """,
+    },
     "tests/windows_shutdown_api.rs": {
         "shutdown_initiation_apis_fail_without_privilege_execute": """
             InitiateSystemShutdownW InitiateSystemShutdownA InitiateSystemShutdownExW InitiateSystemShutdownExA
