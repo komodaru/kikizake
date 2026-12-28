@@ -136,8 +136,6 @@ fn foreground_layered_and_scroll_execute() {
         let cur_a = GetClassLongA(hwnd, GCL_STYLE);
         let old_a = SetClassLongA(hwnd, GCL_STYLE, cur_a as i32);
         eprintln!("SetClassLongA same result {old_a:#x}");
-        let curp = GetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND);
-        let _ = curp;
         let word_old = SetClassWord(hwnd, GCW_ATOM, GetClassWord(hwnd, GCW_ATOM));
         eprintln!("SetClassWord same result {word_old}");
 
