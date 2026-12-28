@@ -73,6 +73,13 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_media_reference_clock_api.rs": {
+        "reference_clock_time_and_advisories_execute": """
+            IReferenceClock_GetTime IReferenceClock_AdviseTime IReferenceClock_AdvisePeriodic
+            IReferenceClock_Unadvise IReferenceClockTimerControl_GetDefaultTimerResolution
+            IReferenceClockTimerControl_SetDefaultTimerResolution
+        """,
+    },
     "tests/windows_crypto_sip_api.rs": {
         "sip_subject_guid_retrieval_and_load_execute": """
             CryptSIPRetrieveSubjectGuid CryptSIPRetrieveSubjectGuidForCatalogFile CryptSIPLoad
