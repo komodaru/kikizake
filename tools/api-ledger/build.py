@@ -73,6 +73,119 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_debug_api.rs": {
+        "debug_context_capture_and_xstate_surface": """
+            CopyContext GetEnabledXStateFeatures GetThreadContext GetXStateFeaturesMask
+            InitializeContext InitializeContext2 LocateXStateFeature RtlCaptureContext
+            RtlCaptureContext2 RtlCaptureStackBackTrace RtlLookupFunctionEntry RtlPcToFileHeader
+            SetThreadContext SetXStateFeaturesMask Wow64GetThreadContext Wow64SetThreadContext
+        """,
+        "debug_enum_tree_userdump_and_image_mutation_surface": """
+            DbgHelpCreateUserDump DbgHelpCreateUserDumpW EnumDirTree EnumDirTreeW
+            EnumerateLoadedModules EnumerateLoadedModules64 EnumerateLoadedModulesEx
+            EnumerateLoadedModulesExW EnumerateLoadedModulesW64 ImageAddCertificate
+            ImageRemoveCertificate SetImageConfigInformation UpdateDebugInfoFileEx
+        """,
+        "debug_file_search_checksum_and_misc_surface": """
+            FindDebugInfoFile FindDebugInfoFileEx FindDebugInfoFileExW FindExecutableImage
+            FindExecutableImageEx FindExecutableImageExW FindFileInPath FindFileInSearchPath
+            MakeSureDirectoryPathExists MapFileAndCheckSumA MapFileAndCheckSumW
+            RangeMapAddPeImageSections RangeMapCreate RangeMapFree RangeMapRead RangeMapRemove
+            RangeMapWrite RemoveInvalidModuleList ReportSymbolLoadSummary SearchTreeForFile
+            SearchTreeForFileW SetCheckUserInterruptShared TerminateProcessOnMemoryExhaustion
+        """,
+        "debug_genuine_debug_event_loop_on_a_child_process": """
+            ContinueDebugEvent DebugActiveProcess DebugActiveProcessStop DebugBreak
+            DebugBreakProcess DebugSetProcessKillOnExit WaitForDebugEvent WaitForDebugEventEx
+        """,
+        "debug_imagehlp_loaded_image_and_certificate_surface": """
+            BindImage BindImageEx CheckSumMappedFile GetImageConfigInformation
+            GetImageUnusedHeaderBytes ImageDirectoryEntryToData ImageDirectoryEntryToDataEx
+            ImageEnumerateCertificates ImageGetCertificateData ImageGetCertificateHeader
+            ImageGetDigestStream ImageLoad ImageNtHeader ImageRvaToSection ImageRvaToVa ImageUnload
+            ImagehlpApiVersion ImagehlpApiVersionEx MapAndLoad ReBaseImage ReBaseImage64
+            TouchFileTimes UnMapAndLoad UpdateDebugInfoFile
+        """,
+        "debug_minidump_stackwalk_and_enum_surface": """
+            MiniDumpReadDumpStream MiniDumpWriteDump StackWalk StackWalk2 StackWalk64 StackWalkEx
+        """,
+        "debug_output_error_modes_and_misc_machine_reads": """
+            Beep CheckRemoteDebuggerPresent FlushInstructionCache FormatMessageA FormatMessageW
+            GetErrorMode GetThreadErrorMode GetTimestampForLoadedLibrary IsDebuggerPresent
+            MessageBeep OutputDebugStringA OutputDebugStringW ReadProcessMemory SetErrorMode
+            SetThreadErrorMode SetUnhandledExceptionFilter UnhandledExceptionFilter
+            WriteProcessMemory
+        """,
+        "debug_rtl_pointer_encoding_and_function_tables": """
+            DecodePointer DecodeRemotePointer DecodeSystemPointer EncodePointer EncodeRemotePointer
+            EncodeSystemPointer RtlAddFunctionTable RtlAddGrowableFunctionTable
+            RtlDeleteFunctionTable RtlDeleteGrowableFunctionTable RtlGrowFunctionTable
+            RtlInstallFunctionTableCallback
+        """,
+        "debug_rtl_unwind_and_termination_surface": """
+            FatalAppExitA FatalAppExitW FatalExit RaiseFailFastException RtlRestoreContext RtlUnwind
+            RtlUnwindEx RtlVirtualUnwind RtlVirtualUnwind2
+        """,
+        "debug_sym_source_srv_and_misc_surface": """
+            SymAddSourceStream SymAddSourceStreamW SymEnumLines SymEnumLinesW SymEnumProcesses
+            SymEnumSourceFileTokens SymEnumSourceFiles SymEnumSourceFilesW SymEnumSourceLines
+            SymEnumSourceLinesW SymEnumerateModulesW64 SymGetFileLineOffsets64 SymGetHomeDirectory
+            SymGetHomeDirectoryW SymGetSourceFile SymGetSourceFileFromToken
+            SymGetSourceFileFromTokenW SymGetSourceFileToken SymGetSourceFileW
+            SymGetSourceVarFromToken SymGetSourceVarFromTokenW SymSetHomeDirectory
+            SymSetHomeDirectoryW SymSrvDeltaName SymSrvDeltaNameW SymSrvGetFileIndexInfo
+            SymSrvGetFileIndexInfoW SymSrvGetFileIndexString SymSrvGetFileIndexStringW
+            SymSrvGetFileIndexes SymSrvGetFileIndexesW SymSrvGetSupplement SymSrvGetSupplementW
+            SymSrvIsStore SymSrvIsStoreW SymSrvStoreFile SymSrvStoreFileW SymSrvStoreSupplement
+            SymSrvStoreSupplementW SymUnDName SymUnDName64
+        """,
+        "debug_sym_symbol_enum_and_lookup_surface": """
+            SymAddSymbol SymAddSymbolW SymAddrIncludeInlineTrace SymCompareInlineTrace
+            SymDeleteSymbol SymDeleteSymbolW SymEnumSym SymEnumSymbols SymEnumSymbolsEx
+            SymEnumSymbolsExW SymEnumSymbolsForAddr SymEnumSymbolsForAddrW SymEnumSymbolsW
+            SymEnumTypes SymEnumTypesByName SymEnumTypesByNameW SymFromAddr SymFromAddrW SymFromName
+            SymGetLineFromAddr SymGetLineFromAddr64 SymGetLineFromName SymGetLineFromName64
+            SymGetLineNext SymGetLineNext64 SymGetLinePrev SymGetLinePrev64 SymGetTypeFromName
+            SymGetTypeInfo SymMatchString SymMatchStringW SymQueryInlineTrace SymSearch SymSearchW
+        """,
+        "debug_sym_wide_variants_and_scope_surface": """
+            SymAddSourceStreamA SymEnumTypesW SymEnumerateSymbols SymEnumerateSymbols64
+            SymEnumerateSymbolsW SymEnumerateSymbolsW64 SymFindDebugInfoFile SymFindDebugInfoFileW
+            SymFindExecutableImage SymFindExecutableImageW SymFindFileInPath SymFindFileInPathW
+            SymFromIndex SymFromIndexW SymFromInlineContext SymFromInlineContextW SymFromNameW
+            SymFromToken SymFromTokenW SymFunctionTableAccess SymFunctionTableAccess64
+            SymFunctionTableAccess64AccessRoutines SymGetExtendedOption SymGetLineFromAddrW64
+            SymGetLineFromInlineContext SymGetLineFromInlineContextW SymGetLineFromNameW64
+            SymGetLineNextW64 SymGetLinePrevW64 SymGetModuleInfoW SymGetModuleInfoW64 SymGetOmaps
+            SymGetParentWindow SymGetScope SymGetScopeW SymGetSearchPathW SymGetSourceFileChecksum
+            SymGetSourceFileChecksumW SymGetSourceFileFromTokenByTokenName
+            SymGetSourceFileFromTokenByTokenNameW SymGetSourceFileTokenByTokenName
+            SymGetSourceFileTokenByTokenNameW SymGetSourceFileTokenW SymGetSymFromAddr
+            SymGetSymFromAddr64 SymGetSymFromName SymGetSymFromName64 SymGetSymNext SymGetSymNext64
+            SymGetSymPrev SymGetSymPrev64 SymGetSymbolFile SymGetSymbolFileW SymGetTypeFromNameW
+            SymGetTypeInfoEx SymGetUnwindInfo SymInitializeW SymLoadModule64 SymLoadModuleExW
+            SymMatchFileName SymMatchFileNameW SymMatchStringA SymNext SymNextW SymPrev SymPrevW
+            SymRefreshModuleList SymRegisterCallback SymRegisterCallback64 SymRegisterCallbackW64
+            SymRegisterFunctionEntryCallback SymRegisterFunctionEntryCallback64 SymSetContext
+            SymSetExtendedOption SymSetParentWindow SymSetScopeFromAddr SymSetScopeFromIndex
+            SymSetScopeFromInlineContext SymSetSearchPathW
+        """,
+        "debug_syminitialize_lifecycle_and_module_surface": """
+            SymCleanup SymEnumerateModules SymEnumerateModules64 SymGetModuleBase SymGetModuleBase64
+            SymGetModuleInfo SymGetModuleInfo64 SymGetOptions SymGetSearchPath SymInitialize
+            SymLoadModule SymLoadModuleEx SymSetOptions SymSetSearchPath SymUnloadModule
+            SymUnloadModule64
+        """,
+        "debug_vectored_handlers_genuinely_catch_raised_exceptions": """
+            AddVectoredContinueHandler AddVectoredExceptionHandler RaiseException
+            RemoveVectoredContinueHandler RemoveVectoredExceptionHandler RtlRaiseException
+        """,
+        "debug_waitchain_and_selector_and_symloaderror_surface": """
+            CloseThreadWaitChainSession GetSymLoadError GetThreadSelectorEntry GetThreadWaitChain
+            OpenThreadWaitChainSession RegisterWaitChainCOMCallback SetSymLoadError
+            UnDecorateSymbolName UnDecorateSymbolNameW Wow64GetThreadSelectorEntry
+        """,
+    },
     "tests/windows_globalization_api.rs": {
         "globalization_icu_break_search_and_transliteration_surface": """
             u_stringHasBinaryProperty ubrk_close ubrk_countAvailable ubrk_current
