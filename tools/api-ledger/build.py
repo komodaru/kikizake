@@ -73,6 +73,53 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_user32_mrm_api.rs": {
+        "mrmsupport_absence_is_machine_truth": """
+            MrmCreateConfig MrmCreateConfigInMemory MrmCreateResourceFile MrmCreateResourceFileInMemory
+            MrmCreateResourceFileWithChecksum MrmCreateResourceIndexer MrmCreateResourceIndexerFromPreviousPriData
+            MrmCreateResourceIndexerFromPreviousPriFile MrmCreateResourceIndexerFromPreviousSchemaData
+            MrmCreateResourceIndexerFromPreviousSchemaFile MrmCreateResourceIndexerWithFlags
+            MrmDestroyIndexerAndMessages MrmDumpPriDataInMemory MrmDumpPriFile MrmDumpPriFileInMemory
+            MrmFreeMemory MrmGetPriFileContentChecksum MrmIndexEmbeddedData MrmIndexFile
+            MrmIndexFileAutoQualifiers MrmIndexResourceContainerAutoQualifiers MrmIndexString
+            MrmPeekResourceIndexerMessages CreateResourceIndexer DestroyResourceIndexer
+            IndexFilePath DestroyIndexedResults
+        """,
+    },
+    "tests/windows_user32_procs_api.rs": {
+        "defwindowproc_and_callwindowproc_dispatch_execute": """
+            DefWindowProcW DefWindowProcA CallWindowProcW CallWindowProcA
+        """,
+        "mdi_frame_and_child_execute": """
+            CreateMDIWindowW CreateMDIWindowA DefMDIChildProcW DefMDIChildProcA DefFrameProcW DefFrameProcA
+        """,
+        "loadstring_and_hit_testing_execute": """
+            LoadStringW LoadStringA RealChildWindowFromPoint WindowFromPhysicalPoint
+            LogicalToPhysicalPoint PhysicalToLogicalPoint GetAltTabInfoW GetAltTabInfoA GetClassInfoExA
+        """,
+        "shell_hook_and_notifications_execute": """
+            RegisterShellHookWindow DeregisterShellHookWindow RegisterCloakedNotification
+            RegisterForTooltipDismissNotification CancelShutdown EnterMoveSizeLoop
+        """,
+        "class_longptr_and_layered_update_execute": """
+            SetClassLongPtrW SetClassLongPtrA UpdateLayeredWindow UpdateLayeredWindowIndirect
+        """,
+        "sound_sentry_toggle_roundtrip_restores_state": """
+            SoundSentry
+        """,
+    },
+    "tests/windows_user32_internals_api.rs": {
+        "intercept_and_monitor_internals_execute": """
+            IsInterceptWindow GetCurrentMonitorTopologyId InheritWindowMonitor ReportWindowContentInertia
+        """,
+        "drag_and_action_internals_execute": """
+            DragObject ApplyWindowAction ConvertToInterceptWindow ConvertPrimaryPointerToMouseDrag
+        """,
+        "touchpad_and_boost_internals_execute": """
+            RegisterTouchpadCapableThread RegisterTouchpadCapableWindow SetMaxTouchpadSensitivity
+            SetAdditionalForegroundBoostProcesses SetDebugErrorLevel
+        """,
+    },
     "tests/windows_user32_cursor_caret_api.rs": {
         "cursor_load_create_copy_and_info_execute": """
             LoadCursorW LoadCursorA LoadIconW LoadIconA CopyIcon CopyImage GetIconInfo GetIconInfoExW GetIconInfoExA
