@@ -73,6 +73,30 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_errorreporting_api.rs": {
+        "wer_fault_and_hang_validation_paths_genuinely_execute": """
+            ReportFault WerReportHang
+        """,
+        "wer_flags_and_store_queries_genuinely_execute": """
+            WerFreeString WerGetFlags WerSetFlags WerStoreClose WerStoreGetFirstReportKey
+            WerStoreGetNextReportKey WerStoreGetReportCount WerStoreGetSizeOnDisk WerStoreOpen
+            WerStorePurge WerStoreQueryReportMetadataV1 WerStoreQueryReportMetadataV2
+            WerStoreQueryReportMetadataV3 WerStoreUploadReport
+        """,
+        "wer_registration_lifecycle_is_genuinely_reversible": """
+            AddERExcludedApplicationA AddERExcludedApplicationW WerAddExcludedApplication
+            WerRegisterAdditionalProcess WerRegisterAppLocalDump WerRegisterCustomMetadata
+            WerRegisterExcludedMemoryBlock WerRegisterFile WerRegisterMemoryBlock
+            WerRegisterRuntimeExceptionModule WerRemoveExcludedApplication
+            WerUnregisterAdditionalProcess WerUnregisterAppLocalDump WerUnregisterCustomMetadata
+            WerUnregisterExcludedMemoryBlock WerUnregisterFile WerUnregisterMemoryBlock
+            WerUnregisterRuntimeExceptionModule
+        """,
+        "wer_report_lifecycle_genuinely_executes": """
+            WerReportAddDump WerReportAddFile WerReportCloseHandle WerReportCreate
+            WerReportSetParameter WerReportSetUIOption WerReportSubmit
+        """,
+    },
     "tests/windows_debug_api.rs": {
         "debug_context_capture_and_xstate_surface": """
             CopyContext GetEnabledXStateFeatures GetThreadContext GetXStateFeaturesMask
