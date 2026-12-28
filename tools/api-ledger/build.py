@@ -186,6 +186,35 @@ NATIVE_API_TESTS = {
             CreateXmlWriterOutputWithEncodingCodePage CreateXmlWriterOutputWithEncodingName
         """,
     },
+    "tests/windows_networkmanagement_windowsnetworkvirtualization_api.rs": {
+        "wnv_open_and_invalid_notification_request_execute": """
+            WnvOpen WnvRequestNotification
+        """,
+    },
+    "tests/windows_security_licenseprotection_api.rs": {
+        "license_protection_invalid_key_error_paths_execute": """
+            RegisterLicenseKeyWithExpiration ValidateLicenseKeyProtection
+        """,
+    },
+    "tests/windows_system_eventcollector_api.rs": {
+        "event_collector_enumeration_and_invalid_handle_error_paths_execute": """
+            EcClose EcDeleteSubscription EcEnumNextSubscription EcGetObjectArrayProperty
+            EcGetObjectArraySize EcGetSubscriptionProperty EcGetSubscriptionRunTimeStatus
+            EcInsertObjectArrayElement EcOpenSubscription EcOpenSubscriptionEnum
+            EcRemoveObjectArrayElement EcRetrySubscription EcSaveSubscription
+            EcSetObjectArrayProperty EcSetSubscriptionProperty
+        """,
+    },
+    "tests/windows_system_passwordmanagement_api.rs": {
+        "mschap_server_change_password_invalid_account_requests_execute": """
+            MSChapSrvChangePassword MSChapSrvChangePassword2
+        """,
+    },
+    "tests/windows_system_restore_api.rs": {
+        "restore_point_invalid_requests_and_remove_error_paths_execute": """
+            SRRemoveRestorePoint SRSetRestorePointA SRSetRestorePointW
+        """,
+    },
     "tests/windows_foundation_api.rs": {
         "handle_functions_duplicate_compare_and_control_inheritance": """
             CloseHandle CompareObjectHandles DuplicateHandle GetHandleInformation SetHandleInformation
