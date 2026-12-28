@@ -65,6 +65,22 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_media_timer_api.rs": {
+        "multimedia_timer_query_and_event_execute": """
+            timeGetTime timeGetDevCaps timeGetSystemTime timeBeginPeriod timeEndPeriod timeSetEvent timeKillEvent
+        """,
+    },
+    "tests/windows_eventcollector_api.rs": {
+        "event_collector_subscription_enumeration_execute": """
+            EcOpenSubscriptionEnum EcEnumNextSubscription EcClose EcOpenSubscription EcGetSubscriptionProperty
+            EcGetSubscriptionRunTimeStatus EcSetSubscriptionProperty EcSaveSubscription EcRetrySubscription
+            EcDeleteSubscription
+        """,
+        "event_collector_object_array_execute": """
+            EcGetObjectArraySize EcInsertObjectArrayElement EcRemoveObjectArrayElement
+            EcGetObjectArrayProperty EcSetObjectArrayProperty
+        """,
+    },
     "tests/windows_crypto_sip_api.rs": {
         "sip_subject_guid_retrieval_and_load_execute": """
             CryptSIPRetrieveSubjectGuid CryptSIPRetrieveSubjectGuidForCatalogFile CryptSIPLoad
