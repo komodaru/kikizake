@@ -1154,6 +1154,15 @@ pub enum Step {
     Off { st: u32, moved: bool, s: u32 },
 }
 
+// All of these inputs are unchanged during one draw. Initialize lazily at
+// the first shaded pixel, so culled or rejected draws do not hit stage clauses.
+struct PreparedStages {
+    desc: [StageDesc; 8],
+    steps: Vec<Step>,
+}
+
+type DrawStages = std::cell::OnceCell<PreparedStages>;
+
 /// whether a stage's color or alpha operation reads its texture as an argument it uses of
 /// D3DTA_TEXTURE (args: COLORARG1, 2, 0, ALPHAARG1, 2, 0), BLENDTEXTUREALPHA(PM) not counted
 /// (MEASURED bump-late-op-*); the alpha operation not under ALPHAOP DISABLE;
@@ -2646,13 +2655,17 @@ impl D3d9 {
     }
 
     /// the texture stages (D3DTEXTUREOP) as stage_plan orders them
-    fn stages(&self, diffuse: [f64; 4], specular: [f64; 4], uv: [[f64; 2]; NSET]) -> Res<[f64; 4]> {
+    fn stages(&self, prepared: &DrawStages, diffuse: [f64; 4], specular: [f64; 4], uv: [[f64; 2]; NSET]) -> Res<[f64; 4]> {
         let mut r = Regs { diffuse, specular, current: diffuse, temp: [0.0; 4] };
-        let desc: [StageDesc; 8] = std::array::from_fn(|st| self.stage_desc(st as u32));
+        let PreparedStages { desc, steps } = prepared.get_or_init(|| {
+            let desc = std::array::from_fn(|st| self.stage_desc(st as u32));
+            let steps = stage_plan(&desc);
+            PreparedStages { desc, steps }
+        });
         // (the texture each stage sampled, and CURRENT as each stage found it)
         let mut texs: [Option<[f64; 4]>; 8] = [None; 8];
         let mut found = [diffuse; 8];
-        for step in stage_plan(&desc) {
+        for &step in steps {
             let (Step::Run { st, moved, .. } | Step::Defer { st, moved } | Step::BumpLast { st, moved, .. } | Step::Off { st, moved, .. }) = step;
             let k = st as usize;
             found[k] = r.current;
@@ -2919,18 +2932,21 @@ impl D3d9 {
                 Ok(Vtx { x: f32::from_bits(x), y: f32::from_bits(y), z: fl(z), rhw: fl(rhw), diffuse, specular, uv, clip: None, size })
             })
             .collect::<Res<_>>()?;
+        // Never retained in device state: the next draw may change the
+        // descriptor inputs, even when it draws no pixels.
+        let prepared = DrawStages::new();
         if ty == 1 {
-            return self.points(&vs);
+            return self.points(&prepared, &vs);
         }
         match assemble(ty, nv).ok_or(Fail::Bad)? {
             Prims::Segs(segs) => {
                 for (i, j) in segs {
-                    self.line(vs[i], vs[j])?;
+                    self.line(&prepared, vs[i], vs[j])?;
                 }
             }
             Prims::Tris(tris) => {
                 for t in tris {
-                    self.triangle(vs[t[0]], vs[t[1]], vs[t[2]])?;
+                    self.triangle(&prepared, vs[t[0]], vs[t[1]], vs[t[2]])?;
                 }
             }
         }
@@ -2982,7 +2998,7 @@ impl D3d9 {
     /// edges and bottom corner, a y-major line's right corner too; the colors a plane over the
     /// major axis), in Direct3D 9's pixel centers (MEASURED d3d9draw, d3d8draw line-*,
     /// points-lines-*)
-    fn line(&mut self, a: Vtx, b: Vtx) -> Res<()> {
+    fn line(&mut self, prepared: &DrawStages, a: Vtx, b: Vtx) -> Res<()> {
         let Some(rt) = &self.draw.rt else {
             hit(clause::D3D9_CLEAR_BACKBUFFER);
             return Ok(());
@@ -3017,7 +3033,7 @@ impl D3d9 {
                 ((at[k] - grad * pa) + grad * c) as f64
             });
             let (diffuse, specular) = if flat { (a.diffuse, a.specular) } else { (std::array::from_fn(|k| v[1 + k]), std::array::from_fn(|k| v[5 + k])) };
-            self.pixel(px, py, v[0], diffuse, specular, st_of(&v))?;
+            self.pixel(prepared, px, py, v[0], diffuse, specular, st_of(&v))?;
         }
         Ok(())
     }
@@ -3025,7 +3041,7 @@ impl D3d9 {
     /// a point list: each point the square of its size about (x, y), the pixel centers in it
     /// (point_covers; size 1 the one pixel whose center is nearest, halves down, MEASURED
     /// points-lines-0, -3, point-psize-*), in its vertex's attributes
-    fn points(&mut self, vs: &[Vtx]) -> Res<()> {
+    fn points(&mut self, prepared: &DrawStages, vs: &[Vtx]) -> Res<()> {
         let Some(rt) = &self.draw.rt else {
             hit(clause::D3D9_CLEAR_BACKBUFFER);
             return Ok(());
@@ -3042,7 +3058,7 @@ impl D3d9 {
             // (a point's attributes are its vertex's: nothing to divide by rhw)
             for y in (0..h).filter(|&y| point_covers(v.y, v.size.drawn, y)) {
                 for x in (0..w).filter(|&x| point_covers(v.x, v.size.drawn, x)) {
-                    self.pixel(i32::from(x), i32::from(y), v.z, v.diffuse, v.specular, v.uv.map(|t| [t[0] / t[2], t[1] / t[2]]))?;
+                    self.pixel(prepared, i32::from(x), i32::from(y), v.z, v.diffuse, v.specular, v.uv.map(|t| [t[0] / t[2], t[1] / t[2]]))?;
                 }
             }
         }
@@ -3051,16 +3067,16 @@ impl D3d9 {
 
     /// a clipped triangle's polygon as a fan from its first vertex, under flat shading in the
     /// triangle's first vertex's colors still
-    fn fan(&mut self, poly: &[Vtx], flat: ([f64; 4], [f64; 4])) -> Res<()> {
+    fn fan(&mut self, prepared: &DrawStages, poly: &[Vtx], flat: ([f64; 4], [f64; 4])) -> Res<()> {
         let Some((hub, rim)) = poly.split_first() else { return Ok(()) };
         let mut hub = *hub;
         if self.rs(9) == 1 {
             (hub.diffuse, hub.specular) = flat;
         }
-        rim.array_windows::<2>().try_for_each(|[p, q]| self.triangle(hub, *p, *q))
+        rim.array_windows::<2>().try_for_each(|[p, q]| self.triangle(prepared, hub, *p, *q))
     }
 
-    fn triangle(&mut self, a: Vtx, b: Vtx, c: Vtx) -> Res<()> {
+    fn triangle(&mut self, prepared: &DrawStages, a: Vtx, b: Vtx, c: Vtx) -> Res<()> {
         let Some(rt) = &self.draw.rt else {
             hit(clause::D3D9_CLEAR_BACKBUFFER);
             return Ok(());
@@ -3097,7 +3113,7 @@ impl D3d9 {
                     let (x, y, z, rhw) = to_screen(c, vp);
                     Vtx { x, y, z: f64::from(z), rhw: f64::from(rhw), clip: Some(c), ..Vtx::of_attrs(at) }
                 };
-                return self.fan(&poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
+                return self.fan(prepared, &poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
             }
             if let Some(poly) = clip_xyz(&poly, vw, vh) {
                 let vtx = |(q, at): ([f32; 4], [f32; ATTRS])| {
@@ -3105,7 +3121,7 @@ impl D3d9 {
                     Vtx { x, y, rhw: f64::from(rhw), clip: Some(clip), ..Vtx::of_attrs(at) }
                 };
                 self.draw.in_piece = true;
-                let r = self.fan(&poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
+                let r = self.fan(prepared, &poly.into_iter().map(vtx).collect::<Vec<_>>(), (a.diffuse, a.specular));
                 self.draw.in_piece = false;
                 return r;
             }
@@ -3225,15 +3241,15 @@ impl D3d9 {
                         let (ox, oy) = quad_origin(px, py);
                         self.draw.duv = quad_duv(&attr(ox, oy), &attr(ox + 1.0, oy), &attr(ox, oy + 1.0));
                     }
-                    self.pixel(px, py, at[0], diffuse, specular, st_of(&at))?;
+                    self.pixel(prepared, px, py, at[0], diffuse, specular, st_of(&at))?;
                 }
             }
         }
         Ok(())
     }
 
-    fn pixel(&mut self, x: i32, y: i32, z: f64, diffuse: [f64; 4], specular: [f64; 4], uv: [[f64; 2]; NSET]) -> Res<()> {
-        let mut c = self.stages(diffuse, specular, uv)?;
+    fn pixel(&mut self, prepared: &DrawStages, x: i32, y: i32, z: f64, diffuse: [f64; 4], specular: [f64; 4], uv: [[f64; 2]; NSET]) -> Res<()> {
+        let mut c = self.stages(prepared, diffuse, specular, uv)?;
         if self.rs(29) != 0 {
             hit(clause::D3D9_SPECULAR);
             for k in 0..3 {
@@ -3551,5 +3567,59 @@ pub fn yuv_surface(f: u32) -> Res<Result<(), u32>> {
         Ok(Err(INVALIDCALL))
     } else {
         Err(Fail::Bad)
+    }
+}
+
+#[cfg(test)]
+mod prepared_stages_tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    fn op(d: &mut D3d9, text: &str) -> BTreeSet<&'static str> {
+        let _ = crate::spec::take();
+        let mut out = Vec::new();
+        assert_eq!(d.op(&Op { line: 1, tok: crate::case::tokens(text) }, &mut out), Ok(true), "{text}");
+        crate::spec::take()
+    }
+
+    #[test]
+    fn stage_preparation_is_lazy_and_does_not_survive_a_draw() {
+        crate::model::ModelContext::recorded(32, "").evaluate(|| {
+            for device in ["device8 swvp", "device swvp"] {
+                let mut d = D3d9::default();
+                for text in [device, "d9target 4 2 21", "d9clear 1 0 0 0", "rs set 7 0", "rs set 27 0",
+                    "d9fvf 0x44", "tss set 0 1 1"] {
+                    op(&mut d, text);
+                }
+                // Use the standalone plan as the coverage oracle, rather
+                // than naming its confined clause outside that function.
+                let _ = crate::spec::take();
+                assert!(stage_plan(&[StageDesc { cop: 1, ..StageDesc::default() }]).is_empty());
+                let disabled_hits = crate::spec::take();
+                assert_eq!(disabled_hits.len(), 1);
+                let disabled = disabled_hits.first().copied().expect("disabled plan hit");
+                let stage = clause::D3D9_STAGE_OP.as_str();
+                let far = "d9draw 1 1 0x42c80000 0 0 0x3f800000 0xffff0000";
+                let hits = op(&mut d, far);
+                assert!(!hits.contains(disabled) && !hits.contains(stage));
+                let hits = op(&mut d, "d9draw 1 1 0x3f800000 0 0 0x3f800000 0xffff0000");
+                assert!(hits.contains(disabled) && !hits.contains(stage));
+                assert_eq!(d.draw.rt.as_ref().unwrap().px(1, 0).unwrap(), &[0, 0, 255, 255]);
+
+                for text in ["tss set 0 1 2", "tss set 0 2 3", "tss set 0 4 2", "tss set 0 5 3", "rs set 60 0xff00ff00"] {
+                    op(&mut d, text);
+                }
+                let hits = op(&mut d, far);
+                assert!(!hits.contains(disabled) && !hits.contains(stage));
+                let hits = op(&mut d, "d9draw 1 1 0x40000000 0 0 0x3f800000 0xffff0000");
+                assert!(!hits.contains(disabled) && hits.contains(stage));
+                assert_eq!(d.draw.rt.as_ref().unwrap().px(2, 0).unwrap(), &[0, 255, 0, 255]);
+
+                op(&mut d, "tss set 0 1 1");
+                let hits = op(&mut d, "d9draw 1 1 0x40400000 0 0 0x3f800000 0xff0000ff");
+                assert!(hits.contains(disabled) && !hits.contains(stage));
+                assert_eq!(d.draw.rt.as_ref().unwrap().px(3, 0).unwrap(), &[255, 0, 0, 255]);
+            }
+        });
     }
 }
