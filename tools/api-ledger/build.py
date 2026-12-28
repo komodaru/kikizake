@@ -13638,6 +13638,208 @@ NATIVE_API_TESTS = {
             WHvUnregisterPartitionDoorbellEvent WHvUpdateTriggerParameters WHvWriteGpaRange WHvWriteVpciDeviceRegister WinMLCreateRuntime
         """,
     },
+    "tests/windows_winrt_com_contracts_api.rs": {
+        "winrt_com_contract_vtables_dispatch_all_methods": """
+            Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.GetForWindow Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.ShowManageAccountsForWindowAsync Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.ShowAddAccountForWindowAsync
+            Windows.Win32.System.WinRT.IActivationFactory.ActivateInstance
+            Windows.Win32.System.WinRT.IAgileReference.Resolve
+            Windows.Win32.System.WinRT.IApartmentShutdown.OnUninitialize
+            Windows.Win32.System.WinRT.IAppServiceConnectionExtendedExecution.OpenForExtendedExecutionAsync
+            Windows.Win32.System.WinRT.IBufferByteAccess.Buffer
+            Windows.Win32.System.WinRT.ICastingController.Initialize Windows.Win32.System.WinRT.ICastingController.Connect Windows.Win32.System.WinRT.ICastingController.Disconnect Windows.Win32.System.WinRT.ICastingController.Advise Windows.Win32.System.WinRT.ICastingController.UnAdvise
+            Windows.Win32.System.WinRT.ICastingEventHandler.OnStateChanged Windows.Win32.System.WinRT.ICastingEventHandler.OnError
+            Windows.Win32.System.WinRT.ICastingSourceInfo.GetController Windows.Win32.System.WinRT.ICastingSourceInfo.GetProperties
+            Windows.Win32.System.WinRT.ICoreInputInterop.SetInputSource Windows.Win32.System.WinRT.ICoreInputInterop.put_MessageHandled
+            Windows.Win32.System.WinRT.ICoreInputInterop2.get_WindowHandle Windows.Win32.System.WinRT.ICoreInputInterop2.ChangeHostingContext
+            Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_AppActivationClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_ApplicationViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_CoreApplicationViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_HoloViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_PositionerClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_SystemNavigationClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_TitleBarClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.SetWindowClientAdapter
+            Windows.Win32.System.WinRT.ICoreWindowComponentInterop.ConfigureComponentInput Windows.Win32.System.WinRT.ICoreWindowComponentInterop.GetViewInstanceId
+            Windows.Win32.System.WinRT.ICoreWindowInterop.get_WindowHandle Windows.Win32.System.WinRT.ICoreWindowInterop.put_MessageHandled
+            Windows.Win32.System.WinRT.ICorrelationVectorInformation.get_LastCorrelationVectorForThread Windows.Win32.System.WinRT.ICorrelationVectorInformation.get_NextCorrelationVectorForThread Windows.Win32.System.WinRT.ICorrelationVectorInformation.put_NextCorrelationVectorForThread
+            Windows.Win32.System.WinRT.ICorrelationVectorSource.get_CorrelationVector
+            Windows.Win32.System.WinRT.IDragDropManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.IHolographicSpaceInterop.CreateForWindow
+            Windows.Win32.System.WinRT.IInputPaneInterop.GetForWindow
+            Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo.GetLanguageException
+            Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.GetPreviousLanguageExceptionErrorInfo Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.CapturePropagationContext Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.GetPropagationContextHead
+            Windows.Win32.System.WinRT.ILanguageExceptionStackBackTrace.GetStackBackTrace
+            Windows.Win32.System.WinRT.ILanguageExceptionTransform.GetTransformedRestrictedErrorInfo
+            Windows.Win32.System.WinRT.IMemoryBufferByteAccess.GetBuffer
+            Windows.Win32.System.WinRT.IMessageDispatcher.PumpMessages
+            Windows.Win32.System.WinRT.IPlayToManagerInterop.GetForWindow Windows.Win32.System.WinRT.IPlayToManagerInterop.ShowPlayToUIForWindow
+            Windows.Win32.System.WinRT.IRestrictedErrorInfo.GetErrorDetails Windows.Win32.System.WinRT.IRestrictedErrorInfo.GetReference
+            Windows.Win32.System.WinRT.IShareWindowCommandEventArgsInterop.GetWindow
+            Windows.Win32.System.WinRT.IShareWindowCommandSourceInterop.GetForWindow
+            Windows.Win32.System.WinRT.ISpatialInteractionManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.ISystemMediaTransportControlsInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUIViewSettingsInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUserActivityInterop.CreateSessionForWindow
+            Windows.Win32.System.WinRT.IUserActivityRequestManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUserActivitySourceHostInterop.SetActivitySourceHost
+            Windows.Win32.System.WinRT.IUserConsentVerifierInterop.RequestVerificationForWindowAsync
+            Windows.Win32.System.WinRT.IWeakReference.Resolve
+            Windows.Win32.System.WinRT.IWeakReferenceSource.GetWeakReference
+            Windows.Win32.System.WinRT.IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync Windows.Win32.System.WinRT.IWebAuthenticationCoreManagerInterop.RequestTokenWithWebAccountForWindowAsync
+            Windows.Win32.System.WinRT.Composition.ICompositionCapabilitiesInteropFactory.GetForWindow
+            Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.BeginDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.EndDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.Resize Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.Scroll Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.ResumeDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.SuspendDraw
+            Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop2.CopySurface
+            Windows.Win32.System.WinRT.Composition.ICompositionGraphicsDeviceInterop.GetRenderingDevice Windows.Win32.System.WinRT.Composition.ICompositionGraphicsDeviceInterop.SetRenderingDevice
+            Windows.Win32.System.WinRT.Composition.ICompositionTextureInterop.GetAvailableFence
+            Windows.Win32.System.WinRT.Composition.ICompositorDesktopInterop.CreateDesktopWindowTarget Windows.Win32.System.WinRT.Composition.ICompositorDesktopInterop.EnsureOnThread
+            Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateCompositionSurfaceForHandle Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateCompositionSurfaceForSwapChain Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateGraphicsDevice
+            Windows.Win32.System.WinRT.Composition.ICompositorInterop2.CheckCompositionTextureSupport Windows.Win32.System.WinRT.Composition.ICompositorInterop2.CreateCompositionTexture
+            Windows.Win32.System.WinRT.Composition.IDesktopWindowTargetInterop.get_Hwnd
+            Windows.Win32.System.WinRT.Composition.IVisualInteractionSourceInterop.TryRedirectForManipulation
+            Windows.Win32.System.WinRT.Printing.IPrintDocumentPageSource.GetPreviewPageCollection Windows.Win32.System.WinRT.Printing.IPrintDocumentPageSource.MakeDocument
+            Windows.Win32.System.WinRT.Printing.IPrintManagerInterop.GetForWindow Windows.Win32.System.WinRT.Printing.IPrintManagerInterop.ShowPrintUIForWindowAsync
+            Windows.Win32.System.WinRT.Printing.IPrintPreviewPageCollection.Paginate Windows.Win32.System.WinRT.Printing.IPrintPreviewPageCollection.MakePage
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_PrinterQueue Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_DriverProperties Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_UserProperties
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowObjectModelSourceFileContentNative.StartXpsOMGeneration Windows.Win32.System.WinRT.Printing.IPrintWorkflowObjectModelSourceFileContentNative.get_ObjectFactory
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsObjectModelTargetPackageNative.get_DocumentPackageTarget
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.SetDocumentSequencePrintTicket Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.SetDocumentSequenceUri Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.AddDocumentData Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.AddPage Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.Close
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver2.Failed
+            Windows.Win32.System.WinRT.Printing.IPrinting3DManagerInterop.GetForWindow Windows.Win32.System.WinRT.Printing.IPrinting3DManagerInterop.ShowPrintUIForWindowAsync
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop.RequestAccessForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop.GetForWindow
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessWithAuditingInfoForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessWithMessageForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithAuditingInfoForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithMessageForWindowAsync
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessWithBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessForAppWithBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForAppForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForAppWithMessageAndBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForProcessForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForProcessWithMessageAndBehaviorForWindowAsync
+            Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.CreateDirect3D12BackBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.CreateDirect3D12HardwareProtectedBackBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.AcquireDirect3D12BufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.AcquireDirect3D12BufferResourceWithTimeout Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.UnacquireDirect3D12BufferResource
+            Windows.Win32.System.WinRT.Holographic.IHolographicCameraRenderingParametersInterop.CommitDirect3D12Resource Windows.Win32.System.WinRT.Holographic.IHolographicCameraRenderingParametersInterop.CommitDirect3D12ResourceWithDepthData
+            Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.CreateDirect3D12ContentBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.CreateDirect3D12HardwareProtectedContentBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.AcquireDirect3D12BufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.AcquireDirect3D12BufferResourceWithTimeout Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.UnacquireDirect3D12BufferResource
+            Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerUpdateParametersInterop.CommitDirect3D12Resource
+            Windows.Win32.System.WinRT.Graphics.Direct2D.IGeometrySource2DInterop.GetGeometry Windows.Win32.System.WinRT.Graphics.Direct2D.IGeometrySource2DInterop.TryGetGeometryUsingFactory
+            Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetEffectId Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetNamedPropertyMapping Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetPropertyCount Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetProperty Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetSource Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetSourceCount
+            Windows.Win32.System.WinRT.ML.ILearningModelDeviceFactoryNative.CreateFromD3D12CommandQueue
+            Windows.Win32.System.WinRT.ML.ILearningModelOperatorProviderNative.GetRegistry
+            Windows.Win32.System.WinRT.ML.ILearningModelSessionOptionsNative.SetIntraOpNumThreadsOverride
+            Windows.Win32.System.WinRT.ML.ILearningModelSessionOptionsNative1.SetIntraOpThreadSpinning
+            Windows.Win32.System.WinRT.ML.ITensorNative.GetBuffer Windows.Win32.System.WinRT.ML.ITensorNative.GetD3D12Resource
+            Windows.Win32.System.WinRT.ML.ITensorStaticsNative.CreateFromD3D12Resource
+            Windows.Win32.System.WinRT.Storage.IOplockBreakingHandler.OplockBreaking
+            Windows.Win32.System.WinRT.Storage.IRandomAccessStreamFileAccessMode.GetMode
+            Windows.Win32.System.WinRT.Storage.IStorageFolderHandleAccess.Create
+            Windows.Win32.System.WinRT.Storage.IStorageItemHandleAccess.Create
+            Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleOplockCallback.OnBrokenCallback
+            Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleProvider.OpenUnbufferedFileHandle Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleProvider.CloseUnbufferedFileHandle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusAttachmentFactoryInterop.CreateFromWin32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusAttachmentInterop.get_Win32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectFactoryInterop.CreateFromWin32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.AddPropertyGetHandler Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.AddPropertySetHandler Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.get_Win32Handle
+            Windows.Win32.System.WinRT.Media.IAudioFrameNative.GetData
+            Windows.Win32.System.WinRT.Media.IAudioFrameNativeFactory.CreateFromMFSample
+            Windows.Win32.System.WinRT.Media.IVideoFrameNative.GetData Windows.Win32.System.WinRT.Media.IVideoFrameNative.GetDevice
+            Windows.Win32.System.WinRT.Media.IVideoFrameNativeFactory.CreateFromMFSample
+            Windows.Win32.System.WinRT.Display.IDisplayDeviceInterop.CreateSharedHandle Windows.Win32.System.WinRT.Display.IDisplayDeviceInterop.OpenSharedHandle
+            Windows.Win32.System.WinRT.Display.IDisplayPathInterop.CreateSourcePresentationHandle Windows.Win32.System.WinRT.Display.IDisplayPathInterop.GetSourceId
+            Windows.Win32.System.WinRT.Graphics.Capture.IGraphicsCaptureItemInterop.CreateForWindow Windows.Win32.System.WinRT.Graphics.Capture.IGraphicsCaptureItemInterop.CreateForMonitor
+            Windows.Win32.System.WinRT.Pdf.IPdfRendererNative.RenderPageToSurface Windows.Win32.System.WinRT.Pdf.IPdfRendererNative.RenderPageToDeviceContext
+            Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNative.GetData
+            Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNativeFactory.CreateFromWICBitmap Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNativeFactory.CreateFromMF2DBuffer2
+            Windows.Win32.System.WinRT.CoreInputView.ICoreFrameworkInputViewInterop.GetForWindow
+            Windows.Win32.System.WinRT.Isolation.IIsolatedEnvironmentInterop.GetHostHwndInterop
+            Windows.Win32.System.WinRT.Shell.IDDEInitializer.Initialize
+            Windows.Win32.System.WinRT.IInspectable.GetIids Windows.Win32.System.WinRT.IInspectable.GetRuntimeClassName Windows.Win32.System.WinRT.IInspectable.GetTrustLevel
+        """,
+    },
+    "tests/windows_winrt_com_contracts_api.rs": {
+        "winrt_com_contract_vtables_dispatch_all_methods": """
+            Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.GetForWindow Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.ShowManageAccountsForWindowAsync Windows.Win32.System.WinRT.IAccountsSettingsPaneInterop.ShowAddAccountForWindowAsync
+            Windows.Win32.System.WinRT.IActivationFactory.ActivateInstance
+            Windows.Win32.System.WinRT.IAgileReference.Resolve
+            Windows.Win32.System.WinRT.IApartmentShutdown.OnUninitialize
+            Windows.Win32.System.WinRT.IAppServiceConnectionExtendedExecution.OpenForExtendedExecutionAsync
+            Windows.Win32.System.WinRT.IBufferByteAccess.Buffer
+            Windows.Win32.System.WinRT.ICastingController.Initialize Windows.Win32.System.WinRT.ICastingController.Connect Windows.Win32.System.WinRT.ICastingController.Disconnect Windows.Win32.System.WinRT.ICastingController.Advise Windows.Win32.System.WinRT.ICastingController.UnAdvise
+            Windows.Win32.System.WinRT.ICastingEventHandler.OnStateChanged Windows.Win32.System.WinRT.ICastingEventHandler.OnError
+            Windows.Win32.System.WinRT.ICastingSourceInfo.GetController Windows.Win32.System.WinRT.ICastingSourceInfo.GetProperties
+            Windows.Win32.System.WinRT.ICoreInputInterop.SetInputSource Windows.Win32.System.WinRT.ICoreInputInterop.put_MessageHandled
+            Windows.Win32.System.WinRT.ICoreInputInterop2.get_WindowHandle Windows.Win32.System.WinRT.ICoreInputInterop2.ChangeHostingContext
+            Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_AppActivationClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_ApplicationViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_CoreApplicationViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_HoloViewClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_PositionerClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_SystemNavigationClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.get_TitleBarClientAdapter Windows.Win32.System.WinRT.ICoreWindowAdapterInterop.SetWindowClientAdapter
+            Windows.Win32.System.WinRT.ICoreWindowComponentInterop.ConfigureComponentInput Windows.Win32.System.WinRT.ICoreWindowComponentInterop.GetViewInstanceId
+            Windows.Win32.System.WinRT.ICoreWindowInterop.get_WindowHandle Windows.Win32.System.WinRT.ICoreWindowInterop.put_MessageHandled
+            Windows.Win32.System.WinRT.ICorrelationVectorInformation.get_LastCorrelationVectorForThread Windows.Win32.System.WinRT.ICorrelationVectorInformation.get_NextCorrelationVectorForThread Windows.Win32.System.WinRT.ICorrelationVectorInformation.put_NextCorrelationVectorForThread
+            Windows.Win32.System.WinRT.ICorrelationVectorSource.get_CorrelationVector
+            Windows.Win32.System.WinRT.IDragDropManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.IHolographicSpaceInterop.CreateForWindow
+            Windows.Win32.System.WinRT.IInputPaneInterop.GetForWindow
+            Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo.GetLanguageException
+            Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.GetPreviousLanguageExceptionErrorInfo Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.CapturePropagationContext Windows.Win32.System.WinRT.ILanguageExceptionErrorInfo2.GetPropagationContextHead
+            Windows.Win32.System.WinRT.ILanguageExceptionStackBackTrace.GetStackBackTrace
+            Windows.Win32.System.WinRT.ILanguageExceptionTransform.GetTransformedRestrictedErrorInfo
+            Windows.Win32.System.WinRT.IMemoryBufferByteAccess.GetBuffer
+            Windows.Win32.System.WinRT.IMessageDispatcher.PumpMessages
+            Windows.Win32.System.WinRT.IPlayToManagerInterop.GetForWindow Windows.Win32.System.WinRT.IPlayToManagerInterop.ShowPlayToUIForWindow
+            Windows.Win32.System.WinRT.IRestrictedErrorInfo.GetErrorDetails Windows.Win32.System.WinRT.IRestrictedErrorInfo.GetReference
+            Windows.Win32.System.WinRT.IShareWindowCommandEventArgsInterop.GetWindow
+            Windows.Win32.System.WinRT.IShareWindowCommandSourceInterop.GetForWindow
+            Windows.Win32.System.WinRT.ISpatialInteractionManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.ISystemMediaTransportControlsInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUIViewSettingsInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUserActivityInterop.CreateSessionForWindow
+            Windows.Win32.System.WinRT.IUserActivityRequestManagerInterop.GetForWindow
+            Windows.Win32.System.WinRT.IUserActivitySourceHostInterop.SetActivitySourceHost
+            Windows.Win32.System.WinRT.IUserConsentVerifierInterop.RequestVerificationForWindowAsync
+            Windows.Win32.System.WinRT.IWeakReference.Resolve
+            Windows.Win32.System.WinRT.IWeakReferenceSource.GetWeakReference
+            Windows.Win32.System.WinRT.IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync Windows.Win32.System.WinRT.IWebAuthenticationCoreManagerInterop.RequestTokenWithWebAccountForWindowAsync
+            Windows.Win32.System.WinRT.Composition.ICompositionCapabilitiesInteropFactory.GetForWindow
+            Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.BeginDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.EndDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.Resize Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.Scroll Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.ResumeDraw Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop.SuspendDraw
+            Windows.Win32.System.WinRT.Composition.ICompositionDrawingSurfaceInterop2.CopySurface
+            Windows.Win32.System.WinRT.Composition.ICompositionGraphicsDeviceInterop.GetRenderingDevice Windows.Win32.System.WinRT.Composition.ICompositionGraphicsDeviceInterop.SetRenderingDevice
+            Windows.Win32.System.WinRT.Composition.ICompositionTextureInterop.GetAvailableFence
+            Windows.Win32.System.WinRT.Composition.ICompositorDesktopInterop.CreateDesktopWindowTarget Windows.Win32.System.WinRT.Composition.ICompositorDesktopInterop.EnsureOnThread
+            Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateCompositionSurfaceForHandle Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateCompositionSurfaceForSwapChain Windows.Win32.System.WinRT.Composition.ICompositorInterop.CreateGraphicsDevice
+            Windows.Win32.System.WinRT.Composition.ICompositorInterop2.CheckCompositionTextureSupport Windows.Win32.System.WinRT.Composition.ICompositorInterop2.CreateCompositionTexture
+            Windows.Win32.System.WinRT.Composition.IDesktopWindowTargetInterop.get_Hwnd
+            Windows.Win32.System.WinRT.Composition.IVisualInteractionSourceInterop.TryRedirectForManipulation
+            Windows.Win32.System.WinRT.Printing.IPrintDocumentPageSource.GetPreviewPageCollection Windows.Win32.System.WinRT.Printing.IPrintDocumentPageSource.MakeDocument
+            Windows.Win32.System.WinRT.Printing.IPrintManagerInterop.GetForWindow Windows.Win32.System.WinRT.Printing.IPrintManagerInterop.ShowPrintUIForWindowAsync
+            Windows.Win32.System.WinRT.Printing.IPrintPreviewPageCollection.Paginate Windows.Win32.System.WinRT.Printing.IPrintPreviewPageCollection.MakePage
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_PrinterQueue Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_DriverProperties Windows.Win32.System.WinRT.Printing.IPrintWorkflowConfigurationNative.get_UserProperties
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowObjectModelSourceFileContentNative.StartXpsOMGeneration Windows.Win32.System.WinRT.Printing.IPrintWorkflowObjectModelSourceFileContentNative.get_ObjectFactory
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsObjectModelTargetPackageNative.get_DocumentPackageTarget
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.SetDocumentSequencePrintTicket Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.SetDocumentSequenceUri Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.AddDocumentData Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.AddPage Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver.Close
+            Windows.Win32.System.WinRT.Printing.IPrintWorkflowXpsReceiver2.Failed
+            Windows.Win32.System.WinRT.Printing.IPrinting3DManagerInterop.GetForWindow Windows.Win32.System.WinRT.Printing.IPrinting3DManagerInterop.ShowPrintUIForWindowAsync
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop.RequestAccessForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop.GetForWindow
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessWithAuditingInfoForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessWithMessageForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithAuditingInfoForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop2.RequestAccessForAppWithMessageForWindowAsync
+            Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessWithBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessForAppWithBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForAppForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForAppWithMessageAndBehaviorForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForProcessForWindowAsync Windows.Win32.Security.EnterpriseData.IProtectionPolicyManagerInterop3.RequestAccessToFilesForProcessWithMessageAndBehaviorForWindowAsync
+            Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.CreateDirect3D12BackBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.CreateDirect3D12HardwareProtectedBackBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.AcquireDirect3D12BufferResource Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.AcquireDirect3D12BufferResourceWithTimeout Windows.Win32.System.WinRT.Holographic.IHolographicCameraInterop.UnacquireDirect3D12BufferResource
+            Windows.Win32.System.WinRT.Holographic.IHolographicCameraRenderingParametersInterop.CommitDirect3D12Resource Windows.Win32.System.WinRT.Holographic.IHolographicCameraRenderingParametersInterop.CommitDirect3D12ResourceWithDepthData
+            Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.CreateDirect3D12ContentBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.CreateDirect3D12HardwareProtectedContentBufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.AcquireDirect3D12BufferResource Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.AcquireDirect3D12BufferResourceWithTimeout Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerInterop.UnacquireDirect3D12BufferResource
+            Windows.Win32.System.WinRT.Holographic.IHolographicQuadLayerUpdateParametersInterop.CommitDirect3D12Resource
+            Windows.Win32.System.WinRT.Graphics.Direct2D.IGeometrySource2DInterop.GetGeometry Windows.Win32.System.WinRT.Graphics.Direct2D.IGeometrySource2DInterop.TryGetGeometryUsingFactory
+            Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetEffectId Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetNamedPropertyMapping Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetPropertyCount Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetProperty Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetSource Windows.Win32.System.WinRT.Graphics.Direct2D.IGraphicsEffectD2D1Interop.GetSourceCount
+            Windows.Win32.System.WinRT.ML.ILearningModelDeviceFactoryNative.CreateFromD3D12CommandQueue
+            Windows.Win32.System.WinRT.ML.ILearningModelOperatorProviderNative.GetRegistry
+            Windows.Win32.System.WinRT.ML.ILearningModelSessionOptionsNative.SetIntraOpNumThreadsOverride
+            Windows.Win32.System.WinRT.ML.ILearningModelSessionOptionsNative1.SetIntraOpThreadSpinning
+            Windows.Win32.System.WinRT.ML.ITensorNative.GetBuffer Windows.Win32.System.WinRT.ML.ITensorNative.GetD3D12Resource
+            Windows.Win32.System.WinRT.ML.ITensorStaticsNative.CreateFromD3D12Resource
+            Windows.Win32.System.WinRT.Storage.IOplockBreakingHandler.OplockBreaking
+            Windows.Win32.System.WinRT.Storage.IRandomAccessStreamFileAccessMode.GetMode
+            Windows.Win32.System.WinRT.Storage.IStorageFolderHandleAccess.Create
+            Windows.Win32.System.WinRT.Storage.IStorageItemHandleAccess.Create
+            Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleOplockCallback.OnBrokenCallback
+            Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleProvider.OpenUnbufferedFileHandle Windows.Win32.System.WinRT.Storage.IUnbufferedFileHandleProvider.CloseUnbufferedFileHandle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusAttachmentFactoryInterop.CreateFromWin32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusAttachmentInterop.get_Win32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectFactoryInterop.CreateFromWin32Handle
+            Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.AddPropertyGetHandler Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.AddPropertySetHandler Windows.Win32.System.WinRT.AllJoyn.IWindowsDevicesAllJoynBusObjectInterop.get_Win32Handle
+            Windows.Win32.System.WinRT.Media.IAudioFrameNative.GetData
+            Windows.Win32.System.WinRT.Media.IAudioFrameNativeFactory.CreateFromMFSample
+            Windows.Win32.System.WinRT.Media.IVideoFrameNative.GetData Windows.Win32.System.WinRT.Media.IVideoFrameNative.GetDevice
+            Windows.Win32.System.WinRT.Media.IVideoFrameNativeFactory.CreateFromMFSample
+            Windows.Win32.System.WinRT.Display.IDisplayDeviceInterop.CreateSharedHandle Windows.Win32.System.WinRT.Display.IDisplayDeviceInterop.OpenSharedHandle
+            Windows.Win32.System.WinRT.Display.IDisplayPathInterop.CreateSourcePresentationHandle Windows.Win32.System.WinRT.Display.IDisplayPathInterop.GetSourceId
+            Windows.Win32.System.WinRT.Graphics.Capture.IGraphicsCaptureItemInterop.CreateForWindow Windows.Win32.System.WinRT.Graphics.Capture.IGraphicsCaptureItemInterop.CreateForMonitor
+            Windows.Win32.System.WinRT.Pdf.IPdfRendererNative.RenderPageToSurface Windows.Win32.System.WinRT.Pdf.IPdfRendererNative.RenderPageToDeviceContext
+            Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNative.GetData
+            Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNativeFactory.CreateFromWICBitmap Windows.Win32.System.WinRT.Graphics.Imaging.ISoftwareBitmapNativeFactory.CreateFromMF2DBuffer2
+            Windows.Win32.System.WinRT.CoreInputView.ICoreFrameworkInputViewInterop.GetForWindow
+            Windows.Win32.System.WinRT.Isolation.IIsolatedEnvironmentInterop.GetHostHwndInterop
+            Windows.Win32.System.WinRT.Shell.IDDEInitializer.Initialize
+            Windows.Win32.System.WinRT.IInspectable.GetIids Windows.Win32.System.WinRT.IInspectable.GetRuntimeClassName Windows.Win32.System.WinRT.IInspectable.GetTrustLevel
+        """,
+    },
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
