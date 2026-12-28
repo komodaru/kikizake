@@ -722,6 +722,31 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_system_tpmbaseservices_api.rs": {
+        "tpm_base_service_state_changing_bindings_are_available": """
+            Tbsi_Create_Windows_Key Tbsi_Revoke_Attestation
+        """,
+        "tpm_base_service_queries_and_context_error_paths_execute": """
+            Windows.Win32.System.TpmBaseServices.GetDeviceID GetDeviceIDString Tbsi_Context_Create Tbsi_GetDeviceInfo
+            Tbsi_Get_OwnerAuth Tbsi_Get_TCG_Log Tbsi_Get_TCG_Log_Ex Tbsi_Is_Tpm_Present
+            Tbsi_Physical_Presence_Command Tbsip_Cancel_Commands Tbsip_Context_Close
+            Tbsip_Submit_Command
+        """,
+    },
+    "tests/windows_security_directoryservices_api.rs": {
+        "directory_services_security_object_and_page_error_paths_execute": """
+            DSCreateISecurityInfoObject DSCreateISecurityInfoObjectEx DSCreateSecurityPage
+            DSEditSecurity
+        """,
+    },
+    "tests/windows_system_developerlicensing_api.rs": {
+        "developer_license_state_changing_bindings_are_available": """
+            AcquireDeveloperLicense RemoveDeveloperLicense
+        """,
+        "check_developer_license_executes": """
+            CheckDeveloperLicense
+        """,
+    },
     "tests/windows_system_memory_nonvolatile_api.rs": {
         "nonvolatile_memory_token_and_flush_paths_execute": """
             RtlDrainNonVolatileFlush RtlFillNonVolatileMemory RtlFlushNonVolatileMemory
