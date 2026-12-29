@@ -1985,6 +1985,17 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_remote_backup_com_api.rs": {
+        "remote_assistance_and_server_backup_vtables_dispatch_all_methods": """
+            IRendezvousSession_get_State IRendezvousSession_get_RemoteUser
+            IRendezvousSession_get_Flags IRendezvousSession_SendContextData
+            IRendezvousSession_Terminate IRendezvousApplication_SetRendezvousSession
+            IWsbApplicationBackupSupport_CheckConsistency IWsbApplicationRestoreSupport_PreRestore
+            IWsbApplicationRestoreSupport_PostRestore IWsbApplicationRestoreSupport_OrderComponents
+            IWsbApplicationRestoreSupport_IsRollForwardSupported IWsbApplicationAsync_QueryStatus
+            IWsbApplicationAsync_Abort
+        """,
+    },
     "tests/windows_small_com_interfaces_api.rs": {
         "small_com_interface_vtables_dispatch_all_methods": """
             IWaaSAssessor_GetOSUpdateAssessment ICoreFrameworkInputViewInterop_GetForWindow
