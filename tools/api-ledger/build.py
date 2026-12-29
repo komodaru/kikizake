@@ -668,7 +668,88 @@ NATIVE_API_TESTS = {
             JetCloseDatabase JetCloseTable JetCreateTableColumnIndex2A JetCreateTableColumnIndex3A
             JetCreateTableColumnIndex4A JetOpenTemporaryTable2
         """,
-    },    "tests/windows_iphelper_admin_api.rs": {
+    },    "tests/windows_identity_api.rs": {
+        "audit_category_census_positive_round_trips": """
+            AuditEnumerateCategories AuditEnumerateSubCategories AuditFree
+            AuditLookupCategoryGuidFromCategoryId AuditLookupCategoryIdFromCategoryGuid
+            AuditLookupCategoryNameW
+        """,
+        "identity_crash_child": """
+            AuditQuerySecurity AuditSetSecurity CredMarshalTargetInfo EnumerateSecurityPackagesA
+            GetComputerObjectNameA LsaDeregisterLogonProcess LsaLookupAuthenticationPackage
+            LsaOpenPolicy LsaOpenTrustedDomainByName LsaRegisterLogonProcess SaslEnumerateProfilesA
+            SaslEnumerateProfilesW SaslIdentifyPackageA SaslIdentifyPackageW SspiCopyAuthIdentity
+            SspiDecryptAuthIdentity SspiEncryptAuthIdentity SspiEncryptAuthIdentityEx SspiExcludePackage
+            SspiGetTargetHostName SspiIsAuthIdentityEncrypted SspiMarshalAuthIdentity
+            SspiPrepareForCredRead SspiPrepareForCredWrite SspiSetChannelBindingFlags
+            SspiUnmarshalAuthIdentity SspiValidateAuthIdentity TokenBindingDeleteBinding
+            TokenBindingGetKeyTypesClient TokenBindingGetKeyTypesServer TranslateNameA
+        """,
+        "identity_validation_surface_exact_machine_truths": """
+            AcceptSecurityContext AcquireCredentialsHandleA AcquireCredentialsHandleW AddCredentialsA
+            AddCredentialsW AddSecurityPackageA AddSecurityPackageW ApplyControlToken
+            AuditComputeEffectivePolicyBySid AuditComputeEffectivePolicyByToken
+            AuditEnumeratePerUserPolicy AuditLookupCategoryNameA AuditLookupSubCategoryNameA
+            AuditLookupSubCategoryNameW AuditQueryGlobalSaclA AuditQueryGlobalSaclW
+            AuditQueryPerUserPolicy AuditQuerySystemPolicy AuditSetGlobalSaclA AuditSetGlobalSaclW
+            AuditSetPerUserPolicy AuditSetSystemPolicy ChangeAccountPasswordA ChangeAccountPasswordW
+            CompleteAuthToken CredUnmarshalTargetInfo DecryptMessage DeleteSecurityContext
+            DeleteSecurityPackageA DeleteSecurityPackageW EncryptMessage ExportSecurityContext
+            FreeCredentialsHandle ImpersonateSecurityContext ImportSecurityContextA
+            ImportSecurityContextW InitSecurityInterfaceA InitSecurityInterfaceW
+            InitializeSecurityContextA InitializeSecurityContextW LsaAddAccountRights
+            LsaCallAuthenticationPackage LsaClose LsaConnectUntrusted LsaCreateTrustedDomainEx
+            LsaDeleteTrustedDomain LsaEnumerateAccountRights LsaEnumerateAccountsWithUserRight
+            LsaEnumerateTrustedDomains LsaEnumerateTrustedDomainsEx LsaFreeMemory LsaGetAppliedCAPIDs
+            LsaLogonUser LsaLookupNames LsaLookupNames2 LsaLookupSids LsaLookupSids2
+            LsaNtStatusToWinError LsaQueryCAPs LsaQueryDomainInformationPolicy
+            LsaQueryForestTrustInformation LsaQueryForestTrustInformation2 LsaQueryInformationPolicy
+            LsaQueryTrustedDomainInfo LsaQueryTrustedDomainInfoByName
+            LsaRegisterPolicyChangeNotification LsaRemoveAccountRights LsaRetrievePrivateData LsaSetCAPs
+            LsaSetDomainInformationPolicy LsaSetForestTrustInformation LsaSetForestTrustInformation2
+            LsaSetInformationPolicy LsaSetTrustedDomainInfoByName LsaSetTrustedDomainInformation
+            LsaStorePrivateData LsaUnregisterPolicyChangeNotification MakeSignature
+            QueryContextAttributesA QueryContextAttributesExA QueryContextAttributesExW
+            QueryContextAttributesW QueryCredentialsAttributesA QueryCredentialsAttributesExA
+            QueryCredentialsAttributesExW QueryCredentialsAttributesW QuerySecurityContextToken
+            QuerySecurityPackageInfoA RevertSecurityContext SLAcquireGenuineTicket SLActivateProduct
+            SLClose SLConsumeRight SLDepositOfflineConfirmationId SLDepositOfflineConfirmationIdEx
+            SLFireEvent SLGenerateOfflineInstallationId SLGenerateOfflineInstallationIdEx
+            SLGetApplicationInformation SLGetGenuineInformation SLGetInstalledProductKeyIds SLGetLicense
+            SLGetLicenseFileId SLGetLicenseInformation SLGetLicensingStatusInformation SLGetPKeyId
+            SLGetPKeyInformation SLGetPolicyInformation SLGetPolicyInformationDWORD
+            SLGetProductSkuInformation SLGetReferralInformation SLGetSLIDList SLGetServerStatus
+            SLGetServiceInformation SLGetWindowsInformation SLGetWindowsInformationDWORD
+            SLInstallLicense SLInstallProofOfPurchase SLIsGenuineLocal SLOpen SLQueryLicenseValueFromApp
+            SLRegisterEvent SLSetCurrentProductKey SLSetGenuineInformation SLUninstallLicense
+            SLUninstallProofOfPurchase SLUnregisterEvent SaslAcceptSecurityContext SaslGetContextOption
+            SaslGetProfilePackageA SaslGetProfilePackageW SaslInitializeSecurityContextA
+            SaslInitializeSecurityContextW SaslSetContextOption SendSAS SetContextAttributesA
+            SetContextAttributesW SetCredentialsAttributesA SetCredentialsAttributesW
+            SslCrackCertificate SslDeserializeCertificateStore SslEmptyCacheA SslEmptyCacheW
+            SslFreeCertificate SslGenerateRandomBits SslGetExtensions SslGetMaximumKeySize
+            SslGetServerIdentity SspiCompareAuthIdentities SspiDecryptAuthIdentityEx
+            SspiEncodeAuthIdentityAsStrings SspiEncodeStringsAsAuthIdentity SspiFreeAuthIdentity
+            SspiIsPromptingNeeded SspiLocalFree SspiPromptForCredentialsA SspiPromptForCredentialsW
+            SspiZeroAuthIdentity TokenBindingDeleteAllBindings TokenBindingGenerateBinding
+            TokenBindingGenerateID TokenBindingGenerateIDForUri TokenBindingGenerateMessage
+            TokenBindingGetHighestSupportedVersion TokenBindingVerifyMessage TranslateNameW
+            VerifySignature
+        """,
+        "lsa_session_census_positive": """
+            LsaEnumerateLogonSessions LsaFreeReturnBuffer LsaGetLogonSessionData
+        """,
+        "name_format_queries_positive_round_trips": """
+            GetComputerObjectNameW GetUserNameExA GetUserNameExW
+        """,
+        "rtl_memory_functions_genuinely_absent": """
+            RtlDecryptMemory RtlEncryptMemory RtlGenRandom
+        """,
+        "sspi_package_census_positive_round_trips": """
+            EnumerateSecurityPackagesW FreeContextBuffer QuerySecurityPackageInfoW
+        """,
+    },
+    "tests/windows_iphelper_admin_api.rs": {
         "pure_conversions_execute": """
             ConvertIpv4MaskToLength ConvertLengthToIpv4Mask ConvertCompartmentGuidToId ConvertCompartmentIdToGuid
         """,
