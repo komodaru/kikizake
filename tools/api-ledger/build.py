@@ -1025,6 +1025,301 @@ NATIVE_API_TESTS = {
             WSCGetProviderInfo32 WSCGetProviderPath32 WSCSetProviderInfo WSCSetProviderInfo32
             """,
     },
+    "tests/windows_mf_core_api.rs": {
+        "startup_time_and_muldiv_execute": """
+MFAverageTimePerFrameToFrameRate
+            MFFrameRateToAverageTimePerFrame MFGetSystemTime
+            MFGetTimerPeriodicity MFHeapAlloc MFHeapFree MFShutdown
+            MFllMulDiv MFStartup
+            """,
+        "attribute_store_and_serialization_roundtrip": """
+MFCreateAttributes MFGetAttributesAsBlob
+            MFGetAttributesAsBlobSize MFInitAttributesFromBlob MFShutdown
+            """,
+        "collections_samples_and_buffers_execute": """
+MFCreateAlignedMemoryBuffer MFCreateCollection
+            MFCreateMemoryBuffer MFCreateSample MFShutdown
+            """,
+        "event_queue_and_async_result_machinery_execute": """
+MFCreateEventQueue MFCreateMediaEvent MFShutdown
+            """,
+        },
+    "tests/windows_mf_format_api.rs": {
+        "image_size_stride_and_plane_arithmetic_execute": """
+MFCalculateBitmapImageSize MFCalculateImageSize MFGetPlaneSize
+            MFGetStrideForBitmapInfoHeader MFShutdown
+            """,
+        "fp16_conversion_roundtrips_exactly": """
+MFConvertFromFP16Array MFConvertToFP16Array MFShutdown
+            """,
+        "format_classification_and_dx_mapping_execute": """
+MFGetUncompressedVideoFormat MFInitVideoFormat MFIsFormatYUV
+            MFMapDX9FormatToDXGIFormat MFMapDXGIFormatToDX9Format
+            MFShutdown
+            """,
+        "media_type_creation_and_conversion_execute": """
+MFCompareFullToPartialMediaType MFCreateAudioMediaType
+            MFCreateMediaType MFCreateVideoMediaType
+            MFCreateVideoMediaTypeFromSubtype
+            MFCreateWaveFormatExFromMFMediaType
+            MFInitMediaTypeFromWaveFormatEx MFInitVideoFormat_RGB
+            MFShutdown MFUnwrapMediaType MFWrapMediaType
+            """,
+        "video_format_init_and_validate_execute": """
+MFConvertColorInfoFromDXVA MFConvertColorInfoToDXVA
+            MFInitVideoFormat MFShutdown MFValidateMediaTypeSize
+            """,
+        },
+    "tests/windows_mf_workqueue_api.rs": {
+        "work_queue_allocation_and_callback_dispatch_execute": """
+MFAllocateSerialWorkQueue MFAllocateWorkQueue MFLockWorkQueue
+            MFPutWorkItem MFPutWorkItem2 MFShutdown MFUnlockWorkQueue
+            """,
+        "platform_locking_and_shared_queue_execute": """
+MFLockPlatform MFLockSharedWorkQueue MFShutdown
+            MFUnlockPlatform MFUnlockWorkQueue
+            """,
+        "mmcss_query_surface_executes_on_real_queues": """
+MFAllocateWorkQueue MFGetWorkQueueMMCSSClass
+            MFGetWorkQueueMMCSSPriority MFGetWorkQueueMMCSSTaskId
+            MFLockWorkQueue MFRegisterPlatformWithMMCSS MFShutdown
+            MFUnlockWorkQueue MFUnregisterPlatformFromMMCSS
+            """,
+        "periodic_callbacks_and_scheduled_work_execute": """
+MFAddPeriodicCallback MFCancelWorkItem MFRemovePeriodicCallback
+            MFScheduleWorkItem MFShutdown
+            """,
+        "async_result_and_invoke_callback_execute": """
+MFAllocateWorkQueue MFCreateAsyncResult MFInvokeCallback
+            MFPutWaitingWorkItem MFPutWorkItemEx MFPutWorkItemEx2
+            MFScheduleWorkItemEx MFShutdown
+            """,
+        },
+    "tests/windows_mf_topology_api.rs": {
+        "mft_enumeration_reads_the_real_transform_catalog": """
+MFShutdown MFTEnum MFTEnum2 MFTEnumEx MFTGetInfo
+            """,
+        "topology_and_node_construction_execute": """
+MFCreateTopology MFCreateTopologyNode MFGetTopoNodeCurrentType
+            MFShutdown
+            """,
+        "stream_and_presentation_descriptors_round_trip": """
+MFCreateMediaType MFCreatePresentationDescriptor
+            MFCreateSequencerSegmentOffset MFCreateStreamDescriptor
+            MFDeserializePresentationDescriptor
+            MFSerializePresentationDescriptor MFShutdown
+            """,
+        "transcode_and_mux_factories_execute": """
+MFCreateCollection MFCreateMediaType
+            MFCreateMuxStreamAttributes MFCreateMuxStreamMediaType
+            MFCreateMuxStreamSample MFCreateSample
+            MFCreateSimpleTypeHandler MFCreateSourceResolver
+            MFCreateTranscodeProfile MFCreateTranscodeSinkActivate
+            MFGetPluginControl MFGetSupportedMimeTypes
+            MFGetSupportedSchemes MFShutdown
+            """,
+        "local_handler_registration_and_getservice_execute": """
+MFCreateSequencerSource MFCreateTranscodeSinkActivate
+            MFRegisterLocalByteStreamHandler MFRegisterLocalSchemeHandler
+            MFShutdown
+            """,
+        },
+    "tests/windows_mf_pipeline_api.rs": {
+        "source_reader_genuinely_decodes_a_real_wav_file": """
+MFCreateFile MFCreateSourceReaderFromURL MFShutdown
+            """,
+        "sink_writer_genuinely_encodes_wav_output": """
+MFCreateMediaType MFCreateMemoryBuffer MFCreateSample
+            MFCreateSinkWriterFromURL MFShutdown
+            """,
+        "media_session_and_renderer_activates_construct": """
+MFCreateAudioRendererActivate MFCreateMediaSession
+            MFCreatePresentationClock MFCreateSystemTimeSource
+            MFCreateTrackedSample MFCreateVideoRendererActivate MFShutdown
+            """,
+        "media_sink_factories_construct_over_real_byte_streams": """
+MFCreate3GPMediaSink MFCreateAC3MediaSink MFCreateADTSMediaSink
+            MFCreateAVIMediaSink MFCreateFMPEG4MediaSink
+            MFCreateMP3MediaSink MFCreateMPEG4MediaSink MFCreateMediaType
+            MFCreateTempFile MFCreateWAVEMediaSink MFShutdown
+            """,
+        "buffer_wrappers_and_byte_stream_bridges_execute": """
+MFCreateLegacyMediaBufferOnMFMediaBuffer
+            MFCreateMFByteStreamOnStream MFCreateMediaBufferFromMediaType
+            MFCreateMediaBufferWrapper MFCreateMediaType
+            MFCreateMemoryBuffer MFCreateSample
+            MFCreateStreamOnMFByteStream MFCreateTempFile MFShutdown
+            """,
+        },
+    "tests/windows_mf_misc_api.rs": {
+        "image_copy_and_2d_buffer_execute": """
+MFCopyImage MFCreate2DMediaBuffer MFShutdown
+            """,
+        "sample_split_and_combine_execute": """
+MFCombineSamples MFCreateMemoryBuffer MFCreateSample MFShutdown
+            MFSplitSample
+            """,
+        "media_type_conversion_family_executes": """
+MFCreateVideoMediaTypeFromBitMapInfoHeader MFShutdown
+            MFTranscodeGetAudioOutputAvailableTypes
+            """,
+        "mft_register_unregister_round_trip_in_real_registry": """
+MFShutdown MFTEnum MFTRegister MFTUnregister
+            """,
+        "system_objects_and_enumeration_execute": """
+MFCreateAttributes MFCreateAudioRenderer
+            MFCreateCredentialCache MFCreateMediaSession
+            MFCreateRemoteDesktopPlugin MFCreateStandardQualityManager
+            MFCreateTopoLoader MFEnumDeviceSources MFGetSystemId MFShutdown
+            MFShutdownObject
+            """,
+        "property_and_serialization_bridges_execute": """
+MFCreateAttributes MFCreateMFByteStreamOnStreamEx
+            MFCreateMFByteStreamWrapper MFCreateStreamOnMFByteStream
+            MFCreateTempFile MFSerializeAttributesToStream MFShutdown
+            """,
+        },
+    "tests/windows_mf_factories_api.rs": {
+        "asf_container_machinery_constructs_genuinely": """
+MFCreateASFContentInfo MFCreateASFIndexer MFCreateASFMediaSink
+            MFCreateASFMediaSinkActivate MFCreateASFMultiplexer
+            MFCreateASFProfile MFCreateASFSplitter
+            MFCreateASFStreamSelector MFCreateASFStreamingMediaSink
+            MFCreateASFStreamingMediaSinkActivate
+            MFCreatePresentationDescriptorFromASFProfile MFCreateTempFile
+            MFCreateTranscodeSinkActivate MFShutdown
+            """,
+        "transcode_pipeline_constructs_over_real_media": """
+MFCreateAttributes MFCreateMediaType MFCreateSourceResolver
+            MFCreateTempFile MFCreateTranscodeProfile
+            MFCreateTranscodeTopology
+            MFCreateTranscodeTopologyFromByteStream MFShutdown
+            """,
+        "camera_sensor_and_device_factories_execute": """
+MFCreateCameraControlMonitor
+            MFCreateCameraOcclusionStateMonitor
+            MFCreateExtendedCameraIntrinsics MFCreateRelativePanelWatcher
+            MFCreateSensorActivityMonitor MFCreateSensorGroup
+            MFCreateSensorProfileCollection MFIsVirtualCameraTypeSupported
+            MFShutdown
+            """,
+        "content_protection_and_pmp_surface_execute": """
+MFCreateContentProtectionDevice MFCreateMediaType
+            MFCreatePMPMediaSession MFCreatePMPServer
+            MFCreatePresentationDescriptor
+            MFCreateProtectedEnvironmentAccess MFCreateStreamDescriptor
+            MFGetContentProtectionSystemCLSID
+            MFIsContentProtectionDeviceSupported
+            MFRequireProtectedEnvironment MFShutdown
+            """,
+        "presentation_pipeline_objects_construct": """
+MFCreateMediaType MFCreateNetSchemePlugin MFCreateProxyLocator
+            MFCreateSampleCopierMFT MFCreateVideoMixer
+            MFCreateVideoMixerAndPresenter MFCreateVideoPresenter
+            MFCreateVideoSampleAllocator MFCreateVideoSampleAllocatorEx
+            MFShutdown
+            """,
+        },
+    "tests/windows_mf_init_api.rs": {
+        "init_media_type_family_converts_real_format_structures": """
+MFCreateAMMediaTypeFromMFMediaType
+            MFCreateMFVideoFormatFromMFMediaType MFCreateMediaType
+            MFCreateVideoMediaTypeFromBitMapInfoHeaderEx
+            MFInitMediaTypeFromAMMediaType MFInitMediaTypeFromMFVideoFormat
+            MFInitMediaTypeFromMPEG1VideoInfo
+            MFInitMediaTypeFromMPEG2VideoInfo
+            MFInitMediaTypeFromVideoInfoHeader
+            MFInitMediaTypeFromVideoInfoHeader2 MFInitVideoFormat_RGB
+            MFShutdown
+            """,
+        "dxgi_device_manager_lock_round_trip": """
+MFCreateDXGIDeviceManager MFGetDXGIDeviceManageMode
+            MFLockDXGIDeviceManager MFShutdown MFUnlockDXGIDeviceManager
+            """,
+        "opm_video_output_enumeration_executes": """
+OPMGetVideoOutputsFromHMONITOR
+            """,
+        "async_file_creation_machinery_executes": """
+MFBeginCreateFile MFCancelCreateFile MFShutdown
+            """,
+        "sample_grabber_and_transform_activates_construct": """
+MFCreateDeviceSourceActivate MFCreateMediaExtensionActivate
+            MFCreateMediaType MFCreateSampleGrabberSinkActivate
+            MFCreateTransformActivate MFPCreateMediaPlayer MFShutdown
+            """,
+        },
+    "tests/windows_mf_final_api.rs": {
+        "source_reader_variants_decode_genuine_content": """
+MFCreateAggregateSource MFCreateCollection
+            MFCreateMFByteStreamOnStream MFCreateMediaType
+            MFCreateSinkWriterFromMediaSink
+            MFCreateSourceReaderFromByteStream
+            MFCreateSourceReaderFromMediaSource MFCreateSourceResolver
+            MFCreateTempFile MFCreateWAVEMediaSink MFShutdown
+            """,
+        "encoder_activates_and_local_mft_registration_execute": """
+MFCreateMediaType MFCreateWMAEncoderActivate
+            MFCreateWMVEncoderActivate MFShutdown MFTRegisterLocal
+            MFTRegisterLocalByCLSID MFTUnregisterLocal
+            MFTUnregisterLocalByCLSID
+            """,
+        "asf_pieces_and_mux_sink_construct": """
+MFCreateASFIndexerByteStream
+            MFCreateASFProfileFromPresentationDescriptor MFCreateAttributes
+            MFCreateMediaType MFCreateMuxSink
+            MFCreatePresentationDescriptor MFCreateStreamDescriptor
+            MFCreateTempFile MFShutdown
+            """,
+        "signed_library_service_and_representation_surface_execute": """
+MFCreateMediaSession MFCreateMediaType
+            MFCreateMediaTypeFromRepresentation
+            MFCreatePropertiesFromMediaType MFGetMFTMerit MFGetService
+            MFInitAMMediaTypeFromMFMediaType MFLoadSignedLibrary MFShutdown
+            MFTEnumEx
+            """,
+        "device_source_and_mmcs_async_pairs_execute": """
+MFAllocateWorkQueueEx MFBeginRegisterWorkQueueWithMMCSS
+            MFBeginRegisterWorkQueueWithMMCSSEx
+            MFBeginUnregisterWorkQueueWithMMCSS MFCreateAttributes
+            MFCreateDeviceSource MFEndCreateFile MFShutdown
+            MFUnlockWorkQueue MFEndRegisterWorkQueueWithMMCSS
+            """,
+        "dxva_and_opm_surface_probe_execute": """
+DXVA2CreateDirect3DDeviceManager9 DXVA2CreateVideoService
+            DXVAHD_CreateDevice OPMGetVideoOutputForTarget
+            OPMGetVideoOutputsFromHMONITOR
+            OPMGetVideoOutputsFromIDirect3DDevice9Object OPMXboxEnableHDCP
+            OPMXboxGetHDCPStatus OPMXboxGetHDCPStatusAndType
+            """,
+        },
+    "tests/windows_mf_tail_api.rs": {
+        "property_store_factories_and_buffer_surface_bridges_execute": """
+CreateNamedPropertyStore CreatePropertyStore
+            MFCreateD3D12SynchronizationObject
+            MFCreateDXGICrossAdapterBuffer MFCreateDXGISurfaceBuffer
+            MFCreateDXSurfaceBuffer MFCreateMediaTypeFromProperties
+            MFCreateVideoSampleFromSurface MFCreateWICBitmapBuffer
+            MFShutdown
+            """,
+        "camera_sensor_tail_and_extended_intrinsics_execute": """
+MFCreateExtendedCameraIntrinsicModel MFCreateSensorProfile
+            MFCreateSensorStream MFCreateVirtualCamera MFShutdown
+            """,
+        "content_decryptor_and_encrypted_store_execute": """
+MFCreateContentDecryptorContext
+            MFCreateEncryptedMediaExtensionsStoreActivate MFGetLocalId
+            MFShutdown
+            """,
+        "stream_bridges_and_deserialization_tail_execute": """
+MFCreateAttributes MFCreateStreamOnMFByteStreamEx
+            MFCreateTempFile MFDeserializeAttributesFromStream
+            MFSerializeAttributesToStream MFShutdown
+            """,
+        "video_renderer_and_mmcs_end_pairs_execute": """
+MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
+            MFCreateVideoRenderer MFShutdown MFEndUnregisterWorkQueueWithMMCSS
+            """,
+        },
     "tests/windows_winsock_name_api.rs": {
         "getaddrinfo_localhost_resolves_in_all_widths": """
             FreeAddrInfoW GetAddrInfoW WSACleanup WSAStartup freeaddrinfo
