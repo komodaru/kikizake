@@ -198,7 +198,11 @@ pub fn clippy(repo: &Repo, disallowed: &BTreeMap<String, Option<String>>) -> Res
     let mut seen = BTreeSet::new();
     for (targets, first) in [(&["--all-targets"][..], true), (&["--lib", "--bins"][..], false)] {
         let mut c = std::process::Command::new("cargo");
-        c.args(["clippy", "--workspace", "--no-deps"]).args(targets).args(["--keep-going", "--message-format=json", "--", "--cap-lints", "warn", "-A", "clippy::all"]);
+        c.args(["clippy", "--workspace"]);
+        if repo.root.join("tests/contract-bindings/Cargo.toml").is_file() {
+            c.args(["--exclude", "win32-contract-bindings"]);
+        }
+        c.arg("--no-deps").args(targets).args(["--keep-going", "--message-format=json", "--", "--cap-lints", "warn", "-A", "clippy::all"]);
         for l in clippy_lints(first) {
             // (forced: an #[allow] in the code does not hide a counted lint from the count)
             c.args(["--force-warn", &l]);
