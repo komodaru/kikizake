@@ -3624,6 +3624,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CompareSecurityIds HlinkGoBack HlinkGoForward
         """,
     },
+    "tests/windows_vhd_api.rs": {
+        "vhd_crash_child": """
+            ApplySnapshotVhdSet DeleteSnapshotVhdSet GetAllAttachedVirtualDiskPhysicalPaths ModifyVhdSet
+            QueryChangesVirtualDisk TakeSnapshotVhdSet
+        """,
+        "vhd_validation_surface_exact": """
+            AddVirtualDiskParent AttachVirtualDisk BreakMirrorVirtualDisk CompactVirtualDisk
+            CompleteForkVirtualDisk CreateVirtualDisk DeleteVirtualDiskMetadata DetachVirtualDisk
+            EnumerateVirtualDiskMetadata ExpandVirtualDisk ForkVirtualDisk
+            GetStorageDependencyInformation GetVirtualDiskInformation GetVirtualDiskMetadata
+            GetVirtualDiskOperationProgress GetVirtualDiskPhysicalPath MergeVirtualDisk
+            MirrorVirtualDisk OpenVirtualDisk RawSCSIVirtualDisk ResizeVirtualDisk
+            SetVirtualDiskInformation SetVirtualDiskMetadata
+        """,
+    },
     "tests/windows_variant_api.rs": {
         "variant_core_copy_change_compare_and_dates": """
             DosDateTimeToVariantTime SystemTimeToVariantTime VariantChangeType VariantChangeTypeEx VariantClear
