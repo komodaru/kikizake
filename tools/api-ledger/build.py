@@ -616,6 +616,272 @@ NATIVE_API_TESTS = {
             DeleteFlVirtualInterface SetFlVirtualInterface
         """,
     },
+    "tests/windows_rpc_binding_api.rs": {
+        "binding_lifecycle_and_object_roundtrips_execute": """
+            RpcBindingCopy RpcBindingFree RpcBindingFromStringBindingA RpcBindingFromStringBindingW
+            RpcBindingInqObject RpcBindingReset RpcBindingSetObject RpcBindingToStringBindingA
+            RpcBindingToStringBindingW RpcStringFreeA RpcStringFreeW UuidCreate UuidEqual UuidIsNil
+        """,
+        "binding_options_create_template_and_misc_execute": """
+            RpcBindingCreateA RpcBindingCreateW RpcBindingFree RpcBindingFromStringBindingA
+            RpcBindingInqAuthInfoA RpcBindingInqAuthInfoW RpcBindingInqMaxCalls RpcBindingInqOption
+            RpcBindingServerFromClient RpcBindingSetOption RpcBindingToStringBindingA RpcBindingVectorFree
+            RpcServerInqBindings RpcStringFreeA
+        """,
+        "binding_bind_unbind_and_auth_ex_surface_execute": """
+            RpcBindingBind RpcBindingFree RpcBindingFromStringBindingA RpcBindingInqAuthClientA
+            RpcBindingInqAuthClientExA RpcBindingInqAuthClientExW RpcBindingInqAuthClientW
+            RpcBindingSetAuthInfoA RpcBindingSetAuthInfoW RpcBindingUnbind
+        """,
+    },
+    "tests/windows_rpc_extra_api.rs": {
+        "context_handle_surface_validation_executes": """
+            NDRCContextBinding NDRCContextMarshall NDRCContextUnmarshall NDRSContextMarshall
+            NDRSContextMarshall2 NDRSContextMarshallEx NDRSContextUnmarshall NDRSContextUnmarshall2
+            NDRSContextUnmarshallEx
+        """,
+        "mgmt_settings_and_authx_execute": """
+            RpcBindingFree RpcBindingFromStringBindingA RpcBindingInqAuthInfoExA RpcBindingInqAuthInfoExW
+            RpcBindingSetAuthInfoExA RpcBindingSetAuthInfoExW RpcMgmtSetCancelTimeout RpcMgmtSetComTimeout
+            RpcMgmtSetServerStackSize
+        """,
+        "server_protseq_variants_execute": """
+            RpcBindingFree RpcBindingFromStringBindingA RpcBindingToStringBindingW RpcServerUseAllProtseqs
+            RpcServerUseAllProtseqsEx RpcServerUseAllProtseqsIf RpcServerUseAllProtseqsIfEx
+            RpcServerUseProtseqEpExA RpcServerUseProtseqEpExW RpcServerUseProtseqIfA
+            RpcServerUseProtseqIfExA RpcServerUseProtseqIfExW RpcServerUseProtseqIfW RpcStringBindingParseW
+            RpcStringFreeW
+        """,
+    },
+    "tests/windows_rpc_irpc_api.rs": {
+        "irpc_allocator_and_status_mapping_execute": """
+            I_RpcAllocate I_RpcExceptionFilter I_RpcFree I_RpcMapWin32Status
+        """,
+        "irpc_binding_creation_and_inquiry_execute": """
+            I_RpcBindingCopy I_RpcBindingCreateNP I_RpcBindingInqClientTokenAttributes
+            I_RpcBindingInqDynamicEndpointA I_RpcBindingInqDynamicEndpointW I_RpcBindingInqLocalClientPID
+            I_RpcBindingInqMarshalledTargetInfo I_RpcBindingInqSecurityContext
+            I_RpcBindingInqSecurityContextKeyInfo I_RpcBindingInqTransportType I_RpcBindingInqWireIdForSnego
+            I_RpcBindingIsClientLocal I_RpcBindingIsServerLocal I_RpcBindingSetPrivateOption
+            I_RpcBindingToStaticStringBindingW RpcBindingFree RpcStringFreeA RpcStringFreeW
+        """,
+        "irpc_server_surface_and_mutex_execute": """
+            I_RpcClearMutex I_RpcDeleteMutex I_RpcMgmtEnableDedicatedThreadPool I_RpcPauseExecution
+            I_RpcRequestMutex I_RpcServerGetAssociationID I_RpcServerInqAddressChangeFn
+            I_RpcServerInqLocalConnAddress I_RpcServerInqRemoteConnAddress I_RpcServerInqTransportType
+            I_RpcServerRegisterForwardFunction I_RpcServerSetAddressChangeFn I_RpcServerUseProtseq2A
+            I_RpcServerUseProtseq2W I_RpcServerUseProtseqEp2A I_RpcServerUseProtseqEp2W
+            I_RpcTurnOnEEInfoPropagation
+        """,
+        "irpc_buffer_and_ns_surface_execute": """
+            I_RpcFreeBuffer I_RpcFreePipeBuffer I_RpcGetBuffer I_RpcGetCurrentCallHandle
+            I_RpcNsBindingSetEntryNameA I_RpcNsBindingSetEntryNameW I_RpcNsGetBuffer
+            I_RpcNsInterfaceExported I_RpcNsInterfaceUnexported I_RpcNsSendReceive I_RpcReallocPipeBuffer
+            I_RpcSendReceive I_RpcSessionStrictContextHandle I_RpcSsDontSerializeContext RpcBindingFree
+            RpcBindingFromStringBindingA
+        """,
+    },
+    "tests/windows_rpc_marshall_api.rs": {
+        "ndr_marshalling_surface_machine_truth": """
+            Ndr64AsyncClientCall Ndr64AsyncServerCall64 Ndr64AsyncServerCallAll Ndr64DcomAsyncClientCall
+            Ndr64DcomAsyncStubCall NdrAllocate NdrAsyncClientCall NdrAsyncServerCall
+            NdrByteCountPointerBufferSize NdrByteCountPointerFree NdrByteCountPointerMarshall
+            NdrByteCountPointerUnmarshall NdrClearOutParameters NdrClientCall2 NdrClientCall3
+            NdrClientContextMarshall NdrClientContextUnmarshall NdrClientInitialize NdrClientInitializeNew
+            NdrComplexArrayBufferSize NdrComplexArrayFree NdrComplexArrayMarshall NdrComplexArrayMemorySize
+            NdrComplexArrayUnmarshall NdrComplexStructBufferSize NdrComplexStructFree
+            NdrComplexStructMarshall NdrComplexStructMemorySize NdrComplexStructUnmarshall
+            NdrConformantArrayBufferSize NdrConformantArrayFree NdrConformantArrayMarshall
+            NdrConformantArrayMemorySize NdrConformantArrayUnmarshall NdrConformantStringBufferSize
+            NdrConformantStringMarshall NdrConformantStringMemorySize NdrConformantStringUnmarshall
+            NdrConformantStructBufferSize NdrConformantStructFree NdrConformantStructMarshall
+            NdrConformantStructMemorySize NdrConformantStructUnmarshall NdrConformantVaryingArrayBufferSize
+            NdrConformantVaryingArrayFree NdrConformantVaryingArrayMarshall
+            NdrConformantVaryingArrayMemorySize NdrConformantVaryingArrayUnmarshall
+            NdrConformantVaryingStructBufferSize NdrConformantVaryingStructFree
+            NdrConformantVaryingStructMarshall NdrConformantVaryingStructMemorySize
+            NdrConformantVaryingStructUnmarshall NdrContextHandleInitialize NdrContextHandleSize NdrConvert
+            NdrConvert2 NdrCreateServerInterfaceFromStub NdrDcomAsyncClientCall NdrDcomAsyncStubCall
+            NdrEncapsulatedUnionBufferSize NdrEncapsulatedUnionFree NdrEncapsulatedUnionMarshall
+            NdrEncapsulatedUnionMemorySize NdrEncapsulatedUnionUnmarshall NdrFixedArrayBufferSize
+            NdrFixedArrayFree NdrFixedArrayMarshall NdrFixedArrayMemorySize NdrFixedArrayUnmarshall
+            NdrFullPointerXlatFree NdrFullPointerXlatInit NdrGetBuffer NdrInterfacePointerBufferSize
+            NdrInterfacePointerFree NdrInterfacePointerMarshall NdrInterfacePointerMemorySize
+            NdrInterfacePointerUnmarshall NdrMesProcEncodeDecode NdrMesProcEncodeDecode2
+            NdrMesProcEncodeDecode3 NdrMesSimpleTypeAlignSize NdrMesSimpleTypeAlignSizeAll
+            NdrMesSimpleTypeDecode NdrMesSimpleTypeDecodeAll NdrMesSimpleTypeEncode
+            NdrMesSimpleTypeEncodeAll NdrMesTypeAlignSize NdrMesTypeAlignSize2 NdrMesTypeAlignSize3
+            NdrMesTypeDecode NdrMesTypeDecode2 NdrMesTypeDecode3 NdrMesTypeEncode NdrMesTypeEncode2
+            NdrMesTypeEncode3 NdrMesTypeFree2 NdrMesTypeFree3 NdrNonConformantStringBufferSize
+            NdrNonConformantStringMarshall NdrNonConformantStringMemorySize NdrNonConformantStringUnmarshall
+            NdrNonEncapsulatedUnionBufferSize NdrNonEncapsulatedUnionFree NdrNonEncapsulatedUnionMarshall
+            NdrNonEncapsulatedUnionMemorySize NdrNonEncapsulatedUnionUnmarshall NdrNsGetBuffer
+            NdrNsSendReceive NdrPartialIgnoreClientBufferSize NdrPartialIgnoreClientMarshall
+            NdrPartialIgnoreServerInitialize NdrPartialIgnoreServerUnmarshall NdrPointerBufferSize
+            NdrPointerFree NdrPointerMarshall NdrPointerMemorySize NdrPointerUnmarshall NdrRangeUnmarshall
+            NdrSendReceive NdrServerCall2 NdrServerCallAll NdrServerCallNdr64 NdrServerContextMarshall
+            NdrServerContextNewMarshall NdrServerContextNewUnmarshall NdrServerContextUnmarshall
+            NdrServerInitialize NdrServerInitializeMarshall NdrServerInitializeNew
+            NdrServerInitializePartial NdrServerInitializeUnmarshall NdrSimpleStructBufferSize
+            NdrSimpleStructFree NdrSimpleStructMarshall NdrSimpleStructMemorySize NdrSimpleStructUnmarshall
+            NdrStubCall2 NdrStubCall3 NdrUserMarshalBufferSize NdrUserMarshalFree NdrUserMarshalMarshall
+            NdrUserMarshalMemorySize NdrUserMarshalSimpleTypeConvert NdrUserMarshalUnmarshall
+            NdrVaryingArrayBufferSize NdrVaryingArrayFree NdrVaryingArrayMarshall NdrVaryingArrayMemorySize
+            NdrVaryingArrayUnmarshall NdrXmitOrRepAsBufferSize NdrXmitOrRepAsFree NdrXmitOrRepAsMarshall
+            NdrXmitOrRepAsMemorySize NdrXmitOrRepAsUnmarshall RpcErrorGetNextRecord RpcMgmtEpEltInqNextW
+            RpcServerInterfaceGroupActivate RpcServerInterfaceGroupClose RpcServerInterfaceGroupCreateA
+            RpcServerInterfaceGroupCreateW RpcServerInterfaceGroupDeactivate
+            RpcServerInterfaceGroupInqBindings RpcServerRegisterIf3
+        """,
+    },
+    "tests/windows_rpc_mgmt_api.rs": {
+        "network_protseq_inquiry_executes_genuinely": """
+            RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcNetworkIsProtseqValidA
+            RpcNetworkIsProtseqValidW RpcProtseqVectorFreeA RpcProtseqVectorFreeW
+        """,
+        "object_type_mapping_roundtrips_execute": """
+            RpcObjectInqType RpcObjectSetInqFn RpcObjectSetType UuidCreate UuidEqual
+        """,
+        "dce_error_text_decodes_genuine_strings": """
+            DceErrorInqTextA DceErrorInqTextW
+        """,
+        "error_enumeration_state_machine_executes": """
+            RpcErrorAddRecord RpcErrorClearInformation RpcErrorEndEnumeration RpcErrorGetNumberOfRecords
+            RpcErrorLoadErrorInfo RpcErrorResetEnumeration RpcErrorSaveErrorInfo RpcErrorStartEnumeration
+        """,
+        "mgmt_inquiry_and_endpoint_map_surface_execute": """
+            RpcBindingFree RpcBindingFromStringBindingA RpcIfIdVectorFree RpcMgmtEnableIdleCleanup
+            RpcMgmtEpEltInqBegin RpcMgmtEpEltInqDone RpcMgmtEpEltInqNextA RpcMgmtEpUnregister
+            RpcMgmtInqComTimeout RpcMgmtInqDefaultProtectLevel RpcMgmtInqIfIds RpcMgmtInqServerPrincNameA
+            RpcMgmtInqServerPrincNameW RpcMgmtInqStats RpcMgmtSetAuthorizationFn RpcMgmtStatsVectorFree
+            RpcStringFreeA RpcStringFreeW
+        """,
+    },
+    "tests/windows_rpc_misc_api.rs": {
+        "exception_raise_and_filter_execute_in_child_isolation": """
+            RpcExceptionFilter RpcRaiseException
+        """,
+        "sm_ss_memory_management_execute": """
+            NDRCContextBinding RpcBindingFree RpcBindingFromStringBindingA RpcRaiseException RpcSmAllocate
+            RpcSmClientFree RpcSmDestroyClientContext RpcSmDisableAllocate RpcSmEnableAllocate RpcSmFree
+            RpcSmGetThreadHandle RpcSmSetClientAllocFree RpcSmSetThreadHandle RpcSmSwapClientAllocFree
+            RpcSsAllocate RpcSsContextLockExclusive RpcSsContextLockShared RpcSsDestroyClientContext
+            RpcSsDisableAllocate RpcSsDontSerializeContext RpcSsEnableAllocate RpcSsFree
+            RpcSsGetContextBinding RpcSsGetThreadHandle RpcSsSetClientAllocFree RpcSsSetThreadHandle
+            RpcSsSwapClientAllocFree
+        """,
+        "async_handle_state_machine_executes": """
+            RpcAsyncAbortCall RpcAsyncCancelCall RpcAsyncCompleteCall RpcAsyncGetCallStatus
+            RpcAsyncInitializeHandle RpcAsyncRegisterInfo RpcCancelThread RpcCancelThreadEx
+        """,
+        "impersonation_and_cert_surface_execute": """
+            RpcCertGeneratePrincipalNameA RpcCertGeneratePrincipalNameW RpcImpersonateClient
+            RpcImpersonateClient2 RpcImpersonateClientContainer RpcRevertContainerImpersonation
+            RpcRevertToSelf RpcRevertToSelfEx RpcTestCancel
+        """,
+        "endpoint_map_registration_execute_honestly": """
+            RpcBindingFree RpcBindingFromStringBindingA RpcEpRegisterA RpcEpRegisterNoReplaceA
+            RpcEpRegisterNoReplaceW RpcEpRegisterW RpcEpResolveBinding RpcEpUnregister
+        """,
+        "proxy_vector_and_memory_helpers_execute": """
+            Windows.Win32.System.Rpc.IUnknown_QueryInterface_Proxy I_RpcAllocate I_UuidCreate RpcAsyncInitializeHandle
+            RpcFreeAuthorizationContext RpcGetAuthorizationContextForClient RpcIfIdVectorFree RpcIfInqId
+            RpcMgmtInqIfIds RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcProtseqVectorFreeA
+            RpcProtseqVectorFreeW RpcUserFree
+        """,
+    },
+    "tests/windows_rpc_ndr_api.rs": {
+        "ndr_allocator_roundtrips_execute": """
+            NdrOleAllocate NdrOleFree NdrRpcSmClientAllocate NdrRpcSmClientFree NdrRpcSmSetClientToOsf
+            NdrRpcSsDefaultAllocate NdrRpcSsDefaultFree NdrRpcSsDisableAllocate NdrRpcSsEnableAllocate
+        """,
+        "mes_handle_lifecycles_execute": """
+            MesBufferHandleReset MesDecodeBufferHandleCreate MesDecodeIncrementalHandleCreate
+            MesEncodeDynBufferHandleCreate MesEncodeFixedBufferHandleCreate MesEncodeIncrementalHandleCreate
+            MesHandleFree MesIncrementalHandleReset MesInqProcEncodingId
+        """,
+        "simple_type_marshall_unmarshall_roundtrips_execute": """
+            NdrSimpleTypeMarshall NdrSimpleTypeUnmarshall
+        """,
+        "status_conversion_and_inquiry_execute": """
+            NdrCorrelationFree NdrCorrelationInitialize NdrCorrelationPass NdrFreeBuffer
+            NdrGetDcomProtocolVersion NdrGetUserMarshalInfo NdrMapCommAndFaultStatus
+        """,
+    },
+    "tests/windows_rpc_ns_api.rs": {
+        "expiration_age_management_executes_genuinely": """
+            RpcNsMgmtHandleSetExpAge RpcNsMgmtInqExpAge RpcNsMgmtSetExpAge
+        """,
+        "entry_operations_fail_honestly_without_directory": """
+            RpcIfIdVectorFree RpcNsEntryExpandNameA RpcNsEntryExpandNameW RpcNsEntryObjectInqBeginA
+            RpcNsEntryObjectInqBeginW RpcNsEntryObjectInqDone RpcNsEntryObjectInqNext RpcNsMgmtEntryCreateA
+            RpcNsMgmtEntryCreateW RpcNsMgmtEntryDeleteA RpcNsMgmtEntryDeleteW RpcNsMgmtEntryInqIfIdsA
+            RpcNsMgmtEntryInqIfIdsW RpcStringFreeA RpcStringFreeW
+        """,
+        "binding_export_import_lookup_execute_honestly": """
+            RpcBindingFree RpcBindingFromStringBindingA RpcBindingVectorFree RpcNsBindingExportA
+            RpcNsBindingExportPnPA RpcNsBindingExportPnPW RpcNsBindingExportW RpcNsBindingImportBeginA
+            RpcNsBindingImportBeginW RpcNsBindingImportDone RpcNsBindingImportNext RpcNsBindingInqEntryNameA
+            RpcNsBindingInqEntryNameW RpcNsBindingLookupBeginA RpcNsBindingLookupBeginW
+            RpcNsBindingLookupDone RpcNsBindingLookupNext RpcNsBindingSelect RpcNsBindingUnexportA
+            RpcNsBindingUnexportPnPA RpcNsBindingUnexportPnPW RpcNsBindingUnexportW
+            RpcNsMgmtBindingUnexportA RpcNsMgmtBindingUnexportW RpcStringFreeA RpcStringFreeW
+        """,
+        "profile_and_group_operations_execute_honestly": """
+            RpcNsGroupDeleteA RpcNsGroupDeleteW RpcNsGroupMbrAddA RpcNsGroupMbrAddW RpcNsGroupMbrInqBeginA
+            RpcNsGroupMbrInqBeginW RpcNsGroupMbrInqDone RpcNsGroupMbrInqNextA RpcNsGroupMbrInqNextW
+            RpcNsGroupMbrRemoveA RpcNsGroupMbrRemoveW RpcNsProfileDeleteA RpcNsProfileDeleteW
+            RpcNsProfileEltAddA RpcNsProfileEltAddW RpcNsProfileEltInqBeginA RpcNsProfileEltInqBeginW
+            RpcNsProfileEltInqDone RpcNsProfileEltInqNextA RpcNsProfileEltInqNextW RpcNsProfileEltRemoveA
+            RpcNsProfileEltRemoveW
+        """,
+    },
+    "tests/windows_rpc_probe_api.rs": {
+        "default_sd_and_extended_error_execute": """
+            I_RpcAsyncAbortCall I_RpcAsyncSetHandle I_RpcBindingHandleToAsyncHandle I_RpcGetBufferWithObject
+            I_RpcGetDefaultSD I_RpcGetExtendedError I_RpcIfInqTransferSyntaxes I_RpcNegotiateTransferSyntax
+            I_RpcNsRaiseException I_RpcOpenClientProcess I_RpcReBindBuffer I_RpcReceive
+            I_RpcRecordCalloutFailure I_RpcSend I_RpcServerCheckClientRestriction
+            I_RpcServerDisableExceptionFilter I_RpcServerStartService
+            I_RpcServerSubscribeForDisconnectNotification I_RpcServerSubscribeForDisconnectNotification2
+            I_RpcServerUnsubscribeForDisconnectNotification I_RpcSystemHandleTypeSpecificWork
+        """,
+        "iunknown_proxy_entrypoints_documented": """
+            Windows.Win32.System.Rpc.IUnknown_AddRef_Proxy Windows.Win32.System.Rpc.IUnknown_QueryInterface_Proxy Windows.Win32.System.Rpc.IUnknown_Release_Proxy
+        """,
+    },
+    "tests/windows_rpc_server_api.rs": {
+        "protseq_registration_and_binding_enumeration_execute": """
+            RpcBindingToStringBindingW RpcBindingVectorFree RpcServerInqBindings RpcServerUseProtseqA
+            RpcServerUseProtseqEpA RpcServerUseProtseqEpExW RpcServerUseProtseqEpW RpcServerUseProtseqExA
+            RpcServerUseProtseqExW RpcServerUseProtseqW RpcStringFreeW
+        """,
+        "listen_lifecycle_executes_genuinely": """
+            RpcMgmtIsServerListening RpcMgmtStopServerListening RpcMgmtWaitServerListen RpcServerListen
+            RpcServerUseProtseqEpW
+        """,
+        "interface_registration_surface_executes_honestly": """
+            RpcServerInqIf RpcServerRegisterIf RpcServerRegisterIf2 RpcServerRegisterIfEx
+            RpcServerUnregisterIf RpcServerUnregisterIfEx
+        """,
+        "server_misc_inquiry_and_yield_execute": """
+            RpcBindingVectorFree RpcServerCompleteSecurityCallback RpcServerInqBindingHandle
+            RpcServerInqBindingsEx RpcServerInqCallAttributesA RpcServerInqCallAttributesW
+            RpcServerInqDefaultPrincNameA RpcServerInqDefaultPrincNameW RpcServerRegisterAuthInfoA
+            RpcServerRegisterAuthInfoW RpcServerSubscribeForNotification RpcServerTestCancel
+            RpcServerUnsubscribeForNotification RpcServerYield RpcStringFreeA RpcStringFreeW
+        """,
+    },
+    "tests/windows_rpc_uuid_api.rs": {
+        "uuid_creation_and_string_roundtrips_execute": """
+            RpcStringFreeA RpcStringFreeW UuidCompare UuidCreate UuidCreateNil UuidCreateSequential
+            UuidEqual UuidFromStringA UuidFromStringW UuidHash UuidIsNil UuidToStringA UuidToStringW
+        """,
+        "string_binding_compose_parse_roundtrip_executes": """
+            RpcStringBindingComposeA RpcStringBindingComposeW RpcStringBindingParseA RpcStringFreeA
+            RpcStringFreeW UuidCreate UuidToStringA
+        """,
+    },
     "tests/windows_iphelper_query_api.rs": {
         "interface_conversion_roundtrips_execute": """
             ConvertInterfaceAliasToLuid ConvertInterfaceGuidToLuid ConvertInterfaceIndexToLuid
