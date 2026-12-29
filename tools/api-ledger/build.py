@@ -333,6 +333,38 @@ NATIVE_API_TESTS = {
             alljoyn_unity_deferred_callbacks_process alljoyn_unity_set_deferred_callback_mainthread_only
         """,
     },
+    "tests/windows_wifi_api.rs": {
+        "wifi_memory_machinery_positive": """
+            WlanAllocateMemory WlanFreeMemory
+        """,
+        "wifi_service_state_machine_truth": """
+            WlanOpenHandle
+        """,
+        "wifi_shape_child": """
+            WlanConnect WlanUIEditProfile
+        """,
+        "wifi_validation_surface_exact": """
+            WFDCancelOpenSession WFDCloseHandle WFDCloseSession WFDOpenHandle WFDOpenLegacySession
+            WFDStartOpenSession WFDUpdateDeviceVisibility WlanCloseHandle WlanDeleteProfile
+            WlanDeviceServiceCommand WlanDisconnect WlanEnumInterfaces WlanExtractPsdIEDataList
+            WlanGetAvailableNetworkList WlanGetAvailableNetworkList2 WlanGetFilterList
+            WlanGetInterfaceCapability WlanGetNetworkBssList WlanGetProfile WlanGetProfileCustomUserData
+            WlanGetProfileList WlanGetSecuritySettings WlanGetSupportedDeviceServices
+            WlanHostedNetworkForceStart WlanHostedNetworkForceStop WlanHostedNetworkInitSettings
+            WlanHostedNetworkQueryProperty WlanHostedNetworkQuerySecondaryKey
+            WlanHostedNetworkQueryStatus WlanHostedNetworkRefreshSecuritySettings
+            WlanHostedNetworkSetProperty WlanHostedNetworkSetSecondaryKey WlanHostedNetworkStartUsing
+            WlanHostedNetworkStopUsing WlanIhvControl WlanQueryAutoConfigParameter WlanQueryInterface
+            WlanReasonCodeToString WlanRegisterDeviceServiceNotification WlanRegisterNotification
+            WlanRegisterVirtualStationNotification WlanRenameProfile WlanSaveTemporaryProfile WlanScan
+            WlanSetAutoConfigParameter WlanSetFilterList WlanSetInterface WlanSetProfile
+            WlanSetProfileCustomUserData WlanSetProfileEapUserData WlanSetProfileEapXmlUserData
+            WlanSetProfileList WlanSetProfilePosition WlanSetPsdIEDataList WlanSetSecuritySettings
+        """,
+        "wlanconnect2_runtime_absent_machine_truth": """
+            WlanConnect2
+        """,
+    },
     "tests/windows_winprog_api.rs": {
         "apiset_realtime_and_feature_census_machine_truths": """
             ConvertAuxiliaryCounterToPerformanceCounter ConvertPerformanceCounterToAuxiliaryCounter
