@@ -3592,6 +3592,30 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             LookupSecurityDescriptorPartsW
         """,
     },
+    "tests/windows_bio_api.rs": {
+        "bio_shape_child": """
+            WinBioGetCredentialState WinBioGetDomainLogonSetting WinBioGetEnabledSetting
+            WinBioGetEnrolledFactors WinBioGetLogonSetting WinBioRemoveCredential
+        """,
+        "bio_validation_surface_exact": """
+            WinBioAcquireFocus WinBioAsyncEnumBiometricUnits WinBioAsyncEnumDatabases
+            WinBioAsyncEnumServiceProviders WinBioAsyncMonitorFrameworkChanges WinBioAsyncOpenFramework
+            WinBioAsyncOpenSession WinBioCancel WinBioCaptureSample WinBioCaptureSampleWithCallback
+            WinBioCloseFramework WinBioCloseSession WinBioControlUnit WinBioControlUnitPrivileged
+            WinBioDeleteTemplate WinBioEnrollBegin WinBioEnrollCapture WinBioEnrollCaptureWithCallback
+            WinBioEnrollCommit WinBioEnrollDiscard WinBioEnrollSelect WinBioEnumBiometricUnits
+            WinBioEnumDatabases WinBioEnumEnrollments WinBioEnumServiceProviders WinBioGetProperty
+            WinBioIdentify WinBioIdentifyWithCallback WinBioImproveBegin WinBioImproveEnd
+            WinBioLocateSensor WinBioLocateSensorWithCallback WinBioLockUnit WinBioLogonIdentifiedUser
+            WinBioMonitorPresence WinBioOpenSession WinBioRegisterEventMonitor WinBioReleaseFocus
+            WinBioRemoveAllCredentials WinBioRemoveAllDomainCredentials WinBioSetCredential
+            WinBioSetProperty WinBioUnlockUnit WinBioUnregisterEventMonitor WinBioVerify
+            WinBioVerifyWithCallback WinBioWait
+        """,
+        "bio_validation_surface_positional": """
+            WinBioFree
+        """,
+    },
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
