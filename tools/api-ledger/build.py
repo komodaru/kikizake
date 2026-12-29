@@ -2605,6 +2605,39 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             ComDBResizeDatabase ComDBClose
         """,
     },
+    "tests/windows_wds_api.rs": {
+        "wds_surface_unresolvable_consistent": """
+            PxeAsyncRecvDone PxeDhcpAppendOption PxeDhcpAppendOptionRaw PxeDhcpGetOptionValue
+            PxeDhcpGetVendorOptionValue PxeDhcpInitialize PxeDhcpIsValid PxeDhcpv6AppendOption
+            PxeDhcpv6AppendOptionRaw PxeDhcpv6CreateRelayRepl PxeDhcpv6GetOptionValue
+            PxeDhcpv6GetVendorOptionValue PxeDhcpv6Initialize PxeDhcpv6IsValid PxeDhcpv6ParseRelayForw
+            PxeGetServerInfo PxeGetServerInfoEx PxePacketAllocate PxePacketFree PxeProviderEnumClose
+            PxeProviderEnumFirst PxeProviderEnumNext PxeProviderFreeInfo PxeProviderQueryIndex
+            PxeProviderRegister PxeProviderSetAttribute PxeProviderUnRegister PxeRegisterCallback
+            PxeSendReply PxeTrace PxeTraceV WdsBpAddOption WdsBpCloseHandle WdsBpGetOptionBuffer
+            WdsBpInitialize WdsBpParseInitialize WdsBpParseInitializev6 WdsBpQueryOption
+            WdsCliAuthorizeSession WdsCliCancelTransfer WdsCliClose WdsCliCreateSession
+            WdsCliFindFirstImage WdsCliFindNextImage WdsCliFreeStringArray WdsCliGetDriverQueryXml
+            WdsCliGetEnumerationFlags WdsCliGetImageArchitecture WdsCliGetImageDescription
+            WdsCliGetImageFiles WdsCliGetImageGroup WdsCliGetImageHalName
+            WdsCliGetImageHandleFromFindHandle WdsCliGetImageHandleFromTransferHandle
+            WdsCliGetImageIndex WdsCliGetImageLanguage WdsCliGetImageLanguages
+            WdsCliGetImageLastModifiedTime WdsCliGetImageName WdsCliGetImageNamespace
+            WdsCliGetImageParameter WdsCliGetImagePath WdsCliGetImageSize WdsCliGetImageType
+            WdsCliGetImageVersion WdsCliGetTransferSize WdsCliInitializeLog WdsCliLog
+            WdsCliObtainDriverPackages WdsCliObtainDriverPackagesEx WdsCliRegisterTrace
+            WdsCliSetTransferBufferSize WdsCliTransferFile WdsCliTransferImage WdsCliWaitForTransfer
+            WdsTransportClientAddRefBuffer WdsTransportClientCancelSession
+            WdsTransportClientCancelSessionEx WdsTransportClientCloseSession
+            WdsTransportClientCompleteReceive WdsTransportClientInitialize
+            WdsTransportClientInitializeSession WdsTransportClientQueryStatus
+            WdsTransportClientRegisterCallback WdsTransportClientReleaseBuffer
+            WdsTransportClientShutdown WdsTransportClientStartSession
+            WdsTransportClientWaitForCompletion WdsTransportServerAllocateBuffer
+            WdsTransportServerCompleteRead WdsTransportServerFreeBuffer
+            WdsTransportServerRegisterCallback WdsTransportServerTrace WdsTransportServerTraceV
+        """,
+    },
     "tests/windows_webdav_api.rs": {
         "webdav_path_conversion_and_cache_execute": """
             DavGetHTTPFromUNCPath DavGetUNCFromHTTPPath DavInvalidateCache DavGetTheLockOwnerOfTheFile DavFlushFile
