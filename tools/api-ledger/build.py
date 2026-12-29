@@ -1985,6 +1985,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_tpm_virtual_smartcard_com_api.rs": {
+        "tpm_virtual_smartcard_vtables_dispatch_all_methods": """
+            ITpmVirtualSmartCardManager_CreateVirtualSmartCard
+            ITpmVirtualSmartCardManager_DestroyVirtualSmartCard
+            ITpmVirtualSmartCardManager2_CreateVirtualSmartCardWithPinPolicy
+            ITpmVirtualSmartCardManager3_CreateVirtualSmartCardWithAttestation
+            ITpmVirtualSmartCardManagerStatusCallback_ReportProgress
+            ITpmVirtualSmartCardManagerStatusCallback_ReportError
+        """,
+    },
     "tests/windows_configuration_snapin_com_api.rs": {
         "configuration_snapin_vtables_dispatch_all_methods": """
             ISceSvcAttachmentData_GetData ISceSvcAttachmentData_Initialize
