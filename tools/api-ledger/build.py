@@ -8327,6 +8327,73 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             IUnknown_QueryInterface IUnknown_Release
         """,
     },
+    "tests/windows_wfp_api.rs": {
+        "wfp_engine_lifecycle_positive": """
+            FwpmEngineClose0 FwpmEngineOpen0
+        """,
+        "wfp_validation_surface_exact": """
+            FwpmCalloutAdd0 FwpmCalloutCreateEnumHandle0 FwpmCalloutDeleteById0 FwpmCalloutDeleteByKey0
+            FwpmCalloutEnum0 FwpmCalloutGetById0 FwpmCalloutGetByKey0 FwpmCalloutGetSecurityInfoByKey0
+            FwpmCalloutSetSecurityInfoByKey0 FwpmCalloutSubscribeChanges0 FwpmCalloutSubscriptionsGet0
+            FwpmConnectionCreateEnumHandle0 FwpmConnectionEnum0 FwpmConnectionGetById0
+            FwpmConnectionGetSecurityInfo0 FwpmConnectionSetSecurityInfo0 FwpmConnectionSubscribe0
+            FwpmDynamicKeywordSubscribe0 FwpmEngineGetOption0 FwpmEngineGetSecurityInfo0
+            FwpmEngineSetOption0 FwpmEngineSetSecurityInfo0 FwpmFilterAdd0 FwpmFilterCreateEnumHandle0
+            FwpmFilterDeleteById0 FwpmFilterDeleteByKey0 FwpmFilterEnum0 FwpmFilterGetById0
+            FwpmFilterGetByKey0 FwpmFilterGetSecurityInfoByKey0 FwpmFilterSetSecurityInfoByKey0
+            FwpmFilterSubscribeChanges0 FwpmFilterSubscriptionsGet0 FwpmGetAppIdFromFileName0
+            FwpmIPsecTunnelAdd0 FwpmIPsecTunnelAdd1 FwpmIPsecTunnelAdd2 FwpmIPsecTunnelAdd3
+            FwpmIPsecTunnelDeleteByKey0 FwpmLayerCreateEnumHandle0 FwpmLayerEnum0 FwpmLayerGetById0
+            FwpmLayerGetByKey0 FwpmLayerGetSecurityInfoByKey0 FwpmLayerSetSecurityInfoByKey0
+            FwpmNetEventCreateEnumHandle0 FwpmNetEventEnum0 FwpmNetEventEnum1 FwpmNetEventEnum2
+            FwpmNetEventEnum3 FwpmNetEventEnum4 FwpmNetEventEnum5 FwpmNetEventSubscribe0
+            FwpmNetEventSubscribe1 FwpmNetEventSubscribe2 FwpmNetEventSubscribe3 FwpmNetEventSubscribe4
+            FwpmNetEventSubscriptionsGet0 FwpmNetEventsGetSecurityInfo0 FwpmNetEventsSetSecurityInfo0
+            FwpmProviderAdd0 FwpmProviderContextAdd0 FwpmProviderContextAdd1 FwpmProviderContextAdd2
+            FwpmProviderContextAdd3 FwpmProviderContextCreateEnumHandle0 FwpmProviderContextDeleteById0
+            FwpmProviderContextDeleteByKey0 FwpmProviderContextEnum0 FwpmProviderContextEnum1
+            FwpmProviderContextEnum2 FwpmProviderContextEnum3 FwpmProviderContextGetById0
+            FwpmProviderContextGetById1 FwpmProviderContextGetById2 FwpmProviderContextGetById3
+            FwpmProviderContextGetByKey0 FwpmProviderContextGetByKey1 FwpmProviderContextGetByKey2
+            FwpmProviderContextGetByKey3 FwpmProviderContextGetSecurityInfoByKey0
+            FwpmProviderContextSetSecurityInfoByKey0 FwpmProviderContextSubscribeChanges0
+            FwpmProviderContextSubscriptionsGet0 FwpmProviderCreateEnumHandle0 FwpmProviderDeleteByKey0
+            FwpmProviderEnum0 FwpmProviderGetByKey0 FwpmProviderGetSecurityInfoByKey0
+            FwpmProviderSetSecurityInfoByKey0 FwpmProviderSubscribeChanges0
+            FwpmProviderSubscriptionsGet0 FwpmSessionCreateEnumHandle0 FwpmSessionEnum0 FwpmSubLayerAdd0
+            FwpmSubLayerCreateEnumHandle0 FwpmSubLayerDeleteByKey0 FwpmSubLayerEnum0
+            FwpmSubLayerGetByKey0 FwpmSubLayerGetSecurityInfoByKey0 FwpmSubLayerSetSecurityInfoByKey0
+            FwpmSubLayerSubscribeChanges0 FwpmSubLayerSubscriptionsGet0 FwpmSystemPortsGet0
+            FwpmSystemPortsSubscribe0 FwpmTransactionAbort0 FwpmTransactionBegin0 FwpmTransactionCommit0
+            FwpmvSwitchEventSubscribe0 FwpmvSwitchEventsGetSecurityInfo0
+            FwpmvSwitchEventsSetSecurityInfo0 IPsecDospGetSecurityInfo0 IPsecDospGetStatistics0
+            IPsecDospSetSecurityInfo0 IPsecDospStateCreateEnumHandle0 IPsecDospStateEnum0
+            IPsecGetStatistics0 IPsecGetStatistics1 IPsecKeyManagerAddAndRegister0
+            IPsecKeyManagerGetSecurityInfoByKey0 IPsecKeyManagerSetSecurityInfoByKey0
+            IPsecKeyManagersGet0 IPsecSaContextAddInbound0 IPsecSaContextAddInbound1
+            IPsecSaContextAddOutbound0 IPsecSaContextAddOutbound1 IPsecSaContextCreate0
+            IPsecSaContextCreate1 IPsecSaContextCreateEnumHandle0 IPsecSaContextDeleteById0
+            IPsecSaContextEnum0 IPsecSaContextEnum1 IPsecSaContextExpire0 IPsecSaContextGetById0
+            IPsecSaContextGetById1 IPsecSaContextGetSpi0 IPsecSaContextGetSpi1 IPsecSaContextSetSpi0
+            IPsecSaContextSubscribe0 IPsecSaContextSubscriptionsGet0 IPsecSaContextUpdate0
+            IPsecSaCreateEnumHandle0 IPsecSaDbGetSecurityInfo0 IPsecSaDbSetSecurityInfo0 IPsecSaEnum0
+            IPsecSaEnum1 IkeextGetStatistics0 IkeextGetStatistics1 IkeextSaCreateEnumHandle0
+            IkeextSaDbGetSecurityInfo0 IkeextSaDbSetSecurityInfo0 IkeextSaDeleteById0 IkeextSaEnum0
+            IkeextSaEnum1 IkeextSaEnum2 IkeextSaGetById0 IkeextSaGetById1 IkeextSaGetById2
+        """,
+        "wfp_validation_surface_positional": """
+            FwpmCalloutDestroyEnumHandle0 FwpmCalloutUnsubscribeChanges0
+            FwpmConnectionDestroyEnumHandle0 FwpmConnectionUnsubscribe0 FwpmDynamicKeywordUnsubscribe0
+            FwpmFilterDestroyEnumHandle0 FwpmFilterUnsubscribeChanges0 FwpmFreeMemory0
+            FwpmLayerDestroyEnumHandle0 FwpmNetEventDestroyEnumHandle0 FwpmNetEventUnsubscribe0
+            FwpmProviderContextDestroyEnumHandle0 FwpmProviderContextUnsubscribeChanges0
+            FwpmProviderDestroyEnumHandle0 FwpmProviderUnsubscribeChanges0 FwpmSessionDestroyEnumHandle0
+            FwpmSubLayerDestroyEnumHandle0 FwpmSubLayerUnsubscribeChanges0 FwpmSystemPortsUnsubscribe0
+            FwpmvSwitchEventUnsubscribe0 IPsecDospStateDestroyEnumHandle0
+            IPsecKeyManagerUnregisterAndDelete0 IPsecSaContextDestroyEnumHandle0
+            IPsecSaContextUnsubscribe0 IPsecSaDestroyEnumHandle0 IkeextSaDestroyEnumHandle0
+        """,
+    },
     "tests/windows_wic_api.rs": {
         "wic_factory_creates_bitmap_palette_stream_and_frame": """
             IWICImagingFactory_CreateBitmap IWICImagingFactory_CreatePalette IWICBitmap_SetPalette IWICBitmap_SetResolution IWICBitmapSource_GetSize IWICBitmapSource_GetPixelFormat IWICBitmapSource_GetResolution IWICBitmapSource_CopyPalette IWICBitmapSource_CopyPixels IWICPalette_InitializePredefined IWICPalette_InitializeCustom IWICPalette_InitializeFromBitmap IWICPalette_InitializeFromPalette IWICPalette_GetType IWICPalette_GetColorCount IWICPalette_GetColors IWICPalette_IsBlackWhite IWICPalette_IsGrayscale IWICPalette_HasAlpha
