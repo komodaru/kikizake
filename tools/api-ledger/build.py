@@ -1985,6 +1985,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_small_com_interfaces_api.rs": {
+        "small_com_interface_vtables_dispatch_all_methods": """
+            IWaaSAssessor_GetOSUpdateAssessment ICoreFrameworkInputViewInterop_GetForWindow
+            IIsolatedEnvironmentInterop_GetHostHwndInterop IDDEInitializer_Initialize
+            INotificationActivationCallback_Activate IXMLGraphBuilder_BuildFromXML
+            IXMLGraphBuilder_SaveToXML IXMLGraphBuilder_BuildFromXMLFile
+            IThumbnailExtractor_ExtractThumbnail IThumbnailExtractor_OnFileUpdated
+            IDummyHICONIncluder_Dummy
+        """,
+    },
     "tests/windows_networkmanagement_qos_api.rs": {
         "qos_handle_tracking_and_invalid_flow_error_paths_execute": """
             QOSCreateHandle QOSCloseHandle QOSStartTrackingClient QOSStopTrackingClient
