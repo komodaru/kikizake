@@ -2532,6 +2532,27 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnregisterGPNotification
         """,
     },
+    "tests/windows_icx_api.rs": {
+        "icx_validation_surface_exact": """
+            AddPointerInteractionContext BufferPointerPacketsInteractionContext
+            GetCrossSlideParameterInteractionContext GetHoldParameterInteractionContext
+            GetInertiaParameterInteractionContext GetInteractionConfigurationInteractionContext
+            GetMouseWheelParameterInteractionContext GetPropertyInteractionContext
+            GetStateInteractionContext GetTapParameterInteractionContext
+            GetTranslationParameterInteractionContext ProcessBufferedPacketsInteractionContext
+            ProcessInertiaInteractionContext ProcessPointerFramesInteractionContext
+            RegisterOutputCallbackInteractionContext RegisterOutputCallbackInteractionContext2
+            RemovePointerInteractionContext ResetInteractionContext
+            SetCrossSlideParametersInteractionContext SetHoldParameterInteractionContext
+            SetInertiaParameterInteractionContext SetInteractionConfigurationInteractionContext
+            SetMouseWheelParameterInteractionContext SetPivotInteractionContext
+            SetPropertyInteractionContext SetTapParameterInteractionContext
+            SetTranslationParameterInteractionContext StopInteractionContext
+        """,
+        "interaction_context_lifecycle_positive": """
+            CreateInteractionContext DestroyInteractionContext
+        """,
+    },
     "tests/windows_hidpi_api.rs": {
         "dpi_awareness_context_queries_and_thread_override_execute": """
             IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
