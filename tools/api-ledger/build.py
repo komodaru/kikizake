@@ -2165,6 +2165,23 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnhookWindowsHook CallNextHookEx CallMsgFilterW CallMsgFilterA
         """,
     },
+    "tests/windows_mdm_api.rs": {
+        "mdm_registration_census_positive": """
+            IsDeviceRegisteredWithManagement
+        """,
+        "mdm_shape_child": """
+            IsMdmUxWithoutAadAllowed SetDeviceManagementConfigInfo
+        """,
+        "mdm_validation_surface_exact": """
+            ApplyLocalManagementSyncML DiscoverManagementService DiscoverManagementServiceEx
+            GetDeviceManagementConfigInfo GetDeviceRegistrationInfo GetManagementAppHyperlink
+            IsManagementRegistrationAllowed RegisterDeviceWithLocalManagement
+            RegisterDeviceWithManagement RegisterDeviceWithManagementUsingAADCredentials
+            RegisterDeviceWithManagementUsingAADDeviceCredentials
+            RegisterDeviceWithManagementUsingAADDeviceCredentials2 SetManagedExternally
+            UnregisterDeviceWithLocalManagement UnregisterDeviceWithManagement
+        """,
+    },
     "tests/windows_media_reference_clock_api.rs": {
         "reference_clock_time_and_advisories_execute": """
             IReferenceClock_GetTime IReferenceClock_AdviseTime IReferenceClock_AdvisePeriodic
