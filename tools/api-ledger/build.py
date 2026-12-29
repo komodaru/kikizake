@@ -6821,6 +6821,23 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_certificates_api.rs": {
+        "certadm_host_is_genuinely_absent": """
+            CertSrvBackupClose CertSrvBackupEnd CertSrvBackupFree CertSrvBackupGetBackupLogsW
+            CertSrvBackupGetDatabaseNamesW CertSrvBackupGetDynamicFileListW CertSrvBackupOpenFileW
+            CertSrvBackupPrepareW CertSrvBackupRead CertSrvBackupTruncateLogs CertSrvIsServerOnlineW
+            CertSrvRestoreEnd CertSrvRestoreGetDatabaseLocationsW CertSrvRestorePrepareW
+            CertSrvRestoreRegisterComplete CertSrvRestoreRegisterThroughFile CertSrvRestoreRegisterW
+            CertSrvServerControlW
+        """,
+        "certs_crash_child": """
+            PstGetCertificateChain PstGetCertificates PstValidate
+        """,
+        "pst_validation_surface_exact": """
+            PstAcquirePrivateKey PstGetTrustAnchors PstGetTrustAnchorsEx PstGetUserNameForCertificate
+            PstMapCertificate
+        """,
+    },
     "tests/windows_commarshal_api.rs": {
         "com_interface_marshal_round_trip_positive": """
             CoGetMarshalSizeMax CoGetStandardMarshal CoGetStdMarshalEx CoMarshalHresult
