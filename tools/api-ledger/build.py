@@ -1343,6 +1343,122 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlIpv4StringToAddressW RtlIpv6AddressToStringW RtlIpv6StringToAddressW WSACleanup
             """,
     },
+    "tests/windows_wsws_channel_api.rs": {
+        "loopback_tcp_channels_exchange_genuine_soap_messages": """
+            WsAcceptChannel WsCloseChannel WsCloseListener WsCreateChannel WsCreateChannelForListener WsCreateListener WsCreateMessageForChannel WsFreeChannel WsFreeError WsFreeListener WsFreeMessage WsGetChannelProperty WsGetMessageProperty WsInitializeMessage WsOpenChannel WsOpenListener WsReadMessageEnd WsReadMessageStart WsReadStartElement WsReadToStartElement WsReadValue WsShutdownSessionChannel WsWriteEndElement WsWriteMessageEnd WsWriteMessageStart WsWriteStartElement WsWriteValue
+        """,
+        "channel_creation_property_and_failure_machinery": """
+            WsAbortChannel WsAbortListener WsCreateChannel WsCreateListener WsFreeChannel WsFreeError WsFreeListener WsGetChannelProperty WsOpenChannel WsResetChannel WsResetListener
+        """,
+        "fault_error_machinery_round_trips": """
+            WsCreateFaultFromError WsFreeError WsFreeHeap WsGetFaultErrorDetail WsGetFaultErrorProperty WsSetFaultErrorDetail
+        """,
+    },
+    "tests/windows_wsws_heap_api.rs": {
+        "heap_allocations_with_exact_accounting": """
+            WsAlloc WsCreateError WsFreeError WsFreeHeap WsGetHeapProperty WsResetHeap
+        """,
+        "heap_quota_enforcement_is_exact": """
+            WsAlloc WsCreateHeap WsFreeError WsFreeHeap
+        """,
+        "error_object_string_table_machinery": """
+            WsAddErrorString WsCopyError WsFreeError WsGetErrorProperty WsGetErrorString WsResetError WsSetErrorProperty
+        """,
+        "url_encode_decode_combine_with_exact_semantics": """
+            WsCombineUrl WsDecodeUrl WsEncodeUrl WsFreeError WsFreeHeap
+        """,
+        "datetime_filetime_round_trips_exactly": """
+            WsDateTimeToFileTime WsFileTimeToDateTime WsFreeError
+        """,
+    },
+    "tests/windows_wsws_message_api.rs": {
+        "soap_envelope_round_trip_through_memory": """
+            WsCreateReader WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeMessage WsFreeReader WsFreeWriter WsInitializeMessage WsReadCharsUtf8 WsReadEndElement WsReadEnvelopeEnd WsReadEnvelopeStart WsReadStartElement WsReadToStartElement WsSetInput WsWriteEndElement WsWriteEnvelopeEnd WsWriteEnvelopeStart WsWriteStartElement WsWriteText
+        """,
+        "custom_headers_round_trip_through_header_table": """
+            WsAddCustomHeader WsAddMappedHeader WsFreeError WsFreeHeap WsFreeMessage WsGetCustomHeader WsGetHeader WsGetMappedHeader WsRemoveCustomHeader WsRemoveHeader WsRemoveMappedHeader WsSetHeader
+        """,
+        "message_lifecycle_and_property_machinery": """
+            WsFreeError WsFreeMessage WsGetMessageProperty WsInitializeMessage WsResetMessage
+        """,
+        "empty_envelope_variant_and_none_envelope_execute": """
+            WsCreateMessage WsCreateWriter WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeMessage WsFreeWriter WsInitializeMessage WsSetOutputToBuffer WsWriteEndElement WsWriteEnvelopeEnd WsWriteEnvelopeStart WsWriteStartElement WsWriteXmlBufferToBytes
+        """,
+    },
+    "tests/windows_wsws_misc_api.rs": {
+        "metadata_objects_create_and_query_genuinely": """
+            WsCreateMetadata WsFreeError WsFreeMetadata WsFreeReader WsGetMetadataEndpoints WsGetMetadataProperty WsGetMissingMetadataDocumentAddress WsReadMetadata WsResetMetadata WsSetInput
+        """,
+        "service_proxy_lifecycle_construction": """
+            WsAbandonCall WsAbortServiceProxy WsCloseServiceProxy WsCreateServiceProxy WsFreeError WsFreeServiceProxy WsGetServiceProxyProperty WsOpenServiceProxy WsResetServiceProxy
+        """,
+        "service_host_construction_and_lifecycle": """
+            WsAbortServiceHost WsCloseServiceHost WsCreateServiceHost WsFreeError WsFreeServiceHost WsGetServiceHostProperty WsOpenServiceHost WsResetServiceHost
+        """,
+        "security_token_creation_over_xml_buffers": """
+            WsCreateXmlBuffer WsCreateXmlSecurityToken WsFlushWriter WsFreeError WsFreeHeap WsFreeSecurityToken WsFreeWriter WsGetSecurityTokenProperty WsRevokeSecurityContext WsSetOutputToBuffer WsWriteEndElement WsWriteStartElement
+        """,
+        "description_driven_element_and_attribute_io": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsReadElement WsReadStartElement WsReadToStartElement WsReadType WsSetInput WsSetOutputToBuffer WsWriteAttribute WsWriteElement WsWriteEndElement WsWriteStartElement WsWriteType WsWriteXmlBufferToBytes
+        """,
+        "body_io_and_message_header_state_machinery": """
+            WsAddressMessage WsCheckMustUnderstandHeaders WsCreateMessage WsCreateXmlBuffer WsFillBody WsFlushBody WsFlushWriter WsFreeError WsFreeHeap WsFreeMessage WsFreeReader WsFreeWriter WsGetHeaderAttributes WsInitializeMessage WsReadBody WsReadEnvelopeEnd WsReadEnvelopeStart WsSetInput WsSetMessageProperty WsSetOutputToBuffer WsWriteBody WsWriteEnvelopeEnd WsWriteEnvelopeStart WsWriteXmlBufferToBytes
+        """,
+    },
+    "tests/windows_wsws_tail_api.rs": {
+        "writer_positions_and_node_removal_over_node_store": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeWriter WsGetWriterPosition WsMoveWriter WsRemoveNode WsSetOutputToBuffer WsSetWriterPosition WsWriteEndElement WsWriteStartElement WsWriteXmlBufferToBytes
+        """,
+        "node_level_read_write_and_qualified_names": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsGetReaderNode WsReadAttribute WsReadBytes WsReadNode WsReadQualifiedName WsReadStartElement WsReadToStartElement WsSetInput WsSetOutputToBuffer WsWriteNode WsWriteXmlBufferToBytes
+        """,
+        "byte_pump_callbacks_and_output_switching": """
+            WsCreateXmlBuffer WsFillReader WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsPullBytes WsPushBytes WsSetInput WsSetOutput WsSetOutputToBuffer WsWriteEndElement WsWriteEndStartElement WsWriteStartElement WsWriteText WsWriteXmlBufferToBytes
+        """,
+        "reader_canonicalization_and_endpoint_extensions": """
+            WsCreateMessage WsEndReaderCanonicalization WsFreeError WsFreeHeap WsFreeMessage WsFreeReader WsMarkHeaderAsUnderstood WsReadEndpointAddressExtension WsSetInput WsStartReaderCanonicalization
+        """,
+        "channel_operation_and_template_surface": """
+            WsAbandonMessage WsAsyncExecute WsCall WsCreateChannel WsCreateListener WsCreateMessageForChannel WsCreateServiceEndpointFromTemplate WsCreateServiceProxyFromTemplate WsFreeChannel WsFreeError WsFreeListener WsFreeMessage WsGetListenerProperty WsGetOperationContextProperty WsGetPolicyAlternativeCount WsGetPolicyProperty WsGetSecurityContextProperty WsMatchPolicyAlternative WsReceiveMessage WsRegisterOperationForCancel WsRequestReply WsRequestSecurityToken WsSendFaultMessageForError WsSendMessage WsSendReplyMessage WsSetChannelProperty WsSetFaultErrorProperty WsSetListenerProperty WsShutdownSessionChannel
+        """,
+    },
+    "tests/windows_wsws_xml_api.rs": {
+        "xml_writer_produces_byte_exact_documents": """
+            WsCreateXmlBuffer WsFreeError WsFreeHeap WsFreeWriter
+        """,
+        "xml_reader_parses_back_with_exact_navigation": """
+            WsCreateXmlBuffer WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsReadCharsUtf8 WsReadEndAttribute WsReadEndElement WsReadStartAttribute WsReadStartElement WsReadToStartElement WsSetInput
+        """,
+        "typed_values_round_trip_through_value_machinery": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsReadStartElement WsReadToStartElement WsReadValue WsSetInput WsSetOutputToBuffer WsWriteEndElement WsWriteStartElement WsWriteValue
+        """,
+        "position_bookmarks_and_copy_node_execute": """
+            WsCopyNode WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsGetReaderPosition WsReadStartElement WsReadToStartElement WsSetInputToBuffer WsSetOutputToBuffer WsSetReaderPosition WsSkipNode
+        """,
+        "cdata_ncname_and_whitespace_machinery_execute": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeWriter WsSetOutputToBuffer WsTrimXmlWhitespace WsVerifyXmlNCName WsWriteCharsUtf8 WsWriteEndCData WsWriteEndElement WsWriteStartCData WsWriteStartElement WsXmlStringEquals
+        """,
+        "xmlns_attributes_and_getxmlattribute_execute": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsGetXmlAttribute WsReadToStartElement WsSetInput WsSetOutputToBuffer WsWriteEndAttribute WsWriteEndElement WsWriteStartAttribute WsWriteStartElement WsWriteText WsWriteXmlnsAttribute
+        """,
+    },
+    "tests/windows_wsws_xmladv_api.rs": {
+        "typed_arrays_round_trip_element_by_element": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsReadArray WsReadStartElement WsReadToStartElement WsSetInput WsSetOutputToBuffer WsWriteArray WsWriteEndElement WsWriteStartElement
+        """,
+        "xml_buffer_node_store_read_write_as_units": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsReadToStartElement WsReadXmlBuffer WsReadXmlBufferFromBytes WsSetInputToBuffer WsSetOutputToBuffer WsWriteEndElement WsWriteStartElement WsWriteText WsWriteXmlBuffer
+        """,
+        "canonicalization_emits_genuine_c14n_bytes": """
+            WsCreateXmlBuffer WsEndWriterCanonicalization WsFlushWriter WsFreeError WsFreeHeap WsFreeWriter WsSetOutputToBuffer WsStartWriterCanonicalization WsWriteEndAttribute WsWriteEndElement WsWriteStartAttribute WsWriteStartElement WsWriteText WsWriteXmlBuffer
+        """,
+        "move_navigation_and_node_machinery_execute": """
+            WsCreateXmlBuffer WsFindAttribute WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsGetReaderNode WsGetReaderProperty WsGetWriterProperty WsMoveReader WsReadStartElement WsReadToStartElement WsSetInputToBuffer WsSetOutputToBuffer WsSkipNode WsWriteEndElement WsWriteStartElement
+        """,
+        "qualified_names_dictionaries_and_char_byte_variants": """
+            WsCreateXmlBuffer WsFlushWriter WsFreeError WsFreeHeap WsFreeReader WsFreeWriter WsGetDictionary WsGetNamespaceFromPrefix WsGetPrefixFromNamespace WsReadChars WsReadStartElement WsReadToStartElement WsSetInput WsSetOutputToBuffer WsWriteBytes WsWriteChars WsWriteEndElement WsWriteQualifiedName WsWriteStartElement
+        """,
+    },
     "tests/windows_rpc_mgmt_api.rs": {
         "network_protseq_inquiry_executes_genuinely": """
             RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcNetworkIsProtseqValidA
