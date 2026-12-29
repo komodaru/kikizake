@@ -2825,6 +2825,52 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlFlushNonVolatileMemoryRanges RtlDrainNonVolatileFlush RtlFreeNonVolatileToken
         """,
     },
+    "tests/windows_sec_api.rs": {
+        "sec_shape_child": """
+            AccessCheckAndAuditAlarmA AccessCheckAndAuditAlarmW AccessCheckByTypeAndAuditAlarmA
+            AccessCheckByTypeAndAuditAlarmW AccessCheckByTypeResultListAndAuditAlarmA
+            AccessCheckByTypeResultListAndAuditAlarmByHandleA
+            AccessCheckByTypeResultListAndAuditAlarmByHandleW AccessCheckByTypeResultListAndAuditAlarmW
+            AddConditionalAce ConvertToAutoInheritPrivateObjectSecurity CopySid
+            CreatePrivateObjectSecurity CreatePrivateObjectSecurityEx
+            CreatePrivateObjectSecurityWithMultipleInheritance DeriveCapabilitySidsFromName
+            DestroyPrivateObjectSecurity EqualPrefixSid EqualSid FindFirstFreeAce GetAce
+            GetAclInformation GetPrivateObjectSecurity GetSecurityDescriptorControl
+            GetSecurityDescriptorDacl GetSecurityDescriptorGroup GetSecurityDescriptorLength
+            GetSecurityDescriptorOwner GetSecurityDescriptorRMControl GetSecurityDescriptorSacl
+            GetUserObjectSecurity ImpersonateSelf InitializeSid LogonUserA LogonUserW LookupAccountNameA
+            LookupAccountNameW LookupAccountSidA LookupPrivilegeDisplayNameA LookupPrivilegeNameA
+            LookupPrivilegeValueA LookupPrivilegeValueW MapGenericMask PrivilegeCheck
+            QuerySecurityAccessMask RtlNormalizeSecurityDescriptor SetAclInformation
+            SetPrivateObjectSecurity SetPrivateObjectSecurityEx SetSecurityAccessMask
+            SetSecurityDescriptorControl SetSecurityDescriptorDacl SetSecurityDescriptorGroup
+            SetSecurityDescriptorOwner SetSecurityDescriptorRMControl SetSecurityDescriptorSacl
+            SetUserObjectSecurity
+        """,
+        "sec_validation_surface_positional": """
+            AccessCheck AccessCheckByType AccessCheckByTypeResultList AddAccessAllowedAce
+            AddAccessAllowedAceEx AddAccessAllowedObjectAce AddAccessDeniedAce AddAccessDeniedAceEx
+            AddAccessDeniedObjectAce AddAce AddAuditAccessAce AddAuditAccessAceEx
+            AddAuditAccessObjectAce AddMandatoryAce AddResourceAttributeAce AddScopedPolicyIDAce
+            AdjustTokenGroups AdjustTokenPrivileges AllocateLocallyUniqueId AreAllAccessesGranted
+            AreAnyAccessesGranted CheckTokenCapability CheckTokenMembership CheckTokenMembershipEx
+            CreateRestrictedToken CreateWellKnownSid DeleteAce DuplicateToken DuplicateTokenEx
+            EqualDomainSid GetAppContainerAce GetCachedSigningLevel GetFileSecurityA GetFileSecurityW
+            GetKernelObjectSecurity GetSidIdentifierAuthority GetSidLengthRequired GetSidSubAuthority
+            GetSidSubAuthorityCount GetTokenInformation GetWindowsAccountDomainSid
+            ImpersonateAnonymousToken ImpersonateLoggedOnUser InitializeAcl InitializeSecurityDescriptor
+            IsTokenRestricted IsValidAcl IsValidSecurityDescriptor IsWellKnownSid LogonUserExA
+            LogonUserExW LookupAccountSidW LookupPrivilegeDisplayNameW LookupPrivilegeNameW
+            MakeAbsoluteSD MakeSelfRelativeSD ObjectCloseAuditAlarmA ObjectCloseAuditAlarmW
+            ObjectDeleteAuditAlarmA ObjectDeleteAuditAlarmW ObjectOpenAuditAlarmA ObjectOpenAuditAlarmW
+            ObjectPrivilegeAuditAlarmA ObjectPrivilegeAuditAlarmW PrivilegedServiceAuditAlarmA
+            PrivilegedServiceAuditAlarmW RevertToSelf RtlConvertSidToUnicodeString SetCachedSigningLevel
+            SetFileSecurityA SetFileSecurityW SetKernelObjectSecurity SetTokenInformation
+        """,
+        "sid_machinery_positive": """
+            AllocateAndInitializeSid FreeSid GetLengthSid IsValidSid
+        """,
+    },
     "tests/windows_serial_communication_api.rs": {
         "comdb_claim_release_and_usage_execute": """
             ComDBOpen ComDBClaimNextFreePort ComDBClaimPort ComDBReleasePort ComDBGetCurrentPortUsage
