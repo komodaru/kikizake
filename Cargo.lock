@@ -721,6 +721,7 @@ name = "win32-contract-bindings"
 version = "0.0.0"
 dependencies = [
  "flate2",
+ "windows",
  "windows-bindgen",
  "windows-core",
  "windows-link 0.1.3",
