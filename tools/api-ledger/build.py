@@ -3755,6 +3755,24 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SetSuspendState SetSystemPowerState
         """,
     },
+    "tests/windows_usb_api.rs": {
+        "usb_crash_child": """
+            WinUsb_GetDescriptor WinUsb_GetOverlappedResult WinUsb_Initialize
+            WinUsb_ParseConfigurationDescriptor WinUsb_RegisterIsochBuffer
+        """,
+        "usb_validation_surface_exact": """
+            WinUsb_AbortPipe WinUsb_ControlTransfer WinUsb_FlushPipe WinUsb_Free
+            WinUsb_GetAdjustedFrameNumber WinUsb_GetAssociatedInterface
+            WinUsb_GetCurrentAlternateSetting WinUsb_GetCurrentFrameNumber
+            WinUsb_GetCurrentFrameNumberAndQpc WinUsb_GetPipePolicy WinUsb_GetPowerPolicy
+            WinUsb_ParseDescriptors WinUsb_QueryDeviceInformation WinUsb_QueryInterfaceSettings
+            WinUsb_QueryPipe WinUsb_QueryPipeEx WinUsb_ReadIsochPipe WinUsb_ReadIsochPipeAsap
+            WinUsb_ReadPipe WinUsb_ResetPipe WinUsb_SetCurrentAlternateSetting WinUsb_SetPipePolicy
+            WinUsb_SetPowerPolicy WinUsb_StartTrackingForTimeSync WinUsb_StopTrackingForTimeSync
+            WinUsb_UnregisterIsochBuffer WinUsb_WriteIsochPipe WinUsb_WriteIsochPipeAsap
+            WinUsb_WritePipe
+        """,
+    },
     "tests/windows_urlmon_api.rs": {
         "url_string_machinery_positive": """
             CoInternetCombineUrl CoInternetCompareUrl CoInternetGetProtocolFlags
