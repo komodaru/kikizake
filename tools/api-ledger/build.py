@@ -6665,6 +6665,25 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_gaming_api.rs": {
+        "expanded_resource_census_positive": """
+            ReleaseExclusiveCpuSets
+        """,
+        "gaming_crash_child": """
+            GetExpandedResourceExclusiveCpuCount GetGamingDeviceModelInformation HasExpandedResources
+        """,
+        "gaming_tcui_validation_surface_exact": """
+            CheckGamingPrivilegeSilently CheckGamingPrivilegeSilentlyForUser CheckGamingPrivilegeWithUI
+            CheckGamingPrivilegeWithUIForUser ProcessPendingGameUI ShowChangeFriendRelationshipUI
+            ShowChangeFriendRelationshipUIForUser ShowCustomizeUserProfileUI
+            ShowCustomizeUserProfileUIForUser ShowFindFriendsUI ShowFindFriendsUIForUser ShowGameInfoUI
+            ShowGameInfoUIForUser ShowGameInviteUI ShowGameInviteUIForUser ShowGameInviteUIWithContext
+            ShowGameInviteUIWithContextForUser ShowPlayerPickerUI ShowPlayerPickerUIForUser
+            ShowProfileCardUI ShowProfileCardUIForUser ShowTitleAchievementsUI
+            ShowTitleAchievementsUIForUser ShowUserSettingsUI ShowUserSettingsUIForUser
+            TryCancelPendingGameUI
+        """,
+    },
     "tests/windows_gdi_core_api.rs": {
         "gdi_dc_state_objects_coordinates_and_transforms_execute": """
             CancelDC CombineTransform CreateBrushIndirect CreateCompatibleBitmap CreateCompatibleDC
