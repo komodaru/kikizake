@@ -2920,6 +2920,50 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlFlushNonVolatileMemoryRanges RtlDrainNonVolatileFlush RtlFreeNonVolatileToken
         """,
     },
+    "tests/windows_search_api.rs": {
+        "search_odbc_env_lifecycle_positive": """
+            SQLAllocHandle SQLFreeHandle
+        """,
+        "search_shape_child": """
+            bcp_readfmtA
+        """,
+        "search_validation_surface_exact": """
+            ODBCGetTryWaitValue SQLAllocConnect SQLAllocEnv SQLAllocHandleStd SQLAllocStmt SQLBindCol
+            SQLBindParam SQLBindParameter SQLBrowseConnect SQLBrowseConnectA SQLBrowseConnectW
+            SQLBulkOperations SQLCancel SQLCancelHandle SQLCloseCursor SQLCloseEnumServers
+            SQLColAttribute SQLColAttributeA SQLColAttributeW SQLColAttributes SQLColAttributesA
+            SQLColAttributesW SQLColumnPrivileges SQLColumnPrivilegesA SQLColumnPrivilegesW SQLColumns
+            SQLColumnsA SQLColumnsW SQLCompleteAsync SQLConnect SQLConnectA SQLConnectW SQLCopyDesc
+            SQLDataSources SQLDataSourcesA SQLDataSourcesW SQLDescribeCol SQLDescribeColA
+            SQLDescribeColW SQLDescribeParam SQLDisconnect SQLDriverConnect SQLDriverConnectA
+            SQLDriverConnectW SQLDrivers SQLDriversA SQLDriversW SQLEndTran SQLError SQLErrorA SQLErrorW
+            SQLExecDirect SQLExecDirectA SQLExecDirectW SQLExecute SQLExtendedFetch SQLFetch
+            SQLFetchScroll SQLForeignKeys SQLForeignKeysA SQLForeignKeysW SQLFreeConnect SQLFreeEnv
+            SQLFreeStmt SQLGetConnectAttr SQLGetConnectAttrA SQLGetConnectAttrW SQLGetConnectOption
+            SQLGetConnectOptionA SQLGetConnectOptionW SQLGetCursorName SQLGetCursorNameA
+            SQLGetCursorNameW SQLGetData SQLGetDescField SQLGetDescFieldA SQLGetDescFieldW SQLGetDescRec
+            SQLGetDescRecA SQLGetDescRecW SQLGetDiagField SQLGetDiagFieldA SQLGetDiagFieldW
+            SQLGetDiagRec SQLGetDiagRecA SQLGetDiagRecW SQLGetEnvAttr SQLGetFunctions SQLGetInfo
+            SQLGetInfoA SQLGetInfoW SQLGetNextEnumeration SQLGetStmtAttr SQLGetStmtAttrA SQLGetStmtAttrW
+            SQLGetStmtOption SQLGetTypeInfo SQLGetTypeInfoA SQLGetTypeInfoW SQLLinkedCatalogsA
+            SQLLinkedCatalogsW SQLLinkedServers SQLMoreResults SQLNativeSql SQLNativeSqlA SQLNativeSqlW
+            SQLNumParams SQLNumResultCols SQLParamData SQLParamOptions SQLPrepare SQLPrepareA
+            SQLPrepareW SQLPrimaryKeys SQLPrimaryKeysA SQLPrimaryKeysW SQLProcedureColumns
+            SQLProcedureColumnsA SQLProcedureColumnsW SQLProcedures SQLProceduresA SQLProceduresW
+            SQLPutData SQLRowCount SQLSetConnectAttr SQLSetConnectAttrA SQLSetConnectAttrW
+            SQLSetConnectOption SQLSetConnectOptionA SQLSetConnectOptionW SQLSetCursorName
+            SQLSetCursorNameA SQLSetCursorNameW SQLSetDescField SQLSetDescFieldW SQLSetDescRec
+            SQLSetEnvAttr SQLSetParam SQLSetPos SQLSetScrollOptions SQLSetStmtAttr SQLSetStmtAttrW
+            SQLSetStmtOption SQLSpecialColumns SQLSpecialColumnsA SQLSpecialColumnsW SQLStatistics
+            SQLStatisticsA SQLStatisticsW SQLTablePrivileges SQLTablePrivilegesA SQLTablePrivilegesW
+            SQLTables SQLTablesA SQLTablesW SQLTransact bcp_done dbprtypeA dbprtypeW
+        """,
+        "search_validation_surface_positional": """
+            ODBCSetTryWaitValue SQLInitEnumServers bcp_batch bcp_bind bcp_colfmt bcp_collen bcp_colptr
+            bcp_columns bcp_control bcp_exec bcp_getcolfmt bcp_initA bcp_initW bcp_moretext bcp_readfmtW
+            bcp_sendrow bcp_setcolfmt bcp_writefmtA bcp_writefmtW
+        """,
+    },
     "tests/windows_sec_api.rs": {
         "sec_shape_child": """
             AccessCheckAndAuditAlarmA AccessCheckAndAuditAlarmW AccessCheckByTypeAndAuditAlarmA
