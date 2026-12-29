@@ -2517,6 +2517,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             BroadcastSystemMessageW BroadcastSystemMessageA BroadcastSystemMessageExW BroadcastSystemMessageExA
         """,
     },
+    "tests/windows_grouppolicy_api.rs": {
+        "gp_crash_child": """
+            BrowseForGPO GetAppliedGPOListW GetLocalManagedApplicationData GetLocalManagedApplications
+        """,
+        "gp_validation_surface_exact": """
+            CommandLineFromMsiDescriptor CreateGPOLink DeleteAllGPOLinks DeleteGPOLink
+            EnterCriticalPolicySection ExportRSoPData FreeGPOListA FreeGPOListW GenerateGPNotification
+            GetAppliedGPOListA GetGPOListA GetGPOListW GetManagedApplicationCategories
+            GetManagedApplications ImportRSoPData InstallApplication LeaveCriticalPolicySection
+            ProcessGroupPolicyCompleted ProcessGroupPolicyCompletedEx RefreshPolicy RefreshPolicyEx
+            RegisterGPNotification RsopAccessCheckByType RsopFileAccessCheck
+            RsopResetPolicySettingStatus RsopSetPolicySettingStatus UninstallApplication
+            UnregisterGPNotification
+        """,
+    },
     "tests/windows_hidpi_api.rs": {
         "dpi_awareness_context_queries_and_thread_override_execute": """
             IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
