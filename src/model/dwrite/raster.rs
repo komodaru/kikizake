@@ -139,11 +139,87 @@ impl Dropout {
     }
 }
 
+type Point = (i64, i64);
+
+trait Samples {
+    fn light(&mut self, p: Point);
+    fn lit(&self, p: Point) -> bool;
+}
+
+impl Samples for std::collections::BTreeSet<Point> {
+    fn light(&mut self, p: Point) { self.insert(p); }
+    fn lit(&self, p: Point) -> bool { self.contains(&p) }
+}
+
+struct DenseSamples {
+    x0: i64,
+    y0: i64,
+    x1: i64,
+    y1: i64,
+    height: usize,
+    cells: Vec<bool>,
+    spill: std::collections::BTreeSet<Point>,
+}
+
+impl DenseSamples {
+    fn new(r: &[Bounds], x0: i64, y0: i64, x1: i64, y1: i64) -> Option<Self> {
+        // Only use bounded, normalized geometry. Do not change public input
+        // behavior for the original sparse path.
+        if r.is_empty() || !bounds_supported(r) { return None; }
+        let width = usize::try_from(x1.checked_sub(x0)?.checked_add(1)?).ok()?;
+        let height = usize::try_from(y1.checked_sub(y0)?.checked_add(1)?).ok()?;
+        let len = width.checked_mul(height)?;
+        if len > 262_144 { return None; }
+        // A single rectangle's center area is a lower bound on occupancy.
+        let largest = r.iter().map(|&(a,b,c,d)| {
+            // bounds_supported limits endpoints to ±2^40: the center
+            // offsets and resulting sample differences fit in i64.
+            let w = c.wrapping_sub(32).div_euclid(64).wrapping_sub(a.wrapping_add(31).div_euclid(64)).wrapping_add(1).max(0);
+            let h = d.wrapping_sub(32).div_euclid(64).wrapping_sub(b.wrapping_add(31).div_euclid(64)).wrapping_add(1).max(0);
+            w.saturating_mul(h)
+        }).max()?;
+        if largest < 256 || largest.saturating_mul(4) < i64::try_from(len).ok()? { return None; }
+        let mut cells = Vec::new();
+        cells.try_reserve_exact(len).ok()?;
+        cells.resize(len, false);
+        Some(Self { x0, y0, x1, y1, height, cells, spill: Default::default() })
+    }
+
+    fn index(&self, (x, y): Point) -> Option<usize> {
+        if x < self.x0 || x > self.x1 || y < self.y0 || y > self.y1 { return None; }
+        let x = usize::try_from(x.checked_sub(self.x0)?).ok()?;
+        let y = usize::try_from(y.checked_sub(self.y0)?).ok()?;
+        x.checked_mul(self.height)?.checked_add(y)
+    }
+
+    fn finish(self) -> std::collections::BTreeSet<Point> {
+        // BTreeSet tuple order is x then y. Enumerate the dense cells in
+        // exactly that order, irrespective of the raster's scan direction.
+        let positions = (self.x0..=self.x1).flat_map(|x| (self.y0..=self.y1).map(move |y| (x, y)));
+        let mut lit: std::collections::BTreeSet<_> = positions.zip(self.cells).filter_map(|(p, l)| l.then_some(p)).collect();
+        lit.extend(self.spill);
+        lit
+    }
+}
+
+impl Samples for DenseSamples {
+    fn light(&mut self, p: Point) {
+        if let Some(cell) = self.index(p).and_then(|i| self.cells.get_mut(i)) {
+            *cell = true;
+        } else {
+            // Defensive: preserve even a point outside the dense rectangle.
+            self.spill.insert(p);
+        }
+    }
+    fn lit(&self, p: Point) -> bool {
+        self.index(p).and_then(|i| self.cells.get(i)).copied().unwrap_or_else(|| self.spill.contains(&p))
+    }
+}
+
 /// the pixels the aliased rasterizer sets: those whose centers are inside, and (MEASURED:
 /// dropout control) one pixel beside each scan line span between two crossings that holds no
 /// center, chosen by the glyph's box
 pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collections::BTreeSet<(i64, i64)>> {
-    let mut lit = std::collections::BTreeSet::new();
     let (mut y0, mut y1, mut x0, mut x1) = (i64::MAX, i64::MIN, i64::MAX, i64::MIN);
     for q in r {
         x0 = x0.min(q.0.div_euclid(64) - 1);
@@ -151,6 +227,16 @@ pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collect
         y0 = y0.min(q.1.div_euclid(64) - 1);
         y1 = y1.max(q.3.div_euclid(64) + 1);
     }
+    if let Some(mut dense) = DenseSamples::new(r, x0, y0, x1, y1) {
+        scan(r, dropout, (x0, y0, x1, y1), &mut dense);
+        return Ok(dense.finish());
+    }
+    let mut lit = std::collections::BTreeSet::new();
+    scan(r, dropout, (x0, y0, x1, y1), &mut lit);
+    Ok(lit)
+}
+
+fn scan(r: &[Bounds], dropout: Dropout, (x0, y0, x1, y1): Bounds, lit: &mut impl Samples) {
     let bx0 = r.iter().map(|q| q.0).min().unwrap_or(0);
     let by1 = r.iter().map(|q| q.3).max().unwrap_or(0);
     // (the pixels whose centers are inside, on every row, before any dropout)
@@ -159,7 +245,7 @@ pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collect
             for (lo, hi) in spans(r, a * 64 + 32, true) {
                 let (first, last) = ((lo - 32 + 63).div_euclid(64), (hi - 32).div_euclid(64));
                 (first..=last).for_each(|b| {
-                    lit.insert((b, a));
+                    lit.light((b, a));
                 });
             }
         }
@@ -181,7 +267,7 @@ pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collect
                     }
                     // MEASURED: none when either pixel beside the span is lit (by a center, or an earlier
                     // dropout)
-                    if dropout == Dropout::Off || lit.contains(&px(first - 1)) || lit.contains(&px(first)) {
+                    if dropout == Dropout::Off || lit.lit(px(first - 1)) || lit.lit(px(first)) {
                         continue;
                     }
                     let b = if horizontal {
@@ -191,12 +277,11 @@ pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collect
                     } else {
                         first - 1
                     };
-                    lit.insert(px(b));
+                    lit.light(px(b));
                 }
             }
         }
     }
-    Ok(lit)
 }
 
 /// how CreateGlyphRunAnalysis renders (the runner's dwrun modes)

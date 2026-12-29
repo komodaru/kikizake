@@ -108,6 +108,39 @@ fn dropout_lights_one_pixel_beside_each_empty_span() {
     }
 }
 
+/// The 16x16 case sits exactly at the dense membership threshold, the
+/// 15x16 case below it. The translated and overlapping rectangles have
+/// at least 256 interior centers in one contour, covering over one fourth
+/// of their padded sample extent; the thin contours exercise dropout.
+#[test]
+fn dense_membership_matches_independent_rectangles() {
+    let fixtures: [Vec<Rect>; 4] = [
+        vec![(0, 0, 960, 1024)],
+        vec![(0, 0, 1024, 1024)],
+        vec![(-1024, -1024, 1024, 1024), (1153, -512, 1154, 1024), (-512, 1153, 1024, 1154)],
+        vec![(-1280, -640, 768, 1280), (-320, -960, 1280, 640), (1409, 0, 1410, 640)],
+    ];
+    let mut different = false;
+    for r in fixtures {
+        let lo = r.iter().map(|q| q.0.min(q.1)).min().unwrap().div_euclid(64) - 3;
+        let hi = r.iter().map(|q| q.2.max(q.3)).max().unwrap().div_euclid(64) + 3;
+        let centre = |k: i64| 64 * k + 32;
+        let mut off = BTreeSet::new();
+        for x in lo..=hi {
+            for y in lo..=hi {
+                if r.iter().any(|q| q.0 <= centre(x) && centre(x) <= q.2 && q.1 <= centre(y) && centre(y) <= q.3) {
+                    off.insert((x, y));
+                }
+            }
+        }
+        let on = dropout_ref(&r);
+        assert_eq!(aliased(&r, Dropout::Off).unwrap(), off);
+        assert_eq!(aliased(&r, Dropout::On).unwrap(), on);
+        different |= off != on;
+    }
+    assert!(different);
+}
+
 /// DW.RUN.FIT.GDI: every design value -32768..32767 at every size 1..200 pixels an em for each
 /// generated font's units per em: em / upm rounded half up to 16.16, 64 v times it rounded to
 /// 26.6 half up, an exact half below zero away from zero
