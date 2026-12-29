@@ -2431,6 +2431,35 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Netbios
         """,
     },
+    "tests/windows_ie_api.rs": {
+        "ie_mime_map_positive": """
+            GetMaxMIMEIDBytes
+        """,
+        "ie_shape_child": """
+            DitherTo8 IERegisterWritableRegistryKey IERegisterWritableRegistryValue
+            IEUnregisterWritableRegistry
+        """,
+        "ie_validation_surface_exact": """
+            ComputeInvCMAP CreateMIMEMap DecodeImage DecodeImageEx IECancelSaveFile
+            IEGetProtectedModeCookie IEGetWriteableFolderPath IEIsProtectedModeProcess
+            IEIsProtectedModeURL IERegCreateKeyEx IESaveFile IESetProtectedModeCookie
+            IEShowOpenFileDialog IEShowSaveFileDialog IdentifyMIMEType RatingAccessDeniedDialog
+            RatingAccessDeniedDialog2 RatingAccessDeniedDialog2W RatingAccessDeniedDialogW
+            RatingAddToApprovedSites RatingCheckUserAccess RatingCheckUserAccessW
+            RatingClickedOnPRFInternal RatingClickedOnRATInternal RatingEnable RatingEnableW
+            RatingEnabledQuery RatingFreeDetails RatingInit RatingObtainCancel RatingObtainQuery
+            RatingObtainQueryW RatingSetupUI RatingSetupUIW SniffStream
+        """,
+        "ie_zero_surface_positional": """
+            IEAssociateThreadWithTab IECreateDirectory IECreateFile IEDeleteFile
+            IEDisassociateThreadWithTab IEFindFirstFile IEGetFileAttributesEx
+            IEInPrivateFilteringEnabled IEIsInPrivateBrowsing IELaunchURL IEMoveFileEx
+            IERefreshElevationPolicy IERegSetValueEx IERemoveDirectory IETrackingProtectionEnabled
+        """,
+        "iegetwriteablelowhkcu_runtime_absent_machine_truth": """
+            IEGetWriteableLowHKCU
+        """,
+    },
     "tests/windows_ifs_api.rs": {
         "ifs_shape_child": """
             FilterConnectCommunicationPort FilterCreate FilterFindFirst FilterFindNext FilterGetDosName
