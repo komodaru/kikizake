@@ -65,6 +65,101 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_ad_convert_api.rs": {
+        "allocator_and_string_memory_lifecycle": """
+            AllocADsMem AllocADsStr FreeADsMem FreeADsStr ReallocADsMem ReallocADsStr
+        """,
+        "binary_data_encode_decode_roundtrip": """
+            ADsDecodeBinaryData ADsEncodeBinaryData FreeADsMem
+        """,
+        "last_error_thread_machinery": """
+            ADsGetLastError ADsSetLastError
+        """,
+        "rdn_quoting_and_mangling_pure_parsing": """
+            DsIsMangledDnW DsIsMangledRdnValueA DsIsMangledRdnValueW DsUnquoteRdnValueA
+            DsUnquoteRdnValueW
+        """,
+        "spn_composition_pure_machinery": """
+            DsMakeSpnA DsMakeSpnW
+        """,
+    },
+    "tests/windows_ad_parse_api.rs": {
+        "rdn_quote_roundtrip_and_mangled_crack": """
+            DsCrackUnquotedMangledRdnA DsCrackUnquotedMangledRdnW DsQuoteRdnValueA DsQuoteRdnValueW
+            DsUnquoteRdnValueW
+        """,
+        "spn_compose_crack_roundtrip": """
+            DsClientMakeSpnForTargetServerA DsClientMakeSpnForTargetServerW DsCrackSpn2A
+            DsCrackSpn2W DsCrackSpn3W DsCrackSpn4W DsCrackSpnA DsCrackSpnW DsMakeSpnW
+        """,
+        "spn_generation_and_subnet_validation": """
+            DsFreePasswordCredentials DsFreeSpnArrayA DsFreeSpnArrayW DsGetSpnA DsGetSpnW
+            DsMakePasswordCredentialsA DsMakePasswordCredentialsW DsValidateSubnetNameA
+            DsValidateSubnetNameW
+        """,
+    },
+    "tests/windows_ad_rpc_api.rs": {
+        "bind_lifecycle_honest_failures": """
+            DsBindA DsBindByInstanceA DsBindByInstanceW DsBindToISTGA DsBindToISTGW
+            DsBindW DsBindWithCredA DsBindWithCredW DsBindWithSpnA DsBindWithSpnExA
+            DsBindWithSpnExW DsBindWithSpnW DsBindingSetTimeout DsUnBindA DsUnBindW
+        """,
+        "dc_location_honest_failures": """
+            DsAddressToSiteNamesA DsAddressToSiteNamesExA DsAddressToSiteNamesExW DsAddressToSiteNamesW
+            DsGetDcCloseW DsGetDcNameA DsGetDcNameW DsGetDcNextW DsGetDcOpenA DsGetDcOpenW
+            DsGetDcSiteCoverageA DsGetDcSiteCoverageW
+        """,
+        "directory_operation_surfaces_honest_failures": """
+            DsAddSidHistoryA DsAddSidHistoryW DsCrackNamesA DsCrackNamesW DsFreeNameResultW
+            DsFreeSchemaGuidMapA DsFreeSchemaGuidMapW DsGetDomainControllerInfoA DsGetDomainControllerInfoW
+            DsInheritSecurityIdentityA DsInheritSecurityIdentityW DsListDomainsInSiteA
+            DsListDomainsInSiteW DsListInfoForServerA DsListInfoForServerW DsListRolesA
+            DsListRolesW DsListServersForDomainInSiteA DsListServersForDomainInSiteW
+            DsListServersInSiteA DsListServersInSiteW DsListSitesA DsListSitesW DsMapSchemaGuidsA
+            DsMapSchemaGuidsW DsRemoveDsDomainA DsRemoveDsDomainW DsRemoveDsServerA
+            DsRemoveDsServerW DsServerRegisterSpnA DsServerRegisterSpnW DsWriteAccountSpnW
+        """,
+        "replication_surfaces_honest_failures": """
+            DsReplicaAddA DsReplicaAddW DsReplicaConsistencyCheck DsReplicaDelA DsReplicaDelW
+            DsReplicaFreeInfo DsReplicaGetInfo2W DsReplicaGetInfoW DsReplicaModifyA
+            DsReplicaModifyW DsReplicaSyncA DsReplicaSyncAllA DsReplicaSyncAllW DsReplicaSyncW
+            DsReplicaUpdateRefsA DsReplicaUpdateRefsW DsReplicaVerifyObjectsA DsReplicaVerifyObjectsW
+        """,
+    },
+    "tests/windows_ad_final_api.rs": {
+        "machine_role_and_sitename_genuine_interrogation": """
+            DsGetSiteNameA DsGetSiteNameW DsIsMangledDnA DsRoleFreeMemory DsRoleGetPrimaryDomainInformation
+        """,
+        "rdn_key_value_parsing_pure": """
+            DsGetRdnW
+        """,
+        "security_descriptor_conversion_roundtrip": """
+            BinarySDToSecurityDescriptor SecurityDescriptorToBinarySD
+        """,
+        "trust_and_cost_surfaces_honest_failures": """
+            ADsGetObject ADsOpenObject DsDeregisterDnsHostRecordsA DsDeregisterDnsHostRecordsW
+            DsEnumerateDomainTrustsA DsEnumerateDomainTrustsW DsFreeDomainControllerInfoA
+            DsFreeDomainControllerInfoW DsFreeNameResultA DsGetDcNextA DsGetForestTrustInformationW
+            DsMergeForestTrustInformationW DsQuerySitesByCostA DsQuerySitesByCostW DsQuerySitesFree
+            DsWriteAccountSpnA
+        """,
+        "variant_array_and_conversion_machinery": """
+            ADsBuildEnumerator ADsBuildVarArrayInt ADsBuildVarArrayStr ADsEnumerateNext
+            ADsFreeEnumerator AdsFreeAdsValues AdsTypeToPropVariant PropVariantToAdsType
+        """,
+    },
+    "tests/windows_ad_ui_api.rs": {
+        "adsprop_helpers_honest_validation": """
+            ADsPropCheckIfWritable ADsPropCreateNotifyObj ADsPropGetInitInfo ADsPropSendErrorMessage
+            ADsPropSetHwnd ADsPropSetHwndWithTitle ADsPropShowErrorDialog
+        """,
+        "container_browse_dialog_documented": """
+            DsBrowseForContainerA DsBrowseForContainerW
+        """,
+        "friendly_class_name_and_icon_genuine": """
+            DsGetFriendlyClassName DsGetIcon
+        """,
+    },
     "tests/windows_a11y_api.rs": {
         "a11y_role_text_positive": """
             GetRoleTextW
