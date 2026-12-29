@@ -332,7 +332,7 @@ fn bcrypt_multihash_ecdh_and_context_surface() {
         let mut hh: BCRYPT_HASH_HANDLE = std::ptr::null_mut();
         let mut hobj = vec![0u8; objlen as usize];
         BCryptCreateHash(alg, &mut hh, hobj.as_mut_ptr(), objlen, std::ptr::null(), 0, 0);
-        BCryptHashData(hh, b"kzcapi".as_ptr(), 6, 0);
+        BCryptHashData(hh, b"kzcapi\0".as_ptr(), 6, 0);
         let mut capikey = [0u8; 32];
         let rck = BCryptDeriveKeyCapi(hh, aes, capikey.as_mut_ptr(), 32, 0);
         // machine truth: the capi derivation executes — positive derives deterministic
@@ -531,7 +531,7 @@ fn legacy_cryptoapi_round_trips_genuinely() {
         if rsk != 0 {
             let mut shash = 0usize;
             CryptCreateHash(prov, 0x8004, 0, 0, &mut shash);
-            CryptHashData(shash, b"kzsign".as_ptr(), 6, 0);
+            CryptHashData(shash, b"kzsign\0".as_ptr(), 6, 0);
             let mut siglen = 0u32;
             let rss = CryptSignHashW(shash, 2, std::ptr::null(), 0, std::ptr::null_mut(), &mut siglen); // AT_SIGNATURE=2
             assert_ne!(rss, 0, "machine truth: the sign probe succeeds genuinely");
@@ -545,7 +545,7 @@ fn legacy_cryptoapi_round_trips_genuinely() {
             // ansi variants — same round trip shape
             let mut shash2 = 0usize;
             CryptCreateHash(prov, 0x8004, 0, 0, &mut shash2);
-            CryptHashData(shash2, b"kzsign".as_ptr(), 6, 0);
+            CryptHashData(shash2, b"kzsign\0".as_ptr(), 6, 0);
             let mut siglena = 0u32;
             let rssa = CryptSignHashA(shash2, 2, std::ptr::null(), 0, std::ptr::null_mut(), &mut siglena);
             assert_ne!(rssa, 0, "machine truth: the ansi sign probe succeeds genuinely");
@@ -611,15 +611,15 @@ fn legacy_cryptoapi_round_trips_genuinely() {
 
         // ansi acquire — genuine width variant
         let mut prova = 0usize;
-        let raa = CryptAcquireContextA(&mut prova, b"kztest-container-a".as_ptr(), std::ptr::null(), 24, 0);
+        let raa = CryptAcquireContextA(&mut prova, b"kztest-container-a\0".as_ptr(), std::ptr::null(), 24, 0);
         if raa == 0 {
-            CryptAcquireContextA(&mut prova, b"kztest-container-a".as_ptr(), std::ptr::null(), 24, 8);
+            CryptAcquireContextA(&mut prova, b"kztest-container-a\0".as_ptr(), std::ptr::null(), 24, 8);
         }
         if prova != 0 {
             CryptReleaseContext(prova, 0);
             // delete the ansi test container — net-zero
             let mut delprov = 0usize;
-            CryptAcquireContextA(&mut delprov, b"kztest-container-a".as_ptr(), std::ptr::null(), 24, 16);
+            CryptAcquireContextA(&mut delprov, b"kztest-container-a\0".as_ptr(), std::ptr::null(), 24, 16);
         }
 
         // release + delete the wide test container — net-zero machine state
@@ -854,7 +854,7 @@ fn cert_name_oid_and_string_machinery() {
         // algid-hash strings and strong-sign parameter structs; null-validation
         // shapes probe the classification layer genuinely
         let md5oid = u16s("1.2.840.113549.2.5");
-        let mut md5a = b"1.2.840.113549.2.5".to_vec();
+        let mut md5a = b"1.2.840.113549.2.5\0".to_vec();
         let mut paraunion: CERT_STRONG_SIGN_PARA_0 = std::mem::zeroed();
         paraunion.pszOID = md5a.as_mut_ptr();
         let strongpara = CERT_STRONG_SIGN_PARA {
@@ -1248,7 +1248,7 @@ fn infocard_dll_is_genuinely_absent() {
         // genuinely absent from this machine — LoadLibrary fails and every one
         // of the 17 exports is therefore genuinely unresolvable. this is the
         // same genuine-absence class as the msmq family.
-        let lib = windows_sys::Win32::System::LibraryLoader::LoadLibraryA(b"infocardapi.dll".as_ptr());
+        let lib = windows_sys::Win32::System::LibraryLoader::LoadLibraryA(b"infocardapi.dll\0".as_ptr());
         assert!(lib.is_null(), "machine truth: infocardapi.dll is genuinely absent from System32");
         // CloseCryptoHandle — genuinely unresolvable with the absent dll
         // Decrypt — genuinely unresolvable with the absent dll
@@ -1291,7 +1291,7 @@ fn infocard_dll_is_genuinely_absent() {
         assert_eq!(symbols.len(), 17);
         // positive control: kernel32 DOES resolve — the failure above is
         // genuinely the dll absence, not a broken resolution path
-        let k32 = windows_sys::Win32::System::LibraryLoader::LoadLibraryA(b"kernel32.dll".as_ptr());
+        let k32 = windows_sys::Win32::System::LibraryLoader::LoadLibraryA(b"kernel32.dll\0".as_ptr());
         assert!(!k32.is_null(), "control: kernel32 genuinely loads");
     }
 }
@@ -1371,9 +1371,9 @@ fn dpapi_memory_string_and_prng_positives() {
         // (probed across cryptbase/advapi32/kernel32/kernelbase/bcrypt). a direct
         // import poisons the binary, so resolve at runtime and encode the absence
         use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryA as LLA};
-        let primlib = LLA(b"bcryptprimitives.dll".as_ptr());
+        let primlib = LLA(b"bcryptprimitives.dll\0".as_ptr());
         assert!(!primlib.is_null());
-        let sysprng = GetProcAddress(primlib, b"SystemPrng".as_ptr());
+        let sysprng = GetProcAddress(primlib, b"SystemPrng\0".as_ptr());
         assert!(sysprng.is_none(), "machine truth: SystemPrng is genuinely absent from this build");
         // encode the documented contract through the sibling surface: the legacy
         // randomness path this machine actually ships is probed positive below
