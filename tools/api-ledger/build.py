@@ -1985,6 +1985,17 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_devices_deviceaccess_com_api.rs": {
+        "device_access_factory_accepts_an_invalid_interface_path": """
+            CreateDeviceAccessInstance
+        """,
+        "device_access_vtables_dispatch_all_methods": """
+            ICreateDeviceAccessAsync_Cancel ICreateDeviceAccessAsync_Wait
+            ICreateDeviceAccessAsync_Close ICreateDeviceAccessAsync_GetResult
+            IDeviceIoControl_DeviceIoControlSync IDeviceIoControl_DeviceIoControlAsync
+            IDeviceIoControl_CancelOperation IDeviceRequestCompletionCallback_Invoke
+        """,
+    },
     "tests/windows_tpm_virtual_smartcard_com_api.rs": {
         "tpm_virtual_smartcard_vtables_dispatch_all_methods": """
             ITpmVirtualSmartCardManager_CreateVirtualSmartCard
