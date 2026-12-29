@@ -73,6 +73,124 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_shlwapi_api.rs": {
+        "color_and_hash_execute_genuinely": """
+            ColorAdjustLuma ColorHLSToRGB ColorRGBToHLS HashData
+        """,
+        "istream_memory_round_trips_genuinely": """
+            Windows.Win32.UI.Shell.IStream_Copy Windows.Win32.UI.Shell.IStream_Read Windows.Win32.UI.Shell.IStream_ReadPidl Windows.Win32.UI.Shell.IStream_ReadStr Windows.Win32.UI.Shell.IStream_Reset
+            Windows.Win32.UI.Shell.IStream_Size Windows.Win32.UI.Shell.IStream_Write Windows.Win32.UI.Shell.IStream_WritePidl Windows.Win32.UI.Shell.IStream_WriteStr SHCreateStreamOnFileA
+            SHCreateStreamOnFileEx SHCreateStreamOnFileW
+        """,
+        "menu_window_and_assoc_helpers_execute_genuinely": """
+            AssocCreate AssocGetPerceivedType AssocIsDangerous AssocQueryKeyA AssocQueryKeyW
+            AssocQueryStringA AssocQueryStringByKeyA AssocQueryStringByKeyW AssocQueryStringW ConnectToConnectionPoint
+            GetMenuPosFromID
+        """,
+        "path_construction_and_mutation_round_trips_genuinely": """
+            PathAddBackslashA PathAddBackslashW PathAddExtensionA PathAddExtensionW PathAppendA
+            PathAppendW PathBuildRootA PathBuildRootW PathCanonicalizeA PathCanonicalizeW
+            PathCombineA PathCombineW PathCompactPathExA PathCompactPathExW PathFindExtensionA
+            PathFindExtensionW PathFindFileNameA PathFindFileNameW PathFindNextComponentA PathFindNextComponentW
+            PathGetArgsA PathGetArgsW PathMakePrettyA PathMakePrettyW PathParseIconLocationA
+            PathParseIconLocationW PathQuoteSpacesA PathQuoteSpacesW PathRelativePathToA PathRelativePathToW
+            PathRemoveArgsA PathRemoveArgsW PathRemoveBackslashA PathRemoveBackslashW PathRemoveBlanksA
+            PathRemoveBlanksW PathRemoveExtensionA PathRemoveExtensionW PathRemoveFileSpecA PathRemoveFileSpecW
+            PathRenameExtensionA PathRenameExtensionW PathSearchAndQualifyA PathSearchAndQualifyW PathSkipRootA
+            PathSkipRootW PathStripPathA PathStripPathW PathStripToRootA PathStripToRootW
+            PathUndecorateA PathUndecorateW PathUnquoteSpacesA PathUnquoteSpacesW
+        """,
+        "path_dialog_helpers_execute_genuinely": """
+            PathSetDlgItemPathA PathSetDlgItemPathW
+        """,
+        "path_predicates_and_analysis_execute_genuinely": """
+            PathCommonPrefixA PathCommonPrefixW PathCompactPathA PathCompactPathW PathCreateFromUrlA
+            PathCreateFromUrlAlloc PathCreateFromUrlW PathFileExistsA PathFileExistsW PathFindOnPathA
+            PathFindOnPathW PathFindSuffixArrayA PathFindSuffixArrayW PathGetCharTypeA PathGetCharTypeW
+            PathGetDriveNumberA PathGetDriveNumberW PathIsContentTypeA PathIsContentTypeW PathIsDirectoryA
+            PathIsDirectoryEmptyA PathIsDirectoryEmptyW PathIsDirectoryW PathIsFileSpecA PathIsFileSpecW
+            PathIsLFNFileSpecA PathIsLFNFileSpecW PathIsNetworkPathA PathIsNetworkPathW PathIsPrefixA
+            PathIsPrefixW PathIsRelativeA PathIsRelativeW PathIsRootA PathIsRootW
+            PathIsSameRootA PathIsSameRootW PathIsSystemFolderA PathIsUNCA PathIsUNCServerA
+            PathIsUNCServerShareA PathIsUNCServerShareW PathIsUNCServerW PathIsUNCW PathIsURLA
+            PathIsURLW PathMatchSpecA PathMatchSpecExA PathMatchSpecExW PathMatchSpecW
+            PathUnExpandEnvStringsA PathUnExpandEnvStringsW
+        """,
+        "path_system_folder_attribute_round_trip_genuinely": """
+            PathIsSystemFolderW PathMakeSystemFolderA PathMakeSystemFolderW PathUnmakeSystemFolderA PathUnmakeSystemFolderW
+        """,
+        "qisearch_and_iunknown_helpers_execute_genuinely": """
+            Windows.Win32.UI.Shell.IUnknown_AtomicRelease Windows.Win32.UI.Shell.IUnknown_GetSite Windows.Win32.UI.Shell.IUnknown_GetWindow Windows.Win32.UI.Shell.IUnknown_QueryService Windows.Win32.UI.Shell.IUnknown_Set
+            Windows.Win32.UI.Shell.IUnknown_SetSite QISearch SHCreateMemStream
+        """,
+        "shalloc_shared_memory_round_trip_genuinely": """
+            SHAllocShared SHFreeShared SHLockShared SHUnlockShared
+        """,
+        "shmisc_utilities_execute_genuinely": """
+            GetAcceptLanguagesA GetAcceptLanguagesW IsInternetESCEnabled IsOS SHAnsiToAnsi
+            SHAnsiToUnicode SHAutoComplete SHCreateShellPalette SHFormatDateTimeA SHFormatDateTimeW
+            SHGetInverseCMAP SHGetViewStatePropertyBag SHIsLowMemoryMachine SHLoadIndirectString SHOpenRegStream2A
+            SHOpenRegStream2W SHOpenRegStreamA SHOpenRegStreamW SHRegGetValueFromHKCUHKLM SHSendMessageBroadcastA
+            SHSendMessageBroadcastW SHSetValueW SHSkipJunction SHStrDupA SHStrDupW
+            SHStripMneumonicA SHStripMneumonicW SHUnicodeToAnsi SHUnicodeToUnicode WhichPlatform
+        """,
+        "shreg_plain_key_round_trip_genuinely": """
+            SHCopyKeyA SHCopyKeyW SHDeleteEmptyKeyA SHDeleteEmptyKeyW SHDeleteKeyA
+            SHDeleteKeyW SHDeleteValueA SHDeleteValueW SHEnumKeyExA SHEnumKeyExW
+            SHEnumValueA SHEnumValueW SHGetValueA SHGetValueW SHQueryInfoKeyA
+            SHQueryInfoKeyW SHQueryValueExA SHQueryValueExW SHRegDuplicateHKey SHRegGetIntW
+            SHRegGetPathA SHRegGetPathW SHRegGetValueA SHRegGetValueW SHRegSetPathA
+            SHRegSetPathW SHSetValueA
+        """,
+        "shreg_user_specific_key_round_trip_genuinely": """
+            SHRegCloseUSKey SHRegCreateUSKeyA SHRegCreateUSKeyW SHRegDeleteEmptyUSKeyA SHRegDeleteEmptyUSKeyW
+            SHRegDeleteUSValueA SHRegDeleteUSValueW SHRegEnumUSKeyA SHRegEnumUSKeyW SHRegEnumUSValueA
+            SHRegEnumUSValueW SHRegGetBoolUSValueA SHRegGetBoolUSValueW SHRegGetUSValueA SHRegGetUSValueW
+            SHRegOpenUSKeyA SHRegOpenUSKeyW SHRegQueryInfoUSKeyA SHRegQueryInfoUSKeyW SHRegQueryUSValueA
+            SHRegQueryUSValueW SHRegSetUSValueA SHRegSetUSValueW SHRegWriteUSValueA SHRegWriteUSValueW
+        """,
+        "shthread_and_counters_execute_genuinely": """
+            SHCreateThread SHCreateThreadRef SHCreateThreadWithHandle SHGetThreadRef SHReleaseThreadRef
+            SHSetThreadRef
+        """,
+        "str_comparison_and_equality_execute_genuinely": """
+            ChrCmpIA ChrCmpIW IntlStrEqWorkerA IntlStrEqWorkerW IsCharSpaceA
+            IsCharSpaceW StrCmpCA StrCmpCW StrCmpICA StrCmpICW
+            StrCmpIW StrCmpLogicalW StrCmpNA StrCmpNCA StrCmpNCW
+            StrCmpNIA StrCmpNICA StrCmpNICW StrCmpNIW StrCmpNW
+            StrCmpW StrIsIntlEqualA StrIsIntlEqualW
+        """,
+        "str_conversion_and_formatting_execute_genuinely": """
+            StrFormatByteSize64A StrFormatByteSizeA StrFormatByteSizeEx StrFormatByteSizeW StrFormatKBSizeA
+            StrFormatKBSizeW StrFromTimeIntervalA StrFromTimeIntervalW StrToInt64ExA StrToInt64ExW
+            StrToIntA StrToIntExA StrToIntExW StrToIntW wnsprintfA
+            wnsprintfW
+        """,
+        "str_copy_concat_dup_trim_execute_genuinely": """
+            StrCatBuffA StrCatBuffW StrCatChainW StrCatW StrCpyNW
+            StrCpyW StrDupA StrDupW StrNCatA StrNCatW
+            StrTrimA StrTrimW
+        """,
+        "str_search_and_span_execute_genuinely": """
+            StrCSpnA StrCSpnIA StrCSpnIW StrCSpnW StrChrA
+            StrChrIA StrChrIW StrChrNIW StrChrNW StrChrW
+            StrPBrkA StrPBrkW StrRChrA StrRChrIA StrRChrIW
+            StrRChrW StrRStrIA StrRStrIW StrSpnA StrSpnW
+            StrStrA StrStrIA StrStrIW StrStrNIW StrStrNW
+            StrStrW
+        """,
+        "strret_conversions_execute_genuinely": """
+            StrRetToBSTR StrRetToBufA StrRetToBufW StrRetToStrA StrRetToStrW
+        """,
+        "url_machinery_executes_genuinely": """
+            ParseURLA ParseURLW UrlApplySchemeA UrlApplySchemeW UrlCanonicalizeA
+            UrlCanonicalizeW UrlCombineA UrlCombineW UrlCompareA UrlCompareW
+            UrlCreateFromPathA UrlCreateFromPathW UrlEscapeA UrlEscapeW UrlFixupW
+            UrlGetLocationA UrlGetLocationW UrlGetPartA UrlGetPartW UrlHashA
+            UrlHashW UrlIsA UrlIsNoHistoryA UrlIsNoHistoryW UrlIsOpaqueA
+            UrlIsOpaqueW UrlIsW UrlUnescapeA UrlUnescapeW
+        """,
+    },
     "tests/windows_performance_api.rs": {
         "loadperf_and_registry_mutation_surface_validation": """
             BackupPerfRegistryToFileW InstallPerfDllA InstallPerfDllW LoadPerfCounterTextStringsA LoadPerfCounterTextStringsW
