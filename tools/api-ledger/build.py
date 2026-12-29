@@ -2502,6 +2502,25 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnhookWindowsHook CallNextHookEx CallMsgFilterW CallMsgFilterA
         """,
     },
+    "tests/windows_mapi_api.rs": {
+        "mapi_shape_child": """
+            ChangeIdleRoutine CreateIProp EnableIdleRoutine FPropCompareProp FPropContainsProp
+            FPropExists HrAddColumns HrAddColumnsEx HrGetOneProp HrSetOneProp LPropCompareProp
+            MAPIDeinitIdle RTFSync ScCreateConversationIndex ScDupPropset SzFindSz UFromSz UlAddRef
+            UlPropSize
+        """,
+        "mapi_validation_surface_exact": """
+            BuildDisplayTable CreateTable HrAllocAdviseSink HrDispatchNotifications HrIStorageFromStream
+            HrQueryAllRows HrThisThreadAdviseSink MAPIGetDefaultMalloc OpenStreamOnFile PropCopyMore
+            ScLocalPathFromUNC ScRelocProps ScUNCFromLocalPath WrapCompressedRTFStream WrapStoreEntryID
+        """,
+        "mapi_validation_surface_positional": """
+            DeinitMapiUtil DeregisterIdleRoutine FEqualNames FreePadrlist FreeProws FtAddFt FtMulDw
+            FtMulDwDw FtNegFt FtSubFt FtgRegisterIdleRoutine LpValFindProp MAPIInitIdle PpropFindProp
+            ScCopyNotifications ScCopyProps ScCountNotifications ScCountProps ScInitMapiUtil
+            ScRelocNotifications SzFindCh SzFindLastCh UlRelease
+        """,
+    },
     "tests/windows_mdm_api.rs": {
         "mdm_registration_census_positive": """
             IsDeviceRegisteredWithManagement
