@@ -1985,6 +1985,23 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_configuration_snapin_com_api.rs": {
+        "configuration_snapin_vtables_dispatch_all_methods": """
+            ISceSvcAttachmentData_GetData ISceSvcAttachmentData_Initialize
+            ISceSvcAttachmentData_FreeBuffer ISceSvcAttachmentData_CloseHandle
+            ISceSvcAttachmentPersistInfo_Save ISceSvcAttachmentPersistInfo_IsDirty
+            ISceSvcAttachmentPersistInfo_FreeBuffer
+        """,
+    },
+    "tests/windows_input_shell_common_com_api.rs": {
+        "radial_input_and_shell_object_collection_vtables_dispatch_all_methods": """
+            IRadialControllerConfigurationInterop_GetForWindow
+            IRadialControllerIndependentInputSourceInterop_CreateForWindow
+            IRadialControllerInterop_CreateForWindow IObjectArray_GetCount IObjectArray_GetAt
+            IObjectCollection_AddObject IObjectCollection_AddFromArray
+            IObjectCollection_RemoveObjectAt IObjectCollection_Clear
+        """,
+    },
     "tests/windows_remote_backup_com_api.rs": {
         "remote_assistance_and_server_backup_vtables_dispatch_all_methods": """
             IRendezvousSession_get_State IRendezvousSession_get_RemoteUser
