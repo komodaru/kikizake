@@ -63,6 +63,23 @@ fn a_site_traded_for_another_is_new() {
 }
 
 #[test]
+fn test_package_messages_are_not_counted() {
+    let line = |package: &str| serde_json::json!({
+        "reason": "compiler-message",
+        "package_id": package,
+        "message": {
+            "level": "warning",
+            "message": "unsafe block",
+            "code": { "code": "clippy::undocumented_unsafe_blocks" },
+            "spans": [{ "file_name": "/r/target/out/bindings.rs", "is_primary": true, "line_start": 1, "column_start": 1 }]
+        }
+    }).to_string();
+    let none = BTreeMap::new();
+    assert!(message(&line("path+file:///r/tests/helper#helper@0.0.0"), &none).unwrap().is_none());
+    assert!(message(&line("path+file:///r#kikizake@0.1.0"), &none).unwrap().is_some());
+}
+
+#[test]
 fn paths_of_path_includes_are_one_file() {
     assert_eq!(normalize("crates/masu/src/../../kura/src/vnv.rs"), "crates/kura/src/vnv.rs");
     assert_eq!(normalize("./a/b.rs"), "a/b.rs");

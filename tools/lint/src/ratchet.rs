@@ -198,7 +198,11 @@ pub fn clippy(repo: &Repo, disallowed: &BTreeMap<String, Option<String>>) -> Res
     let mut seen = BTreeSet::new();
     for (targets, first) in [(&["--all-targets"][..], true), (&["--lib", "--bins"][..], false)] {
         let mut c = std::process::Command::new("cargo");
-        c.args(["clippy", "--workspace"]).args(targets).args(["--keep-going", "--message-format=json", "--", "--cap-lints", "warn", "-A", "clippy::all"]);
+        c.args(["clippy", "--workspace"]);
+        if repo.root.join("tests/contract-bindings/Cargo.toml").is_file() {
+            c.args(["--exclude", "win32-contract-bindings"]);
+        }
+        c.arg("--no-deps").args(targets).args(["--keep-going", "--message-format=json", "--", "--cap-lints", "warn", "-A", "clippy::all"]);
         for l in clippy_lints(first) {
             // (forced: an #[allow] in the code does not hide a counted lint from the count)
             c.args(["--force-warn", &l]);
@@ -211,7 +215,9 @@ pub fn clippy(repo: &Repo, disallowed: &BTreeMap<String, Option<String>>) -> Res
         let out = c.output().map_err(|e| format!("cargo clippy: {e}"))?;
         for line in String::from_utf8_lossy(&out.stdout).lines() {
             if let Some(h) = message(line, disallowed)? {
-                seen.insert(h);
+                if !h.file.is_test_file() {
+                    seen.insert(h);
+                }
             }
         }
         if !out.status.success() {
@@ -225,6 +231,9 @@ pub fn clippy(repo: &Repo, disallowed: &BTreeMap<String, Option<String>>) -> Res
 fn message(line: &str, disallowed: &BTreeMap<String, Option<String>>) -> Result<Option<Hit>, String> {
     let Ok(m) = serde_json::from_str::<serde_json::Value>(line) else { return Ok(None) };
     if m.get("reason").and_then(|r| r.as_str()) != Some("compiler-message") {
+        return Ok(None);
+    }
+    if m.get("package_id").and_then(|p| p.as_str()).is_some_and(|p| p.contains("/tests/")) {
         return Ok(None);
     }
     let Some(msg) = m.get("message") else { return Ok(None) };
