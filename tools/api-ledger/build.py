@@ -2650,6 +2650,27 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             EvtGetObjectArraySize EvtGetObjectArrayProperty EvtGetExtendedStatus
         """,
     },
+    "tests/windows_fax_api.rs": {
+        "fax_hosts": """
+            StiCreateInstanceW
+        """,
+        "fax_surface_unresolvable_consistent": """
+            CanSendToFaxRecipient FaxAbort FaxAccessCheck FaxClose FaxCompleteJobParamsA
+            FaxCompleteJobParamsW FaxConnectFaxServerA FaxConnectFaxServerW FaxEnableRoutingMethodA
+            FaxEnableRoutingMethodW FaxEnumGlobalRoutingInfoA FaxEnumGlobalRoutingInfoW FaxEnumJobsA
+            FaxEnumJobsW FaxEnumPortsA FaxEnumPortsW FaxEnumRoutingMethodsA FaxEnumRoutingMethodsW
+            FaxFreeBuffer FaxGetConfigurationA FaxGetConfigurationW FaxGetDeviceStatusA
+            FaxGetDeviceStatusW FaxGetJobA FaxGetJobW FaxGetLoggingCategoriesA FaxGetLoggingCategoriesW
+            FaxGetPageData FaxGetPortA FaxGetPortW FaxGetRoutingInfoA FaxGetRoutingInfoW
+            FaxInitializeEventQueue FaxOpenPort FaxPrintCoverPageA FaxPrintCoverPageW
+            FaxRegisterRoutingExtensionW FaxRegisterServiceProviderW FaxSendDocumentA
+            FaxSendDocumentForBroadcastA FaxSendDocumentForBroadcastW FaxSendDocumentW
+            FaxSetConfigurationA FaxSetConfigurationW FaxSetGlobalRoutingInfoA FaxSetGlobalRoutingInfoW
+            FaxSetJobA FaxSetJobW FaxSetLoggingCategoriesA FaxSetLoggingCategoriesW FaxSetPortA
+            FaxSetPortW FaxSetRoutingInfoA FaxSetRoutingInfoW FaxStartPrintJobA FaxStartPrintJobW
+            FaxUnregisterServiceProviderW SendToFaxRecipient
+        """,
+    },
     "tests/windows_filesystem_api.rs": {
         "filesystem_core_io_create_read_write_lock_and_overlapped": """
             CompareFileTime CreateFileA CreateFileW FileTimeToLocalFileTime FlushFileBuffers
