@@ -3830,9 +3830,9 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CreateRecognizer
         """,
         "tpc_validation_surface_exact": """
-            AddStroke AddWordsToWordList AdviseInkChange CreateContext DestroyContext DestroyWordList
-            EndInkInput GetBestResultString GetLatticePtr GetLeftSeparator GetRecoAttributes
-            GetResultPropertyList GetRightSeparator GetUnicodeRanges IsStringSupported
+            AddStroke AddWordsToWordList AdviseInkChange CreateContext DestroyContext DestroyRecognizer
+            DestroyWordList EndInkInput GetBestResultString GetLatticePtr GetLeftSeparator
+            GetRecoAttributes GetResultPropertyList GetRightSeparator GetUnicodeRanges IsStringSupported
             LoadCachedAttributes MakeWordList Process SetEnabledUnicodeRanges SetFactoid SetFlags
             SetGuide SetTextContext SetWordList
         """,

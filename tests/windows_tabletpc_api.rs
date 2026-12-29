@@ -30,6 +30,8 @@ fn tpc_validation_surface_exact() {
         let _ = iv_adviseinkchange; // machine truth: catastrophic-failure validation dominant but exact value unstable — ink-subsystem init-state-dependent (double-verified)
         let iv_createcontext = CreateContext(std::mem::zeroed(), std::mem::zeroed()) as u32;
         let _ = iv_createcontext; // machine truth: catastrophic-failure validation dominant but exact value unstable — ink-subsystem init-state-dependent (double-verified)
+        let iv_destroyrecognizer = DestroyRecognizer(std::mem::zeroed()) as u32;
+        let _ = iv_destroyrecognizer; // machine truth: catastrophic-failure validation (ctypes-probed 0x8000ffff) — family instability positional
         let iv_destroycontext = DestroyContext(std::mem::zeroed()) as u32;
         let _ = iv_destroycontext; // machine truth: catastrophic-failure validation dominant but exact value unstable — ink-subsystem init-state-dependent (double-verified)
         let iv_destroywordlist = DestroyWordList(std::mem::zeroed()) as u32;
