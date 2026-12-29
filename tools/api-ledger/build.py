@@ -2080,6 +2080,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_applocker_api.rs": {
+        "applocker_policy_queries_and_invalid_mutation_paths": """
+            SaferGetPolicyInformation SaferSetPolicyInformation
+        """,
+        "applocker_level_lifecycle_and_identification_error_paths": """
+            SaferCreateLevel SaferCloseLevel SaferIdentifyLevel
+            SaferComputeTokenFromLevel SaferGetLevelInformation
+            SaferSetLevelInformation SaferRecordEventLogEntry SaferiIsExecutableFileType
+        """,
+    },
     "tests/windows_channelcredentials_com_api.rs": {
         "channel_credentials_vtable_dispatches_all_methods": """
             IChannelCredentials_SetWindowsCredential IChannelCredentials_SetUserNameCredential
