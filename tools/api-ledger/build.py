@@ -4241,6 +4241,38 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlGetImageFileMachines
         """,
     },
+    "tests/windows_wts_api.rs": {
+        "wts_open_server_variants_positive": """
+            WTSOpenServerA WTSOpenServerExA WTSOpenServerExW
+        """,
+        "wts_server_lifecycle_positive": """
+            WTSCloseServer WTSOpenServerW
+        """,
+        "wts_session_census_positive": """
+            ProcessIdToSessionId
+        """,
+        "wts_shape_child": """
+            WTSEnumerateSessionsExA WTSEnumerateSessionsExW
+        """,
+        "wts_validation_surface_positional": """
+            WTSConnectSessionA WTSConnectSessionW WTSCreateListenerA WTSCreateListenerW
+            WTSDisconnectSession WTSEnableChildSessions WTSEnumerateListenersA WTSEnumerateListenersW
+            WTSEnumerateProcessesA WTSEnumerateProcessesExA WTSEnumerateProcessesExW
+            WTSEnumerateProcessesW WTSEnumerateServersA WTSEnumerateServersW WTSEnumerateSessionsA
+            WTSEnumerateSessionsW WTSFreeMemory WTSFreeMemoryExA WTSFreeMemoryExW
+            WTSGetActiveConsoleSessionId WTSGetChildSessionId WTSGetListenerSecurityA
+            WTSGetListenerSecurityW WTSIsChildSessionsEnabled WTSLogoffSession WTSQueryListenerConfigA
+            WTSQueryListenerConfigW WTSQuerySessionInformationA WTSQuerySessionInformationW
+            WTSQueryUserConfigA WTSQueryUserConfigW WTSQueryUserToken WTSRegisterSessionNotification
+            WTSRegisterSessionNotificationEx WTSSendMessageA WTSSendMessageW WTSSetListenerSecurityA
+            WTSSetListenerSecurityW WTSSetRenderHint WTSSetUserConfigA WTSSetUserConfigW
+            WTSShutdownSystem WTSStartRemoteControlSessionA WTSStartRemoteControlSessionW
+            WTSStopRemoteControlSession WTSTerminateProcess WTSUnRegisterSessionNotification
+            WTSUnRegisterSessionNotificationEx WTSVirtualChannelClose WTSVirtualChannelOpen
+            WTSVirtualChannelOpenEx WTSVirtualChannelPurgeInput WTSVirtualChannelPurgeOutput
+            WTSVirtualChannelQuery WTSVirtualChannelRead WTSVirtualChannelWrite WTSWaitSystemEvent
+        """,
+    },
     "tests/windows_xinput_api.rs": {
         "xinput_state_capabilities_battery_audio_and_zero_vibration_execute": """
             XInputEnable XInputGetAudioDeviceIds XInputGetBatteryInformation XInputGetCapabilities
