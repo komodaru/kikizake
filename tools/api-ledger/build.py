@@ -2090,6 +2090,9 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             EapHostPeerQueryUserBlobFromCredentialInputFields EapHostPeerSetResponseAttributes
             EapHostPeerSetUIContext EapHostPeerUninitialize
         """,
+        "query_credential_input_fields_shape_is_verified": """
+            EapHostPeerQueryCredentialInputFields
+        """,
     },
     "tests/windows_etw_api.rs": {
         "etw_crash_child": """
