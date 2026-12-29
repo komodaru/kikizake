@@ -1985,6 +1985,36 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_storage_com_api.rs": {
+        "winrt_storage_vtables_dispatch_all_methods": """
+            IOplockBreakingHandler_OplockBreaking IRandomAccessStreamFileAccessMode_GetMode
+            IStorageFolderHandleAccess_Create IStorageItemHandleAccess_Create
+            IUnbufferedFileHandleOplockCallback_OnBrokenCallback
+            IUnbufferedFileHandleProvider_OpenUnbufferedFileHandle
+            IUnbufferedFileHandleProvider_CloseUnbufferedFileHandle
+        """,
+    },
+    "tests/windows_devices_deviceaccess_com_api.rs": {
+        "device_access_factory_accepts_an_invalid_interface_path": """
+            CreateDeviceAccessInstance
+        """,
+        "device_access_vtables_dispatch_all_methods": """
+            ICreateDeviceAccessAsync_Cancel ICreateDeviceAccessAsync_Wait
+            ICreateDeviceAccessAsync_Close ICreateDeviceAccessAsync_GetResult
+            IDeviceIoControl_DeviceIoControlSync IDeviceIoControl_DeviceIoControlAsync
+            IDeviceIoControl_CancelOperation IDeviceRequestCompletionCallback_Invoke
+        """,
+    },
+    "tests/windows_tpm_virtual_smartcard_com_api.rs": {
+        "tpm_virtual_smartcard_vtables_dispatch_all_methods": """
+            ITpmVirtualSmartCardManager_CreateVirtualSmartCard
+            ITpmVirtualSmartCardManager_DestroyVirtualSmartCard
+            ITpmVirtualSmartCardManager2_CreateVirtualSmartCardWithPinPolicy
+            ITpmVirtualSmartCardManager3_CreateVirtualSmartCardWithAttestation
+            ITpmVirtualSmartCardManagerStatusCallback_ReportProgress
+            ITpmVirtualSmartCardManagerStatusCallback_ReportError
+        """,
+    },
     "tests/windows_configuration_snapin_com_api.rs": {
         "configuration_snapin_vtables_dispatch_all_methods": """
             ISceSvcAttachmentData_GetData ISceSvcAttachmentData_Initialize
