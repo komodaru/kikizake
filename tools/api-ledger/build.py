@@ -2256,6 +2256,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetNumaNodeMemoryReadLatency GetNumaNodeMemoryWriteLatency
         """,
     },
+    "tests/windows_qos_api.rs": {
+        "qos_validation_surface_exact": """
+            QOSAddSocketToFlow QOSCancel QOSEnumerateFlows QOSNotifyFlow QOSQueryFlow
+            QOSRemoveSocketFromFlow QOSSetFlow QOSStopTrackingClient TcAddFilter TcAddFlow
+            TcCloseInterface TcDeleteFilter TcDeleteFlow TcDeregisterClient TcEnumerateFlows
+            TcEnumerateInterfaces TcGetFlowNameA TcGetFlowNameW TcModifyFlow TcOpenInterfaceA
+            TcOpenInterfaceW TcQueryFlowA TcQueryFlowW TcQueryInterface TcRegisterClient TcSetFlowA
+            TcSetFlowW TcSetInterface
+        """,
+        "qwave_handle_lifecycle_positive": """
+            QOSCloseHandle QOSCreateHandle QOSStartTrackingClient
+        """,
+    },
     "tests/windows_propsys_api.rs": {
         "memory_property_store_round_trip_positive": """
             PSCreateMemoryPropertyStore PSPropertyBag_Delete PSPropertyBag_ReadBOOL
