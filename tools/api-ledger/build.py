@@ -73,6 +73,116 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_oleaut_api.rs": {
+        "active_object_rot_round_trips_genuinely": """
+            GetActiveObject RegisterActiveObject RevokeActiveObject
+        """,
+        "custdata_clear_executes_genuinely": """
+            ClearCustData
+        """,
+        "dispatch_typeinfo_machinery_executes_genuinely": """
+            CreateDispTypeInfo DispCallFunc DispGetIDsOfNames DispGetParam
+        """,
+        "errorinfo_machinery_round_trips_genuinely": """
+            CreateErrorInfo GetErrorInfo SetErrorInfo
+        """,
+        "fromdisp_conversions_read_the_genuine_default_value": """
+            VarBoolFromDisp VarBstrFromDisp VarCyFromDisp VarDateFromDisp VarDecFromDisp
+            VarI1FromDisp VarI2FromDisp VarI4FromDisp VarI8FromDisp VarR4FromDisp
+            VarR8FromDisp VarUI1FromDisp VarUI2FromDisp VarUI4FromDisp VarUI8FromDisp
+        """,
+        "hash_buildversion_and_altmonths_execute_genuinely": """
+            GetAltMonthNames LHashValOfNameSys LHashValOfNameSysA OaBuildVersion OaEnablePerUserTLibRegistration
+        """,
+        "ole_color_font_picture_machinery_executes_genuinely": """
+            OleCreateFontIndirect OleCreatePictureIndirect OleIconToCursor OleLoadPicture OleLoadPictureEx
+            OleLoadPictureFile OleLoadPictureFileEx OleLoadPicturePath OleSavePictureFile OleTranslateColor
+        """,
+        "property_frame_entry_points_answer_honestly": """
+            OleCreatePropertyFrame OleCreatePropertyFrameIndirect
+        """,
+        "record_info_queries_answer_the_measured_boundary": """
+            GetRecordInfoFromGuids GetRecordInfoFromTypeInfo
+        """,
+        "safearray_create_ex_and_release_data_execute_genuinely": """
+            SafeArrayCreateEx SafeArrayReleaseData
+        """,
+        "safearray_machinery_round_trips_genuinely": """
+            SafeArrayAddRef SafeArrayAllocData SafeArrayAllocDescriptor SafeArrayAllocDescriptorEx SafeArrayCopyData
+            SafeArrayCreateVector SafeArrayCreateVectorEx SafeArrayDestroyData SafeArrayDestroyDescriptor SafeArrayGetIID
+            SafeArrayGetRecordInfo SafeArrayReleaseDescriptor SafeArraySetIID SafeArraySetRecordInfo
+        """,
+        "std_dispatch_and_dispinvoke_execute_genuinely": """
+            CreateStdDispatch DispInvoke
+        """,
+        "typelib_authoring_and_registration_round_trip_genuinely": """
+            CreateTypeLib CreateTypeLib2 LoadRegTypeLib LoadTypeLib LoadTypeLibEx
+            QueryPathOfRegTypeLib RegisterTypeLib RegisterTypeLibForUser UnRegisterTypeLib UnRegisterTypeLibForUser
+        """,
+        "varformat_family_renders_genuine_output": """
+            VarFormat VarFormatCurrency VarFormatDateTime VarFormatFromTokens VarFormatNumber
+            VarFormatPercent VarTokenizeFormatString
+        """,
+        "variant_arithmetic_executes_genuinely": """
+            VarAbs VarAdd VarAnd VarCat VarCmp
+            VarDiv VarEqv VarFix VarIdiv VarImp
+            VarInt VarMod VarMul VarNeg VarNot
+            VarOr VarPow VarRound VarSub VarXor
+        """,
+        "variant_decimal_currency_math_executes_genuinely": """
+            VarCyAbs VarCyAdd VarCyCmp VarCyCmpR8 VarCyFix
+            VarCyInt VarCyNeg VarCyRound VarCySub VarDecAbs
+            VarDecAdd VarDecCmp VarDecCmpR8 VarDecDiv VarDecFix
+            VarDecInt VarDecMul VarDecNeg VarDecRound VarDecSub
+            VarR4CmpR8 VarR8Pow VarR8Round
+        """,
+        "variant_numeric_conversion_matrix_a_executes_genuinely": """
+            VarBoolFromCy VarBoolFromDate VarBoolFromDec VarBoolFromI4 VarBoolFromI8
+            VarBoolFromR4 VarBoolFromR8 VarBoolFromUI4 VarBoolFromUI8 VarCyFromBool
+            VarCyFromDate VarCyFromDec VarCyFromI4 VarCyFromI8 VarCyFromR4
+            VarCyFromR8 VarCyFromUI4 VarCyFromUI8 VarDateFromBool VarDateFromCy
+            VarDateFromDec VarDateFromI1 VarDateFromI2 VarDateFromI4 VarDateFromI8
+            VarDateFromR4 VarDateFromR8 VarDateFromUI1 VarDateFromUI2 VarDateFromUI4
+            VarDateFromUI8 VarDecFromBool VarDecFromCy VarDecFromDate VarDecFromI4
+            VarDecFromI8 VarDecFromR4 VarDecFromR8 VarDecFromUI4 VarDecFromUI8
+            VarI1FromBool VarI1FromCy VarI1FromDate VarI1FromDec VarI1FromI4
+            VarI1FromI8 VarI1FromUI4 VarI1FromUI8 VarI2FromBool VarI2FromCy
+            VarI2FromDate VarI2FromDec VarI2FromI4 VarI2FromI8 VarI2FromUI4
+            VarI2FromUI8
+        """,
+        "variant_numeric_conversion_matrix_b_executes_genuinely": """
+            VarI4FromBool VarI4FromCy VarI4FromDate VarI4FromDec VarI4FromI8
+            VarI4FromUI4 VarI4FromUI8 VarI8FromBool VarI8FromCy VarI8FromDate
+            VarI8FromUI4 VarR4FromBool VarR4FromCy VarR4FromDate VarR4FromDec
+            VarR4FromI4 VarR4FromI8 VarR4FromR8 VarR4FromUI4 VarR4FromUI8
+            VarR8FromBool VarR8FromCy VarR8FromDate VarR8FromI4 VarR8FromI8
+            VarR8FromR4 VarR8FromUI4 VarR8FromUI8 VarUI1FromBool VarUI1FromCy
+            VarUI1FromDate VarUI1FromDec VarUI1FromI4 VarUI1FromI8 VarUI1FromUI4
+            VarUI1FromUI8 VarUI2FromBool VarUI2FromCy VarUI2FromDate VarUI2FromDec
+            VarUI2FromI4 VarUI2FromI8 VarUI2FromUI4 VarUI2FromUI8 VarUI4FromBool
+            VarUI4FromCy VarUI4FromDate VarUI4FromDec VarUI4FromI4 VarUI4FromI8
+            VarUI4FromUI8 VarUI8FromBool VarUI8FromCy VarUI8FromDate VarUI8FromDec
+            VarUI8FromI8 VarUI8FromUI4
+        """,
+        "variant_parse_udate_and_names_execute_genuinely": """
+            VarBstrCat VarBstrCmp VarDateFromUdate VarDateFromUdateEx VarMonthName
+            VarNumFromParseNum VarParseNumFromStr VarUdateFromDate VarWeekdayName
+        """,
+        "variant_string_conversions_execute_genuinely": """
+            VarBoolFromStr VarBstrFromBool VarBstrFromCy VarBstrFromDate VarBstrFromDec
+            VarBstrFromI1 VarBstrFromI2 VarBstrFromI4 VarBstrFromI8 VarBstrFromR4
+            VarBstrFromR8 VarBstrFromUI1 VarBstrFromUI2 VarBstrFromUI4 VarBstrFromUI8
+            VarCyFromStr VarDateFromStr VarDecFromStr VarI1FromStr VarI2FromStr
+            VarI4FromStr VarI8FromStr VarR4FromStr VarR8FromStr VarUI1FromStr
+            VarUI2FromStr VarUI4FromStr VarUI8FromStr
+        """,
+        "vector_bstr_and_user_marshal_round_trip_genuinely": """
+            BSTR_UserFree BSTR_UserFree64 BSTR_UserMarshal BSTR_UserMarshal64 BSTR_UserSize
+            BSTR_UserSize64 BSTR_UserUnmarshal BSTR_UserUnmarshal64 BstrFromVector LPSAFEARRAY_UserFree
+            LPSAFEARRAY_UserFree64 LPSAFEARRAY_UserMarshal LPSAFEARRAY_UserMarshal64 LPSAFEARRAY_UserSize LPSAFEARRAY_UserSize64
+            LPSAFEARRAY_UserUnmarshal LPSAFEARRAY_UserUnmarshal64 VectorFromBstr
+        """,
+    },
     "tests/windows_shlwapi_api.rs": {
         "color_and_hash_execute_genuinely": """
             ColorAdjustLuma ColorHLSToRGB ColorRGBToHLS HashData
