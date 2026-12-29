@@ -5328,6 +5328,72 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnDecorateSymbolName UnDecorateSymbolNameW Wow64GetThreadSelectorEntry
         """,
     },
+    "tests/windows_controls_api.rs": {
+        "ctl_dsa_roundtrip_positive": """
+            DSA_Create DSA_Destroy DSA_GetItem DSA_InsertItem
+        """,
+        "ctl_shape_child": """
+            CreatePropertySheetPageA CreatePropertySheetPageW DPA_Clone DPA_Search DPA_Sort
+            DSA_DeleteAllItems DSA_DeleteItem DSA_GetItemPtr DSA_SetItem DestroyPropertySheetPage
+            DrawStatusTextA DrawStatusTextW DrawThemeIcon GetEffectiveClientRect
+            PackTouchHitTestingProximityEvaluation PropertySheetA PropertySheetW ShowHideMenuCtl
+            Str_SetPtrW
+        """,
+        "ctl_theme_lifecycle_positive": """
+            CloseThemeData OpenThemeData
+        """,
+        "ctl_v6only_surface_machine_truth": """
+            DPA_GetSize DSA_Clone DSA_GetSize DSA_Sort DrawShadowText HIMAGELIST_QueryInterface
+            ImageList_CoCreateInstance ImageList_ReadEx ImageList_WriteEx LoadIconMetric
+            LoadIconWithScaleDown TaskDialog TaskDialogIndirect
+        """,
+        "ctl_validation_surface_exact": """
+            BufferedPaintClear BufferedPaintSetAlpha BufferedPaintStopAllAnimations BufferedPaintUnInit
+            DPA_GetPtrIndex DPA_InsertPtr DPA_LoadStream DPA_SaveStream DrawThemeBackground
+            DrawThemeBackgroundEx DrawThemeEdge DrawThemeParentBackground DrawThemeParentBackgroundEx
+            DrawThemeText DrawThemeTextEx EnableThemeDialogTexture EndBufferedAnimation EndBufferedPaint
+            GetBufferedPaintBits GetBufferedPaintTargetRect GetThemeAnimationProperty
+            GetThemeAnimationTransform GetThemeAppProperties GetThemeBackgroundContentRect
+            GetThemeBackgroundExtent GetThemeBackgroundRegion GetThemeBitmap GetThemeBool GetThemeColor
+            GetThemeDocumentationProperty GetThemeEnumValue GetThemeFilename GetThemeFont GetThemeInt
+            GetThemeIntList GetThemeMargins GetThemeMetric GetThemePartSize GetThemePosition
+            GetThemePropertyOrigin GetThemeRect GetThemeStream GetThemeString GetThemeSysFont
+            GetThemeSysInt GetThemeSysSize GetThemeSysString GetThemeTextExtent GetThemeTextMetrics
+            GetThemeTimingFunction GetThemeTransitionDuration HitTestThemeBackground ImageList_Add
+            ImageList_AddMasked ImageList_ReplaceIcon LBItemFromPt SetWindowTheme
+            SetWindowThemeAttribute
+        """,
+        "ctl_validation_surface_positional": """
+            BeginBufferedAnimation BeginBufferedPaint BeginPanningFeedback BufferedPaintInit
+            BufferedPaintRenderAnimation CheckDlgButton CheckRadioButton CreateMappedBitmap
+            CreateStatusWindowA CreateStatusWindowW CreateSyntheticPointerDevice CreateToolbarEx
+            CreateUpDownControl DPA_Create DPA_CreateEx DPA_DeleteAllPtrs DPA_DeletePtr DPA_Destroy
+            DPA_DestroyCallback DPA_EnumCallback DPA_GetPtr DPA_Grow DPA_Merge DPA_SetPtr
+            DSA_DestroyCallback DSA_EnumCallback DestroySyntheticPointerDevice DlgDirListA
+            DlgDirListComboBoxA DlgDirListComboBoxW DlgDirListW DlgDirSelectComboBoxExA
+            DlgDirSelectComboBoxExW DlgDirSelectExA DlgDirSelectExW DrawInsert EnableScrollBar
+            EnableTheming EndPanningFeedback EvaluateProximityToPolygon EvaluateProximityToRect
+            FlatSB_EnableScrollBar FlatSB_GetScrollInfo FlatSB_GetScrollPos FlatSB_GetScrollProp
+            FlatSB_GetScrollRange FlatSB_SetScrollInfo FlatSB_SetScrollPos FlatSB_SetScrollProp
+            FlatSB_SetScrollRange FlatSB_ShowScrollBar GetBufferedPaintDC GetBufferedPaintTargetDC
+            GetComboBoxInfo GetCurrentThemeName GetListBoxInfo GetMUILanguage GetThemeSysBool
+            GetThemeSysColor GetThemeSysColorBrush GetWindowFeedbackSetting GetWindowTheme
+            ImageList_BeginDrag ImageList_Copy ImageList_Create ImageList_Destroy ImageList_DragEnter
+            ImageList_DragLeave ImageList_DragMove ImageList_DragShowNolock ImageList_Draw
+            ImageList_DrawEx ImageList_DrawIndirect ImageList_Duplicate ImageList_EndDrag
+            ImageList_GetBkColor ImageList_GetDragImage ImageList_GetIcon ImageList_GetIconSize
+            ImageList_GetImageCount ImageList_GetImageInfo ImageList_LoadImageA ImageList_LoadImageW
+            ImageList_Merge ImageList_Read ImageList_Remove ImageList_Replace ImageList_SetBkColor
+            ImageList_SetDragCursorImage ImageList_SetIconSize ImageList_SetImageCount
+            ImageList_SetOverlayImage ImageList_Write InitCommonControls InitCommonControlsEx
+            InitMUILanguage InitializeFlatSB IsAppThemed IsCharLowerW IsCompositionActive
+            IsDlgButtonChecked IsThemeActive IsThemeBackgroundPartiallyTransparent
+            IsThemeDialogTextureEnabled IsThemePartDefined MakeDragList MenuHelp OpenThemeDataEx
+            RegisterPointerDeviceNotifications RegisterTouchHitTestingWindow SetScrollInfo SetScrollPos
+            SetScrollRange SetThemeAppProperties SetWindowFeedbackSetting ShowScrollBar
+            UninitializeFlatSB UpdatePanningFeedback
+        """,
+    },
     "tests/windows_credentials_api.rs": {
         "cred_domain_target_info_and_sso_surface": """
             CredGetTargetInfoA CredGetTargetInfoW CredReadDomainCredentialsA CredReadDomainCredentialsW CredUICmdLinePromptForCredentialsA
