@@ -1660,6 +1660,30 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_devices_communication_api.rs": {
+        "communication_state_changing_and_ui_bindings_are_available": """
+            CommConfigDialogA CommConfigDialogW SetDefaultCommConfigA SetDefaultCommConfigW
+        """,
+        "communication_dcb_and_timeout_parsers_execute": """
+            BuildCommDCBA BuildCommDCBW BuildCommDCBAndTimeoutsA BuildCommDCBAndTimeoutsW
+        """,
+        "communication_port_enumeration_and_invalid_handle_error_paths_execute": """
+            ClearCommBreak ClearCommError SetupComm EscapeCommFunction GetCommConfig GetCommMask
+            GetCommProperties GetCommModemStatus GetCommState GetCommTimeouts PurgeComm
+            SetCommBreak SetCommConfig SetCommMask SetCommState SetCommTimeouts
+            TransmitCommChar WaitCommEvent OpenCommPort GetCommPorts
+        """,
+        "communication_default_config_missing_port_error_paths_execute": """
+            GetDefaultCommConfigA GetDefaultCommConfigW
+        """,
+    },
+    "tests/windows_networkmanagement_windowsconnectionmanager_api.rs": {
+        "wcm_query_profiles_properties_and_notification_lifetime_execute": """
+            WcmQueryProperty WcmSetProperty WcmGetProfileList WcmSetProfileList WcmFreeMemory
+            OnDemandGetRoutingHint OnDemandRegisterNotification OnDemandUnRegisterNotification
+            GetInterfaceContextTableForHostName FreeInterfaceContextTable
+        """,
+    },
     "tests/windows_system_subsystemforlinux_api.rs": {
         "wsl_nonexistent_distribution_error_paths_execute": """
             WslConfigureDistribution WslGetDistributionConfiguration WslIsDistributionRegistered
