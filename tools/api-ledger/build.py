@@ -3484,6 +3484,60 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnregisterGPNotification
         """,
     },
+    "tests/windows_hv_api.rs": {
+        "hv_hostabsent_census_coverage": """
+            ApplyGuestMemoryFix ApplyPendingSavedStateFileReplayLog CallStackUnwind
+            FindSavedStateSymbolFieldInType ForceActiveVirtualTrustLevel ForceArchitecture
+            ForceNestedHostMode ForcePagingMode GetActiveVirtualTrustLevel GetArchitecture
+            GetEnabledVirtualTrustLevels GetGuestEnabledVirtualTrustLevels GetGuestOsInfo
+            GetGuestPhysicalMemoryChunks GetGuestRawSavedMemorySize GetMemoryBlockCacheLimit
+            GetNestedVirtualizationMode GetPagingMode GetRegisterValue GetSavedStateSymbolFieldInfo
+            GetSavedStateSymbolProviderHandle GetSavedStateSymbolTypeSize GetVpCount
+            GuestPhysicalAddressToRawSavedMemoryOffset GuestVirtualAddressToPhysicalAddress
+            InKernelSpace IsActiveVirtualTrustLevelEnabled IsNestedVirtualizationEnabled
+            LoadSavedStateFile LoadSavedStateFiles LoadSavedStateModuleSymbols
+            LoadSavedStateModuleSymbolsEx LoadSavedStateSymbolProvider LocateSavedStateFiles
+            ReadGuestPhysicalAddress ReadGuestRawSavedMemory ReadSavedStateGlobalVariable
+            ReleaseSavedStateFiles ReleaseSavedStateSymbolProvider
+            ResolveSavedStateGlobalVariableAddress ScanMemoryForDosImages SetMemoryBlockCacheLimit
+            SetSavedStateSymbolProviderDebugInfoCallback
+        """,
+        "hv_shape_child": """
+            WHvEmulatorCreateEmulator
+        """,
+        "hv_validation_surface_exact": """
+            HdvCreateDeviceInstance HdvCreateGuestMemoryAperture HdvCreateSectionBackedMmioRange
+            HdvDeliverGuestInterrupt HdvDestroyGuestMemoryAperture HdvDestroySectionBackedMmioRange
+            HdvInitializeDeviceHost HdvInitializeDeviceHostEx HdvReadGuestMemory HdvRegisterDoorbell
+            HdvTeardownDeviceHost HdvUnregisterDoorbell HdvWriteGuestMemory WHvAcceptPartitionMigration
+            WHvAdviseGpaRange WHvAllocateVpciResource WHvCancelPartitionMigration
+            WHvCancelRunVirtualProcessor WHvCompletePartitionMigration WHvCreateNotificationPort
+            WHvCreateTrigger WHvCreateVirtualProcessor WHvCreateVirtualProcessor2 WHvCreateVpciDevice
+            WHvDeleteNotificationPort WHvDeleteTrigger WHvDeleteVirtualProcessor WHvDeleteVpciDevice
+            WHvEmulatorDestroyEmulator WHvEmulatorTryIoEmulation WHvEmulatorTryMmioEmulation
+            WHvGetInterruptTargetVpSet WHvGetPartitionCounters WHvGetPartitionProperty
+            WHvGetVirtualProcessorCounters WHvGetVirtualProcessorCpuidOutput
+            WHvGetVirtualProcessorInterruptControllerState
+            WHvGetVirtualProcessorInterruptControllerState2 WHvGetVirtualProcessorRegisters
+            WHvGetVirtualProcessorState WHvGetVirtualProcessorXsaveState WHvGetVpciDeviceInterruptTarget
+            WHvGetVpciDeviceNotification WHvGetVpciDeviceProperty WHvMapGpaRange WHvMapGpaRange2
+            WHvMapVpciDeviceInterrupt WHvMapVpciDeviceMmioRanges WHvPostVirtualProcessorSynicMessage
+            WHvQueryGpaRangeDirtyBitmap WHvReadGpaRange WHvReadVpciDeviceRegister
+            WHvRegisterPartitionDoorbellEvent WHvRequestInterrupt WHvRequestVpciDeviceInterrupt
+            WHvResetPartition WHvResumePartitionTime WHvRetargetVpciDeviceInterrupt
+            WHvRunVirtualProcessor WHvSetNotificationPortProperty WHvSetPartitionProperty
+            WHvSetVirtualProcessorInterruptControllerState
+            WHvSetVirtualProcessorInterruptControllerState2 WHvSetVirtualProcessorRegisters
+            WHvSetVirtualProcessorState WHvSetVirtualProcessorXsaveState WHvSetVpciDevicePowerState
+            WHvSetupPartition WHvSignalVirtualProcessorSynicEvent WHvStartPartitionMigration
+            WHvSuspendPartitionTime WHvTranslateGva WHvUnmapGpaRange WHvUnmapVpciDeviceInterrupt
+            WHvUnmapVpciDeviceMmioRanges WHvUnregisterPartitionDoorbellEvent WHvUpdateTriggerParameters
+            WHvWriteGpaRange WHvWriteVpciDeviceRegister
+        """,
+        "hypervisor_partition_lifecycle_positive": """
+            WHvCreatePartition WHvDeletePartition WHvGetCapability
+        """,
+    },
     "tests/windows_icx_api.rs": {
         "icx_validation_surface_exact": """
             AddPointerInteractionContext BufferPointerPacketsInteractionContext
