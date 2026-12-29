@@ -2074,6 +2074,23 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             timeGetTime timeGetDevCaps timeGetSystemTime timeBeginPeriod timeEndPeriod timeSetEvent timeKillEvent
         """,
     },
+    "tests/windows_eap_api.rs": {
+        "eap_method_enumeration_positive": """
+            EapHostPeerFreeErrorMemory EapHostPeerFreeMemory EapHostPeerGetMethods
+        """,
+        "eap_validation_surface_exact": """
+            EapHostPeerBeginSession EapHostPeerClearConnection EapHostPeerEndSession
+            EapHostPeerFreeEapError EapHostPeerFreeRuntimeMemory EapHostPeerGetAuthStatus
+            EapHostPeerGetDataToUnplumbCredentials EapHostPeerGetEncryptedPassword
+            EapHostPeerGetIdentity EapHostPeerGetMethodProperties EapHostPeerGetResponseAttributes
+            EapHostPeerGetResult EapHostPeerGetSendPacket EapHostPeerGetUIContext EapHostPeerInitialize
+            EapHostPeerInvokeConfigUI EapHostPeerInvokeIdentityUI EapHostPeerInvokeInteractiveUI
+            EapHostPeerProcessReceivedPacket EapHostPeerQueryInteractiveUIInputFields
+            EapHostPeerQueryUIBlobFromInteractiveUIInputFields
+            EapHostPeerQueryUserBlobFromCredentialInputFields EapHostPeerSetResponseAttributes
+            EapHostPeerSetUIContext EapHostPeerUninitialize
+        """,
+    },
     "tests/windows_etw_api.rs": {
         "etw_crash_child": """
             QueryTraceProcessingHandle TdhCleanupPayloadEventFilterDescriptor TdhDeletePayloadFilter
