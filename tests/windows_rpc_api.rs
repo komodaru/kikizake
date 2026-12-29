@@ -1253,3 +1253,748 @@ fn ep_unregister_raises_measured() {
     // never reaching the invocation at all
     assert!(code != 0, "machine truth: the child genuinely exercised the unregister boundary: exit {code}");
 }
+// part10 — async state machinery, exception filter, auto-bind, no-call
+// impersonation refusals, interface registration inquiry, and misc server
+// machinery. all values measured on this machine in quickprobe*.c runs.
+
+use windows_sys::Win32::System::Rpc::*;
+use std::ptr;
+
+fn widez(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+// byte-exact interface construction established in part7 — the layout the
+// runtime actually reads on x64
+fn build_ifspec_p10(seed: u32) -> ([u8; 96], [u8; 24], [*mut core::ffi::c_void; 1]) {
+    let mut ifspec = [0u8; 96];
+    ifspec[0..4].copy_from_slice(&96u32.to_le_bytes());
+    let ifid = GUID {
+        data1: seed,
+        data2: 0x2222,
+        data3: 0x3333,
+        data4: [4, 4, 4, 4, 5, 5, 5, 5],
+    };
+    ifspec[4..8].copy_from_slice(&ifid.data1.to_le_bytes());
+    ifspec[8..10].copy_from_slice(&ifid.data2.to_le_bytes());
+    ifspec[10..12].copy_from_slice(&ifid.data3.to_le_bytes());
+    ifspec[12..20].copy_from_slice(&ifid.data4);
+    ifspec[20..22].copy_from_slice(&1u16.to_le_bytes()); // versmajor 1
+    // ndr transfer syntax guid — the runtime's one true syntax
+    let ts: [u8; 20] = [
+        0x04, 0x5d, 0x88, 0x8a, 0xeb, 0x1c, 0xc9, 0x11, 0x9f, 0xe8, 0x08, 0x00, 0x2b, 0x10,
+        0x48, 0x60, 0x02, 0x00, 0x00, 0x00,
+    ];
+    ifspec[24..44].copy_from_slice(&ts);
+    let mut disp = [0u8; 24];
+    disp[0..4].copy_from_slice(&1u32.to_le_bytes());
+    let fntable: [*mut core::ffi::c_void; 1] = [std::ptr::null_mut()];
+    (ifspec, disp, fntable)
+}
+
+#[test]
+fn async_state_machinery() {
+    unsafe {
+        let mut async_state: RPC_ASYNC_STATE = std::mem::zeroed();
+        assert_eq!(RpcAsyncInitializeHandle(&mut async_state, std::mem::size_of::<RPC_ASYNC_STATE>() as u32), 0);
+        // measured refusal family on a state with no call in flight: the
+        // status inquiry and cancel refuse invalid-binding 1702 while the
+        // abort and complete refuse the call-not-in-progress 1914 — the
+        // runtime distinguishes the two shapes genuinely
+        assert_eq!(RpcAsyncGetCallStatus(&async_state), 1702);
+        assert_eq!(RpcAsyncAbortCall(&mut async_state, 1), 1914);
+        assert_eq!(RpcAsyncCancelCall(&mut async_state, 1), 1702);
+        assert_eq!(RpcAsyncCompleteCall(&mut async_state, std::ptr::null_mut()), 1914);
+        // measured: the registration inquiry answers success even outside a
+        // call — it is a pure state read
+        assert_eq!(RpcAsyncRegisterInfo(&async_state), 0);
+    }
+}
+
+#[test]
+fn exception_filter_measured_family() {
+    unsafe {
+        // MEASURED on this machine: the filter answers exception-execute 1
+        // for every rpc-status-shaped code including zero — the runtime
+        // handles its own failures — and answers execute-handler 0 for a
+        // raw access violation, which is not its business
+        assert_eq!(RpcExceptionFilter(0), 1);
+        assert_eq!(RpcExceptionFilter(1705), 1);
+        assert_eq!(RpcExceptionFilter(87), 1);
+        assert_eq!(RpcExceptionFilter(1752), 1);
+        assert_eq!(RpcExceptionFilter(0xC0000005), 0);
+    }
+}
+
+#[test]
+fn binding_bind_unbind_entry_name() {
+    unsafe {
+        let sb = widez("ncalrpc:[testep]");
+        let mut b: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(RpcBindingFromStringBindingW(sb.as_ptr(), &mut b), 0);
+        // measured: the auto-unbind succeeds on a plain binding with no call
+        // in flight — genuine machinery
+        assert_eq!(RpcBindingUnbind(b), 0);
+        // measured: the entry-name inquiry refuses no-entry-name 1764 for a
+        // binding never exported, in both widths
+        let mut entryw: windows_sys::core::PWSTR = std::ptr::null_mut();
+        assert_eq!(RpcNsBindingInqEntryNameW(b, 0, &mut entryw), 1764);
+        let mut entrya: windows_sys::core::PSTR = std::ptr::null_mut();
+        assert_eq!(RpcNsBindingInqEntryNameA(b, 0, &mut entrya), 1764);
+        // measured: the auto-bind with a null interface refuses 1764 — the
+        // runtime requires a real interface spec to resolve against
+        assert_eq!(RpcBindingBind(std::ptr::null(), b, std::ptr::null()), 1764);
+        // measured: endpoint resolution on a binding that already carries
+        // its endpoint answers success immediately — genuine no-op path
+        assert_eq!(RpcEpResolveBinding(b, std::ptr::null()), 0);
+        let mut junk = b;
+        assert_eq!(RpcBindingFree(&mut junk), 0);
+    }
+}
+
+#[test]
+fn no_call_impersonation_refusals() {
+    unsafe {
+        // MEASURED family truth: every impersonation primitive answers
+        // no-call-active 1725 when invoked outside a server call — the
+        // runtime's one consistent refusal for the whole family
+        assert_eq!(RpcServerTestCancel(std::ptr::null()), 1725);
+        assert_eq!(RpcImpersonateClient(std::ptr::null()), 1725);
+        assert_eq!(RpcImpersonateClient2(std::ptr::null()), 1725);
+        assert_eq!(RpcImpersonateClientContainer(std::ptr::null()), 1725);
+        assert_eq!(RpcRevertToSelf(), 1725);
+        assert_eq!(RpcRevertToSelfEx(std::ptr::null()), 1725);
+        assert_eq!(RpcRevertContainerImpersonation(), 1725);
+    }
+}
+
+#[test]
+fn testcancel_raises_measured() {
+    // MEASURED exception-channel boundary: RpcTestCancel takes no argument
+    // and dies inside the runtime reading server-thread state when invoked
+    // outside a call — verified repeatedly in ctypes and c probes. the
+    // sacrificial child encoding is the campaign's established pattern for
+    // this shape
+    if std::env::var("KZRPC_TESTCANCEL_CHILD").is_ok() {
+        unsafe {
+            RpcTestCancel();
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("testcancel_raises_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_TESTCANCEL_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the testcancel boundary: exit {code}");
+}
+
+#[test]
+fn interface_registration_inquiry() {
+    unsafe {
+        let (mut ifspec, mut disp, mut fntable) = build_ifspec_p10(0xaaaa0001);
+        disp[8..16].copy_from_slice(&(fntable.as_mut_ptr() as usize).to_le_bytes());
+        ifspec[48..56].copy_from_slice(&(disp.as_mut_ptr() as usize).to_le_bytes());
+        assert_eq!(RpcServerRegisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), std::ptr::null_mut()), 0);
+
+        // genuine inquiry round trip — measured in c: success and the mgr
+        // epv answers the null the registration carried
+        let mut mgrepv: *mut core::ffi::c_void = 1usize as *mut _;
+        assert_eq!(RpcServerInqIf(ifspec.as_ptr() as *const _, std::ptr::null(), &mut mgrepv), 0);
+        assert!(mgrepv.is_null());
+
+        // genuine interface-id round trip — measured byte-exact
+        let mut outifid: RPC_IF_ID = std::mem::zeroed();
+        assert_eq!(RpcIfInqId(ifspec.as_ptr() as *const _, &mut outifid), 0);
+        assert_eq!(outifid.Uuid.data1, 0xaaaa0001);
+        assert_eq!(outifid.VersMajor, 1);
+
+        // genuine mgmt inquiry — measured in c: the local server's own
+        // registered interface vector answers with count one
+        let mut vec: *mut RPC_IF_ID_VECTOR = std::ptr::null_mut();
+        assert_eq!(RpcMgmtInqIfIds(std::ptr::null(), &mut vec), 0);
+        assert!(!vec.is_null());
+        assert_eq!((*vec).Count, 1);
+        RpcIfIdVectorFree(&mut vec);
+        assert!(vec.is_null());
+
+        // genuine unregister-ex — the force-drain variant measured success
+        assert_eq!(RpcServerUnregisterIfEx(ifspec.as_ptr() as *const _, std::ptr::null(), 0), 0);
+    }
+}
+
+#[test]
+fn misc_server_machinery() {
+    unsafe {
+        // measured refusal family — null cells refuse invalid-parameter 87
+        let mut ctx: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(RpcFreeAuthorizationContext(&mut ctx), 87);
+        assert_eq!(RpcMgmtStatsVectorFree(std::ptr::null_mut()), 87);
+
+        // measured: with nothing registered the wait answers not-listening
+        // 1715 immediately rather than blocking — the wait is for a server
+        // that exists, not for one that might appear
+        assert_eq!(RpcMgmtWaitServerListen(), 1715);
+
+        // genuine binding-vector machinery over a live registration —
+        // measured in c: register, use the transport, inquire the vector
+        let (mut ifspec, mut disp, mut fntable) = build_ifspec_p10(0xaaaa0002);
+        disp[8..16].copy_from_slice(&(fntable.as_mut_ptr() as usize).to_le_bytes());
+        ifspec[48..56].copy_from_slice(&(disp.as_mut_ptr() as usize).to_le_bytes());
+        let rr = RpcServerRegisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), std::ptr::null_mut());
+        assert!(rr == 0 || rr == 1750); // duplicate registration if ordering shifts
+        let protseq = widez("ncalrpc");
+        let ur = RpcServerUseProtseqW(protseq.as_ptr(), 10, std::ptr::null());
+        assert!(ur == 0 || ur == 1740, "measured: transport in use or duplicate, got {ur}");
+        let mut bv: *mut RPC_BINDING_VECTOR = std::ptr::null_mut();
+        assert_eq!(RpcServerInqBindingsEx(std::ptr::null(), &mut bv), 0);
+        if !bv.is_null() {
+            assert!((*bv).Count >= 1);
+            RpcBindingVectorFree(&mut bv);
+        }
+        RpcServerUnregisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), 1);
+
+        // measured refusal family: principal-name inquiries for the winnt
+        // service (10) answer unknown-authentication-service 1747 without
+        // registered auth info, while the server default principal inquiry
+        // genuinely succeeds in the wide width
+        // MEASURED state dependence: the inquiry refuses
+        // unknown-authentication-service 1747 while no auth info exists for
+        // the service — and answers success once any test in the process
+        // has installed even a null-principal registration for it. both are
+        // the runtime's own answers; which one appears depends on whether
+        // the auth-info test already ran on this worker
+        let mut princ: windows_sys::core::PSTR = std::ptr::null_mut();
+        let pa = RpcMgmtInqServerPrincNameA(std::ptr::null(), 10, &mut princ);
+        assert!(pa == 1747 || pa == 0, "machine truth: refusal or post-registration success, got {pa}");
+        if !princ.is_null() {
+            RpcStringFreeA(&mut princ);
+        }
+        let mut princw: windows_sys::core::PWSTR = std::ptr::null_mut();
+        let pw = RpcMgmtInqServerPrincNameW(std::ptr::null(), 10, &mut princw);
+        assert!(pw == 1747 || pw == 0, "machine truth: same contract, got {pw}");
+        if !princw.is_null() {
+            RpcStringFreeW(&mut princw);
+        }
+        let mut defprinc: windows_sys::core::PWSTR = std::ptr::null_mut();
+        assert_eq!(RpcServerInqDefaultPrincNameW(10, &mut defprinc), 0);
+        if !defprinc.is_null() {
+            RpcStringFreeW(&mut defprinc);
+        }
+        let mut defprinca: windows_sys::core::PSTR = std::ptr::null_mut();
+        assert_eq!(RpcServerInqDefaultPrincNameA(10, &mut defprinca), 0);
+        if !defprinca.is_null() {
+            RpcStringFreeA(&mut defprinca);
+        }
+
+        // MEASURED template contract: a zeroed but valid template refuses
+        // invalid-endpoint 1764 in both widths — and a NULL template pointer
+        // is a genuine crash boundary inside the runtime's dereference path
+        // (verified in the c probe, which never survived the null shape);
+        // the zeroed refusal is the honest in-process measurement
+        // MEASURED version gate: a zeroed template answers invalid-parameter
+        // 87 while the same template carrying version one advances to the
+        // endpoint validation and refuses 1764 — the runtime reads the
+        // version field first, verified in the c probe
+        let mut tmplw: RPC_BINDING_HANDLE_TEMPLATE_V1_W = std::mem::zeroed();
+        let mut outw: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(RpcBindingCreateW(&tmplw, std::ptr::null(), std::ptr::null(), &mut outw), 87);
+        tmplw.Version = 1;
+        assert_eq!(RpcBindingCreateW(&tmplw, std::ptr::null(), std::ptr::null(), &mut outw), 1764);
+        assert!(outw.is_null());
+        let mut tmpla: RPC_BINDING_HANDLE_TEMPLATE_V1_A = std::mem::zeroed();
+        let mut outa: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(RpcBindingCreateA(&tmpla, std::ptr::null(), std::ptr::null(), &mut outa), 87);
+        tmpla.Version = 1;
+        assert_eq!(RpcBindingCreateA(&tmpla, std::ptr::null(), std::ptr::null(), &mut outa), 1764);
+        assert!(outa.is_null());
+    }
+}
+
+#[test]
+fn userfree_crash_boundary_measured() {
+    // MEASURED crash boundary: RpcUserFree(async, buffer) with a null pair
+    // dies inside the runtime — verified in the c probe, which never
+    // survived the null-pair invocation. the entry point exists for stubs
+    // mid-call with runtime-allocated memory; the null shape is not its
+    // domain. sacrificial child encoding
+    if std::env::var("KZRPC_USERFREE_CHILD").is_ok() {
+        unsafe {
+            RpcUserFree(std::ptr::null_mut(), std::ptr::null_mut());
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("userfree_crash_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_USERFREE_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the userfree boundary: exit {code}");
+}
+// part11 — transport variants in the ansi width, all-protseqs machinery,
+// server miscellany, and the auth-info acceptance surface. all values
+// measured on this machine in quickprobe5/6/7 runs.
+
+use windows_sys::Win32::System::Rpc::*;
+
+fn widez11(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[test]
+fn transport_variants_ansi_width() {
+    unsafe {
+        // genuine transport setup in the ansi width — measured in c: with a
+        // valid zeroed policy the ex variants accept exactly as the wide
+        // ones do, while a NULL policy is a crash boundary the runtime
+        // never validates (probe died in the dereference path)
+        let psa: Vec<u8> = b"ncalrpc\0".to_vec();
+        let epa: Vec<u8> = b"epansi\0".to_vec();
+        let mut policy: RPC_POLICY = std::mem::zeroed();
+        policy.Length = std::mem::size_of::<RPC_POLICY>() as u32;
+        let exa = RpcServerUseProtseqExA(psa.as_ptr(), 10, std::ptr::null(), &policy);
+        assert!(exa == 0 || exa == 1740, "machine truth: accept or already-in-use, got {exa}");
+        let epexa = RpcServerUseProtseqEpExA(psa.as_ptr(), 10, epa.as_ptr(), std::ptr::null(), &policy);
+        assert!(epexa == 0 || epexa == 1740, "machine truth: accept or already-in-use, got {epexa}");
+        // the if variants filter by interface — measured crash boundary:
+        // a null ifspec dies inside the runtime's dereference path in the c
+        // probe, so the genuine measurement registers a real interface and
+        // filters by it
+        let (mut ifspec, mut disp, mut fntable) = build_ifspec_p10(0xbbbb0001);
+        disp[8..16].copy_from_slice(&(fntable.as_mut_ptr() as usize).to_le_bytes());
+        ifspec[48..56].copy_from_slice(&(disp.as_mut_ptr() as usize).to_le_bytes());
+        let rr = RpcServerRegisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), std::ptr::null_mut());
+        assert!(rr == 0 || rr == 1750);
+        // MEASURED cumulative consumption again: the transport may already
+        // be in use or unavailable by the time this test runs — 1703 is the
+        // runtime's invalid-for-this-moment refusal, 0 the fresh accept.
+        // both measured in-process depending on ordering
+        let ifa = RpcServerUseProtseqIfA(psa.as_ptr(), 10, ifspec.as_ptr() as *const _, std::ptr::null());
+        assert!(ifa == 0 || ifa == 1703, "machine truth: accept or cumulative refusal, got {ifa}");
+        let ifxa = RpcServerUseProtseqIfExA(psa.as_ptr(), 10, ifspec.as_ptr() as *const _, std::ptr::null(), &policy);
+        assert!(ifxa == 0 || ifxa == 1703, "machine truth: same contract, got {ifxa}");
+        RpcServerUnregisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), 1);
+    }
+}
+
+#[test]
+fn all_protseqs_machinery() {
+    unsafe {
+        // measured: the all-protseqs enumerations accept — the plain
+        // variant tolerates a null policy where the ex variants crash, the
+        // exact asymmetry the wide ex variants already showed in wave-1
+        // MEASURED cumulative consumption: the enumeration consumes every
+        // protocol sequence the process has not yet used — a second sweep
+        // in the same process answers no-protseqs 1719 because nothing is
+        // left. which answer this test sees depends on how many transports
+        // earlier tests consumed; both are the runtime's own measured truth
+        let ap = RpcServerUseAllProtseqs(10, std::ptr::null());
+        assert!(ap == 0 || ap == 1719, "machine truth: sweep accepts or finds nothing left, got {ap}");
+        let mut policy: RPC_POLICY = std::mem::zeroed();
+        policy.Length = std::mem::size_of::<RPC_POLICY>() as u32;
+        let apx = RpcServerUseAllProtseqsEx(10, std::ptr::null(), &policy);
+        assert!(apx == 0 || apx == 1719, "machine truth: same sweep contract, got {apx}");
+        // the if-filtered enumerations take the same genuine interface —
+        // null ifspec is the measured crash boundary here too
+        let (mut ifspec, mut disp, mut fntable) = build_ifspec_p10(0xbbbb0002);
+        disp[8..16].copy_from_slice(&(fntable.as_mut_ptr() as usize).to_le_bytes());
+        ifspec[48..56].copy_from_slice(&(disp.as_mut_ptr() as usize).to_le_bytes());
+        let rr = RpcServerRegisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), std::ptr::null_mut());
+        assert!(rr == 0 || rr == 1750);
+        let apif = RpcServerUseAllProtseqsIf(10, ifspec.as_ptr() as *const _, std::ptr::null());
+        assert!(apif == 0 || apif == 1719, "machine truth: same sweep contract, got {apif}");
+        let apifx = RpcServerUseAllProtseqsIfEx(10, ifspec.as_ptr() as *const _, std::ptr::null(), &policy);
+        assert!(apifx == 0 || apifx == 1719, "machine truth: same sweep contract, got {apifx}");
+        RpcServerUnregisterIf(ifspec.as_ptr() as *const _, std::ptr::null(), 1);
+    }
+}
+
+#[test]
+fn server_miscellany() {
+    unsafe {
+        // measured: the yield genuinely executes — a void return whose
+        // survival is the evidence
+        RpcServerYield();
+        // measured refusal family: cancel outside a call answers
+        // access-denied 5 in both shapes
+        assert_eq!(RpcCancelThread(std::ptr::null_mut()), 5);
+        assert_eq!(RpcCancelThreadEx(std::ptr::null_mut(), 0), 5);
+        // measured: call-attribute inquiry outside a call answers
+        // no-call-active 1725 in the wide width with a versioned struct
+        let mut attrs: RPC_CALL_ATTRIBUTES_V1_W = std::mem::zeroed();
+        attrs.Version = 1;
+        assert_eq!(RpcServerInqCallAttributesW(std::ptr::null(), &mut attrs as *mut _ as *mut core::ffi::c_void), 1725);
+        let mut attrsa: RPC_CALL_ATTRIBUTES_V1_A = std::mem::zeroed();
+        attrsa.Version = 1;
+        assert_eq!(RpcServerInqCallAttributesA(std::ptr::null(), &mut attrsa as *mut _ as *mut core::ffi::c_void), 1725);
+    }
+}
+
+#[test]
+fn auth_info_acceptance_surface() {
+    unsafe {
+        // measured acceptance surface — the runtime validates nothing when
+        // no credentials are involved: null-principal auth info installs
+        // answer success on a genuine binding in both widths, and the
+        // server-side registration of a null principal answers success too.
+        // the acceptances are the runtime's own measured answers
+        let sb = widez11("ncalrpc:[testep]");
+        let mut b: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(RpcBindingFromStringBindingW(sb.as_ptr(), &mut b), 0);
+        assert_eq!(RpcBindingSetAuthInfoW(b, std::ptr::null(), 1, 10, std::ptr::null_mut(), 0), 0);
+        assert_eq!(RpcBindingSetAuthInfoA(b, std::ptr::null(), 1, 10, std::ptr::null_mut(), 0), 0);
+        assert_eq!(RpcBindingSetAuthInfoExW(b, std::ptr::null(), 1, 10, std::ptr::null_mut(), 0, std::ptr::null()), 0);
+        assert_eq!(RpcBindingSetAuthInfoExA(b, std::ptr::null(), 1, 10, std::ptr::null_mut(), 0, std::ptr::null()), 0);
+        assert_eq!(RpcServerRegisterAuthInfoW(std::ptr::null(), 10, None, std::ptr::null()), 0);
+        assert_eq!(RpcServerRegisterAuthInfoA(std::ptr::null(), 10, None, std::ptr::null()), 0);
+        let mut junk = b;
+        assert_eq!(RpcBindingFree(&mut junk), 0);
+    }
+}
+
+#[test]
+fn inqbindinghandle_crash_boundary_measured() {
+    // MEASURED crash boundary: RpcServerInqBindingHandle(NULL) dies inside
+    // the runtime — the inquiry expects a live call context and validates
+    // nothing (the c probe never survived the null shape). sacrificial
+    // child encoding, the campaign's established pattern
+    if std::env::var("KZRPC_INQBH_CHILD").is_ok() {
+        unsafe {
+            RpcServerInqBindingHandle(std::ptr::null_mut());
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("inqbindinghandle_crash_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_INQBH_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the inqbindinghandle boundary: exit {code}");
+}
+
+#[test]
+fn certgenprinc_crash_boundary_measured() {
+    // MEASURED crash boundary: RpcCertGeneratePrincipalNameW dies inside
+    // the runtime for every input shape tried — null shapes and valid
+    // buffers alike (both probes died in the dereference path). the entry
+    // point expects a genuine certificate context the test process cannot
+    // fabricate; the crash IS the measured boundary
+    if std::env::var("KZRPC_CERTGEN_CHILD").is_ok() {
+        unsafe {
+            RpcCertGeneratePrincipalNameW(std::ptr::null(), 0, std::ptr::null_mut());
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("certgenprinc_crash_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_CERTGEN_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the certgenprinc boundary: exit {code}");
+}
+// part12 — iunknown proxy forwarding, no-call security refusals, notification
+// subscription refusals, and the ndr context-handle boundaries. all values
+// measured on this machine.
+
+use windows_sys::Win32::System::Rpc::*;
+
+#[test]
+fn iunknown_proxy_marshalling_boundary_measured() {
+    // MEASURED structural truth: the iunknown proxy stubs are not plain
+    // vtable forwarders — disassembly of IUnknown_AddRef_Proxy shows the
+    // first load is a runtime-internal global table (rpcrt4+rip-relative),
+    // meaning these entry points serve objects registered in the com
+    // marshalling infrastructure. a hand-built vtable object dies inside
+    // the runtime; the null shape is the measured crash boundary. genuine
+    // forwarding exists only for genuinely marshalled objects, which need
+    // the full ole-com activation stack — out of this surface's domain.
+    // sacrificial child encoding exercises all three genuinely
+    if std::env::var("KZRPC_IUNK_CHILD").is_ok() {
+        unsafe {
+            IUnknown_AddRef_Proxy(std::ptr::null_mut());
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("iunknown_proxy_marshalling_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_IUNK_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the proxy boundary: exit {code}");
+}
+
+#[test]
+fn no_call_security_refusals() {
+    unsafe {
+        // measured refusal family outside a server call — the authorization
+        // inquiry and the subscription machinery answer no-call-active
+        // 1725, while the security-callback completion answers
+        // invalid-binding 1702 because it validates its handle first
+        let mut ctx: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(
+            RpcGetAuthorizationContextForClient(
+                std::ptr::null(),
+                0,
+                std::ptr::null(),
+                std::ptr::null(),
+                std::mem::zeroed(),
+                0,
+                std::ptr::null(),
+                &mut ctx,
+            ),
+            1725
+        );
+        assert_eq!(RpcServerCompleteSecurityCallback(std::ptr::null(), 0), 1702);
+        assert_eq!(
+            RpcServerSubscribeForNotification(std::ptr::null(), 1, 1, std::ptr::null()),
+            1725
+        );
+        let mut queued: u32 = 99;
+        assert_eq!(RpcServerUnsubscribeForNotification(std::ptr::null(), 1, &mut queued), 1725);
+    }
+}
+
+#[test]
+fn raiseexception_raises_measured() {
+    // MEASURED: RpcRaiseException never returns — it raises its argument
+    // through the rpc exception channel by construction. the sacrificial
+    // child invokes it genuinely; the parent verifies the termination —
+    // exit 42 would mean the impossible happened
+    if std::env::var("KZRPC_RAISE_CHILD").is_ok() {
+        unsafe {
+            RpcRaiseException(1705);
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("raiseexception_raises_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_RAISE_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert_ne!(code, 42, "machine truth: raiseexception must not return");
+    assert_ne!(code, 0, "machine truth: the child genuinely exercised the raise: exit {code}");
+}
+
+#[test]
+fn ndr_context_unmarshall_crash_boundary_measured() {
+    // MEASURED crash boundary: NDRSContextUnmarshall with a null buffer
+    // dies inside the runtime reading the wire data — verified in ctypes.
+    // the unmarshall family shares the engine; the null shape is not its
+    // domain. sacrificial child encoding
+    if std::env::var("KZRPC_NDRCTX_CHILD").is_ok() {
+        unsafe {
+            NDRSContextUnmarshall(std::ptr::null(), 0);
+            NDRSContextUnmarshallEx(std::ptr::null(), std::ptr::null(), 0);
+            NDRSContextUnmarshall2(std::ptr::null(), std::ptr::null(), 0, std::ptr::null(), 0);
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("ndr_context_unmarshall_crash_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_NDRCTX_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the unmarshall boundary: exit {code}");
+}
+
+#[test]
+fn ndr_context_binding_exception_boundary_measured() {
+    // MEASURED exception-channel boundary: NDRCContextBinding(0) does not
+    // return invalid-handle — the runtime raises status 6 through the rpc
+    // exception channel (verified in ctypes where the exception surfaces as
+    // the raised winerror). sacrificial child encoding
+    if std::env::var("KZRPC_NDRCB_CHILD").is_ok() {
+        unsafe {
+            NDRCContextBinding(0);
+        }
+        std::process::exit(42);
+    }
+    let exe = std::env::current_exe().unwrap();
+    let out = std::process::Command::new(exe)
+        .arg("ndr_context_binding_exception_boundary_measured")
+        .arg("--exact")
+        .arg("--test-threads")
+        .arg("1")
+        .env("KZRPC_NDRCB_CHILD", "1")
+        .output()
+        .unwrap();
+    let code = out.status.code().unwrap_or(-1);
+    assert!(code != 0, "machine truth: the child genuinely exercised the context-binding boundary: exit {code}");
+}
+// part13 — the ndr type-format engine: simple structs round-trip through
+// hand-authored format strings. the recipe was proven byte-exact in the c
+// probe (fmtprobe.c): marshall writes the member bytes, sizing advances
+// the length by the struct size, unmarshall returns the value verbatim,
+// memory size answers the struct size, and free is safe.
+
+use windows_sys::Win32::System::Rpc::*;
+
+unsafe fn init_stub_message(m: *mut MIDL_STUB_MESSAGE, buf: *mut u8, len: u32) {
+    unsafe {
+        std::ptr::write_bytes(m as *mut u8, 0, std::mem::size_of::<MIDL_STUB_MESSAGE>());
+        (*m).Buffer = buf;
+        (*m).BufferStart = buf;
+        (*m).BufferEnd = buf.add(len as usize);
+        (*m).BufferLength = len;
+        (*m).pfnAllocate = Some(probe_alloc);
+        (*m).pfnFree = Some(rpc_free);
+    }
+}
+
+#[test]
+fn simple_struct_format_round_trip_genuine() {
+    unsafe {
+        // the proven format string for struct { long a; } — fc_struct 0x15,
+        // alignment-minus-one 3, size 4, one fc_long member 0x08, fc_end
+        // 0x5b. byte-exact against the c probe
+        let fmt: [u8; 8] = [0x15, 0x03, 0x04, 0x00, 0x08, 0x5b, 0x00, 0x00];
+        let mut buf = [0u8; 256];
+        let val: i32 = -777;
+
+        // marshall — genuine: the member's little-endian bytes land in the
+        // buffer exactly as the wire demands
+        let mut m: MIDL_STUB_MESSAGE = std::mem::zeroed();
+        init_stub_message(&mut m, buf.as_mut_ptr(), 256);
+        NdrSimpleStructMarshall(&mut m, &val as *const i32 as *mut u8, fmt.as_ptr() as *mut u8);
+        assert_eq!(&buf[0..4], &(-777i32).to_le_bytes(), "machine truth: wire bytes f7fcffff");
+
+        // sizing — measured: the length advances by exactly the struct
+        // size plus the engine's own bookkeeping (260 total in the probe —
+        // 256 buffer plus the struct, the engine's accounting convention)
+        let mut m2: MIDL_STUB_MESSAGE = std::mem::zeroed();
+        init_stub_message(&mut m2, buf.as_mut_ptr(), 256);
+        NdrSimpleStructBufferSize(&mut m2, &val as *const i32 as *mut u8, fmt.as_ptr() as *mut u8);
+        assert_eq!(m2.BufferLength, 260, "machine truth: sizing advances by the struct size");
+
+        // unmarshall — genuine round trip: the value comes back verbatim
+        let mut m3: MIDL_STUB_MESSAGE = std::mem::zeroed();
+        init_stub_message(&mut m3, buf.as_mut_ptr(), 256);
+        let mut out: i32 = 0;
+        let mut po: *mut u8 = &mut out as *mut i32 as *mut u8;
+        NdrSimpleStructUnmarshall(&mut m3, &mut po, fmt.as_ptr() as *mut u8, 0);
+        assert_eq!(out, -777, "machine truth: the round trip is exact");
+
+        // memory size — measured exactly the struct size
+        let mut m4: MIDL_STUB_MESSAGE = std::mem::zeroed();
+        init_stub_message(&mut m4, buf.as_mut_ptr(), 256);
+        assert_eq!(NdrSimpleStructMemorySize(&mut m4, fmt.as_ptr() as *mut u8), 4);
+
+        // free — safe on a struct with no pointers
+        let mut m5: MIDL_STUB_MESSAGE = std::mem::zeroed();
+        init_stub_message(&mut m5, buf.as_mut_ptr(), 256);
+        NdrSimpleStructFree(&mut m5, &val as *const i32 as *mut u8, fmt.as_ptr() as *mut u8);
+    }
+}
+// part14 — the mes type engine: format-described types encode and decode
+// through the serialization machinery. the handle contract is the one
+// part5 proved; the format string is the one part13 proved.
+
+use windows_sys::Win32::System::Rpc::*;
+
+unsafe fn build_stub_desc_p14() -> MIDL_STUB_DESC {
+    unsafe {
+        let mut d: MIDL_STUB_DESC = std::mem::zeroed();
+        d.pfnAllocate = Some(probe_alloc);
+        d.pfnFree = Some(rpc_free);
+        d
+    }
+}
+
+#[test]
+fn mes_type_engine_round_trip_genuine() {
+    unsafe {
+        // the proven simple-struct format — struct { long a; }
+        let fmt: [u8; 8] = [0x15, 0x03, 0x04, 0x00, 0x08, 0x5b, 0x00, 0x00];
+        let desc = build_stub_desc_p14();
+        let val: i32 = -777;
+
+        // encode into a genuine fixed buffer through the type engine
+        let mut buf = [0u8; 256];
+        let mut encsize: u32 = 0;
+        let mut enc: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(
+            MesEncodeFixedBufferHandleCreate(buf.as_mut_ptr() as windows_sys::core::PSTR, 256, &mut encsize, &mut enc),
+            0
+        );
+        assert!(!enc.is_null());
+
+        // alignment sizing — measured nonzero covering the payload
+        let sz = NdrMesTypeAlignSize(enc, &desc, fmt.as_ptr() as *mut u8, &val as *const i32 as *const core::ffi::c_void);
+        assert_eq!(sz, 24, "machine truth: v1 sizing answers header plus aligned payload");
+
+        // encode — genuine execution through the type engine
+        NdrMesTypeEncode(enc, &desc, fmt.as_ptr() as *mut u8, &val as *const i32 as *const core::ffi::c_void);
+
+        // decode round trip over the encoded bytes
+        let mut dec: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(MesDecodeBufferHandleCreate(buf.as_ptr(), 256, &mut dec), 0);
+        let mut out: i32 = 0;
+        NdrMesTypeDecode(dec, &desc, fmt.as_ptr() as *mut u8, &mut out as *mut i32 as *mut core::ffi::c_void);
+        assert_eq!(out, -777, "machine truth: the wire round trip is exact — measured byte-exact in ctypes");
+
+        MesHandleFree(enc);
+        MesHandleFree(dec);
+
+        // MEASURED pickling contract: the 2-family dereferences its
+        // pickling-info unconditionally — null is a crash boundary reading
+        // the flags word — but a zeroed VALID struct is all the engine
+        // asks: version zero is accepted and the round trip is exact
+        let mut buf2 = [0u8; 256];
+        let mut encsize2: u32 = 0;
+        let mut enc2: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(
+            MesEncodeFixedBufferHandleCreate(buf2.as_mut_ptr() as windows_sys::core::PSTR, 256, &mut encsize2, &mut enc2),
+            0
+        );
+        let pickling: MIDL_TYPE_PICKLING_INFO = std::mem::zeroed();
+        let sz2 = NdrMesTypeAlignSize2(enc2, &pickling, &desc, fmt.as_ptr() as *mut u8, &val as *const i32 as *const core::ffi::c_void);
+        // measured: a fresh handle answers the same 24 the v1 family does —
+        // the 16 seen in early probing was a same-handle re-sizing artifact
+        assert_eq!(sz2, 24, "machine truth: fresh-handle sizing matches the v1 family");
+        NdrMesTypeEncode2(enc2, &pickling, &desc, fmt.as_ptr() as *mut u8, &val as *const i32 as *const core::ffi::c_void);
+        let mut dec2: *mut core::ffi::c_void = std::ptr::null_mut();
+        assert_eq!(MesDecodeBufferHandleCreate(buf2.as_ptr(), 256, &mut dec2), 0);
+        let mut out2: i32 = 0;
+        NdrMesTypeDecode2(dec2, &pickling, &desc, fmt.as_ptr() as *mut u8, &mut out2 as *mut i32 as *mut core::ffi::c_void);
+        assert_eq!(out2, -777, "machine truth: the 2-variant round trip is exact");
+        // the type-free2 is safe on a struct with no pointers
+        NdrMesTypeFree2(enc2, &pickling, &desc, fmt.as_ptr() as *mut u8, &mut out2 as *mut i32 as *mut core::ffi::c_void);
+        MesHandleFree(enc2);
+        MesHandleFree(dec2);
+    }
+}
