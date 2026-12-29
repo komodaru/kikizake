@@ -8057,6 +8057,48 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             PstMapCertificate
         """,
     },
+    "tests/windows_color_api.rs": {
+        "color_shape_child": """
+            CMCreateDeviceLinkProfile CMCreateProfileW CMCreateTransformExtW CMIsProfileValid
+            SetupColorMatchingA SetupColorMatchingW WcsGetCalibrationManagementState
+        """,
+        "color_validation_surface_exact": """
+            CMCreateMultiProfileTransform CMCreateTransform CMCreateTransformExt CMCreateTransformW
+            ColorProfileAddDisplayAssociation ColorProfileGetDisplayDefault ColorProfileGetDisplayList
+            ColorProfileGetDisplayUserScope ColorProfileRemoveDisplayAssociation
+            ColorProfileSetDisplayDefaultAssociation EnumICMProfilesA EnumICMProfilesW
+        """,
+        "color_validation_surface_positional": """
+            AssociateColorProfileWithDeviceA AssociateColorProfileWithDeviceW CMCheckColors
+            CMCheckColorsInGamut CMCheckRGBs CMConvertColorNameToIndex CMConvertIndexToColorName
+            CMCreateProfile CMDeleteTransform CMGetInfo CMGetNamedProfileInfo CMTranslateColors
+            CMTranslateRGB CMTranslateRGBs CMTranslateRGBsExt CheckBitmapBits CheckColors
+            CheckColorsInGamut CloseColorProfile ColorCorrectPalette ColorMatchToTarget
+            ConvertColorNameToIndex ConvertIndexToColorName CreateColorSpaceA CreateColorSpaceW
+            CreateColorTransformA CreateColorTransformW CreateDeviceLinkProfile
+            CreateMultiProfileTransform CreateProfileFromLogColorSpaceA CreateProfileFromLogColorSpaceW
+            DeleteColorSpace DeleteColorTransform DisassociateColorProfileFromDeviceA
+            DisassociateColorProfileFromDeviceW EnumColorProfilesA EnumColorProfilesW GetCMMInfo
+            GetColorDirectoryA GetColorDirectoryW GetColorProfileElement GetColorProfileElementTag
+            GetColorProfileFromHandle GetColorProfileHeader GetColorSpace GetCountColorProfileElements
+            GetDeviceGammaRamp GetICMProfileA GetICMProfileW GetLogColorSpaceA GetLogColorSpaceW
+            GetNamedProfileInfo GetPS2ColorRenderingDictionary GetPS2ColorRenderingIntent
+            GetPS2ColorSpaceArray GetStandardColorSpaceProfileA GetStandardColorSpaceProfileW
+            InstallColorProfileA InstallColorProfileW IsColorProfileTagPresent IsColorProfileValid
+            OpenColorProfileA OpenColorProfileW RegisterCMMA RegisterCMMW SelectCMM
+            SetColorProfileElement SetColorProfileElementReference SetColorProfileElementSize
+            SetColorProfileHeader SetColorSpace SetDeviceGammaRamp SetICMMode SetICMProfileA
+            SetICMProfileW SetStandardColorSpaceProfileA SetStandardColorSpaceProfileW
+            TranslateBitmapBits TranslateColors UninstallColorProfileA UninstallColorProfileW
+            UnregisterCMMA UnregisterCMMW UpdateICMRegKeyA UpdateICMRegKeyW
+            WcsAssociateColorProfileWithDevice WcsCheckColors WcsCreateIccProfile
+            WcsDisassociateColorProfileFromDevice WcsEnumColorProfiles WcsEnumColorProfilesSize
+            WcsGetDefaultColorProfile WcsGetDefaultColorProfileSize WcsGetDefaultRenderingIntent
+            WcsGetUsePerUserProfiles WcsOpenColorProfileA WcsOpenColorProfileW
+            WcsSetCalibrationManagementState WcsSetDefaultColorProfile WcsSetDefaultRenderingIntent
+            WcsSetUsePerUserProfiles WcsTranslateColors
+        """,
+    },
     "tests/windows_com_api.rs": {
         "com_build_version_census_positive": """
             CoBuildVersion
