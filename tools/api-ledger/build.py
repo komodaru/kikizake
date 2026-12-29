@@ -2076,6 +2076,18 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_channelcredentials_com_api.rs": {
+        "channel_credentials_vtable_dispatches_all_methods": """
+            IChannelCredentials_SetWindowsCredential IChannelCredentials_SetUserNameCredential
+            IChannelCredentials_SetClientCertificateFromStore
+            IChannelCredentials_SetClientCertificateFromStoreByName
+            IChannelCredentials_SetClientCertificateFromFile
+            IChannelCredentials_SetDefaultServiceCertificateFromStore
+            IChannelCredentials_SetDefaultServiceCertificateFromStoreByName
+            IChannelCredentials_SetDefaultServiceCertificateFromFile
+            IChannelCredentials_SetServiceCertificateAuthentication IChannelCredentials_SetIssuedToken
+        """,
+    },
     "tests/windows_winrt_graphics_capture_com_api.rs": {
         "graphics_capture_vtables_dispatch_all_methods": """
             IGraphicsCaptureItemInterop_CreateForWindow IGraphicsCaptureItemInterop_CreateForMonitor
