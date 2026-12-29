@@ -2341,6 +2341,15 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             MSChapSrvChangePassword MSChapSrvChangePassword2
         """,
     },
+    "tests/windows_ndf_api.rs": {
+        "ndf_incident": """
+            NdfCancelIncident NdfCloseIncident NdfCreateConnectivityIncident NdfCreateDNSIncident
+            NdfCreateGroupingIncident NdfCreateIncident NdfCreateNetConnectionIncident
+            NdfCreatePnrpIncident NdfCreateSharingIncident NdfCreateWebIncident NdfCreateWebIncidentEx
+            NdfCreateWinSockIncident NdfDiagnoseIncident NdfExecuteDiagnosis NdfGetTraceFile
+            NdfRepairIncident
+        """,
+    },
     "tests/windows_netbios_api.rs": {
         "netbios_reset_and_status_execute": """
             Netbios
