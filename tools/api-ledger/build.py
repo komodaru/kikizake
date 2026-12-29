@@ -8237,6 +8237,37 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_drm_api.rs": {
+        "drm_shape_child": """
+            DRMCreateBoundLicense DRMGetBoundLicenseAttribute
+        """,
+        "drm_validation_surface_exact": """
+            DRMAcquireAdvisories DRMAcquireIssuanceLicenseTemplate DRMAcquireLicense DRMActivate
+            DRMAddLicense DRMAddRightWithUser DRMAttest DRMCheckSecurity DRMClearAllRights
+            DRMCloseEnvironmentHandle DRMCloseHandle DRMClosePubHandle DRMCloseQueryHandle
+            DRMCloseSession DRMConstructCertificateChain DRMCreateClientSession
+            DRMCreateEnablingBitsDecryptor DRMCreateEnablingBitsEncryptor DRMCreateEnablingPrincipal
+            DRMCreateIssuanceLicense DRMCreateLicenseStorageSession DRMCreateRight DRMCreateUser
+            DRMDecode DRMDeconstructCertificateChain DRMDecrypt DRMDeleteLicense
+            DRMDuplicateEnvironmentHandle DRMDuplicateHandle DRMDuplicatePubHandle DRMDuplicateSession
+            DRMEncode DRMEncrypt DRMEnumerateLicense DRMGetApplicationSpecificData
+            DRMGetBoundLicenseAttributeCount DRMGetBoundLicenseObject DRMGetBoundLicenseObjectCount
+            DRMGetCertificateChainCount DRMGetClientVersion DRMGetInfo DRMGetIntervalTime
+            DRMGetIssuanceLicenseInfo DRMGetIssuanceLicenseTemplate DRMGetMetaData
+            DRMGetNameAndDescription DRMGetOwnerLicense DRMGetProcAddress DRMGetRevocationPoint
+            DRMGetRightExtendedInfo DRMGetRightInfo DRMGetSecurityProvider DRMGetServiceLocation
+            DRMGetSignedIssuanceLicense DRMGetSignedIssuanceLicenseEx DRMGetTime
+            DRMGetUnboundLicenseAttribute DRMGetUnboundLicenseAttributeCount DRMGetUnboundLicenseObject
+            DRMGetUnboundLicenseObjectCount DRMGetUsagePolicy DRMGetUserInfo DRMGetUserRights
+            DRMGetUsers DRMInitEnvironment DRMIsActivated DRMIsWindowProtected DRMLoadLibrary
+            DRMParseUnboundLicense DRMRegisterProtectedWindow DRMRegisterRevocationList
+            DRMSetApplicationSpecificData DRMSetIntervalTime DRMSetMetaData DRMSetNameAndDescription
+            DRMSetRevocationPoint DRMSetUsagePolicy DRMVerify
+        """,
+        "drm_validation_surface_positional": """
+            DRMGetEnvironmentInfo DRMRegisterContent DRMRepair DRMSetGlobalOptions
+        """,
+    },
     "tests/windows_dwm_api.rs": {
         "dwm_composition_window_attributes_and_timing_execute": """
             DwmIsCompositionEnabled DwmGetColorizationColor DwmGetCompositionTimingInfo
