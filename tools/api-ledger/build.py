@@ -8839,6 +8839,25 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             PstMapCertificate
         """,
     },
+    "tests/windows_clr_api.rs": {
+        "clr_absent_exports_machine_truth": """
+            CorLaunchApplication GetCLRIdentityManager
+        """,
+        "clr_shape_child": """
+            CLRCreateInstance ClrCreateManagedInstance CorBindToCurrentRuntime CorBindToRuntime
+            CorBindToRuntimeByCfg CorBindToRuntimeEx CorBindToRuntimeHost CorExitProcess
+        """,
+        "clr_validation_surface_exact": """
+            CallFunctionShim CreateDebuggingInterfaceFromVersion GetCORRequiredVersion
+            GetCORSystemDirectory GetCORVersion GetFileVersion GetRealProcAddress
+            GetRequestedRuntimeInfo GetRequestedRuntimeVersion GetRequestedRuntimeVersionForCLSID
+            GetVersionFromProcess LoadLibraryShim LoadStringRC LoadStringRCEx LockClrVersion
+            RunDll32ShimW
+        """,
+        "clr_validation_surface_positional": """
+            CorMarkThreadInThreadPool
+        """,
+    },
     "tests/windows_color_api.rs": {
         "color_shape_child": """
             CMCreateDeviceLinkProfile CMCreateProfileW CMCreateTransformExtW CMIsProfileValid
