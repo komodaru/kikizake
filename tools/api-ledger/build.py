@@ -3822,6 +3822,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WinUsb_WritePipe
         """,
     },
+    "tests/windows_tabletpc_api.rs": {
+        "recognizer_census_positive": """
+            GetAllRecognizers
+        """,
+        "tpc_shape_child": """
+            CreateRecognizer
+        """,
+        "tpc_validation_surface_exact": """
+            AddStroke AddWordsToWordList AdviseInkChange CreateContext DestroyContext DestroyWordList
+            EndInkInput GetBestResultString GetLatticePtr GetLeftSeparator GetRecoAttributes
+            GetResultPropertyList GetRightSeparator GetUnicodeRanges IsStringSupported
+            LoadCachedAttributes MakeWordList Process SetEnabledUnicodeRanges SetFactoid SetFlags
+            SetGuide SetTextContext SetWordList
+        """,
+    },
     "tests/windows_urlmon_api.rs": {
         "url_string_machinery_positive": """
             CoInternetCombineUrl CoInternetCompareUrl CoInternetGetProtocolFlags
