@@ -65,7 +65,162 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
-    "tests/windows_iphelper_admin_api.rs": {
+    "tests/windows_jet_core_api.rs": {
+        "database_attach_open_close_executes": """
+            JetAttachDatabaseW JetCloseDatabase JetDetachDatabaseW JetGetDatabaseInfoW JetOpenDatabaseW
+        """,
+        "instance_lifecycle_and_parameters_execute": """
+            JetBeginSessionA JetBeginSessionW JetCreateDatabaseW JetDupSession JetEndSession
+            JetGetSystemParameterW JetGetVersion JetInit
+        """,
+        "table_crud_and_navigation_execute": """
+            JetBeginTransaction JetCloseDatabase JetCloseTable JetCommitTransaction JetDelete JetDupCursor
+            JetGetBookmark JetGotoBookmark JetMakeKey JetMove JetPrepareUpdate JetRetrieveColumn
+            JetRetrieveKey JetRollback JetSeek JetSetColumn JetUpdate
+        """,
+    },
+    "tests/windows_jet_info_api.rs": {
+        "column_default_value_and_dup_cursor_info_execute": """
+            JetCloseDatabase JetCloseTable JetGetTableColumnInfoW JetOpenTableW JetSetColumnDefaultValueW
+        """,
+        "column_index_object_info_execute": """
+            JetCloseDatabase JetCloseTable JetGetColumnInfoW JetGetCurrentIndexW JetGetCursorInfo
+            JetGetIndexInfoW JetGetObjectInfoW JetGetRecordPosition JetGetRecordSize JetGetRecordSize2
+            JetGetTableColumnInfoW JetGetTableIndexInfoW JetGetTableInfoW JetMove
+        """,
+        "schema_mutation_and_batch_columns_execute": """
+            JetAddColumnW JetBeginTransaction JetCloseDatabase JetCloseTable JetCommitTransaction
+            JetComputeStats JetCreateTableColumnIndexW JetDeleteColumnW JetDeleteIndexW JetDeleteTableW
+            JetEscrowUpdate JetMove JetOpenTableW JetPrepareUpdate JetRenameColumnW JetRenameTableW
+            JetRetrieveColumn JetRetrieveColumns JetRollback JetSetColumns JetUpdate
+        """,
+        "temp_table_and_enumerate_columns_execute": """
+            JetBeginTransaction JetCloseTable JetCommitTransaction JetEnumerateColumns JetFreeBuffer JetMove
+            JetOpenTempTable JetPrepareUpdate JetResetTableSequential JetRetrieveColumn JetSetColumn
+            JetSetTableSequential JetUpdate
+        """,
+    },
+    "tests/windows_jet_variants_api.rs": {
+        "alternate_instance_lifecycle_executes": """
+            JetCreateInstance2W JetCreateInstanceA JetCreateInstanceW JetGetSystemParameterA JetInit2
+            JetSetSystemParameterA JetSetSystemParameterW JetStopServiceInstance JetStopServiceInstance2
+            JetTerm JetTerm2
+        """,
+        "ansi_info_and_open_variants_execute": """
+            JetAddColumnA JetCloseDatabase JetCloseTable JetCreateDatabaseA JetCreateTableA JetDeleteColumnA
+            JetDeleteIndexA JetDeleteTableA JetGetColumnInfoA JetGetCurrentIndexA JetGetDatabaseFileInfoA
+            JetGetDatabaseFileInfoW JetGetDatabaseInfoA JetGetIndexInfoA JetGetObjectInfoA
+            JetGetTableColumnInfoA JetGetTableIndexInfoA JetGetTableInfoA JetOpenDatabaseA JetOpenTableA
+            JetRenameColumnA JetRenameTableA
+        """,
+        "instance_info_and_thread_stats_execute": """
+            JetFreeBuffer JetGetInstanceInfoW JetGetInstanceMiscInfo JetGetThreadStats JetIdle
+        """,
+        "legacy_table_and_index_create_variants_execute": """
+            JetAddColumnA JetAddColumnW JetCloseDatabase JetCloseTable JetCreateIndexA JetCreateIndexW
+            JetCreateTableA JetCreateTableW
+        """,
+        "numbered_schema_builders_execute": """
+            JetAddColumnW JetCloseDatabase JetCloseTable JetCreateIndex2W JetCreateIndex3W JetCreateIndex4W
+            JetCreateTableColumnIndex2W JetCreateTableColumnIndex3W JetCreateTableColumnIndex4W
+            JetCreateTableColumnIndexA JetCreateTableW
+        """,
+        "session_context_ls_and_misc_state_execute": """
+            JetCloseDatabase JetCloseTable JetGetLS JetGetLock JetGetSessionParameter JetGrowDatabase
+            JetMove JetResetSessionContext JetResizeDatabase JetSetDatabaseSizeW JetSetLS
+            JetSetSessionContext
+        """,
+        "transaction_variants_execute": """
+            JetBeginTransaction2 JetBeginTransaction3 JetCloseDatabase JetCloseTable JetCommitTransaction2
+            JetRollback
+        """,
+    },
+    "tests/windows_jet_index_api.rs": {
+        "index_range_and_record_count_execute": """
+            JetCloseDatabase JetCloseTable JetGetRecordPosition JetGotoPosition JetIndexRecordCount
+            JetMakeKey JetMove JetRetrieveColumn JetSeek JetSetIndexRange
+        """,
+        "index_selection_variants_execute": """
+            JetCloseDatabase JetCloseTable JetSetCurrentIndex2A JetSetCurrentIndex2W JetSetCurrentIndex3A
+            JetSetCurrentIndex3W JetSetCurrentIndex4A JetSetCurrentIndex4W JetSetCurrentIndexA
+            JetSetCurrentIndexW
+        """,
+        "secondary_bookmark_and_preread_execute": """
+            JetCloseDatabase JetCloseTable JetGetSecondaryIndexBookmark JetGotoSecondaryIndexBookmark
+            JetMakeKey JetMove JetPrereadKeys JetRetrieveColumn JetSeek
+        """,
+        "temp_table_open_variants_execute": """
+            JetCloseTable JetOpenTempTable2 JetOpenTempTable3 JetOpenTemporaryTable
+        """,
+        "update2_bookmark_writeback_executes": """
+            JetBeginTransaction JetCloseDatabase JetCloseTable JetCommitTransaction JetPrepareUpdate
+            JetSetColumn JetUpdate2
+        """,
+    },
+    "tests/windows_jet_backup_api.rs": {
+        "one_shot_backup_and_compact_execute": """
+            JetBackupInstanceA JetBackupInstanceW JetCloseDatabase JetCloseTable JetCompactW JetDefragmentW
+            JetOpenDatabaseW
+        """,
+        "snapshot_surface_gates_honestly": """
+            JetOSSnapshotAbort JetOSSnapshotEnd JetOSSnapshotPrepare
+        """,
+        "streaming_external_backup_executes": """
+            JetBeginExternalBackupInstance JetCloseDatabase JetCloseFileInstance JetCloseTable
+            JetEndExternalBackupInstance2 JetGetAttachInfoInstanceW JetGetLogInfoInstanceW
+            JetGetTruncateLogInfoInstanceW JetOpenFileInstanceW JetReadFileInstance
+        """,
+    },
+    "tests/windows_jet_misc_api.rs": {
+        "attach2_create2_and_error_info_execute": """
+            JetAttachDatabase2A JetAttachDatabase2W JetAttachDatabaseA JetCloseDatabase JetCreateDatabase2A
+            JetCreateDatabase2W JetDetachDatabase2A JetDetachDatabase2W JetDetachDatabaseA
+            JetDetachDatabaseW JetGetErrorInfoW JetGetSessionParameter JetSetSessionParameter
+        """,
+        "callback_registration_roundtrip_executes": """
+            JetCloseDatabase JetCloseTable JetRegisterCallback JetUnregisterCallback
+        """,
+        "defragment_and_compact_variants_execute": """
+            JetCloseDatabase JetCloseTable JetCompactA JetDefragment2A JetDefragment2W JetDefragment3A
+            JetDefragment3W JetDefragmentA
+        """,
+        "engine_configuration_and_init3_execute": """
+            JetBackupA JetBackupW JetConfigureProcessForCrashDump JetCreateInstanceW JetEnableMultiInstanceA
+            JetEnableMultiInstanceW JetInit3A JetInit3W JetSetSystemParameterW JetStopBackup
+            JetStopBackupInstance JetStopService JetTerm
+        """,
+        "index_intersection_filter_and_preread_ranges_execute": """
+            JetCloseDatabase JetCloseTable JetCreateIndexW JetIntersectIndexes JetPrereadIndexRanges
+            JetSetCursorFilter
+        """,
+        "legacy_streaming_backup_primitives_execute": """
+            JetBeginExternalBackup JetBeginExternalBackupInstance JetCloseDatabase JetCloseFile
+            JetCloseFileInstance JetCloseTable JetEndExternalBackup JetEndExternalBackupInstance
+            JetGetAttachInfoA JetGetAttachInfoInstanceA JetGetAttachInfoW JetGetLogInfoA
+            JetGetLogInfoInstance2A JetGetLogInfoInstance2W JetGetLogInfoInstanceA JetGetLogInfoInstanceW
+            JetGetLogInfoW JetGetTruncateLogInfoInstanceA JetOpenFileA JetOpenFileInstanceA JetOpenFileW
+            JetReadFile JetTruncateLog JetTruncateLogInstance
+        """,
+        "remaining_numbered_ansi_variants_execute": """
+            JetAddColumnA JetCloseDatabase JetCloseTable JetCreateIndex2A JetCreateIndex3A JetCreateIndex4A
+            JetCreateInstance2A JetCreateTableA JetDeleteColumn2A JetDeleteColumn2W JetFreeBuffer
+            JetGetInstanceInfoA JetSetColumnDefaultValueA JetSetDatabaseSizeA JetTerm
+        """,
+        "restore_surface_executes_genuine_gate": """
+            JetExternalRestore2A JetExternalRestore2W JetExternalRestoreA JetExternalRestoreW JetRestore2A
+            JetRestore2W JetRestoreA JetRestoreInstanceA JetRestoreInstanceW JetRestoreW
+        """,
+        "snapshot_freeze_family_gates_honestly": """
+            JetFreeBuffer JetOSSnapshotAbort JetOSSnapshotFreezeA JetOSSnapshotFreezeW
+            JetOSSnapshotGetFreezeInfoA JetOSSnapshotGetFreezeInfoW JetOSSnapshotPrepare
+            JetOSSnapshotPrepareInstance JetOSSnapshotThaw JetOSSnapshotTruncateLog
+            JetOSSnapshotTruncateLogInstance
+        """,
+        "temporary_table2_carrier_and_columnindex_ansi_execute": """
+            JetCloseDatabase JetCloseTable JetCreateTableColumnIndex2A JetCreateTableColumnIndex3A
+            JetCreateTableColumnIndex4A JetOpenTemporaryTable2
+        """,
+    },    "tests/windows_iphelper_admin_api.rs": {
         "pure_conversions_execute": """
             ConvertIpv4MaskToLength ConvertLengthToIpv4Mask ConvertCompartmentGuidToId ConvertCompartmentIdToGuid
         """,
