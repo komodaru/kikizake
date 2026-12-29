@@ -1985,6 +1985,31 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_security_diagnosticdataquery_api.rs": {
+        "diagnostic_data_transcript_setter_binding_is_available": """
+            DdqSetTranscriptConfiguration
+        """,
+        "diagnostic_data_session_access_sampling_and_invalid_object_paths_execute": """
+            DdqCancelDiagnosticRecordOperation DdqCreateSession DdqExtractDiagnosticReport
+            DdqGetDiagnosticDataAccessLevelAllowed DdqGetDiagnosticRecordPayload
+            DdqGetDiagnosticReportStoreReportCount DdqGetSessionAccessLevel
+            DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn
+        """,
+        "diagnostic_data_metadata_pages_producers_tags_and_report_lifetimes_execute": """
+            DdqCloseSession DdqFreeDiagnosticRecordLocaleTags DdqFreeDiagnosticRecordPage
+            DdqFreeDiagnosticRecordProducerCategories DdqFreeDiagnosticRecordProducers
+            DdqFreeDiagnosticReport DdqGetDiagnosticRecordAtIndex
+            DdqGetDiagnosticRecordBinaryDistribution DdqGetDiagnosticRecordCategoryAtIndex
+            DdqGetDiagnosticRecordCategoryCount DdqGetDiagnosticRecordCount
+            DdqGetDiagnosticRecordLocaleTagAtIndex DdqGetDiagnosticRecordLocaleTagCount
+            DdqGetDiagnosticRecordLocaleTags DdqGetDiagnosticRecordPage
+            DdqGetDiagnosticRecordProducerAtIndex DdqGetDiagnosticRecordProducerCategories
+            DdqGetDiagnosticRecordProducerCount DdqGetDiagnosticRecordProducers
+            DdqGetDiagnosticRecordStats DdqGetDiagnosticRecordSummary
+            DdqGetDiagnosticRecordTagDistribution DdqGetDiagnosticReport
+            DdqGetDiagnosticReportAtIndex DdqGetDiagnosticReportCount
+        """,
+    },
     "tests/windows_devices_communication_api.rs": {
         "communication_state_changing_and_ui_bindings_are_available": """
             CommConfigDialogA CommConfigDialogW SetDefaultCommConfigA SetDefaultCommConfigW
