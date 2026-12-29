@@ -1985,6 +1985,19 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_networkmanagement_qos_api.rs": {
+        "qos_handle_tracking_and_invalid_flow_error_paths_execute": """
+            QOSCreateHandle QOSCloseHandle QOSStartTrackingClient QOSStopTrackingClient
+            QOSEnumerateFlows QOSAddSocketToFlow QOSRemoveSocketFromFlow QOSSetFlow
+            QOSQueryFlow QOSNotifyFlow QOSCancel
+        """,
+        "traffic_client_enumeration_and_invalid_handle_error_paths_execute": """
+            TcRegisterClient TcEnumerateInterfaces TcOpenInterfaceA TcOpenInterfaceW
+            TcCloseInterface TcQueryInterface TcSetInterface TcQueryFlowA TcQueryFlowW
+            TcSetFlowA TcSetFlowW TcAddFlow TcGetFlowNameA TcGetFlowNameW TcModifyFlow
+            TcAddFilter TcDeregisterClient TcDeleteFlow TcDeleteFilter TcEnumerateFlows
+        """,
+    },
     "tests/windows_security_diagnosticdataquery_api.rs": {
         "diagnostic_data_transcript_setter_binding_is_available": """
             DdqSetTranscriptConfiguration
