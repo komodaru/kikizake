@@ -3170,6 +3170,20 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WdsTransportServerRegisterCallback WdsTransportServerTrace WdsTransportServerTraceV
         """,
     },
+    "tests/windows_webauthn_api.rs": {
+        "webauthn_census_positive": """
+            WebAuthNGetApiVersionNumber WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable
+        """,
+        "webauthn_shape_child": """
+            WebAuthNAuthenticatorGetAssertion WebAuthNAuthenticatorMakeCredential
+            WebAuthNGetCancellationId
+        """,
+        "webauthn_validation_surface": """
+            WebAuthNCancelCurrentOperation WebAuthNDeletePlatformCredential WebAuthNFreeAssertion
+            WebAuthNFreeCredentialAttestation WebAuthNFreePlatformCredentialList WebAuthNGetErrorName
+            WebAuthNGetPlatformCredentialList WebAuthNGetW3CExceptionDOMError
+        """,
+    },
     "tests/windows_webdav_api.rs": {
         "webdav_path_conversion_and_cache_execute": """
             DavGetHTTPFromUNCPath DavGetUNCFromHTTPPath DavInvalidateCache DavGetTheLockOwnerOfTheFile DavFlushFile
