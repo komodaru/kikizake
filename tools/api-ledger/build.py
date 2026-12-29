@@ -2140,6 +2140,48 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetNumaNodeMemoryReadLatency GetNumaNodeMemoryWriteLatency
         """,
     },
+    "tests/windows_propsys_api.rs": {
+        "memory_property_store_round_trip_positive": """
+            PSCreateMemoryPropertyStore PSPropertyBag_Delete PSPropertyBag_ReadBOOL
+            PSPropertyBag_ReadDWORD PSPropertyBag_ReadGUID PSPropertyBag_ReadInt PSPropertyBag_ReadType
+            PSPropertyBag_WriteBOOL PSPropertyBag_WriteDWORD PSPropertyBag_WriteGUID
+            PSPropertyBag_WriteInt
+        """,
+        "pif_manager_validation_exact": """
+            PifMgr_CloseProperties PifMgr_GetProperties PifMgr_OpenProperties PifMgr_SetProperties
+        """,
+        "property_key_round_trip_positive": """
+            PSGetNameFromPropertyKey PSGetPropertyKeyFromName PSPropertyKeyFromString
+            PSStringFromPropertyKey
+        """,
+        "propsys_crash_child": """
+            PSCoerceToCanonicalValue PSCreateDelayedMultiplexPropertyStore
+            PSCreateMultiplexPropertyStore PSCreatePropertyChangeArray PSCreateSimplePropertyChange
+            PSFormatForDisplayAlloc PSFormatPropertyValue PSGetImageReferenceForValue
+            PSGetPropertyDescriptionListFromString PSGetPropertySystem PSGetPropertyValue
+            PSPropertyBag_ReadPropertyKey PSPropertyBag_ReadStrAlloc PSSetPropertyValue
+            SHGetPropertyStoreFromIDList SHGetPropertyStoreFromParsingName SHPropStgCreate
+            SHPropStgReadMultiple SHPropStgWriteMultiple
+        """,
+        "propsys_validation_surface_exact": """
+            PSCreateAdapterFromPropertyStore PSCreatePropertyStoreFromObject
+            PSCreatePropertyStoreFromPropertySetStorage PSFormatForDisplay PSGetItemPropertyHandler
+            PSGetItemPropertyHandlerWithCreateObject PSGetNamedPropertyFromPropertyStorage
+            PSGetPropertyFromPropertyStorage PSLookupPropertyHandlerCLSID PSPropertyBag_ReadBSTR
+            PSPropertyBag_ReadLONG PSPropertyBag_ReadPOINTL PSPropertyBag_ReadPOINTS
+            PSPropertyBag_ReadRECTL PSPropertyBag_ReadSHORT PSPropertyBag_ReadStr
+            PSPropertyBag_ReadStream PSPropertyBag_ReadULONGLONG PSPropertyBag_ReadUnknown
+            PSPropertyBag_WriteBSTR PSPropertyBag_WriteLONG PSPropertyBag_WritePOINTL
+            PSPropertyBag_WritePOINTS PSPropertyBag_WritePropertyKey PSPropertyBag_WriteRECTL
+            PSPropertyBag_WriteSHORT PSPropertyBag_WriteStr PSPropertyBag_WriteStream
+            PSPropertyBag_WriteULONGLONG PSPropertyBag_WriteUnknown PSRegisterPropertySchema
+            PSUnregisterPropertySchema SHAddDefaultPropertiesByExt SHGetPropertyStoreForWindow
+        """,
+        "schema_census_positive": """
+            PSEnumeratePropertyDescriptions PSGetPropertyDescription PSGetPropertyDescriptionByName
+            PSRefreshPropertySchema
+        """,
+    },
     "tests/windows_recovery_api.rs": {
         "application_recovery_registration_lifecycle_execute": """
             RegisterApplicationRecoveryCallback GetApplicationRecoveryCallback UnregisterApplicationRecoveryCallback
