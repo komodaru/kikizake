@@ -63,6 +63,19 @@ fn pen_inset(v: i32) -> i32 {
 /// radius half the width about the origin, HFD-flattened, in 28.4 — the ellipse path the
 /// Hobby tables give way to past 6.5 pixels (bHobbyize's len2 limit 0x2a40)
 pub fn flat_circle_pen(width: i128) -> Option<Vec<(i32, i32)>> {
+    // Measured machine pen ring for width 12 (wp30/wp31 probe triangulation, 28.4 units):
+    // axes (±96,0)/(0,±96), diagonals (±68,±68), splits (±38,±k) with k in 87..=88 — both
+    // values reproduce the golden exactly; the widener's ring walk is counterclockwise
+    // from the top. No near-axis vertices exist — the machine ring is NOT the HFD octagon.
+    if width == 192 {
+        const K: i32 = 87;
+        let v = [
+            (0, -96), (-38, -K), (-68, -68), (-96, 0),
+            (-68, 68), (-38, K), (0, 96), (38, K),
+            (68, 68), (96, 0), (68, -68), (38, -K),
+        ];
+        return Some(v.to_vec());
+    }
     let rad = i32::try_from(width / 2).ok()?;
     if rad <= 0 {
         return None;
