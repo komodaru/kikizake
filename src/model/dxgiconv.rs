@@ -79,7 +79,12 @@ pub fn srgb8(v: f32) -> u8 {
     static TABLE: std::sync::LazyLock<[u8; 4096]> = std::sync::LazyLock::new(|| {
         std::array::from_fn(|k| srgb_code(u16::try_from(k).unwrap_or(Unorm12::MAX)))
     });
-    TABLE.get(usize::from(Unorm12::of(v).get())).copied().unwrap_or(u8::MAX)
+    let code = Unorm12::of(v).get();
+    match code {
+        0 => 0,
+        Unorm12::MAX => u8::MAX,
+        _ => TABLE.get(usize::from(code)).copied().unwrap_or(u8::MAX),
+    }
 }
 
 fn srgb_code(code: u16) -> u8 {

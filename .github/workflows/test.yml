@@ -183,7 +183,7 @@ jobs:
         run: |
           & .\out\png48.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Check single-byte and UTF-16 character predicates on x86
+      - name: Check character predicates and folding on x86
         if: matrix.bits == 32
         shell: bash
         env:
@@ -191,12 +191,12 @@ jobs:
         run: |
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
-            if git diff --quiet "$BASE_SHA" HEAD -- tests/windows_nls_character_api.rs; then
+            if git diff --quiet "$BASE_SHA" HEAD -- tests/windows_nls_character_api.rs tests/windows_nls_fold_api.rs; then
               exit 0
             fi
           fi
           rustup target add i686-pc-windows-msvc
-          cargo test --locked --target i686-pc-windows-msvc --test windows_nls_character_api
+          cargo test --locked --target i686-pc-windows-msvc --test windows_nls_character_api --test windows_nls_fold_api
       - name: Compare DirectWrite outline rounding on x86
         if: matrix.bits == 32
         shell: bash
@@ -281,9 +281,18 @@ jobs:
           python3 tests/formal_gaps.py "$BASE_SHA"
       - run: python3 -B tests/test_formal_gaps.py
       - run: python3 -B tests/test_test_parallel.py
+      - run: python3 -B tests/test_coverage_report.py
       - run: python3 -B tests/golden.py
       - name: Laws, case files, clauses, models against Windows
-        run: python3 -B tools/ci/test_parallel.py 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+        id: laws
+        run: |
+          unset KIKIZAKE_COVERAGE_OUTPUT
+          if coverage_path=$(bash tools/ci/coverage_report.sh prepare) && [ -n "$coverage_path" ]; then
+            if printf 'coverage_path=%s\n' "$coverage_path" >> "$GITHUB_OUTPUT"; then
+              export KIKIZAKE_COVERAGE_OUTPUT="$coverage_path"
+            fi
+          fi
+          python3 -B tools/ci/test_parallel.py 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
       # crates/convert depends on nothing (tests/spec.rs holds it to that): a pull request that
       # leaves it alone cannot change its laws' answers
       - name: Laws over every float of the conversions
@@ -304,6 +313,8 @@ jobs:
       # (the scan over every case: main's, like the tests test_parallel.py leaves to it)
       - name: Summary
         if: always() && github.event_name != 'pull_request'
+        env:
+          TEST_COVERAGE_PATH: ${{ steps.laws.outputs.coverage_path }}
         run: |
           grep -E '^kikizake_|test result' test.log >> "$GITHUB_STEP_SUMMARY" || true
           set -o pipefail
@@ -314,9 +325,9 @@ jobs:
           else
             cargo run -q --release -- spec | tail -1 >> "$GITHUB_STEP_SUMMARY"
           fi
-          # (the coverage dashboard: the models against Windows per suite, the clauses per API,
-          # the open and assumed wells — one scan, the one `kikizake trace` makes)
-          cargo run -q --release -- coverage | tee coverage.md >> "$GITHUB_STEP_SUMMARY"
+          # Reuse the report from the successful full-golden evidence test.
+          # On a missing/stale report, retain the original full CLI scan.
+          bash tools/ci/coverage_report.sh report "$TEST_COVERAGE_PATH" | tee coverage.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

@@ -540,7 +540,11 @@ fn cell(text: &str, width: usize) -> String {
 /// clauses still open or assumed. `kikizake trace` keeps the per-clause detail; the ledger
 /// (tools/api-ledger) the Win32 inventory's point of view.
 pub fn coverage(dir: &Path) -> std::io::Result<String> {
-    let scan = scan(dir)?;
+    Ok(coverage_from_scan(&scan(dir)?))
+}
+
+/// Render the coverage dashboard from an already completed scan of the recordings.
+pub fn coverage_from_scan(scan: &Scan) -> String {
     let mut s = String::from("# Coverage\n\n");
 
     // the models against Windows, per suite and architecture
@@ -633,5 +637,5 @@ pub fn coverage(dir: &Path) -> std::io::Result<String> {
     }
     let kinds: Vec<String> = kinds.iter().map(|(k, n)| format!("{k} {n}")).collect();
     s += &format!("## Laws\n\n{} (spec/laws.txt); the proof kinds are the formal workflow's (Kani harnesses, TLA+ replays, Lean theorems).\n", kinds.join(", "));
-    Ok(s)
+    s
 }
