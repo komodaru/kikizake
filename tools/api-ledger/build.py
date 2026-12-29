@@ -1554,6 +1554,29 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             InitializeIpForwardEntry InitializeUnicastIpAddressEntry InitializeFlVirtualInterfaceEntry
         """,
     },
+    "tests/windows_cryptcat_api.rs": {
+        "admin_context_and_hash_positive": """
+            CryptCATAdminAcquireContext CryptCATAdminAcquireContext2 CryptCATAdminCalcHashFromFileHandle
+            CryptCATAdminCalcHashFromFileHandle2 CryptCATAdminEnumCatalogFromHash
+            CryptCATAdminReleaseCatalogContext CryptCATAdminReleaseContext
+            CryptCATAdminResolveCatalogPath CryptCATCatalogInfoFromContext
+        """,
+        "catalog_enumeration_positive_round_trip": """
+            CryptCATAllocSortedMemberInfo CryptCATClose CryptCATEnumerateAttr CryptCATEnumerateCatAttr
+            CryptCATEnumerateMember CryptCATFreeSortedMemberInfo CryptCATGetAttrInfo
+            CryptCATGetCatAttrInfo CryptCATGetMemberInfo CryptCATHandleFromStore CryptCATOpen
+            CryptCATStoreFromHandle
+        """,
+        "catalog_validation_surface_exact": """
+            CryptCATAdminAddCatalog CryptCATAdminPauseServiceForBackup CryptCATAdminRemoveCatalog
+            CryptCATCDFClose CryptCATCDFEnumAttributesWithCDFTag CryptCATCDFEnumCatAttributes
+            CryptCATCDFEnumMembers CryptCATCDFEnumMembersByCDFTagEx CryptCATCDFOpen CryptCATPersistStore
+            CryptCATPutAttrInfo CryptCATPutCatAttrInfo CryptCATPutMemberInfo IsCatalogFile
+        """,
+        "cryptcat_crash_child": """
+            CryptCATCDFEnumAttributes
+        """,
+    },
     "tests/windows_crypto_api.rs": {
         "bcrypt_aes_encrypt_decrypt_round_trips_byte_exactly": """
             BCryptDecrypt BCryptDeriveKey BCryptDeriveKeyPBKDF2 BCryptDestroyKey BCryptEncrypt BCryptExportKey
