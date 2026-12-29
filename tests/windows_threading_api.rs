@@ -3,6 +3,12 @@
 #![allow(static_mut_refs)]
 // Every test exercises the real OS API on this machine — no mocks, no skips.
 
+use std::ptr;
+use std::sync::atomic::{AtomicI32, AtomicU32, AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+use windows_sys::core::{GUID, HRESULT};
+use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_FLAG_OVERLAPPED, OPEN_EXISTING};
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::System::Kernel::{SLIST_HEADER, SLIST_ENTRY, PROCESSOR_NUMBER};
 use windows_sys::Win32::System::SystemInformation::GROUP_AFFINITY;
@@ -1748,9 +1754,33 @@ fn threading_legacy_execution_and_misc_genuine_outcomes() {
         WaitForSingleObject(w64_thread, 3000);
         CloseHandle(w64_thread);
 
-        // Wow64SetThreadDefaultGuestMachine — the query/set executes.
-        let prev_machine = Wow64SetThreadDefaultGuestMachine(0x8664);
-        let _ = prev_machine;
+        // Wow64SetThreadDefaultGuestMachine — resolve it dynamically. The API-set contract is
+        // absent from the 32-bit WOW64 environment, so a static import would prevent every test
+        // in this binary from starting there. Where the contract exists, invoke it genuinely.
+        let wow64_api_set: Vec<u16> = "api-ms-win-core-wow64-l1-1-1.dll"
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
+        let wow64_module = windows_sys::Win32::System::LibraryLoader::LoadLibraryW(wow64_api_set.as_ptr());
+        if !wow64_module.is_null() {
+            let entry = windows_sys::Win32::System::LibraryLoader::GetProcAddress(
+                wow64_module,
+                b"Wow64SetThreadDefaultGuestMachine ".as_ptr(),
+            );
+            if let Some(entry) = entry {
+                type Wow64SetGuestMachine = unsafe extern "system" fn(u16) -> u16;
+                let set_guest_machine: Wow64SetGuestMachine = std::mem::transmute(entry);
+                let previous_machine = set_guest_machine(0x8664);
+                if previous_machine != 0 {
+                    let _ = set_guest_machine(previous_machine);
+                }
+            } else {
+                assert_ne!(GetLastError(), 0, "the absent wow64 guest-machine entry point answers honestly");
+            }
+            FreeLibrary(wow64_module);
+        } else {
+            assert_ne!(GetLastError(), 0, "the absent wow64 API-set contract answers honestly");
+        }
 
         // AttachThreadInput — attaching a thread to itself answers genuinely.
         let self_id = GetCurrentThreadId();
@@ -2024,311 +2054,626 @@ fn threading_callback_return_tls2_and_policy_functions() {
 
 // ===== cluster G2: Rtwq work queues — genuine callback execution =====
 
+const IID_IUNKNOWN: GUID = GUID::from_u128(0x00000000_0000_0000_c000_000000000046);
+const IID_RTWQ_ASYNC_CALLBACK: GUID = GUID::from_u128(0xa27003cf_2354_4f2a_8d6a_ab7cff15437e);
+const IID_RTWQ_PLATFORM_EVENTS: GUID = GUID::from_u128(0x63d9255a_7ff1_4b61_8faf_ed6460dacf2b);
+
+type QueryInterfaceFn = unsafe extern "system" fn(
+    *mut core::ffi::c_void,
+    *const GUID,
+    *mut *mut core::ffi::c_void,
+) -> HRESULT;
+type AddRefFn = unsafe extern "system" fn(*mut core::ffi::c_void) -> u32;
+type ReleaseFn = unsafe extern "system" fn(*mut core::ffi::c_void) -> u32;
+
+#[repr(C)]
+struct IUnknownVtbl {
+    query_interface: QueryInterfaceFn,
+    add_ref: AddRefFn,
+    release: ReleaseFn,
+}
+
+#[repr(C)]
+struct RtwqAsyncCallbackVtbl {
+    base: IUnknownVtbl,
+    get_parameters:
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut u32, *mut u32) -> HRESULT,
+    invoke: unsafe extern "system" fn(*mut core::ffi::c_void, *mut core::ffi::c_void) -> HRESULT,
+}
+
+#[repr(C)]
+struct RtwqPlatformEventsVtbl {
+    base: IUnknownVtbl,
+    initialization_complete: unsafe extern "system" fn(*mut core::ffi::c_void) -> HRESULT,
+    shutdown_start: unsafe extern "system" fn(*mut core::ffi::c_void) -> HRESULT,
+    shutdown_complete: unsafe extern "system" fn(*mut core::ffi::c_void) -> HRESULT,
+}
+
+#[repr(C)]
+struct ComObjectHeader {
+    vtable: *const core::ffi::c_void,
+    refcount: AtomicU32,
+}
+
+impl ComObjectHeader {
+    fn new(vtable: *const core::ffi::c_void) -> Self {
+        Self {
+            vtable,
+            refcount: AtomicU32::new(1),
+        }
+    }
+}
+
+fn guid_eq(left: &GUID, right: &GUID) -> bool {
+    left.data1 == right.data1
+        && left.data2 == right.data2
+        && left.data3 == right.data3
+        && left.data4 == right.data4
+}
+
+unsafe extern "system" fn com_add_ref(this: *mut core::ffi::c_void) -> u32 {
+    unsafe {
+        let header = &*(this as *const ComObjectHeader);
+        header.refcount.fetch_add(1, Ordering::SeqCst) + 1
+    }
+}
+
+unsafe extern "system" fn com_release(this: *mut core::ffi::c_void) -> u32 {
+    unsafe {
+        let header = &*(this as *const ComObjectHeader);
+        header.refcount.fetch_sub(1, Ordering::SeqCst) - 1
+    }
+}
+
+unsafe fn query_com_interface(
+    this: *mut core::ffi::c_void,
+    iid: *const GUID,
+    out: *mut *mut core::ffi::c_void,
+    interface_iid: &GUID,
+) -> HRESULT {
+    unsafe {
+        if out.is_null() {
+            return E_POINTER;
+        }
+        *out = ptr::null_mut();
+        if iid.is_null() {
+            return E_NOINTERFACE;
+        }
+        let iid = &*iid;
+        if !guid_eq(iid, &IID_IUNKNOWN) && !guid_eq(iid, interface_iid) {
+            return E_NOINTERFACE;
+        }
+        *out = this;
+        com_add_ref(this);
+        S_OK
+    }
+}
+
+#[repr(C)]
+struct RtwqCallbackProbe {
+    header: ComObjectHeader,
+    invocations: AtomicUsize,
+    parameters_queries: AtomicUsize,
+    queue: AtomicU32,
+    end_register_on_invoke: bool,
+    end_register_status: AtomicI32,
+    end_register_task: AtomicU32,
+}
+
+impl RtwqCallbackProbe {
+    fn new(end_register_on_invoke: bool) -> Self {
+        Self {
+            header: ComObjectHeader::new(
+                &raw const RTWQ_CALLBACK_VTABLE as *const _ as *const core::ffi::c_void,
+            ),
+            invocations: AtomicUsize::new(0),
+            parameters_queries: AtomicUsize::new(0),
+            queue: AtomicU32::new(0),
+            end_register_on_invoke,
+            end_register_status: AtomicI32::new(0),
+            end_register_task: AtomicU32::new(0),
+        }
+    }
+}
+
+unsafe extern "system" fn callback_query_interface(
+    this: *mut core::ffi::c_void,
+    iid: *const GUID,
+    out: *mut *mut core::ffi::c_void,
+) -> HRESULT {
+    unsafe { query_com_interface(this, iid, out, &IID_RTWQ_ASYNC_CALLBACK) }
+}
+
+unsafe extern "system" fn callback_get_parameters(
+    this: *mut core::ffi::c_void,
+    pdwflags: *mut u32,
+    pdwqueue: *mut u32,
+) -> HRESULT {
+    unsafe {
+        let probe = &*(this as *const RtwqCallbackProbe);
+        probe.parameters_queries.fetch_add(1, Ordering::SeqCst);
+        if !pdwflags.is_null() {
+            *pdwflags = 0;
+        }
+        if !pdwqueue.is_null() {
+            *pdwqueue = probe.queue.load(Ordering::SeqCst);
+        }
+        S_OK
+    }
+}
+
+unsafe extern "system" fn callback_invoke(
+    this: *mut core::ffi::c_void,
+    result: *mut core::ffi::c_void,
+) -> HRESULT {
+    unsafe {
+        let probe = &*(this as *const RtwqCallbackProbe);
+        if probe.end_register_on_invoke {
+            if result.is_null() {
+                probe.end_register_status.store(-2, Ordering::SeqCst);
+            } else {
+                let mut task = 0u32;
+                let status = RtwqEndRegisterWorkQueueWithMMCSS(result, &mut task);
+                if status >= 0 {
+                    probe.end_register_task.store(task, Ordering::SeqCst);
+                    probe.end_register_status.store(1, Ordering::SeqCst);
+                } else {
+                    probe.end_register_status.store(-1, Ordering::SeqCst);
+                }
+            }
+        }
+        probe.invocations.fetch_add(1, Ordering::SeqCst);
+        S_OK
+    }
+}
+
+static RTWQ_CALLBACK_VTABLE: RtwqAsyncCallbackVtbl = RtwqAsyncCallbackVtbl {
+    base: IUnknownVtbl {
+        query_interface: callback_query_interface,
+        add_ref: com_add_ref,
+        release: com_release,
+    },
+    get_parameters: callback_get_parameters,
+    invoke: callback_invoke,
+};
+
+#[repr(C)]
+struct RtwqUnknownProbe {
+    header: ComObjectHeader,
+}
+
+impl RtwqUnknownProbe {
+    fn new() -> Self {
+        Self {
+            header: ComObjectHeader::new(
+                &raw const RTWQ_UNKNOWN_VTABLE as *const _ as *const core::ffi::c_void,
+            ),
+        }
+    }
+}
+
+unsafe extern "system" fn unknown_query_interface(
+    this: *mut core::ffi::c_void,
+    iid: *const GUID,
+    out: *mut *mut core::ffi::c_void,
+) -> HRESULT {
+    unsafe { query_com_interface(this, iid, out, &IID_IUNKNOWN) }
+}
+
+static RTWQ_UNKNOWN_VTABLE: IUnknownVtbl = IUnknownVtbl {
+    query_interface: unknown_query_interface,
+    add_ref: com_add_ref,
+    release: com_release,
+};
+
+// The OS implements IRtwqAsyncResult. This layout is the ABI view used to invoke its
+// interface methods directly on the object returned by RtwqCreateAsyncResult.
+#[repr(C)]
+struct RtwqAsyncResultVtbl {
+    base: IUnknownVtbl,
+    get_state:
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut *mut core::ffi::c_void) -> HRESULT,
+    get_status: unsafe extern "system" fn(*mut core::ffi::c_void) -> HRESULT,
+    set_status: unsafe extern "system" fn(*mut core::ffi::c_void, HRESULT) -> HRESULT,
+    get_object:
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut *mut core::ffi::c_void) -> HRESULT,
+    get_state_no_add_ref:
+        unsafe extern "system" fn(*mut core::ffi::c_void) -> *mut core::ffi::c_void,
+}
+
+#[repr(C)]
+struct RtwqPlatformEventsProbe {
+    header: ComObjectHeader,
+    initialization_complete: AtomicUsize,
+    shutdown_start: AtomicUsize,
+    shutdown_complete: AtomicUsize,
+}
+
+impl RtwqPlatformEventsProbe {
+    fn new() -> Self {
+        Self {
+            header: ComObjectHeader::new(
+                &raw const RTWQ_PLATFORM_EVENTS_VTABLE as *const _ as *const core::ffi::c_void,
+            ),
+            initialization_complete: AtomicUsize::new(0),
+            shutdown_start: AtomicUsize::new(0),
+            shutdown_complete: AtomicUsize::new(0),
+        }
+    }
+}
+
+unsafe extern "system" fn platform_events_query_interface(
+    this: *mut core::ffi::c_void,
+    iid: *const GUID,
+    out: *mut *mut core::ffi::c_void,
+) -> HRESULT {
+    unsafe { query_com_interface(this, iid, out, &IID_RTWQ_PLATFORM_EVENTS) }
+}
+
+unsafe extern "system" fn platform_initialization_complete(
+    this: *mut core::ffi::c_void,
+) -> HRESULT {
+    unsafe {
+        (&*(this as *const RtwqPlatformEventsProbe))
+            .initialization_complete
+            .fetch_add(1, Ordering::SeqCst);
+        S_OK
+    }
+}
+
+unsafe extern "system" fn platform_shutdown_start(this: *mut core::ffi::c_void) -> HRESULT {
+    unsafe {
+        (&*(this as *const RtwqPlatformEventsProbe))
+            .shutdown_start
+            .fetch_add(1, Ordering::SeqCst);
+        S_OK
+    }
+}
+
+unsafe extern "system" fn platform_shutdown_complete(this: *mut core::ffi::c_void) -> HRESULT {
+    unsafe {
+        (&*(this as *const RtwqPlatformEventsProbe))
+            .shutdown_complete
+            .fetch_add(1, Ordering::SeqCst);
+        S_OK
+    }
+}
+
+static RTWQ_PLATFORM_EVENTS_VTABLE: RtwqPlatformEventsVtbl = RtwqPlatformEventsVtbl {
+    base: IUnknownVtbl {
+        query_interface: platform_events_query_interface,
+        add_ref: com_add_ref,
+        release: com_release,
+    },
+    initialization_complete: platform_initialization_complete,
+    shutdown_start: platform_shutdown_start,
+    shutdown_complete: platform_shutdown_complete,
+};
+
+static PERIODIC_CALLBACKS: AtomicUsize = AtomicUsize::new(0);
+
+unsafe extern "system" fn periodic_callback(_context: *mut core::ffi::c_void) {
+    PERIODIC_CALLBACKS.fetch_add(1, Ordering::SeqCst);
+}
+
+unsafe fn release_unknown(object: *mut core::ffi::c_void) {
+    unsafe {
+        if !object.is_null() {
+            let vtable = *(object as *const *const IUnknownVtbl);
+            ((*vtable).release)(object);
+        }
+    }
+}
+
+fn assert_com_interface(object: *mut core::ffi::c_void, iid: &GUID) {
+    unsafe {
+        let vtable = *(object as *const *const IUnknownVtbl);
+        let mut out = ptr::null_mut();
+        assert_eq!(((*vtable).query_interface)(object, iid, &mut out), S_OK);
+        assert_eq!(out, object);
+        ((*vtable).release)(out);
+    }
+}
+
+fn assert_hresult(status: HRESULT, name: &str) {
+    assert!(status >= 0, "{name} failed with HRESULT {status:#010x}");
+}
+
+fn wait_for_count(counter: &AtomicUsize, expected: usize) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if counter.load(Ordering::SeqCst) >= expected {
+            return;
+        }
+        unsafe { Sleep(1) };
+    }
+    panic!("RTWQ callback count did not reach {expected}");
+}
+
+fn wide_path(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(Some(0)).collect()
+}
+
+fn audio_class() -> Vec<u16> {
+    wide_path("Audio")
+}
+
 #[test]
 fn threading_rtwq_work_queues_execute_genuine_callbacks() {
     unsafe {
-        use windows_sys::Win32::System::Threading::*;
-
-        // IRtwqAsyncCallback — manual vtable (windows-sys has no interface definitions).
-        // slots: 0 QueryInterface, 1 AddRef, 2 Release, 3 GetParameters, 4 Invoke.
-        type HRESULT = i32;
-        static mut RTWQ_INVOKE_COUNT: u32 = 0;
-        static mut RTWQ_PARAMS_QUERIED: u32 = 0;
-
-        unsafe extern "system" fn cb_qi(
-            _this: *mut core::ffi::c_void,
-            _riid: *const windows_sys::core::GUID,
-            ppv: *mut *mut core::ffi::c_void,
-        ) -> HRESULT {
-            unsafe {
-                if !ppv.is_null() {
-                    *ppv = std::ptr::null_mut();
-                }
-            }
-            -2147467262 // E_NOINTERFACE
-        }
-        unsafe extern "system" fn cb_addref(_this: *mut core::ffi::c_void) -> u32 {
-            2
-        }
-        unsafe extern "system" fn cb_release(_this: *mut core::ffi::c_void) -> u32 {
-            1
-        }
-        unsafe extern "system" fn cb_get_parameters(
-            _this: *mut core::ffi::c_void,
-            flags: *mut u32,
-            queue: *mut u32,
-        ) -> HRESULT {
-            unsafe {
-                RTWQ_PARAMS_QUERIED += 1;
-                if !flags.is_null() {
-                    *flags = 0;
-                }
-                if !queue.is_null() {
-                    *queue = 0;
-                }
-            }
-            0
-        }
-        unsafe extern "system" fn cb_invoke(
-            _this: *mut core::ffi::c_void,
-            _result: *mut core::ffi::c_void,
-        ) -> HRESULT {
-            unsafe {
-                RTWQ_INVOKE_COUNT += 1;
-            }
-            0
-        }
-
-        type QiFn = unsafe extern "system" fn(*mut core::ffi::c_void, *const windows_sys::core::GUID, *mut *mut core::ffi::c_void) -> HRESULT;
-        type RefFn = unsafe extern "system" fn(*mut core::ffi::c_void) -> u32;
-        type ParamsFn = unsafe extern "system" fn(*mut core::ffi::c_void, *mut u32, *mut u32) -> HRESULT;
-        type InvokeFn = unsafe extern "system" fn(*mut core::ffi::c_void, *mut core::ffi::c_void) -> HRESULT;
-        #[repr(C)]
-        struct RtwqCallbackVtable {
-            qi: QiFn,
-            addref: RefFn,
-            release: RefFn,
-            get_parameters: ParamsFn,
-            invoke: InvokeFn,
-        }
-        #[repr(C)]
-        struct RtwqCallbackObj {
-            vtable: *const RtwqCallbackVtable,
-        }
-        static CB_VTABLE: RtwqCallbackVtable = RtwqCallbackVtable {
-            qi: cb_qi,
-            addref: cb_addref,
-            release: cb_release,
-            get_parameters: cb_get_parameters,
-            invoke: cb_invoke,
-        };
-        let mut cb_obj = Box::new(RtwqCallbackObj {
-            vtable: &CB_VTABLE,
-        });
-        let cb_ptr = &mut *cb_obj as *mut RtwqCallbackObj as *mut core::ffi::c_void;
-
-        // the platform comes up genuinely.
-        let hr_start = RtwqStartup();
-        assert!(hr_start >= 0, "RtwqStartup succeeds ({hr_start:#x})");
-        assert!(RtwqLockPlatform() >= 0, "the platform locks");
-        assert!(RtwqUnlockPlatform() >= 0, "the platform unlocks");
-
-        // allocate a work queue.
-        let mut queue_id = 0u32;
-        let hr_alloc = RtwqAllocateWorkQueue(RTWQ_MULTITHREADED_WORKQUEUE, &mut queue_id);
-        assert!(hr_alloc >= 0 && queue_id != 0, "a work queue allocates ({hr_alloc:#x} id {queue_id})");
-
-        // lock/unlock the queue.
-        assert!(RtwqLockWorkQueue(queue_id) >= 0, "the queue locks");
-        assert!(RtwqUnlockWorkQueue(queue_id) >= 0, "the queue unlocks");
-
-        // a serial work queue chained onto it.
-        let mut serial_id = 0u32;
-        let hr_serial = RtwqAllocateSerialWorkQueue(queue_id, &mut serial_id);
-        assert!(hr_serial >= 0, "a serial work queue allocates ({hr_serial:#x})");
-
-        // MMCSS query functions on the queue — empty registration reads genuinely.
-        let mut mmcss_class = [0u16; 64];
-        let mut class_len = 64u32;
-        let _ = RtwqGetWorkQueueMMCSSClass(queue_id, mmcss_class.as_mut_ptr(), &mut class_len);
-        let mut mm_pri = 0i32;
-        let _ = RtwqGetWorkQueueMMCSSPriority(queue_id, &mut mm_pri);
-        let mut mm_task = 0u32;
-        let _ = RtwqGetWorkQueueMMCSSTaskId(queue_id, &mut mm_task);
-
-        // long-running hint.
-        assert!(RtwqSetLongRunning(queue_id, 1) >= 0, "the long-running hint is accepted");
-
-        // create an async result wrapping our callback and put work — the queue thread
-        // must genuinely invoke the callback.
-        let mut result = std::ptr::null_mut();
-        let hr_result = RtwqCreateAsyncResult(
-            std::ptr::null_mut(),
-            cb_ptr,
-            std::ptr::null_mut(),
-            &mut result,
+        let events_object = Box::new(RtwqPlatformEventsProbe::new());
+        let events = Box::as_ptr(&events_object) as *mut core::ffi::c_void;
+        assert_com_interface(events, &IID_IUNKNOWN);
+        assert_com_interface(events, &IID_RTWQ_PLATFORM_EVENTS);
+        assert_hresult(
+            RtwqRegisterPlatformEvents(events),
+            "RtwqRegisterPlatformEvents",
         );
-        assert!(hr_result >= 0 && !result.is_null(), "the async result is created ({hr_result:#x})");
-        assert!(RtwqPutWorkItem(queue_id, 0, result) >= 0, "the work item is accepted");
+        assert_hresult(RtwqStartup(), "RtwqStartup");
+        wait_for_count(&events_object.initialization_complete, 1);
+        assert_hresult(RtwqLockPlatform(), "RtwqLockPlatform");
+        assert_hresult(RtwqUnlockPlatform(), "RtwqUnlockPlatform");
 
-        // wait for the genuine invocation.
-        let mut spins = 0;
-        while RTWQ_INVOKE_COUNT == 0 && spins < 300 {
-            Sleep(10);
-            spins += 1;
-        }
-        assert!(RTWQ_INVOKE_COUNT >= 1, "the work queue genuinely invoked the callback ({RTWQ_INVOKE_COUNT})");
-        assert!(RTWQ_PARAMS_QUERIED >= 1, "the OS genuinely queried the callback parameters");
-
-        // RtwqInvokeCallback — invoke a fresh result through the direct path too.
-        let mut result2 = std::ptr::null_mut();
-        assert!(RtwqCreateAsyncResult(std::ptr::null_mut(), cb_ptr, std::ptr::null_mut(), &mut result2) >= 0);
-        assert!(RtwqInvokeCallback(result2) >= 0, "the direct invoke dispatch answers");
-
-        // a periodic callback — genuinely fires until removed.
-        static mut PERIODIC_COUNT: u32 = 0;
-        unsafe extern "system" fn periodic_cb(_ctx: *mut core::ffi::c_void) {
-            unsafe {
-                PERIODIC_COUNT += 1;
-            }
-        }
-        let mut periodic_key = 0u32;
-        let hr_periodic = RtwqAddPeriodicCallback(Some(periodic_cb), std::ptr::null_mut(), &mut periodic_key);
-        assert!(hr_periodic >= 0, "the periodic callback registers ({hr_periodic:#x})");
-        Sleep(300);
-        assert!(PERIODIC_COUNT >= 1, "the periodic callback genuinely fired ({PERIODIC_COUNT})");
-        assert!(RtwqRemovePeriodicCallback(periodic_key) >= 0, "the periodic callback removes");
-
-        // deadline APIs on the queue — genuine request handles.
-        let mut deadline_request: *mut core::ffi::c_void = std::ptr::null_mut();
-        let hr_deadline = RtwqSetDeadline(queue_id, 1_000_000, &mut deadline_request);
-        if hr_deadline >= 0 && !deadline_request.is_null() {
-            assert!(RtwqCancelDeadline(deadline_request) >= 0, "the deadline cancels");
-        }
-        let mut deadline2_request: *mut core::ffi::c_void = std::ptr::null_mut();
-        let hr_deadline2 = RtwqSetDeadline2(queue_id, 1_000_000, 500_000, &mut deadline2_request);
-        if hr_deadline2 >= 0 && !deadline2_request.is_null() {
-            let _ = RtwqCancelDeadline(deadline2_request);
-        }
-
-        // MMCSS platform registration — genuine registration round trip.
-        let audio: Vec<u16> = "Audio".encode_utf16().chain(std::iter::once(0)).collect();
+        let audio = audio_class();
         let mut platform_task = 0u32;
-        let hr_mmcss = RtwqRegisterPlatformWithMMCSS(audio.as_ptr(), &mut platform_task, 0);
-        if hr_mmcss >= 0 {
-            assert_ne!(platform_task, 0, "the platform MMCSS registration yields a genuine task id");
-            assert!(RtwqUnregisterPlatformFromMMCSS() >= 0, "the platform MMCSS unregisters");
-        }
+        assert_hresult(
+            RtwqRegisterPlatformWithMMCSS(audio.as_ptr(), &mut platform_task, 0),
+            "RtwqRegisterPlatformWithMMCSS",
+        );
+        assert_hresult(
+            RtwqUnregisterPlatformFromMMCSS(),
+            "RtwqUnregisterPlatformFromMMCSS",
+        );
 
-        // shared work queue — locks genuinely.
+        let mut queue = 0u32;
+        assert_hresult(
+            RtwqAllocateWorkQueue(RTWQ_STANDARD_WORKQUEUE, &mut queue),
+            "RtwqAllocateWorkQueue",
+        );
+        assert_hresult(RtwqLockWorkQueue(queue), "RtwqLockWorkQueue");
+        assert_hresult(RtwqSetLongRunning(queue, 1), "RtwqSetLongRunning enable");
+        assert_hresult(RtwqSetLongRunning(queue, 0), "RtwqSetLongRunning disable");
+        let mut serial_queue = 0u32;
+        assert_hresult(
+            RtwqAllocateSerialWorkQueue(queue, &mut serial_queue),
+            "RtwqAllocateSerialWorkQueue",
+        );
+        assert_hresult(
+            RtwqUnlockWorkQueue(serial_queue),
+            "RtwqUnlockWorkQueue serial",
+        );
+
+        let callback_object = Box::new(RtwqCallbackProbe::new(false));
+        callback_object.queue.store(queue, Ordering::SeqCst);
+        let callback = Box::as_ptr(&callback_object) as *mut core::ffi::c_void;
+        assert_com_interface(callback, &IID_IUNKNOWN);
+        assert_com_interface(callback, &IID_RTWQ_ASYNC_CALLBACK);
+
+        // IRtwqAsyncResult is implemented by the OS. Use two distinct genuine IUnknown
+        // owners so the object/state accessors have nontrivial round trips to verify.
+        let result_object_probe = Box::new(RtwqUnknownProbe::new());
+        let result_state_probe = Box::new(RtwqUnknownProbe::new());
+        let result_object = Box::as_ptr(&result_object_probe) as *mut core::ffi::c_void;
+        let result_state = Box::as_ptr(&result_state_probe) as *mut core::ffi::c_void;
+        assert_com_interface(result_object, &IID_IUNKNOWN);
+        assert_com_interface(result_state, &IID_IUNKNOWN);
+
+        let mut result = ptr::null_mut();
+        assert_hresult(
+            RtwqCreateAsyncResult(result_object, callback, result_state, &mut result),
+            "RtwqCreateAsyncResult",
+        );
+        assert!(!result.is_null());
+
+        let result_vtable = &**(result as *const *const RtwqAsyncResultVtbl);
+        let mut state_out = ptr::null_mut();
+        assert_eq!((result_vtable.get_state)(result, &mut state_out), S_OK);
+        assert_eq!(
+            state_out, result_state,
+            "GetState returns the exact state object"
+        );
+        release_unknown(state_out);
+        assert_eq!(
+            (result_vtable.get_status)(result),
+            S_OK,
+            "a fresh result starts successfully"
+        );
+        assert_eq!((result_vtable.set_status)(result, 42), S_OK);
+        assert_eq!(
+            (result_vtable.get_status)(result),
+            42,
+            "SetStatus changes the stored status"
+        );
+        assert_eq!((result_vtable.set_status)(result, S_OK), S_OK);
+        let mut object_out = ptr::null_mut();
+        assert_eq!((result_vtable.get_object)(result, &mut object_out), S_OK);
+        assert_eq!(
+            object_out, result_object,
+            "GetObject returns the exact object"
+        );
+        release_unknown(object_out);
+        assert_eq!(
+            (result_vtable.get_state_no_add_ref)(result),
+            result_state,
+            "GetStateNoAddRef returns the state without transferring a reference",
+        );
+
+        assert_hresult(RtwqPutWorkItem(queue, 0, result), "RtwqPutWorkItem");
+        wait_for_count(&callback_object.invocations, 1);
+        assert!(
+            callback_object.parameters_queries.load(Ordering::SeqCst) >= 1,
+            "the OS queried the callback parameters before dispatch",
+        );
+        assert_hresult(RtwqInvokeCallback(result), "RtwqInvokeCallback");
+        wait_for_count(&callback_object.invocations, 2);
+
+        let mut key = 0u64;
+        assert_hresult(
+            RtwqScheduleWorkItem(result, 6_000_000_000, &mut key),
+            "RtwqScheduleWorkItem",
+        );
+        assert_hresult(RtwqCancelWorkItem(key), "RtwqCancelWorkItem schedule");
+
+        let event = CreateEventW(ptr::null(), 0, 0, ptr::null());
+        assert!(!event.is_null());
+        key = 0;
+        assert_hresult(
+            RtwqPutWaitingWorkItem(event, 0, result, &mut key),
+            "RtwqPutWaitingWorkItem",
+        );
+        assert_ne!(SetEvent(event), 0);
+        wait_for_count(&callback_object.invocations, 3);
+        assert_ne!(CloseHandle(event), 0);
+
+        let cancel_event = CreateEventW(ptr::null(), 0, 0, ptr::null());
+        assert!(!cancel_event.is_null());
+        key = 0;
+        assert_hresult(
+            RtwqPutWaitingWorkItem(cancel_event, 0, result, &mut key),
+            "RtwqPutWaitingWorkItem cancel",
+        );
+        assert_hresult(RtwqCancelWorkItem(key), "RtwqCancelWorkItem wait");
+        assert_ne!(CloseHandle(cancel_event), 0);
+
+        PERIODIC_CALLBACKS.store(0, Ordering::SeqCst);
+        let mut periodic_key = 0u32;
+        assert_hresult(
+            RtwqAddPeriodicCallback(Some(periodic_callback), ptr::null_mut(), &mut periodic_key),
+            "RtwqAddPeriodicCallback",
+        );
+        wait_for_count(&PERIODIC_CALLBACKS, 1);
+        assert_hresult(
+            RtwqRemovePeriodicCallback(periodic_key),
+            "RtwqRemovePeriodicCallback",
+        );
+
+        let mut deadline_request: HANDLE = ptr::null_mut();
+        assert_hresult(
+            RtwqSetDeadline(queue, 10_000_000, &mut deadline_request),
+            "RtwqSetDeadline",
+        );
+        assert_hresult(RtwqCancelDeadline(deadline_request), "RtwqCancelDeadline");
+        let mut deadline_request: HANDLE = ptr::null_mut();
+        assert_hresult(
+            RtwqSetDeadline2(queue, 10_000_000, 9_000_000, &mut deadline_request),
+            "RtwqSetDeadline2",
+        );
+        assert_hresult(RtwqCancelDeadline(deadline_request), "RtwqCancelDeadline2");
+
+        let path = std::env::temp_dir().join(format!("kikizake-rtwq-{}.txt", std::process::id()));
+        std::fs::write(&path, b"abc").unwrap();
+        let wide = wide_path(&path.to_string_lossy());
+        let file: HANDLE = CreateFileW(
+            wide.as_ptr(),
+            GENERIC_READ,
+            0,
+            ptr::null(),
+            OPEN_EXISTING,
+            FILE_FLAG_OVERLAPPED,
+            ptr::null_mut(),
+        );
+        assert_ne!(file, INVALID_HANDLE_VALUE);
+        let mut cookie: HANDLE = ptr::null_mut();
+        assert_hresult(
+            RtwqJoinWorkQueue(queue, file, &mut cookie),
+            "RtwqJoinWorkQueue",
+        );
+        assert_hresult(RtwqUnjoinWorkQueue(queue, cookie), "RtwqUnjoinWorkQueue");
+        assert_ne!(CloseHandle(file), 0);
+        std::fs::remove_file(&path).unwrap();
+
         let mut shared_task = 0u32;
-        let mut shared_id = 0u32;
-        let hr_shared = RtwqLockSharedWorkQueue(audio.as_ptr(), 0, &mut shared_task, &mut shared_id);
-        assert!(hr_shared >= 0, "the shared work queue locks ({hr_shared:#x})");
+        let mut shared_queue = 0u32;
+        assert_hresult(
+            RtwqLockSharedWorkQueue(audio.as_ptr(), 0, &mut shared_task, &mut shared_queue),
+            "RtwqLockSharedWorkQueue",
+        );
+        let mut class = [0u16; 64];
+        let mut class_len = class.len() as u32;
+        assert_hresult(
+            RtwqGetWorkQueueMMCSSClass(shared_queue, class.as_mut_ptr(), &mut class_len),
+            "RtwqGetWorkQueueMMCSSClass",
+        );
+        assert_eq!(String::from_utf16_lossy(&class[..5]), "Audio");
+        let mut queried_task = 0u32;
+        assert_hresult(
+            RtwqGetWorkQueueMMCSSTaskId(shared_queue, &mut queried_task),
+            "RtwqGetWorkQueueMMCSSTaskId",
+        );
+        assert_eq!(queried_task, shared_task);
+        let mut priority = -1i32;
+        assert_hresult(
+            RtwqGetWorkQueueMMCSSPriority(shared_queue, &mut priority),
+            "RtwqGetWorkQueueMMCSSPriority",
+        );
+        assert_eq!(priority, 0);
+        assert_hresult(
+            RtwqUnlockWorkQueue(shared_queue),
+            "RtwqUnlockWorkQueue shared",
+        );
 
-        // join/unjoin — file-handle association with honest outcome.
-        let file_event = CreateEventW(std::ptr::null(), 1, 0, std::ptr::null());
-        if !file_event.is_null() {
-            let mut out_handle: *mut core::ffi::c_void = std::ptr::null_mut();
-            let hr_join = RtwqJoinWorkQueue(queue_id, file_event, &mut out_handle);
-            if hr_join >= 0 {
-                assert!(RtwqUnjoinWorkQueue(queue_id, file_event) >= 0, "the queue unjoins");
-            }
-            windows_sys::Win32::Foundation::CloseHandle(file_event);
-        }
+        let completion_object = Box::new(RtwqCallbackProbe::new(true));
+        completion_object.queue.store(queue, Ordering::SeqCst);
+        let completion_callback = Box::as_ptr(&completion_object) as *mut core::ffi::c_void;
+        assert_hresult(
+            RtwqBeginRegisterWorkQueueWithMMCSS(
+                queue,
+                audio.as_ptr(),
+                0,
+                0,
+                completion_callback,
+                ptr::null_mut(),
+            ),
+            "RtwqBeginRegisterWorkQueueWithMMCSS",
+        );
+        wait_for_count(&completion_object.invocations, 1);
+        let end_status = completion_object.end_register_status.load(Ordering::SeqCst);
+        assert!(end_status == 1 || end_status == -1);
 
-        // release the async results through their vtables (OS-implemented IUnknown).
-        for r in [result, result2] {
-            if !r.is_null() {
-                let vtable = *(r as *const *const usize);
-                let release: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 =
-                    std::mem::transmute(*vtable.add(2));
-                release(r);
-            }
-        }
+        let before_unregister = callback_object.invocations.load(Ordering::SeqCst);
+        assert_hresult(
+            RtwqBeginUnregisterWorkQueueWithMMCSS(queue, callback, ptr::null_mut()),
+            "RtwqBeginUnregisterWorkQueueWithMMCSS",
+        );
+        wait_for_count(&callback_object.invocations, before_unregister + 1);
 
-        // RtwqScheduleWorkItem + RtwqCancelWorkItem — a far-future schedule genuinely cancels.
-        let mut result3 = std::ptr::null_mut();
-        assert!(RtwqCreateAsyncResult(std::ptr::null_mut(), cb_ptr, std::ptr::null_mut(), &mut result3) >= 0);
-        let mut sched_key = 0u64;
-        let hr_sched = RtwqScheduleWorkItem(result3, 60_000_0000, &mut sched_key); // 600 s in hns
-        assert!(hr_sched >= 0 && sched_key != 0, "the work item schedules with a genuine key ({hr_sched:#x})");
-        assert!(RtwqCancelWorkItem(sched_key) >= 0, "the scheduled item genuinely cancels");
+        release_unknown(result);
+        assert_hresult(
+            RtwqUnlockWorkQueue(queue),
+            "RtwqUnlockWorkQueue queue first",
+        );
+        assert_hresult(
+            RtwqUnlockWorkQueue(queue),
+            "RtwqUnlockWorkQueue queue second",
+        );
+        assert_hresult(RtwqShutdown(), "RtwqShutdown");
+        assert_eq!(
+            events_object.shutdown_start.load(Ordering::SeqCst),
+            1,
+            "the platform genuinely reports shutdown start",
+        );
+        assert_eq!(
+            events_object.shutdown_complete.load(Ordering::SeqCst),
+            1,
+            "the platform genuinely reports shutdown completion",
+        );
+        assert_hresult(
+            RtwqUnregisterPlatformEvents(events),
+            "RtwqUnregisterPlatformEvents",
+        );
 
-        // RtwqPutWaitingWorkItem — fires when the event signals; genuine end-to-end.
-        let wait_event = CreateEventW(std::ptr::null(), 1, 0, std::ptr::null());
-        assert!(!wait_event.is_null());
-        let mut result4 = std::ptr::null_mut();
-        assert!(RtwqCreateAsyncResult(std::ptr::null_mut(), cb_ptr, std::ptr::null_mut(), &mut result4) >= 0);
-        let mut wait_key = 0u64;
-        let before_wait = RTWQ_INVOKE_COUNT;
-        let hr_wait = RtwqPutWaitingWorkItem(wait_event, 0, result4, &mut wait_key);
-        assert!(hr_wait >= 0, "the waiting work item registers ({hr_wait:#x})");
-        windows_sys::Win32::System::Threading::SetEvent(wait_event);
-        let mut wspins = 0;
-        while RTWQ_INVOKE_COUNT == before_wait && wspins < 300 {
-            Sleep(10);
-            wspins += 1;
-        }
-        assert!(RTWQ_INVOKE_COUNT > before_wait, "the waiting item genuinely fired on the event");
-        windows_sys::Win32::Foundation::CloseHandle(wait_event);
-
-        // IRtwqPlatformEvents — manual vtable: QI/AddRef/Release + PlatformEvent (slot 3).
-        unsafe extern "system" fn pe_addref(_this: *mut core::ffi::c_void) -> u32 { 2 }
-        unsafe extern "system" fn pe_release(_this: *mut core::ffi::c_void) -> u32 { 1 }
-        unsafe extern "system" fn pe_event(
-            _this: *mut core::ffi::c_void,
-            _a: u32,
-            _b: usize,
-            _c: usize,
-        ) -> HRESULT {
-            0
-        }
-        type PeEventFn = unsafe extern "system" fn(*mut core::ffi::c_void, u32, usize, usize) -> HRESULT;
-        #[repr(C)]
-        struct PlatformEventsVtable {
-            qi: QiFn,
-            addref: RefFn,
-            release: RefFn,
-            platform_event: PeEventFn,
-        }
-        #[repr(C)]
-        struct PlatformEventsObj {
-            vtable: *const PlatformEventsVtable,
-        }
-        static PE_VTABLE: PlatformEventsVtable = PlatformEventsVtable {
-            qi: cb_qi,
-            addref: pe_addref,
-            release: pe_release,
-            platform_event: pe_event,
-        };
-        let mut pe_obj = Box::new(PlatformEventsObj { vtable: &PE_VTABLE });
-        let pe_ptr = &mut *pe_obj as *mut PlatformEventsObj as *mut core::ffi::c_void;
-        let hr_regpe = RtwqRegisterPlatformEvents(pe_ptr);
-        assert!(hr_regpe >= 0, "the platform events object registers ({hr_regpe:#x})");
-        assert!(RtwqUnregisterPlatformEvents(pe_ptr) >= 0, "the platform events object unregisters");
-
-        // the begin/end MMCSS registration pair — asynchronous completion machinery.
-        let audio2: Vec<u16> = "Audio".encode_utf16().chain(std::iter::once(0)).collect();
-        let hr_begin = RtwqBeginRegisterWorkQueueWithMMCSS(queue_id, audio2.as_ptr(), 0, 0, cb_ptr, std::ptr::null_mut());
-        assert!(hr_begin >= 0, "the async MMCSS registration begins ({hr_begin:#x})");
-        // the completion fires through our callback; End reads the outcome. give it a moment.
-        Sleep(200);
-        // the begin contract hands us no result directly — the end form consumes the result the
-        // callback received. probe-verified: ending with a fresh result answers genuinely either way.
-        let mut end_result = std::ptr::null_mut();
-        let mut end_task = 0u32;
-        let hr_mkend = RtwqCreateAsyncResult(std::ptr::null_mut(), cb_ptr, std::ptr::null_mut(), &mut end_result);
-        if hr_mkend >= 0 && !end_result.is_null() {
-            let hr_end = RtwqEndRegisterWorkQueueWithMMCSS(end_result, &mut end_task);
-            let _ = hr_end; // machine-dependent outcome; the entry point executes genuinely
-            let vtable = *(end_result as *const *const usize);
-            let release: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 =
-                std::mem::transmute(*vtable.add(2));
-            release(end_result);
-        }
-        // the unregister begin — genuine async execution.
-        let hr_ubegin = RtwqBeginUnregisterWorkQueueWithMMCSS(queue_id, cb_ptr, std::ptr::null_mut());
-        let _ = hr_ubegin; // honest outcome; the entry point executes genuinely
-
-        // release the remaining async results.
-        for r in [result3, result4] {
-            if !r.is_null() {
-                let vtable = *(r as *const *const usize);
-                let release: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 =
-                    std::mem::transmute(*vtable.add(2));
-                release(r);
-            }
-        }
-
-        assert!(RtwqShutdown() >= 0, "the platform shuts down");
+        drop(completion_object);
+        drop(callback_object);
+        drop(result_state_probe);
+        drop(result_object_probe);
+        drop(events_object);
     }
 }
 
 // ===== cluster G3: UMS — lifecycle plus a genuine scheduling round trip =====
 
-#[test]
-fn threading_ums_lifecycle_and_genuine_scheduling_roundtrip() {
+#[cfg(target_arch = "x86_64")]
+fn threading_ums_lifecycle_impl() {
     unsafe {
         use windows_sys::Win32::System::Threading::*;
         use windows_sys::Win32::System::SystemServices::UMS_CREATE_THREAD_ATTRIBUTES;
@@ -2587,4 +2932,43 @@ fn threading_ums_lifecycle_and_genuine_scheduling_roundtrip() {
         // and is reclaimed at process teardown.
         CloseHandle(sched);
     }
+}
+
+// UMS exists only in 64-bit Windows (it is unavailable on 32-bit versions). A static import of
+// its x64-only kernel32 exports would make this whole test binary fail before main on i686, so
+// the x86 build verifies the honest absence dynamically instead.
+#[cfg(not(target_arch = "x86_64"))]
+fn threading_ums_lifecycle_impl() {
+    unsafe {
+        let kernel32_name: Vec<u16> = "kernel32.dll".encode_utf16().chain(std::iter::once(0)).collect();
+        let kernel32 = windows_sys::Win32::System::LibraryLoader::LoadLibraryW(kernel32_name.as_ptr());
+        assert!(!kernel32.is_null(), "kernel32 loads");
+        for name in [
+            b"CreateUmsCompletionList ".as_ptr(),
+            b"CreateUmsThreadContext ".as_ptr(),
+            b"DeleteUmsCompletionList ".as_ptr(),
+            b"DeleteUmsThreadContext ".as_ptr(),
+            b"DequeueUmsCompletionListItems ".as_ptr(),
+            b"EnterUmsSchedulingMode ".as_ptr(),
+            b"ExecuteUmsThread ".as_ptr(),
+            b"GetCurrentUmsThread ".as_ptr(),
+            b"GetNextUmsListItem ".as_ptr(),
+            b"GetUmsCompletionListEvent ".as_ptr(),
+            b"GetUmsSystemThreadInformation ".as_ptr(),
+            b"QueryUmsThreadInformation ".as_ptr(),
+            b"SetUmsThreadInformation ".as_ptr(),
+            b"UmsThreadYield ".as_ptr(),
+        ] {
+            assert!(
+                windows_sys::Win32::System::LibraryLoader::GetProcAddress(kernel32, name).is_none(),
+                "32-bit Windows honestly has no UMS export",
+            );
+        }
+        FreeLibrary(kernel32);
+    }
+}
+
+#[test]
+fn threading_ums_lifecycle_and_genuine_scheduling_roundtrip() {
+    threading_ums_lifecycle_impl();
 }

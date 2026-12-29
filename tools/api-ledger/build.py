@@ -1776,7 +1776,11 @@ NATIVE_API_TESTS = {
             SetThreadAffinityMask SetThreadGroupAffinity SetThreadIdealProcessor SetThreadIdealProcessorEx
         """,
         "threading_rtwq_work_queues_execute_genuine_callbacks": """
-            CreateEventW RtwqAddPeriodicCallback RtwqAllocateSerialWorkQueue RtwqAllocateWorkQueue
+            CreateEventW IRtwqAsyncCallback_GetParameters IRtwqAsyncCallback_Invoke
+            IRtwqAsyncResult_GetObject IRtwqAsyncResult_GetState IRtwqAsyncResult_GetStateNoAddRef
+            IRtwqAsyncResult_GetStatus IRtwqAsyncResult_SetStatus IRtwqPlatformEvents_InitializationComplete
+            IRtwqPlatformEvents_ShutdownComplete IRtwqPlatformEvents_ShutdownStart
+            RtwqAddPeriodicCallback RtwqAllocateSerialWorkQueue RtwqAllocateWorkQueue
             RtwqBeginRegisterWorkQueueWithMMCSS RtwqBeginUnregisterWorkQueueWithMMCSS RtwqCancelDeadline
             RtwqCancelWorkItem RtwqCreateAsyncResult RtwqEndRegisterWorkQueueWithMMCSS
             RtwqGetWorkQueueMMCSSClass RtwqGetWorkQueueMMCSSPriority RtwqGetWorkQueueMMCSSTaskId
