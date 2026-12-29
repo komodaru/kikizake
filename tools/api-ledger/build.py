@@ -8015,6 +8015,50 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             PstMapCertificate
         """,
     },
+    "tests/windows_com_api.rs": {
+        "com_build_version_census_positive": """
+            CoBuildVersion
+        """,
+        "com_clsid_lookup_positive": """
+            CLSIDFromProgID
+        """,
+        "com_device_catalog_absent_machine_truth": """
+            CoRegisterDeviceCatalog CoRevokeDeviceCatalog
+        """,
+        "com_shape_child": """
+            CoCreateInstanceEx CoCreateInstanceFromApp CoDecrementMTAUsage CoFreeAllLibraries
+            CoFreeUnusedLibraries CoGetClassObject CoGetMalloc CoGetObjectContext CoIncrementMTAUsage
+            CoRegisterChannelHook CoSwitchCallContext CoUninitialize CoWaitForMultipleObjects
+            CreateFileMoniker CreateGenericComposite CreateStdProgressIndicator MonikerCommonPrefixWith
+            MonikerRelativePathTo
+        """,
+        "com_validation_surface_exact": """
+            BindMoniker CLSIDFromProgIDEx CLSIDFromString CoAllowSetForegroundWindow
+            CoAllowUnmarshalerCLSID CoCancelCall CoCopyProxy CoCreateFreeThreadedMarshaler CoCreateGuid
+            CoCreateInstance CoDisableCallCancellation CoDisconnectContext CoDisconnectObject
+            CoFileTimeNow CoGetApartmentType CoGetCallContext CoGetCallerTID CoGetCancelObject
+            CoGetContextToken CoGetCurrentLogicalThreadId CoGetCurrentProcess CoGetObject CoGetPSClsid
+            CoGetSystemSecurityPermissions CoGetTreatAsClass CoImpersonateClient CoInitializeSecurity
+            CoInstall CoInvalidateRemoteMachineBindings CoLockObjectExternal
+            CoQueryAuthenticationServices CoQueryClientBlanket CoQueryProxyBlanket
+            CoRegisterActivationFilter CoRegisterClassObject CoRegisterInitializeSpy CoRegisterMallocSpy
+            CoRegisterPSClsid CoRegisterSurrogate CoRevertToSelf CoRevokeClassObject
+            CoRevokeInitializeSpy CoRevokeMallocSpy CoSetProxyBlanket CoTaskMemAlloc CoTaskMemRealloc
+            CoTestCancel CoTreatAsClass CoWaitForMultipleHandles CreateAntiMoniker CreateBindCtx
+            CreateClassMoniker CreateDataAdviseHolder CreateDataCache CreateIUriBuilder
+            CreateItemMoniker CreateObjrefMoniker CreatePointerMoniker CreateUri
+            CreateUriFromMultiByteString CreateUriWithFragment GetClassFile GetErrorInfo
+            GetRunningObjectTable IIDFromString MkParseDisplayName ProgIDFromCLSID StringFromCLSID
+            StringFromIID
+        """,
+        "com_validation_surface_positional": """
+            CoAddRefServerProcess CoDosDateTimeToFileTime CoEnableCallCancellation
+            CoFileTimeToDosDateTime CoFreeLibrary CoFreeUnusedLibrariesEx CoInitialize CoInitializeEx
+            CoIsHandlerConnected CoIsOle1Class CoLoadLibrary CoReleaseServerProcess CoResumeClassObjects
+            CoSetCancelObject CoSuspendClassObjects CoTaskMemFree DcomChannelSetHResult SetErrorInfo
+            StringFromGUID2
+        """,
+    },
     "tests/windows_comm_api.rs": {
         "comm_crash_child": """
             GetCommProperties GetCommState SetCommConfig SetCommTimeouts
