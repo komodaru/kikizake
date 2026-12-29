@@ -1358,6 +1358,33 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WTHelperCertIsSelfSigned WinVerifyTrust WinVerifyTrustEx
         """,
     },
+    "tests/windows_wnet_api.rs": {
+        "wnet_enum_lifecycle_positive": """
+            WNetCloseEnum WNetEnumResourceW WNetOpenEnumW
+        """,
+        "wnet_shape_child": """
+            NPAddConnection4 NPCancelConnection2 NPGetConnection3 WNetGetLastErrorA WNetGetLastErrorW
+        """,
+        "wnet_validation_surface_exact": """
+            MultinetGetConnectionPerformanceA MultinetGetConnectionPerformanceW NPAddConnection
+            NPAddConnection3 NPCancelConnection NPEnumResource NPFormatNetworkName NPGetConnection
+            NPGetConnectionPerformance NPGetPersistentUseOptionsForConnection NPGetResourceInformation
+            NPGetResourceParent NPGetUniversalName NPGetUser NPOpenEnum WNetAddConnection2A
+            WNetAddConnection2W WNetAddConnection3A WNetAddConnection3W WNetAddConnection4A
+            WNetAddConnection4W WNetAddConnectionA WNetAddConnectionW WNetCancelConnection2A
+            WNetCancelConnection2W WNetCancelConnectionA WNetCancelConnectionW WNetConnectionDialog
+            WNetConnectionDialog1A WNetConnectionDialog1W WNetDisconnectDialog WNetDisconnectDialog1A
+            WNetDisconnectDialog1W WNetEnumResourceA WNetGetConnectionA WNetGetConnectionW
+            WNetGetNetworkInformationA WNetGetNetworkInformationW WNetGetProviderNameA
+            WNetGetProviderNameW WNetGetResourceInformationA WNetGetResourceInformationW
+            WNetGetResourceParentA WNetGetResourceParentW WNetGetUniversalNameA WNetGetUniversalNameW
+            WNetGetUserA WNetGetUserW WNetOpenEnumA WNetUseConnection4A WNetUseConnection4W
+            WNetUseConnectionA WNetUseConnectionW
+        """,
+        "wnet_zero_outcome_surface_positional": """
+            NPCloseEnum NPGetCaps WNetSetLastErrorA WNetSetLastErrorW
+        """,
+    },
     "tests/windows_wsd_api.rs": {
         "wsd_shape_child": """
             WSDCreateDiscoveryProvider WSDCreateDiscoveryProvider2
