@@ -3484,6 +3484,31 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             UnregisterGPNotification
         """,
     },
+    "tests/windows_httpserver_api.rs": {
+        "hs_initialize_terminate_positive": """
+            HttpInitialize HttpTerminate
+        """,
+        "hs_shape_child": """
+            HttpSendHttpResponse
+        """,
+        "hs_validation_surface_exact": """
+            HttpAddFragmentToCache HttpAddUrl HttpAddUrlToUrlGroup HttpCancelHttpRequest
+            HttpCloseRequestQueue HttpCloseServerSession HttpCloseUrlGroup HttpCreateHttpHandle
+            HttpCreateRequestQueue HttpCreateServerSession HttpCreateUrlGroup HttpDeclarePush
+            HttpDelegateRequestEx HttpDeleteServiceConfiguration HttpFindUrlGroupId
+            HttpFlushResponseCache HttpGetExtension HttpPrepareUrl HttpQueryRequestQueueProperty
+            HttpQueryServerSessionProperty HttpQueryServiceConfiguration HttpQueryUrlGroupProperty
+            HttpReadFragmentFromCache HttpReceiveClientCertificate HttpReceiveHttpRequest
+            HttpReceiveRequestEntityBody HttpRemoveUrl HttpRemoveUrlFromUrlGroup
+            HttpSendResponseEntityBody HttpSetRequestProperty HttpSetRequestQueueProperty
+            HttpSetServerSessionProperty HttpSetServiceConfiguration HttpSetUrlGroupProperty
+            HttpShutdownRequestQueue HttpUpdateServiceConfiguration HttpWaitForDemandStart
+            HttpWaitForDisconnect HttpWaitForDisconnectEx
+        """,
+        "hs_validation_surface_positional": """
+            HttpIsFeatureSupported
+        """,
+    },
     "tests/windows_hv_api.rs": {
         "hv_hostabsent_census_coverage": """
             ApplyGuestMemoryFix ApplyPendingSavedStateFileReplayLog CallStackUnwind
