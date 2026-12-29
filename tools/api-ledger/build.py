@@ -4326,6 +4326,34 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CreateDecompressor QueryDecompressorInformation SetDecompressorInformation CloseDecompressor
         """,
     },
+    "tests/windows_dde_api.rs": {
+        "atom_lifecycle_positive": """
+            AddAtomW DeleteAtom FindAtomW
+        """,
+        "clipboard_census_positive": """
+            CountClipboardFormats GetClipboardSequenceNumber GetPriorityClipboardFormat
+        """,
+        "dde_shape_child": """
+            DdeInitializeA DdeInitializeW
+        """,
+        "dde_validation_surface_positional": """
+            AddAtomA AddClipboardFormatListener ChangeClipboardChain CloseClipboard
+            DdeAbandonTransaction DdeAccessData DdeAddData DdeClientTransaction DdeCmpStringHandles
+            DdeConnect DdeConnectList DdeCreateDataHandle DdeCreateStringHandleA DdeCreateStringHandleW
+            DdeDisconnect DdeDisconnectList DdeEnableCallback DdeFreeDataHandle DdeFreeStringHandle
+            DdeGetData DdeGetLastError DdeImpersonateClient DdeKeepStringHandle DdeNameService
+            DdePostAdvise DdeQueryConvInfo DdeQueryNextServer DdeQueryStringA DdeQueryStringW
+            DdeReconnect DdeSetQualityOfService DdeSetUserHandle DdeUnaccessData DdeUninitialize
+            EmptyClipboard EnumClipboardFormats FindAtomA FreeDDElParam GetAtomNameA GetAtomNameW
+            GetClipboardData GetClipboardFormatNameA GetClipboardFormatNameW GetClipboardOwner
+            GetClipboardViewer GetOpenClipboardWindow GetUpdatedClipboardFormats GlobalAddAtomA
+            GlobalAddAtomExA GlobalAddAtomExW GlobalAddAtomW GlobalDeleteAtom GlobalFindAtomA
+            GlobalFindAtomW GlobalGetAtomNameA GlobalGetAtomNameW ImpersonateDdeClientWindow
+            InitAtomTable IsClipboardFormatAvailable OpenClipboard PackDDElParam
+            RegisterClipboardFormatA RegisterClipboardFormatW RemoveClipboardFormatListener
+            ReuseDDElParam SetClipboardData SetClipboardViewer SetWinMetaFileBits UnpackDDElParam
+        """,
+    },
     "tests/windows_ddq_api.rs": {
         "ddq_crash_child": """
             DdqFreeDiagnosticRecordLocaleTags DdqFreeDiagnosticRecordPage
