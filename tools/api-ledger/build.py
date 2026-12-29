@@ -1985,6 +1985,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_media_display_com_api.rs": {
+        "winrt_media_and_display_vtables_dispatch_all_methods": """
+            IDisplayDeviceInterop_CreateSharedHandle IDisplayDeviceInterop_OpenSharedHandle
+            IDisplayPathInterop_CreateSourcePresentationHandle IDisplayPathInterop_GetSourceId
+            ISoftwareBitmapNative_GetData ISoftwareBitmapNativeFactory_CreateFromWICBitmap
+            ISoftwareBitmapNativeFactory_CreateFromMF2DBuffer2 IAudioFrameNative_GetData
+            IAudioFrameNativeFactory_CreateFromMFSample IVideoFrameNative_GetData
+            IVideoFrameNative_GetDevice IVideoFrameNativeFactory_CreateFromMFSample
+        """,
+    },
     "tests/windows_system_useraccesslogging_api.rs": {
         "user_access_logging_malformed_blobs_execute_deterministic_error_paths": """
             UalInstrument UalRegisterProduct UalStart UalStop
