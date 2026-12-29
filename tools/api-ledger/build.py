@@ -820,6 +820,153 @@ NATIVE_API_TESTS = {
             RpcServerInterfaceGroupInqBindings RpcServerRegisterIf3
         """,
     },
+    "tests/windows_winsock_catalog_api.rs": {
+        "catalog_mutation_validation_paths_execute_honestly": """
+            WSACleanup WSAGetLastError WSARemoveServiceClass WSAStartup WSCDeinstallProvider
+            WSCDeinstallProvider32 WSCEnableNSProvider WSCEnableNSProvider32 WSCGetApplicationCategory WSCInstallNameSpace
+            WSCInstallNameSpace32 WSCInstallNameSpaceEx WSCInstallNameSpaceEx32 WSCInstallProvider WSCInstallProvider64_32
+            WSCInstallProviderAndChains64_32 WSCSetApplicationCategory WSCUnInstallNameSpace WSCUnInstallNameSpace32 WSCUpdateProvider
+            WSCUpdateProvider32 WSCWriteNameSpaceOrder WSCWriteNameSpaceOrder32 WSCWriteProviderOrder WSCWriteProviderOrder32
+            """,
+        "getaddrinfoex_and_registration_surface_execute": """
+            FreeAddrInfoEx FreeAddrInfoExW GetAddrInfoExA GetAddrInfoExCancel GetAddrInfoExOverlappedResult
+            GetAddrInfoExW SetAddrInfoExA SetAddrInfoExW WSACleanup WSAGetLastError
+            """,
+        "namespace_provider_enumeration_executes": """
+            WSACleanup WSAEnumNameSpaceProvidersA WSAEnumNameSpaceProvidersExA WSAEnumNameSpaceProvidersExW WSAEnumNameSpaceProvidersW
+            WSAGetLastError WSCEnumNameSpaceProviders32 WSCEnumNameSpaceProvidersEx32
+            """,
+        "protocol_catalog_wsc_enumeration_and_provider_info_execute": """
+            WSACleanup WSCEnumProtocols WSCEnumProtocols32 WSCGetProviderInfo WSCGetProviderPath
+            accept
+            """,
+        "service_class_and_lookup_machinery_execute": """
+            WSACleanup WSAGetQOSByName WSAGetServiceClassInfoA WSAGetServiceClassInfoW WSAGetServiceClassNameByClassIdA
+            WSAGetServiceClassNameByClassIdW WSAInstallServiceClassA WSAInstallServiceClassW WSALookupServiceBeginA WSALookupServiceBeginW
+            WSALookupServiceEnd WSALookupServiceNextA WSALookupServiceNextW WSANSPIoctl WSASetServiceA
+            WSASetServiceW closesocket socket
+            """,
+        "socket_security_validation_paths_execute": """
+            SetSocketMediaStreamingMode WPUCompleteOverlappedRequest WSAAdvertiseProvider WSACleanup WSADeleteSocketPeerTargetName
+            WSAGetLastError WSAImpersonateSocketPeer WSAProviderCompleteAsyncCall WSAProviderConfigChange WSAQuerySocketSecurity
+            WSARevertImpersonation WSASetSocketPeerTargetName WSASetSocketSecurity WSAUnadvertiseProvider closesocket
+            socket
+            """,
+    },
+    "tests/windows_winsock_core_api.rs": {
+        "byte_order_and_inet_conversions_roundtrip": """
+            InetNtopW InetPtonW WSACleanup WSAHtonl WSAHtons
+            WSANtohl WSANtohs WSAStartup closesocket htonl
+            htons inet_addr inet_ntoa inet_ntop inet_pton
+            listen ntohl ntohs socket
+            """,
+        "select_poll_ioctl_and_socket_options_execute": """
+            WSACleanup WSAPoll accept closesocket connect
+            getsockopt ioctlsocket select send setsockopt
+            socket
+            """,
+        "startup_hostname_and_error_machinery_execute": """
+            GetHostNameW WSACleanup WSAGetLastError WSASetLastError __WSAFDIsSet
+            closesocket gethostname socket
+            """,
+        "tcp_loopback_roundtrip_executes_end_to_end": """
+            WSACleanup WSAGetLastError accept closesocket connect
+            getpeername ntohs recv send shutdown
+            socket
+            """,
+        "udp_loopback_and_wsa_vector_io_execute": """
+            WSACleanup WSARecvFrom WSASendTo WSASocketW bind
+            closesocket getsockname htonl htons recvfrom
+            sendto
+            """,
+    },
+    "tests/windows_winsock_events_api.rs": {
+        "duplicate_socket_and_disconnect_execute": """
+            WSACleanup WSADuplicateSocketW WSAGetLastError WSARecvDisconnect WSASendDisconnect
+            WSASocketW WSAStartup accept closesocket connect
+            recv socket
+            """,
+        "event_lifecycle_and_wait_execute": """
+            WSACleanup WSACloseEvent WSACreateEvent WSAResetEvent WSASetEvent
+            WSAWaitForMultipleEvents
+            """,
+        "event_select_reports_connect_and_accept_events": """
+            WSAAccept WSACleanup WSACloseEvent WSACreateEvent WSAEnumNetworkEvents
+            WSAEventSelect WSAGetLastError WSAWaitForMultipleEvents accept closesocket
+            connect select socket
+            """,
+        "extension_functions_resolve_and_acceptex_executes": """
+            AcceptEx GetAcceptExSockaddrs TransmitFile WSACleanup WSACloseEvent
+            WSACreateEvent WSAGetLastError WSAGetOverlappedResult WSAIoctl accept
+            bind closesocket connect getsockname htonl
+            listen ntohs socket
+            """,
+        "legacy_blocking_and_async_database_machinery_execute": """
+            WSAAsyncGetHostByName WSAAsyncGetProtoByName WSAAsyncGetProtoByNumber WSAAsyncGetServByName WSAAsyncGetServByPort
+            WSACancelAsyncRequest WSACancelBlockingCall WSACleanup WSAGetLastError WSAIsBlocking
+            WSASetBlockingHook WSAUnhookBlockingHook htons
+            """,
+        "overlapped_recv_completes_through_wsa_getoverlappedresult": """
+            WSACleanup WSACloseEvent WSACreateEvent WSAGetLastError WSAGetOverlappedResult
+            WSARecv accept closesocket connect recv
+            send socket
+            """,
+    },
+    "tests/windows_winsock_misc_api.rs": {
+        "async_select_and_duplicate_ansi_execute": """
+            WSAAsyncSelect WSACleanup WSADuplicateSocketA WSAEventSelect WSAGetLastError
+            WSAStartup closesocket htonl htons select
+            send socket
+            """,
+        "connectbyname_ansi_and_async_hostbyaddr_execute": """
+            WSAAsyncGetHostByAddr WSACancelAsyncRequest WSACleanup WSAConnectByNameA WSAGetLastError
+            accept bind closesocket connect getsockname
+            listen ntohs socket
+            """,
+        "legacy_mswsock_service_database_validation_executes": """
+            GetAddressByNameA GetAddressByNameW GetNameByTypeA GetNameByTypeW GetServiceA
+            GetServiceW GetTypeByNameA GetTypeByNameW SetServiceA SetServiceW
+            WSACleanup WSAGetLastError
+            """,
+        "rtl_ansi_conversion_twins_roundtrip": """
+            RtlEthernetAddressToStringA RtlEthernetStringToAddressA RtlIpv4AddressToStringA RtlIpv4AddressToStringExA RtlIpv4StringToAddressA
+            RtlIpv4StringToAddressExA RtlIpv6AddressToStringA RtlIpv6AddressToStringExA RtlIpv6AddressToStringExW RtlIpv6StringToAddressA
+            RtlIpv6StringToAddressExA RtlIpv6StringToAddressExW WSACleanup
+            """,
+        "socket_variants_and_sendmsg_execute": """
+            WSACleanup WSAConnect WSAGetLastError WSAJoinLeaf WSARecvEx
+            WSASend WSASendMsg WSASocketA accept bind
+            closesocket connect getsockname listen ntohs
+            recv socket
+            """,
+        "wsc_provider_info_variants_and_notification_surface_execute": """
+            EnumProtocolsA ProcessSocketNotifications WSACleanup WSAGetLastError WSCEnumProtocols
+            WSCGetProviderInfo32 WSCGetProviderPath32 WSCSetProviderInfo WSCSetProviderInfo32
+            """,
+    },
+    "tests/windows_winsock_name_api.rs": {
+        "getaddrinfo_localhost_resolves_in_all_widths": """
+            FreeAddrInfoW GetAddrInfoW WSACleanup WSAStartup freeaddrinfo
+            getaddrinfo htonl
+            """,
+        "legacy_hostent_and_service_databases_execute": """
+            WSACleanup gethostbyaddr gethostbyname getprotobyname getprotobynumber
+            getservbyname getservbyport htons ntohs
+            """,
+        "name_info_and_address_string_conversions_execute": """
+            GetNameInfoW WSAAddressToStringA WSAAddressToStringW WSACleanup WSAGetLastError
+            WSAStringToAddressA WSAStringToAddressW getnameinfo ntohs
+            """,
+        "protocol_enumeration_and_connectbyname_execute": """
+            EnumProtocolsW WSACleanup WSAConnectByList WSAConnectByNameW WSAEnumProtocolsA
+            WSAEnumProtocolsW WSAGetLastError accept bind closesocket
+            connect getsockname listen ntohs socket
+            """,
+        "rtl_string_conversion_family_roundtrips": """
+            RtlEthernetAddressToStringW RtlEthernetStringToAddressW RtlIpv4AddressToStringExW RtlIpv4AddressToStringW RtlIpv4StringToAddressExW
+            RtlIpv4StringToAddressW RtlIpv6AddressToStringW RtlIpv6StringToAddressW WSACleanup
+            """,
+    },
     "tests/windows_rpc_mgmt_api.rs": {
         "network_protseq_inquiry_executes_genuinely": """
             RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcNetworkIsProtseqValidA
