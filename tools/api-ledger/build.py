@@ -333,6 +333,92 @@ NATIVE_API_TESTS = {
             alljoyn_unity_deferred_callbacks_process alljoyn_unity_set_deferred_callback_mainthread_only
         """,
     },
+    "tests/windows_winprog_api.rs": {
+        "apiset_realtime_and_feature_census_machine_truths": """
+            ConvertAuxiliaryCounterToPerformanceCounter ConvertPerformanceCounterToAuxiliaryCounter
+            GdiEntry13 GetCurrentHwProfileA QueryAuxiliaryCounterFrequency RaiseCustomSystemEventTrigger
+            UnsubscribeFeatureStateChangeNotification
+        """,
+        "census_surfaces_genuinely_positive": """
+            DnsHostnameToComputerNameW GetComputerNameA GetComputerNameW GetCurrentHwProfileW
+            GetUserNameA GetUserNameW IsTokenUntrusted QueryInterruptTime QueryUnbiasedInterruptTime
+        """,
+        "cycle_time_and_system_census_positive": """
+            GetSystemRegistryQuota GetThreadEnabledXStateFeatures GlobalCompact GlobalFix GlobalUnWire
+            GlobalUnfix GlobalWire IsBadHugeReadPtr IsBadHugeWritePtr IsNativeVhdBoot LocalCompact
+            LocalShrink MulDiv QueryIdleProcessorCycleTime QueryIdleProcessorCycleTimeEx
+            QueryProcessCycleTime QueryThreadCycleTime SetHandleCount
+        """,
+        "feature_staging_and_misc_surface": """
+            CancelDeviceWakeupRequest EnableProcessOptionalXStateFeatures GetFeatureEnabledState
+            RecordFeatureUsage
+        """,
+        "handle_and_firmware_validation_surface": """
+            DnsHostnameToComputerNameA GetFirmwareEnvironmentVariableA GetFirmwareEnvironmentVariableExA
+            GetFirmwareEnvironmentVariableExW GetFirmwareEnvironmentVariableW OpenMutexA OpenSemaphoreA
+            ReplacePartitionUnit RequestDeviceWakeup SetFirmwareEnvironmentVariableA
+            SetFirmwareEnvironmentVariableExA SetFirmwareEnvironmentVariableExW
+            SetFirmwareEnvironmentVariableW SetMessageWaitingIndicator
+        """,
+        "install_dci_ime_validation_surface_exact_truths": """
+            AddDelBackupEntryA AddDelBackupEntryW AdvInstallFileA AdvInstallFileW CloseINFEngine
+            DCIBeginAccess DCIDestroy DCIDraw DCIEndAccess DCIOpenProvider DCISetClipList
+            DCISetDestination DCISetSrcDestClip DelNodeA DelNodeRunDLL32W DelNodeW ExecuteCabW
+            ExtractFilesA ExtractFilesW FileSaveMarkNotExistA FileSaveMarkNotExistW
+            FileSaveRestoreOnINFA FileSaveRestoreOnINFW FileSaveRestoreW GetPrivateProfileSectionNamesA
+            GetVersionFromFileA GetWindowRegionData IsNTAdmin LaunchINFSectionExW NeedReboot
+            NeedRebootInit OpenINFEngineA OpenINFEngineW RebootCheckOnInstallA RebootCheckOnInstallW
+            RtlRaiseCustomSystemEventTrigger RunSetupCommandA RunSetupCommandW SetPerUserSecValuesW
+            TranslateInfStringA TranslateInfStringExA TranslateInfStringExW TranslateInfStringW
+            UserInstStubWrapperA UserInstStubWrapperW UserUnInstStubWrapperA UserUnInstStubWrapperW
+            WINNLSEnableIME WINNLSGetEnableStatus WINNLSGetIMEHotkey WinWatchOpen
+            WldpQueryDeviceSecurityInformation WritePrivateProfileSectionA
+        """,
+        "legacy_file_io_and_uaw_string_round_trips": """
+            _hread _hwrite _lclose _lcreat _llseek _lopen _lread _lwrite uaw_lstrcmpW uaw_lstrcmpiW
+            uaw_lstrlenW uaw_wcschr uaw_wcscpy uaw_wcsicmp uaw_wcslen uaw_wcsrchr
+        """,
+        "private_profile_machinery_round_trips_genuinely": """
+            GetPrivateProfileIntW GetPrivateProfileSectionW GetPrivateProfileStringW
+            GetPrivateProfileStructW WritePrivateProfileSectionW WritePrivateProfileStringW
+            WritePrivateProfileStructW
+        """,
+        "rtl_string_machinery_round_trips_genuinely": """
+            RtlAnsiStringToUnicodeString RtlCharToInteger RtlFreeAnsiString RtlFreeUnicodeString
+            RtlGetReturnAddressHijackTarget RtlInitAnsiString RtlInitUnicodeString
+            RtlIsNameLegalDOS8Dot3 RtlTimeToSecondsSince1970 RtlUnicodeStringToAnsiString
+            RtlUnicodeToMultiByteSize RtlUniform
+        """,
+        "time_conversion_machinery_genuinely_exact": """
+            DosDateTimeToFileTime FileTimeToDosDateTime RtlLocalTimeToSystemTime
+        """,
+        "winini_profile_surface_positive": """
+            GetPrivateProfileIntA GetPrivateProfileSectionA GetPrivateProfileSectionNamesW
+            GetPrivateProfileStringA GetPrivateProfileStructA GetProfileIntA GetProfileIntW
+            GetProfileSectionA GetProfileSectionW GetProfileStringA GetProfileStringW
+            WritePrivateProfileStringA WritePrivateProfileStructA WriteProfileSectionA
+            WriteProfileSectionW WriteProfileStringA WriteProfileStringW
+        """,
+        "winprog_final_straggler_machine_truths": """
+            DCICloseProvider DCICreateOffscreen DCICreateOverlay DCIEnum GetDCRegionData RegInstallA
+            RegInstallW RegRestoreAllA RegRestoreAllW RegSaveRestoreOnINFA RegSaveRestoreOnINFW
+            SendIMEMessageExA SendIMEMessageExW WinWatchNotify WldpCanExecuteBuffer WldpCanExecuteFile
+            WldpCanExecuteStream
+        """,
+        "wldp_crash_child": """
+            ApphelpCheckShellObject DCICreatePrimary ExecuteCabA GetFeatureVariant GetVersionFromFileExA
+            GetVersionFromFileExW GetVersionFromFileW IMPGetIMEA IMPGetIMEW IMPQueryIMEA IMPQueryIMEW
+            IMPSetIMEA IMPSetIMEW IsApiSetImplemented LaunchINFSectionW QueryInterruptTimePrecise
+            QueryUnbiasedInterruptTimePrecise RecordFeatureError RegSaveRestoreA RegSaveRestoreW
+            RtlFreeOemString RtlInitAnsiStringEx RtlInitString RtlInitStringEx
+            RtlUnicodeStringToOemString SetEnvironmentStringsA SetPerUserSecValuesA
+            SubscribeFeatureStateChangeNotification WinWatchClose WinWatchDidStatusChange
+            WinWatchGetClipList WldpIsClassInApprovedList WldpIsDynamicCodePolicyEnabled
+        """,
+        "wldp_lockdown_census_machine_truths": """
+            WldpGetLockdownPolicy WldpQueryDynamicCodeTrust WldpSetDynamicCodeTrust
+        """,
+    },
     "tests/windows_ole_api.rs": {
         "crash_child": """
             DispGetIDsOfNames DispInvoke IsAccelerator OleCreateMenuDescriptor OleDoAutoConvert

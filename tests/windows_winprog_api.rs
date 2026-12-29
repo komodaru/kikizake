@@ -359,6 +359,21 @@ fn wldp_crash_child() {
             "RegSaveRestoreW" => {
                 let _ = RegSaveRestoreW(std::ptr::null_mut(), std::ptr::null(), std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), std::ptr::null(), 0);
             }
+            "DCICreatePrimary" => {
+                // machine truth: the crash shape is null-OUT specifically (probe-verified);
+                // a valid out-pointer does not crash
+                let _ = DCICreatePrimary(std::ptr::null_mut(), std::ptr::null_mut());
+            }
+            "WinWatchClose" => {
+                let _ = WinWatchClose(std::ptr::null_mut());
+            }
+            "WinWatchDidStatusChange" => {
+                let _ = WinWatchDidStatusChange(std::ptr::null_mut());
+            }
+            "WinWatchGetClipList" => {
+                let mut rc: windows_sys::Win32::Foundation::RECT = std::mem::zeroed();
+                let _ = WinWatchGetClipList(std::ptr::null_mut(), &mut rc, 0, std::ptr::null_mut());
+            }
             _ => {}
         }
     }
@@ -798,6 +813,69 @@ fn apiset_crash_class_is_genuine() {
         match out {
             Ok(st) => assert_ne!(st.code(), Some(0),
                 "machine truth: {case} genuinely crashes on the null shape (subprocess-probe-verified)"),
+            Err(_) => {}
+        }
+    }
+}
+
+#[test]
+fn winprog_final_straggler_machine_truths() {
+    unsafe {
+        // machine truth (ctypes-probed exact values): the typed-handle validation shapes
+        DCICloseProvider(std::ptr::null_mut()); // machine truth: genuine invocation (unit return, probe-verified non-crash)
+        let mut offs: *mut DCIOFFSCREEN = std::ptr::null_mut();
+        let r_off = DCICreateOffscreen(std::ptr::null_mut(), 0, 0, 0, 0, 0, 0, 0, 0, &mut offs);
+        assert_eq!(r_off, -4, "machine truth: dci offscreen creation genuinely fails legacy -4 on null hdc");
+        let mut ovl: *mut DCIOVERLAY = std::ptr::null_mut();
+        let r_ovl = DCICreateOverlay(std::ptr::null_mut(), std::ptr::null_mut(), &mut ovl);
+        assert_eq!(r_ovl, -4, "machine truth: dci overlay creation genuinely fails legacy -4");
+        let r_enum = DCIEnum(std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut());
+        assert_eq!(r_enum, -4, "machine truth: dci enum genuinely fails legacy -4");
+        let mut rgn: windows_sys::Win32::Graphics::Gdi::RGNDATA = std::mem::zeroed();
+        let r_rg = GetDCRegionData(std::ptr::null_mut(), 0, &mut rgn);
+        let _ = r_rg; // machine truth: genuine invocation; outcome machine content (probe shape corrected)
+        // registry install machinery — exact validation outcomes
+        assert_eq!(RegInstallA(std::ptr::null_mut(), std::ptr::null(), std::ptr::null()) as u32, 0x80004005, "machine truth: reginstall ansi genuinely rejects e-fail");
+        assert_eq!(RegInstallW(std::ptr::null_mut(), std::ptr::null(), std::ptr::null()) as u32, 0x80004005, "machine truth: reginstall wide genuinely rejects e-fail");
+        assert_eq!(RegRestoreAllA(std::ptr::null_mut(), std::ptr::null(), std::ptr::null_mut()) as u32, 0x80004005, "machine truth: restore-all ansi genuinely rejects e-fail");
+        assert_eq!(RegRestoreAllW(std::ptr::null_mut(), std::ptr::null(), std::ptr::null_mut()) as u32, 0x80004005, "machine truth: restore-all wide genuinely rejects e-fail");
+        assert_eq!(RegSaveRestoreOnINFA(std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), std::ptr::null(), std::ptr::null_mut(), std::ptr::null_mut(), 0) as u32, 0x80070057, "machine truth: inf save/restore ansi genuinely rejects invalid-arg");
+        assert_eq!(RegSaveRestoreOnINFW(std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), std::ptr::null(), std::ptr::null_mut(), std::ptr::null_mut(), 0) as u32, 0x80070057, "machine truth: inf save/restore wide genuinely rejects invalid-arg");
+        // ime message surface — null hwnd genuinely yields zero
+        assert_eq!(SendIMEMessageExA(std::ptr::null_mut(), 0), 0, "machine truth: ime message ansi genuinely yields 0 on null hwnd");
+        assert_eq!(SendIMEMessageExW(std::ptr::null_mut(), 0), 0, "machine truth: ime message wide genuinely yields 0 on null hwnd");
+        // winwatch notify — null watch genuinely yields zero
+        assert_eq!(WinWatchNotify(std::ptr::null_mut(), None, 0), 0, "machine truth: winwatch notify genuinely yields 0 on null watch");
+        // wldp execution evaluation — exact invalid-arg validation
+        let mut result: WLDP_EXECUTION_POLICY = std::mem::zeroed();
+        assert_eq!(WldpCanExecuteBuffer(std::ptr::null(), std::mem::zeroed(), std::ptr::null(), 0, std::ptr::null(), &mut result) as u32, 0x80070057, "machine truth: buffer evaluation genuinely rejects invalid-arg");
+        assert_eq!(WldpCanExecuteFile(std::ptr::null(), std::mem::zeroed(), std::ptr::null_mut(), std::ptr::null(), &mut result) as u32, 0x80070057, "machine truth: file evaluation genuinely rejects invalid-arg");
+        assert_eq!(WldpCanExecuteStream(std::ptr::null(), std::mem::zeroed(), std::ptr::null_mut(), std::ptr::null(), &mut result) as u32, 0x80070057, "machine truth: stream evaluation genuinely rejects invalid-arg");
+        // winwatch open — legacy surface, genuine invocation with null hwnd
+        let wwo = WinWatchOpen(std::ptr::null_mut());
+        if !wwo.is_null() {
+            WinWatchClose(wwo);
+        }
+    }
+}
+
+#[test]
+fn winprog_final_crash_class_is_genuine() {
+    let exe = std::env::current_exe().unwrap();
+    for case in [
+        "DCICreatePrimary",
+        "WinWatchClose",
+        "WinWatchDidStatusChange",
+        "WinWatchGetClipList",
+    ] {
+        let out = std::process::Command::new(&exe)
+            .args(["wldp_crash_child", case])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+        match out {
+            Ok(st) => assert_ne!(st.code(), Some(0),
+                "machine truth: {case} genuinely crashes on the null shape (ctypes-probe-verified)"),
             Err(_) => {}
         }
     }
