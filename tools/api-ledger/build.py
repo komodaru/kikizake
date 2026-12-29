@@ -1600,6 +1600,200 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             mciDriverNotify mciDriverYield mciFreeCommandResource mciGetCreatorTask mciGetDeviceIDW mciGetDriverData mciGetYieldProc mciLoadCommandResource mciSendCommandA mciSendCommandW mciSendStringW mciSetDriverData mciSetYieldProc mmDrvInstall
         """,
     },
+    "tests/windows_wininet_cache2_api.rs": {
+        "binary_blob_roundtrip_byte_exact": """
+            CommitUrlCacheEntryBinaryBlob DeleteUrlCacheEntryW GetUrlCacheEntryBinaryBlob
+        """,
+        "cache_config_and_header_data_surface": """
+            GetDiskInfoA GetUrlCacheConfigInfoA GetUrlCacheConfigInfoW GetUrlCacheHeaderData
+            IncrementUrlCacheHeaderData LoadUrlCacheContent SetUrlCacheHeaderData
+        """,
+        "cache_container_enumeration_and_creation": """
+            CreateUrlCacheContainerA CreateUrlCacheContainerW CreateUrlCacheGroup
+            DeleteUrlCacheContainerA DeleteUrlCacheContainerW DeleteUrlCacheGroup FindCloseUrlCache
+            FindFirstUrlCacheContainerA FindFirstUrlCacheContainerW FindFirstUrlCacheGroup
+            FindNextUrlCacheContainerA FindNextUrlCacheContainerW FindNextUrlCacheGroup
+            GetUrlCacheGroupAttributeA GetUrlCacheGroupAttributeW SetUrlCacheGroupAttributeW
+        """,
+        "cache_entry_ex_and_ansi_variants": """
+            CreateUrlCacheEntryA CreateUrlCacheEntryExW DeleteUrlCacheEntry DeleteUrlCacheEntryA
+            DeleteUrlCacheEntryW FindCloseUrlCache FindFirstUrlCacheEntryA FindFirstUrlCacheEntryExW
+            FindNextUrlCacheEntryA FindNextUrlCacheEntryExW GetUrlCacheEntryInfoExA
+            UrlCacheCheckEntriesExist
+        """,
+        "cache_space_and_notification_surface": """
+            CommitUrlCacheEntryA DeleteUrlCacheEntryA FreeUrlCacheSpaceA FreeUrlCacheSpaceW
+            InternetUnlockRequestFile RegisterUrlCacheNotification UpdateUrlCacheContentPath
+        """,
+    },
+    "tests/windows_wininet_cache_api.rs": {
+        "cache_entry_commit_retrieve_delete_roundtrip": """
+            CommitUrlCacheEntryW DeleteUrlCacheEntryW GetUrlCacheEntryInfoW
+            RetrieveUrlCacheEntryFileW UnlockUrlCacheEntryFileW
+        """,
+        "cache_entry_create_and_stream_machinery": """
+            CreateUrlCacheEntryW DeleteUrlCacheEntryW GetUrlCacheEntryInfoExW GetUrlCacheEntryInfoW
+            InternetReadFile RetrieveUrlCacheEntryStreamW SetUrlCacheEntryInfoW
+            UnlockUrlCacheEntryStream
+        """,
+        "cache_enumeration_and_groups": """
+            CommitUrlCacheEntryW CreateUrlCacheGroup DeleteUrlCacheEntryW DeleteUrlCacheGroup
+            FindCloseUrlCache FindFirstUrlCacheEntryW FindFirstUrlCacheGroup FindNextUrlCacheEntryW
+        """,
+        "cookie_machinery_roundtrip": """
+            InternetGetCookieA InternetGetCookieExW InternetGetCookieW InternetSetCookieA
+            InternetSetCookieExW InternetSetCookieW
+        """,
+    },
+    "tests/windows_wininet_final_api.rs": {
+        "ansi_request_pipeline_against_dead_endpoint": """
+            HttpAddRequestHeadersA HttpEndRequestA HttpOpenRequestA HttpQueryInfoA HttpSendRequestA
+            HttpSendRequestExA HttpSendRequestExW HttpWebSocketQueryCloseStatus InternetCloseHandle
+            InternetConnectA InternetOpenA InternetWriteFile InternetWriteFileExA
+            InternetWriteFileExW
+        """,
+        "buffered_read_ex_and_file_url_endtoend": """
+            InternetCloseHandle InternetOpenUrlW InternetOpenW InternetReadFileExA
+            InternetReadFileExW
+        """,
+        "cache_maintenance_and_group_tail": """
+            CommitUrlCacheEntryW CreateUrlCacheGroup DeleteIE3Cache DeleteUrlCacheEntryW
+            DeleteUrlCacheGroup DeleteWpadCacheForNetworks FindCloseUrlCache
+            FindFirstUrlCacheEntryExA FindNextUrlCacheEntryExA GetUrlCacheConfigInfoA
+            GetUrlCacheConfigInfoW GetUrlCacheEntryInfoA GetUrlCacheGroupAttributeA HttpPushClose
+            HttpPushWait PerformOperationOverUrlCacheA ReadUrlCacheEntryStream
+            ReadUrlCacheEntryStreamEx ResumeSuspendedDownload RetrieveUrlCacheEntryFileA
+            RetrieveUrlCacheEntryStreamA SetUrlCacheConfigInfoA SetUrlCacheConfigInfoW
+            SetUrlCacheEntryGroup SetUrlCacheEntryGroupA SetUrlCacheEntryGroupW
+            SetUrlCacheEntryInfoA SetUrlCacheGroupAttributeA ShowClientAuthCerts ShowSecurityInfo
+            ShowX509EncodedCertificate UnlockUrlCacheEntryFile UnlockUrlCacheEntryFileA
+            UnlockUrlCacheEntryStream
+        """,
+        "dependency_push_dav_and_hsts_plumbing": """
+            HttpCheckDavComplianceA HttpCheckDavComplianceW HttpCloseDependencyHandle
+            HttpDuplicateDependencyHandle HttpGetServerCredentials HttpIndicatePageLoadComplete
+            HttpIsHostHstsEnabled HttpOpenDependencyHandle HttpOpenRequestW HttpPushEnable
+            InternetCloseHandle InternetConnectW InternetFortezzaCommand InternetOpenW
+            InternetQueryFortezzaStatus
+        """,
+        "extended_options_and_status_callback_variants": """
+            InternalInternetGetCookie InternetCheckConnectionA InternetCloseHandle
+            InternetConfirmZoneCrossing InternetConfirmZoneCrossingA InternetGetConnectedStateEx
+            InternetGetConnectedStateExA InternetGetCookieExA InternetGetLastResponseInfoA
+            InternetGetSecurityInfoByURL InternetGetSecurityInfoByURLA InternetGetSecurityInfoByURLW
+            InternetGoOnline InternetGoOnlineA InternetGoOnlineW InternetOpenW InternetQueryOptionA
+            InternetSetCookieExA InternetSetDialState InternetSetDialStateA InternetSetDialStateW
+            InternetSetOptionA InternetSetOptionExA InternetSetOptionExW InternetSetStatusCallback
+            InternetSetStatusCallbackA InternetTimeFromSystemTime InternetTimeToSystemTimeA
+        """,
+    },
+    "tests/windows_wininet_ftpgopher_api.rs": {
+        "ftp_dead_endpoint_full_operation_surface": """
+            FtpCommandA FtpCommandW FtpCreateDirectoryA FtpCreateDirectoryW FtpDeleteFileA
+            FtpDeleteFileW FtpFindFirstFileA FtpFindFirstFileW FtpGetCurrentDirectoryA
+            FtpGetCurrentDirectoryW FtpGetFileA FtpGetFileEx FtpGetFileSize FtpGetFileW FtpOpenFileA
+            FtpOpenFileW FtpPutFileA FtpPutFileEx FtpPutFileW FtpRemoveDirectoryA
+            FtpRemoveDirectoryW FtpRenameFileA FtpRenameFileW FtpSetCurrentDirectoryA
+            FtpSetCurrentDirectoryW InternetCloseHandle InternetConnectW InternetOpenW
+        """,
+        "gopher_dead_endpoint_operations": """
+            GopherCreateLocatorA GopherCreateLocatorW GopherFindFirstFileA GopherFindFirstFileW
+            GopherGetAttributeA GopherGetAttributeW GopherOpenFileA GopherOpenFileW
+            InternetCloseHandle InternetConnectW InternetFindNextFileA InternetFindNextFileW
+            InternetOpenW
+        """,
+        "gopher_locator_pure_local_machinery": """
+            GopherCreateLocatorA GopherCreateLocatorW GopherGetLocatorTypeA GopherGetLocatorTypeW
+        """,
+    },
+    "tests/windows_wininet_misc_api.rs": {
+        "appcache_manifest_driven_lifecycle": """
+            AppCacheCheckManifest AppCacheCloseHandle AppCacheCreateAndCommitFile
+            AppCacheDeleteGroup AppCacheDeleteIEGroup AppCacheDuplicateHandle AppCacheFinalize
+            AppCacheFreeDownloadList AppCacheFreeGroupList AppCacheFreeIESpace AppCacheFreeSpace
+            AppCacheGetDownloadList AppCacheGetFallbackUrl AppCacheGetGroupList
+            AppCacheGetIEGroupList AppCacheGetInfo AppCacheGetManifestUrl AppCacheLookup
+        """,
+        "persite_cookie_decisions_and_file_import_export": """
+            ExportCookieFileA ExportCookieFileW ImportCookieFileA ImportCookieFileW
+            InternetClearAllPerSiteCookieDecisions InternetGetPerSiteCookieDecisionA
+            InternetGetPerSiteCookieDecisionW InternetSetPerSiteCookieDecisionA
+            InternetSetPerSiteCookieDecisionW
+        """,
+        "proxy_detect_and_websocket_plumbing": """
+            DetectAutoProxyUrl DoConnectoidsExist HttpWebSocketClose HttpWebSocketCompleteUpgrade
+            HttpWebSocketReceive HttpWebSocketSend HttpWebSocketShutdown InternetAutodial
+            InternetAutodialHangup InternetDial InternetDialA InternetDialW InternetErrorDlg
+            InternetHangUp InternetSetDialStateW InternetShowSecurityInfoByURL
+            InternetShowSecurityInfoByURLA InternetShowSecurityInfoByURLW
+        """,
+        "sso_hash_and_p3p_pure_machinery": """
+            CreateMD5SSOHash FindP3PPolicySymbol ParseX509EncodedCertificateForListBoxEntry
+        """,
+    },
+    "tests/windows_wininet_session_api.rs": {
+        "dead_endpoint_fast_failure_and_connection_state": """
+            HttpAddRequestHeadersW HttpEndRequestW HttpOpenRequestW HttpQueryInfoW HttpSendRequestW
+            InternetAttemptConnect InternetCheckConnectionW InternetCloseHandle
+            InternetConfirmZoneCrossingW InternetConnectW InternetGetConnectedState
+            InternetGetConnectedStateExW InternetGetLastResponseInfoW InternetOpenW
+        """,
+        "file_url_true_local_endtoend": """
+            InternetCloseHandle InternetLockRequestFile InternetOpenA InternetOpenUrlA
+            InternetOpenUrlW InternetOpenW InternetQueryDataAvailable InternetReadFile
+            InternetSetFilePointer InternetUnlockRequestFile
+        """,
+        "internet_open_option_roundtrip_and_close": """
+            InternetCloseHandle InternetOpenA InternetOpenW InternetQueryOptionW InternetSetOptionW
+            InternetSetStatusCallbackW
+        """,
+        "time_conversion_exact_roundtrip": """
+            InternetTimeFromSystemTimeA InternetTimeFromSystemTimeW InternetTimeToSystemTime
+            InternetTimeToSystemTimeW
+        """,
+    },
+    "tests/windows_wininet_tail_api.rs": {
+        "algid_and_protocol_string_machinery": """
+            InternetAlgIdToStringA InternetAlgIdToStringW InternetSecurityProtocolToStringA
+            InternetSecurityProtocolToStringW
+        """,
+        "cache_expiry_domain_and_persite_enumeration": """
+            CommitUrlCacheEntryW DeleteUrlCacheEntryW InternetEnumPerSiteCookieDecisionA
+            InternetEnumPerSiteCookieDecisionW IsDomainLegalCookieDomainA IsDomainLegalCookieDomainW
+            IsHostInProxyBypassList IsProfilesEnabled IsUrlCacheEntryExpiredA
+            IsUrlCacheEntryExpiredW
+        """,
+        "modern_urlcache_api_family": """
+            CommitUrlCacheEntryW DeleteUrlCacheEntryW RunOnceUrlCache UrlCacheCloseEntryHandle
+            UrlCacheContainerSetEntryMaximumAge UrlCacheCreateContainer UrlCacheFindFirstEntry
+            UrlCacheFindNextEntry UrlCacheFreeEntryInfo UrlCacheFreeGlobalSpace
+            UrlCacheGetContentPaths UrlCacheGetEntryInfo UrlCacheGetGlobalCacheSize
+            UrlCacheGetGlobalLimit UrlCacheReadEntryStream UrlCacheReloadSettings
+            UrlCacheRetrieveEntryFile UrlCacheRetrieveEntryStream UrlCacheServer
+            UrlCacheSetGlobalLimit UrlCacheUpdateEntryExtraData
+        """,
+        "privacy_zone_preference_roundtrip": """
+            PrivacyGetZonePreferenceW PrivacySetZonePreferenceW
+        """,
+        "proxy_and_wire_conversion_machinery": """
+            InternetCloseHandle InternetConvertUrlFromWireToWideChar InternetFreeCookies
+            InternetFreeProxyInfoList InternetGetCookieEx2 InternetGetProxyForUrl
+            InternetInitializeAutoProxyDll InternetOpenW InternetSetCookieEx2 InternetSetCookieW
+            ReadGuidsForConnectedNetworks
+        """,
+    },
+    "tests/windows_wininet_url_api.rs": {
+        "canonicalize_escape_decode_roundtrip": """
+            InternetCanonicalizeUrlA InternetCanonicalizeUrlW
+        """,
+        "combine_and_create_url_roundtrip": """
+            InternetCombineUrlA InternetCombineUrlW InternetCrackUrlW InternetCreateUrlA
+            InternetCreateUrlW
+        """,
+        "crack_url_decomposes_genuine_urls": """
+            InternetCrackUrlA InternetCrackUrlW
+        """,
+    },
     "tests/windows_wsws_xml_api.rs": {
         "xml_writer_produces_byte_exact_documents": """
             WsCreateXmlBuffer WsFreeError WsFreeHeap WsFreeWriter
