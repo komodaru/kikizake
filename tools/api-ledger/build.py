@@ -1985,6 +1985,11 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_system_useraccesslogging_api.rs": {
+        "user_access_logging_malformed_blobs_execute_deterministic_error_paths": """
+            UalInstrument UalRegisterProduct UalStart UalStop
+        """,
+    },
     "tests/windows_winrt_storage_com_api.rs": {
         "winrt_storage_vtables_dispatch_all_methods": """
             IOplockBreakingHandler_OplockBreaking IRandomAccessStreamFileAccessMode_GetMode
