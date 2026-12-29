@@ -3316,6 +3316,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SCardStatusA SCardStatusW SCardTransmit SCardWriteCacheA SCardWriteCacheW
         """,
     },
+    "tests/windows_pointer_api.rs": {
+        "pointer_census_and_injection_positive": """
+            EnableMouseInPointer GetPointerDevices GetPointerType GetUnpredictedMessagePos
+            InitializeTouchInjection InjectSyntheticPointerInput InjectTouchInput
+            IsMouseInPointerEnabled
+        """,
+        "pointer_validation_surface_exact": """
+            GetPointerCursorId GetPointerDevice GetPointerDeviceCursors GetPointerDeviceProperties
+            GetPointerDeviceRects GetPointerFrameInfo GetPointerFrameInfoHistory GetPointerFramePenInfo
+            GetPointerFramePenInfoHistory GetPointerFrameTouchInfo GetPointerFrameTouchInfoHistory
+            GetPointerInfo GetPointerInfoHistory GetPointerInputTransform GetPointerPenInfo
+            GetPointerPenInfoHistory GetPointerTouchInfo GetPointerTouchInfoHistory
+            GetRawPointerDeviceData SkipPointerFrameMessages
+        """,
+    },
     "tests/windows_msmq_api.rs": {
         "msmq_surface_is_genuinely_absent_on_this_machine": """
             MQADsPathToFormatName MQBeginTransaction MQCloseCursor MQCloseQueue MQCreateCursor
