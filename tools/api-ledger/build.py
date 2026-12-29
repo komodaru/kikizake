@@ -2076,6 +2076,23 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_holographic_com_api.rs": {
+        "winrt_holographic_vtables_dispatch_all_methods": """
+            IHolographicCameraInterop_CreateDirect3D12BackBufferResource
+            IHolographicCameraInterop_CreateDirect3D12HardwareProtectedBackBufferResource
+            IHolographicCameraInterop_AcquireDirect3D12BufferResource
+            IHolographicCameraInterop_AcquireDirect3D12BufferResourceWithTimeout
+            IHolographicCameraInterop_UnacquireDirect3D12BufferResource
+            IHolographicCameraRenderingParametersInterop_CommitDirect3D12Resource
+            IHolographicCameraRenderingParametersInterop_CommitDirect3D12ResourceWithDepthData
+            IHolographicQuadLayerInterop_CreateDirect3D12ContentBufferResource
+            IHolographicQuadLayerInterop_CreateDirect3D12HardwareProtectedContentBufferResource
+            IHolographicQuadLayerInterop_AcquireDirect3D12BufferResource
+            IHolographicQuadLayerInterop_AcquireDirect3D12BufferResourceWithTimeout
+            IHolographicQuadLayerInterop_UnacquireDirect3D12BufferResource
+            IHolographicQuadLayerUpdateParametersInterop_CommitDirect3D12Resource
+        """,
+    },
     "tests/windows_winrt_pdf_direct2d_com_api.rs": {
         "winrt_pdf_and_direct2d_vtables_dispatch_all_methods": """
             PdfCreateRenderer IPdfRendererNative_RenderPageToSurface
