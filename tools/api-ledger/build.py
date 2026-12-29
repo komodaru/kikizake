@@ -637,6 +637,37 @@ NATIVE_API_TESTS = {
             JetSetColumn JetUpdate2
         """,
     },
+    "tests/windows_iscsi_api.rs": {
+        "iscsi_shape_child": """
+            AddISNSServerW AddIScsiSendTargetPortalA AddIScsiSendTargetPortalW AddRadiusServerW
+            GetDevicesForIScsiSessionA GetDevicesForIScsiSessionW GetIScsiSessionListA
+            GetIScsiSessionListEx GetIScsiSessionListW GetIScsiTargetInformationA
+            GetIScsiTargetInformationW GetIScsiVersionInformation LogoutIScsiTarget
+            RefreshIScsiSendTargetPortalA RemoveIScsiSendTargetPortalA ReportActiveIScsiTargetMappingsA
+            ReportActiveIScsiTargetMappingsW ReportISNSServerListA ReportISNSServerListW
+            ReportIScsiInitiatorListA ReportIScsiInitiatorListW ReportIScsiPersistentLoginsA
+            ReportIScsiPersistentLoginsW ReportIScsiSendTargetPortalsA ReportIScsiSendTargetPortalsExA
+            ReportIScsiSendTargetPortalsExW ReportIScsiSendTargetPortalsW ReportIScsiTargetPortalsA
+            ReportIScsiTargetPortalsW ReportIScsiTargetsA ReportIScsiTargetsW
+            ReportPersistentIScsiDevicesA ReportPersistentIScsiDevicesW ReportRadiusServerListA
+            ReportRadiusServerListW SendScsiInquiry SendScsiReadCapacity SendScsiReportLuns
+            SetIScsiIKEInfoW
+        """,
+        "iscsi_validation_surface_exact": """
+            AddISNSServerA AddIScsiConnectionA AddIScsiConnectionW AddIScsiStaticTargetA
+            AddIScsiStaticTargetW AddPersistentIScsiDeviceA AddPersistentIScsiDeviceW AddRadiusServerA
+            ClearPersistentIScsiDevices GetIScsiIKEInfoA GetIScsiIKEInfoW GetIScsiInitiatorNodeNameA
+            GetIScsiInitiatorNodeNameW LoginIScsiTargetA LoginIScsiTargetW RefreshISNSServerA
+            RefreshISNSServerW RefreshIScsiSendTargetPortalW RemoveISNSServerA RemoveISNSServerW
+            RemoveIScsiConnection RemoveIScsiPersistentTargetA RemoveIScsiPersistentTargetW
+            RemoveIScsiSendTargetPortalW RemoveIScsiStaticTargetA RemoveIScsiStaticTargetW
+            RemovePersistentIScsiDeviceA RemovePersistentIScsiDeviceW RemoveRadiusServerA
+            RemoveRadiusServerW SetIScsiGroupPresharedKey SetIScsiIKEInfoA
+            SetIScsiInitiatorCHAPSharedSecret SetIScsiInitiatorNodeNameA SetIScsiInitiatorNodeNameW
+            SetIScsiInitiatorRADIUSSharedSecret SetIScsiTunnelModeOuterAddressA
+            SetIScsiTunnelModeOuterAddressW SetupPersistentIScsiDevices SetupPersistentIScsiVolumes
+        """,
+    },
     "tests/windows_jet_backup_api.rs": {
         "one_shot_backup_and_compact_execute": """
             JetBackupInstanceA JetBackupInstanceW JetCloseDatabase JetCloseTable JetCompactW JetDefragmentW
