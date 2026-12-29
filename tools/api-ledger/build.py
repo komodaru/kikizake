@@ -1438,6 +1438,78 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WsAbandonMessage WsAsyncExecute WsCall WsCreateChannel WsCreateListener WsCreateMessageForChannel WsCreateServiceEndpointFromTemplate WsCreateServiceProxyFromTemplate WsFreeChannel WsFreeError WsFreeListener WsFreeMessage WsGetListenerProperty WsGetOperationContextProperty WsGetPolicyAlternativeCount WsGetPolicyProperty WsGetSecurityContextProperty WsMatchPolicyAlternative WsReceiveMessage WsRegisterOperationForCancel WsRequestReply WsRequestSecurityToken WsSendFaultMessageForError WsSendMessage WsSendReplyMessage WsSetChannelProperty WsSetFaultErrorProperty WsSetListenerProperty WsShutdownSessionChannel
         """,
     },
+    "tests/windows_mm_avi_api.rs": {
+        "avi_authoring_and_readback_roundtrip": """
+            AVIFileCreateStreamW AVIFileExit AVIFileGetStream AVIFileInit AVIFileOpenW AVIFileRelease AVIStreamInfoW AVIStreamLength AVIStreamRead AVIStreamReadFormat AVIStreamRelease AVIStreamSampleToTime AVIStreamSetFormat AVIStreamStart AVIStreamTimeToSample AVIStreamWrite
+        """,
+        "avi_openfromfile_writedata_and_failure_surface": """
+            AVIFileAddRef AVIFileCreateStreamW AVIFileExit AVIFileGetStream AVIFileInfoW AVIFileInit AVIFileOpenW AVIFileReadData AVIFileRelease AVIFileWriteData AVIStreamAddRef AVIStreamOpenFromFileW AVIStreamReadData AVIStreamRelease AVIStreamSetFormat AVIStreamWrite AVIStreamWriteData
+        """,
+    },
+    "tests/windows_mm_avistream_api.rs": {
+        "editable_stream_cut_copy_paste_roundtrip": """
+            AVIFileExit AVIFileGetStream AVIFileInit AVIFileOpenW AVIFileRelease AVIStreamInfoW AVIStreamLength AVIStreamRelease CreateEditableStream EditStreamClone EditStreamCopy EditStreamCut EditStreamPaste EditStreamSetInfoA EditStreamSetInfoW EditStreamSetNameA EditStreamSetNameW
+        """,
+        "getframe_streaming_window_and_find_machinery": """
+            AVIFileExit AVIFileGetStream AVIFileInit AVIFileOpenW AVIFileRelease AVIStreamBeginStreaming AVIStreamEndStreaming AVIStreamFindSample AVIStreamGetFrame AVIStreamGetFrameClose AVIStreamGetFrameOpen AVIStreamRelease
+        """,
+        "compressed_stream_save_and_makefile_machinery": """
+            AVIFileEndRecord AVIFileExit AVIFileGetStream AVIFileInit AVIFileOpenW AVIFileRelease AVIMakeCompressedStream AVIMakeFileFromStreams AVISaveA AVISaveOptionsFree AVISaveVA AVISaveVW AVISaveW AVIStreamCreate AVIStreamLength AVIStreamRelease
+        """,
+    },
+    "tests/windows_mm_final_api.rs": {
+        "drawdib_renders_pixels_onto_memory_dc": """
+            DrawDibBegin DrawDibChangePalette DrawDibClose DrawDibDraw DrawDibEnd DrawDibGetBuffer DrawDibGetPalette DrawDibOpen DrawDibRealize DrawDibSetPalette DrawDibStart DrawDibStop
+        """,
+        "seqcompress_pipeline_with_genuine_codec": """
+            ICClose ICDraw ICDrawBegin ICOpen ICSeqCompressFrame ICSeqCompressFrameEnd ICSeqCompressFrameStart
+        """,
+        "ansi_surface_variants_roundtrip": """
+            AVIFileCreateStreamA AVIFileExit AVIFileInfoA AVIFileInit AVIFileOpenA AVIFileRelease AVIStreamInfoA AVIStreamLength AVIStreamOpenFromFileA AVIStreamRelease AVIStreamSetFormat AVIStreamWrite mciGetDeviceIDA mciGetErrorStringA mciSendStringA mmioClose mmioOpenA mmioRenameA mmioWrite
+        """,
+        "interactive_ui_surfaces_honest_execution": """
+            AVISaveOptions GetOpenFileNamePreviewA GetOpenFileNamePreviewW GetSaveFileNamePreviewA GetSaveFileNamePreviewW ICCompressorChoose mmDrvInstall
+        """,
+    },
+    "tests/windows_mm_mci_api.rs": {
+        "mci_string_interface_genuine_device_lifecycle": """
+            mciGetDeviceIDFromElementIDA mciGetDeviceIDFromElementIDW mciGetDeviceIDW mciGetErrorStringW mciSendStringA mciSendStringW
+        """,
+        "joystick_enumeration_and_honest_absence": """
+            joyGetDevCapsA joyGetDevCapsW joyGetNumDevs joyGetPos joyGetPosEx joyGetThreshold joyReleaseCapture joySetCapture joySetThreshold
+        """,
+        "drawdib_and_codec_registry_surface": """
+            DrawDibClose DrawDibEnd DrawDibOpen DrawDibProfileDisplay DrawDibTime ICClose ICGetInfo ICInfo ICLocate ICOpen ICOpenFunction ICSendMessage VideoForWindowsVersion
+        """,
+        "mm_task_and_misc_driver_surface": """
+            CloseDriver DefDriverProc DriverCallback DrvGetModuleHandle GetDriverModuleHandle OpenDriver SendDriverMessage mmGetCurrentTask mmTaskBlock mmTaskCreate mmTaskSignal mmTaskYield sndOpenSound
+        """,
+    },
+    "tests/windows_mm_mmio_api.rs": {
+        "mmio_riff_write_and_parse_roundtrip": """
+            mmioAscend mmioClose mmioCreateChunk mmioDescend mmioFlush mmioOpenW mmioRead mmioWrite
+        """,
+        "mmio_seek_info_buffer_and_rename_surface": """
+            mmioAdvance mmioClose mmioGetInfo mmioOpenW mmioRenameW mmioSeek mmioSetBuffer mmioSetInfo mmioWrite
+        """,
+        "mmio_fourcc_string_and_ioproc_installation": """
+            mmioClose mmioInstallIOProcA mmioInstallIOProcW mmioOpenW mmioSendMessage mmioStringToFOURCCA mmioStringToFOURCCW
+        """,
+    },
+    "tests/windows_mm_tail_api.rs": {
+        "clipboard_interchange_and_filter_building": """
+            AVIBuildFilterA AVIBuildFilterW AVIClearClipboard AVIFileCreateStreamW AVIFileExit AVIFileInit AVIFileOpenW AVIFileRelease AVIGetFromClipboard AVIMakeStreamFromClipboard AVIPutFileOnClipboard AVIStreamRelease AVIStreamSetFormat AVIStreamWrite
+        """,
+        "codec_compress_decompress_roundtrip": """
+            ICClose ICCompress ICCompressorFree ICDecompress ICGetDisplayFormat ICImageCompress ICImageDecompress ICInstall ICOpen ICRemove
+        """,
+        "mciwnd_and_capture_window_creation": """
+            MCIWndCreateA MCIWndCreateW MCIWndRegisterClass capCreateCaptureWindowA capCreateCaptureWindowW capGetDriverDescriptionA capGetDriverDescriptionW
+        """,
+        "mci_driver_data_and_yield_plumbing": """
+            mciDriverNotify mciDriverYield mciFreeCommandResource mciGetCreatorTask mciGetDeviceIDW mciGetDriverData mciGetYieldProc mciLoadCommandResource mciSendCommandA mciSendCommandW mciSendStringW mciSetDriverData mciSetYieldProc mmDrvInstall
+        """,
+    },
     "tests/windows_wsws_xml_api.rs": {
         "xml_writer_produces_byte_exact_documents": """
             WsCreateXmlBuffer WsFreeError WsFreeHeap WsFreeWriter
