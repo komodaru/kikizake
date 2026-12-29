@@ -2689,6 +2689,103 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Netbios
         """,
     },
+    "tests/windows_netmgmt_accounts_api.rs": {
+        "display_information_enumeration_genuine": """
+            NetApiBufferFree NetGetDisplayInformationIndex NetQueryDisplayInformation
+        """,
+        "mutation_surface_bogus_objects_only": """
+            NetGroupAdd NetGroupAddUser NetGroupDel NetGroupDelUser NetGroupGetInfo NetGroupSetInfo
+            NetGroupSetUsers NetLocalGroupAdd NetLocalGroupAddMember NetLocalGroupAddMembers
+            NetLocalGroupDel NetLocalGroupDelMember NetLocalGroupDelMembers NetLocalGroupSetInfo
+            NetLocalGroupSetMembers NetServerSetInfo NetUserAdd NetUserChangePassword NetUserDel
+            NetUserModalsSet NetUserSetGroups NetUserSetInfo NetWkstaSetInfo NetWkstaUserSetInfo
+        """,
+        "user_modals_and_membership_genuine": """
+            NetApiBufferFree NetGroupGetUsers NetLocalGroupGetMembers NetUserGetGroups
+            NetUserGetLocalGroups NetUserModalsGet
+        """,
+    },
+    "tests/windows_netmgmt_core_api.rs": {
+        "apibuffer_allocator_roundtrip": """
+            NetApiBufferAllocate NetApiBufferFree NetApiBufferReallocate NetApiBufferSize
+        """,
+        "server_info_and_sharesurface": """
+            NetApiBufferFree NetServerEnum NetServerGetInfo
+        """,
+        "user_group_localgroup_genuine_enumeration": """
+            NetApiBufferFree NetGroupEnum NetLocalGroupEnum NetLocalGroupGetInfo NetUserEnum
+            NetUserGetInfo
+        """,
+        "wksta_info_genuine_machine_interrogation": """
+            NetApiBufferFree NetWkstaGetInfo NetWkstaUserEnum
+        """,
+    },
+    "tests/windows_netmgmt_misc_api.rs": {
+        "dead_era_surfaces_honest_failures": """
+            GetNetScheduleAccountInformation I_NetLogonControl2 NetAccessAdd NetAccessDel
+            NetAccessEnum NetAccessGetInfo NetAccessGetUserPerms NetAccessSetInfo NetApiBufferFree
+            NetMessageBufferSend NetMessageNameAdd NetMessageNameDel NetMessageNameEnum
+            NetMessageNameGetInfo NetReplExportDirAdd NetReplExportDirDel NetReplExportDirEnum
+            NetReplExportDirGetInfo NetReplExportDirLock NetReplExportDirSetInfo
+            NetReplExportDirUnlock NetReplGetInfo NetReplImportDirAdd NetReplImportDirDel
+            NetReplImportDirEnum NetReplImportDirGetInfo NetReplImportDirLock
+            NetReplImportDirUnlock NetReplSetInfo NetScheduleJobAdd NetScheduleJobDel
+            NetScheduleJobEnum NetScheduleJobGetInfo
+        """,
+        "provisioning_and_service_account_validation": """
+            NetAddServiceAccount NetConfigSet NetCreateProvisioningPackage
+            NetEnumerateServiceAccounts NetFreeAadJoinInformation NetGetAadJoinInformation
+            NetIsServiceAccount NetIsServiceAccount2 NetProvisionComputerAccount
+            NetQueryServiceAccount NetRemoveServiceAccount NetRequestOfflineDomainJoin
+            NetRequestProvisioningPackageInstall NetUseAdd SetNetScheduleAccountInformation
+        """,
+        "remote_time_and_computer_names_genuine": """
+            NetAddAlternateComputerName NetApiBufferFree NetEnumerateComputerNames
+            NetRemoteComputerSupports NetRemoteTOD NetRemoveAlternateComputerName
+            NetServerComputerNameAdd NetServerComputerNameDel NetSetPrimaryComputerName
+            NetWkstaUserGetInfo
+        """,
+        "transport_and_disk_enumeration_genuine": """
+            NetApiBufferFree NetServerDiskEnum NetServerTransportAdd NetServerTransportAddEx
+            NetServerTransportDel NetServerTransportEnum NetWkstaTransportAdd NetWkstaTransportDel
+            NetWkstaTransportEnum
+        """,
+    },
+    "tests/windows_netmgmt_query_api.rs": {
+        "config_errorlog_audit_surfaces": """
+            NetAlertRaise NetAlertRaiseEx NetApiBufferFree NetAuditClear NetAuditRead NetAuditWrite
+            NetConfigGet NetConfigGetAll NetErrorLogClear NetErrorLogRead NetErrorLogWrite
+        """,
+        "password_policy_validation_genuine": """
+            NetApiBufferFree NetGetAnyDCName NetGetDCName NetGetJoinInformation NetGetJoinableOUs
+            NetJoinDomain NetRenameMachineInDomain NetUnjoinDomain NetValidateName
+            NetValidatePasswordPolicy NetValidatePasswordPolicyFree
+        """,
+        "use_and_service_enumeration_genuine": """
+            NetApiBufferFree NetServiceControl NetServiceEnum NetServiceGetInfo NetServiceInstall
+            NetUseDel NetUseEnum NetUseGetInfo
+        """,
+    },
+    "tests/windows_netmgmt_router_api.rs": {
+        "mpr_setup_protocol_machinery": """
+            MprSetupProtocolEnum MprSetupProtocolFree
+        """,
+        "router_error_string_machinery": """
+            RouterAssert RouterGetErrorStringA RouterGetErrorStringW
+        """,
+        "router_log_registration_lifecycle": """
+            LogErrorA LogErrorW LogEventA LogEventW RouterLogDeregisterA RouterLogDeregisterW
+            RouterLogEventA RouterLogEventDataA RouterLogEventDataW RouterLogEventExA
+            RouterLogEventExW RouterLogEventStringA RouterLogEventStringW RouterLogEventValistExA
+            RouterLogEventValistExW RouterLogEventW RouterLogRegisterA RouterLogRegisterW
+        """,
+        "trace_registration_and_console_machinery": """
+            TraceDeregisterA TraceDeregisterExA TraceDeregisterExW TraceDeregisterW TraceDumpExA
+            TraceDumpExW TraceGetConsoleA TraceGetConsoleW TracePrintfA TracePrintfExA
+            TracePrintfExW TracePrintfW TracePutsExA TracePutsExW TraceRegisterExA TraceRegisterExW
+            TraceVprintfExA TraceVprintfExW
+        """,
+    },
     "tests/windows_ie_api.rs": {
         "ie_mime_map_positive": """
             GetMaxMIMEIDBytes
