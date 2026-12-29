@@ -74,6 +74,7 @@ windows-sys = { version = "0.61.2", features = ["Win32_Devices_Communication", "
 windows = { version = "0.61.3", features = [
     "Foundation",
     "Graphics_Effects",
+    "Win32_AI_MachineLearning_WinML",
     "Win32_Devices_DeviceAccess",
     "Win32_Data_Xml_MsXml",
     "Win32_Data_Xml_XmlLite",
@@ -106,6 +107,7 @@ windows = { version = "0.61.3", features = [
     "Win32_System_WinRT_Display",
     "Win32_System_WinRT_Graphics_Direct2D",
     "Win32_System_WinRT_Graphics_Imaging",
+    "Win32_System_WinRT_ML",
     "Win32_System_WinRT_Media",
     "Win32_System_WinRT_Pdf",
     "Win32_System_WinRT_Holographic",

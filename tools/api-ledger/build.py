@@ -2076,6 +2076,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_ml_com_api.rs": {
+        "winrt_ml_vtables_dispatch_all_methods": """
+            ILearningModelDeviceFactoryNative_CreateFromD3D12CommandQueue
+            ILearningModelOperatorProviderNative_GetRegistry
+            ILearningModelSessionOptionsNative_SetIntraOpNumThreadsOverride
+            ILearningModelSessionOptionsNative1_SetIntraOpThreadSpinning
+            ITensorNative_GetBuffer ITensorNative_GetD3D12Resource
+            ITensorStaticsNative_CreateFromD3D12Resource
+        """,
+    },
     "tests/windows_winrt_holographic_com_api.rs": {
         "winrt_holographic_vtables_dispatch_all_methods": """
             IHolographicCameraInterop_CreateDirect3D12BackBufferResource
