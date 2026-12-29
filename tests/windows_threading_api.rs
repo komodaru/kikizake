@@ -1765,7 +1765,7 @@ fn threading_legacy_execution_and_misc_genuine_outcomes() {
         if !wow64_module.is_null() {
             let entry = windows_sys::Win32::System::LibraryLoader::GetProcAddress(
                 wow64_module,
-                b"Wow64SetThreadDefaultGuestMachine ".as_ptr(),
+                b"Wow64SetThreadDefaultGuestMachine\0".as_ptr(),
             );
             if let Some(entry) = entry {
                 type Wow64SetGuestMachine = unsafe extern "system" fn(u16) -> u16;
@@ -2944,20 +2944,20 @@ fn threading_ums_lifecycle_impl() {
         let kernel32 = windows_sys::Win32::System::LibraryLoader::LoadLibraryW(kernel32_name.as_ptr());
         assert!(!kernel32.is_null(), "kernel32 loads");
         for name in [
-            b"CreateUmsCompletionList ".as_ptr(),
-            b"CreateUmsThreadContext ".as_ptr(),
-            b"DeleteUmsCompletionList ".as_ptr(),
-            b"DeleteUmsThreadContext ".as_ptr(),
-            b"DequeueUmsCompletionListItems ".as_ptr(),
-            b"EnterUmsSchedulingMode ".as_ptr(),
-            b"ExecuteUmsThread ".as_ptr(),
-            b"GetCurrentUmsThread ".as_ptr(),
-            b"GetNextUmsListItem ".as_ptr(),
-            b"GetUmsCompletionListEvent ".as_ptr(),
-            b"GetUmsSystemThreadInformation ".as_ptr(),
-            b"QueryUmsThreadInformation ".as_ptr(),
-            b"SetUmsThreadInformation ".as_ptr(),
-            b"UmsThreadYield ".as_ptr(),
+            b"CreateUmsCompletionList\0".as_ptr(),
+            b"CreateUmsThreadContext\0".as_ptr(),
+            b"DeleteUmsCompletionList\0".as_ptr(),
+            b"DeleteUmsThreadContext\0".as_ptr(),
+            b"DequeueUmsCompletionListItems\0".as_ptr(),
+            b"EnterUmsSchedulingMode\0".as_ptr(),
+            b"ExecuteUmsThread\0".as_ptr(),
+            b"GetCurrentUmsThread\0".as_ptr(),
+            b"GetNextUmsListItem\0".as_ptr(),
+            b"GetUmsCompletionListEvent\0".as_ptr(),
+            b"GetUmsSystemThreadInformation\0".as_ptr(),
+            b"QueryUmsThreadInformation\0".as_ptr(),
+            b"SetUmsThreadInformation\0".as_ptr(),
+            b"UmsThreadYield\0".as_ptr(),
         ] {
             assert!(
                 windows_sys::Win32::System::LibraryLoader::GetProcAddress(kernel32, name).is_none(),
