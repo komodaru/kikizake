@@ -2003,6 +2003,29 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CryptSIPAddProvider CryptSIPRemoveProvider
         """,
     },
+    "tests/windows_keyboard_api.rs": {
+        "input_census_positive_exact": """
+            GetAsyncKeyState GetDoubleClickTime GetKBCodePage GetKeyNameTextW GetKeyState
+            GetKeyboardLayout GetKeyboardLayoutList GetKeyboardState GetKeyboardType MapVirtualKeyA
+            MapVirtualKeyExA MapVirtualKeyExW MapVirtualKeyW OemKeyScan ToAscii ToAsciiEx ToUnicode
+            ToUnicodeEx VkKeyScanA VkKeyScanExA VkKeyScanExW VkKeyScanW
+        """,
+        "kbd_crash_child": """
+            GetKeyNameTextA LoadKeyboardLayoutW
+        """,
+        "layout_name_and_load_validation": """
+            GetKeyboardLayoutNameA GetKeyboardLayoutNameW LoadKeyboardLayoutA
+        """,
+        "session_mutating_surface_netzero": """
+            ActivateKeyboardLayout BlockInput DragDetect EnableWindow IsWindowEnabled RegisterHotKey
+            ReleaseCapture SendInput SetActiveWindow SetCapture SetDoubleClickTime SetFocus
+            SetKeyboardState SwapMouseButton TrackMouseEvent UnloadKeyboardLayout UnregisterHotKey
+            _TrackMouseEvent keybd_event mouse_event
+        """,
+        "window_focus_capture_census_positive": """
+            GetActiveWindow GetCapture GetFocus GetLastInputInfo GetMouseMovePointsEx
+        """,
+    },
     "tests/windows_magnification_api.rs": {
         "magnification_lifecycle_and_windowed_transform_execute": """
             MagInitialize MagSetWindowSource MagGetWindowSource MagSetWindowTransform MagGetWindowTransform
