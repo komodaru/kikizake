@@ -3468,6 +3468,169 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             DavCancelConnectionsToServer DavAddConnection
         """,
     },
+        "tests/windows_shell_api.rs": {
+        "shell_host_absence_census_verified": """
+            GetWindowSubclass SHGlobalCounterDecrement SHGlobalCounterGetValue SHGlobalCounterIncrement
+        """,
+        "shell_path_machinery_positive": """
+            PathAddBackslashA PathCanonicalizeA PathCombineA PathFileExistsA PathGetDriveNumberA
+            PathIsDirectoryA PathIsRelativeA StrToIntA
+        """,
+        "shell_positional_shape_child": """
+            AssocIsDangerous ChrCmpIA ChrCmpIW ColorAdjustLuma ColorHLSToRGB CommandLineToArgvW
+            DAD_AutoScroll DAD_DragEnterEx DAD_DragEnterEx2 DAD_DragLeave DAD_DragMove DAD_SetDragImage
+            DAD_ShowDragImage DefSubclassProc DeleteProfileA DeleteProfileW DoEnvironmentSubstA
+            DoEnvironmentSubstW DragAcceptFiles DragFinish DragQueryFileA DragQueryFileW DragQueryPoint
+            DriveType DuplicateIcon ExtractAssociatedIconA ExtractAssociatedIconExA ExtractIconA
+            ExtractIconExA ExtractIconW GetAllUsersProfileDirectoryA GetAllUsersProfileDirectoryW
+            GetDefaultUserProfileDirectoryA GetDefaultUserProfileDirectoryW GetFileNameFromBrowse
+            GetMenuContextHelpId GetProfileType GetProfilesDirectoryA GetProfilesDirectoryW
+            GetUserProfileDirectoryA GetUserProfileDirectoryW GetWindowContextHelpId HMONITOR_UserFree
+            HMONITOR_UserFree64 HMONITOR_UserMarshal HMONITOR_UserMarshal64 HMONITOR_UserSize
+            HMONITOR_UserSize64 ILClone ILCloneFirst ILCombine ILCreateFromPathW ILFindChild
+            ILFindLastID ILFree ILGetNext ILGetSize ILIsEqual ILIsParent ILRemoveLastID
+            Windows.Win32.UI.Shell.IUnknown_AtomicRelease ImportPrivacySettings InitNetworkAddressControl IntlStrEqWorkerA
+            IntlStrEqWorkerW IsCharSpaceA IsCharSpaceW IsInternetESCEnabled IsLFNDriveA IsLFNDriveW
+            IsNetDrive IsOS IsUserAnAdmin LoadUserProfileA LoadUserProfileW OpenRegStream
+            PathAddBackslashW PathAddExtensionA PathAddExtensionW PathAppendA PathAppendW PathBuildRootA
+            PathCanonicalizeW PathCchIsRoot PathCombineW PathCommonPrefixA PathCommonPrefixW
+            PathCompactPathA PathCompactPathExA PathCompactPathExW PathCompactPathW PathFileExistsW
+            PathFindExtensionA PathFindExtensionW PathFindFileNameA PathFindFileNameW
+            PathFindNextComponentA PathFindNextComponentW PathFindOnPathA PathFindOnPathW
+            PathFindSuffixArrayA PathFindSuffixArrayW PathGetArgsA PathGetArgsW PathGetCharTypeA
+            PathGetCharTypeW PathGetShortPath PathIsContentTypeA PathIsContentTypeW
+            PathIsDirectoryEmptyA PathIsDirectoryEmptyW PathIsDirectoryW PathIsExe PathIsFileSpecA
+            PathIsFileSpecW PathIsLFNFileSpecA PathIsLFNFileSpecW PathIsNetworkPathA PathIsNetworkPathW
+            PathIsPrefixA PathIsPrefixW PathIsRelativeW PathIsRootA PathIsRootW PathIsSameRootA
+            PathIsSameRootW PathIsSlowA PathIsSlowW PathIsSystemFolderA PathIsSystemFolderW PathIsUNCA
+            PathIsUNCServerA PathIsUNCServerShareA PathIsUNCServerShareW PathIsUNCServerW PathIsUNCW
+            PathIsURLA PathIsURLW PathMakePrettyA PathMakePrettyW PathMakeSystemFolderA
+            PathMakeSystemFolderW PathMakeUniqueName PathMatchSpecA PathMatchSpecExA PathMatchSpecExW
+            PathMatchSpecW PathParseIconLocationA PathParseIconLocationW PathQuoteSpacesA
+            PathQuoteSpacesW PathRelativePathToA PathRelativePathToW PathRemoveArgsA PathRemoveArgsW
+            PathRemoveBackslashA PathRemoveBackslashW PathRemoveBlanksA PathRemoveBlanksW
+            PathRemoveExtensionA PathRemoveExtensionW PathRemoveFileSpecA PathRemoveFileSpecW
+            PathRenameExtensionA PathRenameExtensionW PathSearchAndQualifyA PathSearchAndQualifyW
+            PathSetDlgItemPathA PathSetDlgItemPathW PathSkipRootA PathSkipRootW PathStripPathA
+            PathStripPathW PathStripToRootA PathStripToRootW PathUnExpandEnvStringsA
+            PathUnExpandEnvStringsW PathUndecorateA PathUndecorateW PathUnmakeSystemFolderA
+            PathUnmakeSystemFolderW PathUnquoteSpacesA PathUnquoteSpacesW PathYetAnotherMakeUniqueName
+            PickIconDlg ReadCabinetState RealDriveType RegisterAppConstrainedChangeNotification
+            RemoveWindowSubclass SHAddToRecentDocs SHAlloc SHAnsiToAnsi SHAnsiToUnicode
+            SHChangeNotification_Lock SHChangeNotification_Unlock SHChangeNotify
+            SHChangeNotifyDeregister SHChangeNotifyRegister SHChangeNotifyRegisterThread
+            SHCreateProcessAsUserW SHCreatePropSheetExtArray SHCreateShellPalette
+            SHCreateThreadWithHandle SHFindFiles SHFlushSFCache SHFree SHFreeNameMappings SHFreeShared
+            SHGetAttributesFromDataObject SHGetDiskFreeSpaceExA SHGetDiskFreeSpaceExW SHGetFileInfoA
+            SHGetFileInfoW SHGetPathFromIDListEx SHGetSetSettings SHGetSettings SHGetSpecialFolderPathA
+            SHGetSpecialFolderPathW SHInvokePrinterCommandA SHInvokePrinterCommandW SHIsLowMemoryMachine
+            SHLoadNonloadedIconOverlayIdentifiers SHLockShared SHMultiFileProperties SHObjectProperties
+            SHOpenRegStream2A SHOpenRegStream2W SHPathPrepareForWriteA SHRegDuplicateHKey
+            SHRegGetBoolUSValueA SHRegGetIntW SHReleaseThreadRef SHRestricted SHSendMessageBroadcastA
+            SHSendMessageBroadcastW SHSetInstanceExplorer SHSetThreadRef SHShellFolderView_Message
+            SHSimpleIDListFromPath SHSkipJunction SHStartNetConnectionDialogW SHTestTokenMembership
+            SHUnicodeToAnsi SHUnicodeToUnicode SHUpdateImageA SHUpdateImageW SetMenuContextHelpId
+            SetWindowContextHelpId SetWindowSubclass ShellMessageBoxA ShellMessageBoxW
+            Shell_GetImageLists Shell_MergeMenus Shell_NotifyIconA Shell_NotifyIconW SignalFileOpen
+            StrCSpnA StrCSpnIA StrCSpnIW StrCSpnW StrCatBuffA StrCatBuffW StrCatChainW StrCatW StrChrA
+            StrChrIA StrChrIW StrChrNIW StrChrNW StrChrW StrCmpNA StrCmpNCA StrCmpNCW StrCmpNICA
+            StrCmpNICW StrCpyNW StrCpyW StrDupA StrDupW StrFormatByteSize64A StrFormatByteSizeA
+            StrFormatByteSizeW StrFormatKBSizeA StrFormatKBSizeW StrFromTimeIntervalA
+            StrFromTimeIntervalW StrIsIntlEqualA StrIsIntlEqualW StrNCatA StrNCatW StrPBrkA StrPBrkW
+            StrRChrA StrRChrIA StrRChrIW StrRChrW StrRStrIA StrRStrIW StrSpnA StrSpnW StrStrA StrStrIA
+            StrStrIW StrStrNIW StrStrNW StrStrW StrToInt64ExA StrToInt64ExW StrToIntW StrTrimA StrTrimW
+            UnloadUserProfile UnregisterAppConstrainedChangeNotification UrlCompareA UrlGetLocationA
+            UrlGetLocationW UrlIsA UrlIsNoHistoryA UrlIsNoHistoryW UrlIsOpaqueA UrlIsOpaqueW UrlIsW
+            Win32DeleteFile WinHelpA WinHelpW WriteCabinetState
+        """,
+        "shell_shape_child": """
+            AssocCreateForClasses AssocGetDetailsOfPropKey AssocGetPerceivedType AssocQueryKeyA
+            AssocQueryKeyW CDefFolderMenu_Create2 CIDLData_CreateFromIDArray ColorRGBToHLS
+            ExtractAssociatedIconExW ExtractAssociatedIconW ExtractIconExW FindExecutableA
+            FindExecutableW GetCurrentProcessExplicitAppUserModelID GetScaleFactorForMonitor
+            HMONITOR_UserUnmarshal HMONITOR_UserUnmarshal64 HlinkNavigate HlinkOnRenameDocument
+            ILAppendID ILLoadFromStreamEx ILSaveToStream Windows.Win32.UI.Shell.IStream_Copy Windows.Win32.UI.Shell.IStream_Read Windows.Win32.UI.Shell.IStream_ReadPidl
+            Windows.Win32.UI.Shell.IStream_ReadStr Windows.Win32.UI.Shell.IStream_Size Windows.Win32.UI.Shell.IStream_Write Windows.Win32.UI.Shell.IStream_WritePidl Windows.Win32.UI.Shell.IStream_WriteStr
+            Windows.Win32.UI.Shell.IUnknown_GetSite Windows.Win32.UI.Shell.IUnknown_GetWindow Windows.Win32.UI.Shell.IUnknown_QueryService Windows.Win32.UI.Shell.IUnknown_Set
+            InitPropVariantFromStrRet InitVariantFromStrRet PathBuildRootW PathCchAddBackslash
+            PathCchAddBackslashEx PathCchFindExtension PathCchRemoveBackslash PathCchRemoveBackslashEx
+            PathCleanupSpec PathCreateFromUrlAlloc PathIsUNCEx PathQualify PathResolve
+            PropVariantToStrRet RegisterAppStateChangeNotification RegisterScaleChangeNotifications
+            RestartDialog RestartDialogEx SHAddFromPropSheetExtArray SHAppBarMessage SHAssocEnumHandlers
+            SHAssocEnumHandlersForProtocolByApplication SHBindToFolderIDListParent
+            SHBindToFolderIDListParentEx SHBindToObject SHBindToParent SHBrowseForFolderA
+            SHBrowseForFolderW SHCLSIDFromString SHCoCreateInstance SHCreateAssociationRegistration
+            SHCreateDataObject SHCreateDefaultContextMenu SHCreateDefaultExtractIcon
+            SHCreateDefaultPropertiesOp SHCreateFileExtractIconW SHCreateItemFromIDList
+            SHCreateItemFromParsingName SHCreateItemFromRelativeName SHCreateItemInKnownFolder
+            SHCreateItemWithParent SHCreateShellFolderView SHCreateShellFolderViewEx SHCreateShellItem
+            SHCreateShellItemArray SHCreateShellItemArrayFromDataObject
+            SHCreateShellItemArrayFromIDLists SHCreateShellItemArrayFromShellItem SHCreateStdEnumFmtEtc
+            SHCreateThread SHDestroyPropSheetExtArray SHEmptyRecycleBinA SHEmptyRecycleBinW
+            SHEvaluateSystemCommandTemplate SHFileOperationA SHFind_InitMenuPopup SHFormatDateTimeA
+            SHFormatDateTimeW SHFormatDrive SHGetDesktopFolder SHGetIDListFromObject SHGetImageList
+            SHGetInstanceExplorer SHGetItemFromDataObject SHGetItemFromObject SHGetKnownFolderItem
+            SHGetKnownFolderPath SHGetMalloc SHGetNameFromIDList SHGetNewLinkInfoA SHGetNewLinkInfoW
+            SHGetPathFromIDListA SHGetPathFromIDListW SHGetRealIDL SHGetTemporaryPropertyForItem
+            SHGetThreadRef SHILCreateFromPath SHLimitInputEdit SHMapPIDLToSystemImageListIndex
+            SHMessageBoxCheckA SHMessageBoxCheckW SHOpenPropSheetW SHOpenWithDialog SHParseDisplayName
+            SHPathPrepareForWriteW SHRegGetBoolUSValueW SHRegGetUSValueW SHRegSetPathA SHRegSetPathW
+            SHRegWriteUSValueA SHRegWriteUSValueW SHReplaceFromPropSheetExtArray SHSetKnownFolderPath
+            SHSetTemporaryPropertyForItem SHShowManageLibraryUI SHStrDupA SHStrDupW SHStripMneumonicA
+            SHStripMneumonicW SHUnlockShared SHValidateUNC ShellAboutA ShellAboutW ShellExecuteExA
+            ShellExecuteExW Shell_GetCachedImageIndex Shell_GetCachedImageIndexW StgMakeUniqueName
+            StrCmpCA StrCmpCW StrCmpICA StrCmpICW StrFormatByteSizeEx StrRetToBSTR StrRetToBufA
+            StrRetToBufW StrRetToStrA StrRetToStrW StrToIntExA StrToIntExW
+            UnregisterAppStateChangeNotification UrlFixupW VariantToStrRet
+        """,
+        "shell_validation_surface_exact": """
+            AssocCreate AssocQueryStringA AssocQueryStringByKeyA AssocQueryStringByKeyW
+            AssocQueryStringW ConnectToConnectionPoint CreateProfile GetAcceptLanguagesA
+            GetAcceptLanguagesW GetDpiForShellUIComponent GetMenuPosFromID GetScaleFactorForDevice
+            HashData HlinkClone HlinkCreateBrowseContext HlinkCreateExtensionServices
+            HlinkCreateFromData HlinkCreateFromMoniker HlinkCreateFromString HlinkCreateShortcut
+            HlinkCreateShortcutFromMoniker HlinkCreateShortcutFromString HlinkGetSpecialReference
+            HlinkGetValueFromParams HlinkIsShortcut HlinkNavigateToStringReference HlinkOnNavigate
+            HlinkParseDisplayName HlinkPreprocessMoniker HlinkQueryCreateFromData
+            HlinkResolveMonikerForData HlinkResolveShortcut HlinkResolveShortcutToMoniker
+            HlinkResolveShortcutToString HlinkResolveStringForData HlinkSetSpecialReference
+            HlinkTranslateURL HlinkUpdateStackItem ILCreateFromPathA Windows.Win32.UI.Shell.IStream_Reset Windows.Win32.UI.Shell.IUnknown_SetSite
+            OleSaveToStreamEx ParseURLA ParseURLW PathAllocCanonicalize PathAllocCombine
+            PathCchAddExtension PathCchAppend PathCchAppendEx PathCchCanonicalize PathCchCanonicalizeEx
+            PathCchCombine PathCchCombineEx PathCchRemoveExtension PathCchRemoveFileSpec
+            PathCchRenameExtension PathCchSkipRoot PathCchStripPrefix PathCchStripToRoot
+            PathCreateFromUrlA PathCreateFromUrlW PathGetDriveNumberW QISearch RegisterScaleChangeEvent
+            RevokeScaleChangeNotifications SHAllocShared SHAutoComplete SHCloneSpecialIDList SHCopyKeyA
+            SHCopyKeyW SHCreateDirectory SHCreateDirectoryExA SHCreateDirectoryExW SHCreateMemStream
+            SHCreateQueryCancelAutoPlayMoniker SHCreateStreamOnFileA SHCreateStreamOnFileEx
+            SHCreateStreamOnFileW SHCreateThreadRef SHDefExtractIconA SHDefExtractIconW
+            SHDeleteEmptyKeyA SHDeleteEmptyKeyW SHDeleteKeyA SHDeleteKeyW SHDeleteValueA SHDeleteValueW
+            SHDoDragDrop SHEnumKeyExA SHEnumKeyExW SHEnumValueA SHEnumValueW
+            SHEnumerateUnreadMailAccountsW SHFileOperationW SHGetDataFromIDListA SHGetDataFromIDListW
+            SHGetDriveMedia SHGetFolderLocation SHGetFolderPathA SHGetFolderPathAndSubDirA
+            SHGetFolderPathAndSubDirW SHGetFolderPathW SHGetIconOverlayIndexA SHGetIconOverlayIndexW
+            SHGetInverseCMAP SHGetKnownFolderIDList SHGetLocalizedName SHGetSetFolderCustomSettings
+            SHGetSpecialFolderLocation SHGetStockIconInfo SHGetUnreadMailCountW SHGetValueA SHGetValueW
+            SHGetViewStatePropertyBag SHHandleUpdateImage SHIsFileAvailableOffline SHLoadInProc
+            SHLoadIndirectString SHOpenFolderAndSelectItems SHOpenRegStreamA SHOpenRegStreamW
+            SHQueryInfoKeyA SHQueryInfoKeyW SHQueryRecycleBinA SHQueryRecycleBinW
+            SHQueryUserNotificationState SHQueryValueExA SHQueryValueExW SHRegCloseUSKey
+            SHRegCreateUSKeyA SHRegCreateUSKeyW SHRegDeleteEmptyUSKeyA SHRegDeleteEmptyUSKeyW
+            SHRegDeleteUSValueA SHRegDeleteUSValueW SHRegEnumUSKeyA SHRegEnumUSKeyW SHRegEnumUSValueA
+            SHRegEnumUSValueW SHRegGetPathA SHRegGetPathW SHRegGetUSValueA SHRegGetValueA
+            SHRegGetValueFromHKCUHKLM SHRegGetValueW SHRegOpenUSKeyA SHRegOpenUSKeyW
+            SHRegQueryInfoUSKeyA SHRegQueryInfoUSKeyW SHRegQueryUSValueA SHRegQueryUSValueW
+            SHRegSetUSValueA SHRegSetUSValueW SHRemoveLocalizedName SHResolveLibrary
+            SHSetDefaultProperties SHSetFolderPathA SHSetFolderPathW SHSetLocalizedName
+            SHSetUnreadMailCountW SHSetValueA SHSetValueW SetCurrentProcessExplicitAppUserModelID
+            ShellExecuteA ShellExecuteW Shell_GetCachedImageIndexA Shell_NotifyIconGetRect
+            SoftwareUpdateMessageBox StrCmpIW StrCmpLogicalW StrCmpNIA StrCmpNIW StrCmpNW StrCmpW
+            UnregisterScaleChangeEvent UrlApplySchemeA UrlApplySchemeW UrlCanonicalizeA UrlCanonicalizeW
+            UrlCombineA UrlCombineW UrlCompareW UrlCreateFromPathA UrlCreateFromPathW UrlEscapeA
+            UrlEscapeW UrlGetPartA UrlGetPartW UrlHashA UrlHashW UrlUnescapeA UrlUnescapeW WhichPlatform
+            wnsprintfA wnsprintfW wvnsprintfA wvnsprintfW
+        """,
+    },
     "tests/windows_shutdown_api.rs": {
         "shutdown_initiation_apis_fail_without_privilege_execute": """
             InitiateSystemShutdownW InitiateSystemShutdownA InitiateSystemShutdownExW InitiateSystemShutdownExA
