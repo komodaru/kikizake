@@ -578,6 +578,103 @@ NATIVE_API_TESTS = {
             alljoyn_unity_deferred_callbacks_process alljoyn_unity_set_deferred_callback_mainthread_only
         """,
     },
+    "tests/windows_wfp_engine_api.rs": {
+        "appid_resolution_genuine": """
+            FwpmFreeMemory0 FwpmGetAppIdFromFileName0
+        """,
+        "engine_open_close_lifecycle_genuine": """
+            FwpmEngineClose0 FwpmEngineOpen0
+        """,
+        "engine_query_surfaces_honest_failures": """
+            FwpmDynamicKeywordSubscribe0 FwpmDynamicKeywordUnsubscribe0 FwpmEngineClose0
+            FwpmEngineGetOption0 FwpmEngineGetSecurityInfo0 FwpmEngineSetOption0 FwpmEngineSetSecurityInfo0
+            FwpmFreeMemory0 FwpmSessionCreateEnumHandle0 FwpmSessionDestroyEnumHandle0
+            FwpmSessionEnum0 FwpmSystemPortsGet0 FwpmSystemPortsSubscribe0 FwpmSystemPortsUnsubscribe0
+            FwpmTransactionAbort0 FwpmTransactionBegin0 FwpmTransactionCommit0 FwpmvSwitchEventSubscribe0
+            FwpmvSwitchEventUnsubscribe0 FwpmvSwitchEventsGetSecurityInfo0 FwpmvSwitchEventsSetSecurityInfo0
+        """,
+    },
+    "tests/windows_wfp_objects_api.rs": {
+        "callout_surfaces_honest_failures": """
+            FwpmCalloutAdd0 FwpmCalloutCreateEnumHandle0 FwpmCalloutDeleteById0 FwpmCalloutDeleteByKey0
+            FwpmCalloutDestroyEnumHandle0 FwpmCalloutEnum0 FwpmCalloutGetById0 FwpmCalloutGetByKey0
+            FwpmCalloutGetSecurityInfoByKey0 FwpmCalloutSetSecurityInfoByKey0 FwpmCalloutSubscribeChanges0
+            FwpmCalloutSubscriptionsGet0 FwpmCalloutUnsubscribeChanges0 FwpmEngineClose0
+            FwpmFreeMemory0
+        """,
+        "filter_surfaces_honest_failures": """
+            FwpmEngineClose0 FwpmFilterAdd0 FwpmFilterCreateEnumHandle0 FwpmFilterDeleteById0
+            FwpmFilterDeleteByKey0 FwpmFilterDestroyEnumHandle0 FwpmFilterEnum0 FwpmFilterGetById0
+            FwpmFilterGetByKey0 FwpmFilterGetSecurityInfoByKey0 FwpmFilterSetSecurityInfoByKey0
+            FwpmFilterSubscribeChanges0 FwpmFilterSubscriptionsGet0 FwpmFilterUnsubscribeChanges0
+            FwpmFreeMemory0
+        """,
+        "layer_and_sublayer_surfaces": """
+            FwpmEngineClose0 FwpmFreeMemory0 FwpmLayerCreateEnumHandle0 FwpmLayerDestroyEnumHandle0
+            FwpmLayerEnum0 FwpmLayerGetById0 FwpmLayerGetByKey0 FwpmLayerGetSecurityInfoByKey0
+            FwpmLayerSetSecurityInfoByKey0 FwpmSubLayerAdd0 FwpmSubLayerCreateEnumHandle0
+            FwpmSubLayerDeleteByKey0 FwpmSubLayerDestroyEnumHandle0 FwpmSubLayerEnum0
+            FwpmSubLayerGetByKey0 FwpmSubLayerGetSecurityInfoByKey0 FwpmSubLayerSetSecurityInfoByKey0
+            FwpmSubLayerSubscribeChanges0 FwpmSubLayerSubscriptionsGet0 FwpmSubLayerUnsubscribeChanges0
+        """,
+    },
+    "tests/windows_wfp_provider_api.rs": {
+        "connection_and_netevent_surfaces": """
+            FwpmConnectionCreateEnumHandle0 FwpmConnectionDestroyEnumHandle0 FwpmConnectionEnum0
+            FwpmConnectionGetById0 FwpmConnectionGetSecurityInfo0 FwpmConnectionSetSecurityInfo0
+            FwpmConnectionSubscribe0 FwpmConnectionUnsubscribe0 FwpmEngineClose0 FwpmFreeMemory0
+            FwpmNetEventCreateEnumHandle0 FwpmNetEventDestroyEnumHandle0 FwpmNetEventEnum0
+            FwpmNetEventEnum1 FwpmNetEventEnum2 FwpmNetEventEnum3 FwpmNetEventEnum4
+            FwpmNetEventEnum5 FwpmNetEventSubscribe0 FwpmNetEventSubscribe1 FwpmNetEventSubscribe2
+            FwpmNetEventSubscribe3 FwpmNetEventSubscribe4 FwpmNetEventSubscriptionsGet0
+            FwpmNetEventUnsubscribe0 FwpmNetEventsGetSecurityInfo0 FwpmNetEventsSetSecurityInfo0
+        """,
+        "provider_context_surfaces_all_versions": """
+            FwpmEngineClose0 FwpmFreeMemory0 FwpmIPsecTunnelAdd0 FwpmIPsecTunnelAdd1
+            FwpmIPsecTunnelAdd2 FwpmIPsecTunnelAdd3 FwpmIPsecTunnelDeleteByKey0 FwpmProviderContextAdd0
+            FwpmProviderContextAdd1 FwpmProviderContextAdd2 FwpmProviderContextAdd3
+            FwpmProviderContextCreateEnumHandle0 FwpmProviderContextDeleteById0 FwpmProviderContextDeleteByKey0
+            FwpmProviderContextDestroyEnumHandle0 FwpmProviderContextEnum0 FwpmProviderContextEnum1
+            FwpmProviderContextEnum2 FwpmProviderContextEnum3 FwpmProviderContextGetById0
+            FwpmProviderContextGetById1 FwpmProviderContextGetById2 FwpmProviderContextGetById3
+            FwpmProviderContextGetByKey0 FwpmProviderContextGetByKey1 FwpmProviderContextGetByKey2
+            FwpmProviderContextGetByKey3 FwpmProviderContextGetSecurityInfoByKey0 FwpmProviderContextSetSecurityInfoByKey0
+            FwpmProviderContextSubscribeChanges0 FwpmProviderContextSubscriptionsGet0
+            FwpmProviderContextUnsubscribeChanges0
+        """,
+        "provider_surfaces_honest_failures": """
+            FwpmEngineClose0 FwpmFreeMemory0 FwpmProviderAdd0 FwpmProviderCreateEnumHandle0
+            FwpmProviderDeleteByKey0 FwpmProviderDestroyEnumHandle0 FwpmProviderEnum0
+            FwpmProviderGetByKey0 FwpmProviderGetSecurityInfoByKey0 FwpmProviderSetSecurityInfoByKey0
+            FwpmProviderSubscribeChanges0 FwpmProviderSubscriptionsGet0 FwpmProviderUnsubscribeChanges0
+        """,
+    },
+    "tests/windows_wfp_ipsec_api.rs": {
+        "ikeext_surfaces": """
+            FwpmEngineClose0 IkeextGetStatistics0 IkeextGetStatistics1 IkeextSaCreateEnumHandle0
+            IkeextSaDbGetSecurityInfo0 IkeextSaDbSetSecurityInfo0 IkeextSaDeleteById0
+            IkeextSaDestroyEnumHandle0 IkeextSaEnum0 IkeextSaEnum1 IkeextSaEnum2 IkeextSaGetById0
+            IkeextSaGetById1 IkeextSaGetById2
+        """,
+        "ipsec_sa_context_surfaces": """
+            FwpmEngineClose0 FwpmFreeMemory0 IPsecGetStatistics0 IPsecGetStatistics1
+            IPsecSaContextAddInbound0 IPsecSaContextAddInbound1 IPsecSaContextAddOutbound0
+            IPsecSaContextAddOutbound1 IPsecSaContextCreate0 IPsecSaContextCreate1 IPsecSaContextCreateEnumHandle0
+            IPsecSaContextDeleteById0 IPsecSaContextDestroyEnumHandle0 IPsecSaContextEnum0
+            IPsecSaContextEnum1 IPsecSaContextExpire0 IPsecSaContextGetById0 IPsecSaContextGetById1
+            IPsecSaContextGetSpi0 IPsecSaContextGetSpi1 IPsecSaContextSetSpi0 IPsecSaContextSubscribe0
+            IPsecSaContextSubscriptionsGet0 IPsecSaContextUnsubscribe0 IPsecSaContextUpdate0
+            IPsecSaCreateEnumHandle0 IPsecSaDbGetSecurityInfo0 IPsecSaDbSetSecurityInfo0
+            IPsecSaDestroyEnumHandle0 IPsecSaEnum0 IPsecSaEnum1
+        """,
+        "keymanager_and_dosp_surfaces": """
+            FwpmEngineClose0 FwpmFreeMemory0 IPsecDospGetSecurityInfo0 IPsecDospGetStatistics0
+            IPsecDospSetSecurityInfo0 IPsecDospStateCreateEnumHandle0 IPsecDospStateDestroyEnumHandle0
+            IPsecDospStateEnum0 IPsecKeyManagerAddAndRegister0 IPsecKeyManagerGetSecurityInfoByKey0
+            IPsecKeyManagerSetSecurityInfoByKey0 IPsecKeyManagerUnregisterAndDelete0
+            IPsecKeyManagersGet0
+        """,
+    },
     "tests/windows_wifi_api.rs": {
         "wifi_memory_machinery_positive": """
             WlanAllocateMemory WlanFreeMemory
