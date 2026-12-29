@@ -7409,6 +7409,16 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_dfs_api.rs": {
+        "dfs_validation": """
+            NetDfsAdd NetDfsAddFtRoot NetDfsAddRootTarget NetDfsAddStdRoot NetDfsEnum
+            NetDfsGetClientInfo NetDfsGetFtContainerSecurity NetDfsGetInfo NetDfsGetSecurity
+            NetDfsGetStdContainerSecurity NetDfsGetSupportedNamespaceVersion NetDfsMove NetDfsRemove
+            NetDfsRemoveFtRoot NetDfsRemoveFtRootForced NetDfsRemoveRootTarget NetDfsRemoveStdRoot
+            NetDfsSetClientInfo NetDfsSetFtContainerSecurity NetDfsSetInfo NetDfsSetSecurity
+            NetDfsSetStdContainerSecurity
+        """,
+    },
     "tests/windows_directmanipulation_api.rs": {
         "directmanipulation_manager_viewport_content_and_input_execute": """
             IDirectManipulationManager_Activate IDirectManipulationManager_Deactivate
