@@ -317,6 +317,185 @@ NATIVE_API_TESTS = {
             InitializeIpForwardEntry InitializeUnicastIpAddressEntry InitializeFlVirtualInterfaceEntry
         """,
     },
+    "tests/windows_crypto_api.rs": {
+        "bcrypt_aes_encrypt_decrypt_round_trips_byte_exactly": """
+            BCryptDecrypt BCryptDeriveKey BCryptDeriveKeyPBKDF2 BCryptDestroyKey BCryptEncrypt BCryptExportKey
+            BCryptGenerateSymmetricKey BCryptImportKey BCryptSetProperty CryptDecrypt CryptDeriveKey
+            CryptDestroyKey CryptEncrypt CryptExportKey CryptImportKey Decrypt Encrypt
+        """,
+        "bcrypt_context_configuration_validation": """
+            BCryptAddContextFunction BCryptAddContextFunctionProvider BCryptConfigureContext
+            BCryptConfigureContextFunction BCryptCreateContext BCryptEnumContextFunctionProviders
+            BCryptQueryContextFunctionConfiguration BCryptQueryContextFunctionProperty BCryptRegisterProvider
+            BCryptRemoveContextFunction BCryptRemoveContextFunctionProvider BCryptSetContextFunctionProperty
+        """,
+        "bcrypt_ecdsa_sign_verify_round_trips_genuinely": """
+            BCryptFinalizeKeyPair BCryptGenerateKeyPair BCryptImportKeyPair BCryptSignHash
+            BCryptVerifySignature SignHash
+        """,
+        "bcrypt_hash_round_trips_against_known_answer_vectors": """
+            BCryptCloseAlgorithmProvider BCryptCreateHash BCryptDestroyHash BCryptDuplicateHash
+            BCryptEnumAlgorithms BCryptEnumProviders BCryptEnumRegisteredProviders BCryptFinishHash
+            BCryptFreeBuffer BCryptGenRandom BCryptGetFipsAlgorithmMode BCryptGetProperty BCryptHash
+            BCryptHashData BCryptOpenAlgorithmProvider CryptCreateHash CryptDestroyHash CryptDuplicateHash
+            CryptGenRandom CryptHashData
+        """,
+        "bcrypt_multihash_ecdh_and_context_surface": """
+            BCryptCreateMultiHash BCryptDeleteContext BCryptDeriveKeyCapi BCryptDestroySecret
+            BCryptDuplicateKey BCryptEnumContextFunctions BCryptEnumContexts BCryptKeyDerivation
+            BCryptProcessMultiOperations BCryptQueryContextConfiguration BCryptQueryProviderRegistration
+            BCryptRegisterConfigChangeNotify BCryptResolveProviders BCryptSecretAgreement
+            BCryptUnregisterConfigChangeNotify BCryptUnregisterProvider CryptDuplicateKey
+        """,
+        "cert_chain_engine_genuinely_builds": """
+            CertCreateCertificateChainEngine CertDuplicateCertificateChain CertFreeCertificateChain
+            CertFreeCertificateChainEngine CertFreeCertificateChainList CertGetCertificateChain
+            CertResyncCertificateChainEngine CertSelectCertificateChains CertVerifyCertificateChainPolicy
+        """,
+        "cert_crl_ctl_and_misc_surface": """
+            CertAddEncodedCRLToStore CertAddEncodedCTLToStore CertAddRefServerOcspResponse
+            CertAddRefServerOcspResponseContext CertCloseServerOcspResponse CertCreateCRLContext
+            CertCreateCTLContext CertCreateCTLEntryFromCertificateContextProperties CertCreateContext
+            CertDeleteCRLFromStore CertDeleteCTLFromStore CertDuplicateCRLContext CertDuplicateCTLContext
+            CertEnumCRLsInStore CertEnumCTLsInStore CertFindAttribute CertFindCRLInStore CertFindCTLInStore
+            CertFindChainInStore CertFindSubjectInSortedCTL CertFreeCRLContext CertFreeCTLContext
+            CertFreeServerOcspResponseContext CertGetServerOcspResponseContext CertOpenServerOcspResponse
+            CertVerifyCRLRevocation CertVerifyCRLTimeValidity CertVerifyCTLUsage
+        """,
+        "cert_name_oid_and_string_machinery": """
+            CertAlgIdToOID CertCompareIntegerBlob CertIsStrongHashToSign CertIsWeakHash CertNameToStrA
+            CertNameToStrW CertOIDToAlgId CertRDNValueToStrA CertRDNValueToStrW CertStrToNameA CertStrToNameW
+        """,
+        "cert_store_selfsign_lifecycle_genuinely_executes": """
+            CertAddCertificateContextToStore CertAddCertificateLinkToStore CertAddEncodedCertificateToStore
+            CertAddEnhancedKeyUsageIdentifier CertAddSerializedElementToStore CertAddStoreToCollection
+            CertCloseStore CertCompareCertificate CertCompareCertificateName CertComparePublicKeyInfo
+            CertControlStore CertCreateCertificateContext CertCreateSelfSignCertificate
+            CertDeleteCertificateFromStore CertDuplicateCertificateContext CertDuplicateStore
+            CertEnumCertificateContextProperties CertEnumCertificatesInStore CertFindCertificateInStore
+            CertFindExtension CertFreeCertificateContext CertGetCertificateContextProperty
+            CertGetEnhancedKeyUsage CertGetIntendedKeyUsage CertGetIssuerCertificateFromStore
+            CertGetNameStringA CertGetNameStringW CertGetPublicKeyLength CertGetStoreProperty
+            CertGetSubjectCertificateFromStore CertGetValidUsages CertOpenStore
+            CertRemoveEnhancedKeyUsageIdentifier CertRemoveStoreFromCollection CertSaveStore
+            CertSerializeCertificateStoreElement CertSetCertificateContextProperty CertSetEnhancedKeyUsage
+            CertVerifySubjectCertificateContext CertVerifyTimeValidity CertVerifyValidityNesting
+        """,
+        "cert_system_store_census_genuinely_executes": """
+            CertAddEncodedCertificateToSystemStoreA CertAddEncodedCertificateToSystemStoreW
+            CertEnumPhysicalStore CertEnumSystemStore CertEnumSystemStoreLocation CertOpenSystemStoreA
+            CertOpenSystemStoreW CertRegisterPhysicalStore CertRegisterSystemStore CertUnregisterPhysicalStore
+            CertUnregisterSystemStore
+        """,
+        "crash_child": """
+            CertAddCRLContextToStore CertAddCRLLinkToStore CertAddCTLContextToStore CertAddCTLLinkToStore
+            CertEnumCRLContextProperties CertEnumCTLContextProperties CertEnumSubjectInSortedCTL
+            CertFindCertificateInCRL CertFindRDNAttr CertFindSubjectInCTL CertGetCRLContextProperty
+            CertGetCRLFromStore CertGetCTLContextProperty CertIsRDNAttrsInCertificateName
+            CertIsValidCRLForCertificate CertRetrieveLogoOrBiometricInfo CertSerializeCRLStoreElement
+            CertSerializeCTLStoreElement CertSetCRLContextProperty CertSetCTLContextProperty
+            CertSetCertificateContextPropertiesFromCTLEntry CertVerifyRevocation CryptXmlDigestReference
+            SignerSign SignerSignEx SignerSignEx2 SignerSignEx3
+        """,
+        "crypt_msg_sign_verify_round_trips_genuinely": """
+            CryptExportPublicKeyInfo CryptExportPublicKeyInfoEx CryptGetUserKey CryptHashCertificate
+            CryptHashCertificate2 CryptHashMessage CryptHashPublicKeyInfo CryptHashSessionKey
+            CryptHashToBeSigned CryptImportPublicKeyInfo CryptImportPublicKeyInfoEx CryptImportPublicKeyInfoEx2
+            CryptMsgCalculateEncodedLength CryptMsgClose CryptMsgControl CryptMsgDuplicate CryptMsgGetParam
+            CryptMsgOpenToDecode CryptMsgOpenToEncode CryptMsgUpdate CryptSetHashParam CryptSignCertificate
+            CryptVerifyDetachedMessageHash CryptVerifyMessageHash
+        """,
+        "crypt_provider_keyid_and_async_surface": """
+            CryptCloseAsyncHandle CryptCreateAsyncHandle CryptCreateKeyIdentifierFromCSP
+            CryptEnumKeyIdentifierProperties CryptEnumProviderTypesA CryptEnumProvidersA
+            CryptFindCertificateKeyProvInfo CryptFormatObject CryptGetAsyncParam CryptGetDefaultProviderA
+            CryptGetKeyIdentifierProperty CryptGetObjectUrl CryptInstallCancelRetrieval
+            CryptInstallDefaultContext CryptInstallOIDFunctionAddress CryptRegisterDefaultOIDFunction
+            CryptRegisterOIDFunction CryptRegisterOIDInfo CryptRetrieveObjectByUrlA CryptRetrieveObjectByUrlW
+            CryptRetrieveTimeStamp CryptSetAsyncParam CryptSetKeyIdentifierProperty CryptSetOIDFunctionValue
+            CryptSetProviderA CryptSetProviderExA CryptSetProviderExW CryptSetProviderW
+            CryptUninstallCancelRetrieval CryptUninstallDefaultContext CryptUnregisterDefaultOIDFunction
+            CryptUnregisterOIDFunction CryptUnregisterOIDInfo CryptVerifyTimeStampSignature
+        """,
+        "crypt_sign_message_and_encrypt_surface": """
+            CryptAcquireCertificatePrivateKey CryptDecodeMessage CryptDecryptAndVerifyMessageSignature
+            CryptDecryptMessage CryptEncryptMessage CryptGetMessageCertificates CryptGetMessageSignerCount
+            CryptMsgCountersign CryptMsgCountersignEncoded CryptMsgGetAndVerifySigner
+            CryptMsgVerifyCountersignatureEncoded CryptMsgVerifyCountersignatureEncodedEx CryptQueryObject
+            CryptSignAndEncodeCertificate CryptSignAndEncryptMessage CryptSignMessage CryptSignMessageWithKey
+            CryptVerifyCertificateSignature CryptVerifyCertificateSignatureEx
+            CryptVerifyDetachedMessageSignature CryptVerifyMessageSignature CryptVerifyMessageSignatureWithKey
+        """,
+        "cryptxml_skeleton_and_signer_surface": """
+            CryptXmlAddObject CryptXmlClose CryptXmlCreateReference CryptXmlEncode CryptXmlEnumAlgorithmInfo
+            CryptXmlFindAlgorithmInfo CryptXmlGetAlgorithmInfo CryptXmlGetDocContext CryptXmlGetReference
+            CryptXmlGetSignature CryptXmlGetStatus CryptXmlGetTransforms CryptXmlImportPublicKey
+            CryptXmlOpenToDecode CryptXmlOpenToEncode CryptXmlSetHMACSecret CryptXmlSign
+            CryptXmlVerifySignature SignerFreeSignerContext SignerTimeStamp SignerTimeStampEx
+            SignerTimeStampEx2 SignerTimeStampEx3
+        """,
+        "dpapi_memory_string_and_prng_positives": """
+            CryptBinaryToStringA CryptBinaryToStringW CryptFindLocalizedName CryptMemAlloc CryptMemFree
+            CryptMemRealloc CryptProtectData CryptProtectMemory CryptStringToBinaryA CryptStringToBinaryW
+            CryptUnprotectData CryptUnprotectMemory CryptUpdateProtectedState GetAsymmetricEncryptionInterface
+            GetCipherInterface GetHashInterface GetKeyDerivationInterface GetKeyStorageInterface
+            GetRngInterface GetSChannelInterface GetSecretAgreementInterface GetSignatureInterface ProcessPrng
+            SignError SystemPrng
+        """,
+        "infocard_dll_is_genuinely_absent": """
+            CloseCryptoHandle FreeToken GenerateDerivedKey GetBrowserToken GetCryptoTransform GetKeyedHash
+            GetToken HashCore HashFinal ImportInformationCard ManageCardSpace TransformBlock
+            TransformFinalBlock VerifyHash
+        """,
+        "legacy_cryptoapi_round_trips_genuinely": """
+            CryptAcquireContextA CryptAcquireContextW CryptEnumProviderTypesW CryptEnumProvidersW CryptGenKey
+            CryptGetDefaultProviderW CryptGetHashParam CryptGetKeyParam CryptGetProvParam CryptReleaseContext
+            CryptSignHashA CryptSignHashW CryptVerifySignatureA CryptVerifySignatureW
+        """,
+        "legacy_keyparam_pfx_and_store_misc_surface": """
+            CertSetStoreProperty CryptContextAddRef CryptExportPKCS8
+            CryptExportPublicKeyInfoFromBCryptKeyHandle CryptImportPKCS8 CryptMsgEncodeAndSignCTL
+            CryptMsgSignCTL CryptSetKeyParam CryptSetProvParam FindCertsByIssuer PFXExportCertStore
+            PFXExportCertStoreEx PFXImportCertStore PFXIsPFXBlob PFXVerifyPassword
+        """,
+        "ncrypt_claim_derivation_and_handle_surface": """
+            NCryptCreateClaim NCryptDeriveKey NCryptKeyDerivation NCryptNotifyChangeKey
+            NCryptRegisterProtectionDescriptorName NCryptSecretAgreement NCryptStreamOpenToUnprotectEx
+            NCryptTranslateHandle NCryptVerifyClaim
+        """,
+        "ncrypt_protection_descriptor_round_trips_genuinely": """
+            NCryptCloseProtectionDescriptor NCryptCreateProtectionDescriptor NCryptGetProtectionDescriptorInfo
+            NCryptProtectSecret NCryptQueryProtectionDescriptorName NCryptStreamClose NCryptStreamOpenToProtect
+            NCryptStreamOpenToUnprotect NCryptStreamUpdate NCryptUnprotectSecret
+        """,
+        "ncrypt_rsa_round_trips_and_provider_surface": """
+            NCryptCreatePersistedKey NCryptDecrypt NCryptDeleteKey NCryptEncrypt NCryptEnumAlgorithms
+            NCryptEnumKeys NCryptEnumStorageProviders NCryptExportKey NCryptFinalizeKey NCryptFreeBuffer
+            NCryptFreeObject NCryptGetProperty NCryptImportKey NCryptIsAlgSupported NCryptIsKeyHandle
+            NCryptOpenKey NCryptOpenStorageProvider NCryptSetProperty NCryptSignHash NCryptVerifySignature
+        """,
+        "oid_encode_decode_and_registry_surface": """
+            CryptDecodeObject CryptDecodeObjectEx CryptEncodeObject CryptEncodeObjectEx CryptEnumOIDFunction
+            CryptEnumOIDInfo CryptFindOIDInfo CryptFreeOIDFunctionAddress CryptGetDefaultOIDDllList
+            CryptGetDefaultOIDFunctionAddress CryptGetOIDFunctionAddress CryptGetOIDFunctionValue
+            CryptInitOIDFunctionSet
+        """,
+        "ssl_key_derivation_validation_surface": """
+            SslComputeClientAuthHash SslComputeEapKeyBlock SslComputeFinishedHash SslDecryptPacket
+            SslEncryptPacket SslExpandBinderKey SslExpandExporterMasterKey SslExpandPreSharedKey
+            SslExpandResumptionMasterKey SslExpandTrafficKeys SslExpandWriteKey SslExportKey
+            SslExportKeyingMaterial SslExtractEarlyKey SslExtractHandshakeKey SslExtractMasterKey
+            SslGenerateMasterKey SslGeneratePreMasterKey SslGenerateSessionKeys SslGetKeyProperty SslImportKey
+            SslImportMasterKey SslOpenPrivateKey SslSignHash SslVerifySignature
+        """,
+        "ssl_provider_enumeration_and_keying_surface": """
+            SslChangeNotify SslComputeSessionHash SslCreateClientAuthHash SslCreateEphemeralKey
+            SslCreateHandshakeHash SslDecrementProviderReferenceCount SslDuplicateTranscriptHash
+            SslEnumCipherSuites SslEnumCipherSuitesEx SslEnumEccCurves SslEnumProtocolProviders SslFreeBuffer
+            SslFreeObject SslGetCipherSuitePRFHashAlgorithm SslGetProviderProperty SslHashHandshake
+            SslIncrementProviderReferenceCount SslLookupCipherLengths SslLookupCipherSuiteInfo SslOpenProvider
+        """,
+    },
     "tests/windows_user32_mrm_api.rs": {
         "mrmsupport_absence_is_machine_truth": """
             MrmCreateConfig MrmCreateConfigInMemory MrmCreateResourceFile MrmCreateResourceFileInMemory
