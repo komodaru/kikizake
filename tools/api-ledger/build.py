@@ -2091,6 +2091,39 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Netbios
         """,
     },
+    "tests/windows_ime_api.rs": {
+        "imcc_lifecycle_positive": """
+            ImmCreateIMCC ImmDestroyIMCC ImmGetIMCCSize ImmLockIMCC ImmReSizeIMCC ImmUnlockIMCC
+        """,
+        "ime_census_positive": """
+            ImmAssociateContext ImmAssociateContextEx ImmGetDefaultIMEWnd ImmGetDescriptionA
+            ImmGetDescriptionW ImmGetHotKey ImmGetIMEFileNameA ImmGetIMEFileNameW ImmGetProperty
+            ImmGetVirtualKey
+        """,
+        "ime_crash_child": """
+            ImmEnumInputContext ImmInstallIMEA ImmSetCandidateWindow
+        """,
+        "ime_validation_surface_exact": """
+            ImmConfigureIMEA ImmConfigureIMEW ImmCreateSoftKeyboard ImmDestroySoftKeyboard ImmDisableIME
+            ImmDisableLegacyIME ImmDisableTextFrameService ImmEnumRegisterWordA ImmEnumRegisterWordW
+            ImmEscapeA ImmEscapeW ImmGenerateMessage ImmGetContext ImmGetConversionListA
+            ImmGetConversionListW ImmGetIMCCLockCount ImmGetIMCLockCount ImmGetImeMenuItemsA
+            ImmGetImeMenuItemsW ImmGetRegisterWordStyleA ImmGetRegisterWordStyleW ImmInstallIMEW
+            ImmIsIME ImmIsUIMessageA ImmIsUIMessageW ImmLockIMC ImmNotifyIME ImmRegisterWordA
+            ImmRegisterWordW ImmReleaseContext ImmRequestMessageA ImmRequestMessageW
+            ImmSetCompositionFontA ImmSetCompositionFontW ImmSetCompositionStringA
+            ImmSetCompositionStringW ImmSetCompositionWindow ImmSetConversionStatus ImmSetHotKey
+            ImmSetOpenStatus ImmSetStatusWindowPos ImmShowSoftKeyboard ImmSimulateHotKey ImmUnlockIMC
+            ImmUnregisterWordA ImmUnregisterWordW
+        """,
+        "input_context_lifecycle_positive": """
+            ImmCreateContext ImmDestroyContext ImmGetCandidateListA ImmGetCandidateListCountA
+            ImmGetCandidateListCountW ImmGetCandidateListW ImmGetCandidateWindow ImmGetCompositionFontA
+            ImmGetCompositionFontW ImmGetCompositionStringA ImmGetCompositionStringW
+            ImmGetCompositionWindow ImmGetConversionStatus ImmGetGuideLineA ImmGetGuideLineW
+            ImmGetOpenStatus ImmGetStatusWindowPos
+        """,
+    },
     "tests/windows_jobobjects_api.rs": {
         "job_object_lifecycle_and_information_execute": """
             CreateJobObjectW OpenJobObjectW CreateJobObjectA OpenJobObjectA SetInformationJobObject
