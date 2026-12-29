@@ -3584,6 +3584,26 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CreateInteractionContext DestroyInteractionContext
         """,
     },
+    "tests/windows_hcn_api.rs": {
+        "hcn_validation_surface_exact": """
+            HcnCloseEndpoint HcnCloseGuestNetworkService HcnCloseLoadBalancer HcnCloseNamespace
+            HcnCloseNetwork HcnCreateEndpoint HcnCreateGuestNetworkService HcnCreateLoadBalancer
+            HcnCreateNamespace HcnCreateNetwork HcnDeleteEndpoint HcnDeleteGuestNetworkService
+            HcnDeleteLoadBalancer HcnDeleteNamespace HcnDeleteNetwork HcnEnumerateEndpoints
+            HcnEnumerateGuestNetworkPortReservations HcnEnumerateLoadBalancers HcnEnumerateNamespaces
+            HcnEnumerateNetworks HcnModifyEndpoint HcnModifyGuestNetworkService HcnModifyLoadBalancer
+            HcnModifyNamespace HcnModifyNetwork HcnOpenEndpoint HcnOpenLoadBalancer HcnOpenNamespace
+            HcnOpenNetwork HcnQueryEndpointAddresses HcnQueryEndpointProperties HcnQueryEndpointStats
+            HcnQueryLoadBalancerProperties HcnQueryNamespaceProperties HcnQueryNetworkProperties
+            HcnRegisterGuestNetworkServiceCallback HcnRegisterServiceCallback
+            HcnReleaseGuestNetworkServicePortReservationHandle HcnReserveGuestNetworkServicePort
+            HcnReserveGuestNetworkServicePortRange HcnUnregisterGuestNetworkServiceCallback
+            HcnUnregisterServiceCallback
+        """,
+        "hcn_validation_surface_positional": """
+            HcnFreeGuestNetworkPortReservations
+        """,
+    },
     "tests/windows_hcs_api.rs": {
         "hcs_shape_child": """
             HcsAddResourceToOperation HcsAttachLayerStorageFilter HcsCancelOperation HcsCloseOperation
