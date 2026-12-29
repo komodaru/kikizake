@@ -310,6 +310,193 @@ NATIVE_API_TESTS = {
             waveOutOpen
         """,
     },
+    "tests/windows_ais_api.rs": {
+        "ais_record_lifecycle_positive": """
+            MsiCloseHandle MsiCreateRecord MsiRecordGetStringA MsiRecordSetStringA
+        """,
+        "ais_shape_child": """
+            CreateActCtxA CreateActCtxW GetDeltaInfoA GetDeltaInfoB GetDeltaInfoW
+        """,
+        "ais_validation_surface_exact": """
+            CreateDeltaA CreateDeltaB CreateDeltaW MsiAdvertiseProductA MsiAdvertiseProductExA
+            MsiAdvertiseProductExW MsiAdvertiseProductW MsiAdvertiseScriptA MsiAdvertiseScriptW
+            MsiApplyMultiplePatchesA MsiApplyMultiplePatchesW MsiApplyPatchA MsiApplyPatchW
+            MsiBeginTransactionA MsiBeginTransactionW MsiCollectUserInfoA MsiCollectUserInfoW
+            MsiConfigureFeatureA MsiConfigureFeatureW MsiConfigureProductA MsiConfigureProductExA
+            MsiConfigureProductExW MsiConfigureProductW MsiCreateTransformSummaryInfoA
+            MsiCreateTransformSummaryInfoW MsiDatabaseApplyTransformA MsiDatabaseApplyTransformW
+            MsiDatabaseCommit MsiDatabaseExportA MsiDatabaseExportW MsiDatabaseGenerateTransformA
+            MsiDatabaseGenerateTransformW MsiDatabaseGetPrimaryKeysA MsiDatabaseGetPrimaryKeysW
+            MsiDatabaseImportA MsiDatabaseImportW MsiDatabaseIsTablePersistentA
+            MsiDatabaseIsTablePersistentW MsiDatabaseMergeA MsiDatabaseMergeW MsiDatabaseOpenViewA
+            MsiDatabaseOpenViewW MsiDetermineApplicablePatchesA MsiDetermineApplicablePatchesW
+            MsiDeterminePatchSequenceA MsiDeterminePatchSequenceW MsiDoActionA MsiDoActionW
+            MsiEnableUIPreview MsiEndTransaction MsiEnumClientsA MsiEnumClientsExA MsiEnumClientsExW
+            MsiEnumClientsW MsiEnumComponentCostsA MsiEnumComponentCostsW MsiEnumComponentQualifiersA
+            MsiEnumComponentQualifiersW MsiEnumComponentsA MsiEnumComponentsExA MsiEnumComponentsExW
+            MsiEnumComponentsW MsiEnumFeaturesA MsiEnumFeaturesW MsiEnumPatchesA MsiEnumPatchesExA
+            MsiEnumPatchesExW MsiEnumPatchesW MsiEnumProductsA MsiEnumProductsExA MsiEnumProductsExW
+            MsiEnumProductsW MsiEnumRelatedProductsA MsiEnumRelatedProductsW MsiEvaluateConditionA
+            MsiEvaluateConditionW MsiExtractPatchXMLDataA MsiExtractPatchXMLDataW MsiFormatRecordA
+            MsiFormatRecordW MsiGetComponentPathA MsiGetComponentPathExA MsiGetComponentPathExW
+            MsiGetComponentPathW MsiGetComponentStateA MsiGetComponentStateW MsiGetDatabaseState
+            MsiGetFeatureCostA MsiGetFeatureCostW MsiGetFeatureInfoA MsiGetFeatureInfoW
+            MsiGetFeatureStateA MsiGetFeatureStateW MsiGetFeatureUsageA MsiGetFeatureUsageW
+            MsiGetFeatureValidStatesA MsiGetFeatureValidStatesW MsiGetFileHashA MsiGetFileHashW
+            MsiGetFileSignatureInformationA MsiGetFileSignatureInformationW MsiGetFileVersionA
+            MsiGetFileVersionW MsiGetLanguage MsiGetPatchInfoA MsiGetPatchInfoExA MsiGetPatchInfoExW
+            MsiGetPatchInfoW MsiGetProductCodeA MsiGetProductCodeW MsiGetProductInfoA
+            MsiGetProductInfoExA MsiGetProductInfoExW MsiGetProductInfoFromScriptA
+            MsiGetProductInfoFromScriptW MsiGetProductInfoW MsiGetProductPropertyA
+            MsiGetProductPropertyW MsiGetPropertyA MsiGetPropertyW MsiGetShortcutTargetA
+            MsiGetShortcutTargetW MsiGetSourcePathA MsiGetSourcePathW MsiGetSummaryInformationA
+            MsiGetSummaryInformationW MsiGetTargetPathA MsiGetTargetPathW MsiGetUserInfoA
+            MsiGetUserInfoW MsiInstallMissingComponentA MsiInstallMissingComponentW
+            MsiInstallMissingFileA MsiInstallMissingFileW MsiInstallProductA MsiInstallProductW
+            MsiIsProductElevatedA MsiIsProductElevatedW MsiJoinTransaction MsiLocateComponentA
+            MsiLocateComponentW MsiNotifySidChangeA MsiNotifySidChangeW MsiOpenDatabaseA
+            MsiOpenDatabaseW MsiOpenPackageA MsiOpenPackageExA MsiOpenPackageExW MsiOpenPackageW
+            MsiOpenProductA MsiOpenProductW MsiPreviewBillboardA MsiPreviewBillboardW MsiPreviewDialogA
+            MsiPreviewDialogW MsiProcessAdvertiseScriptA MsiProcessAdvertiseScriptW MsiProcessMessage
+            MsiProvideAssemblyA MsiProvideAssemblyW MsiProvideComponentA MsiProvideComponentW
+            MsiProvideQualifiedComponentA MsiProvideQualifiedComponentExA
+            MsiProvideQualifiedComponentExW MsiProvideQualifiedComponentW MsiQueryComponentStateA
+            MsiQueryComponentStateW MsiQueryFeatureStateA MsiQueryFeatureStateExA
+            MsiQueryFeatureStateExW MsiQueryFeatureStateW MsiQueryProductStateA MsiQueryProductStateW
+            MsiRecordClearData MsiRecordGetFieldCount MsiRecordGetInteger MsiRecordGetStringW
+            MsiRecordReadStream MsiRecordSetInteger MsiRecordSetStreamA MsiRecordSetStreamW
+            MsiRecordSetStringW MsiReinstallFeatureA MsiReinstallFeatureW MsiReinstallProductA
+            MsiReinstallProductW MsiRemovePatchesA MsiRemovePatchesW MsiSequenceA MsiSequenceW
+            MsiSetComponentStateA MsiSetComponentStateW MsiSetFeatureAttributesA
+            MsiSetFeatureAttributesW MsiSetFeatureStateA MsiSetFeatureStateW MsiSetInstallLevel
+            MsiSetMode MsiSetPropertyA MsiSetPropertyW MsiSetTargetPathA MsiSetTargetPathW
+            MsiSourceListAddMediaDiskA MsiSourceListAddMediaDiskW MsiSourceListAddSourceA
+            MsiSourceListAddSourceExA MsiSourceListAddSourceExW MsiSourceListAddSourceW
+            MsiSourceListClearAllA MsiSourceListClearAllExA MsiSourceListClearAllExW
+            MsiSourceListClearAllW MsiSourceListClearMediaDiskA MsiSourceListClearMediaDiskW
+            MsiSourceListClearSourceA MsiSourceListClearSourceW MsiSourceListEnumMediaDisksA
+            MsiSourceListEnumMediaDisksW MsiSourceListEnumSourcesA MsiSourceListEnumSourcesW
+            MsiSourceListForceResolutionA MsiSourceListForceResolutionExA
+            MsiSourceListForceResolutionExW MsiSourceListForceResolutionW MsiSourceListGetInfoA
+            MsiSourceListGetInfoW MsiSourceListSetInfoA MsiSourceListSetInfoW MsiSummaryInfoGetPropertyA
+            MsiSummaryInfoGetPropertyCount MsiSummaryInfoGetPropertyW MsiSummaryInfoPersist
+            MsiSummaryInfoSetPropertyA MsiSummaryInfoSetPropertyW MsiUseFeatureA MsiUseFeatureExA
+            MsiUseFeatureExW MsiUseFeatureW MsiVerifyDiskSpace MsiVerifyPackageA MsiVerifyPackageW
+            MsiViewClose MsiViewExecute MsiViewFetch MsiViewGetColumnInfo MsiViewGetErrorA
+            MsiViewGetErrorW MsiViewModify
+        """,
+        "ais_validation_surface_positional": """
+            AddRefActCtx ApplyDeltaGetReverseB ApplyDeltaProvidedB ApplyDeltaW ApplyPatchToFileA
+            ApplyPatchToFileByBuffers ApplyPatchToFileByHandles ApplyPatchToFileByHandlesEx
+            ApplyPatchToFileExA ApplyPatchToFileExW ApplyPatchToFileW CreatePatchFileA
+            CreatePatchFileByHandles CreatePatchFileByHandlesEx CreatePatchFileExA CreatePatchFileExW
+            CreatePatchFileW DeltaNormalizeProvidedB ExtractPatchHeaderToFileA
+            ExtractPatchHeaderToFileByHandles ExtractPatchHeaderToFileW FindActCtxSectionGuid
+            FindActCtxSectionStringA FindActCtxSectionStringW GetCurrentActCtx GetDeltaSignatureA
+            GetDeltaSignatureB GetDeltaSignatureW GetFilePatchSignatureA GetFilePatchSignatureByBuffer
+            GetFilePatchSignatureByHandle GetFilePatchSignatureW MsiCloseAllHandles MsiEnableLogA
+            MsiEnableLogW MsiGetActiveDatabase MsiGetLastErrorRecord MsiGetMode MsiGetPatchFileListA
+            MsiGetPatchFileListW MsiRecordDataSize MsiRecordIsNull MsiSetExternalUIA
+            MsiSetExternalUIRecord MsiSetExternalUIW MsiSetInternalUI NormalizeFileForPatchSignature
+            QueryActCtxSettingsW QueryActCtxW ReleaseActCtx SfcGetNextProtectedFile SfcIsFileProtected
+            SfcIsKeyProtected SfpVerifyFile TestApplyPatchToFileA TestApplyPatchToFileByBuffers
+            TestApplyPatchToFileByHandles TestApplyPatchToFileW ZombifyActCtx
+        """,
+    },
+    "tests/windows_ais_api.rs": {
+        "ais_record_lifecycle_positive": """
+            MsiCloseHandle MsiCreateRecord MsiRecordGetStringA MsiRecordSetStringA
+        """,
+        "ais_shape_child": """
+            CreateActCtxA CreateActCtxW GetDeltaInfoA GetDeltaInfoB GetDeltaInfoW
+        """,
+        "ais_validation_surface_exact": """
+            ActivateActCtx ApplyDeltaA ApplyDeltaB CreateDeltaA CreateDeltaB CreateDeltaW
+            DeactivateActCtx DeltaFree MsiAdvertiseProductA MsiAdvertiseProductExA
+            MsiAdvertiseProductExW MsiAdvertiseProductW MsiAdvertiseScriptA MsiAdvertiseScriptW
+            MsiApplyMultiplePatchesA MsiApplyMultiplePatchesW MsiApplyPatchA MsiApplyPatchW
+            MsiBeginTransactionA MsiBeginTransactionW MsiCollectUserInfoA MsiCollectUserInfoW
+            MsiConfigureFeatureA MsiConfigureFeatureW MsiConfigureProductA MsiConfigureProductExA
+            MsiConfigureProductExW MsiConfigureProductW MsiCreateTransformSummaryInfoA
+            MsiCreateTransformSummaryInfoW MsiDatabaseApplyTransformA MsiDatabaseApplyTransformW
+            MsiDatabaseCommit MsiDatabaseExportA MsiDatabaseExportW MsiDatabaseGenerateTransformA
+            MsiDatabaseGenerateTransformW MsiDatabaseGetPrimaryKeysA MsiDatabaseGetPrimaryKeysW
+            MsiDatabaseImportA MsiDatabaseImportW MsiDatabaseIsTablePersistentA
+            MsiDatabaseIsTablePersistentW MsiDatabaseMergeA MsiDatabaseMergeW MsiDatabaseOpenViewA
+            MsiDatabaseOpenViewW MsiDetermineApplicablePatchesA MsiDetermineApplicablePatchesW
+            MsiDeterminePatchSequenceA MsiDeterminePatchSequenceW MsiDoActionA MsiDoActionW
+            MsiEnableUIPreview MsiEndTransaction MsiEnumClientsA MsiEnumClientsExA MsiEnumClientsExW
+            MsiEnumClientsW MsiEnumComponentCostsA MsiEnumComponentCostsW MsiEnumComponentQualifiersA
+            MsiEnumComponentQualifiersW MsiEnumComponentsA MsiEnumComponentsExA MsiEnumComponentsExW
+            MsiEnumComponentsW MsiEnumFeaturesA MsiEnumFeaturesW MsiEnumPatchesA MsiEnumPatchesExA
+            MsiEnumPatchesExW MsiEnumPatchesW MsiEnumProductsA MsiEnumProductsExA MsiEnumProductsExW
+            MsiEnumProductsW MsiEnumRelatedProductsA MsiEnumRelatedProductsW MsiEvaluateConditionA
+            MsiEvaluateConditionW MsiExtractPatchXMLDataA MsiExtractPatchXMLDataW MsiFormatRecordA
+            MsiFormatRecordW MsiGetComponentPathA MsiGetComponentPathExA MsiGetComponentPathExW
+            MsiGetComponentPathW MsiGetComponentStateA MsiGetComponentStateW MsiGetDatabaseState
+            MsiGetFeatureCostA MsiGetFeatureCostW MsiGetFeatureInfoA MsiGetFeatureInfoW
+            MsiGetFeatureStateA MsiGetFeatureStateW MsiGetFeatureUsageA MsiGetFeatureUsageW
+            MsiGetFeatureValidStatesA MsiGetFeatureValidStatesW MsiGetFileHashA MsiGetFileHashW
+            MsiGetFileSignatureInformationA MsiGetFileSignatureInformationW MsiGetFileVersionA
+            MsiGetFileVersionW MsiGetLanguage MsiGetPatchInfoA MsiGetPatchInfoExA MsiGetPatchInfoExW
+            MsiGetPatchInfoW MsiGetProductCodeA MsiGetProductCodeW MsiGetProductInfoA
+            MsiGetProductInfoExA MsiGetProductInfoExW MsiGetProductInfoFromScriptA
+            MsiGetProductInfoFromScriptW MsiGetProductInfoW MsiGetProductPropertyA
+            MsiGetProductPropertyW MsiGetPropertyA MsiGetPropertyW MsiGetShortcutTargetA
+            MsiGetShortcutTargetW MsiGetSourcePathA MsiGetSourcePathW MsiGetSummaryInformationA
+            MsiGetSummaryInformationW MsiGetTargetPathA MsiGetTargetPathW MsiGetUserInfoA
+            MsiGetUserInfoW MsiInstallMissingComponentA MsiInstallMissingComponentW
+            MsiInstallMissingFileA MsiInstallMissingFileW MsiInstallProductA MsiInstallProductW
+            MsiIsProductElevatedA MsiIsProductElevatedW MsiJoinTransaction MsiLocateComponentA
+            MsiLocateComponentW MsiNotifySidChangeA MsiNotifySidChangeW MsiOpenDatabaseA
+            MsiOpenDatabaseW MsiOpenPackageA MsiOpenPackageExA MsiOpenPackageExW MsiOpenPackageW
+            MsiOpenProductA MsiOpenProductW MsiPreviewBillboardA MsiPreviewBillboardW MsiPreviewDialogA
+            MsiPreviewDialogW MsiProcessAdvertiseScriptA MsiProcessAdvertiseScriptW MsiProcessMessage
+            MsiProvideAssemblyA MsiProvideAssemblyW MsiProvideComponentA MsiProvideComponentW
+            MsiProvideQualifiedComponentA MsiProvideQualifiedComponentExA
+            MsiProvideQualifiedComponentExW MsiProvideQualifiedComponentW MsiQueryComponentStateA
+            MsiQueryComponentStateW MsiQueryFeatureStateA MsiQueryFeatureStateExA
+            MsiQueryFeatureStateExW MsiQueryFeatureStateW MsiQueryProductStateA MsiQueryProductStateW
+            MsiRecordClearData MsiRecordGetFieldCount MsiRecordGetInteger MsiRecordGetStringW
+            MsiRecordReadStream MsiRecordSetInteger MsiRecordSetStreamA MsiRecordSetStreamW
+            MsiRecordSetStringW MsiReinstallFeatureA MsiReinstallFeatureW MsiReinstallProductA
+            MsiReinstallProductW MsiRemovePatchesA MsiRemovePatchesW MsiSequenceA MsiSequenceW
+            MsiSetComponentStateA MsiSetComponentStateW MsiSetFeatureAttributesA
+            MsiSetFeatureAttributesW MsiSetFeatureStateA MsiSetFeatureStateW MsiSetInstallLevel
+            MsiSetMode MsiSetPropertyA MsiSetPropertyW MsiSetTargetPathA MsiSetTargetPathW
+            MsiSourceListAddMediaDiskA MsiSourceListAddMediaDiskW MsiSourceListAddSourceA
+            MsiSourceListAddSourceExA MsiSourceListAddSourceExW MsiSourceListAddSourceW
+            MsiSourceListClearAllA MsiSourceListClearAllExA MsiSourceListClearAllExW
+            MsiSourceListClearAllW MsiSourceListClearMediaDiskA MsiSourceListClearMediaDiskW
+            MsiSourceListClearSourceA MsiSourceListClearSourceW MsiSourceListEnumMediaDisksA
+            MsiSourceListEnumMediaDisksW MsiSourceListEnumSourcesA MsiSourceListEnumSourcesW
+            MsiSourceListForceResolutionA MsiSourceListForceResolutionExA
+            MsiSourceListForceResolutionExW MsiSourceListForceResolutionW MsiSourceListGetInfoA
+            MsiSourceListGetInfoW MsiSourceListSetInfoA MsiSourceListSetInfoW MsiSummaryInfoGetPropertyA
+            MsiSummaryInfoGetPropertyCount MsiSummaryInfoGetPropertyW MsiSummaryInfoPersist
+            MsiSummaryInfoSetPropertyA MsiSummaryInfoSetPropertyW MsiUseFeatureA MsiUseFeatureExA
+            MsiUseFeatureExW MsiUseFeatureW MsiVerifyDiskSpace MsiVerifyPackageA MsiVerifyPackageW
+            MsiViewClose MsiViewExecute MsiViewFetch MsiViewGetColumnInfo MsiViewGetErrorA
+            MsiViewGetErrorW MsiViewModify
+        """,
+        "ais_validation_surface_positional": """
+            AddRefActCtx ApplyDeltaGetReverseB ApplyDeltaProvidedB ApplyDeltaW ApplyPatchToFileA
+            ApplyPatchToFileByBuffers ApplyPatchToFileByHandles ApplyPatchToFileByHandlesEx
+            ApplyPatchToFileExA ApplyPatchToFileExW ApplyPatchToFileW CreatePatchFileA
+            CreatePatchFileByHandles CreatePatchFileByHandlesEx CreatePatchFileExA CreatePatchFileExW
+            CreatePatchFileW DeltaNormalizeProvidedB ExtractPatchHeaderToFileA
+            ExtractPatchHeaderToFileByHandles ExtractPatchHeaderToFileW FindActCtxSectionGuid
+            FindActCtxSectionStringA FindActCtxSectionStringW GetCurrentActCtx GetDeltaSignatureA
+            GetDeltaSignatureB GetDeltaSignatureW GetFilePatchSignatureA GetFilePatchSignatureByBuffer
+            GetFilePatchSignatureByHandle GetFilePatchSignatureW MsiCloseAllHandles MsiEnableLogA
+            MsiEnableLogW MsiGetActiveDatabase MsiGetLastErrorRecord MsiGetMode MsiGetPatchFileListA
+            MsiGetPatchFileListW MsiRecordDataSize MsiRecordIsNull MsiSetExternalUIA
+            MsiSetExternalUIRecord MsiSetExternalUIW MsiSetInternalUI NormalizeFileForPatchSignature
+            QueryActCtxSettingsW QueryActCtxW ReleaseActCtx SfcGetNextProtectedFile SfcIsFileProtected
+            SfcIsKeyProtected SfpVerifyFile TestApplyPatchToFileA TestApplyPatchToFileByBuffers
+            TestApplyPatchToFileByHandles TestApplyPatchToFileW ZombifyActCtx
+        """,
+    },
     "tests/windows_alljoyn_api.rs": {
         "alljoyn_surface_is_genuinely_absent_on_this_machine": """
             AllJoynAcceptBusConnection AllJoynCloseBusHandle AllJoynConnectToBus AllJoynCreateBus
