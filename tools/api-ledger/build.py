@@ -3954,6 +3954,23 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlInterlockedFlushSList RtlInterlockedPushListSListEx
         """,
     },
+    "tests/windows_cloudfilters_api.rs": {
+        "cf_crash_child": """
+            CfExecute CfGetPlaceholderStateFromFindData CfGetPlatformInfo CfSetCorrelationVector
+        """,
+        "cf_validation_surface_exact": """
+            CfCloseHandle CfConnectSyncRoot CfConvertToPlaceholder CfCreatePlaceholders
+            CfDehydratePlaceholder CfDisconnectSyncRoot CfGetCorrelationVector CfGetPlaceholderInfo
+            CfGetPlaceholderRangeInfo CfGetPlaceholderRangeInfoForHydration
+            CfGetPlaceholderStateFromAttributeTag CfGetPlaceholderStateFromFileInfo
+            CfGetSyncRootInfoByHandle CfGetSyncRootInfoByPath CfGetTransferKey
+            CfGetWin32HandleFromProtectedHandle CfHydratePlaceholder CfOpenFileWithOplock
+            CfQuerySyncProviderStatus CfReferenceProtectedHandle CfRegisterSyncRoot
+            CfReleaseProtectedHandle CfReleaseTransferKey CfReportProviderProgress
+            CfReportProviderProgress2 CfReportSyncStatus CfRevertPlaceholder CfSetInSyncState
+            CfSetPinState CfUnregisterSyncRoot CfUpdatePlaceholder CfUpdateSyncProviderStatus
+        """,
+    },
     "tests/windows_compression_api.rs": {
         "compression_buffer_round_trips_all_algorithms": """
             CreateCompressor CreateDecompressor Compress ResetCompressor ResetDecompressor
