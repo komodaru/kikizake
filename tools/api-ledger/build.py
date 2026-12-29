@@ -73,6 +73,97 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_rpc_api.rs": {
+        "uuid_machinery_executes_genuinely": """
+            RpcStringFreeA RpcStringFreeW UuidCompare UuidCreate UuidCreateNil
+            UuidCreateSequential UuidEqual UuidFromStringA UuidFromStringW UuidHash
+            UuidIsNil UuidToStringA UuidToStringW
+        """,
+        "string_binding_compose_parse_executes_genuinely": """
+            RpcStringBindingComposeA RpcStringBindingComposeW RpcStringBindingParseA RpcStringBindingParseW
+        """,
+        "error_record_boundaries_executes_genuinely": """
+            RpcErrorAddRecord RpcErrorClearInformation RpcErrorEndEnumeration RpcErrorGetNextRecord RpcErrorGetNumberOfRecords
+            RpcErrorLoadErrorInfo RpcErrorResetEnumeration RpcErrorSaveErrorInfo RpcErrorStartEnumeration
+        """,
+        "sm_memory_allocator_executes_genuinely": """
+            RpcSmAllocate RpcSmClientFree RpcSmDestroyClientContext RpcSmDisableAllocate RpcSmEnableAllocate
+            RpcSmFree RpcSmGetThreadHandle RpcSmSetClientAllocFree RpcSmSetThreadHandle RpcSmSwapClientAllocFree
+        """,
+        "ss_memory_allocator_executes_genuinely": """
+            RpcSsAllocate RpcSsContextLockExclusive RpcSsContextLockShared RpcSsDisableAllocate RpcSsDontSerializeContext
+            RpcSsEnableAllocate RpcSsFree RpcSsGetContextBinding RpcSsGetThreadHandle RpcSsSetClientAllocFree
+            RpcSsSetThreadHandle RpcSsSwapClientAllocFree
+        """,
+        "ss_destroy_client_context_boundary_executes_genuinely": """
+            RpcSsDestroyClientContext
+        """,
+        "binding_lifecycle_executes_genuinely": """
+            RpcBindingCopy RpcBindingFree RpcBindingFromStringBindingA RpcBindingFromStringBindingW RpcBindingInqObject
+            RpcBindingSetObject RpcBindingToStringBindingA RpcBindingToStringBindingW
+        """,
+        "error_text_and_uuid_twin_executes_genuinely": """
+            DceErrorInqTextA DceErrorInqTextW I_UuidCreate
+        """,
+        "mes_handle_lifecycle_executes_genuinely": """
+            MesBufferHandleReset MesDecodeBufferHandleCreate MesEncodeDynBufferHandleCreate MesEncodeFixedBufferHandleCreate MesHandleFree
+            MesInqProcEncodingId
+        """,
+        "mes_incremental_handles_executes_genuinely": """
+            MesDecodeIncrementalHandleCreate MesEncodeIncrementalHandleCreate MesIncrementalHandleReset
+        """,
+        "mes_simple_type_round_trip_executes_genuinely": """
+            NdrMesSimpleTypeAlignSize NdrMesSimpleTypeDecode NdrMesSimpleTypeEncode
+        """,
+        "irpc_memory_and_mapping_executes_genuinely": """
+            I_RpcAllocate I_RpcFree I_RpcMapWin32Status
+        """,
+        "irpc_mutex_lifecycle_executes_genuinely": """
+            I_RpcClearMutex I_RpcDeleteMutex I_RpcRequestMutex
+        """,
+        "irpc_binding_inquiries_executes_genuinely": """
+            I_RpcBindingCreateNP I_RpcBindingInqDynamicEndpointA I_RpcBindingInqDynamicEndpointW I_RpcBindingInqTransportType I_RpcBindingIsClientLocal
+            I_RpcBindingIsServerLocal I_RpcBindingToStaticStringBindingW
+        """,
+        "irpc_exception_filter_and_security_executes_genuinely": """
+            I_RpcExceptionFilter I_RpcGetDefaultSD I_RpcPauseExecution
+        """,
+        "server_registration_transport_lifecycle_executes_genuinely": """
+            RpcBindingVectorFree RpcEpRegisterA RpcEpRegisterNoReplaceA RpcEpRegisterNoReplaceW RpcEpRegisterW
+            RpcEpUnregister RpcMgmtInqStats RpcMgmtIsServerListening RpcMgmtStopServerListening RpcServerInqBindings
+            RpcServerListen RpcServerRegisterIf RpcServerRegisterIf2 RpcServerRegisterIf3 RpcServerRegisterIfEx
+            RpcServerUnregisterIf RpcServerUseProtseqA RpcServerUseProtseqEpA RpcServerUseProtseqEpExW RpcServerUseProtseqEpW
+            RpcServerUseProtseqExW RpcServerUseProtseqIfExW RpcServerUseProtseqIfW RpcServerUseProtseqW
+        """,
+        "ndr_simple_type_wire_round_trip_executes_genuinely": """
+            NdrSimpleTypeMarshall NdrSimpleTypeUnmarshall
+        """,
+        "ndr_allocate_and_ole_memory_executes_genuinely": """
+            NdrAllocate NdrOleAllocate NdrOleFree
+        """,
+        "mgmt_timeout_and_settings_executes_genuinely": """
+            RpcMgmtEnableIdleCleanup RpcMgmtInqComTimeout RpcMgmtInqDefaultProtectLevel RpcMgmtSetAuthorizationFn RpcMgmtSetCancelTimeout
+            RpcMgmtSetComTimeout RpcMgmtSetServerStackSize
+        """,
+        "network_protseq_enumeration_executes_genuinely": """
+            RpcNetworkInqProtseqsA RpcNetworkInqProtseqsW RpcNetworkIsProtseqValidA RpcNetworkIsProtseqValidW RpcProtseqVectorFreeA
+            RpcProtseqVectorFreeW
+        """,
+        "object_type_registry_executes_genuinely": """
+            RpcObjectInqType RpcObjectSetInqFn RpcObjectSetType
+        """,
+        "binding_attribute_machinery_executes_genuinely": """
+            RpcBindingInqAuthClientA RpcBindingInqAuthClientExA RpcBindingInqAuthClientExW RpcBindingInqAuthClientW RpcBindingInqAuthInfoA
+            RpcBindingInqAuthInfoExA RpcBindingInqAuthInfoExW RpcBindingInqAuthInfoW RpcBindingInqMaxCalls RpcBindingInqOption
+            RpcBindingReset RpcBindingServerFromClient RpcBindingSetOption
+        """,
+        "endpoint_mapper_enumeration_executes_genuinely": """
+            RpcMgmtEpEltInqBegin RpcMgmtEpEltInqDone RpcMgmtEpEltInqNextA RpcMgmtEpEltInqNextW
+        """,
+        "ep_unregister_raises_measured_executes_genuinely": """
+            RpcMgmtEpUnregister
+        """,
+    },
     "tests/windows_oleaut_api.rs": {
         "active_object_rot_round_trips_genuinely": """
             GetActiveObject RegisterActiveObject RevokeActiveObject
