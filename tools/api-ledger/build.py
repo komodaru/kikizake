@@ -191,6 +191,103 @@ NATIVE_API_TESTS = {
             UrlIsOpaqueW UrlIsW UrlUnescapeA UrlUnescapeW
         """,
     },
+    "tests/windows_iphelper_admin_api.rs": {
+        "pure_conversions_execute": """
+            ConvertIpv4MaskToLength ConvertLengthToIpv4Mask ConvertCompartmentGuidToId ConvertCompartmentIdToGuid
+        """,
+        "address_and_route_mutations_gate_honestly": """
+            AddIPAddress DeleteIPAddress CreateUnicastIpAddressEntry DeleteUnicastIpAddressEntry
+            SetUnicastIpAddressEntry CreateAnycastIpAddressEntry DeleteAnycastIpAddressEntry
+            CreateIpForwardEntry2 DeleteIpForwardEntry2 SetIpForwardEntry2 CreateIpForwardEntry
+            DeleteIpForwardEntry SetIpForwardEntry CreateIpNetEntry2 DeleteIpNetEntry2 SetIpNetEntry2
+            CreateIpNetEntry DeleteIpNetEntry SetIpNetEntry SetIpInterfaceEntry SetIfEntry
+            FlushIpNetTable FlushIpNetTable2 FlushIpPathTable IpReleaseAddress IpRenewAddress
+            CreateProxyArpEntry DeleteProxyArpEntry
+        """,
+        "privileged_and_session_mutations_gate_honestly": """
+            CreatePersistentTcpPortReservation DeletePersistentTcpPortReservation
+            CreatePersistentUdpPortReservation DeletePersistentUdpPortReservation
+            LookupPersistentTcpPortReservation LookupPersistentUdpPortReservation SetTcpEntry
+            EnableRouter UnenableRouter DisableMediaSense RestoreMediaSense SetIpTTL SetIpStatistics
+            SetIpStatisticsEx SetCurrentThreadCompartmentId SetCurrentThreadCompartmentScope
+            SetSessionCompartmentId SetJobCompartmentId SetDnsSettings SetInterfaceDnsSettings
+            SetNetworkInformation CreateSortedAddressPairs SetPerTcpConnectionEStats
+            SetPerTcp6ConnectionEStats CancelIfTimestampConfigChange
+        """,
+        "deprecated_packet_filter_surface_reports_unimplemented": """
+            PfCreateInterface PfDeleteInterface PfAddFiltersToInterface PfRemoveFiltersFromInterface
+            PfRemoveFilterHandles PfAddGlobalFilterToInterface PfRemoveGlobalFilterFromInterface
+            PfBindInterfaceToIPAddress PfBindInterfaceToIndex PfUnBindInterface PfRebindFilters
+            PfGetInterfaceStatistics PfMakeLog PfDeleteLog PfSetLogBuffer PfTestPacket
+        """,
+        "sendarp_and_nhp_and_fl_execute": """
+            SendARP NhpAllocateAndGetInterfaceInfoFromStack CreateFlVirtualInterface
+            DeleteFlVirtualInterface SetFlVirtualInterface
+        """,
+    },
+    "tests/windows_iphelper_query_api.rs": {
+        "interface_conversion_roundtrips_execute": """
+            ConvertInterfaceAliasToLuid ConvertInterfaceGuidToLuid ConvertInterfaceIndexToLuid
+            ConvertInterfaceLuidToAlias ConvertInterfaceLuidToGuid ConvertInterfaceLuidToIndex
+            ConvertInterfaceLuidToNameA ConvertInterfaceLuidToNameW ConvertInterfaceNameToLuidA
+            ConvertInterfaceNameToLuidW if_indextoname if_nametoindex GetAdapterIndex
+            GetFriendlyIfIndex GetBestInterface GetBestInterfaceEx
+        """,
+        "interface_tables_read_genuine_rows": """
+            GetIfTable GetIfTable2 GetIfTable2Ex GetIfEntry GetIfEntry2 GetIfEntry2Ex
+            GetIfStackTable GetInvertedIfStackTable GetInterfaceInfo GetNumberOfInterfaces FreeMibTable
+        """,
+        "ip_tables_and_routes_execute": """
+            GetIpAddrTable GetIpForwardTable GetIpForwardTable2 GetIpForwardEntry2 GetBestRoute
+            GetBestRoute2 GetIpNetTable GetIpNetTable2 GetIpNetEntry2 GetIpPathTable GetIpPathEntry
+            GetIpInterfaceTable GetIpInterfaceEntry
+        """,
+        "adapter_and_address_tables_execute": """
+            GetAdaptersAddresses GetAdaptersInfo GetPerAdapterInfo GetAdapterOrderMap GetNetworkParams
+            GetUnicastIpAddressTable GetUnicastIpAddressEntry GetAnycastIpAddressTable GetAnycastIpAddressEntry
+            GetMulticastIpAddressTable GetMulticastIpAddressEntry GetUniDirectionalAdapterInfo
+            GetFlVirtualInterfaceTable GetFlVirtualInterface
+        """,
+        "tcp_udp_tables_and_statistics_execute": """
+            GetTcpTable GetTcpTable2 GetTcp6Table GetTcp6Table2 GetExtendedTcpTable GetExtendedUdpTable
+            GetUdpTable GetUdp6Table GetTcpStatistics GetTcpStatisticsEx GetTcpStatisticsEx2
+            GetUdpStatistics GetUdpStatisticsEx GetUdpStatisticsEx2 GetIpStatistics GetIpStatisticsEx
+            GetIcmpStatistics GetIcmpStatisticsEx
+        """,
+        "owner_modules_and_estats_execute": """
+            GetOwnerModuleFromTcpEntry GetOwnerModuleFromTcp6Entry GetOwnerModuleFromUdpEntry
+            GetOwnerModuleFromUdp6Entry GetOwnerModuleFromPidAndInfo GetPerTcpConnectionEStats
+            GetPerTcp6ConnectionEStats
+        """,
+        "icmp_echo_roundtrip_executes": """
+            IcmpCreateFile IcmpSendEcho IcmpSendEcho2 IcmpSendEcho2Ex IcmpParseReplies IcmpCloseHandle
+            Icmp6CreateFile Icmp6SendEcho2 Icmp6ParseReplies
+        """,
+        "misc_queries_and_compartments_execute": """
+            ParseNetworkString GetIpErrorString GetRTTAndHopCount GetNetworkConnectivityHint
+            GetNetworkConnectivityHintForInterface GetTeredoPort GetCurrentThreadCompartmentId
+            GetCurrentThreadCompartmentScope GetDefaultCompartmentId GetJobCompartmentId GetSessionCompartmentId
+            GetInterfaceActiveTimestampCapabilities GetInterfaceCurrentTimestampCapabilities
+            GetInterfaceHardwareTimestampCapabilities GetInterfaceSupportedTimestampCapabilities
+            GetIpNetworkConnectionBandwidthEstimates GetDnsSettings FreeDnsSettings GetInterfaceDnsSettings
+            FreeInterfaceDnsSettings GetNetworkInformation
+        """,
+        "neighbor_resolution_failure_paths_execute": """
+            ResolveIpNetEntry2 ResolveNeighbor
+        """,
+    },
+    "tests/windows_iphelper_notify_api.rs": {
+        "mib_notification_roundtrips_execute": """
+            NotifyIpInterfaceChange NotifyRouteChange2 NotifyUnicastIpAddressChange NotifyTeredoPortChange
+            NotifyStableUnicastIpAddressTable NotifyAddrChange NotifyRouteChange NotifyNetworkConnectivityHintChange
+            CancelMibChangeNotify2 CancelIPChangeNotify
+        """,
+        "timestamp_notifications_and_init_execute": """
+            RegisterInterfaceTimestampConfigChange UnregisterInterfaceTimestampConfigChange
+            NotifyIfTimestampConfigChange CaptureInterfaceHardwareCrossTimestamp InitializeIpInterfaceEntry
+            InitializeIpForwardEntry InitializeUnicastIpAddressEntry InitializeFlVirtualInterfaceEntry
+        """,
+    },
     "tests/windows_performance_api.rs": {
         "loadperf_and_registry_mutation_surface_validation": """
             BackupPerfRegistryToFileW InstallPerfDllA InstallPerfDllW LoadPerfCounterTextStringsA LoadPerfCounterTextStringsW
