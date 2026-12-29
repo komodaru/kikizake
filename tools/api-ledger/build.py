@@ -2243,6 +2243,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Netbios
         """,
     },
+    "tests/windows_ifs_api.rs": {
+        "ifs_shape_child": """
+            FilterConnectCommunicationPort FilterCreate FilterFindFirst FilterFindNext FilterGetDosName
+            FilterGetInformation FilterInstanceCreate FilterInstanceFindFirst FilterInstanceFindNext
+            FilterInstanceGetInformation FilterSendMessage FilterVolumeFindFirst FilterVolumeFindNext
+            FilterVolumeInstanceFindFirst FilterVolumeInstanceFindNext
+        """,
+        "ifs_validation_surface_exact": """
+            FilterAttach FilterAttachAtAltitude FilterClose FilterDetach FilterFindClose
+            FilterGetMessage FilterInstanceClose FilterInstanceFindClose FilterLoad FilterReplyMessage
+            FilterUnload FilterVolumeFindClose FilterVolumeInstanceFindClose
+        """,
+    },
     "tests/windows_ime_api.rs": {
         "imcc_lifecycle_positive": """
             ImmCreateIMCC ImmDestroyIMCC ImmGetIMCCSize ImmLockIMCC ImmReSizeIMCC ImmUnlockIMCC
