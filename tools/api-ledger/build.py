@@ -7257,6 +7257,20 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             PstMapCertificate
         """,
     },
+    "tests/windows_comm_api.rs": {
+        "comm_crash_child": """
+            GetCommProperties GetCommState SetCommConfig SetCommTimeouts
+        """,
+        "comm_dcb_parse_positive_exact": """
+            BuildCommDCBA BuildCommDCBAndTimeoutsA BuildCommDCBAndTimeoutsW BuildCommDCBW GetCommPorts
+        """,
+        "comm_validation_surface_exact": """
+            ClearCommBreak ClearCommError CommConfigDialogA CommConfigDialogW EscapeCommFunction
+            GetCommConfig GetCommMask GetCommModemStatus GetCommTimeouts GetDefaultCommConfigA
+            GetDefaultCommConfigW OpenCommPort PurgeComm SetCommBreak SetCommMask SetCommState
+            SetDefaultCommConfigA SetDefaultCommConfigW SetupComm TransmitCommChar WaitCommEvent
+        """,
+    },
     "tests/windows_commarshal_api.rs": {
         "com_interface_marshal_round_trip_positive": """
             CoGetMarshalSizeMax CoGetStandardMarshal CoGetStdMarshalEx CoMarshalHresult
