@@ -3481,6 +3481,40 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SetSuspendState SetSystemPowerState
         """,
     },
+    "tests/windows_urlmon_api.rs": {
+        "url_string_machinery_positive": """
+            CoInternetCombineUrl CoInternetCompareUrl CoInternetGetProtocolFlags
+            CoInternetGetSecurityUrl CoInternetGetSecurityUrlEx CoInternetIsFeatureEnabled
+            CoInternetIsFeatureEnabledForUrl CoInternetIsFeatureZoneElevationEnabled CoInternetParseIUri
+            CoInternetParseUrl CoInternetQueryInfo
+        """,
+        "urlmon_crash_child": """
+            CoGetClassObjectFromURL FindMediaTypeClass IEInstallScope URLDownloadToFileA
+            URLOpenBlockingStreamA URLOpenPullStreamA URLOpenStreamA WriteHitLogging
+        """,
+        "urlmon_dead_stubs_exact": """
+            GetClassURL GetSoftwareUpdateInfo IsLoggingEnabledA IsLoggingEnabledW
+            SetSoftwareUpdateAdvertisementState
+        """,
+        "urlmon_validation_surface_exact": """
+            CoInternetCombineIUri CoInternetCombineUrlEx CoInternetIsFeatureEnabledForIUri
+            CoInternetSetFeatureEnabled CompatFlagsFromClsid CopyBindInfo CopyStgMedium
+            CreateAsyncBindCtx CreateAsyncBindCtxEx CreateFormatEnumerator CreateURLMoniker
+            CreateURLMonikerEx CreateURLMonikerEx2 FaultInIEFeature FindMediaType FindMimeFromData
+            GetClassFileOrMime GetComponentIDFromCLSSPEC HlinkNavigateMoniker HlinkNavigateString
+            HlinkSimpleNavigateToMoniker HlinkSimpleNavigateToString IEGetUserPrivateNamespaceName
+            IsAsyncMoniker IsValidURL MkParseDisplayNameEx ObtainUserAgentString
+            RegisterBindStatusCallback RegisterFormatEnumerator RegisterMediaTypeClass
+            RegisterMediaTypes ReleaseBindInfo RevokeBindStatusCallback RevokeFormatEnumerator
+            SetAccessForIEAppContainer URLDownloadToCacheFileA URLDownloadToCacheFileW
+            URLDownloadToFileW URLOpenBlockingStreamW URLOpenPullStreamW URLOpenStreamW
+            UrlMkGetSessionOption UrlMkSetSessionOption
+        """,
+        "zone_security_manager_positive": """
+            CoInternetCreateSecurityManager CoInternetCreateZoneManager CoInternetGetSession
+            CompareSecurityIds HlinkGoBack HlinkGoForward
+        """,
+    },
     "tests/windows_variant_api.rs": {
         "variant_core_copy_change_compare_and_dates": """
             DosDateTimeToVariantTime SystemTimeToVariantTime VariantChangeType VariantChangeTypeEx VariantClear
