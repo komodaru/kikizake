@@ -4152,6 +4152,34 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WinBioFree
         """,
     },
+    "tests/windows_bluetooth_api.rs": {
+        "bt_radio_census_positive": """
+            BluetoothFindFirstRadio BluetoothFindRadioClose BluetoothGetRadioInfo
+        """,
+        "bt_shape_child": """
+            BluetoothDisplayDeviceProperties BluetoothEnumerateInstalledServices
+            BluetoothGATTBeginReliableWrite BluetoothRemoveDevice BluetoothSelectDevicesFree
+            BluetoothSendAuthenticationResponse BluetoothSetLocalServiceInfo BluetoothSetServiceState
+        """,
+        "bt_validation_surface_exact": """
+            BluetoothAuthenticateDevice BluetoothAuthenticateDeviceEx
+            BluetoothAuthenticateMultipleDevices BluetoothGATTAbortReliableWrite
+            BluetoothGATTEndReliableWrite BluetoothGATTGetCharacteristicValue
+            BluetoothGATTGetCharacteristics BluetoothGATTGetDescriptorValue BluetoothGATTGetDescriptors
+            BluetoothGATTGetIncludedServices BluetoothGATTGetServices BluetoothGATTRegisterEvent
+            BluetoothGATTSetCharacteristicValue BluetoothGATTSetDescriptorValue
+            BluetoothGATTUnregisterEvent BluetoothGetDeviceInfo BluetoothRegisterForAuthentication
+            BluetoothRegisterForAuthenticationEx BluetoothSdpGetAttributeValue
+            BluetoothSdpGetContainerElementData BluetoothSdpGetElementData BluetoothSdpGetString
+            BluetoothSendAuthenticationResponseEx BluetoothUpdateDeviceRecord
+        """,
+        "bt_validation_surface_positional": """
+            BluetoothEnableDiscovery BluetoothEnableIncomingConnections BluetoothFindDeviceClose
+            BluetoothFindFirstDevice BluetoothFindNextDevice BluetoothFindNextRadio
+            BluetoothIsConnectable BluetoothIsDiscoverable BluetoothIsVersionAvailable
+            BluetoothSdpEnumAttributes BluetoothSelectDevices BluetoothUnregisterAuthentication
+        """,
+    },
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
