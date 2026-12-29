@@ -1343,6 +1343,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlIpv4StringToAddressW RtlIpv6AddressToStringW RtlIpv6StringToAddressW WSACleanup
             """,
     },
+    "tests/windows_wintrust_api.rs": {
+        "wintrust_policy_census_positive": """
+            WintrustGetDefaultForUsage WintrustGetRegPolicyFlags
+        """,
+        "wintrust_validation_surface_positional": """
+            WTHelperGetProvCertFromChain WTHelperGetProvPrivateDataFromChain
+            WTHelperGetProvSignerFromChain WTHelperProvDataFromStateData WintrustAddActionID
+            WintrustAddDefaultForUsage WintrustLoadFunctionPointers WintrustRemoveActionID
+            WintrustSetDefaultIncludePEPageHashes WintrustSetRegPolicyFlags
+        """,
+        "wt_shape_child": """
+            OpenPersonalTrustDBDialog OpenPersonalTrustDBDialogEx WTHelperCertCheckValidSignature
+            WTHelperCertIsSelfSigned WinVerifyTrust WinVerifyTrustEx
+        """,
+    },
     "tests/windows_wsd_api.rs": {
         "wsd_shape_child": """
             WSDCreateDiscoveryProvider WSDCreateDiscoveryProvider2
