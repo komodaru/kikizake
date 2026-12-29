@@ -65,6 +65,59 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_a11y_api.rs": {
+        "a11y_role_text_positive": """
+            GetRoleTextW
+        """,
+        "a11y_shape_child": """
+            UiaNodeRelease UiaRaiseActiveTextPositionChangedEvent UiaSetFocus
+        """,
+        "a11y_state_text_positive": """
+            GetStateTextW
+        """,
+        "a11y_validation_surface_exact": """
+            AccNotifyTouchInteraction AccSetRunningUtilityState AccessibleChildren
+            AccessibleObjectFromEvent AccessibleObjectFromPoint AccessibleObjectFromWindow
+            CreateStdAccessibleObject CreateStdAccessibleProxyA CreateStdAccessibleProxyW
+            DockPattern_SetDockPosition ExpandCollapsePattern_Collapse ExpandCollapsePattern_Expand
+            GridPattern_GetItem InvokePattern_Invoke ItemContainerPattern_FindItemByProperty
+            LegacyIAccessiblePattern_DoDefaultAction LegacyIAccessiblePattern_GetIAccessible
+            LegacyIAccessiblePattern_Select LegacyIAccessiblePattern_SetValue LresultFromObject
+            MultipleViewPattern_GetViewName MultipleViewPattern_SetCurrentView ObjectFromLresult
+            RangeValuePattern_SetValue ScrollItemPattern_ScrollIntoView ScrollPattern_Scroll
+            ScrollPattern_SetScrollPercent SelectionItemPattern_AddToSelection
+            SelectionItemPattern_RemoveFromSelection SelectionItemPattern_Select
+            SynchronizedInputPattern_Cancel SynchronizedInputPattern_StartListening
+            TextPattern_GetSelection TextPattern_GetVisibleRanges TextPattern_RangeFromChild
+            TextPattern_RangeFromPoint TextPattern_get_DocumentRange
+            TextPattern_get_SupportedTextSelection TextRange_AddToSelection TextRange_Clone
+            TextRange_Compare TextRange_CompareEndpoints TextRange_ExpandToEnclosingUnit
+            TextRange_FindAttribute TextRange_FindText TextRange_GetAttributeValue
+            TextRange_GetBoundingRectangles TextRange_GetChildren TextRange_GetEnclosingElement
+            TextRange_GetText TextRange_Move TextRange_MoveEndpointByRange TextRange_MoveEndpointByUnit
+            TextRange_RemoveFromSelection TextRange_ScrollIntoView TextRange_Select TogglePattern_Toggle
+            TransformPattern_Move TransformPattern_Resize TransformPattern_Rotate UiaAddEvent
+            UiaDisconnectProvider UiaEventAddWindow UiaEventRemoveWindow UiaFind UiaGetPatternProvider
+            UiaGetPropertyValue UiaGetReservedMixedAttributeValue UiaGetReservedNotSupportedValue
+            UiaGetRootNode UiaGetRuntimeId UiaGetUpdatedCache UiaHPatternObjectFromVariant
+            UiaHTextRangeFromVariant UiaHUiaNodeFromVariant UiaHostProviderFromHwnd
+            UiaIAccessibleFromProvider UiaNavigate UiaNodeFromFocus UiaNodeFromHandle UiaNodeFromPoint
+            UiaNodeFromProvider UiaProviderForNonClient UiaProviderFromIAccessible
+            UiaRaiseAsyncContentLoadedEvent UiaRaiseAutomationEvent
+            UiaRaiseAutomationPropertyChangedEvent UiaRaiseChangesEvent UiaRaiseNotificationEvent
+            UiaRaiseStructureChangedEvent UiaRaiseTextEditTextChangedEvent UiaRemoveEvent
+            ValuePattern_SetValue VirtualizedItemPattern_Realize WindowFromAccessibleObject
+            WindowPattern_Close WindowPattern_SetWindowVisualState WindowPattern_WaitForInputIdle
+        """,
+        "a11y_validation_surface_positional": """
+            GetOleaccVersionInfo GetRoleTextA GetStateTextA IsWinEventHookInstalled NotifyWinEvent
+            RegisterPointerInputTarget RegisterPointerInputTargetEx SetWinEventHook
+            UiaClientsAreListening UiaDisconnectAllProviders UiaGetErrorDescription
+            UiaHasServerSideProvider UiaLookupId UiaPatternRelease UiaRegisterProviderCallback
+            UiaReturnRawElementProvider UiaTextRangeRelease UnhookWinEvent UnregisterPointerInputTarget
+            UnregisterPointerInputTargetEx
+        """,
+    },
     "tests/windows_alljoyn_api.rs": {
         "alljoyn_surface_is_genuinely_absent_on_this_machine": """
             AllJoynAcceptBusConnection AllJoynCloseBusHandle AllJoynConnectToBus AllJoynCreateBus
