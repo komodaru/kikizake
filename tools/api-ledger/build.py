@@ -1985,6 +1985,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_alljoyn_com_api.rs": {
+        "winrt_alljoyn_vtables_dispatch_all_methods": """
+            IWindowsDevicesAllJoynBusAttachmentFactoryInterop_CreateFromWin32Handle
+            IWindowsDevicesAllJoynBusAttachmentInterop_get_Win32Handle
+            IWindowsDevicesAllJoynBusObjectFactoryInterop_CreateFromWin32Handle
+            IWindowsDevicesAllJoynBusObjectInterop_AddPropertyGetHandler
+            IWindowsDevicesAllJoynBusObjectInterop_AddPropertySetHandler
+            IWindowsDevicesAllJoynBusObjectInterop_get_Win32Handle
+        """,
+    },
     "tests/windows_winrt_media_display_com_api.rs": {
         "winrt_media_and_display_vtables_dispatch_all_methods": """
             IDisplayDeviceInterop_CreateSharedHandle IDisplayDeviceInterop_OpenSharedHandle
