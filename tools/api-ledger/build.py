@@ -4738,6 +4738,48 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn DdqSetTranscriptConfiguration
         """,
     },
+    "tests/windows_display_api.rs": {
+        "disp_shape_child": """
+            EngAcquireSemaphore EngFindResource EngGetCurrentCodePage EngQueryLocalTime
+            EngReleaseSemaphore XLATEOBJ_piVector
+        """,
+        "display_config_census_positive": """
+            GetDisplayConfigBufferSizes
+        """,
+        "display_validation_surface_exact": """
+            CLIPOBJ_cEnumStart DisplayConfigGetDeviceInfo DisplayConfigSetDeviceInfo
+            HT_Get8BPPFormatPalette HT_Get8BPPMaskPalette QueryDisplayConfig STROBJ_bEnum
+            STROBJ_bEnumPositionsOnly SetDisplayConfig XFORMOBJ_iGetXform XLATEOBJ_iXlate
+        """,
+        "display_validation_surface_positional": """
+            BRUSHOBJ_hGetColorTransform BRUSHOBJ_pvAllocRbrush BRUSHOBJ_pvGetRbrush
+            BRUSHOBJ_ulGetBrushColor CLIPOBJ_bEnum CLIPOBJ_ppoGetPath
+            CapabilitiesRequestAndCapabilitiesReply DegaussMonitor DestroyPhysicalMonitor
+            DestroyPhysicalMonitors EngAlphaBlend EngAssociateSurface EngBitBlt EngCheckAbort
+            EngComputeGlyphSet EngCopyBits EngCreateBitmap EngCreateClip EngCreateDeviceBitmap
+            EngCreateDeviceSurface EngCreatePalette EngCreateSemaphore EngDeleteClip EngDeletePalette
+            EngDeletePath EngDeleteSemaphore EngDeleteSurface EngEraseSurface EngFillPath EngFreeModule
+            EngGetDriverName EngGetPrinterDataFileName EngGradientFill EngLineTo EngLoadModule
+            EngLockSurface EngMarkBandingSurface EngMultiByteToUnicodeN EngMultiByteToWideChar EngPaint
+            EngPlgBlt EngQueryEMFInfo EngStretchBlt EngStretchBltROP EngStrokeAndFillPath EngStrokePath
+            EngTextOut EngTransparentBlt EngUnicodeToMultiByteN EngUnlockSurface EngWideCharToMultiByte
+            FONTOBJ_cGetAllGlyphHandles FONTOBJ_cGetGlyphs FONTOBJ_pQueryGlyphAttrs FONTOBJ_pfdg
+            FONTOBJ_pifi FONTOBJ_pvTrueTypeFontFile FONTOBJ_pxoGetXform FONTOBJ_vGetInfo
+            GetAutoRotationState GetCapabilitiesStringLength GetDisplayAutoRotationPreferences
+            GetMonitorBrightness GetMonitorCapabilities GetMonitorColorTemperature GetMonitorContrast
+            GetMonitorDisplayAreaPosition GetMonitorDisplayAreaSize GetMonitorRedGreenOrBlueDrive
+            GetMonitorRedGreenOrBlueGain GetMonitorTechnologyType
+            GetNumberOfPhysicalMonitorsFromHMONITOR GetPhysicalMonitorsFromHMONITOR GetTimingReport
+            GetVCPFeatureAndVCPFeatureReply PATHOBJ_bEnum PATHOBJ_bEnumClipLines PATHOBJ_vEnumStart
+            PATHOBJ_vEnumStartClipLines PATHOBJ_vGetBounds RestoreMonitorFactoryColorDefaults
+            RestoreMonitorFactoryDefaults STROBJ_bGetAdvanceWidths STROBJ_dwGetCodePage
+            STROBJ_vEnumStart SaveCurrentMonitorSettings SaveCurrentSettings
+            SetDisplayAutoRotationPreferences SetMonitorBrightness SetMonitorColorTemperature
+            SetMonitorContrast SetMonitorDisplayAreaPosition SetMonitorDisplayAreaSize
+            SetMonitorRedGreenOrBlueDrive SetMonitorRedGreenOrBlueGain SetVCPFeature
+            XFORMOBJ_bApplyXform XLATEOBJ_cGetPalette XLATEOBJ_hGetColorTransform
+        """,
+    },
     "tests/windows_dlg_api.rs": {
         "dlg_shape_child": """
             PrintDlgExW
