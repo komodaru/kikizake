@@ -2026,6 +2026,78 @@ NATIVE_API_TESTS = {
             FreeLibraryAndExitThread LoadModule
         """,
     },
+    "tests/windows_stgstore_api.rs": {
+        "dflayout_host_genuinely_absent": """
+            StgOpenLayoutDocfile
+        """,
+        "docfile_lifecycle_positive_round_trip": """
+            GetConvertStg ReadClassStg ReadFmtUserTypeStg SetConvertStg StgCreateDocfile
+            StgCreatePropStg StgIsStorageFile StgOpenPropStg StgOpenStorage StgSetTimes WriteClassStg
+            WriteFmtUserTypeStg
+        """,
+        "fill_lockbytes_and_storage_ex_positive": """
+            StgCreatePropSetStg StgGetIFillLockBytesOnFile StgGetIFillLockBytesOnILockBytes
+            StgOpenAsyncDocfileOnIFillLockBytes StgOpenStorageEx
+        """,
+        "layout_and_conversion_validation_surfaces": """
+            CoGetInstanceFromFile CoGetInterfaceAndReleaseStream OleConvertIStorageToOLESTREAM
+            OleConvertIStorageToOLESTREAMEx OleConvertOLESTREAMToIStorage
+            OleConvertOLESTREAMToIStorageEx
+        """,
+        "propstg_name_machinery_positive_round_trip": """
+            FmtIdToPropStgName PropStgNameToFmtId
+        """,
+        "propvariant_copy_compare_serialize_changetype": """
+            ClearPropVariantArray FreePropVariantArray InitPropVariantFromPropVariantVectorElem
+            InitPropVariantVectorFromPropVariant PropVariantChangeType PropVariantCompareEx
+            PropVariantCopy PropVariantToString PropVariantToStringWithDefault PropVariantToVariant
+            StgDeserializePropVariant StgSerializePropVariant
+        """,
+        "propvariant_scalar_extraction_round_trips_exact": """
+            PropVariantClear PropVariantGetBooleanElem PropVariantGetDoubleElem PropVariantGetInt16Elem
+            PropVariantGetInt32Elem PropVariantGetInt64Elem PropVariantGetUInt16Elem
+            PropVariantGetUInt32Elem PropVariantGetUInt64Elem PropVariantToBoolean
+            PropVariantToBooleanWithDefault PropVariantToDouble PropVariantToDoubleWithDefault
+            PropVariantToInt16 PropVariantToInt16WithDefault PropVariantToInt32
+            PropVariantToInt32WithDefault PropVariantToInt64 PropVariantToInt64WithDefault
+            PropVariantToUInt16 PropVariantToUInt16WithDefault PropVariantToUInt32
+            PropVariantToUInt32WithDefault PropVariantToUInt64 PropVariantToUInt64WithDefault
+            VariantToPropVariant
+        """,
+        "propvariant_string_guid_filetime_buffer_round_trips": """
+            InitPropVariantFromBuffer InitPropVariantFromCLSID InitPropVariantFromFileTime
+            InitPropVariantFromGUIDAsString InitPropVariantFromResource PropVariantGetFileTimeElem
+            PropVariantToBSTR PropVariantToBuffer PropVariantToFileTime PropVariantToGUID
+            PropVariantToStringAlloc
+        """,
+        "propvariant_vector_round_trips_exact": """
+            InitPropVariantFromBooleanVector InitPropVariantFromFileTimeVector
+            InitPropVariantFromInt32Vector InitPropVariantFromStringAsVector
+            InitPropVariantFromStringVector PropVariantGetElementCount PropVariantGetStringElem
+            PropVariantToBooleanVector PropVariantToBooleanVectorAlloc PropVariantToFileTimeVector
+            PropVariantToFileTimeVectorAlloc PropVariantToInt32Vector PropVariantToStringVector
+            PropVariantToStringVectorAlloc
+            InitPropVariantFromDoubleVector InitPropVariantFromInt16Vector
+            InitPropVariantFromInt64Vector InitPropVariantFromUInt16Vector
+            InitPropVariantFromUInt32Vector InitPropVariantFromUInt64Vector PropVariantToDoubleVector
+            PropVariantToDoubleVectorAlloc PropVariantToInt16Vector PropVariantToInt16VectorAlloc
+            PropVariantToInt32VectorAlloc PropVariantToInt64Vector PropVariantToInt64VectorAlloc
+            PropVariantToUInt16Vector PropVariantToUInt16VectorAlloc PropVariantToUInt32Vector
+            PropVariantToUInt32VectorAlloc PropVariantToUInt64Vector PropVariantToUInt64VectorAlloc
+        """,
+        "stgstore_crash_child": """
+            CoGetInstanceFromIStorage PropVariantToWinRTPropertyValue StgConvertPropertyToVariant
+            WinRTPropertyValueToPropVariant
+        """,
+        "stream_and_lockbytes_machinery_positive": """
+            CreateILockBytesOnHGlobal CreateStreamOnHGlobal GetHGlobalFromILockBytes
+            GetHGlobalFromStream ReadClassStm StgCreateDocfileOnILockBytes StgCreateStorageEx
+            StgIsStorageILockBytes StgOpenStorageOnILockBytes WriteClassStm
+        """,
+        "variant_property_conversion_round_trip": """
+            StgConvertVariantToProperty StgPropertyLengthAsVariant
+        """,
+    },
     "tests/windows_system_information_api.rs": {
         "system_info_version_time_and_memory_queries_execute": """
             GetSystemInfo GetNativeSystemInfo GetSystemTime GetLocalTime GetSystemTimeAsFileTime
