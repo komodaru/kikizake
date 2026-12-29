@@ -1197,6 +1197,21 @@ NATIVE_API_TESTS = {
             SetIScsiTunnelModeOuterAddressW SetupPersistentIScsiDevices SetupPersistentIScsiVolumes
         """,
     },
+    "tests/windows_iso_api.rs": {
+        "iso_hostabsent_census": """
+            IsCrossIsolatedEnvironmentClipboardContent IsProcessInIsolatedWindowsEnvironment
+        """,
+        "iso_validation_surface_exact": """
+            CreateAppContainerProfile DeleteAppContainerProfile
+            DeriveAppContainerSidFromAppContainerName
+            DeriveRestrictedAppContainerSidFromAppContainerSidAndRestrictedName
+            GetAppContainerFolderPath GetAppContainerRegistryLocation IsProcessInIsolatedContainer
+            IsProcessInWDAGContainer
+        """,
+        "iso_validation_surface_positional": """
+            GetAppContainerNamedObjectPath
+        """,
+    },
     "tests/windows_jet_backup_api.rs": {
         "one_shot_backup_and_compact_execute": """
             JetBackupInstanceA JetBackupInstanceW JetCloseDatabase JetCloseTable JetCompactW JetDefragmentW
@@ -1948,6 +1963,15 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         "wt_shape_child": """
             OpenPersonalTrustDBDialog OpenPersonalTrustDBDialogEx WTHelperCertCheckValidSignature
             WTHelperCertIsSelfSigned WinVerifyTrust WinVerifyTrustEx
+        """,
+    },
+    "tests/windows_wmf_api.rs": {
+        "wmf_shape_child": """
+            WMCreateSyncReader WMCreateWriter
+        """,
+        "wmf_validation_surface_exact": """
+            WMCreateBackupRestorer WMCreateEditor WMCreateIndexer WMCreateProfileManager WMCreateReader
+            WMCreateWriterFileSink WMCreateWriterNetworkSink WMCreateWriterPushSink WMIsContentProtected
         """,
     },
     "tests/windows_wnet_api.rs": {
@@ -3054,6 +3078,15 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
     "tests/windows_media_timer_api.rs": {
         "multimedia_timer_query_and_event_execute": """
             timeGetTime timeGetDevCaps timeGetSystemTime timeBeginPeriod timeEndPeriod timeSetEvent timeKillEvent
+        """,
+    },
+    "tests/windows_dxmo_api.rs": {
+        "dxmo_shape_child": """
+            DMOGetName DMOGetTypes DMORegister DMOUnregister
+        """,
+        "dxmo_validation_surface_exact": """
+            DMOEnum MoCopyMediaType MoCreateMediaType MoDeleteMediaType MoDuplicateMediaType
+            MoFreeMediaType MoInitMediaType
         """,
     },
     "tests/windows_eap_api.rs": {
@@ -4616,6 +4649,16 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             DeleteEnclave TerminateEnclave CallEnclave EnclaveGetEnclaveInformation EnclaveGetAttestationReport
             EnclaveVerifyAttestationReport EnclaveSealData EnclaveUnsealData EnclaveCopyIntoEnclave EnclaveCopyOutOfEnclave
             EnclaveEncryptDataForTrustlet EnclaveRestrictContainingProcessAccess EnclaveUsesAttestedKeys
+        """,
+    },
+    "tests/windows_ks_api.rs": {
+        "ks_shape_child": """
+            KsCreateAllocator KsCreateAllocator2 KsCreateClock KsCreateClock2 KsCreatePin KsCreatePin2
+            KsCreateTopologyNode KsCreateTopologyNode2 KsResolveRequiredAttributes
+        """,
+        "ks_validation_surface_exact": """
+            KsGetMediaTypeCount KsGetMultiplePinFactoryItems KsOpenDefaultDevice
+            KsSynchronousDeviceControl
         """,
     },
     "tests/windows_ldap_ber_api.rs": {
