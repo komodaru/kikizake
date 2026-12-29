@@ -3799,6 +3799,28 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CreateDecompressor QueryDecompressorInformation SetDecompressorInformation CloseDecompressor
         """,
     },
+    "tests/windows_ddq_api.rs": {
+        "ddq_crash_child": """
+            DdqFreeDiagnosticRecordLocaleTags DdqFreeDiagnosticRecordPage
+            DdqFreeDiagnosticRecordProducerCategories DdqFreeDiagnosticRecordProducers
+            DdqFreeDiagnosticReport DdqGetDiagnosticRecordAtIndex DdqGetDiagnosticRecordCategoryAtIndex
+            DdqGetDiagnosticRecordCategoryCount DdqGetDiagnosticRecordCount
+            DdqGetDiagnosticRecordLocaleTagAtIndex DdqGetDiagnosticRecordLocaleTagCount
+            DdqGetDiagnosticRecordProducerAtIndex DdqGetDiagnosticRecordProducerCount
+            DdqGetDiagnosticReportAtIndex DdqGetDiagnosticReportCount
+        """,
+        "ddq_validation_surface_exact": """
+            DdqCancelDiagnosticRecordOperation DdqCloseSession DdqCreateSession
+            DdqExtractDiagnosticReport DdqGetDiagnosticDataAccessLevelAllowed
+            DdqGetDiagnosticRecordBinaryDistribution DdqGetDiagnosticRecordLocaleTags
+            DdqGetDiagnosticRecordPage DdqGetDiagnosticRecordPayload
+            DdqGetDiagnosticRecordProducerCategories DdqGetDiagnosticRecordProducers
+            DdqGetDiagnosticRecordStats DdqGetDiagnosticRecordSummary
+            DdqGetDiagnosticRecordTagDistribution DdqGetDiagnosticReport
+            DdqGetDiagnosticReportStoreReportCount DdqGetSessionAccessLevel
+            DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn DdqSetTranscriptConfiguration
+        """,
+    },
     "tests/windows_ddraw_core_api.rs": {
         "ddraw_exports_enumerate_and_create": """
             DirectDrawCreate DirectDrawCreateClipper DirectDrawCreateEx DirectDrawEnumerateA
