@@ -3649,6 +3649,110 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SetProcessDpiAwareness SetProcessDpiAwarenessContext
         """,
     },
+    "tests/windows_dhcp_client_api.rs": {
+        "capi_lifecycle_genuine": """
+            DhcpCApiCleanup DhcpCApiInitialize
+        """,
+        "hlpr_policy_machinery_genuine_local": """
+            DhcpHlprAddV4PolicyCondition DhcpHlprAddV4PolicyRange DhcpHlprCreateV4Policy
+            DhcpHlprCreateV4PolicyEx DhcpHlprFreeV4Policy DhcpHlprFreeV4PolicyArray
+            DhcpHlprFreeV4PolicyEx
+        """,
+        "param_change_registration_lifecycle": """
+            DhcpDeRegisterParamChange DhcpRegisterParamChange DhcpUndoRequestParams
+        """,
+        "real_adapter_interrogation": """
+            DhcpCApiCleanup DhcpCApiInitialize DhcpGetOriginalSubnetMask DhcpRequestParams
+        """,
+    },
+    "tests/windows_dhcp_final_api.rs": {
+        "failover_surfaces_honest_failures": """
+            DhcpRpcFreeMemory DhcpV4FailoverAddScopeToRelationship DhcpV4FailoverCreateRelationship
+            DhcpV4FailoverDeleteRelationship DhcpV4FailoverDeleteScopeFromRelationship
+            DhcpV4FailoverEnumRelationship DhcpV4FailoverGetAddressStatus
+            DhcpV4FailoverGetClientInfo DhcpV4FailoverGetRelationship
+            DhcpV4FailoverGetScopeRelationship DhcpV4FailoverGetScopeStatistics
+            DhcpV4FailoverGetSystemTime DhcpV4FailoverSetRelationship
+            DhcpV4FailoverTriggerAddrAllocation
+        """,
+        "hlpr_validation_machinery_genuine": """
+            DhcpHlprAddV4PolicyExpr DhcpHlprCreateV4Policy DhcpHlprFindV4DhcpProperty
+            DhcpHlprFreeV4DhcpProperty DhcpHlprFreeV4DhcpPropertyArray DhcpHlprFreeV4Policy
+            DhcpHlprFreeV4PolicyExArray DhcpHlprIsV4PolicySingleUC DhcpHlprIsV4PolicyValid
+            DhcpHlprIsV4PolicyWellFormed DhcpHlprModifyV4PolicyExpr DhcpHlprResetV4PolicyExpr
+        """,
+        "policy_filter_and_enum_management": """
+            DhcpAddFilterV4 DhcpCreateOptionV6 DhcpDeleteFilterV4 DhcpEnumFilterV4
+            DhcpEnumSubnetClients DhcpEnumSubnetClientsFilterStatusInfo DhcpEnumSubnetClientsV4
+            DhcpEnumSubnetClientsV5 DhcpEnumSubnetClientsV6 DhcpEnumSubnetClientsVQ
+            DhcpEnumSubnetElementsV4 DhcpEnumSubnetsV6 DhcpGetFilterV4 DhcpGetOptionInfoV6
+            DhcpGetSubnetDelayOffer DhcpGetSubnetInfoV6 DhcpGetSubnetInfoVQ DhcpModifyClass
+            DhcpModifyClassV6 DhcpRemoveOptionV6 DhcpRemoveSubnetElementV4 DhcpRpcFreeMemory
+            DhcpSetFilterV4 DhcpSetOptionInfo DhcpSetOptionInfoV5 DhcpSetOptionInfoV6
+            DhcpSetOptionValues DhcpSetOptionValuesV5 DhcpSetSubnetDelayOffer DhcpSetSubnetInfoV6
+            DhcpSetSubnetInfoVQ DhcpSetSuperScopeV4 DhcpV4AddPolicyRange DhcpV4CreatePolicy
+            DhcpV4CreatePolicyEx DhcpV4DeletePolicy DhcpV4EnumPolicies DhcpV4EnumPoliciesEx
+            DhcpV4EnumSubnetClients DhcpV4EnumSubnetClientsEx DhcpV4EnumSubnetReservations
+            DhcpV4GetAllOptionValues DhcpV4GetOptionValue DhcpV4GetPolicy DhcpV4GetPolicyEx
+            DhcpV4QueryPolicyEnforcement DhcpV4RemoveOptionValue DhcpV4RemovePolicyRange
+            DhcpV4SetOptionValue DhcpV4SetOptionValues DhcpV4SetPolicy DhcpV4SetPolicyEnforcement
+            DhcpV4SetPolicyEx DhcpV6GetStatelessStatistics DhcpV6GetStatelessStoreParams
+            DhcpV6SetStatelessStoreParams
+        """,
+        "v6_client_api_genuine": """
+            Dhcpv6CApiCleanup Dhcpv6CApiInitialize Dhcpv6ReleasePrefix Dhcpv6RenewPrefix
+            Dhcpv6RequestParams Dhcpv6RequestPrefix
+        """,
+    },
+    "tests/windows_dhcp_server2_api.rs": {
+        "client_info_surfaces_honest_failures": """
+            DhcpCreateClientInfo DhcpCreateClientInfoV4 DhcpCreateClientInfoVQ DhcpDeleteClientInfo
+            DhcpDeleteClientInfoV6 DhcpGetClientInfo DhcpGetClientInfoV4 DhcpGetClientInfoV6
+            DhcpGetClientInfoVQ DhcpGetClientOptions DhcpRpcFreeMemory DhcpSetClientInfo
+            DhcpSetClientInfoV4 DhcpSetClientInfoV6 DhcpSetClientInfoVQ DhcpV4CreateClientInfo
+            DhcpV4CreateClientInfoEx DhcpV4GetClientInfo DhcpV4GetClientInfoEx
+            DhcpV4GetFreeIPAddress DhcpV6CreateClientInfo DhcpV6GetFreeIPAddress
+        """,
+        "server_config_and_mib_surfaces": """
+            DhcpAddSecurityGroup DhcpAddServer DhcpDeleteServer DhcpEnumServers DhcpGetMibInfo
+            DhcpGetMibInfoV5 DhcpGetMibInfoV6 DhcpGetServerBindingInfo DhcpGetServerBindingInfoV6
+            DhcpGetServerSpecificStrings DhcpGetThreadOptions DhcpRemoveDNSRegistrations
+            DhcpRpcFreeMemory DhcpServerAuditlogParamsFree DhcpServerBackupDatabase
+            DhcpServerGetConfig DhcpServerGetConfigV4 DhcpServerGetConfigV6 DhcpServerGetConfigVQ
+            DhcpServerQueryAttribute DhcpServerQueryAttributes DhcpServerQueryDnsRegCredentials
+            DhcpServerRedoAuthorization DhcpServerRestoreDatabase DhcpServerSetConfig
+            DhcpServerSetConfigV4 DhcpServerSetConfigV6 DhcpServerSetConfigVQ
+            DhcpServerSetDnsRegCredentials DhcpServerSetDnsRegCredentialsV5
+            DhcpSetServerBindingInfo DhcpSetServerBindingInfoV6 DhcpSetThreadOptions
+        """,
+    },
+    "tests/windows_dhcp_server_api.rs": {
+        "class_and_option_management_honest_failures": """
+            DhcpCreateClass DhcpCreateClassV6 DhcpCreateOption DhcpCreateOptionV5 DhcpDeleteClass
+            DhcpDeleteClassV6 DhcpEnumClasses DhcpEnumClassesV6 DhcpEnumOptions DhcpEnumOptionsV5
+            DhcpEnumOptionsV6 DhcpGetClassInfo DhcpGetOptionInfo DhcpGetOptionInfoV5
+            DhcpRemoveOption DhcpRemoveOptionV5 DhcpRpcFreeMemory
+        """,
+        "ds_lifecycle_and_version_plumbing": """
+            DhcpDsCleanup DhcpDsInit DhcpGetVersion DhcpRpcFreeMemory
+        """,
+        "option_value_and_audit_surfaces": """
+            DhcpAuditLogGetParams DhcpAuditLogSetParams DhcpEnumOptionValues DhcpEnumOptionValuesV5
+            DhcpEnumOptionValuesV6 DhcpGetAllOptionValues DhcpGetAllOptionValuesV6
+            DhcpGetAllOptions DhcpGetAllOptionsV6 DhcpGetOptionValue DhcpGetOptionValueV5
+            DhcpGetOptionValueV6 DhcpRemoveOptionValue DhcpRemoveOptionValueV5
+            DhcpRemoveOptionValueV6 DhcpRpcFreeMemory DhcpSetOptionValue DhcpSetOptionValueV5
+            DhcpSetOptionValueV6
+        """,
+        "subnet_management_honest_failures": """
+            DhcpAddSubnetElement DhcpAddSubnetElementV4 DhcpAddSubnetElementV5
+            DhcpAddSubnetElementV6 DhcpCreateSubnet DhcpCreateSubnetV6 DhcpCreateSubnetVQ
+            DhcpDeleteSubnet DhcpDeleteSubnetV6 DhcpDeleteSuperScopeV4 DhcpEnumSubnetElements
+            DhcpEnumSubnetElementsV5 DhcpEnumSubnetElementsV6 DhcpEnumSubnets DhcpGetSubnetInfo
+            DhcpGetSuperScopeInfoV4 DhcpRemoveSubnetElement DhcpRemoveSubnetElementV5
+            DhcpRemoveSubnetElementV6 DhcpRpcFreeMemory DhcpScanDatabase DhcpSetSubnetInfo
+        """,
+    },
     "tests/windows_dns_api.rs": {
         "name_validation_comparison_and_write_question_execute": """
             DnsValidateName_A DnsValidateName_W DnsValidateName_UTF8 DnsNameCompare_A DnsNameCompare_W
