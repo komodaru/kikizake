@@ -3859,7 +3859,24 @@ fn srgb_profile() -> Vec<String> {
 }
 
 fn hexs(b: &[u8]) -> String {
-    b.iter().map(|b| format!("{b:02x}")).collect()
+    let digit = |n: u8| char::from(if n < 10 { b'0'.wrapping_add(n) } else { b'a'.wrapping_add(n.wrapping_sub(10)) });
+    let mut result = String::with_capacity(b.len().saturating_mul(2));
+    for &byte in b {
+        result.push(digit(byte >> 4));
+        result.push(digit(byte & 15));
+    }
+    result
+}
+
+#[test]
+fn hexs_matches_formatting_for_every_byte_pair() {
+    assert_eq!(hexs(&[]), "");
+    for a in 0..=u8::MAX {
+        assert_eq!(hexs(&[a]), format!("{a:02x}"));
+        for b in 0..=u8::MAX {
+            assert_eq!(hexs(&[a, b]), format!("{a:02x}{b:02x}"));
+        }
+    }
 }
 
 impl WicImage {
