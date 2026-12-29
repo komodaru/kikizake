@@ -3186,6 +3186,16 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             QOSCloseHandle QOSCreateHandle QOSStartTrackingClient
         """,
     },
+    "tests/windows_projfs_api.rs": {
+        "pfs_hostabsent_census": """
+            PrjAllocateAlignedBuffer PrjClearNegativePathCache PrjCompleteCommand PrjDeleteFile
+            PrjDoesNameContainWildCards PrjFileNameCompare PrjFileNameMatch PrjFillDirEntryBuffer
+            PrjFillDirEntryBuffer2 PrjFreeAlignedBuffer PrjGetOnDiskFileState
+            PrjGetVirtualizationInstanceInfo PrjMarkDirectoryAsPlaceholder PrjStartVirtualizing
+            PrjStopVirtualizing PrjUpdateFileIfNeeded PrjWriteFileData PrjWritePlaceholderInfo
+            PrjWritePlaceholderInfo2
+        """,
+    },
     "tests/windows_propsys_api.rs": {
         "memory_property_store_round_trip_positive": """
             PSCreateMemoryPropertyStore PSPropertyBag_Delete PSPropertyBag_ReadBOOL
