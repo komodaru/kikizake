@@ -3105,6 +3105,70 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             MAPIFreeBuffer
         """,
     },
+    "tests/windows_p2p_api.rs": {
+        "p2p_surface_unresolvable_census": """
+            DrtClose DrtContinueSearch DrtCreateDerivedKey DrtCreateDerivedKeySecurityProvider
+            DrtCreateDnsBootstrapResolver DrtCreateIpv6UdpTransport DrtCreateNullSecurityProvider
+            DrtCreatePnrpBootstrapResolver DrtDeleteDerivedKeySecurityProvider
+            DrtDeleteDnsBootstrapResolver DrtDeleteIpv6UdpTransport DrtDeleteNullSecurityProvider
+            DrtDeletePnrpBootstrapResolver DrtEndSearch DrtGetEventData DrtGetEventDataSize
+            DrtGetInstanceName DrtGetInstanceNameSize DrtGetSearchPath DrtGetSearchPathSize
+            DrtGetSearchResult DrtGetSearchResultSize DrtOpen DrtRegisterKey DrtStartSearch
+            DrtUnregisterKey DrtUpdateKey PeerCollabAddContact PeerCollabAsyncInviteContact
+            PeerCollabAsyncInviteEndpoint PeerCollabCancelInvitation PeerCollabCloseHandle
+            PeerCollabDeleteContact PeerCollabDeleteEndpointData PeerCollabDeleteObject
+            PeerCollabEnumApplicationRegistrationInfo PeerCollabEnumApplications PeerCollabEnumContacts
+            PeerCollabEnumEndpoints PeerCollabEnumObjects PeerCollabEnumPeopleNearMe
+            PeerCollabExportContact PeerCollabGetAppLaunchInfo PeerCollabGetApplicationRegistrationInfo
+            PeerCollabGetContact PeerCollabGetEndpointName PeerCollabGetEventData
+            PeerCollabGetInvitationResponse PeerCollabGetPresenceInfo PeerCollabGetSigninOptions
+            PeerCollabInviteContact PeerCollabInviteEndpoint PeerCollabParseContact
+            PeerCollabQueryContactData PeerCollabRefreshEndpointData PeerCollabRegisterApplication
+            PeerCollabRegisterEvent PeerCollabSetEndpointName PeerCollabSetObject
+            PeerCollabSetPresenceInfo PeerCollabShutdown PeerCollabSignin PeerCollabSignout
+            PeerCollabStartup PeerCollabSubscribeEndpointData PeerCollabUnregisterApplication
+            PeerCollabUnregisterEvent PeerCollabUnsubscribeEndpointData PeerCollabUpdateContact
+            PeerCreatePeerName PeerDistClientAddContentInformation PeerDistClientAddData
+            PeerDistClientBlockRead PeerDistClientCancelAsyncOperation PeerDistClientCloseContent
+            PeerDistClientCompleteContentInformation PeerDistClientFlushContent
+            PeerDistClientGetInformationByHandle PeerDistClientOpenContent PeerDistClientStreamRead
+            PeerDistGetOverlappedResult PeerDistGetStatus PeerDistGetStatusEx
+            PeerDistRegisterForStatusChangeNotification PeerDistRegisterForStatusChangeNotificationEx
+            PeerDistServerCancelAsyncOperation PeerDistServerCloseContentInformation
+            PeerDistServerCloseStreamHandle PeerDistServerOpenContentInformation
+            PeerDistServerOpenContentInformationEx PeerDistServerPublishAddToStream
+            PeerDistServerPublishCompleteStream PeerDistServerPublishStream
+            PeerDistServerRetrieveContentInformation PeerDistServerUnpublish PeerDistShutdown
+            PeerDistStartup PeerDistUnregisterForStatusChangeNotification PeerEndEnumeration
+            PeerEnumGroups PeerEnumIdentities PeerFreeData PeerGetItemCount PeerGetNextItem
+            PeerGraphAddRecord PeerGraphClose PeerGraphCloseDirectConnection PeerGraphConnect
+            PeerGraphCreate PeerGraphDelete PeerGraphDeleteRecord PeerGraphEndEnumeration
+            PeerGraphEnumConnections PeerGraphEnumNodes PeerGraphEnumRecords PeerGraphExportDatabase
+            PeerGraphFreeData PeerGraphGetEventData PeerGraphGetItemCount PeerGraphGetNextItem
+            PeerGraphGetNodeInfo PeerGraphGetProperties PeerGraphGetRecord PeerGraphGetStatus
+            PeerGraphImportDatabase PeerGraphListen PeerGraphOpen PeerGraphOpenDirectConnection
+            PeerGraphPeerTimeToUniversalTime PeerGraphRegisterEvent PeerGraphSearchRecords
+            PeerGraphSendData PeerGraphSetNodeAttributes PeerGraphSetPresence PeerGraphSetProperties
+            PeerGraphShutdown PeerGraphStartup PeerGraphUniversalTimeToPeerTime PeerGraphUnregisterEvent
+            PeerGraphUpdateRecord PeerGraphValidateDeferredRecords PeerGroupAddRecord PeerGroupClose
+            PeerGroupCloseDirectConnection PeerGroupConnect PeerGroupConnectByAddress PeerGroupCreate
+            PeerGroupCreateInvitation PeerGroupCreatePasswordInvitation PeerGroupDelete
+            PeerGroupDeleteRecord PeerGroupEnumConnections PeerGroupEnumMembers PeerGroupEnumRecords
+            PeerGroupExportConfig PeerGroupExportDatabase PeerGroupGetEventData PeerGroupGetProperties
+            PeerGroupGetRecord PeerGroupGetStatus PeerGroupImportConfig PeerGroupImportDatabase
+            PeerGroupIssueCredentials PeerGroupJoin PeerGroupOpen PeerGroupOpenDirectConnection
+            PeerGroupParseInvitation PeerGroupPasswordJoin PeerGroupPeerTimeToUniversalTime
+            PeerGroupRegisterEvent PeerGroupResumePasswordAuthentication PeerGroupSearchRecords
+            PeerGroupSendData PeerGroupSetProperties PeerGroupShutdown PeerGroupStartup
+            PeerGroupUniversalTimeToPeerTime PeerGroupUnregisterEvent PeerGroupUpdateRecord
+            PeerHostNameToPeerName PeerIdentityCreate PeerIdentityDelete PeerIdentityExport
+            PeerIdentityGetCryptKey PeerIdentityGetDefault PeerIdentityGetFriendlyName
+            PeerIdentityGetXML PeerIdentityImport PeerIdentitySetFriendlyName PeerNameToPeerHostName
+            PeerPnrpEndResolve PeerPnrpGetCloudInfo PeerPnrpGetEndpoint PeerPnrpRegister PeerPnrpResolve
+            PeerPnrpShutdown PeerPnrpStartResolve PeerPnrpStartup PeerPnrpUnregister
+            PeerPnrpUpdateRegistration
+        """,
+    },
     "tests/windows_password_management_api.rs": {
         "mschap_server_password_change_failure_paths_execute": """
             MSChapSrvChangePassword MSChapSrvChangePassword2
