@@ -2871,6 +2871,30 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             AllocateAndInitializeSid FreeSid GetLengthSid IsValidSid
         """,
     },
+    "tests/windows_sensors_api.rs": {
+        "sens_shape_child": """
+            CollectionsListAllocateBufferAndSerialize CollectionsListCopyAndMarshall
+            CollectionsListMarshall GetPerformanceTime InitPropVariantFromCLSIDArray
+            PropVariantGetInformation SensorCollectionGetAt SerializationBufferAllocate
+        """,
+        "sens_validation_surface_exact": """
+            CollectionsListDeserializeFromBuffer CollectionsListSerializeToBuffer
+            CollectionsListSortSubscribedActivitiesByConfidence CollectionsListUpdateMarshalledPointer
+            InitPropVariantFromFloat IsGUIDPresentInList IsKeyPresentInCollectionList
+            IsKeyPresentInPropertyList IsSensorSubscribed PropKeyFindKeyGetBool PropKeyFindKeyGetDouble
+            PropKeyFindKeyGetFileTime PropKeyFindKeyGetFloat PropKeyFindKeyGetGuid
+            PropKeyFindKeyGetInt32 PropKeyFindKeyGetInt64 PropKeyFindKeyGetNthInt64
+            PropKeyFindKeyGetNthUlong PropKeyFindKeyGetNthUshort PropKeyFindKeyGetPropVariant
+            PropKeyFindKeyGetUlong PropKeyFindKeyGetUshort PropKeyFindKeySetPropVariant
+            PropertiesListCopy
+        """,
+        "sens_validation_surface_positional": """
+            CollectionsListGetFillableCount CollectionsListGetMarshalledSize
+            CollectionsListGetMarshalledSizeWithoutSerialization CollectionsListGetSerializedSize
+            EvaluateActivityThresholds IsCollectionListSame PropertiesListGetFillableCount
+            SerializationBufferFree
+        """,
+    },
     "tests/windows_serial_communication_api.rs": {
         "comdb_claim_release_and_usage_execute": """
             ComDBOpen ComDBClaimNextFreePort ComDBClaimPort ComDBReleasePort ComDBGetCurrentPortUsage
