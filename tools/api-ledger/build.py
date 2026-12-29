@@ -2076,6 +2076,12 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_graphics_capture_com_api.rs": {
+        "graphics_capture_vtables_dispatch_all_methods": """
+            IGraphicsCaptureItemInterop_CreateForWindow IGraphicsCaptureItemInterop_CreateForMonitor
+            IWindowGraphicsCaptureItemInterop_GetWindow IMonitorGraphicsCaptureItemInterop_GetMonitor
+        """,
+    },
     "tests/windows_winrt_ml_com_api.rs": {
         "winrt_ml_vtables_dispatch_all_methods": """
             ILearningModelDeviceFactoryNative_CreateFromD3D12CommandQueue
