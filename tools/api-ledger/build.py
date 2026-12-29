@@ -1343,6 +1343,22 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlIpv4StringToAddressW RtlIpv6AddressToStringW RtlIpv6StringToAddressW WSACleanup
             """,
     },
+    "tests/windows_wsman_api.rs": {
+        "wsman_client_lifecycle_positive": """
+            WSManDeinitialize WSManGetErrorMessage WSManInitialize
+        """,
+        "wsman_validation_surface_exact": """
+            WSManCloseCommand WSManCloseOperation WSManCloseSession WSManCloseShell WSManConnectShell
+            WSManConnectShellCommand WSManCreateSession WSManCreateShell WSManCreateShellEx
+            WSManDisconnectShell WSManGetSessionOptionAsDword WSManGetSessionOptionAsString
+            WSManPluginAuthzOperationComplete WSManPluginAuthzQueryQuotaComplete
+            WSManPluginAuthzUserComplete WSManPluginFreeRequestDetails WSManPluginGetConfiguration
+            WSManPluginGetOperationParameters WSManPluginOperationComplete WSManPluginReceiveResult
+            WSManPluginReportCompletion WSManPluginReportContext WSManReceiveShellOutput
+            WSManReconnectShell WSManReconnectShellCommand WSManRunShellCommand WSManRunShellCommandEx
+            WSManSendShellInput WSManSetSessionOption WSManSignalShell
+        """,
+    },
     "tests/windows_wsws_channel_api.rs": {
         "loopback_tcp_channels_exchange_genuine_soap_messages": """
             WsAcceptChannel WsCloseChannel WsCloseListener WsCreateChannel WsCreateChannelForListener WsCreateListener WsCreateMessageForChannel WsFreeChannel WsFreeError WsFreeListener WsFreeMessage WsGetChannelProperty WsGetMessageProperty WsInitializeMessage WsOpenChannel WsOpenListener WsReadMessageEnd WsReadMessageStart WsReadStartElement WsReadToStartElement WsReadValue WsShutdownSessionChannel WsWriteEndElement WsWriteMessageEnd WsWriteMessageStart WsWriteStartElement WsWriteValue
