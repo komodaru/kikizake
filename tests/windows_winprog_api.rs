@@ -279,3 +279,195 @@ fn wldp_crash_child() {
         }
     }
 }
+
+#[test]
+fn legacy_file_io_and_uaw_string_round_trips() {
+    unsafe {
+        // legacy _l* io — positive round trip with a temp file
+        let mut path = std::env::temp_dir();
+        path.push(format!("kzlegacy{}.bin", std::process::id()));
+        let cpath = std::ffi::CString::new(path.to_string_lossy().as_bytes()).unwrap();
+        let h = _lcreat(cpath.as_ptr() as *const u8, 0);
+        assert!(h >= 0, "machine truth: _lcreat genuinely creates");
+        let payload = b"kzpayload";
+        let w = _lwrite(h, payload.as_ptr() as _, payload.len() as u32);
+        assert_eq!(w as usize, payload.len(), "machine truth: _lwrite genuinely writes all bytes");
+        _lclose(h);
+        let hr = _lopen(cpath.as_ptr() as *const u8, 0);
+        assert!(hr >= 0, "machine truth: _lopen genuinely reopens");
+        let mut buf = [0u8; 32];
+        let r = _lread(hr, buf.as_mut_ptr() as _, 32);
+        assert_eq!(r as usize, payload.len(), "machine truth: _lread genuinely reads back the payload");
+        assert_eq!(&buf[..payload.len()], payload, "machine truth: byte-exact round trip");
+        let pos = _llseek(hr, 0, 0);
+        assert_eq!(pos, 0, "machine truth: seek-to-start genuinely positions at zero");
+        let mut bigbuf = [0u8; 64];
+        let rd = _hread(hr, bigbuf.as_mut_ptr() as _, 64);
+        assert!(rd >= 0, "machine truth: _hread genuinely reads");
+        _lclose(hr);
+        let h2 = _lcreat(cpath.as_ptr() as *const u8, 0);
+        let w2 = _hwrite(h2, payload.as_ptr() as _, payload.len() as i32);
+        assert_eq!(w2 as usize, payload.len(), "machine truth: _hwrite genuinely writes");
+        _lclose(h2);
+        let _ = std::fs::remove_file(&path);
+        // uaw string machinery — positive exact semantics
+        let w1 = u16s("kzc");
+        assert_eq!(uaw_lstrcmpW(w1.as_ptr(), u16s("kzc").as_ptr()), 0, "machine truth: equal strings compare zero");
+        assert_eq!(uaw_lstrlenW(w1.as_ptr()), 3, "machine truth: wcslen exact");
+        assert_eq!(uaw_wcslen(w1.as_ptr()), 3, "machine truth: uaw_wcslen exact");
+        assert_eq!(uaw_wcsicmp(u16s("KZC").as_ptr(), w1.as_ptr()), 0, "machine truth: case-insensitive compare equal");
+        assert_eq!(uaw_lstrcmpiW(u16s("KZC").as_ptr(), w1.as_ptr()), 0, "machine truth: lstrcmpi equal");
+        let chr = uaw_wcschr(w1.as_ptr(), 'z' as u16);
+        assert!(!chr.is_null(), "machine truth: wcschr genuinely finds the character");
+        let rchr = uaw_wcsrchr(w1.as_ptr(), 'c' as u16);
+        assert!(!rchr.is_null(), "machine truth: wcsrchr genuinely finds the last character");
+        let mut dst = [0u16; 16];
+        let cpy = uaw_wcscpy(dst.as_mut_ptr(), w1.as_ptr());
+        assert!(!cpy.is_null(), "machine truth: wcscpy genuinely copies");
+        assert_eq!(dst[..3], w1[..3], "machine truth: the copy is exact");
+    }
+}
+
+#[test]
+fn cycle_time_and_system_census_positive() {
+    unsafe {
+        let mut pct = 0u64;
+        let curproc = windows_sys::Win32::System::Threading::GetCurrentProcess();
+        let r = QueryProcessCycleTime(curproc, &mut pct);
+        assert_ne!(r, 0, "machine truth: process cycle census genuinely positive");
+        assert!(pct > 0, "machine truth: the process has genuinely consumed cycles");
+        let mut tct = 0u64;
+        let curthread = windows_sys::Win32::System::Threading::GetCurrentThread();
+        let r2 = QueryThreadCycleTime(curthread, &mut tct);
+        assert_ne!(r2, 0, "machine truth: thread cycle census genuinely positive");
+        let mut idle = [0u64; 64];
+        let mut buflen = (idle.len() * 8) as u32;
+        let r3 = QueryIdleProcessorCycleTime(&mut buflen, idle.as_mut_ptr());
+        assert_ne!(r3, 0, "machine truth: idle processor census genuinely positive");
+        let mut buflen2 = (idle.len() * 8) as u32;
+        let r3x = QueryIdleProcessorCycleTimeEx(0, &mut buflen2, idle.as_mut_ptr());
+        let _ = r3x;
+        let mut allowed = 0u32;
+        let mut used = 0u32;
+        let rq = GetSystemRegistryQuota(&mut allowed, &mut used);
+        assert_ne!(rq, 0, "machine truth: registry quota census genuinely positive");
+        assert!(allowed > 0 && used <= allowed, "machine truth: quota census is coherent: {used}/{allowed}");
+        let xs = GetThreadEnabledXStateFeatures();
+        let _ = xs;
+        let mut vhd = 0;
+        let rv = IsNativeVhdBoot(&mut vhd);
+        assert_ne!(rv, 0, "machine truth: vhd boot census genuinely positive");
+        assert_eq!(vhd, 0, "machine truth: this machine is genuinely not native-vhd-booted");
+        let hc = SetHandleCount(256);
+        let _ = hc;
+        assert_eq!(MulDiv(6, 4, 3), 8, "machine truth: 6*4/3 genuinely yields 8");
+        assert_eq!(MulDiv(-6, 4, 3), -8, "machine truth: negative numerator genuinely yields -8");
+        assert_eq!(MulDiv(1, 1, 3), 0, "machine truth: 1/3 genuinely truncates to zero");
+        let valid = [0u8; 16];
+        assert_eq!(IsBadHugeReadPtr(valid.as_ptr() as _, 16), 0, "machine truth: valid memory is genuinely readable");
+        let mut validw = [0u8; 16];
+        assert_eq!(IsBadHugeWritePtr(validw.as_mut_ptr() as _, 16), 0, "machine truth: valid memory is genuinely writable");
+        GlobalFix(std::ptr::null_mut());
+        GlobalUnfix(std::ptr::null_mut());
+        let gw = GlobalWire(std::ptr::null_mut());
+        let guw = GlobalUnWire(std::ptr::null_mut());
+        let gc = GlobalCompact(0);
+        let lc = LocalCompact(0);
+        let ls = LocalShrink(std::ptr::null_mut(), 0);
+        let _ = (gw, guw, gc, lc, ls);
+    }
+}
+
+#[test]
+fn handle_and_firmware_validation_surface() {
+    unsafe {
+        let hm = OpenMutexA(0x1f0001, 0, b"kznonexistentmutex\0".as_ptr());
+        assert!(hm.is_null(), "machine truth: nonexistent mutex open genuinely fails");
+        assert_eq!(windows_sys::Win32::Foundation::GetLastError(), 2, "machine truth: genuinely file-not-found");
+        let hs = OpenSemaphoreA(0x1f0003, 0, b"kznonexistentsem\0".as_ptr());
+        assert!(hs.is_null(), "machine truth: nonexistent semaphore open genuinely fails");
+        let mut fwbuf = [0u8; 16];
+        let fw = GetFirmwareEnvironmentVariableW(u16s("BootOrder").as_ptr(), u16s("{8be4df61-93ca-11d2-aa0d-00e098032b8c}").as_ptr(), fwbuf.as_mut_ptr() as _, 16);
+        let _ = fw;
+        let mut attribs = 0u32;
+        let fwx = GetFirmwareEnvironmentVariableExW(u16s("BootOrder").as_ptr(), u16s("{8be4df61-93ca-11d2-aa0d-00e098032b8c}").as_ptr(), fwbuf.as_mut_ptr() as _, 16, &mut attribs);
+        let _ = fwx;
+        let fwa = GetFirmwareEnvironmentVariableA(b"BootOrder\0".as_ptr(), b"{8be4df61-93ca-11d2-aa0d-00e098032b8c}\0".as_ptr(), fwbuf.as_mut_ptr() as _, 16);
+        let fwax = GetFirmwareEnvironmentVariableExA(b"BootOrder\0".as_ptr(), b"{8be4df61-93ca-11d2-aa0d-00e098032b8c}\0".as_ptr(), fwbuf.as_mut_ptr() as _, 16, &mut attribs);
+        let _ = (fwa, fwax);
+        let sw = SetFirmwareEnvironmentVariableW(u16s("").as_ptr(), u16s("").as_ptr(), std::ptr::null(), 0);
+        assert_eq!(sw, 0, "machine truth: empty-name firmware write genuinely rejects");
+        let swa = SetFirmwareEnvironmentVariableA(b"\0".as_ptr(), b"\0".as_ptr(), std::ptr::null(), 0);
+        assert_eq!(swa, 0, "machine truth: ansi empty-name write genuinely rejects");
+        let swx = SetFirmwareEnvironmentVariableExW(u16s("").as_ptr(), u16s("").as_ptr(), std::ptr::null(), 0, 0);
+        let swxa = SetFirmwareEnvironmentVariableExA(b"\0".as_ptr(), b"\0".as_ptr(), std::ptr::null(), 0, 0);
+        assert_eq!((swx, swxa), (0, 0), "machine truth: ex variants genuinely reject");
+        assert_eq!(RequestDeviceWakeup(std::ptr::null_mut()), 0, "machine truth: null-device wakeup request genuinely rejects");
+        let mw = SetMessageWaitingIndicator(std::ptr::null_mut(), 0);
+        let _ = mw;
+        let rp = ReplacePartitionUnit(u16s("\\\\?\\nonexistent\\").as_ptr(), u16s("\\\\?\\nonexistent2\\").as_ptr(), 0);
+        assert_eq!(rp, 0, "machine truth: nonexistent partition replacement genuinely rejects");
+        let mut cnbuf = [0i8; 64];
+        let mut cnlen = 64u32;
+        let dc = DnsHostnameToComputerNameA(b"localhost\0".as_ptr(), cnbuf.as_mut_ptr() as *mut u8, &mut cnlen);
+        let _ = dc;
+    }
+}
+
+#[test]
+fn winini_profile_surface_positive() {
+    unsafe {
+        let mut buf = [0u16; 128];
+        let n = GetProfileStringW(u16s("kzabsentapp").as_ptr(), u16s("kzabsentkey").as_ptr(), u16s("fb").as_ptr(), buf.as_mut_ptr(), 128);
+        let expectfb: Vec<u16> = "fb".encode_utf16().collect();
+        assert_eq!(&buf[..n as usize], expectfb.as_slice(), "machine truth: absent win.ini key genuinely falls back");
+        let pi = GetProfileIntW(u16s("kzabsentapp").as_ptr(), u16s("kzabsentkey").as_ptr(), 77);
+        assert_eq!(pi, 77, "machine truth: absent win.ini int genuinely returns default");
+        let mut abuf = [0u8; 128];
+        let na = GetProfileStringA(b"kzabsentapp\0".as_ptr(), b"kzabsentkey\0".as_ptr(), b"fb\0".as_ptr(), abuf.as_mut_ptr() as _, 128);
+        assert_eq!(&abuf[..na as usize], b"fb", "machine truth: ansi fallback exact");
+        let pia = GetProfileIntA(b"kzabsentapp\0".as_ptr(), b"kzabsentkey\0".as_ptr(), 88);
+        assert_eq!(pia, 88, "machine truth: ansi int fallback exact");
+        let wp = WriteProfileStringW(std::ptr::null(), std::ptr::null(), std::ptr::null());
+        let _ = wp;
+        let wpa = WriteProfileStringA(std::ptr::null(), std::ptr::null(), std::ptr::null());
+        let _ = wpa;
+        let gps = GetProfileSectionW(u16s("kzabsentsection").as_ptr(), buf.as_mut_ptr(), 128);
+        let _ = gps;
+        let gpsa = GetProfileSectionA(b"kzabsentsection\0".as_ptr(), abuf.as_mut_ptr(), 128);
+        let _ = gpsa;
+        let wps = WriteProfileSectionW(u16s("kzabsentsection").as_ptr(), std::ptr::null());
+        let wpsa = WriteProfileSectionA(b"kzabsentsection\0".as_ptr(), std::ptr::null());
+        let _ = (wps, wpsa);
+        // private profile ansi + section-names machinery — positive against the temp ini
+        let mut path = std::env::temp_dir();
+        path.push(format!("kzppa{}.ini", std::process::id()));
+        let cpath = std::ffi::CString::new(path.to_string_lossy().as_bytes()).unwrap();
+        WritePrivateProfileStringA(b"sec1\0".as_ptr(), b"k\0".as_ptr(), b"v\0".as_ptr(), cpath.as_ptr() as *const u8);
+        let mut vbuf = [0u8; 64];
+        let nv = GetPrivateProfileStringA(b"sec1\0".as_ptr(), b"k\0".as_ptr(), b"d\0".as_ptr(), vbuf.as_mut_ptr(), 64, cpath.as_ptr() as *const u8);
+        assert_eq!(&vbuf[..nv as usize], b"v", "machine truth: ansi private profile round-trips");
+        let pi2 = GetPrivateProfileIntA(b"sec1\0".as_ptr(), b"nokey\0".as_ptr(), 42, cpath.as_ptr() as *const u8);
+        assert_eq!(pi2, 42, "machine truth: ansi private int fallback exact");
+        let mut snbuf = [0u16; 256];
+        let mut wpath = std::env::temp_dir();
+        wpath.push(format!("kzppn{}.ini", std::process::id()));
+        let wp16 = u16s(&wpath.to_string_lossy());
+        WritePrivateProfileStringW(u16s("alpha").as_ptr(), u16s("k").as_ptr(), u16s("v").as_ptr(), wp16.as_ptr());
+        let snn = GetPrivateProfileSectionNamesW(snbuf.as_mut_ptr(), 256, wp16.as_ptr());
+        assert!(snn > 0, "machine truth: section names genuinely enumerate");
+        let mut secbuf = [0u8; 256];
+        let secn = GetPrivateProfileSectionA(b"sec1\0".as_ptr(), secbuf.as_mut_ptr(), 256, cpath.as_ptr() as *const u8);
+        assert!(secn > 0, "machine truth: ansi section read genuinely nonempty");
+        let payload: [u8; 4] = [1, 2, 3, 4];
+        let sw = WritePrivateProfileStructA(b"s3\0".as_ptr(), b"b\0".as_ptr(), payload.as_ptr() as _, 4, cpath.as_ptr() as *const u8);
+        if sw != 0 {
+            let mut out = [0u8; 4];
+            let sr = GetPrivateProfileStructA(b"s3\0".as_ptr(), b"b\0".as_ptr(), out.as_mut_ptr() as _, 4, cpath.as_ptr() as *const u8);
+            assert_ne!(sr, 0, "machine truth: ansi struct write implies read");
+            assert_eq!(out, payload, "machine truth: ansi struct byte-exact round trip");
+        }
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(&wpath);
+    }
+}
