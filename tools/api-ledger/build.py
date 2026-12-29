@@ -1684,6 +1684,36 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             mciDriverNotify mciDriverYield mciFreeCommandResource mciGetCreatorTask mciGetDeviceIDW mciGetDriverData mciGetYieldProc mciLoadCommandResource mciSendCommandA mciSendCommandW mciSendStringW mciSetDriverData mciSetYieldProc mmDrvInstall
         """,
     },
+    "tests/windows_winhttp_api.rs": {
+        "winhttp_session_lifecycle_positive": """
+            WinHttpCloseHandle WinHttpConnect WinHttpOpen
+        """,
+        "winhttp_shape_child": """
+            WinHttpGetDefaultProxyConfiguration WinHttpQueryHeadersEx
+            WinHttpSetDefaultProxyConfiguration
+        """,
+        "winhttp_validation_surface_exact": """
+            WinHttpAddRequestHeadersEx WinHttpCreateProxyResolver WinHttpFreeProxySettingsEx
+            WinHttpGetProxyForUrlEx WinHttpGetProxyForUrlEx2 WinHttpGetProxyResult
+            WinHttpGetProxyResultEx WinHttpGetProxySettingsEx WinHttpGetProxySettingsResultEx
+            WinHttpGetProxySettingsVersion WinHttpQueryConnectionGroup WinHttpReadDataEx
+            WinHttpReadProxySettings WinHttpRegisterProxyChangeNotification WinHttpResetAutoProxy
+            WinHttpSetProxySettingsPerUser WinHttpSetStatusCallback
+            WinHttpUnregisterProxyChangeNotification WinHttpWebSocketClose
+            WinHttpWebSocketQueryCloseStatus WinHttpWebSocketReceive WinHttpWebSocketSend
+            WinHttpWebSocketShutdown WinHttpWriteProxySettings
+        """,
+        "winhttp_validation_surface_positional": """
+            WinHttpAddRequestHeaders WinHttpCheckPlatform WinHttpCrackUrl WinHttpCreateUrl
+            WinHttpDetectAutoProxyConfigUrl WinHttpFreeProxyResult WinHttpFreeProxyResultEx
+            WinHttpFreeProxySettings WinHttpFreeQueryConnectionGroupResult
+            WinHttpGetIEProxyConfigForCurrentUser WinHttpGetProxyForUrl WinHttpOpenRequest
+            WinHttpQueryAuthSchemes WinHttpQueryDataAvailable WinHttpQueryHeaders WinHttpQueryOption
+            WinHttpReadData WinHttpReceiveResponse WinHttpSendRequest WinHttpSetCredentials
+            WinHttpSetOption WinHttpSetTimeouts WinHttpTimeFromSystemTime WinHttpTimeToSystemTime
+            WinHttpWebSocketCompleteUpgrade WinHttpWriteData
+        """,
+    },
     "tests/windows_wininet_cache2_api.rs": {
         "binary_blob_roundtrip_byte_exact": """
             CommitUrlCacheEntryBinaryBlob DeleteUrlCacheEntryW GetUrlCacheEntryBinaryBlob
