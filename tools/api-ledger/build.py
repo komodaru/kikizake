@@ -6463,6 +6463,53 @@ NATIVE_API_TESTS = {
         """,
     },
 
+    "tests/windows_commarshal_api.rs": {
+        "com_interface_marshal_round_trip_positive": """
+            CoGetMarshalSizeMax CoGetStandardMarshal CoGetStdMarshalEx CoMarshalHresult
+            CoMarshalInterThreadInterfaceInStream CoMarshalInterface CoReleaseMarshalData
+            CoUnmarshalHresult CoUnmarshalInterface
+        """,
+        "commarshal_crash_child": """
+            BSTR_UserUnmarshal BSTR_UserUnmarshal64 CLIPFORMAT_UserUnmarshal CLIPFORMAT_UserUnmarshal64
+            HACCEL_UserUnmarshal HACCEL_UserUnmarshal64 HBITMAP_UserUnmarshal HBITMAP_UserUnmarshal64
+            HDC_UserUnmarshal HDC_UserUnmarshal64 HGLOBAL_UserUnmarshal HGLOBAL_UserUnmarshal64
+            HICON_UserUnmarshal HICON_UserUnmarshal64 HMENU_UserUnmarshal HMENU_UserUnmarshal64
+            HPALETTE_UserUnmarshal HPALETTE_UserUnmarshal64 HWND_UserUnmarshal HWND_UserUnmarshal64
+            LPSAFEARRAY_UserUnmarshal LPSAFEARRAY_UserUnmarshal64 SNB_UserUnmarshal SNB_UserUnmarshal64
+            STGMEDIUM_UserUnmarshal STGMEDIUM_UserUnmarshal64
+        """,
+        "handle_wire_round_trips_exact": """
+            HACCEL_UserMarshal HACCEL_UserMarshal64 HACCEL_UserSize HACCEL_UserSize64
+            HBITMAP_UserMarshal HBITMAP_UserMarshal64 HBITMAP_UserSize HBITMAP_UserSize64
+            HDC_UserMarshal HDC_UserMarshal64 HDC_UserSize HDC_UserSize64 HICON_UserMarshal
+            HICON_UserMarshal64 HICON_UserSize HICON_UserSize64 HMENU_UserMarshal HMENU_UserMarshal64
+            HMENU_UserSize HMENU_UserSize64 HPALETTE_UserMarshal HPALETTE_UserMarshal64
+            HPALETTE_UserSize HPALETTE_UserSize64 HWND_UserMarshal HWND_UserMarshal64 HWND_UserSize
+            HWND_UserSize64
+        """,
+        "safearray_wire_validation_surface": """
+            LPSAFEARRAY_UserFree LPSAFEARRAY_UserFree64 LPSAFEARRAY_UserMarshal
+            LPSAFEARRAY_UserMarshal64 LPSAFEARRAY_UserSize LPSAFEARRAY_UserSize64
+        """,
+        "snb_wire_validation_surface": """
+            SNB_UserFree SNB_UserFree64 SNB_UserMarshal SNB_UserMarshal64 SNB_UserSize SNB_UserSize64
+        """,
+        "stgmedium_wire_validation_surface": """
+            STGMEDIUM_UserFree STGMEDIUM_UserFree64 STGMEDIUM_UserMarshal STGMEDIUM_UserMarshal64
+            STGMEDIUM_UserSize STGMEDIUM_UserSize64
+        """,
+        "wire_free_channels_genuine_invocations": """
+            BSTR_UserFree BSTR_UserFree64 CLIPFORMAT_UserFree CLIPFORMAT_UserFree64 HACCEL_UserFree
+            HACCEL_UserFree64 HBITMAP_UserFree HBITMAP_UserFree64 HDC_UserFree HDC_UserFree64
+            HGLOBAL_UserFree HGLOBAL_UserFree64 HICON_UserFree HICON_UserFree64 HMENU_UserFree
+            HMENU_UserFree64 HPALETTE_UserFree HPALETTE_UserFree64 HWND_UserFree HWND_UserFree64
+        """,
+        "wire_helper_null_shape_validation_exact": """
+            BSTR_UserMarshal BSTR_UserMarshal64 BSTR_UserSize BSTR_UserSize64 CLIPFORMAT_UserMarshal
+            CLIPFORMAT_UserMarshal64 CLIPFORMAT_UserSize CLIPFORMAT_UserSize64 HGLOBAL_UserMarshal
+            HGLOBAL_UserMarshal64 HGLOBAL_UserSize HGLOBAL_UserSize64
+        """,
+    },
     "tests/windows_compositionswapchain_api.rs": {
         "presentation_factory_manager_surface_and_buffer_methods_execute": """
             CreatePresentationFactory
