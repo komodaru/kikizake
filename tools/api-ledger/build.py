@@ -2758,6 +2758,33 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CryptSIPAddProvider CryptSIPRemoveProvider
         """,
     },
+    "tests/windows_js_api.rs": {
+        "js_runtime_execution_positive": """
+            JsCreateRuntime JsNumberToDouble JsRunScript JsSetCurrentContext
+        """,
+        "js_shape_child": """
+            JsGetPropertyIdFromName JsParseScript JsSerializeScript
+        """,
+        "js_validation_surface_exact": """
+            JsAddRef JsBoolToBoolean JsBooleanToBool JsCallFunction JsCollectGarbage JsConstructObject
+            JsConvertValueToBoolean JsConvertValueToNumber JsConvertValueToObject JsConvertValueToString
+            JsCreateArray JsCreateError JsCreateExternalObject JsCreateFunction JsCreateObject
+            JsCreateRangeError JsCreateReferenceError JsCreateSyntaxError JsCreateTypeError
+            JsCreateURIError JsDefineProperty JsDeleteIndexedProperty JsDeleteProperty
+            JsDisableRuntimeExecution JsDisposeRuntime JsDoubleToNumber JsEnableRuntimeExecution
+            JsEquals JsGetAndClearException JsGetCurrentContext JsGetExtensionAllowed JsGetExternalData
+            JsGetFalseValue JsGetGlobalObject JsGetIndexedProperty JsGetNullValue
+            JsGetOwnPropertyDescriptor JsGetOwnPropertyNames JsGetProperty JsGetPropertyNameFromId
+            JsGetPrototype JsGetRuntime JsGetRuntimeMemoryLimit JsGetRuntimeMemoryUsage
+            JsGetStringLength JsGetTrueValue JsGetUndefinedValue JsGetValueType JsHasException
+            JsHasExternalData JsHasIndexedProperty JsHasProperty JsIdle JsIntToNumber
+            JsIsEnumeratingHeap JsIsRuntimeExecutionDisabled JsParseSerializedScript JsPointerToString
+            JsPreventExtension JsRelease JsRunSerializedScript JsSetException JsSetExternalData
+            JsSetIndexedProperty JsSetProperty JsSetPrototype JsSetRuntimeBeforeCollectCallback
+            JsSetRuntimeMemoryAllocationCallback JsSetRuntimeMemoryLimit JsStopProfiling JsStrictEquals
+            JsStringToPointer JsValueToVariant JsVariantToValue
+        """,
+    },
     "tests/windows_keyboard_api.rs": {
         "input_census_positive_exact": """
             GetAsyncKeyState GetDoubleClickTime GetKBCodePage GetKeyNameTextW GetKeyState
