@@ -118,6 +118,103 @@ NATIVE_API_TESTS = {
             UnregisterPointerInputTargetEx
         """,
     },
+    "tests/windows_audio_acm2_api.rs": {
+        "filter_surfaces_genuine": """
+            acmDriverClose acmDriverEnum acmDriverOpen acmFilterDetailsA acmFilterDetailsW
+            acmFilterEnumA acmFilterEnumW acmFilterTagDetailsA acmFilterTagDetailsW
+            acmFilterTagEnumA acmFilterTagEnumW
+        """,
+        "format_tag_enumeration_genuine": """
+            acmDriverClose acmDriverEnum acmDriverOpen acmFormatDetailsA acmFormatDetailsW
+            acmFormatEnumA acmFormatEnumW acmFormatTagDetailsA acmFormatTagDetailsW
+            acmFormatTagEnumA acmFormatTagEnumW acmGetVersion
+        """,
+        "stream_reset_and_driver_validation": """
+            acmDriverAddA acmDriverAddW acmDriverRemove acmFilterChooseA acmFilterChooseW
+            acmFormatChooseA acmFormatChooseW acmStreamClose acmStreamOpen acmStreamReset
+        """,
+    },
+    "tests/windows_audio_acm_api.rs": {
+        "conversion_stream_genuine_endtoend": """
+            acmStreamClose acmStreamConvert acmStreamMessage acmStreamOpen acmStreamPrepareHeader
+            acmStreamSize acmStreamUnprepareHeader
+        """,
+        "driver_enumeration_genuine": """
+            acmDriverClose acmDriverDetailsA acmDriverDetailsW acmDriverEnum acmDriverID
+            acmDriverMessage acmDriverOpen acmDriverPriority acmMetrics
+        """,
+        "format_enumeration_and_suggestion_genuine": """
+            acmDriverClose acmDriverEnum acmDriverOpen acmFormatDetailsA acmFormatDetailsW
+            acmFormatSuggest
+        """,
+    },
+    "tests/windows_audio_midi_api.rs": {
+        "midiin_and_aux_honest_surfaces": """
+            auxGetDevCapsW auxGetNumDevs auxGetVolume auxOutMessage auxSetVolume midiConnect
+            midiDisconnect midiInAddBuffer midiInClose midiInGetDevCapsA midiInGetDevCapsW
+            midiInGetErrorTextA midiInGetErrorTextW midiInGetID midiInGetNumDevs midiInMessage
+            midiInOpen midiInPrepareHeader midiInReset midiInStart midiInStop midiInUnprepareHeader
+        """,
+        "midiout_device_and_messages_genuine": """
+            midiOutCacheDrumPatches midiOutCachePatches midiOutClose midiOutGetDevCapsA
+            midiOutGetDevCapsW midiOutGetErrorTextA midiOutGetErrorTextW midiOutGetID
+            midiOutGetNumDevs midiOutGetVolume midiOutLongMsg midiOutMessage midiOutOpen
+            midiOutPrepareHeader midiOutReset midiOutSetVolume midiOutShortMsg
+            midiOutUnprepareHeader
+        """,
+        "midistream_lifecycle_genuine": """
+            midiOutPrepareHeader midiOutUnprepareHeader midiStreamClose midiStreamOpen
+            midiStreamOut midiStreamPause midiStreamPosition midiStreamProperty midiStreamRestart
+            midiStreamStop
+        """,
+    },
+    "tests/windows_audio_misc_api.rs": {
+        "activation_and_com_validation": """
+            ActivateAudioInterfaceAsync CoRegisterMessageFilter auxGetDevCapsA mixerClose
+            mixerGetLineControlsA mixerGetLineInfoW mixerOpen
+        """,
+        "audio_state_monitors_genuine": """
+            CreateCaptureAudioStateMonitor CreateCaptureAudioStateMonitorForCategory
+            CreateCaptureAudioStateMonitorForCategoryAndDeviceId
+            CreateCaptureAudioStateMonitorForCategoryAndDeviceRole CreateRenderAudioStateMonitor
+            CreateRenderAudioStateMonitorForCategory
+            CreateRenderAudioStateMonitorForCategoryAndDeviceId
+            CreateRenderAudioStateMonitorForCategoryAndDeviceRole
+        """,
+        "playsound_genuine_wav_playback": """
+            PlaySoundA PlaySoundW sndPlaySoundA sndPlaySoundW
+        """,
+    },
+    "tests/windows_audio_mixer_wavein_api.rs": {
+        "mixer_topology_enumeration_genuine": """
+            mixerClose mixerGetControlDetailsA mixerGetControlDetailsW mixerGetDevCapsA
+            mixerGetDevCapsW mixerGetID mixerGetLineControlsW mixerGetLineInfoA mixerGetLineInfoW
+            mixerGetNumDevs mixerMessage mixerOpen mixerSetControlDetails
+        """,
+        "wavein_capture_lifecycle_genuine": """
+            waveInAddBuffer waveInClose waveInGetDevCapsA waveInGetDevCapsW waveInGetErrorTextA
+            waveInGetErrorTextW waveInGetID waveInGetNumDevs waveInGetPosition waveInMessage
+            waveInOpen waveInPrepareHeader waveInReset waveInStart waveInStop waveInUnprepareHeader
+        """,
+        "waveout_id_resolution_genuine": """
+            waveOutBreakLoop waveOutClose waveOutGetID waveOutOpen
+        """,
+    },
+    "tests/windows_audio_waveout_api.rs": {
+        "device_enumeration_genuine": """
+            waveOutGetDevCapsA waveOutGetDevCapsW waveOutGetErrorTextA waveOutGetErrorTextW
+            waveOutGetNumDevs
+        """,
+        "playback_lifecycle_genuine_endtoend": """
+            waveOutClose waveOutGetPitch waveOutGetPlaybackRate waveOutGetPosition waveOutGetVolume
+            waveOutMessage waveOutOpen waveOutPause waveOutPrepareHeader waveOutReset
+            waveOutRestart waveOutSetPitch waveOutSetPlaybackRate waveOutSetVolume
+            waveOutUnprepareHeader waveOutWrite
+        """,
+        "waveout_open_validation_honest": """
+            waveOutOpen
+        """,
+    },
     "tests/windows_alljoyn_api.rs": {
         "alljoyn_surface_is_genuinely_absent_on_this_machine": """
             AllJoynAcceptBusConnection AllJoynCloseBusHandle AllJoynConnectToBus AllJoynCreateBus
