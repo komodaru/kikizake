@@ -1985,6 +1985,16 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_pdf_direct2d_com_api.rs": {
+        "winrt_pdf_and_direct2d_vtables_dispatch_all_methods": """
+            PdfCreateRenderer IPdfRendererNative_RenderPageToSurface
+            IPdfRendererNative_RenderPageToDeviceContext IGeometrySource2DInterop_GetGeometry
+            IGeometrySource2DInterop_TryGetGeometryUsingFactory IGraphicsEffectD2D1Interop_GetEffectId
+            IGraphicsEffectD2D1Interop_GetNamedPropertyMapping IGraphicsEffectD2D1Interop_GetPropertyCount
+            IGraphicsEffectD2D1Interop_GetProperty IGraphicsEffectD2D1Interop_GetSource
+            IGraphicsEffectD2D1Interop_GetSourceCount
+        """,
+    },
     "tests/windows_winrt_alljoyn_com_api.rs": {
         "winrt_alljoyn_vtables_dispatch_all_methods": """
             IWindowsDevicesAllJoynBusAttachmentFactoryInterop_CreateFromWin32Handle
