@@ -1985,6 +1985,15 @@ NATIVE_API_TESTS = {
             PropVariantToUInt64 PropVariantToUInt64WithDefault
         """,
     },
+    "tests/windows_winrt_storage_com_api.rs": {
+        "winrt_storage_vtables_dispatch_all_methods": """
+            IOplockBreakingHandler_OplockBreaking IRandomAccessStreamFileAccessMode_GetMode
+            IStorageFolderHandleAccess_Create IStorageItemHandleAccess_Create
+            IUnbufferedFileHandleOplockCallback_OnBrokenCallback
+            IUnbufferedFileHandleProvider_OpenUnbufferedFileHandle
+            IUnbufferedFileHandleProvider_CloseUnbufferedFileHandle
+        """,
+    },
     "tests/windows_devices_deviceaccess_com_api.rs": {
         "device_access_factory_accepts_an_invalid_interface_path": """
             CreateDeviceAccessInstance
