@@ -3596,6 +3596,118 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             EnclaveEncryptDataForTrustlet EnclaveRestrictContainingProcessAccess EnclaveUsesAttestedKeys
         """,
     },
+    "tests/windows_ldap_ber_api.rs": {
+        "ber_encode_decode_genuine_roundtrip": """
+            ber_alloc_t ber_bvdup ber_bvfree ber_first_element ber_flatten ber_free ber_init
+            ber_peek_tag ber_printf ber_scanf ldap_memfree
+        """,
+        "ber_vector_and_message_machinery": """
+            ber_bvecfree ber_free ber_init ber_skip_tag
+        """,
+        "error_machinery_and_filter_escape": """
+            LdapGetLastError LdapMapErrorToWin32 ldap_check_filterW ldap_err2stringW
+            ldap_escape_filter_element ldap_escape_filter_elementA ldap_initW ldap_unbind
+        """,
+        "utf_conversion_roundtrip_exact": """
+            LdapUTF8ToUnicode LdapUnicodeToUTF8
+        """,
+    },
+    "tests/windows_ldap_conn_api.rs": {
+        "dead_endpoint_error_plumbing_genuine": """
+            ldap_abandon ldap_bindW ldap_bind_sW ldap_close_extended_op ldap_connect ldap_initW
+            ldap_msgfree ldap_parse_resultW ldap_result ldap_result2error ldap_searchW
+            ldap_search_extW ldap_search_ext_sW ldap_search_sW ldap_search_stW ldap_simple_bindW
+            ldap_simple_bind_sW ldap_unbind
+        """,
+        "dn_machinery_pure_local": """
+            ldap_count_values ldap_count_valuesA ldap_count_valuesW ldap_dn2ufn ldap_dn2ufnA
+            ldap_dn2ufnW ldap_explode_dnA ldap_explode_dnW ldap_memfreeA ldap_memfreeW ldap_ufn2dn
+            ldap_ufn2dnA ldap_ufn2dnW ldap_value_freeA ldap_value_freeW
+        """,
+        "handle_lifecycle_and_options_genuine": """
+            cldap_open cldap_openA cldap_openW ldap_conn_from_msg ldap_get_optionW ldap_init
+            ldap_initW ldap_open ldap_openW ldap_set_optionW ldap_sslinit ldap_sslinitW ldap_unbind
+            ldap_unbind_s
+        """,
+        "mutation_surface_honest_failures": """
+            ldap_addW ldap_add_extW ldap_add_sW ldap_compareW ldap_compare_extW ldap_compare_sW
+            ldap_connect ldap_deleteW ldap_delete_extW ldap_delete_sW ldap_extended_operationW
+            ldap_initW ldap_modifyW ldap_modify_extW ldap_modify_sW ldap_modrdn ldap_modrdn2
+            ldap_msgfree ldap_rename_extW ldap_start_tls_sA ldap_start_tls_sW ldap_stop_tls_s
+            ldap_unbind
+        """,
+    },
+    "tests/windows_ldap_controls_api.rs": {
+        "page_control_encoding_genuine": """
+            ldap_control_free ldap_control_freeA ldap_control_freeW ldap_controls_free
+            ldap_controls_freeA ldap_controls_freeW ldap_create_page_control
+            ldap_create_page_controlA ldap_create_page_controlW ldap_free_controls
+            ldap_free_controlsA ldap_free_controlsW ldap_initW ldap_parse_page_control
+            ldap_parse_page_controlA ldap_parse_page_controlW ldap_unbind
+        """,
+        "sort_control_encoding_genuine_local": """
+            ldap_control_free ldap_control_freeA ldap_control_freeW ldap_create_sort_control
+            ldap_create_sort_controlA ldap_create_sort_controlW ldap_encode_sort_controlA
+            ldap_encode_sort_controlW ldap_initW ldap_parse_sort_control ldap_parse_sort_controlA
+            ldap_parse_sort_controlW ldap_unbind
+        """,
+        "vlv_control_and_extended_surfaces": """
+            ldap_control_freeA ldap_control_freeW ldap_create_vlv_controlA ldap_create_vlv_controlW
+            ldap_extended_operation ldap_extended_operationA ldap_extended_operation_sA
+            ldap_extended_operation_sW ldap_initW ldap_parse_extended_resultA
+            ldap_parse_extended_resultW ldap_parse_reference ldap_parse_referenceA
+            ldap_parse_referenceW ldap_parse_result ldap_parse_resultA ldap_parse_vlv_controlA
+            ldap_parse_vlv_controlW ldap_unbind
+        """,
+    },
+    "tests/windows_ldap_paged_api.rs": {
+        "ber_next_element_iteration_genuine": """
+            ber_alloc_t ber_bvfree ber_first_element ber_flatten ber_free ber_init ber_next_element
+            ber_printf ber_scanf
+        """,
+        "legacy_dn_explosion": """
+            ldap_count_values ldap_explode_dn ldap_value_free
+        """,
+        "paged_search_machinery": """
+            ldap_connect ldap_get_next_page ldap_get_next_page_s ldap_get_paged_count ldap_initW
+            ldap_search_abandon_page ldap_search_init_page ldap_search_init_pageA
+            ldap_search_init_pageW ldap_unbind
+        """,
+    },
+    "tests/windows_ldap_variants_api.rs": {
+        "ansi_bind_and_operation_variants": """
+            ldap_bind ldap_bindA ldap_bind_s ldap_bind_sA ldap_check_filterA ldap_msgfree
+            ldap_search ldap_searchA ldap_search_ext ldap_search_extA ldap_search_ext_s
+            ldap_search_ext_sA ldap_search_s ldap_search_sA ldap_search_st ldap_search_stA
+            ldap_simple_bind ldap_simple_bindA ldap_simple_bind_s ldap_simple_bind_sA ldap_unbind
+        """,
+        "ansi_mutation_variants": """
+            ldap_add ldap_addA ldap_add_ext ldap_add_extA ldap_add_ext_s ldap_add_ext_sA
+            ldap_add_ext_sW ldap_add_s ldap_add_sA ldap_compare ldap_compareA ldap_compare_ext
+            ldap_compare_extA ldap_compare_ext_s ldap_compare_ext_sA ldap_compare_ext_sW
+            ldap_compare_s ldap_compare_sA ldap_delete ldap_deleteA ldap_delete_ext
+            ldap_delete_extA ldap_delete_ext_s ldap_delete_ext_sA ldap_delete_ext_sW ldap_delete_s
+            ldap_delete_sA ldap_modify ldap_modifyA ldap_modify_ext ldap_modify_extA
+            ldap_modify_ext_s ldap_modify_ext_sA ldap_modify_ext_sW ldap_modify_s ldap_modify_sA
+            ldap_modrdn2A ldap_modrdn2W ldap_modrdn2_s ldap_modrdn2_sA ldap_modrdn2_sW ldap_modrdnA
+            ldap_modrdnW ldap_modrdn_s ldap_modrdn_sA ldap_modrdn_sW ldap_rename_ext
+            ldap_rename_extA ldap_rename_ext_s ldap_rename_ext_sA ldap_rename_ext_sW ldap_unbind
+        """,
+        "attribute_walking_and_memory_validation": """
+            ldap_count_entries ldap_count_references ldap_count_values_len ldap_err2string
+            ldap_err2stringA ldap_escape_filter_elementW ldap_first_attribute ldap_first_attributeA
+            ldap_first_attributeW ldap_first_entry ldap_first_reference ldap_get_dn ldap_get_dnA
+            ldap_get_dnW ldap_get_option ldap_get_values ldap_get_valuesA ldap_get_valuesW
+            ldap_get_values_len ldap_get_values_lenA ldap_get_values_lenW ldap_memfree
+            ldap_next_attribute ldap_next_attributeA ldap_next_attributeW ldap_next_entry
+            ldap_next_reference ldap_set_option ldap_unbind ldap_value_free ldap_value_free_len
+        """,
+        "startup_debug_and_sasl_surfaces": """
+            ldap_cleanup ldap_initA ldap_openA ldap_perror ldap_sasl_bindA ldap_sasl_bindW
+            ldap_sasl_bind_sA ldap_sasl_bind_sW ldap_set_dbg_flags ldap_set_dbg_routine
+            ldap_sslinitA ldap_startup ldap_unbind
+        """,
+    },
     "tests/windows_library_loader_api.rs": {
         "dll_directories_and_module_handles_execute": """
             AddDllDirectory RemoveDllDirectory SetDllDirectoryA SetDllDirectoryW GetDllDirectoryA GetDllDirectoryW
