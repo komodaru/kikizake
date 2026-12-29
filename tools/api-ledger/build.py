@@ -2601,6 +2601,40 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetWsChangesEx K32GetWsChangesEx EmptyWorkingSet K32EmptyWorkingSet
         """,
     },
+    "tests/windows_appx_api.rs": {
+        "appx_crash_child": """
+            CreatePackageVirtualizationContext DeactivatePackageVirtualizationContext
+            ReleasePackageVirtualizationContext
+        """,
+        "appx_validation_surface_exact": """
+            ActivatePackageVirtualizationContext AddPackageDependency AppPolicyGetClrCompat
+            AppPolicyGetCreateFileAccess AppPolicyGetLifecycleManagement
+            AppPolicyGetMediaFoundationCodecLoading AppPolicyGetProcessTerminationMethod
+            AppPolicyGetShowDeveloperDiagnostic AppPolicyGetThreadInitializationType
+            AppPolicyGetWindowingModel ClosePackageInfo DeletePackageDependency
+            DuplicatePackageVirtualizationContext FindPackagesByPackageFamily
+            FormatApplicationUserModelId GetApplicationUserModelId GetApplicationUserModelIdFromToken
+            GetCurrentApplicationUserModelId GetCurrentPackageInfo GetCurrentPackageInfo2
+            GetCurrentPackagePath GetCurrentPackagePath2 GetIdForPackageDependencyContext
+            GetPackageApplicationIds GetPackageFamilyName GetPackageFamilyNameFromToken
+            GetPackageFullName GetPackageFullNameFromToken GetPackageId GetPackageInfo GetPackageInfo2
+            GetPackagePath GetPackagePathByFullName GetPackagePathByFullName2 GetPackagesByPackageFamily
+            GetProcessesInVirtualizationContext GetResolvedPackageFullNameForPackageDependency
+            GetStagedPackageOrigin GetStagedPackagePathByFullName GetStagedPackagePathByFullName2
+            OpenPackageInfoByFullName OpenPackageInfoByFullNameForUser PackageFamilyNameFromFullName
+            PackageFamilyNameFromId PackageFullNameFromId PackageIdFromFullName
+            PackageNameAndPublisherIdFromFamilyName ParseApplicationUserModelId RemovePackageDependency
+            TryCreatePackageDependency VerifyApplicationUserModelId VerifyPackageFamilyName
+            VerifyPackageFullName VerifyPackageId VerifyPackageRelativeApplicationId
+        """,
+        "newer_surface_runtime_resolved": """
+            CheckIsMSIXPackage GetCurrentPackageInfo3
+        """,
+        "unpackaged_census_exact": """
+            GetCurrentPackageFamilyName GetCurrentPackageFullName GetCurrentPackageId
+            GetCurrentPackageVirtualizationContext GetPackageGraphRevisionId
+        """,
+    },
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
