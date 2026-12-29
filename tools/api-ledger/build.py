@@ -2878,6 +2878,34 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CreateInteractionContext DestroyInteractionContext
         """,
     },
+    "tests/windows_hcs_api.rs": {
+        "hcs_shape_child": """
+            HcsAddResourceToOperation HcsAttachLayerStorageFilter HcsCancelOperation HcsCloseOperation
+            HcsCrashComputeSystem HcsCreateComputeSystemInNamespace HcsDetachLayerStorageFilter
+            HcsEnumerateComputeSystems HcsExportLegacyWritableLayer HcsGetComputeSystemFromOperation
+            HcsGetComputeSystemProperties HcsGetOperationContext HcsGetOperationId HcsGetOperationResult
+            HcsGetOperationResultAndProcessInfo HcsGetOperationType HcsGetProcessFromOperation
+            HcsGetServiceProperties HcsInitializeLegacyWritableLayer HcsInitializeWritableLayer
+            HcsModifyComputeSystem HcsOpenProcess HcsPauseComputeSystem HcsResumeComputeSystem
+            HcsSaveComputeSystem HcsSetComputeSystemCallback HcsSetOperationCallback
+            HcsSetOperationContext HcsSetProcessCallback HcsSetupBaseOSLayer HcsShutDownComputeSystem
+            HcsStartComputeSystem HcsTerminateComputeSystem HcsWaitForComputeSystemExit
+            HcsWaitForOperationResult HcsWaitForOperationResultAndProcessInfo HcsWaitForProcessExit
+        """,
+        "hcs_validation_surface_exact": """
+            HcsCloseComputeSystem HcsCloseProcess HcsCreateComputeSystem HcsCreateEmptyGuestStateFile
+            HcsCreateEmptyRuntimeStateFile HcsCreateProcess HcsEnumerateComputeSystemsInNamespace
+            HcsExportLayer HcsFormatWritableLayerVhd HcsGetLayerVhdMountPath HcsGetProcessInfo
+            HcsGetProcessProperties HcsGetProcessorCompatibilityFromSavedState HcsGrantVmAccess
+            HcsGrantVmGroupAccess HcsImportLayer HcsModifyProcess HcsModifyServiceSettings
+            HcsOpenComputeSystem HcsOpenComputeSystemInNamespace HcsRevokeVmAccess
+            HcsRevokeVmGroupAccess HcsSetupBaseOSVolume HcsSignalProcess HcsSubmitWerReport
+            HcsTerminateProcess
+        """,
+        "hcs_validation_surface_positional": """
+            HcsCreateOperation HcsCreateOperationWithNotifications HcsDestroyLayer
+        """,
+    },
     "tests/windows_hidpi_api.rs": {
         "dpi_awareness_context_queries_and_thread_override_execute": """
             IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
