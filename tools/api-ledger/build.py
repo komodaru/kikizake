@@ -10046,6 +10046,142 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CorMarkThreadInThreadPool
         """,
     },
+    "tests/windows_clustering_api.rs": {
+        "clus_positional_shape_child": """
+            AddClusterNode AddClusterNodeEx AddClusterStorageNode CloseCluster CloseClusterGroup
+            CloseClusterGroupSet CloseClusterNetInterface CloseClusterNetwork CloseClusterNode
+            CloseClusterNotifyPort ClusterGetVolumeNameForVolumeMountPoint ClusterGetVolumePathName
+            ClusterGroupOpenEnum ClusterGroupOpenEnumEx ClusterGroupSetOpenEnum
+            ClusterIsPathOnSharedVolume ClusterNetInterfaceOpenEnum ClusterNetworkOpenEnum
+            ClusterNodeOpenEnum ClusterNodeOpenEnumEx ClusterOpenEnum ClusterOpenEnumEx
+            ClusterResourceOpenEnum ClusterResourceOpenEnumEx ClusterResourceTypeOpenEnum
+            CreateClusterAvailabilitySet CreateClusterGroup CreateClusterGroupEx CreateClusterGroupSet
+            CreateClusterNotifyPort CreateClusterNotifyPortV2 CreateClusterResource
+            CreateClusterResourceEx GetClusterFromGroup GetClusterFromNetInterface GetClusterFromNode
+            GetClusterFromResource GetClusterGroupKey GetClusterKey GetClusterNetInterfaceKey
+            GetClusterNodeKey GetClusterResourceKey GetClusterResourceNetworkName
+            GetClusterResourceTypeKey OpenCluster OpenClusterCryptProvider OpenClusterCryptProviderEx
+            OpenClusterEx OpenClusterGroup OpenClusterGroupEx OpenClusterGroupSet
+            OpenClusterNetInterface OpenClusterNetInterfaceEx OpenClusterNetwork OpenClusterNetworkEx
+            OpenClusterNode OpenClusterNodeById OpenClusterNodeEx OpenClusterResource
+            OpenClusterResourceEx RemoveClusterStorageNode ResUtilFreeEnvironment ResUtilGetCoreGroup
+            ResUtilGetEnvironmentWithNetName ResUtilGetResourceDependency
+            ResUtilGetResourceDependencyByClass ResUtilGetResourceDependencyByClassEx
+            ResUtilGetResourceDependencyByName ResUtilGetResourceDependencyByNameEx
+            ResUtilGetResourceDependencyEx ResUtilGetResourceNameDependency
+            ResUtilGetResourceNameDependencyEx ResUtilGetSzValue ResUtilIsPathValid
+            ResUtilIsResourceClassEqual ResUtilResourceTypesEqual ResUtilResourcesEqual
+            SetAppInstanceCsvFlags
+        """,
+        "clus_shape_child": """
+            ClusWorkerCheckTerminate ClusWorkerCreate ClusWorkerTerminate ClusterAffinityRuleControl
+            ClusterCreateAffinityRule ClusterRegCreateKey ClusterRegCreateKeyEx ClusterRegOpenKey
+            ClusterRemoveAffinityRule CreateCluster GetClusterFromNetwork GetClusterNetworkKey
+            GetNodeCloudTypeDW GetNodeClusterState RegisterClusterResourceTypeNotifyV2
+            ResUtilAddUnknownProperties ResUtilDupParameterBlock ResUtilDupString
+            ResUtilEnumPrivateProperties ResUtilEnumProperties ResUtilFreeParameterBlock
+            ResUtilGetAllProperties ResUtilGetBinaryProperty ResUtilGetBinaryValue
+            ResUtilGetDwordProperty ResUtilGetDwordValue ResUtilGetFileTimeProperty
+            ResUtilGetLongProperty ResUtilGetMultiSzProperty ResUtilGetPrivateProperties
+            ResUtilGetProperties ResUtilGetPropertyFormats ResUtilGetQwordValue ResUtilGroupsEqual
+            ResUtilLeftPaxosIsLessThanRight ResUtilPaxosComparer ResUtilPropertyListFromParameterBlock
+            ResUtilRemoveResourceServiceEnvironment ResUtilSetExpandSzValue
+            ResUtilSetResourceServiceEnvironment ResUtilSetResourceServiceStartParameters
+            ResUtilSetSzValue ResUtilStopService ResUtilTerminateServiceProcessFromResDll
+            ResUtilsDeleteKeyTree
+        """,
+        "clus_validation_surface_exact": """
+            AddClusterGroupDependency AddClusterGroupDependencyEx AddClusterGroupSetDependency
+            AddClusterGroupSetDependencyEx AddClusterGroupToGroupSetDependency
+            AddClusterGroupToGroupSetDependencyEx AddClusterResourceDependency
+            AddClusterResourceDependencyEx AddClusterResourceNode AddClusterResourceNodeEx
+            AddCrossClusterGroupSetDependency AddResourceToClusterSharedVolumes BackupClusterDatabase
+            CanResourceBeDependent CancelClusterGroupOperation ChangeClusterResourceGroup
+            ChangeClusterResourceGroupEx ChangeClusterResourceGroupEx2 CloseClusterCryptProvider
+            CloseClusterResource ClusAddClusterHealthFault ClusGetClusterHealthFaults
+            ClusRemoveClusterHealthFault ClusWorkerTerminateEx ClusWorkersTerminate
+            ClusapiSetReasonHandler ClusterAddGroupToAffinityRule ClusterAddGroupToGroupSet
+            ClusterAddGroupToGroupSetWithDomains ClusterAddGroupToGroupSetWithDomainsEx
+            ClusterClearBackupStateForSharedVolume ClusterCloseEnum ClusterCloseEnumEx ClusterControl
+            ClusterControlEx ClusterDecrypt ClusterEncrypt ClusterEnum ClusterEnumEx ClusterGetEnumCount
+            ClusterGetEnumCountEx ClusterGroupCloseEnum ClusterGroupCloseEnumEx ClusterGroupControl
+            ClusterGroupControlEx ClusterGroupEnum ClusterGroupEnumEx ClusterGroupGetEnumCount
+            ClusterGroupGetEnumCountEx ClusterGroupSetCloseEnum ClusterGroupSetControl
+            ClusterGroupSetControlEx ClusterGroupSetEnum ClusterGroupSetGetEnumCount
+            ClusterNetInterfaceCloseEnum ClusterNetInterfaceControl ClusterNetInterfaceControlEx
+            ClusterNetInterfaceEnum ClusterNetworkCloseEnum ClusterNetworkControl
+            ClusterNetworkControlEx ClusterNetworkEnum ClusterNetworkGetEnumCount ClusterNodeCloseEnum
+            ClusterNodeCloseEnumEx ClusterNodeControl ClusterNodeControlEx ClusterNodeEnum
+            ClusterNodeEnumEx ClusterNodeGetEnumCount ClusterNodeGetEnumCountEx ClusterNodeReplacement
+            ClusterPrepareSharedVolumeForBackup ClusterRegBatchAddCommand
+            ClusterRegBatchCloseNotification ClusterRegBatchReadCommand ClusterRegCloseBatch
+            ClusterRegCloseBatchEx ClusterRegCloseBatchNotifyPort ClusterRegCloseKey
+            ClusterRegCloseReadBatch ClusterRegCloseReadBatchEx ClusterRegCloseReadBatchReply
+            ClusterRegCreateBatch ClusterRegCreateBatchNotifyPort ClusterRegCreateReadBatch
+            ClusterRegDeleteKey ClusterRegDeleteKeyEx ClusterRegDeleteValue ClusterRegDeleteValueEx
+            ClusterRegEnumKey ClusterRegEnumValue ClusterRegGetBatchNotification
+            ClusterRegGetKeySecurity ClusterRegQueryInfoKey ClusterRegQueryValue
+            ClusterRegReadBatchAddCommand ClusterRegReadBatchReplyNextCommand ClusterRegSetKeySecurity
+            ClusterRegSetKeySecurityEx ClusterRegSetValue ClusterRegSetValueEx ClusterRegSyncDatabase
+            ClusterRemoveGroupFromAffinityRule ClusterRemoveGroupFromGroupSet
+            ClusterRemoveGroupFromGroupSetEx ClusterResourceCloseEnum ClusterResourceCloseEnumEx
+            ClusterResourceControl ClusterResourceControlAsUser ClusterResourceControlAsUserEx
+            ClusterResourceControlEx ClusterResourceEnum ClusterResourceEnumEx
+            ClusterResourceGetEnumCount ClusterResourceGetEnumCountEx ClusterResourceTypeCloseEnum
+            ClusterResourceTypeControl ClusterResourceTypeControlAsUser
+            ClusterResourceTypeControlAsUserEx ClusterResourceTypeControlEx ClusterResourceTypeEnum
+            ClusterResourceTypeGetEnumCount ClusterSetAccountAccess ClusterSharedVolumeSetSnapshotState
+            ClusterUpgradeFunctionalLevel CreateClusterNameAccount CreateClusterResourceType
+            CreateClusterResourceTypeEx DeleteClusterGroup DeleteClusterGroupEx DeleteClusterGroupSet
+            DeleteClusterGroupSetEx DeleteClusterResource DeleteClusterResourceEx
+            DeleteClusterResourceType DeleteClusterResourceTypeEx DestroyCluster DestroyClusterGroup
+            DestroyClusterGroupEx DetermineCNOResTypeFromCluster DetermineCNOResTypeFromNodelist
+            DetermineClusterCloudTypeFromCluster DetermineClusterCloudTypeFromNodelist EvictClusterNode
+            EvictClusterNodeEx EvictClusterNodeEx2 FailClusterResource FailClusterResourceEx
+            FreeClusterCrypt FreeClusterHealthFault FreeClusterHealthFaultArray GetClusterGroupState
+            GetClusterInformation GetClusterNetInterface GetClusterNetInterfaceState GetClusterNetworkId
+            GetClusterNetworkState GetClusterNodeId GetClusterNodeState GetClusterNotify
+            GetClusterNotifyV2 GetClusterQuorumResource GetClusterResourceDependencyExpression
+            GetClusterResourceState GetNotifyEventHandle InitializeClusterHealthFault
+            InitializeClusterHealthFaultArray IsFileOnClusterSharedVolume MoveClusterGroup
+            MoveClusterGroupEx MoveClusterGroupEx2 OfflineClusterGroup OfflineClusterGroupEx
+            OfflineClusterGroupEx2 OfflineClusterResource OfflineClusterResourceEx
+            OfflineClusterResourceEx2 OnlineClusterGroup OnlineClusterGroupEx OnlineClusterGroupEx2
+            OnlineClusterResource OnlineClusterResourceEx OnlineClusterResourceEx2 PauseClusterNode
+            PauseClusterNodeEx PauseClusterNodeEx2 QueryAppInstanceVersion RegisterAppInstance
+            RegisterAppInstanceVersion RegisterClusterNotify RegisterClusterNotifyV2
+            RemoveClusterGroupDependency RemoveClusterGroupDependencyEx RemoveClusterGroupSetDependency
+            RemoveClusterGroupSetDependencyEx RemoveClusterGroupToGroupSetDependency
+            RemoveClusterGroupToGroupSetDependencyEx RemoveClusterNameAccount
+            RemoveClusterResourceDependency RemoveClusterResourceDependencyEx RemoveClusterResourceNode
+            RemoveClusterResourceNodeEx RemoveCrossClusterGroupSetDependency
+            RemoveResourceFromClusterSharedVolumes ResUtilCreateDirectoryTree ResUtilDupGroup
+            ResUtilDupResource ResUtilEnumGroups ResUtilEnumGroupsEx ResUtilEnumResources
+            ResUtilEnumResourcesEx ResUtilEnumResourcesEx2 ResUtilExpandEnvironmentStrings
+            ResUtilFindBinaryProperty ResUtilFindDependentDiskResourceDriveLetter
+            ResUtilFindDwordProperty ResUtilFindExpandSzProperty ResUtilFindExpandedSzProperty
+            ResUtilFindFileTimeProperty ResUtilFindLongProperty ResUtilFindMultiSzProperty
+            ResUtilFindSzProperty ResUtilFindULargeIntegerProperty ResUtilGetClusterGroupType
+            ResUtilGetClusterId ResUtilGetClusterRoleState ResUtilGetCoreClusterResources
+            ResUtilGetCoreClusterResourcesEx ResUtilGetPropertiesToParameterBlock ResUtilGetProperty
+            ResUtilGetPropertySize ResUtilGetResourceDependentIPAddressProps ResUtilGetResourceName
+            ResUtilGetSzProperty ResUtilNodeEnum ResUtilResourceDepEnum ResUtilSetBinaryValue
+            ResUtilSetDwordValue ResUtilSetMultiSzValue ResUtilSetPrivatePropertyList
+            ResUtilSetPropertyParameterBlock ResUtilSetPropertyParameterBlockEx ResUtilSetPropertyTable
+            ResUtilSetPropertyTableEx ResUtilSetQwordValue ResUtilSetResourceServiceStartParametersEx
+            ResUtilSetUnknownProperties ResUtilSetValueEx ResUtilStartResourceService
+            ResUtilStopResourceService ResUtilVerifyPrivatePropertyList ResUtilVerifyPropertyTable
+            ResUtilVerifyResourceService ResUtilVerifyService ResUtilVerifyShutdownSafe
+            ResetAllAppInstanceVersions RestartClusterResource RestartClusterResourceEx
+            RestoreClusterDatabase ResumeClusterNode ResumeClusterNodeEx ResumeClusterNodeEx2
+            SetClusterGroupName SetClusterGroupNameEx SetClusterGroupNodeList SetClusterGroupNodeListEx
+            SetClusterGroupSetDependencyExpression SetClusterGroupSetDependencyExpressionEx
+            SetClusterName SetClusterNameEx SetClusterNetworkName SetClusterNetworkNameEx
+            SetClusterNetworkPriorityOrder SetClusterQuorumResource SetClusterQuorumResourceEx
+            SetClusterResourceDependencyExpression SetClusterResourceName SetClusterResourceNameEx
+            SetClusterServiceAccountPassword SetGroupDependencyExpression SetGroupDependencyExpressionEx
+        """,
+    },
     "tests/windows_color_api.rs": {
         "color_shape_child": """
             CMCreateDeviceLinkProfile CMCreateProfileW CMCreateTransformExtW CMIsProfileValid
