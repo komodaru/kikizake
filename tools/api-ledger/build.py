@@ -3587,6 +3587,28 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             HcsCreateOperation HcsCreateOperationWithNotifications HcsDestroyLayer
         """,
     },
+    "tests/windows_hid_api.rs": {
+        "hid_shape_child": """
+            DirectInput8Create HidD_FreePreparsedData HidD_GetHidGuid HidD_SetConfiguration
+            HidP_MaxDataListLength HidP_MaxUsageListLength
+        """,
+        "hid_validation_surface_exact": """
+            HidP_GetButtonArray HidP_GetButtonCaps HidP_GetCaps HidP_GetData HidP_GetExtendedAttributes
+            HidP_GetLinkCollectionNodes HidP_GetScaledUsageValue HidP_GetSpecificButtonCaps
+            HidP_GetSpecificValueCaps HidP_GetUsageValue HidP_GetUsageValueArray HidP_GetUsages
+            HidP_GetUsagesEx HidP_GetValueCaps HidP_InitializeReportForID HidP_SetButtonArray
+            HidP_SetData HidP_SetScaledUsageValue HidP_SetUsageValue HidP_SetUsageValueArray
+            HidP_SetUsages HidP_UnsetUsages
+        """,
+        "hid_validation_surface_positional": """
+            HidD_FlushQueue HidD_GetAttributes HidD_GetConfiguration HidD_GetFeature
+            HidD_GetIndexedString HidD_GetInputReport HidD_GetManufacturerString
+            HidD_GetMsGenreDescriptor HidD_GetNumInputBuffers HidD_GetPhysicalDescriptor
+            HidD_GetPreparsedData HidD_GetProductString HidD_GetSerialNumberString HidD_SetFeature
+            HidD_SetNumInputBuffers HidD_SetOutputReport HidP_TranslateUsagesToI8042ScanCodes
+            HidP_UsageListDifference joyConfigChanged
+        """,
+    },
     "tests/windows_hidpi_api.rs": {
         "dpi_awareness_context_queries_and_thread_override_execute": """
             IsValidDpiAwarenessContext GetDpiAwarenessContextForProcess GetThreadDpiAwarenessContext
