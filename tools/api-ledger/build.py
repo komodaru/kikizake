@@ -1919,6 +1919,46 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             timeGetTime timeGetDevCaps timeGetSystemTime timeBeginPeriod timeEndPeriod timeSetEvent timeKillEvent
         """,
     },
+    "tests/windows_etw_api.rs": {
+        "etw_crash_child": """
+            QueryTraceProcessingHandle TdhCleanupPayloadEventFilterDescriptor TdhDeletePayloadFilter
+            TraceMessageVa
+        """,
+        "manifest_load_round_trip_positive": """
+            TdhEnumerateManifestProviderEvents TdhEnumerateProviderFieldInformation
+            TdhEnumerateProviderFilters TdhGetEventInformation TdhGetManifestEventInformation
+            TdhLoadManifest TdhLoadManifestFromBinary TdhLoadManifestFromMemory
+            TdhQueryProviderFieldInformation TdhUnloadManifest TdhUnloadManifestFromMemory
+        """,
+        "provider_registration_lifecycle_positive": """
+            EventActivityIdControl EventEnabled EventProviderEnabled EventRegister EventSetInformation
+            EventUnregister EventWrite EventWriteEx EventWriteString EventWriteTransfer
+        """,
+        "sechost_hosted_surface_exact_machine_truths": """
+            OpenTraceFromBufferStream OpenTraceFromFile OpenTraceFromRealTimeLogger
+            OpenTraceFromRealTimeLoggerWithAllocationOptions ProcessTraceAddBufferToBufferStream
+            ProcessTraceBufferDecrementReference ProcessTraceBufferIncrementReference
+        """,
+        "tdh_provider_census_positive": """
+            TdhCloseDecodingHandle TdhEnumerateProviders TdhEnumerateProvidersForDecodingSource
+            TdhOpenDecodingHandle
+        """,
+        "trace_query_genuine_invocations": """
+            GetTraceEnableFlags GetTraceEnableLevel GetTraceLoggerHandle
+        """,
+        "trace_session_validation_surface_exact": """
+            CloseTrace ControlTraceA ControlTraceW CreateTraceInstanceId CveEventWrite EnableTrace
+            EnableTraceEx EnableTraceEx2 EnumerateTraceGuids EnumerateTraceGuidsEx EventAccessControl
+            EventAccessQuery EventAccessRemove FlushTraceA FlushTraceW OpenTraceA OpenTraceW
+            ProcessTrace QueryAllTracesA QueryAllTracesW QueryTraceA QueryTraceW RegisterTraceGuidsA
+            RegisterTraceGuidsW RemoveTraceCallback SetTraceCallback StartTraceA StartTraceW StopTraceA
+            StopTraceW TdhAggregatePayloadFilters TdhCreatePayloadFilter TdhFormatProperty
+            TdhGetDecodingParameter TdhGetEventMapInformation TdhGetProperty TdhGetPropertySize
+            TdhGetWppMessage TdhGetWppProperty TdhSetDecodingParameter TraceEvent TraceEventInstance
+            TraceMessage TraceQueryInformation TraceSetInformation UnregisterTraceGuids UpdateTraceA
+            UpdateTraceW
+        """,
+    },
     "tests/windows_eventcollector_api.rs": {
         "event_collector_subscription_enumeration_execute": """
             EcOpenSubscriptionEnum EcEnumNextSubscription EcClose EcOpenSubscription EcGetSubscriptionProperty
