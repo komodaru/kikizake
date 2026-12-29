@@ -2801,6 +2801,31 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WofWimUpdateEntry WriteTapemark
         """,
     },
+    "tests/windows_snmp_api.rs": {
+        "snmp_memory_machinery_positive": """
+            SnmpUtilMemAlloc SnmpUtilMemFree SnmpUtilOidToA
+        """,
+        "snmp_shape_child": """
+            SnmpUtilAsnAnyCpy SnmpUtilAsnAnyFree SnmpUtilOctetsCmp SnmpUtilOidCmp SnmpUtilVarBindListCpy
+            SnmpUtilVarBindListFree
+        """,
+        "snmp_validation_surface_positional": """
+            SnmpCancelMsg SnmpCleanup SnmpCleanupEx SnmpClose SnmpContextToStr SnmpCountVbl
+            SnmpCreatePdu SnmpCreateSession SnmpCreateVbl SnmpDecodeMsg SnmpDeleteVb SnmpDuplicatePdu
+            SnmpDuplicateVbl SnmpEncodeMsg SnmpEntityToStr SnmpFreeContext SnmpFreeDescriptor
+            SnmpFreeEntity SnmpFreePdu SnmpFreeVbl SnmpGetLastError SnmpGetPduData SnmpGetRetransmitMode
+            SnmpGetRetry SnmpGetTimeout SnmpGetTranslateMode SnmpGetVb SnmpGetVendorInfo SnmpListen
+            SnmpListenEx SnmpMgrClose SnmpMgrCtl SnmpMgrGetTrap SnmpMgrGetTrapEx SnmpMgrOidToStr
+            SnmpMgrOpen SnmpMgrRequest SnmpMgrStrToOid SnmpMgrTrapListen SnmpOidCompare SnmpOidCopy
+            SnmpOidToStr SnmpOpen SnmpRecvMsg SnmpRegister SnmpSendMsg SnmpSetPduData SnmpSetPort
+            SnmpSetRetransmitMode SnmpSetRetry SnmpSetTimeout SnmpSetTranslateMode SnmpSetVb SnmpStartup
+            SnmpStartupEx SnmpStrToContext SnmpStrToEntity SnmpStrToOid SnmpSvcGetUptime
+            SnmpSvcSetLogLevel SnmpSvcSetLogType SnmpUtilDbgPrint SnmpUtilIdsToA SnmpUtilMemReAlloc
+            SnmpUtilOctetsCpy SnmpUtilOctetsFree SnmpUtilOctetsNCmp SnmpUtilOidAppend SnmpUtilOidCpy
+            SnmpUtilOidFree SnmpUtilOidNCmp SnmpUtilPrintAsnAny SnmpUtilPrintOid SnmpUtilVarBindCpy
+            SnmpUtilVarBindFree
+        """,
+    },
     "tests/windows_stations_desktops_api.rs": {
         "window_station_and_desktop_enumeration_execute": """
             EnumWindowStationsW EnumWindowStationsA GetProcessWindowStation EnumDesktopsW EnumDesktopsA
