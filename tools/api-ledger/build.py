@@ -3365,6 +3365,50 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetCurrentPackageVirtualizationContext GetPackageGraphRevisionId
         """,
     },
+    "tests/windows_authz_api.rs": {
+        "authz_resource_manager_lifecycle_positive": """
+            AuthzFreeResourceManager AuthzInitializeResourceManager
+        """,
+        "authz_shape_child": """
+            AuthzEnumerateSecurityEventSources BuildExplicitAccessWithNameA BuildExplicitAccessWithNameW
+            BuildImpersonateExplicitAccessWithNameA BuildImpersonateExplicitAccessWithNameW
+            BuildImpersonateTrusteeA BuildImpersonateTrusteeW BuildSecurityDescriptorA
+            BuildSecurityDescriptorW BuildTrusteeWithNameA BuildTrusteeWithNameW
+            BuildTrusteeWithObjectsAndNameA BuildTrusteeWithObjectsAndNameW
+            BuildTrusteeWithObjectsAndSidA BuildTrusteeWithObjectsAndSidW BuildTrusteeWithSidA
+            BuildTrusteeWithSidW GetAuditedPermissionsFromAclW GetEffectiveRightsFromAclW
+            GetTrusteeNameA GetTrusteeNameW
+        """,
+        "authz_validation_surface_exact": """
+            GetAuditedPermissionsFromAclA GetEffectiveRightsFromAclA GetExplicitEntriesFromAclA
+            GetExplicitEntriesFromAclW GetInheritanceSourceA GetInheritanceSourceW GetNamedSecurityInfoA
+            GetNamedSecurityInfoW GetSecurityInfo GetTrusteeFormA GetTrusteeFormW SetEntriesInAclA
+            SetEntriesInAclW SetNamedSecurityInfoA SetNamedSecurityInfoW SetSecurityInfo
+            TreeResetNamedSecurityInfoA TreeResetNamedSecurityInfoW TreeSetNamedSecurityInfoA
+            TreeSetNamedSecurityInfoW
+        """,
+        "authz_validation_surface_positional": """
+            AuthzAccessCheck AuthzAddSidsToContext AuthzCachedAccessCheck AuthzEvaluateSacl
+            AuthzFreeAuditEvent AuthzFreeCentralAccessPolicyCache AuthzFreeContext AuthzFreeHandle
+            AuthzGetInformationFromContext AuthzInitializeCompoundContext
+            AuthzInitializeContextFromAuthzContext AuthzInitializeContextFromSid
+            AuthzInitializeContextFromToken AuthzInitializeObjectAccessAuditEvent
+            AuthzInitializeObjectAccessAuditEvent2 AuthzInitializeRemoteResourceManager
+            AuthzInitializeResourceManagerEx AuthzInstallSecurityEventSource AuthzModifyClaims
+            AuthzModifySecurityAttributes AuthzModifySids AuthzOpenObjectAudit
+            AuthzRegisterCapChangeNotification AuthzRegisterSecurityEventSource AuthzReportSecurityEvent
+            AuthzReportSecurityEventFromParams AuthzSetAppContainerInformation
+            AuthzUninstallSecurityEventSource AuthzUnregisterCapChangeNotification
+            AuthzUnregisterSecurityEventSource ConvertSecurityDescriptorToStringSecurityDescriptorA
+            ConvertSecurityDescriptorToStringSecurityDescriptorW ConvertSidToStringSidA
+            ConvertSidToStringSidW ConvertStringSecurityDescriptorToSecurityDescriptorA
+            ConvertStringSecurityDescriptorToSecurityDescriptorW ConvertStringSidToSidA
+            ConvertStringSidToSidW FreeInheritedFromArray GetMultipleTrusteeA
+            GetMultipleTrusteeOperationA GetMultipleTrusteeOperationW GetMultipleTrusteeW
+            GetTrusteeTypeA GetTrusteeTypeW LookupSecurityDescriptorPartsA
+            LookupSecurityDescriptorPartsW
+        """,
+    },
     "tests/windows_cabinets_api.rs": {
         "fci_fdi_create_copy_and_truncate_roundtrip": """
             FCIAddFile FCICreate FCIDestroy FCIFlushCabinet FCIFlushFolder
