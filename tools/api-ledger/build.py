@@ -4173,6 +4173,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn DdqSetTranscriptConfiguration
         """,
     },
+    "tests/windows_dlg_api.rs": {
+        "dlg_shape_child": """
+            PrintDlgExW
+        """,
+        "dlg_validation_surface_exact": """
+            ChooseColorA ChooseColorW ChooseFontA ChooseFontW FindTextA FindTextW GetOpenFileNameA
+            GetOpenFileNameW GetSaveFileNameA GetSaveFileNameW PageSetupDlgA PageSetupDlgW PrintDlgA
+            PrintDlgExA PrintDlgW ReplaceTextA ReplaceTextW
+        """,
+        "filetitle_extraction_positive_exact": """
+            CommDlgExtendedError GetFileTitleA GetFileTitleW
+        """,
+    },
     "tests/windows_ddraw_core_api.rs": {
         "ddraw_exports_enumerate_and_create": """
             DirectDrawCreate DirectDrawCreateClipper DirectDrawCreateEx DirectDrawEnumerateA
