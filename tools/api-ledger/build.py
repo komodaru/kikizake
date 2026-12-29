@@ -73,6 +73,331 @@ RUNNER = {
 # inventory, not execution evidence: optional DLLs and exports may be absent at
 # runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
 NATIVE_API_TESTS = {
+    "tests/windows_oleaut_api.rs": {
+        "active_object_rot_round_trips_genuinely": """
+            GetActiveObject RegisterActiveObject RevokeActiveObject
+        """,
+        "custdata_clear_executes_genuinely": """
+            ClearCustData
+        """,
+        "dispatch_typeinfo_machinery_executes_genuinely": """
+            CreateDispTypeInfo DispCallFunc DispGetIDsOfNames DispGetParam
+        """,
+        "errorinfo_machinery_round_trips_genuinely": """
+            CreateErrorInfo GetErrorInfo SetErrorInfo
+        """,
+        "fromdisp_conversions_read_the_genuine_default_value": """
+            VarBoolFromDisp VarBstrFromDisp VarCyFromDisp VarDateFromDisp VarDecFromDisp
+            VarI1FromDisp VarI2FromDisp VarI4FromDisp VarI8FromDisp VarR4FromDisp
+            VarR8FromDisp VarUI1FromDisp VarUI2FromDisp VarUI4FromDisp VarUI8FromDisp
+        """,
+        "hash_buildversion_and_altmonths_execute_genuinely": """
+            GetAltMonthNames LHashValOfNameSys LHashValOfNameSysA OaBuildVersion OaEnablePerUserTLibRegistration
+        """,
+        "ole_color_font_picture_machinery_executes_genuinely": """
+            OleCreateFontIndirect OleCreatePictureIndirect OleIconToCursor OleLoadPicture OleLoadPictureEx
+            OleLoadPictureFile OleLoadPictureFileEx OleLoadPicturePath OleSavePictureFile OleTranslateColor
+        """,
+        "property_frame_entry_points_answer_honestly": """
+            OleCreatePropertyFrame OleCreatePropertyFrameIndirect
+        """,
+        "record_info_queries_answer_the_measured_boundary": """
+            GetRecordInfoFromGuids GetRecordInfoFromTypeInfo
+        """,
+        "safearray_create_ex_and_release_data_execute_genuinely": """
+            SafeArrayCreateEx SafeArrayReleaseData
+        """,
+        "safearray_machinery_round_trips_genuinely": """
+            SafeArrayAddRef SafeArrayAllocData SafeArrayAllocDescriptor SafeArrayAllocDescriptorEx SafeArrayCopyData
+            SafeArrayCreateVector SafeArrayCreateVectorEx SafeArrayDestroyData SafeArrayDestroyDescriptor SafeArrayGetIID
+            SafeArrayGetRecordInfo SafeArrayReleaseDescriptor SafeArraySetIID SafeArraySetRecordInfo
+        """,
+        "std_dispatch_and_dispinvoke_execute_genuinely": """
+            CreateStdDispatch DispInvoke
+        """,
+        "typelib_authoring_and_registration_round_trip_genuinely": """
+            CreateTypeLib CreateTypeLib2 LoadRegTypeLib LoadTypeLib LoadTypeLibEx
+            QueryPathOfRegTypeLib RegisterTypeLib RegisterTypeLibForUser UnRegisterTypeLib UnRegisterTypeLibForUser
+        """,
+        "varformat_family_renders_genuine_output": """
+            VarFormat VarFormatCurrency VarFormatDateTime VarFormatFromTokens VarFormatNumber
+            VarFormatPercent VarTokenizeFormatString
+        """,
+        "variant_arithmetic_executes_genuinely": """
+            VarAbs VarAdd VarAnd VarCat VarCmp
+            VarDiv VarEqv VarFix VarIdiv VarImp
+            VarInt VarMod VarMul VarNeg VarNot
+            VarOr VarPow VarRound VarSub VarXor
+        """,
+        "variant_decimal_currency_math_executes_genuinely": """
+            VarCyAbs VarCyAdd VarCyCmp VarCyCmpR8 VarCyFix
+            VarCyInt VarCyNeg VarCyRound VarCySub VarDecAbs
+            VarDecAdd VarDecCmp VarDecCmpR8 VarDecDiv VarDecFix
+            VarDecInt VarDecMul VarDecNeg VarDecRound VarDecSub
+            VarR4CmpR8 VarR8Pow VarR8Round
+        """,
+        "variant_numeric_conversion_matrix_a_executes_genuinely": """
+            VarBoolFromCy VarBoolFromDate VarBoolFromDec VarBoolFromI4 VarBoolFromI8
+            VarBoolFromR4 VarBoolFromR8 VarBoolFromUI4 VarBoolFromUI8 VarCyFromBool
+            VarCyFromDate VarCyFromDec VarCyFromI4 VarCyFromI8 VarCyFromR4
+            VarCyFromR8 VarCyFromUI4 VarCyFromUI8 VarDateFromBool VarDateFromCy
+            VarDateFromDec VarDateFromI1 VarDateFromI2 VarDateFromI4 VarDateFromI8
+            VarDateFromR4 VarDateFromR8 VarDateFromUI1 VarDateFromUI2 VarDateFromUI4
+            VarDateFromUI8 VarDecFromBool VarDecFromCy VarDecFromDate VarDecFromI4
+            VarDecFromI8 VarDecFromR4 VarDecFromR8 VarDecFromUI4 VarDecFromUI8
+            VarI1FromBool VarI1FromCy VarI1FromDate VarI1FromDec VarI1FromI4
+            VarI1FromI8 VarI1FromUI4 VarI1FromUI8 VarI2FromBool VarI2FromCy
+            VarI2FromDate VarI2FromDec VarI2FromI4 VarI2FromI8 VarI2FromUI4
+            VarI2FromUI8
+        """,
+        "variant_numeric_conversion_matrix_b_executes_genuinely": """
+            VarI4FromBool VarI4FromCy VarI4FromDate VarI4FromDec VarI4FromI8
+            VarI4FromUI4 VarI4FromUI8 VarI8FromBool VarI8FromCy VarI8FromDate
+            VarI8FromUI4 VarR4FromBool VarR4FromCy VarR4FromDate VarR4FromDec
+            VarR4FromI4 VarR4FromI8 VarR4FromR8 VarR4FromUI4 VarR4FromUI8
+            VarR8FromBool VarR8FromCy VarR8FromDate VarR8FromI4 VarR8FromI8
+            VarR8FromR4 VarR8FromUI4 VarR8FromUI8 VarUI1FromBool VarUI1FromCy
+            VarUI1FromDate VarUI1FromDec VarUI1FromI4 VarUI1FromI8 VarUI1FromUI4
+            VarUI1FromUI8 VarUI2FromBool VarUI2FromCy VarUI2FromDate VarUI2FromDec
+            VarUI2FromI4 VarUI2FromI8 VarUI2FromUI4 VarUI2FromUI8 VarUI4FromBool
+            VarUI4FromCy VarUI4FromDate VarUI4FromDec VarUI4FromI4 VarUI4FromI8
+            VarUI4FromUI8 VarUI8FromBool VarUI8FromCy VarUI8FromDate VarUI8FromDec
+            VarUI8FromI8 VarUI8FromUI4
+        """,
+        "variant_parse_udate_and_names_execute_genuinely": """
+            VarBstrCat VarBstrCmp VarDateFromUdate VarDateFromUdateEx VarMonthName
+            VarNumFromParseNum VarParseNumFromStr VarUdateFromDate VarWeekdayName
+        """,
+        "variant_string_conversions_execute_genuinely": """
+            VarBoolFromStr VarBstrFromBool VarBstrFromCy VarBstrFromDate VarBstrFromDec
+            VarBstrFromI1 VarBstrFromI2 VarBstrFromI4 VarBstrFromI8 VarBstrFromR4
+            VarBstrFromR8 VarBstrFromUI1 VarBstrFromUI2 VarBstrFromUI4 VarBstrFromUI8
+            VarCyFromStr VarDateFromStr VarDecFromStr VarI1FromStr VarI2FromStr
+            VarI4FromStr VarI8FromStr VarR4FromStr VarR8FromStr VarUI1FromStr
+            VarUI2FromStr VarUI4FromStr VarUI8FromStr
+        """,
+        "vector_bstr_and_user_marshal_round_trip_genuinely": """
+            BSTR_UserFree BSTR_UserFree64 BSTR_UserMarshal BSTR_UserMarshal64 BSTR_UserSize
+            BSTR_UserSize64 BSTR_UserUnmarshal BSTR_UserUnmarshal64 BstrFromVector LPSAFEARRAY_UserFree
+            LPSAFEARRAY_UserFree64 LPSAFEARRAY_UserMarshal LPSAFEARRAY_UserMarshal64 LPSAFEARRAY_UserSize LPSAFEARRAY_UserSize64
+            LPSAFEARRAY_UserUnmarshal LPSAFEARRAY_UserUnmarshal64 VectorFromBstr
+        """,
+    },
+    "tests/windows_shlwapi_api.rs": {
+        "color_and_hash_execute_genuinely": """
+            ColorAdjustLuma ColorHLSToRGB ColorRGBToHLS HashData
+        """,
+        "istream_memory_round_trips_genuinely": """
+            Windows.Win32.UI.Shell.IStream_Copy Windows.Win32.UI.Shell.IStream_Read Windows.Win32.UI.Shell.IStream_ReadPidl Windows.Win32.UI.Shell.IStream_ReadStr Windows.Win32.UI.Shell.IStream_Reset
+            Windows.Win32.UI.Shell.IStream_Size Windows.Win32.UI.Shell.IStream_Write Windows.Win32.UI.Shell.IStream_WritePidl Windows.Win32.UI.Shell.IStream_WriteStr SHCreateStreamOnFileA
+            SHCreateStreamOnFileEx SHCreateStreamOnFileW
+        """,
+        "menu_window_and_assoc_helpers_execute_genuinely": """
+            AssocCreate AssocGetPerceivedType AssocIsDangerous AssocQueryKeyA AssocQueryKeyW
+            AssocQueryStringA AssocQueryStringByKeyA AssocQueryStringByKeyW AssocQueryStringW ConnectToConnectionPoint
+            GetMenuPosFromID
+        """,
+        "path_construction_and_mutation_round_trips_genuinely": """
+            PathAddBackslashA PathAddBackslashW PathAddExtensionA PathAddExtensionW PathAppendA
+            PathAppendW PathBuildRootA PathBuildRootW PathCanonicalizeA PathCanonicalizeW
+            PathCombineA PathCombineW PathCompactPathExA PathCompactPathExW PathFindExtensionA
+            PathFindExtensionW PathFindFileNameA PathFindFileNameW PathFindNextComponentA PathFindNextComponentW
+            PathGetArgsA PathGetArgsW PathMakePrettyA PathMakePrettyW PathParseIconLocationA
+            PathParseIconLocationW PathQuoteSpacesA PathQuoteSpacesW PathRelativePathToA PathRelativePathToW
+            PathRemoveArgsA PathRemoveArgsW PathRemoveBackslashA PathRemoveBackslashW PathRemoveBlanksA
+            PathRemoveBlanksW PathRemoveExtensionA PathRemoveExtensionW PathRemoveFileSpecA PathRemoveFileSpecW
+            PathRenameExtensionA PathRenameExtensionW PathSearchAndQualifyA PathSearchAndQualifyW PathSkipRootA
+            PathSkipRootW PathStripPathA PathStripPathW PathStripToRootA PathStripToRootW
+            PathUndecorateA PathUndecorateW PathUnquoteSpacesA PathUnquoteSpacesW
+        """,
+        "path_dialog_helpers_execute_genuinely": """
+            PathSetDlgItemPathA PathSetDlgItemPathW
+        """,
+        "path_predicates_and_analysis_execute_genuinely": """
+            PathCommonPrefixA PathCommonPrefixW PathCompactPathA PathCompactPathW PathCreateFromUrlA
+            PathCreateFromUrlAlloc PathCreateFromUrlW PathFileExistsA PathFileExistsW PathFindOnPathA
+            PathFindOnPathW PathFindSuffixArrayA PathFindSuffixArrayW PathGetCharTypeA PathGetCharTypeW
+            PathGetDriveNumberA PathGetDriveNumberW PathIsContentTypeA PathIsContentTypeW PathIsDirectoryA
+            PathIsDirectoryEmptyA PathIsDirectoryEmptyW PathIsDirectoryW PathIsFileSpecA PathIsFileSpecW
+            PathIsLFNFileSpecA PathIsLFNFileSpecW PathIsNetworkPathA PathIsNetworkPathW PathIsPrefixA
+            PathIsPrefixW PathIsRelativeA PathIsRelativeW PathIsRootA PathIsRootW
+            PathIsSameRootA PathIsSameRootW PathIsSystemFolderA PathIsUNCA PathIsUNCServerA
+            PathIsUNCServerShareA PathIsUNCServerShareW PathIsUNCServerW PathIsUNCW PathIsURLA
+            PathIsURLW PathMatchSpecA PathMatchSpecExA PathMatchSpecExW PathMatchSpecW
+            PathUnExpandEnvStringsA PathUnExpandEnvStringsW
+        """,
+        "path_system_folder_attribute_round_trip_genuinely": """
+            PathIsSystemFolderW PathMakeSystemFolderA PathMakeSystemFolderW PathUnmakeSystemFolderA PathUnmakeSystemFolderW
+        """,
+        "qisearch_and_iunknown_helpers_execute_genuinely": """
+            Windows.Win32.UI.Shell.IUnknown_AtomicRelease Windows.Win32.UI.Shell.IUnknown_GetSite Windows.Win32.UI.Shell.IUnknown_GetWindow Windows.Win32.UI.Shell.IUnknown_QueryService Windows.Win32.UI.Shell.IUnknown_Set
+            Windows.Win32.UI.Shell.IUnknown_SetSite QISearch SHCreateMemStream
+        """,
+        "shalloc_shared_memory_round_trip_genuinely": """
+            SHAllocShared SHFreeShared SHLockShared SHUnlockShared
+        """,
+        "shmisc_utilities_execute_genuinely": """
+            GetAcceptLanguagesA GetAcceptLanguagesW IsInternetESCEnabled IsOS SHAnsiToAnsi
+            SHAnsiToUnicode SHAutoComplete SHCreateShellPalette SHFormatDateTimeA SHFormatDateTimeW
+            SHGetInverseCMAP SHGetViewStatePropertyBag SHIsLowMemoryMachine SHLoadIndirectString SHOpenRegStream2A
+            SHOpenRegStream2W SHOpenRegStreamA SHOpenRegStreamW SHRegGetValueFromHKCUHKLM SHSendMessageBroadcastA
+            SHSendMessageBroadcastW SHSetValueW SHSkipJunction SHStrDupA SHStrDupW
+            SHStripMneumonicA SHStripMneumonicW SHUnicodeToAnsi SHUnicodeToUnicode WhichPlatform
+        """,
+        "shreg_plain_key_round_trip_genuinely": """
+            SHCopyKeyA SHCopyKeyW SHDeleteEmptyKeyA SHDeleteEmptyKeyW SHDeleteKeyA
+            SHDeleteKeyW SHDeleteValueA SHDeleteValueW SHEnumKeyExA SHEnumKeyExW
+            SHEnumValueA SHEnumValueW SHGetValueA SHGetValueW SHQueryInfoKeyA
+            SHQueryInfoKeyW SHQueryValueExA SHQueryValueExW SHRegDuplicateHKey SHRegGetIntW
+            SHRegGetPathA SHRegGetPathW SHRegGetValueA SHRegGetValueW SHRegSetPathA
+            SHRegSetPathW SHSetValueA
+        """,
+        "shreg_user_specific_key_round_trip_genuinely": """
+            SHRegCloseUSKey SHRegCreateUSKeyA SHRegCreateUSKeyW SHRegDeleteEmptyUSKeyA SHRegDeleteEmptyUSKeyW
+            SHRegDeleteUSValueA SHRegDeleteUSValueW SHRegEnumUSKeyA SHRegEnumUSKeyW SHRegEnumUSValueA
+            SHRegEnumUSValueW SHRegGetBoolUSValueA SHRegGetBoolUSValueW SHRegGetUSValueA SHRegGetUSValueW
+            SHRegOpenUSKeyA SHRegOpenUSKeyW SHRegQueryInfoUSKeyA SHRegQueryInfoUSKeyW SHRegQueryUSValueA
+            SHRegQueryUSValueW SHRegSetUSValueA SHRegSetUSValueW SHRegWriteUSValueA SHRegWriteUSValueW
+        """,
+        "shthread_and_counters_execute_genuinely": """
+            SHCreateThread SHCreateThreadRef SHCreateThreadWithHandle SHGetThreadRef SHReleaseThreadRef
+            SHSetThreadRef
+        """,
+        "str_comparison_and_equality_execute_genuinely": """
+            ChrCmpIA ChrCmpIW IntlStrEqWorkerA IntlStrEqWorkerW IsCharSpaceA
+            IsCharSpaceW StrCmpCA StrCmpCW StrCmpICA StrCmpICW
+            StrCmpIW StrCmpLogicalW StrCmpNA StrCmpNCA StrCmpNCW
+            StrCmpNIA StrCmpNICA StrCmpNICW StrCmpNIW StrCmpNW
+            StrCmpW StrIsIntlEqualA StrIsIntlEqualW
+        """,
+        "str_conversion_and_formatting_execute_genuinely": """
+            StrFormatByteSize64A StrFormatByteSizeA StrFormatByteSizeEx StrFormatByteSizeW StrFormatKBSizeA
+            StrFormatKBSizeW StrFromTimeIntervalA StrFromTimeIntervalW StrToInt64ExA StrToInt64ExW
+            StrToIntA StrToIntExA StrToIntExW StrToIntW wnsprintfA
+            wnsprintfW
+        """,
+        "str_copy_concat_dup_trim_execute_genuinely": """
+            StrCatBuffA StrCatBuffW StrCatChainW StrCatW StrCpyNW
+            StrCpyW StrDupA StrDupW StrNCatA StrNCatW
+            StrTrimA StrTrimW
+        """,
+        "str_search_and_span_execute_genuinely": """
+            StrCSpnA StrCSpnIA StrCSpnIW StrCSpnW StrChrA
+            StrChrIA StrChrIW StrChrNIW StrChrNW StrChrW
+            StrPBrkA StrPBrkW StrRChrA StrRChrIA StrRChrIW
+            StrRChrW StrRStrIA StrRStrIW StrSpnA StrSpnW
+            StrStrA StrStrIA StrStrIW StrStrNIW StrStrNW
+            StrStrW
+        """,
+        "strret_conversions_execute_genuinely": """
+            StrRetToBSTR StrRetToBufA StrRetToBufW StrRetToStrA StrRetToStrW
+        """,
+        "url_machinery_executes_genuinely": """
+            ParseURLA ParseURLW UrlApplySchemeA UrlApplySchemeW UrlCanonicalizeA
+            UrlCanonicalizeW UrlCombineA UrlCombineW UrlCompareA UrlCompareW
+            UrlCreateFromPathA UrlCreateFromPathW UrlEscapeA UrlEscapeW UrlFixupW
+            UrlGetLocationA UrlGetLocationW UrlGetPartA UrlGetPartW UrlHashA
+            UrlHashW UrlIsA UrlIsNoHistoryA UrlIsNoHistoryW UrlIsOpaqueA
+            UrlIsOpaqueW UrlIsW UrlUnescapeA UrlUnescapeW
+        """,
+    },
+    "tests/windows_iphelper_admin_api.rs": {
+        "pure_conversions_execute": """
+            ConvertIpv4MaskToLength ConvertLengthToIpv4Mask ConvertCompartmentGuidToId ConvertCompartmentIdToGuid
+        """,
+        "address_and_route_mutations_gate_honestly": """
+            AddIPAddress DeleteIPAddress CreateUnicastIpAddressEntry DeleteUnicastIpAddressEntry
+            SetUnicastIpAddressEntry CreateAnycastIpAddressEntry DeleteAnycastIpAddressEntry
+            CreateIpForwardEntry2 DeleteIpForwardEntry2 SetIpForwardEntry2 CreateIpForwardEntry
+            DeleteIpForwardEntry SetIpForwardEntry CreateIpNetEntry2 DeleteIpNetEntry2 SetIpNetEntry2
+            CreateIpNetEntry DeleteIpNetEntry SetIpNetEntry SetIpInterfaceEntry SetIfEntry
+            FlushIpNetTable FlushIpNetTable2 FlushIpPathTable IpReleaseAddress IpRenewAddress
+            CreateProxyArpEntry DeleteProxyArpEntry
+        """,
+        "privileged_and_session_mutations_gate_honestly": """
+            CreatePersistentTcpPortReservation DeletePersistentTcpPortReservation
+            CreatePersistentUdpPortReservation DeletePersistentUdpPortReservation
+            LookupPersistentTcpPortReservation LookupPersistentUdpPortReservation SetTcpEntry
+            EnableRouter UnenableRouter DisableMediaSense RestoreMediaSense SetIpTTL SetIpStatistics
+            SetIpStatisticsEx SetCurrentThreadCompartmentId SetCurrentThreadCompartmentScope
+            SetSessionCompartmentId SetJobCompartmentId SetDnsSettings SetInterfaceDnsSettings
+            SetNetworkInformation CreateSortedAddressPairs SetPerTcpConnectionEStats
+            SetPerTcp6ConnectionEStats CancelIfTimestampConfigChange
+        """,
+        "deprecated_packet_filter_surface_reports_unimplemented": """
+            PfCreateInterface PfDeleteInterface PfAddFiltersToInterface PfRemoveFiltersFromInterface
+            PfRemoveFilterHandles PfAddGlobalFilterToInterface PfRemoveGlobalFilterFromInterface
+            PfBindInterfaceToIPAddress PfBindInterfaceToIndex PfUnBindInterface PfRebindFilters
+            PfGetInterfaceStatistics PfMakeLog PfDeleteLog PfSetLogBuffer PfTestPacket
+        """,
+        "sendarp_and_nhp_and_fl_execute": """
+            SendARP NhpAllocateAndGetInterfaceInfoFromStack CreateFlVirtualInterface
+            DeleteFlVirtualInterface SetFlVirtualInterface
+        """,
+    },
+    "tests/windows_iphelper_query_api.rs": {
+        "interface_conversion_roundtrips_execute": """
+            ConvertInterfaceAliasToLuid ConvertInterfaceGuidToLuid ConvertInterfaceIndexToLuid
+            ConvertInterfaceLuidToAlias ConvertInterfaceLuidToGuid ConvertInterfaceLuidToIndex
+            ConvertInterfaceLuidToNameA ConvertInterfaceLuidToNameW ConvertInterfaceNameToLuidA
+            ConvertInterfaceNameToLuidW if_indextoname if_nametoindex GetAdapterIndex
+            GetFriendlyIfIndex GetBestInterface GetBestInterfaceEx
+        """,
+        "interface_tables_read_genuine_rows": """
+            GetIfTable GetIfTable2 GetIfTable2Ex GetIfEntry GetIfEntry2 GetIfEntry2Ex
+            GetIfStackTable GetInvertedIfStackTable GetInterfaceInfo GetNumberOfInterfaces FreeMibTable
+        """,
+        "ip_tables_and_routes_execute": """
+            GetIpAddrTable GetIpForwardTable GetIpForwardTable2 GetIpForwardEntry2 GetBestRoute
+            GetBestRoute2 GetIpNetTable GetIpNetTable2 GetIpNetEntry2 GetIpPathTable GetIpPathEntry
+            GetIpInterfaceTable GetIpInterfaceEntry
+        """,
+        "adapter_and_address_tables_execute": """
+            GetAdaptersAddresses GetAdaptersInfo GetPerAdapterInfo GetAdapterOrderMap GetNetworkParams
+            GetUnicastIpAddressTable GetUnicastIpAddressEntry GetAnycastIpAddressTable GetAnycastIpAddressEntry
+            GetMulticastIpAddressTable GetMulticastIpAddressEntry GetUniDirectionalAdapterInfo
+            GetFlVirtualInterfaceTable GetFlVirtualInterface
+        """,
+        "tcp_udp_tables_and_statistics_execute": """
+            GetTcpTable GetTcpTable2 GetTcp6Table GetTcp6Table2 GetExtendedTcpTable GetExtendedUdpTable
+            GetUdpTable GetUdp6Table GetTcpStatistics GetTcpStatisticsEx GetTcpStatisticsEx2
+            GetUdpStatistics GetUdpStatisticsEx GetUdpStatisticsEx2 GetIpStatistics GetIpStatisticsEx
+            GetIcmpStatistics GetIcmpStatisticsEx
+        """,
+        "owner_modules_and_estats_execute": """
+            GetOwnerModuleFromTcpEntry GetOwnerModuleFromTcp6Entry GetOwnerModuleFromUdpEntry
+            GetOwnerModuleFromUdp6Entry GetOwnerModuleFromPidAndInfo GetPerTcpConnectionEStats
+            GetPerTcp6ConnectionEStats
+        """,
+        "icmp_echo_roundtrip_executes": """
+            IcmpCreateFile IcmpSendEcho IcmpSendEcho2 IcmpSendEcho2Ex IcmpParseReplies IcmpCloseHandle
+            Icmp6CreateFile Icmp6SendEcho2 Icmp6ParseReplies
+        """,
+        "misc_queries_and_compartments_execute": """
+            ParseNetworkString GetIpErrorString GetRTTAndHopCount GetNetworkConnectivityHint
+            GetNetworkConnectivityHintForInterface GetTeredoPort GetCurrentThreadCompartmentId
+            GetCurrentThreadCompartmentScope GetDefaultCompartmentId GetJobCompartmentId GetSessionCompartmentId
+            GetInterfaceActiveTimestampCapabilities GetInterfaceCurrentTimestampCapabilities
+            GetInterfaceHardwareTimestampCapabilities GetInterfaceSupportedTimestampCapabilities
+            GetIpNetworkConnectionBandwidthEstimates GetDnsSettings FreeDnsSettings GetInterfaceDnsSettings
+            FreeInterfaceDnsSettings GetNetworkInformation
+        """,
+        "neighbor_resolution_failure_paths_execute": """
+            ResolveIpNetEntry2 ResolveNeighbor
+        """,
+    },
+    "tests/windows_iphelper_notify_api.rs": {
+        "mib_notification_roundtrips_execute": """
+            NotifyIpInterfaceChange NotifyRouteChange2 NotifyUnicastIpAddressChange NotifyTeredoPortChange
+            NotifyStableUnicastIpAddressTable NotifyAddrChange NotifyRouteChange NotifyNetworkConnectivityHintChange
+            CancelMibChangeNotify2 CancelIPChangeNotify
+        """,
+        "timestamp_notifications_and_init_execute": """
+            RegisterInterfaceTimestampConfigChange UnregisterInterfaceTimestampConfigChange
+            NotifyIfTimestampConfigChange CaptureInterfaceHardwareCrossTimestamp InitializeIpInterfaceEntry
+            InitializeIpForwardEntry InitializeUnicastIpAddressEntry InitializeFlVirtualInterfaceEntry
+        """,
+    },
     "tests/windows_performance_api.rs": {
         "loadperf_and_registry_mutation_surface_validation": """
             BackupPerfRegistryToFileW InstallPerfDllA InstallPerfDllW LoadPerfCounterTextStringsA LoadPerfCounterTextStringsW
@@ -1658,6 +1983,65 @@ NATIVE_API_TESTS = {
             PropVariantToUInt32 PropVariantToUInt32WithDefault
             PropVariantToInt64 PropVariantToInt64WithDefault
             PropVariantToUInt64 PropVariantToUInt64WithDefault
+        """,
+    },
+    "tests/windows_remote_backup_com_api.rs": {
+        "remote_assistance_and_server_backup_vtables_dispatch_all_methods": """
+            IRendezvousSession_get_State IRendezvousSession_get_RemoteUser
+            IRendezvousSession_get_Flags IRendezvousSession_SendContextData
+            IRendezvousSession_Terminate IRendezvousApplication_SetRendezvousSession
+            IWsbApplicationBackupSupport_CheckConsistency IWsbApplicationRestoreSupport_PreRestore
+            IWsbApplicationRestoreSupport_PostRestore IWsbApplicationRestoreSupport_OrderComponents
+            IWsbApplicationRestoreSupport_IsRollForwardSupported IWsbApplicationAsync_QueryStatus
+            IWsbApplicationAsync_Abort
+        """,
+    },
+    "tests/windows_small_com_interfaces_api.rs": {
+        "small_com_interface_vtables_dispatch_all_methods": """
+            IWaaSAssessor_GetOSUpdateAssessment ICoreFrameworkInputViewInterop_GetForWindow
+            IIsolatedEnvironmentInterop_GetHostHwndInterop IDDEInitializer_Initialize
+            INotificationActivationCallback_Activate IXMLGraphBuilder_BuildFromXML
+            IXMLGraphBuilder_SaveToXML IXMLGraphBuilder_BuildFromXMLFile
+            IThumbnailExtractor_ExtractThumbnail IThumbnailExtractor_OnFileUpdated
+            IDummyHICONIncluder_Dummy
+        """,
+    },
+    "tests/windows_networkmanagement_qos_api.rs": {
+        "qos_handle_tracking_and_invalid_flow_error_paths_execute": """
+            QOSCreateHandle QOSCloseHandle QOSStartTrackingClient QOSStopTrackingClient
+            QOSEnumerateFlows QOSAddSocketToFlow QOSRemoveSocketFromFlow QOSSetFlow
+            QOSQueryFlow QOSNotifyFlow QOSCancel
+        """,
+        "traffic_client_enumeration_and_invalid_handle_error_paths_execute": """
+            TcRegisterClient TcEnumerateInterfaces TcOpenInterfaceA TcOpenInterfaceW
+            TcCloseInterface TcQueryInterface TcSetInterface TcQueryFlowA TcQueryFlowW
+            TcSetFlowA TcSetFlowW TcAddFlow TcGetFlowNameA TcGetFlowNameW TcModifyFlow
+            TcAddFilter TcDeregisterClient TcDeleteFlow TcDeleteFilter TcEnumerateFlows
+        """,
+    },
+    "tests/windows_security_diagnosticdataquery_api.rs": {
+        "diagnostic_data_transcript_setter_binding_is_available": """
+            DdqSetTranscriptConfiguration
+        """,
+        "diagnostic_data_session_access_sampling_and_invalid_object_paths_execute": """
+            DdqCancelDiagnosticRecordOperation DdqCreateSession DdqExtractDiagnosticReport
+            DdqGetDiagnosticDataAccessLevelAllowed DdqGetDiagnosticRecordPayload
+            DdqGetDiagnosticReportStoreReportCount DdqGetSessionAccessLevel
+            DdqGetTranscriptConfiguration DdqIsDiagnosticRecordSampledIn
+        """,
+        "diagnostic_data_metadata_pages_producers_tags_and_report_lifetimes_execute": """
+            DdqCloseSession DdqFreeDiagnosticRecordLocaleTags DdqFreeDiagnosticRecordPage
+            DdqFreeDiagnosticRecordProducerCategories DdqFreeDiagnosticRecordProducers
+            DdqFreeDiagnosticReport DdqGetDiagnosticRecordAtIndex
+            DdqGetDiagnosticRecordBinaryDistribution DdqGetDiagnosticRecordCategoryAtIndex
+            DdqGetDiagnosticRecordCategoryCount DdqGetDiagnosticRecordCount
+            DdqGetDiagnosticRecordLocaleTagAtIndex DdqGetDiagnosticRecordLocaleTagCount
+            DdqGetDiagnosticRecordLocaleTags DdqGetDiagnosticRecordPage
+            DdqGetDiagnosticRecordProducerAtIndex DdqGetDiagnosticRecordProducerCategories
+            DdqGetDiagnosticRecordProducerCount DdqGetDiagnosticRecordProducers
+            DdqGetDiagnosticRecordStats DdqGetDiagnosticRecordSummary
+            DdqGetDiagnosticRecordTagDistribution DdqGetDiagnosticReport
+            DdqGetDiagnosticReportAtIndex DdqGetDiagnosticReportCount
         """,
     },
     "tests/windows_devices_communication_api.rs": {
