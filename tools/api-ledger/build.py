@@ -3837,6 +3837,17 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             DnsGetApplicationSettings DnsSetApplicationSettings DnsFreeCustomServers
         """,
     },
+    "tests/windows_edp_api.rs": {
+        "edp_validation_surface_exact": """
+            ProtectFileToEnterpriseIdentity SrpCloseThreadNetworkContext SrpCreateThreadNetworkContext
+            SrpDisablePermissiveModeFileEncryption SrpDoesPolicyAllowAppExecution
+            SrpEnablePermissiveModeFileEncryption SrpGetEnterpriseIds SrpGetEnterprisePolicy
+            SrpIsTokenService SrpSetTokenEnterpriseId UnprotectFile
+        """,
+        "edp_validation_surface_positional": """
+            SrpHostingInitialize SrpHostingTerminate
+        """,
+    },
     "tests/windows_environment_api.rs": {
         "environment_variables_strings_and_expansion_roundtrip": """
             SetEnvironmentVariableA SetEnvironmentVariableW GetEnvironmentVariableA GetEnvironmentVariableW
@@ -4313,6 +4324,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetWriteWatch ResetWriteWatch VirtualAlloc VirtualAllocEx VirtualAllocExNuma
             VirtualFree VirtualFreeEx VirtualLock VirtualProtect VirtualProtectEx VirtualQuery
             VirtualQueryEx VirtualUnlock VirtualUnlockEx
+        """,
+    },
+    "tests/windows_tbs_api.rs": {
+        "tbs_tpm_presence_positive": """
+            Tbsi_Is_Tpm_Present
+        """,
+        "tbs_validation_surface_exact": """
+            GetDeviceID Tbsi_Context_Create Tbsi_Create_Windows_Key Tbsi_GetDeviceInfo
+            Tbsi_Get_OwnerAuth Tbsi_Get_TCG_Log Tbsi_Get_TCG_Log_Ex Tbsi_Physical_Presence_Command
+            Tbsi_Revoke_Attestation Tbsip_Cancel_Commands Tbsip_Context_Close Tbsip_Submit_Command
+        """,
+        "tbs_validation_surface_positional": """
+            GetDeviceIDString
         """,
     },
     "tests/windows_threading_api.rs": {
@@ -8767,6 +8791,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_devquery_api.rs": {
+        "dq_shape_child": """
+            DevCloseObjectQuery DevFindProperty DevGetObjects DevGetObjectsEx
+        """,
+        "dq_validation_surface_exact": """
+            DevCreateObjectQuery DevCreateObjectQueryEx DevCreateObjectQueryFromId
+            DevCreateObjectQueryFromIdEx DevCreateObjectQueryFromIds DevCreateObjectQueryFromIdsEx
+            DevGetObjectProperties DevGetObjectPropertiesEx
+        """,
+        "dq_validation_surface_positional": """
+            DevFreeObjectProperties DevFreeObjects
+        """,
+    },
     "tests/windows_dfs_api.rs": {
         "dfs_validation": """
             NetDfsAdd NetDfsAddFtRoot NetDfsAddRootTarget NetDfsAddStdRoot NetDfsEnum
@@ -9349,6 +9386,21 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             ID3D11Module_CreateInstance ID3D11Linker_UseLibrary
             ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
             ID3DBlob_Release IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_fw_api.rs": {
+        "fw_shape_child": """
+            NetworkIsolationDiagnoseConnectFailureAndGetInfo NetworkIsolationEnumerateAppContainerRules
+            NetworkIsolationGetEnterpriseIdAsync
+        """,
+        "fw_validation_surface_exact": """
+            NetworkIsolationEnumAppContainers NetworkIsolationGetAppContainerConfig
+            NetworkIsolationGetEnterpriseIdClose NetworkIsolationRegisterForAppContainerChanges
+            NetworkIsolationSetupAppContainerBinaries NetworkIsolationUnregisterForAppContainerChanges
+        """,
+        "fw_validation_surface_positional": """
+            NcFreeNetconProperties NcIsValidConnectionName NetworkIsolationFreeAppContainers
+            NetworkIsolationSetAppContainerConfig
         """,
     },
     "tests/windows_fxc_advanced_api.rs": {
