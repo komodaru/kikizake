@@ -3017,6 +3017,94 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlFlushNonVolatileMemoryRanges RtlDrainNonVolatileFlush RtlFreeNonVolatileToken
         """,
     },
+    "tests/windows_rras_api.rs": {
+        "rras_shape_child": """
+            MprAdminConnectionRemoveQuarantine MprConfigServerInstall RasDialDlgA RasDialDlgW
+            RasEntryDlgA RasEntryDlgW RasGetAutodialAddressA RasPhonebookDlgA RasPhonebookDlgW
+            RtmAddNextHop RtmAddRouteToDest RtmBlockMethods RtmCreateDestEnum RtmCreateNextHopEnum
+            RtmCreateRouteEnum RtmCreateRouteList RtmCreateRouteListEnum RtmDeleteEnumHandle
+            RtmDeleteNextHop RtmDeleteRouteList RtmDeleteRouteToDest RtmDeregisterEntity
+            RtmDeregisterFromChangeNotification RtmFindNextHop RtmGetChangeStatus RtmGetChangedDests
+            RtmGetDestInfo RtmGetEntityInfo RtmGetEntityMethods RtmGetEnumDests RtmGetEnumNextHops
+            RtmGetEnumRoutes RtmGetExactMatchDestination RtmGetExactMatchRoute
+            RtmGetLessSpecificDestination RtmGetListEnumRoutes RtmGetMostSpecificDestination
+            RtmGetNextHopInfo RtmGetNextHopPointer RtmGetOpaqueInformationPointer
+            RtmGetRegisteredEntities RtmGetRouteInfo RtmGetRoutePointer RtmHoldDestination
+            RtmIgnoreChangedDests RtmInsertInRouteList RtmInvokeMethod RtmIsBestRoute
+            RtmIsMarkedForChangeNotification RtmLockDestination RtmLockNextHop RtmLockRoute
+            RtmMarkDestForChangeNotification RtmRegisterEntity RtmRegisterForChangeNotification
+            RtmReleaseChangedDests RtmReleaseDestInfo RtmReleaseDests RtmReleaseNextHopInfo
+            RtmReleaseNextHops RtmReleaseRouteInfo RtmReleaseRoutes RtmUpdateAndUnlockRoute
+        """,
+        "rras_validation_surface_exact": """
+            MgmAddGroupMembershipEntry MgmDeRegisterMProtocol MgmDeleteGroupMembershipEntry
+            MgmGetFirstMfe MgmGetFirstMfeStats MgmGetMfe MgmGetMfeStats MgmGetNextMfe MgmGetNextMfeStats
+            MgmGetProtocolOnInterface MgmGroupEnumerationEnd MgmGroupEnumerationGetNext
+            MgmGroupEnumerationStart MgmRegisterMProtocol MgmReleaseInterfaceOwnership
+            MgmTakeInterfaceOwnership MprAdminBufferFree MprAdminConnectionClearStats
+            MprAdminConnectionEnum MprAdminConnectionEnumEx MprAdminConnectionGetInfo
+            MprAdminConnectionGetInfoEx MprAdminDeregisterConnectionNotification MprAdminDeviceEnum
+            MprAdminEstablishDomainRasServer MprAdminGetErrorString MprAdminGetPDCServer
+            MprAdminInterfaceConnect MprAdminInterfaceCreate MprAdminInterfaceDelete
+            MprAdminInterfaceDeviceGetInfo MprAdminInterfaceDeviceSetInfo MprAdminInterfaceDisconnect
+            MprAdminInterfaceEnum MprAdminInterfaceGetCredentials MprAdminInterfaceGetCredentialsEx
+            MprAdminInterfaceGetCustomInfoEx MprAdminInterfaceGetHandle MprAdminInterfaceGetInfo
+            MprAdminInterfaceQueryUpdateResult MprAdminInterfaceSetCredentials
+            MprAdminInterfaceSetCredentialsEx MprAdminInterfaceSetCustomInfoEx MprAdminInterfaceSetInfo
+            MprAdminInterfaceTransportAdd MprAdminInterfaceTransportGetInfo
+            MprAdminInterfaceTransportRemove MprAdminInterfaceTransportSetInfo
+            MprAdminInterfaceUpdatePhonebookInfo MprAdminInterfaceUpdateRoutes MprAdminIsDomainRasServer
+            MprAdminIsServiceInitialized MprAdminMIBBufferFree MprAdminMIBEntryCreate
+            MprAdminMIBEntryDelete MprAdminMIBEntryGet MprAdminMIBEntryGetFirst MprAdminMIBEntryGetNext
+            MprAdminMIBEntrySet MprAdminMIBServerConnect MprAdminPortClearStats MprAdminPortDisconnect
+            MprAdminPortEnum MprAdminPortGetInfo MprAdminPortReset
+            MprAdminRegisterConnectionNotification MprAdminSendUserMessage MprAdminServerConnect
+            MprAdminServerGetCredentials MprAdminServerGetInfo MprAdminServerGetInfoEx
+            MprAdminServerSetCredentials MprAdminServerSetInfo MprAdminServerSetInfoEx
+            MprAdminTransportCreate MprAdminTransportGetInfo MprAdminTransportSetInfo
+            MprAdminUpdateConnection MprAdminUserGetInfo MprAdminUserSetInfo MprConfigFilterGetInfo
+            MprConfigFilterSetInfo MprConfigGetFriendlyName MprConfigGetGuidName
+            MprConfigInterfaceCreate MprConfigInterfaceDelete MprConfigInterfaceEnum
+            MprConfigInterfaceGetCustomInfoEx MprConfigInterfaceGetHandle MprConfigInterfaceGetInfo
+            MprConfigInterfaceSetCustomInfoEx MprConfigInterfaceSetInfo MprConfigInterfaceTransportAdd
+            MprConfigInterfaceTransportEnum MprConfigInterfaceTransportGetHandle
+            MprConfigInterfaceTransportGetInfo MprConfigInterfaceTransportRemove
+            MprConfigInterfaceTransportSetInfo MprConfigServerBackup MprConfigServerConnect
+            MprConfigServerGetInfo MprConfigServerGetInfoEx MprConfigServerRefresh
+            MprConfigServerRestore MprConfigServerSetInfo MprConfigServerSetInfoEx
+            MprConfigTransportCreate MprConfigTransportDelete MprConfigTransportEnum
+            MprConfigTransportGetHandle MprConfigTransportGetInfo MprConfigTransportSetInfo
+            MprInfoBlockAdd MprInfoBlockFind MprInfoBlockRemove MprInfoBlockSet MprInfoCreate
+            MprInfoDelete MprInfoDuplicate MprInfoRemoveAll RasClearConnectionStatistics
+            RasClearLinkStatistics RasConnectionNotificationA RasConnectionNotificationW
+            RasCreatePhonebookEntryA RasCreatePhonebookEntryW RasDeleteEntryA RasDeleteEntryW
+            RasDeleteSubEntryA RasDeleteSubEntryW RasDialA RasDialW RasEditPhonebookEntryA
+            RasEditPhonebookEntryW RasEnumAutodialAddressesA RasEnumAutodialAddressesW
+            RasEnumConnectionsA RasEnumConnectionsW RasEnumDevicesA RasEnumDevicesW RasEnumEntriesA
+            RasEnumEntriesW RasGetAutodialAddressW RasGetAutodialEnableA RasGetAutodialEnableW
+            RasGetAutodialParamA RasGetAutodialParamW RasGetConnectStatusA RasGetConnectStatusW
+            RasGetConnectionStatistics RasGetCountryInfoA RasGetCountryInfoW RasGetCredentialsA
+            RasGetCredentialsW RasGetCustomAuthDataA RasGetCustomAuthDataW RasGetEapUserDataA
+            RasGetEapUserDataW RasGetEapUserIdentityA RasGetEapUserIdentityW RasGetEntryDialParamsA
+            RasGetEntryDialParamsW RasGetEntryPropertiesA RasGetEntryPropertiesW RasGetErrorStringA
+            RasGetErrorStringW RasGetLinkStatistics RasGetPCscf RasGetProjectionInfoA
+            RasGetProjectionInfoEx RasGetProjectionInfoW RasGetSubEntryHandleA RasGetSubEntryHandleW
+            RasGetSubEntryPropertiesA RasGetSubEntryPropertiesW RasHangUpA RasHangUpW RasInvokeEapUI
+            RasRenameEntryA RasRenameEntryW RasSetAutodialAddressA RasSetAutodialAddressW
+            RasSetAutodialParamA RasSetAutodialParamW RasSetCredentialsA RasSetCredentialsW
+            RasSetCustomAuthDataA RasSetCustomAuthDataW RasSetEapUserDataA RasSetEapUserDataW
+            RasSetEntryDialParamsA RasSetEntryDialParamsW RasSetEntryPropertiesA RasSetEntryPropertiesW
+            RasSetSubEntryPropertiesA RasSetSubEntryPropertiesW RasUpdateConnection
+            RasValidateEntryNameA RasValidateEntryNameW RtmConvertIpv6AddressAndLengthToNetAddress
+            RtmConvertNetAddressToIpv6AddressAndLength
+        """,
+        "rras_validation_surface_positional": """
+            MprAdminIsServiceRunning MprAdminMIBServerDisconnect MprAdminServerDisconnect
+            MprConfigBufferFree MprConfigServerDisconnect MprInfoBlockQuerySize RasFreeEapUserIdentityA
+            RasFreeEapUserIdentityW RasSetAutodialEnableA RasSetAutodialEnableW RtmReferenceHandles
+            RtmReleaseEntities RtmReleaseEntityInfo
+        """,
+    },
     "tests/windows_search_api.rs": {
         "search_odbc_env_lifecycle_positive": """
             SQLAllocHandle SQLFreeHandle
