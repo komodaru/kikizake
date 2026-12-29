@@ -1343,6 +1343,22 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             RtlIpv4StringToAddressW RtlIpv6AddressToStringW RtlIpv6StringToAddressW WSACleanup
             """,
     },
+    "tests/windows_wsd_api.rs": {
+        "wsd_shape_child": """
+            WSDCreateDiscoveryProvider WSDCreateDiscoveryProvider2
+        """,
+        "wsd_validation_surface_exact": """
+            WSDAllocateLinkedMemory WSDAttachLinkedMemory WSDCreateDeviceHost WSDCreateDeviceHost2
+            WSDCreateDeviceHostAdvanced WSDCreateDeviceProxy WSDCreateDeviceProxy2
+            WSDCreateDeviceProxyAdvanced WSDCreateDiscoveryPublisher WSDCreateDiscoveryPublisher2
+            WSDCreateHttpAddress WSDCreateHttpMessageParameters WSDCreateOutboundAttachment
+            WSDCreateUdpAddress WSDCreateUdpMessageParameters WSDDetachLinkedMemory WSDFreeLinkedMemory
+            WSDGenerateFault WSDGenerateFaultEx WSDGetConfigurationOption WSDSetConfigurationOption
+            WSDUriDecode WSDUriEncode WSDXMLAddChild WSDXMLAddSibling WSDXMLBuildAnyForSingleElement
+            WSDXMLCleanupElement WSDXMLCreateContext WSDXMLGetNameFromBuiltinNamespace
+            WSDXMLGetValueFromAny
+        """,
+    },
     "tests/windows_wsman_api.rs": {
         "wsman_client_lifecycle_positive": """
             WSManDeinitialize WSManGetErrorMessage WSManInitialize
