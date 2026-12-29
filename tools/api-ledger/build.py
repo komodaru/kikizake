@@ -4426,7 +4426,7 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Tbsi_Is_Tpm_Present
         """,
         "tbs_validation_surface_exact": """
-            GetDeviceID Tbsi_Context_Create Tbsi_Create_Windows_Key Tbsi_GetDeviceInfo
+            Windows.Win32.System.TpmBaseServices.GetDeviceID Tbsi_Context_Create Tbsi_Create_Windows_Key Tbsi_GetDeviceInfo
             Tbsi_Get_OwnerAuth Tbsi_Get_TCG_Log Tbsi_Get_TCG_Log_Ex Tbsi_Physical_Presence_Command
             Tbsi_Revoke_Attestation Tbsip_Cancel_Commands Tbsip_Context_Close Tbsip_Submit_Command
         """,
