@@ -12241,6 +12241,18 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+    "tests/windows_d2d_math_api.rs": {
+        "trig_helpers_genuine_math": """
+            D2D1SinCos D2D1Tan D2D1Vec3Length
+        """,
+        "matrix_algebra_roundtrip_genuine": """
+            D2D1InvertMatrix D2D1IsMatrixInvertible D2D1MakeRotateMatrix D2D1MakeSkewMatrix
+        """,
+        "color_conversion_and_factory_genuine": """
+            D2D1ConvertColorSpace D2D1CreateFactory
+        """,
+    },
+
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
