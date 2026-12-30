@@ -216,10 +216,7 @@ impl Samples for DenseSamples {
     }
 }
 
-/// the pixels the aliased rasterizer sets: those whose centers are inside, and (MEASURED:
-/// dropout control) one pixel beside each scan line span between two crossings that holds no
-/// center, chosen by the glyph's box
-pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collections::BTreeSet<(i64, i64)>> {
+fn sample_bounds(r: &[Bounds]) -> Bounds {
     let (mut y0, mut y1, mut x0, mut x1) = (i64::MAX, i64::MIN, i64::MAX, i64::MIN);
     for q in r {
         x0 = x0.min(q.0.div_euclid(64) - 1);
@@ -227,6 +224,14 @@ pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collect
         y0 = y0.min(q.1.div_euclid(64) - 1);
         y1 = y1.max(q.3.div_euclid(64) + 1);
     }
+    (x0, y0, x1, y1)
+}
+
+/// the pixels the aliased rasterizer sets: those whose centers are inside, and (MEASURED:
+/// dropout control) one pixel beside each scan line span between two crossings that holds no
+/// center, chosen by the glyph's box
+pub fn aliased(r: &[(i64, i64, i64, i64)], dropout: Dropout) -> Res<std::collections::BTreeSet<(i64, i64)>> {
+    let (x0, y0, x1, y1) = sample_bounds(r);
     if let Some(mut dense) = DenseSamples::new(r, x0, y0, x1, y1) {
         scan(r, dropout, (x0, y0, x1, y1), &mut dense);
         return Ok(dense.finish());
@@ -402,7 +407,24 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
         }
     };
     let dropout = Dropout::at(em);
-    for r in rects(p, em, g, scale, x4, y4, run) {
+    let cleartype = matches!(mode, Mode::ClearType | Mode::CtNatural | Mode::CtGdi | Mode::CtGdiNatural);
+    let glyphs = rects(p, em, g, scale, x4, y4, run);
+    // A single dense glyph already has its unique sample membership. Count it
+    // directly, instead of materializing every point in a second tree.
+    if cleartype && let [r] = glyphs.as_slice()
+        && let Some(val) = dense_ct_values(r, dropout, g)
+    {
+        let on = if dropout == Dropout::Off {
+            Some(match dense_ct_values(r, Dropout::On, g) {
+                Some(values) => values,
+                None => values(&aliased(r, Dropout::On)?, g, true),
+            })
+        } else {
+            None
+        };
+        return texture_rows(&val, on.as_ref(), true, x4, y4);
+    }
+    for r in glyphs {
         // The first nonempty set already owns all its ordered samples.
         // Do not insert the same points into a second empty tree.
         let samples = aliased(&r, dropout)?;
@@ -420,7 +442,6 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
             }
         }
     }
-    let cleartype = matches!(mode, Mode::ClearType | Mode::CtNatural | Mode::CtGdi | Mode::CtGdiNatural);
     texture(&lit, (dropout == Dropout::Off).then_some(&on), g, cleartype, x4, y4)
 }
 
@@ -444,7 +465,11 @@ fn texture(lit: &std::collections::BTreeSet<(i64, i64)>, on: Option<&std::collec
     // At sizes with dropout enabled, the texture itself is the bounds
     // raster, and the same sample conversion applies to both.
     let bounds = on.map(|set| values(set, g, cleartype));
-    let bound = bounds.as_ref().unwrap_or(&val);
+    texture_rows(&val, bounds.as_ref(), cleartype, x4, y4)
+}
+
+fn texture_rows(val: &std::collections::BTreeMap<Point, i64>, on: Option<&std::collections::BTreeMap<Point, i64>>, cleartype: bool, x4: i64, y4: i64) -> Res<Vec<String>> {
+    let bound = on.unwrap_or(val);
     let bpp = if cleartype { 3 } else { 1 };
     let mut out = Vec::new();
     let xs = bound.keys().map(|k| k.0.div_euclid(bpp));
@@ -465,6 +490,66 @@ fn texture(lit: &std::collections::BTreeSet<(i64, i64)>, on: Option<&std::collec
         }
     }
     Ok(out)
+}
+
+/// Count a bounded dense single glyph without first building an ordered set
+/// of every lit sample. A spilled point or a failed counter allocation uses
+/// the old materialized path, preserving all already drawn dropout points.
+fn dense_ct_values(r: &[Bounds], dropout: Dropout, g: Grid) -> Option<std::collections::BTreeMap<Point, i64>> {
+    let bounds = sample_bounds(r);
+    let mut dense = DenseSamples::new(r, bounds.0, bounds.1, bounds.2, bounds.3)?;
+    scan(r, dropout, bounds, &mut dense);
+    Some(ct_counts(&dense, g).unwrap_or_else(|| values(&dense.finish(), g, true)))
+}
+
+fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<std::collections::BTreeMap<Point, i64>> {
+    if !dense.spill.is_empty() { return None; }
+    let weights: &[i64] = match g.ny {
+        1 => &[36],
+        5 => &[4, 9, 10, 9, 4],
+        _ => return None,
+    };
+    // Two horizontal samples per subpixel, plus one subpixel for the filter
+    // on each side. All divisions are Euclidean, including negative origins.
+    let sx0 = dense.x0.div_euclid(2).checked_sub(1)?;
+    let sx1 = dense.x1.div_euclid(2).checked_add(1)?;
+    let py0 = dense.y0.div_euclid(g.ny);
+    let py1 = dense.y1.div_euclid(g.ny);
+    let cols = usize::try_from(sx1.checked_sub(sx0)?.checked_add(1)?).ok()?;
+    let rows = usize::try_from(py1.checked_sub(py0)?.checked_add(1)?).ok()?;
+    let len = cols.checked_mul(rows)?;
+    if len > 262_144 { return None; }
+    let mut counts = Vec::new();
+    counts.try_reserve_exact(len).ok()?;
+    counts.resize(len, 0i64);
+    // First sum the unique lit samples belonging to each subpixel. The
+    // original scatter adds each such weight to this and its two neighbors;
+    // summing the three completed counters is the same integer expression.
+    for (x, column) in (dense.x0..=dense.x1).zip(dense.cells.chunks_exact(dense.height)) {
+        let s = usize::try_from(x.div_euclid(2).checked_sub(sx0)?).ok()?;
+        let at = s.checked_mul(rows)?;
+        for (y, &lit) in (dense.y0..=dense.y1).zip(column) {
+            if lit {
+                let py = usize::try_from(y.div_euclid(g.ny).checked_sub(py0)?).ok()?;
+                let w = *weights.get(usize::try_from(y.rem_euclid(g.ny)).ok()?)?;
+                // Each central counter has at most 2*36 weight.
+                *counts.get_mut(at.checked_add(py)?)? += w;
+            }
+        }
+    }
+    let mut val = std::collections::BTreeMap::new();
+    for (i, &v) in counts.iter().enumerate() {
+        let left = i.checked_sub(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
+        let right = i.checked_add(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
+        let total = left + v + right;
+        let value = (2 * 255 * total + 216).div_euclid(432);
+        if value != 0 {
+            let x = sx0.checked_add(i64::try_from(i / rows).ok()?)?;
+            let y = py0.checked_add(i64::try_from(i % rows).ok()?)?;
+            val.insert((x, y), value);
+        }
+    }
+    Some(val)
 }
 
 /// each pixel's (or ClearType subpixel's) nonzero value, of the samples lit
@@ -607,6 +692,49 @@ pub fn black_box(p: &Parsed, ppem: i64, gid: u16, nx: i64, ny: i64) -> Res<Optio
 #[cfg(test)]
 mod black_box_tests {
     use super::*;
+
+    #[test]
+    fn dense_cleartype_counts_match_materialized_sample_scatter() {
+        // Every mask of a 2x5 subpixel, or of the six 1-row filter samples,
+        // at both positive and negative offsets; exercise rounding and edges.
+        let check = |dense: DenseSamples, grid: Grid| {
+            let actual = ct_counts(&dense, grid);
+            let expected = values(&dense.finish(), grid, true);
+            assert_eq!(actual, Some(expected));
+        };
+        for (ny, width, height) in [(1, 6usize, 1usize), (5, 2, 5)] {
+            let grid = Grid { nx: 6, ny, qx: 6, qy: ny };
+            for x0 in -5i64..=5 {
+                for y0 in -2i64..=2 {
+                    for mask in 0..(1usize << (width * height)) {
+                        check(DenseSamples {
+                            x0, y0,
+                            x1: x0 + i64::try_from(width).unwrap() - 1,
+                            y1: y0 + i64::try_from(height).unwrap() - 1,
+                            height,
+                            cells: (0..width * height).map(|i| mask & (1 << i) != 0).collect(),
+                            spill: Default::default(),
+                        }, grid);
+                    }
+                }
+            }
+        }
+        let grid = Grid { nx: 6, ny: 5, qx: 6, qy: 5 };
+        check(DenseSamples {
+            x0: -3, y0: -3, x1: 2, y1: 1, height: 5,
+            cells: vec![true; 30], spill: Default::default(),
+        }, grid);
+        let spilled = DenseSamples {
+            x0: -3, y0: -3, x1: 2, y1: 1, height: 5,
+            cells: vec![true; 30], spill: std::collections::BTreeSet::from([(100, 100)]),
+        };
+        assert_eq!(ct_counts(&spilled, grid), None);
+        let oversized = DenseSamples {
+            x0: 0, y0: 0, x1: 0, y1: 262_143, height: 262_144,
+            cells: vec![false; 262_144], spill: Default::default(),
+        };
+        assert_eq!(ct_counts(&oversized, Grid { nx: 6, ny: 1, qx: 6, qy: 1 }), None);
+    }
 
     fn check(r: &[Bounds]) {
         assert!(bounds_supported(r));
