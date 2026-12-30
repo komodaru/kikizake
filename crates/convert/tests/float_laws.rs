@@ -258,7 +258,11 @@ fn integer_magnitude(bits: u32) -> Option<u64> {
 }
 
 fn int_reference(bits: u32, n: u32) -> (u64, u64) {
-    let Some(mag) = integer_magnitude(bits) else { return (0, 0); };
+    int_reference_from_magnitude(bits, integer_magnitude(bits), n)
+}
+
+fn int_reference_from_magnitude(bits: u32, mag: Option<u64>, n: u32) -> (u64, u64) {
+    let Some(mag) = mag else { return (0, 0); };
     let mask = (1u64 << n) - 1;
     let half = 1u64 << (n - 1);
     if bits >> 31 == 1 {
@@ -266,6 +270,13 @@ fn int_reference(bits: u32, n: u32) -> (u64, u64) {
     } else {
         (mag.min(mask), mag.min(half - 1))
     }
+}
+fn check_int_law(v: u32) -> bool {
+    let c = f32::from_bits(v);
+    let mag = integer_magnitude(v);
+    ((to_int(c, 8, false), to_int(c, 8, true)) == int_reference_from_magnitude(v, mag, 8))
+    & ((to_int(c, 16, false), to_int(c, 16, true)) == int_reference_from_magnitude(v, mag, 16))
+    & ((to_int(c, 32, false), to_int(c, 32, true)) == int_reference_from_magnitude(v, mag, 32))
 }
 
 #[test]
@@ -298,11 +309,14 @@ fn integer_bit_reference_matches_widened_truncation() {
 /// D3D12.CLEAR.INT: for every float: NaN 0, truncated toward zero and clamped to the channel's range
 #[test]
 fn ints_truncate_and_clamp_for_every_float() {
-    for n in [8u32, 16, 32] {
-        assert_eq!(all_u32(|v| {
+    // All three widths still check every input, with both signednesses.
+    // Share only the independent magnitude decode and the traversal.
+    if let Some(v) = all_u32(check_int_law) {
+        for n in [8, 16, 32] {
             let c = f32::from_bits(v);
-            (to_int(c, n, false), to_int(c, n, true)) == int_reference(v, n)
-        }), None, "n {n}");
+            assert_eq!((to_int(c, n, false), to_int(c, n, true)), int_reference(v, n), "bits {v:08x} n {n}");
+        }
+        panic!("fused law predicate disagrees at {v:08x}");
     }
 }
 
