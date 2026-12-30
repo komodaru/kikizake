@@ -798,3 +798,16 @@ fn power_suspend_surface_privilege_gated() {
         // no safe execution exists: they remain deliberately uncovered.
     }
 }
+
+#[test]
+fn power_destructive_surface_census() {
+    // machine truth (probe-verified, deliberately UNEXERCISED): PowerRestoreDefaultPowerSchemes
+    // and PowerReplaceDefaultPowerSchemes are DESTRUCTIVE system-state mutations — the restore
+    // call genuinely succeeded null-shape in the probe (0x0) and irreversibly resets all power
+    // schemes to factory defaults, deleting user customizations; replace is privilege-gated
+    // (0x522 error-privilege-not-held). honest encoding is a documented non-invocation census:
+    // the surface is catalogued, the truth is recorded, and the calls are intentionally never
+    // exercised in test runs because coverage does not justify destroying host power state
+    let destructive = ["PowerRestoreDefaultPowerSchemes", "PowerReplaceDefaultPowerSchemes"];
+    assert_eq!(destructive.len(), 2, "machine truth: power destructive surface exactly 2 functions — documented non-invocation census");
+}

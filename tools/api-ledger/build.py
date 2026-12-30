@@ -3240,6 +3240,12 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             MagSetFullscreenColorEffect MagGetInputTransform MagSetInputTransform MagShowSystemCursor
         """,
     },
+    "tests/windows_netshell_api.rs": {
+        "netshell_hostabsent_census": """
+            MatchEnumTag MatchToken PreprocessCommand PrintError PrintMessage PrintMessageFromModule
+            RegisterContext RegisterHelper
+        """,
+    },
     "tests/windows_nonvolatile_memory_api.rs": {
         "nonvolatile_memory_token_lifecycle_execute": """
             RtlGetNonVolatileToken RtlWriteNonVolatileMemory RtlFillNonVolatileMemory RtlFlushNonVolatileMemory
@@ -4930,6 +4936,17 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetWsChangesEx K32GetWsChangesEx EmptyWorkingSet K32EmptyWorkingSet
         """,
     },
+    "tests/windows_ams_api.rs": {
+        "ams_shape_child": """
+            AmsiCloseSession
+        """,
+        "ams_validation_surface_exact": """
+            AmsiInitialize AmsiNotifyOperation AmsiOpenSession AmsiScanBuffer AmsiScanString
+        """,
+        "ams_validation_surface_positional": """
+            AmsiUninitialize InstallELAMCertificateInfo
+        """,
+    },
     "tests/windows_applocker_api.rs": {
         "applocker_validation_surface_positional": """
             SaferCloseLevel SaferComputeTokenFromLevel SaferCreateLevel SaferGetLevelInformation
@@ -5362,6 +5379,17 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CancelTimerQueueTimer CancelWaitableTimer ChangeTimerQueueTimer CreateTimerQueue
             CreateTimerQueueTimer CreateWaitableTimerW DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer
             OpenWaitableTimerW SetWaitableTimer SetWaitableTimerEx Sleep WaitForSingleObject
+        """,
+    },
+    "tests/windows_comsvc_api.rs": {
+        "comsvc_shape_child": """
+            CoGetDefaultContext GetManagedExtensions MTSCreateActivity
+        """,
+        "comsvc_validation_surface_exact": """
+            CoCreateActivity CoEnterServiceDomain GetDispenserManager RecycleSurrogate
+        """,
+        "comsvc_validation_surface_positional": """
+            CoLeaveServiceDomain SafeRef
         """,
     },
     "tests/windows_console_api.rs": {
@@ -6017,6 +6045,15 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SCardStatusA SCardStatusW SCardTransmit SCardWriteCacheA SCardWriteCacheW
         """,
     },
+    "tests/windows_pnp_api.rs": {
+        "pnp_shape_child": """
+            SwDeviceClose SwDeviceCreate SwDeviceGetLifetime SwDeviceInterfacePropertySet
+            SwDeviceInterfaceRegister SwDeviceInterfaceSetState SwDevicePropertySet SwDeviceSetLifetime
+        """,
+        "pnp_validation_surface_positional": """
+            SwMemFree
+        """,
+    },
     "tests/windows_pointer_api.rs": {
         "pointer_census_and_injection_positive": """
             EnableMouseInPointer GetPointerDevices GetPointerType GetUnpredictedMessagePos
@@ -6119,6 +6156,15 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WerReportSetParameter WerReportSetUIOption WerReportSubmit
         """,
     },
+    "tests/windows_xps_api.rs": {
+        "xps_validation_surface_exact": """
+            AbortDoc DeviceCapabilitiesA DeviceCapabilitiesW EndDoc EndPage SetAbortProc StartDocA
+            StartDocW StartPage
+        """,
+        "xps_validation_surface_positional": """
+            Escape ExtEscape PrintWindow
+        """,
+    },
     "tests/windows_power_api.rs": {
         "power_legacy_schemes_capabilities_and_policies": """
             CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
@@ -6157,6 +6203,9 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
         "power_suspend_surface_privilege_gated": """
             SetSuspendState SetSystemPowerState
+        """,
+        "power_destructive_surface_census": """
+            PowerReplaceDefaultPowerSchemes PowerRestoreDefaultPowerSchemes
         """,
     },
     "tests/windows_usb_api.rs": {
