@@ -6165,6 +6165,139 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             Escape ExtEscape PrintWindow
         """,
     },
+    "tests/windows_wsl_api.rs": {
+        "wsl_validation_surface_exact": """
+            WslConfigureDistribution WslGetDistributionConfiguration WslLaunch WslLaunchInteractive
+            WslRegisterDistribution WslUnregisterDistribution
+        """,
+        "wsl_validation_surface_positional": """
+            WslIsDistributionRegistered
+        """,
+    },
+    "tests/windows_fh_api.rs": {
+        "fh_shape_child": """
+            FhServiceOpenPipe
+        """,
+        "fh_validation_surface_exact": """
+            FhServiceBlockBackup FhServiceClosePipe FhServiceReloadConfiguration FhServiceStartBackup
+            FhServiceStopBackup FhServiceUnblockBackup
+        """,
+    },
+    "tests/windows_wsc_api.rs": {
+        "wsc_validation_surface_exact": """
+            WscGetAntiMalwareUri WscGetSecurityProviderHealth WscQueryAntiMalwareUri
+            WscRegisterForChanges WscUnRegisterChanges
+        """,
+        "wsc_validation_surface_positional": """
+            WscRegisterForUserNotifications
+        """,
+    },
+    "tests/windows_imapi_api.rs": {
+        "imapi_shape_child": """
+            SetAttribIMsgOnIStg
+        """,
+        "imapi_validation_surface_exact": """
+            GetAttribIMsgOnIStg OpenIMsgOnIStg OpenIMsgSession
+        """,
+        "imapi_validation_surface_positional": """
+            CloseIMsgSession MapStorageSCode
+        """,
+    },
+    "tests/windows_dbgext_api.rs": {
+        "dbgext_shape_child": """
+            CreateDataModelManager DebugCreate DebugCreateEx
+        """,
+        "dbgext_validation_surface_exact": """
+            DebugConnect DebugConnectWide
+        """,
+    },
+    "tests/windows_ual_api.rs": {
+        "ual_hostabsent_census": """
+            UalInstrument UalRegisterProduct UalStart UalStop
+        """,
+    },
+    "tests/windows_iis_api.rs": {
+        "iis_hostabsent_census": """
+            GetExtensionVersion GetFilterVersion HttpExtensionProc HttpFilterProc
+        """,
+    },
+    "tests/windows_dtc_api.rs": {
+        "dtc_validation_surface_exact": """
+            DtcGetTransactionManager DtcGetTransactionManagerC DtcGetTransactionManagerExA
+            DtcGetTransactionManagerExW
+        """,
+    },
+    "tests/windows_offfiles_api.rs": {
+        "offfiles_validation_surface_exact": """
+            OfflineFilesEnable OfflineFilesStart
+        """,
+        "offfiles_validation_surface_positional": """
+            OfflineFilesQueryStatus OfflineFilesQueryStatusEx
+        """,
+    },
+    "tests/windows_idxsrv_api.rs": {
+        "idxsrv_validation_surface_exact": """
+            BindIFilterFromStorage BindIFilterFromStream LoadIFilter LoadIFilterEx
+        """,
+    },
+    "tests/windows_tsf_api.rs": {
+        "tsf_validation_surface_positional": """
+            DoMsCtfMonitor InitLocalMsCtfMonitor UninitLocalMsCtfMonitor
+        """,
+    },
+    "tests/windows_oobe_api.rs": {
+        "oobe_validation_surface_positional": """
+            OOBEComplete RegisterWaitUntilOOBECompleted UnregisterWaitUntilOOBECompleted
+        """,
+    },
+    "tests/windows_sens_api.rs": {
+        "sens_validation_surface_positional": """
+            IsDestinationReachableA IsDestinationReachableW IsNetworkAlive
+        """,
+    },
+    "tests/windows_devlic_api.rs": {
+        "devlic_shape_child": """
+            AcquireDeveloperLicense CheckDeveloperLicense
+        """,
+        "devlic_validation_surface_positional": """
+            RemoveDeveloperLicense
+        """,
+    },
+    "tests/windows_licprot_api.rs": {
+        "licprot_validation_surface_exact": """
+            RegisterLicenseKeyWithExpiration ValidateLicenseKeyProtection
+        """,
+    },
+    "tests/windows_dssec_api.rs": {
+        "dssec_validation_surface_exact": """
+            DSCreateSecurityPage DSEditSecurity
+        """,
+    },
+    "tests/windows_wnv_api.rs": {
+        "wnv_hostabsent_census": """
+            WnvOpen WnvRequestNotification
+        """,
+    },
+    "tests/windows_htmlhelp_api.rs": {
+        "htmlhelp_shape_child": """
+            HtmlHelpA HtmlHelpW
+        """,
+    },
+    "tests/windows_wmimisc_api.rs": {
+        "wmi_validation_surface_exact": """
+            MI_Application_InitializeV1
+        """,
+    },
+    "tests/windows_appverif_api.rs": {
+        "appverif_validation_surface_exact": """
+            VerifierEnumerateResource
+        """,
+    },
+    "tests/windows_pddev_api.rs": {
+        "pddev_validation_surface": """
+            DMProcessConfigXMLFiltered
+        """,
+    },
     "tests/windows_power_api.rs": {
         "power_legacy_schemes_capabilities_and_policies": """
             CanUserWritePwrScheme DeletePwrScheme EnumPwrSchemes GetActivePwrScheme GetCurrentPowerPolicies
@@ -6203,6 +6336,9 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
         "power_suspend_surface_privilege_gated": """
             SetSuspendState SetSystemPowerState
+        """,
+        "power_destructive_surface_census": """
+            PowerReplaceDefaultPowerSchemes PowerRestoreDefaultPowerSchemes
         """,
         "power_destructive_surface_census": """
             PowerReplaceDefaultPowerSchemes PowerRestoreDefaultPowerSchemes
