@@ -11,6 +11,12 @@ description = "Conformance tests for the Windows graphics APIs: cases, executabl
 members = [".", "mac", "tools/lint", "crates/convert"]
 exclude = ["tests/contract-bindings"]
 
+[features]
+# Default test builds keep all generated COM bindings. Only the explicitly audited
+# light native CI target uses --no-default-features.
+default = ["contract-bindings"]
+contract-bindings = ["win32-contract-bindings/generated"]
+
 [dependencies]
 kikizake-convert = { path = "crates/convert" }
 
@@ -19,7 +25,7 @@ proptest = "1.12"
 trybuild = "1"
 
 [target.'cfg(windows)'.dev-dependencies]
-win32-contract-bindings = { path = "tests/contract-bindings" }
+win32-contract-bindings = { path = "tests/contract-bindings", default-features = false }
 winapi = { version = "0.3.9", features = [
     "basetsd",
     "cguid",

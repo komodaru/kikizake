@@ -39,7 +39,7 @@ jobs:
           changed=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             files="$(git diff --name-only HEAD^1 HEAD)"
-            grep -qE '^(runner|cases|golden|tests)/|^\.github/workflows/test\.yml$|^\.gitattributes$|^tools/ci/native_windows\.py$' <<< "$files" || changed=false
+            grep -qE '^(runner|cases|golden|tests)/|^Cargo\.(toml|lock)$|^\.github/workflows/test\.yml$|^\.gitattributes$|^tools/ci/native_windows\.py$' <<< "$files" || changed=false
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
       - name: Read pinned Win32 API declarations
@@ -208,7 +208,7 @@ jobs:
         run: |
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
-            if git diff --quiet "$BASE_SHA" HEAD -- src/model/dwrite* src/ttf.rs src/generators/dwrite.rs runner/dwrite.c runner/main.c tests/laws_dwrite_outline.rs spec/dwrite.txt .github/workflows/test.yml; then
+            if git diff --quiet "$BASE_SHA" HEAD -- src/model/dwrite* src/ttf.rs src/generators/dwrite.rs runner/dwrite.c runner/main.c tests/laws_dwrite_outline.rs spec/dwrite.txt Cargo.toml Cargo.lock tests/contract-bindings/ .github/workflows/test.yml; then
               exit 0
             fi
           fi

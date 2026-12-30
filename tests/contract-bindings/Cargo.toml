@@ -4,10 +4,14 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
+[features]
+default = ["generated"]
+generated = ["dep:windows-core", "dep:windows-link", "dep:windows", "dep:flate2", "dep:windows-bindgen"]
+
 [dependencies]
-windows-core = "=0.61.2"
-windows-link = "=0.1.3"
-windows = { version = "0.61.3", features = [
+windows-core = { version = "=0.61.2", optional = true }
+windows-link = { version = "=0.1.3", optional = true }
+windows = { version = "0.61.3", optional = true, features = [
     "Graphics_Effects",
     "UI_Composition",
     "UI_Composition_Desktop",
@@ -160,5 +164,5 @@ windows = { version = "0.61.3", features = [
 ] }
 
 [build-dependencies]
-flate2 = "=1.1.11"
-windows-bindgen = "=0.61.1"
+flate2 = { version = "=1.1.11", optional = true }
+windows-bindgen = { version = "=0.61.1", optional = true }

@@ -8,6 +8,8 @@ import subprocess
 import sys
 
 TARGET = "x86_64-pc-windows-msvc"
+# Audited light target: uses windows-sys only, not generated contract bindings.
+LIGHT_SUITES = frozenset({"windows_foundation_api"})
 PILOT = "tests/windows_foundation_api.rs"
 CONTROL = {".github/workflows/test.yml", "tools/ci/native_windows.py",
            "tests/test_native_windows.py"}
@@ -60,7 +62,14 @@ def targets(root, paths, metadata):
                    and Path(t["src_path"]).resolve() == (root / path).resolve()]
         if len(matches) != 1 or matches[0]["name"] != Path(path).stem:
             raise ValueError(f"not a unique integration test target: {path}")
-        result[matches[0]["name"]] = (root / path).resolve()
+        name = matches[0]["name"]
+        if name in LIGHT_SUITES:
+            features = package.get("features", {})
+            if (matches[0].get("required-features")
+                    or features.get("default") != ["contract-bindings"]
+                    or features.get("contract-bindings") != ["win32-contract-bindings/generated"]):
+                raise ValueError(f"light native test has incompatible Cargo features: {name}")
+        result[name] = (root / path).resolve()
     return package["id"], result
 
 
@@ -106,8 +115,14 @@ def main():
 
 def run_suite(root, name):
     # Let Cargo retain the test cwd, runner, DLL search paths and runtime environment.
-    cmd = ["cargo", "test", "--locked", "-p", "kikizake", "--target", TARGET,
-           "--test", name, "--", "--format", "terse", "--color", "never"]
+    if not API.fullmatch(f"tests/{name}.rs"):
+        raise ValueError(f"not a native API test name: {name}")
+    light = name in LIGHT_SUITES
+    print(f"native x64 {name}: {'light' if light else 'default'} Cargo features")
+    cmd = ["cargo", "test", "--locked", "-p", "kikizake", "--target", TARGET]
+    if light:
+        cmd.append("--no-default-features")
+    cmd += ["--test", name, "--", "--format", "terse", "--color", "never"]
     ran = subprocess.run(cmd, cwd=root, stdout=subprocess.PIPE,
                          text=True, encoding="utf-8", errors="replace")
     print(ran.stdout, end="")

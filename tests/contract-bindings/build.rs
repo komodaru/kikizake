@@ -1,10 +1,16 @@
+#[cfg(feature = "generated")]
 use std::env;
+#[cfg(feature = "generated")]
 use std::fs;
+#[cfg(feature = "generated")]
 use std::io::Read;
+#[cfg(feature = "generated")]
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "generated")]
 use flate2::read::GzDecoder;
 
+#[cfg(feature = "generated")]
 fn decompress_metadata(out_dir: &Path) -> PathBuf {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let input_dir = manifest.join("metadata");
@@ -26,6 +32,7 @@ fn decompress_metadata(out_dir: &Path) -> PathBuf {
     metadata_dir
 }
 
+#[cfg(feature = "generated")]
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=hard-filters.txt");
@@ -71,3 +78,7 @@ fn main() {
         panic!("windows-bindgen warnings: {warnings:?}");
     }
 }
+
+// The lightweight native test needs no generated COM bindings.
+#[cfg(not(feature = "generated"))]
+fn main() {}

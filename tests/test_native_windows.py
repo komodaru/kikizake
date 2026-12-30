@@ -47,21 +47,37 @@ class Selection(unittest.TestCase):
         target = {"kind": ["test"], "test": True, "name": name,
                   "src_path": str(ROOT / path)}
         package = {"id": "root", "manifest_path": str(ROOT / "Cargo.toml"),
-                   "targets": [target]}
+                   "targets": [target],
+                   "features": {"default": ["contract-bindings"],
+                                "contract-bindings": ["win32-contract-bindings/generated"]}}
         pkg, wanted = native.targets(ROOT, [path], {"packages": [package]})
         self.assertEqual(pkg, "root")
+        self.assertEqual(wanted, {name: (ROOT / path).resolve()})
+        for features in ({}, {"default": ["contract-bindings", "extra"],
+                              "contract-bindings": ["win32-contract-bindings/generated"]},
+                         {"default": ["contract-bindings"], "contract-bindings": []}):
+            with self.assertRaises(ValueError):
+                native.targets(ROOT, [path], {"packages": [{**package, "features": features}]})
+        with self.assertRaises(ValueError):
+            native.targets(ROOT, [path], {"packages": [{**package, "targets": [
+                {**target, "required-features": ["contract-bindings"]}]}]})
         with self.assertRaises(ValueError):
             native.targets(ROOT, ["tests/windows_unknown_api.rs"], {"packages": [package]})
 
     def test_cargo_runs_exact_validated_target(self):
-        name = Path(native.PILOT).stem
         receipt = "running 1 test\n.\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n"
-        with patch.object(native.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, receipt)) as run:
-            self.assertEqual(native.run_suite(ROOT, name), (1, 0))
-            run.assert_called_once_with(
-                ["cargo", "test", "--locked", "-p", "kikizake", "--target", native.TARGET,
-                 "--test", name, "--", "--format", "terse", "--color", "never"],
-                cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+        for name, flags in ((Path(native.PILOT).stem, ["--no-default-features"]),
+                            ("windows_rpc_api", []), ("windows_hard_com_contracts_api", [])):
+            with self.subTest(name=name), patch.object(
+                    native.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, receipt)) as run:
+                self.assertEqual(native.run_suite(ROOT, name), (1, 0))
+                run.assert_called_once_with(
+                    ["cargo", "test", "--locked", "-p", "kikizake", "--target", native.TARGET,
+                     *flags, "--test", name, "--", "--format", "terse", "--color", "never"],
+                    cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+        with patch.object(native.subprocess, "run") as run, self.assertRaises(ValueError):
+            native.run_suite(ROOT, "--no-default-features")
+        run.assert_not_called()
 
 
 class Receipt(unittest.TestCase):
