@@ -23,21 +23,43 @@ fn denormals_are_flushed_for_every_float() {
     }), None);
 }
 
+// Range-check the result before narrowing: the conversion to f64 is then
+// exact, and out-of-range results still fail the same reference condition.
+fn unorm_nearest_pair(v: u32) -> bool {
+    let c = f32::from_bits(v);
+    let a = std::hint::black_box(to_unorm(c, 8));
+    let b = std::hint::black_box(to_unorm(c, 16));
+    if c.is_nan() { return (a == 0) & (b == 0); }
+    if c <= 0.0 { return (a == 0) & (b == 0); }
+    if c >= 1.0 { return (a == 255) & (b == 65535); }
+    let p = f64::from(c * 255.0);
+    let q = f64::from(c * 65535.0);
+    (a <= 255 && (f64::from(a as u32) - p).abs() <= 0.5)
+    & (b <= 65535 && (f64::from(b as u32) - q).abs() <= 0.5)
+}
+
 /// D3D12.CLEAR.UNORM: for every float: NaN 0, at most 0 is 0, at least 1 is 2^n - 1, and in between
 /// the nearest of the 2^n levels to c (2^n - 1), the product taken in f32 as the measurement says
 #[test]
 fn unorm_is_the_nearest_level_for_every_float() {
-    for n in [8u32, 16] {
-        let m = ((1u64 << n) - 1) as f32;
-        assert_eq!(all_u32(|v| {
-            let c = f32::from_bits(v);
+    // Both widths check every word. Keep each production result opaque to
+    // the optimizer, even where the endpoint answer is a known constant.
+    if let Some(v) = all_u32(unorm_nearest_pair) {
+        let c = f32::from_bits(v);
+        for n in [8u32, 16] {
+            let m = ((1u64 << n) - 1) as f32;
             let r = to_unorm(c, n);
-            if c.is_nan() { return r == 0; }
-            if c <= 0.0 { return r == 0; }
-            if c >= 1.0 { return r == (1 << n) - 1; }
-            let p = f64::from(c * m);
-            (r as f64 - p).abs() <= 0.5 && r <= (1 << n) - 1
-        }), None, "n {n}");
+            let near = if c.is_nan() || c <= 0.0 {
+                r == 0
+            } else if c >= 1.0 {
+                r == (1 << n) - 1
+            } else {
+                let p = f64::from(c * m);
+                (r as f64 - p).abs() <= 0.5 && r <= (1 << n) - 1
+            };
+            assert!(near, "n {n} bits {v:08x}");
+        }
+        panic!("paired UNORM law predicate disagrees at {v:08x}");
     }
 }
 
