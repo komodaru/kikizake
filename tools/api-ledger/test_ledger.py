@@ -261,6 +261,17 @@ class Rules(unittest.TestCase):
             "PDB v1/v2 declaring-interface symbols must each resolve uniquely",
         )
 
+    def test_native_api_registry_has_no_duplicate_source_keys(self):
+        # python dict literals silently keep only the last duplicate key — a repeated
+        # "tests/x_api.rs" registration shadows every earlier group without any error
+        # (six shadowed registrations found and merged 2026-12-30). scan the text.
+        import re as re_
+        from collections import Counter
+        text = (Path(__file__).parent / "build.py").read_text(encoding="utf8")
+        keys = re_.findall(r'    "(tests/windows_[^"]+_api\.rs)": \{', text)
+        dupes = sorted(k for k, n in Counter(keys).items() if n > 1)
+        self.assertEqual(dupes, [], "shadowed native api registrations — merge the duplicate source keys")
+
     def test_api_test_presence_integrity_and_counts(self):
         with (build.ROOT / "target" / "win32.tsv").open(encoding="utf8") as f:
             cat = Catalog(f)

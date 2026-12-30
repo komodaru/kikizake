@@ -318,99 +318,6 @@ NATIVE_API_TESTS = {
             CreateActCtxA CreateActCtxW GetDeltaInfoA GetDeltaInfoB GetDeltaInfoW
         """,
         "ais_validation_surface_exact": """
-            CreateDeltaA CreateDeltaB CreateDeltaW MsiAdvertiseProductA MsiAdvertiseProductExA
-            MsiAdvertiseProductExW MsiAdvertiseProductW MsiAdvertiseScriptA MsiAdvertiseScriptW
-            MsiApplyMultiplePatchesA MsiApplyMultiplePatchesW MsiApplyPatchA MsiApplyPatchW
-            MsiBeginTransactionA MsiBeginTransactionW MsiCollectUserInfoA MsiCollectUserInfoW
-            MsiConfigureFeatureA MsiConfigureFeatureW MsiConfigureProductA MsiConfigureProductExA
-            MsiConfigureProductExW MsiConfigureProductW MsiCreateTransformSummaryInfoA
-            MsiCreateTransformSummaryInfoW MsiDatabaseApplyTransformA MsiDatabaseApplyTransformW
-            MsiDatabaseCommit MsiDatabaseExportA MsiDatabaseExportW MsiDatabaseGenerateTransformA
-            MsiDatabaseGenerateTransformW MsiDatabaseGetPrimaryKeysA MsiDatabaseGetPrimaryKeysW
-            MsiDatabaseImportA MsiDatabaseImportW MsiDatabaseIsTablePersistentA
-            MsiDatabaseIsTablePersistentW MsiDatabaseMergeA MsiDatabaseMergeW MsiDatabaseOpenViewA
-            MsiDatabaseOpenViewW MsiDetermineApplicablePatchesA MsiDetermineApplicablePatchesW
-            MsiDeterminePatchSequenceA MsiDeterminePatchSequenceW MsiDoActionA MsiDoActionW
-            MsiEnableUIPreview MsiEndTransaction MsiEnumClientsA MsiEnumClientsExA MsiEnumClientsExW
-            MsiEnumClientsW MsiEnumComponentCostsA MsiEnumComponentCostsW MsiEnumComponentQualifiersA
-            MsiEnumComponentQualifiersW MsiEnumComponentsA MsiEnumComponentsExA MsiEnumComponentsExW
-            MsiEnumComponentsW MsiEnumFeaturesA MsiEnumFeaturesW MsiEnumPatchesA MsiEnumPatchesExA
-            MsiEnumPatchesExW MsiEnumPatchesW MsiEnumProductsA MsiEnumProductsExA MsiEnumProductsExW
-            MsiEnumProductsW MsiEnumRelatedProductsA MsiEnumRelatedProductsW MsiEvaluateConditionA
-            MsiEvaluateConditionW MsiExtractPatchXMLDataA MsiExtractPatchXMLDataW MsiFormatRecordA
-            MsiFormatRecordW MsiGetComponentPathA MsiGetComponentPathExA MsiGetComponentPathExW
-            MsiGetComponentPathW MsiGetComponentStateA MsiGetComponentStateW MsiGetDatabaseState
-            MsiGetFeatureCostA MsiGetFeatureCostW MsiGetFeatureInfoA MsiGetFeatureInfoW
-            MsiGetFeatureStateA MsiGetFeatureStateW MsiGetFeatureUsageA MsiGetFeatureUsageW
-            MsiGetFeatureValidStatesA MsiGetFeatureValidStatesW MsiGetFileHashA MsiGetFileHashW
-            MsiGetFileSignatureInformationA MsiGetFileSignatureInformationW MsiGetFileVersionA
-            MsiGetFileVersionW MsiGetLanguage MsiGetPatchInfoA MsiGetPatchInfoExA MsiGetPatchInfoExW
-            MsiGetPatchInfoW MsiGetProductCodeA MsiGetProductCodeW MsiGetProductInfoA
-            MsiGetProductInfoExA MsiGetProductInfoExW MsiGetProductInfoFromScriptA
-            MsiGetProductInfoFromScriptW MsiGetProductInfoW MsiGetProductPropertyA
-            MsiGetProductPropertyW MsiGetPropertyA MsiGetPropertyW MsiGetShortcutTargetA
-            MsiGetShortcutTargetW MsiGetSourcePathA MsiGetSourcePathW MsiGetSummaryInformationA
-            MsiGetSummaryInformationW MsiGetTargetPathA MsiGetTargetPathW MsiGetUserInfoA
-            MsiGetUserInfoW MsiInstallMissingComponentA MsiInstallMissingComponentW
-            MsiInstallMissingFileA MsiInstallMissingFileW MsiInstallProductA MsiInstallProductW
-            MsiIsProductElevatedA MsiIsProductElevatedW MsiJoinTransaction MsiLocateComponentA
-            MsiLocateComponentW MsiNotifySidChangeA MsiNotifySidChangeW MsiOpenDatabaseA
-            MsiOpenDatabaseW MsiOpenPackageA MsiOpenPackageExA MsiOpenPackageExW MsiOpenPackageW
-            MsiOpenProductA MsiOpenProductW MsiPreviewBillboardA MsiPreviewBillboardW MsiPreviewDialogA
-            MsiPreviewDialogW MsiProcessAdvertiseScriptA MsiProcessAdvertiseScriptW MsiProcessMessage
-            MsiProvideAssemblyA MsiProvideAssemblyW MsiProvideComponentA MsiProvideComponentW
-            MsiProvideQualifiedComponentA MsiProvideQualifiedComponentExA
-            MsiProvideQualifiedComponentExW MsiProvideQualifiedComponentW MsiQueryComponentStateA
-            MsiQueryComponentStateW MsiQueryFeatureStateA MsiQueryFeatureStateExA
-            MsiQueryFeatureStateExW MsiQueryFeatureStateW MsiQueryProductStateA MsiQueryProductStateW
-            MsiRecordClearData MsiRecordGetFieldCount MsiRecordGetInteger MsiRecordGetStringW
-            MsiRecordReadStream MsiRecordSetInteger MsiRecordSetStreamA MsiRecordSetStreamW
-            MsiRecordSetStringW MsiReinstallFeatureA MsiReinstallFeatureW MsiReinstallProductA
-            MsiReinstallProductW MsiRemovePatchesA MsiRemovePatchesW MsiSequenceA MsiSequenceW
-            MsiSetComponentStateA MsiSetComponentStateW MsiSetFeatureAttributesA
-            MsiSetFeatureAttributesW MsiSetFeatureStateA MsiSetFeatureStateW MsiSetInstallLevel
-            MsiSetMode MsiSetPropertyA MsiSetPropertyW MsiSetTargetPathA MsiSetTargetPathW
-            MsiSourceListAddMediaDiskA MsiSourceListAddMediaDiskW MsiSourceListAddSourceA
-            MsiSourceListAddSourceExA MsiSourceListAddSourceExW MsiSourceListAddSourceW
-            MsiSourceListClearAllA MsiSourceListClearAllExA MsiSourceListClearAllExW
-            MsiSourceListClearAllW MsiSourceListClearMediaDiskA MsiSourceListClearMediaDiskW
-            MsiSourceListClearSourceA MsiSourceListClearSourceW MsiSourceListEnumMediaDisksA
-            MsiSourceListEnumMediaDisksW MsiSourceListEnumSourcesA MsiSourceListEnumSourcesW
-            MsiSourceListForceResolutionA MsiSourceListForceResolutionExA
-            MsiSourceListForceResolutionExW MsiSourceListForceResolutionW MsiSourceListGetInfoA
-            MsiSourceListGetInfoW MsiSourceListSetInfoA MsiSourceListSetInfoW MsiSummaryInfoGetPropertyA
-            MsiSummaryInfoGetPropertyCount MsiSummaryInfoGetPropertyW MsiSummaryInfoPersist
-            MsiSummaryInfoSetPropertyA MsiSummaryInfoSetPropertyW MsiUseFeatureA MsiUseFeatureExA
-            MsiUseFeatureExW MsiUseFeatureW MsiVerifyDiskSpace MsiVerifyPackageA MsiVerifyPackageW
-            MsiViewClose MsiViewExecute MsiViewFetch MsiViewGetColumnInfo MsiViewGetErrorA
-            MsiViewGetErrorW MsiViewModify
-        """,
-        "ais_validation_surface_positional": """
-            AddRefActCtx ApplyDeltaGetReverseB ApplyDeltaProvidedB ApplyDeltaW ApplyPatchToFileA
-            ApplyPatchToFileByBuffers ApplyPatchToFileByHandles ApplyPatchToFileByHandlesEx
-            ApplyPatchToFileExA ApplyPatchToFileExW ApplyPatchToFileW CreatePatchFileA
-            CreatePatchFileByHandles CreatePatchFileByHandlesEx CreatePatchFileExA CreatePatchFileExW
-            CreatePatchFileW DeltaNormalizeProvidedB ExtractPatchHeaderToFileA
-            ExtractPatchHeaderToFileByHandles ExtractPatchHeaderToFileW FindActCtxSectionGuid
-            FindActCtxSectionStringA FindActCtxSectionStringW GetCurrentActCtx GetDeltaSignatureA
-            GetDeltaSignatureB GetDeltaSignatureW GetFilePatchSignatureA GetFilePatchSignatureByBuffer
-            GetFilePatchSignatureByHandle GetFilePatchSignatureW MsiCloseAllHandles MsiEnableLogA
-            MsiEnableLogW MsiGetActiveDatabase MsiGetLastErrorRecord MsiGetMode MsiGetPatchFileListA
-            MsiGetPatchFileListW MsiRecordDataSize MsiRecordIsNull MsiSetExternalUIA
-            MsiSetExternalUIRecord MsiSetExternalUIW MsiSetInternalUI NormalizeFileForPatchSignature
-            QueryActCtxSettingsW QueryActCtxW ReleaseActCtx SfcGetNextProtectedFile SfcIsFileProtected
-            SfcIsKeyProtected SfpVerifyFile TestApplyPatchToFileA TestApplyPatchToFileByBuffers
-            TestApplyPatchToFileByHandles TestApplyPatchToFileW ZombifyActCtx
-        """,
-    },
-    "tests/windows_ais_api.rs": {
-        "ais_record_lifecycle_positive": """
-            MsiCloseHandle MsiCreateRecord MsiRecordGetStringA MsiRecordSetStringA
-        """,
-        "ais_shape_child": """
-            CreateActCtxA CreateActCtxW GetDeltaInfoA GetDeltaInfoB GetDeltaInfoW
-        """,
-        "ais_validation_surface_exact": """
             ActivateActCtx ApplyDeltaA ApplyDeltaB CreateDeltaA CreateDeltaB CreateDeltaW
             DeactivateActCtx DeltaFree MsiAdvertiseProductA MsiAdvertiseProductExA
             MsiAdvertiseProductExW MsiAdvertiseProductW MsiAdvertiseScriptA MsiAdvertiseScriptW
@@ -3042,6 +2949,9 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
     "tests/windows_mapi_api.rs": {
+        "mapi_free_buffer_execute": """
+            MAPIFreeBuffer
+        """,
         "mapi_shape_child": """
             ChangeIdleRoutine CreateIProp EnableIdleRoutine FPropCompareProp FPropContainsProp
             FPropExists HrAddColumns HrAddColumnsEx HrGetOneProp HrSetOneProp LPropCompareProp
@@ -3692,11 +3602,6 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
         "restore_point_valid_struct_failure_path_execute": """
             SRSetRestorePointW
-        """,
-    },
-    "tests/windows_mapi_api.rs": {
-        "mapi_free_buffer_execute": """
-            MAPIFreeBuffer
         """,
     },
     "tests/windows_p2p_api.rs": {
@@ -8780,51 +8685,22 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
     "tests/windows_d3d11_uav_clear_api.rs": {
-        "d3d11_warp_texture2d_uav_float_and_uint_clear": """
-            D3D11CreateDevice ID3D11Device_CreateTexture2D
-            ID3D11Device_CreateUnorderedAccessView
-            ID3D11DeviceContext_ClearUnorderedAccessViewFloat
-            ID3D11DeviceContext_ClearUnorderedAccessViewUint
-            ID3D11DeviceContext_Flush IUnknown_Release
-        """,
         "d3d11_warp_copy_structure_count_from_append_uav": """
-            D3D11CreateDevice ID3D11Device_CreateBuffer
-            ID3D11Device_CreateUnorderedAccessView
-            ID3D11DeviceContext_CSSetUnorderedAccessViews
-            ID3D11DeviceContext_CopyStructureCount
-            ID3D11DeviceContext_Flush IUnknown_Release
+            D3D11CreateDevice ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CopyStructureCount ID3D11DeviceContext_Flush ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView IUnknown_Release
+        """,
+        "d3d11_warp_texture2d_uav_float_and_uint_clear": """
+            D3D11CreateDevice ID3D11DeviceContext_ClearUnorderedAccessViewFloat
+            ID3D11DeviceContext_ClearUnorderedAccessViewUint ID3D11DeviceContext_Flush
+            ID3D11Device_CreateTexture2D ID3D11Device_CreateUnorderedAccessView IUnknown_Release
         """,
     },
     "tests/windows_d3d11_query_api.rs": {
         "d3d11_warp_occlusion_query_begin_end_completes": """
-            D3D11CreateDevice ID3D11Device_CreateQuery
-            ID3D11DeviceContext_Begin ID3D11DeviceContext_End
-            ID3D11DeviceContext_Flush
-            ID3D11DeviceContext_GetData IUnknown_Release
-        """,
-    },
-    "tests/windows_d3d11_uav_clear_api.rs": {
-        "d3d11_warp_texture2d_uav_float_and_uint_clear": """
-            D3D11CreateDevice ID3D11Device_CreateTexture2D
-            ID3D11Device_CreateUnorderedAccessView
-            ID3D11DeviceContext_ClearUnorderedAccessViewFloat
-            ID3D11DeviceContext_ClearUnorderedAccessViewUint
-            ID3D11DeviceContext_Flush IUnknown_Release
-        """,
-        "d3d11_warp_copy_structure_count_from_append_uav": """
-            D3D11CreateDevice ID3D11Device_CreateBuffer
-            ID3D11Device_CreateUnorderedAccessView
-            ID3D11DeviceContext_CSSetUnorderedAccessViews
-            ID3D11DeviceContext_CopyStructureCount
-            ID3D11DeviceContext_Flush IUnknown_Release
-        """,
-    },
-    "tests/windows_d3d11_query_api.rs": {
-        "d3d11_warp_occlusion_query_begin_end_completes": """
-            D3D11CreateDevice ID3D11Device_CreateQuery
-            ID3D11DeviceContext_Begin ID3D11DeviceContext_End
-            ID3D11DeviceContext_Flush
-            ID3D11DeviceContext_GetData IUnknown_Release
+            D3D11CreateDevice ID3D11DeviceContext_Begin ID3D11DeviceContext_End
+            ID3D11DeviceContext_Flush ID3D11DeviceContext_GetData ID3D11Device_CreateQuery
+            IUnknown_Release
         """,
     },
     "tests/windows_d3d11_command_list_api.rs": {
@@ -9417,27 +9293,18 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
     },
     "tests/windows_d3d12_query_api.rs": {
         "d3d12_warp_occlusion_query_heap_discard_and_recording": """
-            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
-            ID3D12Device_CheckFeatureSupport
-            ID3D12Device_CreateQueryHeap ID3D12Device_CreateFence
-            ID3D12Device_CreateCommittedResource
-            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
-            ID3D12Device_CreateReservedResource
-            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
-            ID3D12CommandQueue_UpdateTileMappings
-            ID3D12CommandQueue_CopyTileMappings
-            ID3D12CommandQueue_GetTimestampFrequency
-            ID3D12CommandQueue_GetClockCalibration
-            ID3D12CommandQueue_Wait
-            ID3D12CommandQueue_SetMarker
-            ID3D12CommandQueue_BeginEvent ID3D12CommandQueue_EndEvent
-            ID3D12GraphicsCommandList_BeginQuery
-            ID3D12GraphicsCommandList_EndQuery
-            ID3D12GraphicsCommandList_ResolveQueryData
-            ID3D12GraphicsCommandList_ResolveSubresource
-            ID3D12GraphicsCommandList_DiscardResource
-            ID3D12GraphicsCommandList_CopyTiles
-            ID3D12GraphicsCommandList_Close IUnknown_Release
+            CreateDXGIFactory1 D3D12CreateDevice ID3D12CommandQueue_BeginEvent
+            ID3D12CommandQueue_CopyTileMappings ID3D12CommandQueue_EndEvent
+            ID3D12CommandQueue_GetClockCalibration ID3D12CommandQueue_GetTimestampFrequency
+            ID3D12CommandQueue_SetMarker ID3D12CommandQueue_UpdateTileMappings ID3D12CommandQueue_Wait
+            ID3D12Device_CheckFeatureSupport ID3D12Device_CreateCommandAllocator
+            ID3D12Device_CreateCommandList ID3D12Device_CreateCommandQueue
+            ID3D12Device_CreateCommittedResource ID3D12Device_CreateFence ID3D12Device_CreateHeap
+            ID3D12Device_CreateQueryHeap ID3D12Device_CreateReservedResource
+            ID3D12GraphicsCommandList_BeginQuery ID3D12GraphicsCommandList_Close
+            ID3D12GraphicsCommandList_CopyTiles ID3D12GraphicsCommandList_DiscardResource
+            ID3D12GraphicsCommandList_EndQuery ID3D12GraphicsCommandList_ResolveQueryData
+            ID3D12GraphicsCommandList_ResolveSubresource IDXGIFactory4_EnumWarpAdapter IUnknown_Release
         """,
     },
     "tests/windows_d3d12_advanced_objects_api.rs": {
@@ -9678,39 +9545,13 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
-    "tests/windows_d3d12_query_api.rs": {
-        "d3d12_warp_occlusion_query_heap_discard_and_recording": """
-            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
-            ID3D12Device_CheckFeatureSupport
-            ID3D12Device_CreateQueryHeap ID3D12Device_CreateFence
-            ID3D12Device_CreateCommittedResource
-            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
-            ID3D12Device_CreateReservedResource
-            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
-            ID3D12CommandQueue_UpdateTileMappings
-            ID3D12CommandQueue_CopyTileMappings
-            ID3D12CommandQueue_GetTimestampFrequency
-            ID3D12CommandQueue_GetClockCalibration
-            ID3D12CommandQueue_Wait
-            ID3D12CommandQueue_SetMarker
-            ID3D12CommandQueue_BeginEvent ID3D12CommandQueue_EndEvent
-            ID3D12GraphicsCommandList_BeginQuery
-            ID3D12GraphicsCommandList_EndQuery
-            ID3D12GraphicsCommandList_ResolveQueryData
-            ID3D12GraphicsCommandList_ResolveSubresource
-            ID3D12GraphicsCommandList_DiscardResource
-            ID3D12GraphicsCommandList_CopyTiles
-            ID3D12GraphicsCommandList_Close IUnknown_Release
-        """,
-    },
     "tests/windows_winrt_d3d11_interop_api.rs": {
         "winrt_d3d11_interop_wraps_warp_device_and_dxgi_surface": """
-            D3D11CreateDevice CreateDirect3D11DeviceFromDXGIDevice
-            CreateDirect3D11SurfaceFromDXGISurface
-            IDirect3DDxgiInterfaceAccess_GetInterface
-            ID3D11Device_GetFeatureLevel ID3D11Device_CreateTexture2D
-            ID3D11Texture2D_GetDesc IDXGIDeviceSubObject_GetDevice
-            IDXGISurface_GetDesc IUnknown_QueryInterface IUnknown_Release
+            CreateDirect3D11DeviceFromDXGIDevice CreateDirect3D11SurfaceFromDXGISurface
+            D3D11CreateDevice ID3D11Device_CreateTexture2D ID3D11Device_GetFeatureLevel
+            ID3D11Texture2D_GetDesc IDXGIDeviceSubObject_GetDevice IDXGISurface_GetDesc
+            IDirect3DDxgiInterfaceAccess_GetInterface IUnknown_QueryInterface IUnknown_Release
+            RoInitialize RoUninitialize
         """,
     },
     "tests/windows_d3d9_adapter_api.rs": {
@@ -12311,11 +12152,6 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CoDecodeProxy RoActivateInstance RoGetAgileReference RoGetServerActivatableClasses RoInitialize
         """,
     },
-    "tests/windows_winrt_d3d11_interop_api.rs": {
-        "winrt_d3d11_interop_wraps_warp_device_and_dxgi_surface": """
-            RoInitialize RoUninitialize
-        """,
-    },
     "tests/windows_winrt_error_api.rs": {
         "originate_and_restricted_info_roundtrip_genuine": """
             GetRestrictedErrorInfo RoClearError RoInitialize RoOriginateError RoOriginateErrorW RoTransformError RoTransformErrorW
@@ -12493,30 +12329,36 @@ def test_presence(cat):
             for symbol in symbols.split():
                 catalog_symbol = NATIVE_API_ALIASES.get(symbol, symbol)
                 matches = cat.resolve(catalog_symbol)
-                if len(matches) > 1:
-                    # cross-namespace duplicates (Windows.Win32 vs Windows.Wdk) naming one physical
-                    # export collapse to a single function identity — same dll + same entrypoint
-                    physical = {(cat.entries[k][1], cat.entries[k][2]) for k in matches if k in cat.entries}
-                    if len(physical) == 1:
-                        matches = {next(iter(matches))}
-                if len(matches) != 1:
-                    found = ", ".join(sorted(api_id(key) for key in matches)) or "no catalog match"
+                if not matches:
                     raise ValueError(
                         f"Native API test registry {source} {symbol} "
-                        f"(catalog name {catalog_symbol}): {found}"
+                        f"(catalog name {catalog_symbol}): no catalog match"
                     )
-                rows.append(
-                    (
-                        api_id(next(iter(matches))),
-                        symbol,
-                        "native-integration",
-                        source,
-                        "",
-                        test_name,
-                        "",
-                        "resolved",
+                physical = {(cat.entries[k][1], cat.entries[k][2]) for k in matches if k in cat.entries}
+                if len(physical) > 1:
+                    # genuinely distinct physical functions sharing a name stay ambiguous
+                    raise ValueError(
+                        f"Native API test registry {source} {symbol} "
+                        f"(catalog name {catalog_symbol}): "
+                        + ", ".join(sorted(api_id(key) for key in matches))
                     )
-                )
+                # cross-namespace duplicates (Windows.Win32 vs Windows.Wdk) naming one physical
+                # export (same dll + same entrypoint) are one function identity — invoking the
+                # export truthfully exercises every metadata spelling, so coverage is recorded
+                # for each of them
+                for key in sorted(matches):
+                    rows.append(
+                        (
+                            api_id(key),
+                            symbol,
+                            "native-integration",
+                            source,
+                            "",
+                            test_name,
+                            "",
+                            "resolved",
+                        )
+                    )
     return rows
 
 
