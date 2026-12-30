@@ -1356,6 +1356,15 @@ NATIVE_API_TESTS = {
             EnumerateSecurityPackagesW FreeContextBuffer QuerySecurityPackageInfoW
         """,
     },
+    "tests/windows_inputroot_api.rs": {
+        "input_validation_surface_exact": """
+            DefRawInputProc GetRawInputBuffer GetRawInputData GetRawInputDeviceInfoA
+            GetRawInputDeviceInfoW GetRawInputDeviceList GetRegisteredRawInputDevices
+        """,
+        "input_validation_surface_positional": """
+            GetCIMSSM GetCurrentInputMessageSource RegisterRawInputDevices
+        """,
+    },
     "tests/windows_iphelper_admin_api.rs": {
         "pure_conversions_execute": """
             ConvertIpv4MaskToLength ConvertLengthToIpv4Mask ConvertCompartmentGuidToId ConvertCompartmentIdToGuid
@@ -3445,6 +3454,17 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             ComDBResizeDatabase ComDBClose
         """,
     },
+    "tests/windows_wcm_api.rs": {
+        "wcm_shape_child": """
+            GetInterfaceContextTableForHostName OnDemandGetRoutingHint OnDemandRegisterNotification
+        """,
+        "wcm_validation_surface_exact": """
+            WcmGetProfileList WcmQueryProperty WcmSetProfileList WcmSetProperty
+        """,
+        "wcm_validation_surface_positional": """
+            FreeInterfaceContextTable OnDemandUnRegisterNotification WcmFreeMemory
+        """,
+    },
     "tests/windows_wds_api.rs": {
         "wds_surface_unresolvable_consistent": """
             PxeAsyncRecvDone PxeDhcpAppendOption PxeDhcpAppendOptionRaw PxeDhcpGetOptionValue
@@ -4910,6 +4930,13 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             GetWsChangesEx K32GetWsChangesEx EmptyWorkingSet K32EmptyWorkingSet
         """,
     },
+    "tests/windows_applocker_api.rs": {
+        "applocker_validation_surface_positional": """
+            SaferCloseLevel SaferComputeTokenFromLevel SaferCreateLevel SaferGetLevelInformation
+            SaferGetPolicyInformation SaferIdentifyLevel SaferRecordEventLogEntry
+            SaferSetLevelInformation SaferSetPolicyInformation SaferiIsExecutableFileType
+        """,
+    },
     "tests/windows_appx_api.rs": {
         "appx_crash_child": """
             CreatePackageVirtualizationContext DeactivatePackageVirtualizationContext
@@ -6165,6 +6192,13 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             SetGuide SetTextContext SetWordList
         """,
     },
+    "tests/windows_touch_api.rs": {
+        "touch_validation_surface_positional": """
+            CloseGestureInfoHandle CloseTouchInputHandle GetGestureConfig GetGestureExtraArgs
+            GetGestureInfo GetTouchInputInfo IsTouchWindow RegisterTouchWindow SetGestureConfig
+            UnregisterTouchWindow
+        """,
+    },
     "tests/windows_urlmon_api.rs": {
         "url_string_machinery_positive": """
             CoInternetCombineUrl CoInternetCompareUrl CoInternetGetProtocolFlags
@@ -7068,6 +7102,19 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         "d2d_svg_draw_document_and_path_geometry_sink": """
             ID2D1DeviceContext5_BeginDraw ID2D1DeviceContext5_EndDraw ID2D1DeviceContext5_CreateSvgDocument
             ID2D1DeviceContext5_DrawSvgDocument ID2D1SvgDocument_Deserialize
+        """,
+    },
+    "tests/windows_cryptui_api.rs": {
+        "cryptui_shape_child": """
+            CryptUIDlgViewCertificateA CryptUIDlgViewCertificateW CryptUIWizDigitalSign CryptUIWizExport
+            CryptUIWizImport
+        """,
+        "cryptui_validation_surface_exact": """
+            CertSelectionGetSerializedBlob
+        """,
+        "cryptui_validation_surface_positional": """
+            CryptUIDlgCertMgr CryptUIDlgSelectCertificateFromStore CryptUIDlgViewContext
+            CryptUIWizFreeDigitalSignContext
         """,
     },
     "tests/windows_d2d_commandsink_api.rs": {
