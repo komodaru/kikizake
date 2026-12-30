@@ -5,6 +5,8 @@ import re
 from collections import Counter
 
 from d3d10_rules import RULES as D3D10_RULES, readbacks as d3d10_readbacks
+import d3d10state_results
+import d3d9set_results
 from d3d11_rules import RULES as D3D11_RULES
 from d3d11_partial_rules import RULES as D3D11_PARTIAL_RULES
 from d3d12_rules import RULES as D3D12_RULES
@@ -732,6 +734,14 @@ RULES = {
             "IWICBitmapFrameEncode_Initialize IWICBitmapFrameEncode_SetSize IWICBitmapFrameEncode_SetPixelFormat "
             "IWICBitmapFrameEncode_WriteSource IWICBitmapFrameEncode_Commit IWICBitmapEncoder_Commit",
         ),
+        # opt-0-bgra programs EnableV5Header32bppBGRA through the frame's property
+        # bag: the encode only reaches the ok step when that Write succeeded.
+        (
+            "wencode bmp EnableV5Header32bppBGRA=1",
+            "wencode 00000000 bgra ok",
+            "IPropertyBag2_Write",
+            True,
+        ),
         (
             "wredecode",
             r"wredecode(?= 00000000)",
@@ -1347,6 +1357,12 @@ def collect(root, catalog):
                         add(api, quality, f"{path}#L{ln}", result)
                 if suite == "d3d10res" and arch == "32":
                     for api, cmd, ln, result in d3d10_readbacks(case, inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+                if suite in ("d3d10res", "d3d10draw") and arch == "32":
+                    for api, cmd, ln, result in d3d10state_results.bind(suite, case, inputs[case][1], output):
+                        add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
+                if suite == "d3d9" and arch == "32":
+                    for api, cmd, ln, result in d3d9set_results.setters(case, inputs[case][1], output):
                         add(api, "golden", f"{goldpath}/stdout.txt#L{ln}", result, f"{casepath}#L{cmd}")
                 if suite == "blend" and arch == "32":
                     for api, cmd, ln, result in alpha_result(inputs[case][1], output):

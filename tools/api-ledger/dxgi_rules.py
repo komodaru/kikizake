@@ -12,6 +12,14 @@ RULES = {
         ),
         ("scresize", r"resize =", "IDXGISwapChain_ResizeBuffers IDXGISwapChain1_GetDesc1"),
         ("scbuffer", "buffer hr", "IDXGISwapChain_GetBuffer"),
+        # A successful GetBuffer is followed by GetDesc on the resource: the
+        # nine printed fields are the exact D3D12_RESOURCE_DESC members.
+        (
+            "scbuffer",
+            r"buffer [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+ [0-9a-f]+",
+            "ID3D12Resource_GetDesc",
+            True,
+        ),
         ("scpresent", "present hr", "IDXGISwapChain_Present IDXGISwapChain3_GetCurrentBackBufferIndex"),
         (
             "sclatency",
