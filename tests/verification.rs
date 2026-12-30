@@ -162,7 +162,9 @@ fn lean_mirror_differences_are_found() {
         std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
         p.to_str().unwrap().to_string()
     };
-    let zero = script("zero", "while read l; do echo 0; done");
+    // The writer feeds the child on a separate thread, so buffered answers
+    // need no request-by-request flush. Keep the shell loop on systems without awk.
+    let zero = script("zero", "if command -v awk >/dev/null 2>&1; then exec awk '{print 0}'; fi; while read l; do echo 0; done");
     // (a test thread that forks while the script is still open for writing holds it open in the
     // child until its exec: ETXTBSY, "Text file busy", a moment; spawning again is the remedy)
     let check = |exe: &str, only: &str| {
@@ -179,7 +181,7 @@ fn lean_mirror_differences_are_found() {
     let r = check(&zero, "gdi.alpha").unwrap();
     assert_eq!(r.len(), 1);
     assert!(!r[0].differ.is_empty() && r[0].calls > 0);
-    let extra = script("extra", "while read l; do echo 0; done; echo trailing");
+    let extra = script("extra", "if command -v awk >/dev/null 2>&1; then exec awk '{print 0} END {print \"trailing\"}'; fi; while read l; do echo 0; done; echo trailing");
     assert!(matches!(check(&extra, "gdi.alpha"), Err(e) if e.contains("extra mirror answer")));
     let quit = script("quit", "read l; echo 0");
     assert!(matches!(check(&quit, "gdi.alpha"), Err(e) if !e.contains("Text file busy")));
