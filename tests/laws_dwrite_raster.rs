@@ -422,3 +422,73 @@ fn shared_texture_bounds_keep_pixels_and_dropout_evidence() {
     }
     assert_eq!(dropout_seen, [true, true]);
 }
+
+
+/// The dense single-glyph ClearType path has the same samples and evidence as
+/// the separate materialized reference, including the sparse and empty fallback.
+#[test]
+fn single_cleartype_glyphs_match_materialized_texture_and_bounds() {
+    use kikizake::model::dwrite::raster::{run as texture, Fit, Mode};
+    use kikizake::spec::{clause, take};
+
+    // 1 em is small, while the large rectangles occupy dense bounded
+    // sample grids at 31 ppem and above. Thin separated contours and the
+    // empty glyph exercise the original sparse and empty paths.
+    let box_ = vec![(-512, -512), (1536, -512), (1536, 1536), (-512, 1536)];
+    let overlap = vec![(512, -256), (1792, -256), (1792, 1024), (512, 1024)];
+    let stem = vec![(1800, -200), (1801, -200), (1801, 1400), (1800, 1400)];
+    let bar = vec![(-200, 300), (1400, 300), (1400, 301), (-200, 301)];
+    let p = kikizake::ttf::Parsed {
+        upm: 2048,
+        num_glyphs: 4,
+        glyphs: vec![
+            None,
+            Some(((0, 0, 0, 0), vec![box_.clone()])),
+            Some(((0, 0, 0, 0), vec![stem.clone(), bar])),
+            Some(((0, 0, 0, 0), vec![box_, overlap, stem])),
+        ],
+        ..Default::default()
+    };
+    let mut dropout_seen = [false; 2];
+    let mut nonempty = [false; 4];
+    for m in ["cleartype", "ctnatural", "ctgdi", "ctgdinatural"] {
+        let (mode, _) = Mode::parse(m).unwrap();
+        let is_gdi = matches!(mode, Mode::CtGdi | Mode::CtGdiNatural);
+        let grid_clause = if mode == Mode::ClearType {
+            clause::DW_RUN_CLEARTYPE
+        } else {
+            clause::DW_RUN_CLEARTYPE_6X1
+        };
+        for fit in [Fit::Default, Fit::Enabled, Fit::Disabled] {
+            let nofit = fit == Fit::Disabled && (is_gdi || mode == Mode::ClearType);
+            let fixed_gdi = fit == Fit::Disabled && is_gdi;
+            for em in [1, 31, 32, 33, 64] {
+                for (x4, y4) in [(-7, -5), (-1, 3), (0, 0), (3, -2)] {
+                    for gid in 0..p.num_glyphs {
+                        let glyph = [(gid, 40)];
+                        let _ = take();
+                        let got = texture(&p, mode, fit, em, x4, y4, &glyph).unwrap();
+                        let actual = take();
+                        let want = want_run(&p, m, nofit, em, x4, y4, &glyph);
+                        let expected = take();
+                        assert_eq!(got, want[1..], "{mode:?} {fit:?} {em} {x4} {y4} {gid}");
+                        for id in [clause::DW_RUN_DROPOUT, clause::DW_RUN_DROPOUT_SIZE] {
+                            assert_eq!(actual.contains(id.as_str()), expected.contains(id.as_str()));
+                        }
+                        assert_eq!(actual.contains(clause::DW_RUN_EMPTY.as_str()), want.len() == 2);
+                        assert!(actual.contains(grid_clause.as_str()));
+                        assert_eq!(actual.contains(clause::DW_RUN_FIT.as_str()), fit != Fit::Default && !fixed_gdi);
+                        assert_eq!(actual.contains(clause::DW_RUN_FIT_GDI.as_str()), fixed_gdi);
+                        assert!(!actual.contains(clause::DW_RUN_PEN.as_str()));
+                        nonempty[usize::from(gid)] |= want.len() > 2;
+                        if actual.contains(clause::DW_RUN_DROPOUT.as_str()) {
+                            dropout_seen[usize::from(em > 32)] = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(nonempty, [false, true, true, true]);
+    assert_eq!(dropout_seen, [true, true]);
+}
