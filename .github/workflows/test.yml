@@ -185,12 +185,75 @@ jobs:
         run: |
           & .\out\png48.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      # Cache library compilation, not final test binaries. Incremental path crates
+      # keep their existing profile and are not cached by sccache.
+      - name: Select x86 Rust compilation cache
+        id: x86-cache-scope
+        if: matrix.bits == 32 && github.event_name != 'schedule'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if git diff --quiet "$BASE_SHA" HEAD -- tests/windows_nls_character_api.rs tests/windows_nls_fold_api.rs src/model/dwrite* src/ttf.rs src/generators/dwrite.rs runner/dwrite.c runner/main.c tests/laws_dwrite_outline.rs spec/dwrite.txt Cargo.toml Cargo.lock tests/contract-bindings/ .github/workflows/test.yml; then
+              exit 0
+            fi
+          fi
+          echo "selected=true" >> "$GITHUB_OUTPUT"
+      - name: Prepare pinned x86 Rust cache compiler
+        id: x86-cache-tool
+        if: steps.x86-cache-scope.outputs.selected == 'true'
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          SCCACHE_DIR: ${{ runner.temp }}/kiki-x86-sccache
+          SCCACHE_LOCAL_RW_MODE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'READ_WRITE' || 'READ_ONLY' }}
+        run: |
+          if (!$env:ImageVersion -or $env:ImageVersion -notmatch '^[0-9.]+$') {
+            Write-Host "No exact runner image version; using ordinary rustc."
+            exit 0
+          }
+          $version = (& rustc -vV | Out-String)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $compiler = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($version))).ToLowerInvariant()
+          $archive = Join-Path $env:RUNNER_TEMP "sccache-v0.23.0-x86_64-pc-windows-msvc.zip"
+          $install = Join-Path $env:RUNNER_TEMP "kiki-sccache-tool"
+          Invoke-WebRequest -Uri "https://github.com/mozilla/sccache/releases/download/v0.23.0/sccache-v0.23.0-x86_64-pc-windows-msvc.zip" -OutFile $archive -TimeoutSec 40
+          if ((Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant() -ne "7c206a459043cedd80071427ab405001db4dc839fef9eb39989f24246d3d201e") {
+            throw "Pinned sccache archive has the wrong SHA-256"
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $install
+          $executables = @(Get-ChildItem -LiteralPath $install -Recurse -File -Filter sccache.exe)
+          if ($executables.Count -ne 1) { throw "Expected one sccache.exe" }
+          $exe = $executables[0].FullName
+          & $exe --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path $env:SCCACHE_DIR -Force | Out-Null
+          "wrapper=$exe" >> $env:GITHUB_OUTPUT
+          "image=$env:ImageVersion" >> $env:GITHUB_OUTPUT
+          "compiler=$compiler" >> $env:GITHUB_OUTPUT
+          "ready=true" >> $env:GITHUB_OUTPUT
+          "SCCACHE_DIR=$env:SCCACHE_DIR" >> $env:GITHUB_ENV
+          "SCCACHE_LOCAL_RW_MODE=$env:SCCACHE_LOCAL_RW_MODE" >> $env:GITHUB_ENV
+          "SCCACHE_CACHE_SIZE=1G" >> $env:GITHUB_ENV
+          "SCCACHE_ALLOW_INCREMENTAL=1" >> $env:GITHUB_ENV
+      - name: Restore x86 Rust compilation cache
+        id: x86-cache
+        if: steps.x86-cache-tool.outputs.ready == 'true'
+        uses: actions/cache/restore@v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/kiki-x86-sccache
+          key: kiki-x86-sccache-v1-${{ steps.x86-cache-tool.outputs.image }}-${{ steps.x86-cache-tool.outputs.compiler }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/**', 'tests/contract-bindings/**') }}
       - name: Check character predicates and folding on x86
         if: matrix.bits == 32
         shell: bash
         env:
           # Native comparisons need debug checks, not debug symbols. Keep the test profile.
           CARGO_PROFILE_TEST_DEBUG: "0"
+          RUSTC_WRAPPER: ${{ steps.x86-cache-tool.outputs.ready == 'true' && steps.x86-cache-tool.outputs.wrapper || '' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
@@ -211,6 +274,7 @@ jobs:
         env:
           # Native comparisons need debug checks, not debug symbols. Keep the test profile.
           CARGO_PROFILE_TEST_DEBUG: "0"
+          RUSTC_WRAPPER: ${{ steps.x86-cache-tool.outputs.ready == 'true' && steps.x86-cache-tool.outputs.wrapper || '' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           KZ_DW_RUNNER: out/msvc_ntcase-32.exe
         run: |
@@ -226,6 +290,21 @@ jobs:
           test -s target/cargo-timings/cargo-timing.html
           mkdir -p out/x86-rust-timings
           cp target/cargo-timings/cargo-timing.html out/x86-rust-timings/dwrite.html
+      - name: Report x86 Rust compiler cache results
+        id: x86-cache-stats
+        if: ${{ !cancelled() && steps.x86-cache-tool.outputs.ready == 'true' }}
+        shell: pwsh
+        continue-on-error: true
+        env:
+          WRAPPER: ${{ steps.x86-cache-tool.outputs.wrapper }}
+        run: |
+          & $env:WRAPPER --show-stats
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:WRAPPER --stop-server
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $size = (Get-ChildItem -LiteralPath $env:SCCACHE_DIR -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "x86 Rust cache bytes: $size"
+          if ($size -gt 0) { "has_entries=true" >> $env:GITHUB_OUTPUT }
       - name: Upload x86 Rust build timings
         if: ${{ !cancelled() && matrix.bits == 32 && hashFiles('out/x86-rust-timings/*.html') != '' }}
         uses: actions/upload-artifact@v7.0.2
@@ -282,6 +361,15 @@ jobs:
           path: out/vulkan/
           if-no-files-found: error
 
+      # Successful main pushes alone seed this exact cache; PRs restore read-only.
+      # Scheduled runs always use ordinary rustc and the original checks.
+      - name: Save x86 Rust compilation cache
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.x86-cache-tool.outputs.ready == 'true' && steps.x86-cache.outcome == 'success' && steps.x86-cache.outputs.cache-hit != 'true' && steps.x86-cache-stats.outputs.has_entries == 'true' }}
+        uses: actions/cache/save@v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/kiki-x86-sccache
+          key: ${{ steps.x86-cache.outputs.cache-primary-key }}
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
