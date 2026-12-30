@@ -189,6 +189,8 @@ jobs:
         if: matrix.bits == 32
         shell: bash
         env:
+          # Native comparisons need debug checks, not debug symbols. Keep the test profile.
+          CARGO_PROFILE_TEST_DEBUG: "0"
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
@@ -203,6 +205,8 @@ jobs:
         if: matrix.bits == 32
         shell: bash
         env:
+          # Native comparisons need debug checks, not debug symbols. Keep the test profile.
+          CARGO_PROFILE_TEST_DEBUG: "0"
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           KZ_DW_RUNNER: out/msvc_ntcase-32.exe
         run: |
