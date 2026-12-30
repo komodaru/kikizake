@@ -163,6 +163,74 @@ NATIVE_API_TESTS = {
         "ep_unregister_raises_measured_executes_genuinely": """
             RpcMgmtEpUnregister
         """,
+        "async_state_machinery_executes_genuinely": """
+            RpcAsyncAbortCall RpcAsyncCancelCall RpcAsyncCompleteCall RpcAsyncGetCallStatus RpcAsyncInitializeHandle
+            RpcAsyncRegisterInfo
+        """,
+        "exception_filter_measured_family_executes_genuinely": """
+            RpcExceptionFilter
+        """,
+        "binding_bind_unbind_entry_name_executes_genuinely": """
+            RpcBindingBind RpcBindingUnbind RpcEpResolveBinding RpcNsBindingInqEntryNameA RpcNsBindingInqEntryNameW
+        """,
+        "no_call_impersonation_refusals_executes_genuinely": """
+            RpcImpersonateClient RpcImpersonateClient2 RpcImpersonateClientContainer RpcRevertContainerImpersonation RpcRevertToSelf
+            RpcRevertToSelfEx RpcServerTestCancel
+        """,
+        "testcancel_raises_measured_executes_genuinely": """
+            RpcTestCancel
+        """,
+        "interface_registration_inquiry_executes_genuinely": """
+            RpcIfInqId RpcMgmtInqIfIds RpcServerInqIf RpcServerUnregisterIfEx
+        """,
+        "misc_server_machinery_executes_genuinely": """
+            RpcBindingCreateA RpcBindingCreateW RpcFreeAuthorizationContext RpcMgmtInqServerPrincNameA RpcMgmtInqServerPrincNameW
+            RpcMgmtStatsVectorFree RpcMgmtWaitServerListen RpcServerInqBindingsEx RpcServerInqDefaultPrincNameA RpcServerInqDefaultPrincNameW
+        """,
+        "userfree_crash_boundary_measured_executes_genuinely": """
+            RpcUserFree
+        """,
+        "transport_variants_ansi_width_executes_genuinely": """
+            RpcServerUseProtseqEpExA RpcServerUseProtseqExA RpcServerUseProtseqIfA RpcServerUseProtseqIfExA
+        """,
+        "all_protseqs_machinery_executes_genuinely": """
+            RpcServerUseAllProtseqs RpcServerUseAllProtseqsEx RpcServerUseAllProtseqsIf RpcServerUseAllProtseqsIfEx
+        """,
+        "server_miscellany_executes_genuinely": """
+            RpcCancelThread RpcCancelThreadEx RpcServerInqCallAttributesA RpcServerInqCallAttributesW RpcServerYield
+        """,
+        "auth_info_acceptance_surface_executes_genuinely": """
+            RpcBindingSetAuthInfoA RpcBindingSetAuthInfoExA RpcBindingSetAuthInfoExW RpcBindingSetAuthInfoW RpcServerRegisterAuthInfoA
+            RpcServerRegisterAuthInfoW
+        """,
+        "inqbindinghandle_crash_boundary_measured_executes_genuinely": """
+            RpcServerInqBindingHandle
+        """,
+        "certgenprinc_crash_boundary_measured_executes_genuinely": """
+            RpcCertGeneratePrincipalNameW
+        """,
+        "iunknown_proxy_marshalling_boundary_measured_executes_genuinely": """
+            IUnknown_AddRef_Proxy IUnknown_QueryInterface_Proxy IUnknown_Release_Proxy
+        """,
+        "no_call_security_refusals_executes_genuinely": """
+            RpcGetAuthorizationContextForClient RpcServerCompleteSecurityCallback RpcServerSubscribeForNotification RpcServerUnsubscribeForNotification
+        """,
+        "raiseexception_raises_measured_executes_genuinely": """
+            RpcRaiseException
+        """,
+        "ndr_context_unmarshall_crash_boundary_measured_executes_genuinely": """
+            NDRSContextUnmarshall NDRSContextUnmarshall2 NDRSContextUnmarshallEx
+        """,
+        "ndr_context_binding_exception_boundary_measured_executes_genuinely": """
+            NDRCContextBinding
+        """,
+        "simple_struct_format_round_trip_genuine_executes_genuinely": """
+            NdrSimpleStructBufferSize NdrSimpleStructFree NdrSimpleStructMarshall NdrSimpleStructMemorySize NdrSimpleStructUnmarshall
+        """,
+        "mes_type_engine_round_trip_genuine_executes_genuinely": """
+            NdrMesTypeAlignSize NdrMesTypeAlignSize2 NdrMesTypeDecode NdrMesTypeDecode2 NdrMesTypeEncode
+            NdrMesTypeEncode2 NdrMesTypeFree2
+        """,
     },
     "tests/windows_oleaut_api.rs": {
         "active_object_rot_round_trips_genuinely": """
@@ -15973,6 +16041,12 @@ NATIVE_API_TESTS = {
 # Test sources may use a newer SDK header spelling than the pinned metadata
 # package. Keep these source-to-catalog name aliases explicit and one-way.
 NATIVE_API_ALIASES = {
+    # the rpc proxy stubs collide with the IUnknown interface spelling —
+    # the resolver would read them as interface methods without the
+    # namespace-qualified catalog spelling
+    "IUnknown_AddRef_Proxy": "Windows.Win32.System.Rpc.IUnknown_AddRef_Proxy",
+    "IUnknown_QueryInterface_Proxy": "Windows.Win32.System.Rpc.IUnknown_QueryInterface_Proxy",
+    "IUnknown_Release_Proxy": "Windows.Win32.System.Rpc.IUnknown_Release_Proxy",
     "IDxcUtils_GetBlobAsUtf16": "IDxcUtils_GetBlobAsWide",
     "IDxcBlobWide_GetStringPointer": "IDxcBlobUtf16_GetStringPointer",
     "IDxcBlobWide_GetStringLength": "IDxcBlobUtf16_GetStringLength",
