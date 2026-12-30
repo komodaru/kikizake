@@ -492,3 +492,78 @@ fn single_cleartype_glyphs_match_materialized_texture_and_bounds() {
     assert_eq!(nonempty, [false, true, true, true]);
     assert_eq!(dropout_seen, [true, true]);
 }
+
+/// The dense texture may contain unlit rows between disconnected contours.
+/// Its nonzero extent still comes from the dropout-on pass above 32 ppem,
+/// including positions outside the actual texture's nonzero pixels.
+#[test]
+fn disconnected_dense_cleartype_keeps_black_rows_and_dropout_bounds() {
+    use kikizake::model::dwrite::raster::{run as texture, Fit, Mode};
+    use kikizake::spec::{clause, take};
+
+    let box_ = vec![(-768, -768), (768, -768), (768, 768), (-768, 768)];
+    let island = vec![(1024, 1024), (1792, 1024), (1792, 1792), (1024, 1792)];
+    let stem = vec![(-900, -850), (-899, -850), (-899, -700), (-900, -700)];
+    let p = kikizake::ttf::Parsed {
+        upm: 2048,
+        num_glyphs: 1,
+        glyphs: vec![Some(((0, 0, 0, 0), vec![box_, island, stem]))],
+        ..Default::default()
+    };
+    let mut black_row = [false; 2];
+    let mut separate_bounds = false;
+    let extent = |values: &BTreeMap<(i64, i64), i64>| {
+        let xs = values.keys().map(|k| k.0.div_euclid(3));
+        let ys = values.keys().map(|k| k.1);
+        Some((xs.clone().min()?, ys.clone().min()?, xs.max()?, ys.max()?))
+    };
+    for m in ["cleartype", "ctnatural", "ctgdi", "ctgdinatural"] {
+        let (draw, _) = Mode::parse(m).unwrap();
+        let is_gdi = matches!(draw, Mode::CtGdi | Mode::CtGdiNatural);
+        let is_symmetric = draw == Mode::ClearType;
+        let (g, c) = mode(m);
+        let grid_clause = if is_symmetric { clause::DW_RUN_CLEARTYPE } else { clause::DW_RUN_CLEARTYPE_6X1 };
+        for fit in [Fit::Default, Fit::Enabled, Fit::Disabled] {
+            let nofit = fit == Fit::Disabled && (is_gdi || is_symmetric);
+            let fixed_gdi = fit == Fit::Disabled && is_gdi;
+            for em in [1, 31, 32, 33, 64] {
+                for (x4, y4) in [(-7, -5), (-1, 3), (0, 0), (3, -2)] {
+                    let glyph = [(0, 40)];
+                    let _ = take();
+                    let got = texture(&p, draw, fit, em, x4, y4, &glyph).unwrap();
+                    let actual = take();
+                    let want = want_run(&p, m, nofit, em, x4, y4, &glyph);
+                    let mut expected = take();
+                    expected.insert(grid_clause.as_str());
+                    if fit != Fit::Default && !fixed_gdi {
+                        expected.insert(clause::DW_RUN_FIT.as_str());
+                    }
+                    if fixed_gdi {
+                        expected.insert(clause::DW_RUN_FIT_GDI.as_str());
+                    }
+                    if want.len() == 2 {
+                        expected.insert(clause::DW_RUN_EMPTY.as_str());
+                    }
+                    assert_eq!(got, want[1..], "{draw:?} {fit:?} {em} {x4} {y4}");
+                    assert_eq!(actual, expected, "{draw:?} {fit:?} {em} {x4} {y4}");
+                    // Exclude the first and last texture rows: the gap is
+                    // between visible contours, not merely outside the box.
+                    if em >= 31 && got.len() > 3 {
+                        black_row[usize::from(is_symmetric)] |= got[2..got.len() - 1].iter().any(|row| !row.is_empty() && row.bytes().all(|b| b == b'0'));
+                    }
+                    if em > 32 {
+                        let scale = if nofit { Scale::Fixed16 } else { Scale::Direct };
+                        let geometry = rects(&p, em, g, scale, x4, y4, &glyph);
+                        let r = &geometry[0];
+                        let off = count(&aliased(r, Dropout::Off).unwrap(), g, c);
+                        let on = count(&aliased(r, Dropout::On).unwrap(), g, c);
+                        let _ = take();
+                        separate_bounds |= extent(&off) != extent(&on);
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(black_row, [true, true]);
+    assert!(separate_bounds);
+}
