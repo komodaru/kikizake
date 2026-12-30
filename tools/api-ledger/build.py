@@ -10968,6 +10968,375 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             ID3D12ShaderReflection_GetDesc IUnknown_Release
         """,
     },
+    "tests/windows_ddi_cmkeys_api.rs": {
+        "machine_connection_lifecycle_genuine": """
+            CM_Connect_MachineA CM_Connect_MachineW CM_Disconnect_Machine CM_Get_Device_ID_ExW CM_Get_Version
+            CM_Get_Version_Ex CM_Locate_DevNode_ExW
+        """,
+        "devnode_and_class_keys_genuine": """
+            CM_Get_Child CM_Locate_DevNodeW CM_Open_Class_KeyA CM_Open_Class_KeyW CM_Open_Class_Key_ExA
+            CM_Open_Class_Key_ExW CM_Open_DevNode_Key CM_Open_DevNode_Key_Ex
+        """,
+        "power_id_and_subtree_validation": """
+            CM_Add_IDA CM_Add_IDW CM_Add_ID_ExA CM_Add_ID_ExW CM_Create_DevNodeA CM_Create_DevNodeW
+            CM_Create_DevNode_ExA CM_Create_DevNode_ExW CM_Create_Range_List CM_Delete_Class_Key
+            CM_Delete_Class_Key_Ex CM_Delete_DevNode_Key CM_Delete_DevNode_Key_Ex
+            CM_Delete_Device_Interface_KeyA CM_Delete_Device_Interface_KeyW
+            CM_Delete_Device_Interface_Key_ExA CM_Delete_Device_Interface_Key_ExW CM_Dup_Range_List
+            CM_Free_Log_Conf CM_Free_Log_Conf_Ex CM_Free_Range_List CM_Get_Child CM_Get_First_Log_Conf
+            CM_Get_First_Log_Conf_Ex CM_Get_Global_State CM_Get_Global_State_Ex CM_Get_Hardware_Profile_InfoA
+            CM_Get_Hardware_Profile_InfoW CM_Get_Hardware_Profile_Info_ExA CM_Get_Hardware_Profile_Info_ExW
+            CM_Get_Log_Conf_Priority_Ex CM_Is_Dock_Station_Present CM_Is_Dock_Station_Present_Ex
+            CM_Locate_DevNodeW CM_MapCrToWin32Err CM_Query_Remove_SubTree CM_Query_Remove_SubTree_Ex
+            CM_Reenumerate_DevNode CM_Reenumerate_DevNode_Ex CM_Remove_SubTree CM_Remove_SubTree_Ex
+            CM_Set_DevNode_Problem CM_Set_DevNode_Problem_Ex
+        """,
+    },
+    "tests/windows_ddi_cmmisc_api.rs": {
+        "class_and_enumerator_enumeration_genuine": """
+            CM_Enumerate_Classes CM_Enumerate_Classes_Ex CM_Enumerate_EnumeratorsA CM_Enumerate_EnumeratorsW
+            CM_Enumerate_Enumerators_ExA CM_Enumerate_Enumerators_ExW CM_Get_Class_Key_NameA
+            CM_Get_Class_Key_NameW CM_Get_Class_Key_Name_ExA CM_Get_Class_Key_Name_ExW CM_Get_Class_NameA
+            CM_Get_Class_NameW CM_Get_Class_Name_ExA CM_Get_Class_Name_ExW CM_Get_Class_Registry_PropertyA
+            CM_Get_Class_Registry_PropertyW
+        """,
+        "interface_lists_and_properties": """
+            CM_Get_Device_Interface_AliasA CM_Get_Device_Interface_AliasW CM_Get_Device_Interface_ListA
+            CM_Get_Device_Interface_ListW CM_Get_Device_Interface_List_ExA CM_Get_Device_Interface_List_ExW
+            CM_Get_Device_Interface_List_SizeA CM_Get_Device_Interface_List_SizeW
+            CM_Get_Device_Interface_List_Size_ExA CM_Get_Device_Interface_List_Size_ExW
+            CM_Get_Device_Interface_Property_KeysW
+        """,
+        "hwprofile_presence_and_notify_validation": """
+            CM_Get_Device_IDA CM_Get_Device_IDW CM_Get_HW_Prof_FlagsA CM_Get_HW_Prof_FlagsW
+            CM_Get_HW_Prof_Flags_ExA CM_Get_HW_Prof_Flags_ExW CM_Locate_DevNodeW CM_Register_Notification
+            CM_Run_Detection CM_Run_Detection_Ex CM_Set_HW_Prof_FlagsA CM_Set_HW_Prof_FlagsW
+            CM_Set_HW_Prof_Flags_ExA CM_Set_HW_Prof_Flags_ExW CM_Setup_DevNode CM_Setup_DevNode_Ex
+            CM_Uninstall_DevNode CM_Uninstall_DevNode_Ex CM_Unregister_Notification
+        """,
+    },
+    "tests/windows_ddi_cmprops_api.rs": {
+        "device_id_list_genuine_enumeration": """
+            CM_Get_Device_ID_ListA CM_Get_Device_ID_ListW CM_Get_Device_ID_List_ExA CM_Get_Device_ID_List_ExW
+            CM_Get_Device_ID_List_SizeA CM_Get_Device_ID_List_SizeW CM_Get_Device_ID_List_Size_ExA
+            CM_Get_Device_ID_List_Size_ExW
+        """,
+        "devnode_property_keys_and_values": """
+            CM_Get_Child CM_Get_DevNode_PropertyW CM_Get_DevNode_Property_ExW CM_Get_DevNode_Property_Keys
+            CM_Get_DevNode_Property_Keys_Ex CM_Locate_DevNodeW CM_Set_DevNode_PropertyW
+            CM_Set_DevNode_Property_ExW
+        """,
+        "registry_properties_and_custom": """
+            CM_Get_Child CM_Get_DevNode_Custom_PropertyA CM_Get_DevNode_Custom_PropertyW
+            CM_Get_DevNode_Custom_Property_ExA CM_Get_DevNode_Custom_Property_ExW
+            CM_Get_DevNode_Registry_PropertyA CM_Get_DevNode_Registry_PropertyW
+            CM_Get_DevNode_Registry_Property_ExA CM_Get_DevNode_Registry_Property_ExW CM_Get_DevNode_Status
+            CM_Get_DevNode_Status_Ex CM_Locate_DevNodeW CM_Set_DevNode_Registry_PropertyA
+            CM_Set_DevNode_Registry_PropertyW CM_Set_DevNode_Registry_Property_ExA
+            CM_Set_DevNode_Registry_Property_ExW
+        """,
+    },
+    "tests/windows_ddi_cmres_api.rs": {
+        "range_list_full_lifecycle_genuine": """
+            CM_Add_Range CM_Create_Range_List CM_Delete_Range CM_Find_Range CM_First_Range CM_Free_Range_List
+            CM_Next_Range
+        """,
+        "range_list_set_operations_genuine": """
+            CM_Add_Range CM_Create_Range_List CM_First_Range CM_Free_Range_List CM_Intersect_Range_List
+            CM_Invert_Range_List CM_Merge_Range_List CM_Test_Range_Available
+        """,
+        "logconf_and_resdes_validation_surfaces": """
+            CM_Add_Empty_Log_Conf CM_Add_Empty_Log_Conf_Ex CM_Add_Res_Des CM_Add_Res_Des_Ex
+            CM_Detect_Resource_Conflict CM_Detect_Resource_Conflict_Ex CM_Free_Log_Conf
+            CM_Free_Log_Conf_Handle CM_Free_Res_Des CM_Free_Res_Des_Ex CM_Free_Res_Des_Handle
+            CM_Free_Resource_Conflict_Handle CM_Get_Child CM_Get_Log_Conf_Priority CM_Get_Next_Log_Conf
+            CM_Get_Next_Log_Conf_Ex CM_Get_Next_Res_Des CM_Get_Next_Res_Des_Ex CM_Get_Res_Des_Data
+            CM_Get_Res_Des_Data_Ex CM_Get_Res_Des_Data_Size CM_Get_Res_Des_Data_Size_Ex
+            CM_Get_Resource_Conflict_Count CM_Get_Resource_Conflict_DetailsA
+            CM_Get_Resource_Conflict_DetailsW CM_Locate_DevNodeW CM_Modify_Res_Des CM_Modify_Res_Des_Ex
+            CM_Move_DevNode CM_Move_DevNode_Ex CM_Query_Resource_Conflict_List
+        """,
+    },
+    "tests/windows_ddi_cmtail_api.rs": {
+        "class_property_machinery_genuine": """
+            CM_Get_Class_PropertyW CM_Get_Class_Property_ExW CM_Get_Class_Property_Keys
+            CM_Get_Class_Property_Keys_Ex CM_Set_Class_PropertyW CM_Set_Class_Property_ExW
+            CM_Set_Class_Registry_PropertyA CM_Set_Class_Registry_PropertyW
+        """,
+        "arbitrator_and_eject_validation": """
+            CM_Get_Child CM_Locate_DevNodeW CM_Query_Arbitrator_Free_Data CM_Query_Arbitrator_Free_Data_Ex
+            CM_Query_Arbitrator_Free_Size CM_Query_Arbitrator_Free_Size_Ex CM_Register_Device_Driver
+            CM_Register_Device_Driver_Ex CM_Request_Eject_PC CM_Request_Eject_PC_Ex CM_Set_HW_Prof
+            CM_Set_HW_Prof_Ex
+        """,
+        "interface_key_and_registration_surfaces": """
+            CM_Get_Device_Interface_Alias_ExA CM_Get_Device_Interface_Alias_ExW CM_Get_Device_Interface_ListW
+            CM_Get_Device_Interface_List_SizeW CM_Get_Device_Interface_PropertyW
+            CM_Get_Device_Interface_Property_ExW CM_Get_Device_Interface_Property_KeysW
+            CM_Get_Device_Interface_Property_Keys_ExW CM_Open_Device_Interface_KeyA
+            CM_Open_Device_Interface_KeyW CM_Open_Device_Interface_Key_ExA CM_Open_Device_Interface_Key_ExW
+            CM_Register_Device_InterfaceA CM_Register_Device_InterfaceW CM_Register_Device_Interface_ExA
+            CM_Register_Device_Interface_ExW CM_Set_Device_Interface_PropertyW
+            CM_Set_Device_Interface_Property_ExW CM_Unregister_Device_InterfaceA
+            CM_Unregister_Device_InterfaceW CM_Unregister_Device_Interface_ExA
+            CM_Unregister_Device_Interface_ExW
+        """,
+    },
+    "tests/windows_ddi_devinfo_api.rs": {
+        "synthetic_element_lifecycle_genuine": """
+            CM_Get_Device_ID_ListW CM_Get_Device_ID_List_SizeW SetupDiBuildDriverInfoList
+            SetupDiCreateDeviceInfoA SetupDiCreateDeviceInfoList SetupDiCreateDeviceInfoListExA
+            SetupDiCreateDeviceInfoListExW SetupDiCreateDeviceInfoW SetupDiDeleteDeviceInfo
+            SetupDiDestroyDeviceInfoList SetupDiDestroyDriverInfoList SetupDiEnumDriverInfoW
+            SetupDiGetDeviceInstallParamsA SetupDiGetDeviceInstallParamsW SetupDiGetDeviceRegistryPropertyA
+            SetupDiGetDeviceRegistryPropertyW SetupDiOpenDeviceInfoW SetupDiSetDeviceInstallParamsA
+            SetupDiSetDeviceInstallParamsW SetupDiSetDeviceRegistryPropertyA
+            SetupDiSetDeviceRegistryPropertyW
+        """,
+        "class_info_list_genuine_machine_catalog": """
+            SetupDiBuildClassInfoList SetupDiBuildClassInfoListExA SetupDiBuildClassInfoListExW
+            SetupDiClassGuidsFromNameA SetupDiClassGuidsFromNameExA SetupDiClassGuidsFromNameExW
+            SetupDiClassGuidsFromNameW SetupDiClassNameFromGuidExA SetupDiClassNameFromGuidExW
+            SetupDiClassNameFromGuidW SetupDiGetClassDescriptionA SetupDiGetClassDescriptionExA
+            SetupDiGetClassDescriptionExW SetupDiGetClassDescriptionW
+        """,
+        "open_real_device_info": """
+            SetupDiCreateDeviceInfoList SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInfo
+            SetupDiGetClassDevsW SetupDiGetDeviceInstallParamsW SetupDiGetDeviceInstanceIdA
+            SetupDiGetDeviceInstanceIdW SetupDiOpenDeviceInfoA SetupDiOpenDeviceInfoW
+        """,
+    },
+    "tests/windows_ddi_diprops_api.rs": {
+        "device_property_keys_genuine_read": """
+            SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInfo SetupDiGetClassDevsW
+            SetupDiGetCustomDevicePropertyA SetupDiGetCustomDevicePropertyW SetupDiGetDevicePropertyKeys
+            SetupDiGetDevicePropertyW SetupDiGetDeviceRegistryPropertyW SetupDiSetDevicePropertyW
+        """,
+        "hw_profile_and_infclass_genuine": """
+            SetupDiGetClassBitmapIndex SetupDiGetClassPropertyExW SetupDiGetClassPropertyKeys
+            SetupDiGetClassPropertyKeysExW SetupDiGetClassPropertyW SetupDiGetClassRegistryPropertyA
+            SetupDiGetClassRegistryPropertyW SetupDiGetHwProfileFriendlyNameA
+            SetupDiGetHwProfileFriendlyNameExA SetupDiGetHwProfileFriendlyNameExW
+            SetupDiGetHwProfileFriendlyNameW SetupDiGetHwProfileList SetupDiGetHwProfileListExA
+            SetupDiGetHwProfileListExW SetupDiGetINFClassA SetupDiGetINFClassW
+        """,
+        "install_params_and_class_installer_validation": """
+            SetupDiAskForOEMDisk SetupDiCallClassInstaller SetupDiCancelDriverInfoSearch SetupDiChangeState
+            SetupDiCreateDevRegKeyA SetupDiCreateDevRegKeyW SetupDiDestroyDeviceInfoList
+            SetupDiEnumDeviceInfo SetupDiGetClassDevsW SetupDiGetClassInstallParamsA
+            SetupDiGetClassInstallParamsW SetupDiGetDriverInstallParamsA SetupDiGetDriverInstallParamsW
+            SetupDiGetSelectedDriverA SetupDiGetSelectedDriverW SetupDiSelectBestCompatDrv
+            SetupDiSelectDevice SetupDiSelectOEMDrv SetupDiSetClassInstallParamsA
+            SetupDiSetClassInstallParamsW SetupDiSetDriverInstallParamsA SetupDiSetDriverInstallParamsW
+        """,
+    },
+    "tests/windows_ddi_final_api.rs": {
+        "install_validation_layers": """
+            InstallHinfSectionA InstallHinfSectionW SetupBackupErrorA SetupBackupErrorW
+            SetupConfigureWmiFromInfSectionA SetupConfigureWmiFromInfSectionW SetupCopyErrorA SetupCopyErrorW
+            SetupDeleteErrorA SetupDeleteErrorW SetupInstallFileA SetupInstallFileExA SetupInstallFileExW
+            SetupInstallFileW SetupInstallFilesFromInfSectionA SetupInstallFilesFromInfSectionW
+            SetupInstallFromInfSectionA SetupInstallFromInfSectionW SetupInstallServicesFromInfSectionA
+            SetupInstallServicesFromInfSectionExA SetupInstallServicesFromInfSectionExW
+            SetupInstallServicesFromInfSectionW SetupPromptForDiskA SetupPromptForDiskW SetupPromptReboot
+            SetupRenameErrorA SetupRenameErrorW SetupUninstallNewlyCopiedInfs
+        """,
+        "device_install_mutation_validation": """
+            SetupDiCreateDeviceInfoList SetupDiDeleteDevRegKey SetupDiDestroyDeviceInfoList
+            SetupDiGetClassDevPropertySheetsA SetupDiGetClassDevPropertySheetsW SetupDiGetSelectedDevice
+            SetupDiGetWizardPage SetupDiInstallClassA SetupDiInstallClassExA SetupDiInstallClassExW
+            SetupDiInstallClassW SetupDiInstallDevice SetupDiInstallDeviceInterfaces
+            SetupDiInstallDriverFiles SetupDiRegisterCoDeviceInstallers SetupDiRegisterDeviceInfo
+            SetupDiRemoveDevice SetupDiRemoveDeviceInterface SetupDiRestartDevices SetupDiSetClassPropertyExW
+            SetupDiSetClassPropertyW SetupDiSetClassRegistryPropertyA SetupDiSetClassRegistryPropertyW
+            SetupDiSetDeviceInterfaceDefault SetupDiSetSelectedDevice SetupDiSetSelectedDriverA
+            SetupDiSetSelectedDriverW SetupDiUnremoveDevice
+        """,
+        "newdev_and_driver_update_validation": """
+            DiInstallDevice DiInstallDriverA DiInstallDriverW DiRollbackDriver DiShowUpdateDevice
+            DiShowUpdateDriver DiUninstallDevice DiUninstallDriverA DiUninstallDriverW SetupLogFileA
+            SetupLogFileW SetupRemoveFileLogEntryA SetupRemoveFileLogEntryW SetupWriteTextLogInfLine
+            UpdateDriverForPlugAndPlayDevicesA UpdateDriverForPlugAndPlayDevicesW
+        """,
+        "class_and_device_regkey_genuine": """
+            SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInfo SetupDiEnumDeviceInterfaces
+            SetupDiGetClassDevsW SetupDiGetDeviceInterfaceDetailW SetupDiOpenClassRegKey
+            SetupDiOpenClassRegKeyExA SetupDiOpenClassRegKeyExW SetupDiOpenDevRegKey
+            SetupDiOpenDeviceInterfaceA
+        """,
+    },
+    "tests/windows_ddi_iface_api.rs": {
+        "real_interface_enumeration_genuine": """
+            SetupDiCreateDeviceInterfaceA SetupDiCreateDeviceInterfaceW SetupDiDeleteDeviceInterfaceData
+            SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInterfaces SetupDiGetClassDevsW
+            SetupDiGetDeviceInterfaceAlias SetupDiGetDeviceInterfaceDetailA SetupDiGetDeviceInterfaceDetailW
+            SetupDiGetDeviceInterfacePropertyKeys SetupDiGetDeviceInterfacePropertyW
+            SetupDiOpenDeviceInterfaceW SetupDiSetDeviceInterfacePropertyW
+        """,
+        "interface_registry_keys_and_actions": """
+            SetupDiCreateDeviceInterfaceRegKeyA SetupDiCreateDeviceInterfaceRegKeyW
+            SetupDiDeleteDeviceInterfaceRegKey SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInterfaces
+            SetupDiGetClassDevsW SetupDiOpenDeviceInterfaceRegKey
+        """,
+        "device_interfaces_for_specific_device": """
+            SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInfo SetupDiEnumDeviceInterfaces
+            SetupDiGetClassDevsW
+        """,
+    },
+    "tests/windows_ddi_inf_api.rs": {
+        "inf_parse_genuine_roundtrip": """
+            SetupCloseInfFile SetupFindFirstLineA SetupFindFirstLineW SetupFindNextLine SetupGetBinaryField
+            SetupGetIntField SetupGetLineByIndexA SetupGetLineByIndexW SetupGetLineCountA SetupGetLineCountW
+            SetupGetLineTextA SetupGetLineTextW SetupGetMultiSzFieldA SetupGetMultiSzFieldW
+            SetupGetStringFieldA SetupGetStringFieldW SetupOpenAppendInfFileA SetupOpenAppendInfFileW
+            SetupOpenInfFileA SetupOpenInfFileW
+        """,
+        "inf_information_and_listing": """
+            SetupGetInfFileListA SetupGetInfFileListW SetupGetInfInformationA SetupGetInfInformationW
+            SetupQueryInfFileInformationA SetupQueryInfFileInformationW SetupQueryInfOriginalFileInformationA
+            SetupQueryInfOriginalFileInformationW SetupQueryInfVersionInformationA
+            SetupQueryInfVersionInformationW
+        """,
+        "inf_open_write_and_driverstore_validation": """
+            SetupCloseInfFile SetupGetInfDriverStoreLocationA SetupGetInfDriverStoreLocationW
+            SetupGetInfPublishedNameA SetupGetInfPublishedNameW SetupOpenInfFileW SetupOpenMasterInf
+        """,
+    },
+    "tests/windows_ddi_qsec_api.rs": {
+        "queue_section_operations_genuine": """
+            SetupCloseFileQueue SetupCloseInfFile SetupGetFileQueueCount SetupOpenFileQueue SetupOpenInfFileW
+            SetupPrepareQueueForRestoreA SetupPrepareQueueForRestoreW SetupQueueCopySectionA
+            SetupQueueCopySectionW SetupQueueDefaultCopyA SetupQueueDefaultCopyW SetupQueueDeleteSectionA
+            SetupQueueDeleteSectionW SetupQueueRenameSectionA SetupQueueRenameSectionW
+            SetupSetFileQueueAlternatePlatformA SetupSetFileQueueAlternatePlatformW
+        """,
+        "directory_id_and_source_roster": """
+            SetupCloseInfFile SetupCreateDiskSpaceListW SetupDestroyDiskSpaceList SetupFreeSourceListW
+            SetupOpenInfFileW SetupQuerySourceListW SetupRemoveFromSourceListA SetupRemoveFromSourceListW
+            SetupRemoveInstallSectionFromDiskSpaceListA SetupRemoveInstallSectionFromDiskSpaceListW
+            SetupRemoveSectionFromDiskSpaceListA SetupRemoveSectionFromDiskSpaceListW SetupSetDirectoryIdA
+            SetupSetDirectoryIdExA SetupSetDirectoryIdExW SetupSetDirectoryIdW SetupSetPlatformPathOverrideA
+            SetupSetPlatformPathOverrideW SetupSetSourceListA SetupSetSourceListW SetupUninstallOEMInfA
+            SetupUninstallOEMInfW
+        """,
+        "icons_and_actual_sections_genuine": """
+            SetupCloseInfFile SetupDiDestroyDeviceInfoList SetupDiDrawMiniIcon SetupDiEnumDeviceInfo
+            SetupDiGetActualModelsSectionA SetupDiGetActualModelsSectionW SetupDiGetActualSectionToInstallA
+            SetupDiGetActualSectionToInstallExA SetupDiGetActualSectionToInstallExW
+            SetupDiGetActualSectionToInstallW SetupDiGetClassDevsW SetupDiLoadClassIcon SetupDiLoadDeviceIcon
+            SetupFindFirstLineW SetupOpenInfFileW
+        """,
+    },
+    "tests/windows_ddi_queue_api.rs": {
+        "queue_copy_commit_genuine_endtoend": """
+            SetupCloseFileQueue SetupCommitFileQueueW SetupDefaultQueueCallbackW
+            SetupInitDefaultQueueCallback SetupOpenFileQueue SetupQueueCopyA SetupQueueCopyW
+            SetupQueueRenameA SetupQueueRenameW SetupScanFileQueueA SetupScanFileQueueW
+            SetupTermDefaultQueueCallback
+        """,
+        "queue_delete_and_copyindirect": """
+            SetupCloseFileQueue SetupCommitFileQueueA SetupCommitFileQueueW SetupDefaultQueueCallbackA
+            SetupDefaultQueueCallbackW SetupInitDefaultQueueCallback SetupOpenFileQueue
+            SetupQueueCopyIndirectA SetupQueueCopyIndirectW SetupQueueDeleteA SetupQueueDeleteW
+            SetupTermDefaultQueueCallback
+        """,
+        "queue_defaultcopycontext_and_misc": """
+            SetupCloseFileQueue SetupCopyOEMInfA SetupCopyOEMInfW SetupGetNonInteractiveMode
+            SetupInitDefaultQueueCallback SetupInitDefaultQueueCallbackEx SetupOpenFileQueue
+            SetupSetNonInteractiveMode SetupTermDefaultQueueCallback SetupVerifyInfFileA SetupVerifyInfFileW
+        """,
+    },
+    "tests/windows_ddi_dienum_api.rs": {
+        "real_device_inventory_enumeration": """
+            SetupDiClassGuidsFromNameA SetupDiClassGuidsFromNameExA SetupDiClassGuidsFromNameExW
+            SetupDiClassGuidsFromNameW SetupDiClassNameFromGuidA SetupDiClassNameFromGuidExA
+            SetupDiClassNameFromGuidExW SetupDiClassNameFromGuidW SetupDiDestroyDeviceInfoList
+            SetupDiEnumDeviceInfo SetupDiGetClassDescriptionA SetupDiGetClassDescriptionExA
+            SetupDiGetClassDescriptionExW SetupDiGetClassDescriptionW SetupDiGetClassDevsA
+            SetupDiGetClassDevsExA SetupDiGetClassDevsExW SetupDiGetClassDevsW SetupDiGetDeviceInfoListClass
+            SetupDiGetDeviceInfoListDetailA SetupDiGetDeviceInfoListDetailW SetupDiGetDeviceInstanceIdA
+            SetupDiGetDeviceInstanceIdW SetupDiGetDeviceRegistryPropertyA SetupDiGetDeviceRegistryPropertyW
+        """,
+        "class_image_list_genuine": """
+            SetupDiDestroyClassImageList SetupDiGetClassImageIndex SetupDiGetClassImageList
+            SetupDiGetClassImageListExA SetupDiGetClassImageListExW
+        """,
+        "driver_info_and_interface_enumeration": """
+            SetupDiBuildDriverInfoList SetupDiDestroyDeviceInfoList SetupDiEnumDeviceInfo
+            SetupDiEnumDeviceInterfaces SetupDiEnumDriverInfoA SetupDiEnumDriverInfoW SetupDiGetClassDevsW
+            SetupDiGetDriverInfoDetailA SetupDiGetDriverInfoDetailW SetupDiGetSelectedDriverA
+            SetupDiGetSelectedDriverW
+        """,
+    },
+    "tests/windows_ddi_dimach_api.rs": {
+        "disk_space_list_genuine": """
+            SetupAddInstallSectionToDiskSpaceListA SetupAddInstallSectionToDiskSpaceListW
+            SetupAddSectionToDiskSpaceListA SetupAddSectionToDiskSpaceListW SetupAddToDiskSpaceListA
+            SetupAddToDiskSpaceListW SetupCreateDiskSpaceListA SetupCreateDiskSpaceListW
+            SetupDestroyDiskSpaceList SetupQuerySpaceRequiredOnDriveA SetupQuerySpaceRequiredOnDriveW
+            SetupRemoveFromDiskSpaceListA SetupRemoveFromDiskSpaceListW
+        """,
+        "file_log_genuine_lifecycle": """
+            SetupCloseLog SetupGetThreadLogToken SetupInitializeFileLogA SetupInitializeFileLogW
+            SetupSetThreadLogToken SetupTerminateFileLog
+        """,
+        "queue_metrics_and_inf_sections": """
+            SetupCloseFileQueue SetupCloseInfFile SetupEnumInfSectionsA SetupEnumInfSectionsW
+            SetupFindFirstLineW SetupFindNextMatchLineA SetupFindNextMatchLineW SetupGetBackupInformationA
+            SetupGetBackupInformationW SetupGetFieldCount SetupGetFileQueueCount SetupGetFileQueueFlags
+            SetupGetSourceFileLocationA SetupGetSourceFileLocationW SetupGetSourceFileSizeA
+            SetupGetSourceFileSizeW SetupGetSourceInfoA SetupGetSourceInfoW SetupGetTargetPathA
+            SetupGetTargetPathW SetupOpenFileQueue SetupOpenInfFileW SetupQueueCopyW SetupQueueDeleteW
+            SetupSetFileQueueFlags
+        """,
+        "decompress_copy_and_compression_info": """
+            SetupDecompressOrCopyFileA SetupDecompressOrCopyFileW SetupGetFileCompressionInfoA
+            SetupGetFileCompressionInfoExA SetupGetFileCompressionInfoExW SetupGetFileCompressionInfoW
+        """,
+    },
+    "tests/windows_ddi_disrc_api.rs": {
+        "source_list_lifecycle_genuine": """
+            SetupAddToSourceListA SetupAddToSourceListW SetupCancelTemporarySourceList SetupFreeSourceListA
+            SetupFreeSourceListW SetupQuerySourceListA SetupQuerySourceListW
+        """,
+        "disk_space_list_duplicate_adjust_genuine": """
+            SetupAddToDiskSpaceListW SetupAdjustDiskSpaceListA SetupAdjustDiskSpaceListW
+            SetupCreateDiskSpaceListW SetupDestroyDiskSpaceList SetupDuplicateDiskSpaceListA
+            SetupDuplicateDiskSpaceListW SetupQueryDrivesInDiskSpaceListA SetupQueryDrivesInDiskSpaceListW
+            SetupQuerySpaceRequiredOnDriveW
+        """,
+        "cabinet_iteration_and_file_log_query": """
+            SetupCloseLog SetupInitializeFileLogW SetupIterateCabinetA SetupIterateCabinetW SetupLogErrorA
+            SetupLogErrorW SetupOpenLog SetupQueryFileLogA SetupQueryFileLogW SetupTerminateFileLog
+        """,
+    },
+    "tests/windows_ddi_tree_api.rs": {
+        "real_device_tree_walk_genuine": """
+            CM_Get_Child CM_Get_Child_Ex CM_Get_Depth CM_Get_Depth_Ex CM_Get_Device_IDA CM_Get_Device_IDW
+            CM_Get_Device_ID_ExA CM_Get_Device_ID_ExW CM_Get_Device_ID_Size CM_Get_Device_ID_Size_Ex
+            CM_Get_Parent CM_Get_Parent_Ex CM_Get_Sibling CM_Get_Sibling_Ex CM_Locate_DevNodeW
+        """,
+        "device_status_and_properties_genuine": """
+            CM_Get_Child CM_Get_DevNode_Custom_PropertyA CM_Get_DevNode_Custom_PropertyW
+            CM_Get_DevNode_Custom_Property_ExA CM_Get_DevNode_Custom_Property_ExW
+            CM_Get_DevNode_Registry_PropertyA CM_Get_DevNode_Registry_PropertyW
+            CM_Get_DevNode_Registry_Property_ExA CM_Get_DevNode_Registry_Property_ExW CM_Get_DevNode_Status
+            CM_Get_DevNode_Status_Ex CM_Get_Device_ID_ListW CM_Get_Device_ID_List_SizeA
+            CM_Get_Device_ID_List_SizeW CM_Get_Device_ID_List_Size_ExA CM_Get_Device_ID_List_Size_ExW
+            CM_Get_Version CM_Get_Version_Ex CM_Is_Version_Available CM_Is_Version_Available_Ex
+            CM_Locate_DevNodeW
+        """,
+        "devnode_lookup_and_mutation_validation": """
+            CMP_WaitNoPendingInstallEvents CM_Connect_MachineA CM_Connect_MachineW CM_Disable_DevNode
+            CM_Disable_DevNode_Ex CM_Disconnect_Machine CM_Enable_DevNode CM_Enable_DevNode_Ex
+            CM_Locate_DevNodeA CM_Locate_DevNodeW CM_Locate_DevNode_ExA CM_Locate_DevNode_ExW
+            CM_Query_And_Remove_SubTreeA CM_Query_And_Remove_SubTreeW CM_Query_And_Remove_SubTree_ExA
+            CM_Query_And_Remove_SubTree_ExW CM_Reenumerate_DevNode CM_Reenumerate_DevNode_Ex
+            CM_Request_Device_EjectA CM_Request_Device_EjectW CM_Request_Device_Eject_ExA
+            CM_Request_Device_Eject_ExW
+        """,
+    },
+
 }
 
 # Test sources may use a newer SDK header spelling than the pinned metadata
