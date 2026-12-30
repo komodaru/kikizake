@@ -32,14 +32,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      # The MSVC jobs only build runner/ and compare with cases/, golden/ and tests/: a pull
-      # request that changes none of them gets no Windows runner from this workflow.
+      # The MSVC jobs check native conformance and changed Rust API tests: a pull
+      # request outside those areas gets no Windows runner from this workflow.
       - id: windows
         run: |
           changed=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             files="$(git diff --name-only HEAD^1 HEAD)"
-            grep -qE '^(runner|cases|golden|tests)/|^\.github/workflows/test\.yml$|^\.gitattributes$' <<< "$files" || changed=false
+            grep -qE '^(runner|cases|golden|tests)/|^\.github/workflows/test\.yml$|^\.gitattributes$|^tools/ci/native_windows\.py$' <<< "$files" || changed=false
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
       - name: Read pinned Win32 API declarations
@@ -138,6 +138,8 @@ jobs:
           - { target: x64, bits: 64 }
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
       - name: Locate the C bindings and MSVC
         shell: pwsh
         run: |
@@ -239,6 +241,13 @@ jobs:
           call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
           if errorlevel 1 exit /b 1
           cl /nologo /std:c11 /W4 /WX /TC tests\vulkan_loader.c /Foout\kz-vulkan-loader.obj /Feout\kz-vulkan-loader.exe
+      - name: Run changed native Rust API tests on x64
+        if: matrix.bits == 64
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python -B tools/ci/native_windows.py --event "$GITHUB_EVENT_NAME" --base "$BASE_SHA" --pr-head "$PR_HEAD"
       - name: Record Windows Vulkan loader calls
         shell: bash
         run: |
@@ -282,6 +291,7 @@ jobs:
       - run: python3 -B tests/test_formal_gaps.py
       - run: python3 -B tests/test_test_parallel.py
       - run: python3 -B tests/test_coverage_report.py
+      - run: python3 -B tests/test_native_windows.py
       - run: python3 -B tests/golden.py
       - name: Laws, case files, clauses, models against Windows
         id: laws
