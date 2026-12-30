@@ -37,6 +37,51 @@ def main():
     assert test_parallel.cargo("push") == test_parallel.CARGO
     assert test_parallel.cargo("pull_request")[-1] == "profile.release.package.kikizake.opt-level=1"
 
+    # Empty Windows crates may be omitted from a Linux PR build, never a changed
+    # crate, a nested/ambiguous cfg, or an unknown target/workspace configuration.
+    with tempfile.TemporaryDirectory() as root:
+        from pathlib import Path
+        from collections import Counter
+        r = Path(root)
+        (r / "tests").mkdir()
+        (r / "src").mkdir()
+        pkg = {"id": "root", "manifest_path": str(r / "Cargo.toml"), "targets": []}
+
+        def target(name, kind, relative, source=""):
+            path = r / relative
+            path.write_text(source, encoding="utf-8")
+            row = {"name": name, "kind": [kind], "test": True, "src_path": str(path)}
+            pkg["targets"].append(row)
+            return row
+
+        lib = target("kikizake", "lib", "src/lib.rs")
+        binary = target("kikizake", "bin", "src/main.rs")
+        empty = target("windows_empty", "test", "tests/windows_empty.rs", "// header\n#![cfg(windows)]\n")
+        changed = target("windows_changed", "test", "tests/windows_changed.rs", "#![cfg(windows)]\n")
+        x86 = target("windows_x86", "test", "tests/windows_x86.rs", '#![cfg(all(windows, target_arch = "x86"))]\n')
+        mixed = target("windows_mixed", "test", "tests/windows_mixed.rs", "#![cfg(any(windows, unix))]\n")
+        nested = target("windows_nested", "test", "tests/windows_nested.rs", "mod nested {\n#![cfg(windows)]\n}\n")
+        commented = target("windows_comment", "test", "tests/windows_comment.rs", "/*\n#![cfg(windows)]\n*/\n")
+        other = target("other", "test", "tests/other.rs", "#![cfg(windows)]\n")
+        meta = {"packages": [pkg], "workspace_default_members": ["root"]}
+        selectors, expected, omitted = test_parallel.pr_test_targets(meta, root, ["tests/windows_changed.rs"])
+        held = [lib, binary, changed, mixed, nested, commented, other]
+        assert omitted == ["windows_empty", "windows_x86"]
+        assert selectors == ["--lib", "--bin", "kikizake", "--test", "windows_changed", "--test", "windows_mixed", "--test", "windows_nested", "--test", "windows_comment", "--test", "other"]
+        assert expected == Counter(test_parallel.target_key(t) for t in held)
+        messages = "\n".join(json.dumps({"reason": "compiler-artifact", "target": t,
+                                         "profile": {"test": True}, "executable": "/bin/test"}) for t in held)
+        assert test_parallel.built_test_targets(messages) == expected
+        assert test_parallel.built_test_targets(messages + "\n" + messages.splitlines()[0]) != expected
+        assert test_parallel.pr_test_targets(meta, root, ["Cargo.lock"]) is None
+        assert test_parallel.pr_test_targets(meta, root, [".cargo/config.toml"]) is None
+        assert test_parallel.pr_test_targets({**meta, "workspace_default_members": ["root", "other"]}, root, []) is None
+        mixed["required-features"] = ["optional"]
+        assert test_parallel.pr_test_targets(meta, root, []) is None
+        del mixed["required-features"]
+        target("extra", "example", "src/example.rs")
+        assert test_parallel.pr_test_targets(meta, root, []) is None
+
     with tempfile.TemporaryDirectory() as root:
         def script(name, body):
             path = os.path.join(root, name)

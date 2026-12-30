@@ -402,6 +402,10 @@ jobs:
       - run: python3 -B tests/golden.py
       - name: Laws, case files, clauses, models against Windows
         id: laws
+        env:
+          # Unchanged crate-level cfg(windows) tests are empty on this Linux PR job.
+          # Main, scheduled runs and native Windows checks keep their ordinary selection.
+          KZ_PR_EMPTY_NATIVE_HARNESSES: '1'
         run: |
           unset KIKIZAKE_COVERAGE_OUTPUT
           if coverage_path=$(bash tools/ci/coverage_report.sh prepare) && [ -n "$coverage_path" ]; then
