@@ -163,7 +163,7 @@ fn the_gdi_unfitted_scale_is_a_16_16_number() {
 
 
 /// how a mode counts its samples into pixels
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Count {
     /// DW.RUN.GRAY, NATURAL, GDI: round(lit * 255 / samples)
     Gray,
@@ -227,18 +227,31 @@ fn count(lit: &BTreeSet<(i64, i64)>, g: Grid, c: Count) -> BTreeMap<(i64, i64), 
 /// texture only up to 32 pixels an em (DW.RUN.DROPOUT.SIZE) and in the bounds at every size;
 /// GDI modes with grid fit disabled scaled by fixed16 (DW.RUN.FIT.GDI)
 fn want(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y4: i64, gid: u16) -> Vec<String> {
-    want_run(p, m, nofit, em, x4, y4, &[(gid, 40)])
+    want_run_with(p, m, nofit, em, (x4, y4), &[(gid, 40)], true)
 }
 
+// The deliberately separate reference passes stay available for the multi-glyph evidence test.
 fn want_run(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y4: i64, run: &[(u16, i64)]) -> Vec<String> {
+    want_run_with(p, m, nofit, em, (x4, y4), run, false)
+}
+
+fn want_run_with(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, origin: (i64, i64), run: &[(u16, i64)], share_equal_draws: bool) -> Vec<String> {
+    let (x4, y4) = origin;
     let (g, c) = mode(m);
     let scale = if nofit { Scale::Fixed16 } else { Scale::Direct };
+    let shared = share_equal_draws && em <= 32;
     let (mut tex, mut bnd) = (BTreeSet::new(), BTreeSet::new());
     for r in rects(p, em, g, scale, x4, y4, run) {
-        tex.extend(aliased(&r, if em <= 32 { Dropout::On } else { Dropout::Off }).unwrap());
+        if !shared {
+            tex.extend(aliased(&r, if em <= 32 { Dropout::On } else { Dropout::Off }).unwrap());
+        }
         bnd.extend(aliased(&r, Dropout::On).unwrap());
     }
-    let (val, on) = (count(&tex, g, c), count(&bnd, g, c));
+    // At and below the dropout boundary, both passes receive exactly the same rectangles,
+    // Dropout::On, grid and count. Their immutable result is a single value.
+    let separate = (!shared).then(|| count(&tex, g, c));
+    let on = count(&bnd, g, c);
+    let val = separate.as_ref().unwrap_or(&on);
     let bpp = if matches!(c, Count::Gray) { 1 } else { 3 };
     let mut out = vec!["dwrun hr 00000000".to_string()];
     let x0 = on.keys().map(|k| k.0.div_euclid(bpp)).min();
@@ -266,29 +279,39 @@ fn want_run(p: &kikizake::ttf::Parsed, m: &str, nofit: bool, em: i64, x4: i64, y
 /// disabled. ClearType also checks the fixed y origin of the grid fit law.
 #[test]
 fn each_mode_is_the_aliased_rasterizer_on_its_grid() {
-    let modes = ["gray", "natural", "gdi", "gdinatural", "cleartype", "ctnatural", "ctgdi", "ctgdinatural"];
+    // Mode names in a family have the same expected grid and sample-count law,
+    // but every distinct model command is still generated and compared.
+    let families: [&[&str]; 6] = [&["gray"], &["natural"], &["gdi", "gdinatural"], &["cleartype"], &["ctnatural"], &["ctgdi", "ctgdinatural"]];
     for seed in 0..2 {
         let f = font(seed);
         let p = parse(&f.bytes()).unwrap();
-        for m in modes {
+        for family in families {
+            let m = family[0];
+            for &alias in family {
+                assert_eq!(mode(alias), mode(m));
+                assert_eq!(alias.contains("gdi") || alias == "cleartype", m.contains("gdi") || m == "cleartype");
+            }
             let fixed = m.contains("gdi") || m == "cleartype";
             for nofit in [false, true].into_iter().filter(|&n| fixed || !n) {
-                let mut lines = Vec::new();
+                let mut suffixes = Vec::new();
                 let mut wants = Vec::new();
                 for gid in 0..p.num_glyphs {
                     for em in 1..=40i64 {
                         for q in 0..4i64 {
-                            let t = if nofit { format!("{m}.nofit") } else { m.to_string() };
                             let extra = (nofit && m == "cleartype").then_some(1);
                             for y4 in std::iter::once((4 - q) % 4).chain(extra) {
-                                lines.push(format!("dwrun {t} {em} {q} {y4} {gid} 40"));
+                                suffixes.push(format!("{em} {q} {y4} {gid} 40"));
                                 wants.push(want(&p, m, nofit, em, q, y4, gid));
                             }
                         }
                     }
                 }
-                for (got, (w, l)) in zip_eq(runs(&run(seed, &lines)), zip_eq(wants, &lines)) {
-                    assert_eq!(got, w, "{seed} {l}");
+                for &alias in family {
+                    let token = if nofit { format!("{alias}.nofit") } else { alias.to_string() };
+                    let lines: Vec<_> = suffixes.iter().map(|suffix| format!("dwrun {token} {suffix}")).collect();
+                    for (got, (w, l)) in zip_eq(runs(&run(seed, &lines)), zip_eq(&wants, &lines)) {
+                        assert_eq!(&got, w, "{seed} {l}");
+                    }
                 }
             }
         }
@@ -368,6 +391,10 @@ fn shared_texture_bounds_keep_pixels_and_dropout_evidence() {
                         let actual = take();
                         let want = want_run(&p, m, nofit, em, x4, y4, glyphs);
                         let expected = take();
+                        let shared = want_run_with(&p, m, nofit, em, (x4, y4), glyphs, true);
+                        let shared_evidence = take();
+                        assert_eq!(shared, want, "oracle {m} {em} {q} {glyphs:?}");
+                        assert_eq!(shared_evidence, expected, "oracle evidence {m} {em} {q} {glyphs:?}");
                         assert_eq!(got, want[1..], "{m} {em} {q} {glyphs:?}");
                         for id in [clause::DW_RUN_DROPOUT, clause::DW_RUN_DROPOUT_SIZE] {
                             assert_eq!(actual.contains(id.as_str()), expected.contains(id.as_str()), "{m} {em} {q}");
