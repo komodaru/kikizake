@@ -108,22 +108,75 @@ fn unorm_never_decreases() {
     }
 }
 
+// Every binary32 word has a unique (magnitude, sign) pair. Each worker
+// visits a disjoint range of the 31-bit magnitudes; both raw signs are
+// independently converted and checked for every magnitude.
+fn all_sign_magnitudes(f: impl Fn(u32) -> bool + Sync) -> Option<u32> {
+    let lanes = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    let count = 1u64 << 31;
+    let chunk = count / lanes as u64;
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..lanes as u64).map(|k| {
+            let f = &f;
+            s.spawn(move || {
+                let lo = k * chunk;
+                let hi = if k + 1 == lanes as u64 { count } else { lo + chunk };
+                (lo..hi).map(|v| v as u32).find(|&v| !f(v))
+            })
+        }).collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
+fn snorm_sign_pair(magnitude: u32) -> bool {
+    let c = f32::from_bits(magnitude);
+    let d = f32::from_bits(magnitude | 0x8000_0000);
+    let a = std::hint::black_box(to_snorm(c, 8));
+    let an = std::hint::black_box(to_snorm(d, 8));
+    let b = std::hint::black_box(to_snorm(c, 16));
+    let bn = std::hint::black_box(to_snorm(d, 16));
+    if c.is_nan() { return (a == 0) & (an == 0) & (b == 0) & (bn == 0); }
+    let oa = (an == a.wrapping_neg() & 255) & (a == an.wrapping_neg() & 255);
+    let ob = (bn == b.wrapping_neg() & 65535) & (b == bn.wrapping_neg() & 65535);
+    if !(oa & ob) { return false; }
+    // The two directional equalities imply both outputs fit their masks.
+    let x = c.clamp(-1.0, 1.0);
+    let y = d.clamp(-1.0, 1.0);
+    let p = f64::from(x * 127.0);
+    let pn = f64::from(y * 127.0);
+    let q = f64::from(x * 32767.0);
+    let qn = f64::from(y * 32767.0);
+    ((f64::from(a as i8) - p).abs() <= 0.5)
+    & ((f64::from(an as i8) - pn).abs() <= 0.5)
+    & ((f64::from(b as i16) - q).abs() <= 0.5)
+    & ((f64::from(bn as i16) - qn).abs() <= 0.5)
+}
+
 /// D3D12.CLEAR.SNORM: for every float: NaN 0, clamped to -1..1, c (2^(n-1) - 1) to the nearest
 /// integer, halves away from zero, as n-bit two's complement; odd (-c gives the negation)
 #[test]
 fn snorm_is_the_nearest_for_every_float() {
-    for n in [8u32, 16] {
-        let mask = (1u64 << n) - 1;
-        let m = ((1i64 << (n - 1)) - 1) as f32;
-        assert_eq!(all_u32(|v| {
-            let c = f32::from_bits(v);
-            let r = to_snorm(c, n);
-            if c.is_nan() { return r == 0; }
-            let s = if r >> (n - 1) & 1 == 1 { r as i64 - (1i64 << n) } else { r as i64 };
-            let p = f64::from(c.clamp(-1.0, 1.0) * m);
-            let near = (s as f64 - p).abs() <= 0.5;
-            near && to_snorm(-c, n) == r.wrapping_neg() & mask
-        }), None, "n {n}");
+    // Except for NaNs (where only zero is checked), negation flips exactly
+    // the raw sign bit, including signed zeros and infinities. Reuse the
+    // two actual conversions for both directions, not one inferred result.
+    if let Some(v) = all_sign_magnitudes(snorm_sign_pair) {
+        for bits in [v, v | 0x8000_0000] {
+            let c = f32::from_bits(bits);
+            for n in [8u32, 16] {
+                let mask = (1u64 << n) - 1;
+                let m = ((1i64 << (n - 1)) - 1) as f32;
+                let r = to_snorm(c, n);
+                let near = if c.is_nan() {
+                    r == 0
+                } else {
+                    let s = if r >> (n - 1) & 1 == 1 { r as i64 - (1i64 << n) } else { r as i64 };
+                    let p = f64::from(c.clamp(-1.0, 1.0) * m);
+                    (s as f64 - p).abs() <= 0.5 && to_snorm(-c, n) == r.wrapping_neg() & mask
+                };
+                assert!(near, "n {n} bits {bits:08x}");
+            }
+        }
+        panic!("paired SNORM law predicate disagrees at magnitude {v:08x}");
     }
 }
 
