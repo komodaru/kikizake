@@ -385,7 +385,16 @@ fn shared_texture_bounds_keep_pixels_and_dropout_evidence() {
             for em in [31, 32, 33, 34] {
                 for q in 0..4i64 {
                     let (x4, y4) = (q - 2, (4 - q) % 4);
-                    for glyphs in [&[(0, 40), (0, 40)][..], &[(1, 0), (2, 8)][..], &[(3, -4), (2, 40)][..]] {
+                    // An empty initial union must not lose a later glyph; an
+                    // already populated union still merges overlapping samples.
+                    for glyphs in [
+                        &[(0, 40), (0, 40)][..],
+                        &[(1, 0), (2, 8)][..],
+                        &[(3, -4), (2, 40)][..],
+                        &[(0, 0), (3, 40)][..],
+                        &[(3, 0), (3, 40)][..],
+                        &[(3, 0), (0, 40)][..],
+                    ] {
                         let _ = take();
                         let got = texture(&p, mode, fit, em, x4, y4, glyphs).unwrap();
                         let actual = take();
