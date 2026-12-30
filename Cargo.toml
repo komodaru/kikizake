@@ -91,6 +91,12 @@ windows = { version = "0.61.3", features = [
     "Win32_System_WinRT",
     "Win32_System_WinRT_Display",
     "System",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Media_Audio_DirectSound",
+    "Win32_System_WinRT_Metadata",
+    "Foundation_Collections",
+    "Storage_Streams",
+    "Win32_Security",
 ] }
 windows-core = { version = "0.61.2" }
 

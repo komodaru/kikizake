@@ -3504,20 +3504,6 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             WdsTransportServerRegisterCallback WdsTransportServerTrace WdsTransportServerTraceV
         """,
     },
-    "tests/windows_webauthn_api.rs": {
-        "webauthn_census_positive": """
-            WebAuthNGetApiVersionNumber WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable
-        """,
-        "webauthn_shape_child": """
-            WebAuthNAuthenticatorGetAssertion WebAuthNAuthenticatorMakeCredential
-            WebAuthNGetCancellationId
-        """,
-        "webauthn_validation_surface": """
-            WebAuthNCancelCurrentOperation WebAuthNDeletePlatformCredential WebAuthNFreeAssertion
-            WebAuthNFreeCredentialAttestation WebAuthNFreePlatformCredentialList WebAuthNGetErrorName
-            WebAuthNGetPlatformCredentialList WebAuthNGetW3CExceptionDOMError
-        """,
-    },
     "tests/windows_webdav_api.rs": {
         "webdav_path_conversion_and_cache_execute": """
             DavGetHTTPFromUNCPath DavGetUNCFromHTTPPath DavInvalidateCache DavGetTheLockOwnerOfTheFile DavFlushFile
@@ -12370,6 +12356,54 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
         """,
     },
 
+
+    "tests/windows_dsound_api.rs": {
+        "render_device_enumeration_and_creation_genuine": """
+            DirectSoundCreate DirectSoundCreate8 DirectSoundEnumerateA DirectSoundEnumerateW
+        """,
+        "capture_device_enumeration_genuine": """
+            DirectSoundCaptureCreate DirectSoundCaptureCreate8 DirectSoundCaptureEnumerateA DirectSoundCaptureEnumerateW
+        """,
+        "device_id_mapping_and_fullduplex_validation": """
+            DirectSoundFullDuplexCreate Windows.Win32.Media.Audio.DirectSound.GetDeviceID
+        """,
+    },
+    "tests/windows_dcomp_api.rs": {
+        "composition_device_creation_genuine": """
+            DCompositionCreateDevice DCompositionCreateDevice2 DCompositionCreateDevice3
+        """,
+        "frame_id_and_statistics_genuine": """
+            DCompositionBoostCompositorClock DCompositionGetFrameId DCompositionGetStatistics DCompositionGetTargetStatistics DCompositionWaitForCompositorClock
+        """,
+        "surface_handle_and_attach_validation": """
+            DCompositionAttachMouseDragToHwnd DCompositionAttachMouseWheelToHwnd DCompositionCreateSurfaceHandle
+        """,
+    },
+    "tests/windows_winrt_metadata_api.rs": {
+        "api_contract_presence_genuine": """
+            RoIsApiContractMajorVersionPresent RoIsApiContractPresent
+        """,
+        "type_name_parsing_genuine": """
+            RoParseTypeName RoResolveNamespace
+        """,
+        "metadata_file_and_parameterized_iid_surface": """
+            MetaDataGetDispenser RoCreateNonAgilePropertySet RoCreatePropertySetSerializer RoFreeParameterizedTypeExtra RoGetMetaDataFile RoGetParameterizedTypeInstanceIID RoParameterizedTypeExtraGetTypeSignature
+        """,
+    },
+    "tests/windows_webauthn_api.rs": {
+        "platform_capability_interrogation_genuine": """
+            WebAuthNGetApiVersionNumber WebAuthNGetErrorName WebAuthNGetW3CExceptionDOMError WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable
+        """,
+        "authenticator_inventory_and_plugin_state": """
+            WebAuthNAuthenticatorGetAssertion WebAuthNAuthenticatorMakeCredential WebAuthNDeletePlatformCredential WebAuthNFreeAssertion WebAuthNFreeAuthenticatorList WebAuthNFreeCredentialAttestation WebAuthNFreeDecodedGetAssertionRequest WebAuthNFreeDecodedMakeCredentialRequest WebAuthNGetAuthenticatorList WebAuthNPluginAddAuthenticator WebAuthNPluginAddAuthenticator2 WebAuthNPluginAuthenticatorAddCredentials WebAuthNPluginAuthenticatorFreeCredentialDetailsArray WebAuthNPluginAuthenticatorGetAllCredentials WebAuthNPluginAuthenticatorRemoveAllCredentials WebAuthNPluginAuthenticatorRemoveCredentials WebAuthNPluginFreeAddAuthenticatorResponse WebAuthNPluginFreePublicKeyResponse WebAuthNPluginFreeUserVerificationResponse WebAuthNPluginGetAuthenticatorState WebAuthNPluginGetOperationSigningPublicKey WebAuthNPluginGetUserVerificationCount WebAuthNPluginGetUserVerificationPublicKey WebAuthNPluginPerformUserVerification WebAuthNPluginPerformUserVerification2 WebAuthNPluginRegisterStatusChangeCallback WebAuthNPluginRemoveAuthenticator WebAuthNPluginUnregisterStatusChangeCallback WebAuthNPluginUpdateAuthenticatorDetails WebAuthNPluginUpdateAuthenticatorDetails2
+        """,
+        "decode_validation_surface_genuine": """
+            WebAuthNDecodeGetAssertionRequest WebAuthNDecodeMakeCredentialRequest WebAuthNEncodeGetAssertionResponse WebAuthNEncodeMakeCredentialResponse WebAuthNFreeDecodedGetAssertionRequest WebAuthNFreeDecodedMakeCredentialRequest
+        """,
+        "operation_and_plugin_management_validation": """
+            WebAuthNAuthenticatorGetAssertion WebAuthNAuthenticatorMakeCredential WebAuthNCancelCurrentOperation WebAuthNDeletePlatformCredential WebAuthNFreeAssertion WebAuthNFreeCredentialAttestation WebAuthNFreeDecodedGetAssertionRequest WebAuthNFreeDecodedMakeCredentialRequest WebAuthNFreePlatformCredentialList WebAuthNGetCancellationId WebAuthNGetPlatformCredentialList WebAuthNPluginAddAuthenticator WebAuthNPluginAddAuthenticator2 WebAuthNPluginAuthenticatorAddCredentials WebAuthNPluginAuthenticatorFreeCredentialDetailsArray WebAuthNPluginAuthenticatorGetAllCredentials WebAuthNPluginAuthenticatorRemoveAllCredentials WebAuthNPluginAuthenticatorRemoveCredentials WebAuthNPluginFreeAddAuthenticatorResponse WebAuthNPluginFreePublicKeyResponse WebAuthNPluginFreeUserVerificationResponse WebAuthNPluginGetOperationSigningPublicKey WebAuthNPluginGetUserVerificationCount WebAuthNPluginGetUserVerificationPublicKey WebAuthNPluginPerformUserVerification WebAuthNPluginPerformUserVerification2 WebAuthNPluginRegisterStatusChangeCallback WebAuthNPluginRemoveAuthenticator WebAuthNPluginUnregisterStatusChangeCallback WebAuthNPluginUpdateAuthenticatorDetails WebAuthNPluginUpdateAuthenticatorDetails2
+        """,
+    },
 
 }
 
