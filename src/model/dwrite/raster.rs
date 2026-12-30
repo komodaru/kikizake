@@ -417,7 +417,7 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
         let on = if dropout == Dropout::Off {
             Some(match dense_ct_values(r, Dropout::On, g) {
                 Some(values) => values,
-                None => values(&aliased(r, Dropout::On)?, g, true),
+                None => TextureValues::Sparse(values(&aliased(r, Dropout::On)?, g, true)),
             })
         } else {
             None
@@ -461,24 +461,67 @@ pub fn cleartype_strip(a: (i64, i64), b: (i64, i64), edge: (i64, i64)) -> Res<Ve
 }
 
 fn texture(lit: &std::collections::BTreeSet<(i64, i64)>, on: Option<&std::collections::BTreeSet<(i64, i64)>>, g: Grid, cleartype: bool, x4: i64, y4: i64) -> Res<Vec<String>> {
-    let val = values(lit, g, cleartype);
+    let val = TextureValues::Sparse(values(lit, g, cleartype));
     // At sizes with dropout enabled, the texture itself is the bounds
     // raster, and the same sample conversion applies to both.
-    let bounds = on.map(|set| values(set, g, cleartype));
+    let bounds = on.map(|set| TextureValues::Sparse(values(set, g, cleartype)));
     texture_rows(&val, bounds.as_ref(), cleartype, x4, y4)
 }
 
-fn texture_rows(val: &std::collections::BTreeMap<Point, i64>, on: Option<&std::collections::BTreeMap<Point, i64>>, cleartype: bool, x4: i64, y4: i64) -> Res<Vec<String>> {
+/// Successful bounded dense counts need no per-pixel tree nodes. Keep the
+/// same nonzero extent in subpixel coordinates as the sparse representation.
+struct DenseTexture {
+    x0: i64,
+    y0: i64,
+    rows: usize,
+    cols: usize,
+    cells: Vec<u8>,
+    extent: Option<Bounds>,
+}
+
+impl DenseTexture {
+    fn value(&self, (x, y): Point) -> Option<u8> {
+        let x = usize::try_from(x.checked_sub(self.x0)?).ok()?;
+        let y = usize::try_from(y.checked_sub(self.y0)?).ok()?;
+        if x >= self.cols || y >= self.rows { return None; }
+        self.cells.get(x.checked_mul(self.rows)?.checked_add(y)?).copied()
+    }
+}
+
+enum TextureValues {
+    Dense(DenseTexture),
+    Sparse(std::collections::BTreeMap<Point, i64>),
+}
+
+impl TextureValues {
+    fn extent(&self, bpp: i64) -> Option<Bounds> {
+        match self {
+            Self::Dense(dense) => dense.extent.map(|(x0,y0,x1,y1)| (x0.div_euclid(bpp), y0, x1.div_euclid(bpp), y1)),
+            Self::Sparse(values) => {
+                let xs = values.keys().map(|k| k.0.div_euclid(bpp));
+                let ys = values.keys().map(|k| k.1);
+                Some((xs.clone().min()?, ys.clone().min()?, xs.max()?, ys.max()?))
+            }
+        }
+    }
+
+    fn value(&self, p: Point) -> i64 {
+        match self {
+            Self::Dense(dense) => dense.value(p).map_or(0, i64::from),
+            Self::Sparse(values) => values.get(&p).copied().unwrap_or(0),
+        }
+    }
+}
+
+fn texture_rows(val: &TextureValues, on: Option<&TextureValues>, cleartype: bool, x4: i64, y4: i64) -> Res<Vec<String>> {
     let bound = on.unwrap_or(val);
     let bpp = if cleartype { 3 } else { 1 };
     let mut out = Vec::new();
-    let xs = bound.keys().map(|k| k.0.div_euclid(bpp));
-    let ys = bound.keys().map(|k| k.1);
-    match (xs.clone().min(), ys.clone().min(), xs.max(), ys.max()) {
-        (Some(x0), Some(y0), Some(x1), Some(y1)) => {
+    match bound.extent(bpp) {
+        Some((x0, y0, x1, y1)) => {
             out.push(format!("bounds hr 00000000 {x0} {y0} {} {}", x1 + 1, y1 + 1));
             for y in y0..=y1 {
-                out.push((x0 * bpp..(x1 + 1) * bpp).map(|x| format!("{:02x}", val.get(&(x, y)).copied().unwrap_or(0))).collect());
+                out.push((x0 * bpp..(x1 + 1) * bpp).map(|x| format!("{:02x}", val.value((x, y)))).collect());
             }
         }
         _ => {
@@ -495,14 +538,17 @@ fn texture_rows(val: &std::collections::BTreeMap<Point, i64>, on: Option<&std::c
 /// Count a bounded dense single glyph without first building an ordered set
 /// of every lit sample. A spilled point or a failed counter allocation uses
 /// the old materialized path, preserving all already drawn dropout points.
-fn dense_ct_values(r: &[Bounds], dropout: Dropout, g: Grid) -> Option<std::collections::BTreeMap<Point, i64>> {
+fn dense_ct_values(r: &[Bounds], dropout: Dropout, g: Grid) -> Option<TextureValues> {
     let bounds = sample_bounds(r);
     let mut dense = DenseSamples::new(r, bounds.0, bounds.1, bounds.2, bounds.3)?;
     scan(r, dropout, bounds, &mut dense);
-    Some(ct_counts(&dense, g).unwrap_or_else(|| values(&dense.finish(), g, true)))
+    Some(match ct_counts(&dense, g) {
+        Some(texture) => TextureValues::Dense(texture),
+        None => TextureValues::Sparse(values(&dense.finish(), g, true)),
+    })
 }
 
-fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<std::collections::BTreeMap<Point, i64>> {
+fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<DenseTexture> {
     if !dense.spill.is_empty() { return None; }
     let weights: &[i64] = match g.ny {
         1 => &[36],
@@ -538,19 +584,23 @@ fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<std::collections::BTreeMap
             }
         }
     }
-    let mut val = std::collections::BTreeMap::new();
+    let mut cells = Vec::new();
+    cells.try_reserve_exact(len).ok()?;
+    let mut extent = None;
     for (i, &v) in counts.iter().enumerate() {
         let left = i.checked_sub(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
         let right = i.checked_add(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
         let total = left.checked_add(v)?.checked_add(right)?;
         let value = total.checked_mul(510)?.checked_add(216)?.div_euclid(432);
+        let value = u8::try_from(value).ok()?;
+        cells.push(value);
         if value != 0 {
             let x = sx0.checked_add(i64::try_from(i.checked_div(rows)?).ok()?)?;
             let y = py0.checked_add(i64::try_from(i.checked_rem(rows)?).ok()?)?;
-            val.insert((x, y), value);
+            cover(&mut extent, (x, y, x, y));
         }
     }
-    Some(val)
+    Some(DenseTexture { x0: sx0, y0: py0, rows, cols, cells, extent })
 }
 
 /// each pixel's (or ClearType subpixel's) nonzero value, of the samples lit
@@ -699,9 +749,19 @@ mod black_box_tests {
         // Every mask of a 2x5 subpixel, or of the six 1-row filter samples,
         // at both positive and negative offsets; exercise rounding and edges.
         let check = |dense: DenseSamples, grid: Grid| {
-            let actual = ct_counts(&dense, grid);
+            let actual = ct_counts(&dense, grid).unwrap();
             let expected = values(&dense.finish(), grid, true);
-            assert_eq!(actual, Some(expected));
+            let mut map = std::collections::BTreeMap::new();
+            for (i, &cell) in actual.cells.iter().enumerate() {
+                let x = actual.x0 + i64::try_from(i / actual.rows).unwrap();
+                let y = actual.y0 + i64::try_from(i % actual.rows).unwrap();
+                assert_eq!(actual.value((x, y)), Some(cell));
+                if cell != 0 { map.insert((x, y), i64::from(cell)); }
+            }
+            assert_eq!(map, expected);
+            let want_extent = TextureValues::Sparse(expected).extent(3);
+            let got_extent = TextureValues::Dense(actual).extent(3);
+            assert_eq!(got_extent, want_extent);
         };
         for (ny, width, height) in [(1, 6usize, 1usize), (5, 2, 5)] {
             let grid = Grid { nx: 6, ny, qx: 6, qy: ny };
@@ -729,12 +789,12 @@ mod black_box_tests {
             x0: -3, y0: -3, x1: 2, y1: 1, height: 5,
             cells: vec![true; 30], spill: std::collections::BTreeSet::from([(100, 100)]),
         };
-        assert_eq!(ct_counts(&spilled, grid), None);
+        assert!(ct_counts(&spilled, grid).is_none());
         let oversized = DenseSamples {
             x0: 0, y0: 0, x1: 0, y1: 262_143, height: 262_144,
             cells: vec![false; 262_144], spill: Default::default(),
         };
-        assert_eq!(ct_counts(&oversized, Grid { nx: 6, ny: 1, qx: 6, qy: 1 }), None);
+        assert!(ct_counts(&oversized, Grid { nx: 6, ny: 1, qx: 6, qy: 1 }).is_none());
     }
 
     fn check(r: &[Bounds]) {
