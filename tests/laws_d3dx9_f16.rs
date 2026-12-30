@@ -72,20 +72,51 @@ fn with_sign(x: u32, h: u64) -> u16 {
     sign(x) | u16::try_from(h & 0x7fff).unwrap_or(0)
 }
 
+/// Each magnitude has two raw words, including signed zero and both signs of every NaN.
+/// Preserve all_u32's lowest failing word: a negative failure never hides a later positive one.
+fn all_signs(f: impl Fn(u32) -> [bool; 2] + Sync) -> Option<u32> {
+    let n = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    let chunk = (1u64 << 31) / n as u64;
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n as u64).map(|k| {
+            let f = &f;
+            s.spawn(move || {
+                let lo = k * chunk;
+                let hi = if k + 1 == n as u64 { 1u64 << 31 } else { lo + chunk };
+                let mut negative = None;
+                for i in (lo..hi).map(|v| v as u32) {
+                    let [pos, neg] = f(i);
+                    if !pos {
+                        return Some(i);
+                    }
+                    if !neg && negative.is_none() {
+                        negative = Some(i | 0x8000_0000);
+                    }
+                }
+                negative
+            })
+        }).collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
 /// D3DX9.F16 (x86's 8 at a time, x64 GenuineIntel's): infinities and NaNs 0x7c00 of their sign;
 /// a finite magnitude below 2^-14 first rounded to 2^-37 with ties to even (the f32 sum with
 /// 2^-14), then to the half's step with ties toward zero, past 65504 0x7c00
 #[test]
 fn sse_halves_are_ties_toward_zero_for_every_float() {
-    assert_eq!(all_u32(|x| {
-        let i = x & 0x7fff_ffff;
-        let r = f16_sse(x);
-        if i >= 0x7f80_0000 {
-            return r == sign(x) | 0x7c00;
-        }
-        let (m, e) = exact(i);
-        let (m, e) = pre(m, e, Ties::Even);
-        r == with_sign(x, half_of(m, e, Ties::Down).min(0x7c00))
+    assert_eq!(all_signs(|i| {
+        let h = if i >= 0x7f80_0000 {
+            0x7c00
+        } else {
+            let (m, e) = exact(i);
+            let (m, e) = pre(m, e, Ties::Even);
+            half_of(m, e, Ties::Down).min(0x7c00)
+        };
+        [i, i | 0x8000_0000].map(|x| {
+            let r = std::hint::black_box(f16_sse(std::hint::black_box(x)));
+            r == with_sign(x, h)
+        })
     }), None);
 }
 
