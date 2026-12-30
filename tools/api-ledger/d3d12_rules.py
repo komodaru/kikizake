@@ -73,6 +73,14 @@ RULES = {
             "ID3D12Device_CreateHeap ID3D12Device_CreatePlacedResource",
         ),
         ("rootsig12", "rs hr", "D3D12SerializeVersionedRootSignature"),
+        # Only the success line carries the blob size; failure lines end at the
+        # hr. The serialized bytes printed after it are read through the pointer.
+        (
+            "rootsig12",
+            r"rs hr 00000000 size [0-9a-f]+",
+            "ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize",
+            True,
+        ),
         ("rootsig12", "rsmake hr", "ID3D12Device_CreateRootSignature"),
         ("featscan12", "feat size", "ID3D12Device_CheckFeatureSupport"),
         ("committed12", "committed12 hr", "ID3D12Device_CreateCommittedResource"),
