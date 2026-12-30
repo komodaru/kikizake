@@ -200,7 +200,11 @@ jobs:
             fi
           fi
           rustup target add i686-pc-windows-msvc
-          cargo test --locked --target i686-pc-windows-msvc --test windows_nls_character_api --test windows_nls_fold_api
+          rm -f target/cargo-timings/cargo-timing.html
+          cargo test --timings --locked --target i686-pc-windows-msvc --test windows_nls_character_api --test windows_nls_fold_api
+          test -s target/cargo-timings/cargo-timing.html
+          mkdir -p out/x86-rust-timings
+          cp target/cargo-timings/cargo-timing.html out/x86-rust-timings/nls.html
       - name: Compare DirectWrite outline rounding on x86
         if: matrix.bits == 32
         shell: bash
@@ -217,7 +221,18 @@ jobs:
             fi
           fi
           rustup target add i686-pc-windows-msvc
-          cargo test --locked --target i686-pc-windows-msvc --test laws_dwrite_outline
+          rm -f target/cargo-timings/cargo-timing.html
+          cargo test --timings --locked --target i686-pc-windows-msvc --test laws_dwrite_outline
+          test -s target/cargo-timings/cargo-timing.html
+          mkdir -p out/x86-rust-timings
+          cp target/cargo-timings/cargo-timing.html out/x86-rust-timings/dwrite.html
+      - name: Upload x86 Rust build timings
+        if: ${{ !cancelled() && matrix.bits == 32 && hashFiles('out/x86-rust-timings/*.html') != '' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: x86-rust-build-timings
+          path: out/x86-rust-timings/
+          if-no-files-found: error
       - name: Check DDB selection across two memory DCs
         if: matrix.bits == 32
         shell: cmd
