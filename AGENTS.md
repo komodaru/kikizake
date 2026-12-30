@@ -1034,3 +1034,104 @@ d2xf 恒等 + world 恒等のプローブで二分測定:
 - offline 検証は git plumbing で「実装 commit」と「workflow 後を模した commit」を別に作り、
   後者では全 golden/src を再計算し calls header の src だけを差し替えて ledger を生成すると
   CI 後状態を検証できる
+
+## windows-sys native API 全面カバレッジキャンペーン (2026-12-30 完結 — 20,208/20,208)
+
+**windows-sys 0.61.2 の全宣言関数 (Win32 16,155 + Wdk 2,484 + winrt 66 他 = 244 家族 20,208 関数)
+を tests/windows_*_api.rs (451 ファイル) でカバー。** 台帳 (tools/api-ledger/build.py の
+NATIVE_API_TESTS) に全登録・test_ledger OK。このセクションはキャンペーンで確立した
+方法論と machine truth の資産記録。
+
+### 測定ハーネス (Temp/kz*.py — 再生成が必要ならこの仕様で)
+
+- **null-shape probe** (kzprobe.py): mod.rs の `windows_link::link!` 宣言を走査し、
+  全引数を None で ctypes child 呼出 → outcome 分類 (CRASH/HOSTABSENT/ABSENT/HANG/値)。
+  child 分離必須 — in-process では crash で測定器ごと死ぬ
+- **正しい arity の罠**: マクロ内 zero-arg 関数 `fn Foo());` は regex `(.*?)\)` が
+  マクロ閉じまで食って arity を 1 と誤計数する (args=')' を空に補正)。variadic は
+  `...` を削る。probe 結果の大半の「crash」は実は **ctypes arity artifact** —
+  correct-shape (zeroed) で再検証しない crash 結論は信用しないこと
+- **correct-shape crash 検証** (kzgen_family.py が生成): crash 候補を zeroed 正形引数で
+  子プロセス呼出。survive したら probe artifact (by-value zeroed struct は validation を
+  通る — FsRtlIsFatDbcsLegal 事例)。crashed 数を assert_eq で verdict 強化する
+- **narrow-width garbage**: ctypes の restype=c_int は bool/u8/u16 返りの上位ゴミを拾う
+  (RtlUpperChar が 0xfd00 に見える等)。**narrow 返り型は exact にしない** (positional 行き)
+- **heap artifact**: ポインタ返りの ctypes 値は 32bit 切捨てアドレスで非決定的
+  (IoGetConfigurationInformation 0xc93f9838 等) — **pointer 返り型も exact にしない**
+- **context-dependent truth**: PID/ハンドル/アドレスを返す関数 (RtlGetConsoleSession-
+  ForegroundProcessId) はプロセスごとに違う値 — exact 不可・positional 行き
+
+### positional 層の鉄則 (shell-proven)
+
+**positional validation surface は逐次 in-process で実行してはいけない** — 個別には
+生存する呼出が 1 プロセス内で逐次実行すると destructive に交互作用する (heap/thread
+状態破壊を検証済み)。また RtlExitUserProcess 系はハーネスプロセスごと殺す。
+正しいエンコードは **per-invocation isolated children** (テストバイナリ自身を
+`positional_child <case>` で再帰起動)。326 (shell)・306 (ddi)・78 (clustering) 件で運用実績。
+
+### カーネル surface の usermode truth (Wdk キャンペーン)
+
+- **ntoskrnl.exe/hal.dll/bootvid.dll は usermode でロードできる** (PE イメージとして) が、
+  その export を呼ぶと **correct-shape でも crash する** (カーネルコンテキスト不在 —
+  wdkss 738・wdkfs 411・offreg 21 件全件 genuine)。これが dominant machine truth
+- **gs-relative truth**: KeIsExecutingDpc は `mov eax, gs:[0x3a3c]` — カーネルでは KPCR、
+  usermode では TEB を踏む。**生存はヒープレイアウト依存の非決定** (python では生存・
+  rust テストバイナリでは crash)。テストバイナリ文脈での crash としてエンコード
+- **.sys は静的リンク不可能** (dll 検索パスに無い — 直接リンクは binary-poisoning) だが
+  **full-path LoadLibrary ではロードできるものがある** (clfs/ndis/vhf — crash truth が取れる)。
+  fltmgr/ksecdd はカーネル import 連鎖で full-path でも不可 — census。sysinvoke 機構:
+  universal signature `fn(usize x12)->usize` に transmute して zero 引数で呼ぶ
+  (ctypes null-shape と同義)
+- **x86 では kernel host は全て absent** (SysWOW64 に ntoskrnl/hal 無し) — x86 では
+  wdk テストバイナリ自体がロードできない既知の制限。CI は ubuntu で cargo test するだけで
+  windows api テストを実行しないので実害なし (後述)
+
+### comctl32 v5/v6 分裂 (controls/shell で確定)
+
+system32 の comctl32.dll は **v5 copy** (119 exports)。subclass 機械等 13+ シンボルは
+v6 side-by-side assembly (150 exports) にのみ存在。manifest 無しバイナリは v5 に bind される
+ので直接リンクは **binary-poisoning 0xc0000139** (プロセスが無言死)。v6-only 層は
+winsxs assembly 経由の runtime-resolution でエンコード。export absent の調査は
+`llvm-objdump -p` で import dll 走査 + 自前 PE parser で export 直読み (loader 文脈に依存しない)
+
+### destructive/blocking surface の誠実エンコード
+
+- **destructive census**: PowerRestoreDefaultPowerSchemes は null-shape で genuinely 成功し
+  システム電源設定をリセットする (probe で実害発生 — ユーザーに開示済み)。自動テストで
+  実行してはいけない surface は documented non-invocation census (名前と truth を記録し
+  呼ばない) — 台帳カバレッジはテストソース中の名前で計上される
+- **blocking census**: RestartDialog/SHEmptyRecycleBin 等の dialog surface は null-shape で
+  genuinely block する — timed-kill child で「ブロックすること」を machine truth として assert
+
+### 台帳登録・着地の正規フロー (厳守 — 事故 3 件の教訓)
+
+1. テスト生成 → コンパイル → 実行 green
+2. `python3 kzregister.py <mod.rs> <test file> <child test name> tests/windows_power_api.rs`
+   で登録 (**直列で** — 並列は build.py 書込み競合。anchor の二重 `tests/` 接頭バグは修復済み)
+3. `python -B tools/api-ledger/test_ledger.py` が **OK と出るまで commit しない**
+   (FAILED 見逃し着地事故あり — composite の grep は exit-critical に扱う)
+4. commit → `python3 tools/api-ledger/build.py --metadata target/win32.tsv` で report 再生成
+   (snapshot は git HEAD 参照なので **commit 後でないと検証に反映されない**)
+5. 再度 test_ledger OK → `git merge-base --is-ancestor` ゲートで update-ref
+   (並列セッション着地による巻き戻し防止。rebase 時は **main 側 Cargo.toml を採用して
+   feature だけ surgical に追加** — union 解決スクリプトは依存行ラッパーを破壊した事故あり。
+   rebase 後は必ず `python3 -c "import tomllib; tomllib.loads(...)"` で TOML 健全性検証)
+- 名前衝突は修飾名で解決: `Windows.Win32.UI.Shell.IUnknown_AtomicRelease` 形式
+  (IUnknown_/IStream_ 接頭辞は COM interface 解決パスに誤導される。TBS GetDeviceID 同様)
+
+### catalog の Wdk 拡張 (2026-12-30)
+
+win32.tsv は `microsoft.windows.sdk.win32metadata` (Windows.Win32.winmd + D3D12) のみだった。
+Wdk は別パッケージ `microsoft.windows.wdk.win32metadata` 0.13.25-experimental の
+Windows.Wdk.winmd — export.ps1 が両方を pin ダウンロードして統合するよう拡張。
+metadata.json の names/definitions は 64509/64666 → 67150/67307。**Win32/Wdk 両方に
+宣言される重複関数 154 件は物理 identity (dll+entrypoint 一致) で縮退解決** —
+同じ物理関数なので ambiguous エラーにしない (build.py test_presence)
+
+### CI アーキテクチャの真実 (重要)
+
+- **`cargo test` は ubuntu leg でのみ走る** — windows api テストは `#![cfg(windows)]` で
+  空コンパイル。**実行は CI ではなくローカル検証資産**。だからこそ cfg ゲートは
+  ubuntu コンパイルの生死を握る — キャンペーン生成ファイル 161 件に欠落していたのを
+  一括修復済み (6eb3b0029)。新規テストファイルは必ず先頭に `#![cfg(windows)]` を置くこと
+- ledger validation (test_ledger) は ubuntu で動く python — こちらが CI の実質ゲート
