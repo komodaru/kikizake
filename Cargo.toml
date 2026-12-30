@@ -88,6 +88,9 @@ windows = { version = "0.61.3", features = [
     "Win32_System_Ole",
     "Win32_System_Variant",
     "Win32_UI_WindowsAndMessaging",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Display",
+    "System",
 ] }
 windows-core = { version = "0.61.2" }
 

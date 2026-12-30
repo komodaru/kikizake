@@ -11472,6 +11472,65 @@ MFAllocateWorkQueue MFBeginUnregisterWorkQueueWithMMCSS
             CM_Request_Device_Eject_ExW
         """,
     },
+    "tests/windows_winrt_activation_api.rs": {
+        "roinitialize_and_apartment_lifecycle_genuine": """
+            RoGetApartmentIdentifier RoInitialize
+        """,
+        "real_class_activation_genuine": """
+            RoActivateInstance RoGetActivationFactory RoInitialize
+        """,
+        "dispatcher_queue_and_stream_machinery_genuine": """
+            CreateDispatcherQueueController CreateRandomAccessStreamOnFile CreateStreamOverRandomAccessStream RoInitialize
+        """,
+        "registration_and_proxy_surface_validation": """
+            CoDecodeProxy RoActivateInstance RoGetAgileReference RoGetServerActivatableClasses RoInitialize
+        """,
+    },
+    "tests/windows_winrt_d3d11_interop_api.rs": {
+        "winrt_d3d11_interop_wraps_warp_device_and_dxgi_surface": """
+            RoInitialize RoUninitialize
+        """,
+    },
+    "tests/windows_winrt_error_api.rs": {
+        "originate_and_restricted_info_roundtrip_genuine": """
+            GetRestrictedErrorInfo RoClearError RoInitialize RoOriginateError RoOriginateErrorW RoTransformError RoTransformErrorW
+        """,
+        "error_reporting_flags_and_capture_genuine": """
+            IsErrorPropagationEnabled RoCaptureErrorContext RoGetErrorReportingFlags RoGetMatchingRestrictedErrorInfo RoInitialize RoSetErrorReportingFlags
+        """,
+        "error_reference_and_language_exception_surface": """
+            GetRestrictedErrorInfo RoClearError RoFailFastWithErrorContext RoInitialize RoInspectCapturedStackBackTrace RoInspectThreadErrorInfo RoOriginateError RoOriginateLanguageException RoReportFailedDelegate RoReportUnhandledError RoResolveRestrictedErrorInfoReference SetRestrictedErrorInfo
+        """,
+    },
+    "tests/windows_winrt_final_api.rs": {
+        "string_inspection_cross_memory_genuine": """
+            WindowsCreateString WindowsDeleteString WindowsInspectString WindowsInspectString2
+        """,
+        "string_buffer_and_empty_machinery_genuine": """
+            WindowsCreateString WindowsDeleteString WindowsDeleteStringBuffer WindowsIsStringEmpty WindowsPreallocateStringBuffer
+        """,
+        "factory_registration_and_control_input_lifecycle": """
+            CreateControlInput CreateControlInputEx RoGetBufferMarshaler RoInitialize RoRegisterActivationFactories RoRegisterForApartmentShutdown RoRevokeActivationFactories RoUnregisterForApartmentShutdown
+        """,
+        "stream_conversion_validation_surface": """
+            CreateRandomAccessStreamOverStream RoInitialize
+        """,
+    },
+    "tests/windows_winrt_hstring_api.rs": {
+        "hstring_create_algebra_and_compare_genuine": """
+            WindowsCompareStringOrdinal WindowsConcatString WindowsCreateString WindowsDeleteString WindowsDuplicateString WindowsGetStringLen WindowsGetStringRawBuffer WindowsStringHasEmbeddedNull
+        """,
+        "hstring_substring_trim_replace_genuine": """
+            WindowsCreateString WindowsDeleteString WindowsReplaceString WindowsSubstring WindowsSubstringWithSpecifiedLength WindowsTrimStringEnd WindowsTrimStringStart
+        """,
+        "hstring_buffer_and_reference_machinery_genuine": """
+            WindowsCreateStringReference WindowsDeleteString WindowsPreallocateStringBuffer WindowsPromoteStringBuffer
+        """,
+        "hstring_wire_marshal_roundtrip_genuine": """
+            HSTRING_UserFree HSTRING_UserFree64 HSTRING_UserMarshal HSTRING_UserMarshal64 HSTRING_UserSize HSTRING_UserSize64 HSTRING_UserUnmarshal HSTRING_UserUnmarshal64 WindowsCreateString WindowsDeleteString
+        """,
+    },
+
 
 }
 
