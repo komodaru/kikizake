@@ -403,9 +403,21 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
     };
     let dropout = Dropout::at(em);
     for r in rects(p, em, g, scale, x4, y4, run) {
-        lit.extend(aliased(&r, dropout)?);
+        // The first nonempty set already owns all its ordered samples.
+        // Do not insert the same points into a second empty tree.
+        let samples = aliased(&r, dropout)?;
+        if lit.is_empty() {
+            lit = samples;
+        } else {
+            lit.extend(samples);
+        }
         if dropout == Dropout::Off {
-            on.extend(aliased(&r, Dropout::On)?);
+            let samples = aliased(&r, Dropout::On)?;
+            if on.is_empty() {
+                on = samples;
+            } else {
+                on.extend(samples);
+            }
         }
     }
     let cleartype = matches!(mode, Mode::ClearType | Mode::CtNatural | Mode::CtGdi | Mode::CtGdiNatural);
