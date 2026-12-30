@@ -533,7 +533,8 @@ fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<std::collections::BTreeMap
                 let py = usize::try_from(y.div_euclid(g.ny).checked_sub(py0)?).ok()?;
                 let w = *weights.get(usize::try_from(y.rem_euclid(g.ny)).ok()?)?;
                 // Each central counter has at most 2*36 weight.
-                *counts.get_mut(at.checked_add(py)?)? += w;
+                let slot = counts.get_mut(at.checked_add(py)?)?;
+                *slot = slot.checked_add(w)?;
             }
         }
     }
@@ -541,11 +542,11 @@ fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<std::collections::BTreeMap
     for (i, &v) in counts.iter().enumerate() {
         let left = i.checked_sub(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
         let right = i.checked_add(rows).and_then(|j| counts.get(j)).copied().unwrap_or(0);
-        let total = left + v + right;
-        let value = (2 * 255 * total + 216).div_euclid(432);
+        let total = left.checked_add(v)?.checked_add(right)?;
+        let value = total.checked_mul(510)?.checked_add(216)?.div_euclid(432);
         if value != 0 {
-            let x = sx0.checked_add(i64::try_from(i / rows).ok()?)?;
-            let y = py0.checked_add(i64::try_from(i % rows).ok()?)?;
+            let x = sx0.checked_add(i64::try_from(i.checked_div(rows)?).ok()?)?;
+            let y = py0.checked_add(i64::try_from(i.checked_rem(rows)?).ok()?)?;
             val.insert((x, y), value);
         }
     }
