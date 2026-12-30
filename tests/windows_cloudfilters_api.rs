@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Storage.CloudFilters (36) — exact validation machine truths; sync-root registration
 // writes persistent state so the honest layer is validation. NTSTATUS-style exacts preserved.

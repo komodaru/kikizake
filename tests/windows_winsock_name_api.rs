@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine execution of the winsock name-resolution surface: getaddrinfo in
 // all widths, the legacy hostent databases, protocol/service lookups, the
 // Rtl string conversion family, reverse name info and the connect-by-name

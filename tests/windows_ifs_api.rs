@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Storage.InstallableFileSystems (28) — filter-manager enumeration genuinely
 // access-denied as standard user; validation machine truths exact.

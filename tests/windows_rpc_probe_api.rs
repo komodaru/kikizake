@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the probe-verified I_Rpc remainder: the default
 //! security descriptor retrieval, extended-error inquiry and exception-filter
 //! toggles that genuinely answer outside any call context.

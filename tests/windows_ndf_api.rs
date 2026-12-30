@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.NetworkDiagnosticsFramework (16) — connectivity-incident lifecycle
 // positive round trip; ndf-specific hresult validation machine truths exact.

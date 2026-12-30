@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Media.WindowsMediaFormat (11) — e-pointer validation dominant; crash class child-verified.
 

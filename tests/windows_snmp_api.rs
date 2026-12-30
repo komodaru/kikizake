@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.Snmp (84) — memory machinery positive round trip; oid conversion
 // machinery positive; zero-outcome validation surface dominant positional.

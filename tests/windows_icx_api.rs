@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // UI.InteractionContext (30) — interaction-context lifecycle positive round trip;
 // the handle-taking machinery validates invalid-handle 0x80070006 uniformly.

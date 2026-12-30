@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // Native API conformance tests for Windows.Win32.Storage.FileSystem.
 // Every test uses machine-owned scratch directories under %TEMP% and cleans up
 // after itself; the machine truths this build establishes are encoded as exact

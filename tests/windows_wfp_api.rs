@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.WindowsFilteringPlatform (186) — engine lifecycle positive round trip
 // (rpc-authn-winnt); engine-less validation uniform fwp-specific 0x8032001c dominant exact (158).

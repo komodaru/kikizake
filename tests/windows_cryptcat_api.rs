@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.Cryptography.Catalog (36) — positive catalog enumeration over a real inbox
 // catalog plus exact validation machine truths.

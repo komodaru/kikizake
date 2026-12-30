@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.DeviceQuery (14) — object-query validation exact: invalid-param 0x80070057 dominant;
 // close/getobjects crash class child-verified.

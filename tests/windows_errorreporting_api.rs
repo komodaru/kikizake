@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine-execution coverage for the Windows.System.ErrorReporting native API
 // surface. every catalog symbol executes against the genuine os — positives where
 // the api is in-process and reversible, honest machine-truth encodings where the

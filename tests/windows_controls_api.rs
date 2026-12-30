@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // UI.Controls (214) — dsa round trip byte-exact positive + theme lifecycle positive;
 // validation tiers exact (null-ptr 0x80004003 / invalid-handle 0x80070006 / zero-outcome dominant).

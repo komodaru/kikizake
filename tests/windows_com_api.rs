@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.Com (110) — clsid lookup positive byte-exact; build-version census positive;
 // e-invalidarg validation dominant exact; not-initialized hresult layered truths.

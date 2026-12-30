@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.WiFi (61) — wlan-autoconfig service not active on this machine
 // (service-not-active exact machine truth); invalid-parameter dominates the surface.

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.RemoteDesktop (65) — wts session census genuine positive lifecycle;
 // zero-outcome validation dominant positional.

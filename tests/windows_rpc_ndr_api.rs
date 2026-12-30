@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the NDR marshalling and memory-management surface:
 //! allocator round-trips, MES handle lifecycles, simple-type marshalling
 //! through hand-constructed stub messages, and status conversion.

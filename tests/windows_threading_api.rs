@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // Native conformance tests for the Windows.Win32.System.Threading surface.
 #![allow(static_mut_refs)]
 // Every test exercises the real OS API on this machine — no mocks, no skips.

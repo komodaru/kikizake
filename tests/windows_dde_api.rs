@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.DataExchange (77) — atom machinery positive round trip byte-exact;
 // clipboard census genuine positive; zero-outcome validation dominant positional.

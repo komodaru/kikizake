@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security (133) — sid machinery positive round trip byte-exact (length 12 exact);
 // zero-outcome validation dominant positional; access-check crash class child-verified.

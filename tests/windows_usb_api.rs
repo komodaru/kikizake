@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.Usb (34) — BOOL-false validation uniform; usb device handles need
 // genuine hardware so the honest layer is validation. WinUsb_Free null-free vacuous-true exact.

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the RPC server surface over the local ncalrpc protocol:
 //! protocol-sequence registration, binding enumeration, the listen lifecycle
 //! and interface registration behavior.

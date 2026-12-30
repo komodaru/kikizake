@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of ESENT backup and maintenance APIs: streaming external
 //! backup over a live instance, one-shot instance backup, compaction and the
 //! snapshot coordinate surface - all inside per-test temporary instances.

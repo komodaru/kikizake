@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Native conformance tests for the Windows console API surface.
 //!
 //! Console state is process-global, so every test re-allocates a fresh console at

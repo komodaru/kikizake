@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of ESENT introspection and schema-mutation APIs against real
 //! tables: column/index/object info, record geometry, schema edits, escrow updates.
 

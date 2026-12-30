@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // Native Windows API conformance tests for Windows.Win32.System.Power.
 //
 // Safety architecture (probe-verified on this machine, 2026-12):

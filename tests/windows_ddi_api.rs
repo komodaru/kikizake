@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.DeviceAndDriverInstallation (575) — cfgmgr version census positive; error-
 // mapping machinery byte-exact; cr-flavored validation tiers exact; zero crash surface.

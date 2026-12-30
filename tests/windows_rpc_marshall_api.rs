@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Machine-truth documentation of the NDR marshalling-engine surface that
 //! genuinely executes only through MIDL-generated proxy/stub code during live
 //! rpc traffic. Each family is named with the reason local invocation is

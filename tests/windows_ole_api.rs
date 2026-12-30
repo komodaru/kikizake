@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // System.Ole native API genuine-execution coverage
 #![allow(unused, dead_code, non_snake_case, non_upper_case_globals, static_mut_refs)]
 use windows_sys::Win32::System::Ole::*;

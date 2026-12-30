@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine execution of the remaining winsock surface: ansi rtl conversion
 // twins, socket/send variants, the legacy mswsock service-database apis and
 // the windows notification machinery. machine truths recorded from probes:

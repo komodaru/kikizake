@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.WNet (65) — network resource enumeration genuine positive census;
 // invalid-address 0x1e7 dominates the null-shape surface exact.

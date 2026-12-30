@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // windows debug api surface — machine-truth-verified positive coverage
 #![allow(non_snake_case, unused_variables, unused_mut, clippy::all, static_mut_refs)]
 

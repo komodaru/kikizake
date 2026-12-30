@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.WebServicesOnDevices (32) — validation machine truths exact; device
 // host/proxy creation needs network discovery context so validation is the honest layer.

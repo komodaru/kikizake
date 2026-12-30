@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of RPC binding-handle operations: creation from string
 //! bindings, copy/reset/object round-trips, option inquiry and vector cleanup.
 

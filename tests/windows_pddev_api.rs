@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Devices.PortableDevices straggler (1) — dmprocessconfigxml validation exact.
 use windows_sys::Win32::Devices::PortableDevices::*;
 

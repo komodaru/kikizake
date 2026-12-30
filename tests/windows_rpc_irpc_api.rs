@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the I_Rpc internal-but-exported surface: allocator
 //! round-trips, win32-status mapping tables, binding inquiries and the mutex
 //! primitives that underpin the rpc runtime.

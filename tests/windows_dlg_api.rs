@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // UI.Controls.Dialogs (21) — file-title extraction positive byte-exact; dialog
 // machinery validates FALSE uniformly without a window context.

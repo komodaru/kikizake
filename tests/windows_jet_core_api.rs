@@ -1,3 +1,4 @@
+#![cfg(windows)]
 
 //! Genuine execution of the ESENT (Jet) native API surface. esent.dll is an os
 //! component - every test creates real instances, databases, tables and rows in

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of ESENT API variants: numbered schema builders, ansi mirrors,
 //! transaction flavors, alternate instance lifecycle and misc session state.
 

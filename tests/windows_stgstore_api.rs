@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.Com.StructuredStorage (124) — PropVariant machinery positive round trips,
 // compound-file (docfile) lifecycle, class/fmt serialization.

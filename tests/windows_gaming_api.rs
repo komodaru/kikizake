@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Gaming (30) — expanded-resource census positive round trip exact, tcui validation
 // machine truths uniform, null-out crash class sacrificial-child-verified.

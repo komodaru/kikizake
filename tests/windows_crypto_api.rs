@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine-execution coverage for the Windows.Win32.Security.Cryptography native
 // API surface — bcrypt round trips verified against published known-answer vectors
 #![allow(non_snake_case)]

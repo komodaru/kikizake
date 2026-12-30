@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // UI.Shell.PropertiesSystem (76) — property-key round trips positive, schema census
 // positive, memory property store positive, exact validation machine truths.

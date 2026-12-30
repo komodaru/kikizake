@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.Authentication.Identity (216) — SSPI/LSA/audit/licensing machinery.
 // Machine truths: SSPI package census positive round trips, name-format queries,

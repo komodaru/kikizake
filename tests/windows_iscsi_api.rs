@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Storage.IscsiDisc (79) — iscsi initiator service surface; service-flavored error
 // 0xefff003e dominant exact; unchecked-dereference crash class sacrificial-child verified.

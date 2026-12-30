@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.Tapi (252) — telephony service-flavored validation tiers exact: lineerr-
 // operationfailed 0x80000035 dominant 117 / invallinehandle 0x80000018 33 / phone tiers

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.HostComputeNetwork (43) — host-compute-network validation tiers exact:
 // invalid-param 0x80070057 dominant 23 / null-ptr 0x80004003 14 / null-length 0x800706f4 5.

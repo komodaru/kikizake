@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine-execution coverage for the Windows.Win32.System.Performance native API
 // surface — PDH counter queries round trip genuinely against live system counters
 #![allow(non_snake_case)]

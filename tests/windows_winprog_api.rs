@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! System.WindowsProgramming native API surface — genuine execution with
 //! machine-truth verification: profile/INI machinery round trips, Rtl string
 //! conversion, census surfaces, wldp lockdown probes, feature staging, misc.

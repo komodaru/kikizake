@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the remaining genuinely-accessible RPC surface: the
 //! NDR context-handle round-trip, interface-group lifecycle, management
 //! timeout settings and auth-info-ex inquiry paths.

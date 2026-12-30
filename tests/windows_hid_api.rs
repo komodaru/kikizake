@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.HumanInterfaceDevice (47) — hidp null-preparsed-data error 0xc0110001 dominant exact;
 // hidd zero-outcome validation positional; crash class child-verified.

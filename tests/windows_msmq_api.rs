@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine-execution coverage for the Windows.Win32.System.MessageQueuing native
 // API surface. machine truth: MSMQ is an optional windows feature genuinely not
 // installed on this machine — mqrt.dll is entirely absent from System32, so every

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Networking.Clustering (405) — invalid-handle 6 dominant 166 (cluster service absent
 // machine truth); validation tiers exact; crash class child-verified.

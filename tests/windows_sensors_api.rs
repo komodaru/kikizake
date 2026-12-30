@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.Sensors (40) — collections-list serialization validation tiers exact:
 // ntstatus-invalid-param 0xc000000d dominant 18 / zero-count outcomes positional.

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.Com.Urlmon (73) — url string machinery positive round trips, zone/security
 // manager positive construction, exact validation machine truths.

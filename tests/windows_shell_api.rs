@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // UI.Shell (692) — shlwapi string machinery byte-exact positive + shell validation tiers.
 // zero-outcome machinery positional honesty; crash class child-verified.

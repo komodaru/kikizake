@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.ExtensibleAuthenticationProtocol (29) — method enumeration positive;
 // validation machine truths exact; free-memory surface void-complete.

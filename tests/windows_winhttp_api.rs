@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Networking.WinHttp (56) — session lifecycle genuine positive round trip offline;
 // zero-outcome validation dominant positional; winhttp-specific error tiers exact.

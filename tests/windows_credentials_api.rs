@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine-execution coverage for the Windows.Security.Credentials native API
 // surface. the credential-manager store round trips use test-owned target names
 // written and deleted within each test; the smartcard surface executes the

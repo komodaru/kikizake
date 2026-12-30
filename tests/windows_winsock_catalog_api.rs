@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine execution of the winsock catalog and namespace-provider surface:
 // read-only enumeration of the protocol catalog, namespace providers and
 // provider paths, plus validation-failure invocations of the mutation apis

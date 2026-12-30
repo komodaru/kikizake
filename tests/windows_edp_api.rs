@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.EnterpriseData (13) — enterprise-data-protection validation exact:
 // invalid-param 0x80070057 dominant 7 / srp state tier 0x8007139f.

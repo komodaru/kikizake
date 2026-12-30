@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Networking.HttpServer (43) — initialize/terminate positive round trip; layered validation
 // exact (invalid-handle 0x6 dominant 21 / invalid-param 0x57 13 / driver-reject 0x45a 6).

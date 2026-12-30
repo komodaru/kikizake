@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Wdk.Graphics.Direct3D (175) — d3dkmt thunk validation exact dominant.
 

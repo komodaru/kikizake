@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // System.AddressBook (57) — mapi utility machinery; zero-outcome validation dominant;
 // e-invalidarg table/storage tier exact; idle-routine crash class child-verified.

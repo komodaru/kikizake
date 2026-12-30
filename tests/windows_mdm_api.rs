@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Management.MobileDeviceManagementRegistration (18) — machine not enrolled; registration
 // census negative positional; mdm-specific hresult exact truths.

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine execution of the winsock event, overlapped and duplication
 // surface: manual-reset event lifecycle, event-select network event
 // reporting, overlapped io completion through WSAGetOverlappedResult,

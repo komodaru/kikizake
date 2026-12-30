@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // genuine execution of the winsock core socket lifecycle: byte-order and
 // address-string conversions, startup/cleanup, tcp and udp loopback
 // round-trips, select/poll and socket options. machine truths embedded:

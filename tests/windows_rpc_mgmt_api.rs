@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the RPC management, error-enumeration, network-inquiry
 //! and object-type surfaces: local statistics, com timeouts, endpoint-map
 //! enumeration state machines and error-text decoding.

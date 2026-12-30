@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // NetworkManagement.Rras (277) — invalid-argument 0x57 dominant 146; rras service-
 // flavored validation exact tiers; crash class child-verified.

@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Devices.Bluetooth (47) — radio census positive round trip (bluetooth genuinely present);
 // layered validation exact (invalid-param 0x57 / gatt invalid-handle 0x80070006 / null-ptr 0x80004003).

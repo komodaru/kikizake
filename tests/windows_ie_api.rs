@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Web.InternetExplorer (56) — dead ie surface stubs not-implemented exact dominant;
 // mime-map machinery genuine positive.

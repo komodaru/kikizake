@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the remaining RPC surface: sm/ss memory management,
 //! async-handle state machines, exception raising, endpoint-map registration
 //! and the impersonation/cancel inquiry functions.

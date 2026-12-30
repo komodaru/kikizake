@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.Cryptography.Certificates (26) — certadm.dll genuinely absent on this
 // client machine (certificate-server role surface); certpoleng Pst validation truths.

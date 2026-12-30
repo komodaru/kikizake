@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Wdk.System.SystemServices (1153) — kernel exports crash-dominant in usermode even correct-shape; clfs.sys loads full-path and crashes on invocation; validation exact for ntdll-shared surface.
 

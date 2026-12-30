@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Storage.Packaging.Appx (65) — unpackaged-process census exact truths,
 // uniform validation machine truths, runtime-resolved newer surface.

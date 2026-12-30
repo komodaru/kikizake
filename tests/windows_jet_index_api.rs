@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of ESENT index-positioning APIs: index selection variants,
 //! key ranges, record counts, position seeks and secondary-index bookmarks.
 

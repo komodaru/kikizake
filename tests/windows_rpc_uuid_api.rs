@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the RPC uuid and string-binding conversion surface:
 //! creation, comparison, hashing and full string round-trips, all purely local.
 

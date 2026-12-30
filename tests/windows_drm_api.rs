@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Data.RightsManagement (84) — msdrm validation surface layered exact:
 // e-invalidarg dominant (47), invalid-handle (21), rms-specific 0x8004cf2c (8).

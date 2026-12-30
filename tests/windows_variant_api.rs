@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // Native Windows API conformance tests for Windows.Win32.System.Variant.
 //
 // The entire surface is in-process VARIANT manipulation (oleaut32 + propsys) —

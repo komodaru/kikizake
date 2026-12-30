@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Security.DiagnosticDataQuery (35) — exact validation machine truths; session
 // creation genuinely access-denied (0x80070005) as a standard user — telemetry

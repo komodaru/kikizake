@@ -1,3 +1,4 @@
+#![cfg(windows)]
 // Native API conformance tests for Windows.Win32.Globalization.
 // The family splits into the in-box ICU surface (icuuc/icuin/icu.dll), the
 // Win32 NLS API surface, and the Uniscribe shaping engine. Every test uses

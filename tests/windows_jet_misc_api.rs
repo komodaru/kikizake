@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the remaining ESENT surface: legacy streaming-backup
 //! primitives, restore entry points, engine configuration and the residual
 //! ansi/versioned mirrors.

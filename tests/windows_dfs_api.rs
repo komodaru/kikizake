@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case, non_upper_case_globals, unused_mut, unused_variables, clippy::all)]
 // Storage.DistributedFileSystem (22) — netapi32 dfs surface perfectly uniform:
 // invalid-parameter 0x57 dominates the whole surface exact on null shapes.

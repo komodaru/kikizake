@@ -1,3 +1,4 @@
+#![cfg(windows)]
 //! Genuine execution of the RPC name-service surface (rpcns4.dll): expiration-age
 //! management is genuinely local, while entry/profile/group operations execute
 //! inside the name-service client and fail honestly without a directory service.
