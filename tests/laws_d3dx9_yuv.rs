@@ -7,6 +7,26 @@ use kikizake::model::d3dx9::{chroma_tap, yuv_rgb, yuy2_bytes};
 mod every;
 use every::all_u32;
 
+// The RGB law has exactly three byte channels. Partition that 24-bit
+// domain directly, instead of scanning irrelevant high-byte words.
+fn all_u24(f: impl Fn(u32) -> bool + Sync) -> Option<u32> {
+    let n = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    let chunk = (1u64 << 24) / n as u64;
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n as u64)
+            .map(|k| {
+                let f = &f;
+                s.spawn(move || {
+                    let lo = k * chunk;
+                    let hi = if k + 1 == n as u64 { 1u64 << 24 } else { lo + chunk };
+                    (lo..hi).map(|v| v as u32).find(|&v| !f(v))
+                })
+            })
+            .collect();
+        hs.into_iter().filter_map(|h| h.join().unwrap()).min()
+    })
+}
+
 /// an 8-bit channel k as D3DX reads it (k times the f32 nearest 1/255, D3DX9.LOAD.CONVERT) and
 /// takes it into YUY2 (times 255 in f64): the value and the value times 2^31 exactly
 fn channel(k: u8) -> (f64, i128) {
@@ -34,10 +54,7 @@ fn offset(base: i128, k: [i128; 3], c: [i128; 3]) -> u8 {
 /// its own (here the first's channels turned)
 #[test]
 fn yuy2_is_the_formula_for_every_colour() {
-    assert_eq!(all_u32(|w| {
-        if w >> 24 != 0 {
-            return true;
-        }
+    assert_eq!(all_u24(|w| {
         let [r, g, b, _] = w.to_le_bytes();
         let (c0, c1) = ([channel(r), channel(g), channel(b)], [channel(g), channel(b), channel(r)]);
         let f = |c: [(f64, i128); 3]| [c[0].0, c[1].0, c[2].0];
