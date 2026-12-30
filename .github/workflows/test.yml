@@ -388,6 +388,29 @@ jobs:
             target
           key: test-${{ env.RUST_KEY }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: test-${{ env.RUST_KEY }}-
+      # Evidence only: one size census immediately after the cache restore.
+      - name: Measure restored Linux build cache
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          dir="$RUNNER_TEMP/kiki-linux-build-evidence"
+          mkdir -p "$dir"
+          touch "$dir/start"
+          {
+            for path in "$HOME/.cargo/registry" "$HOME/.cargo/git"; do
+              if [[ -d "$path" ]]; then du -sh -- "$path"; fi
+            done
+            if [[ -d target ]]; then du -h --max-depth=2 -- target; fi
+            for profile in debug release; do
+              path="target/$profile/.fingerprint"
+              if [[ -d "$path" ]]; then
+                printf '%s all fingerprints: ' "$profile"
+                find "$path" -mindepth 1 -maxdepth 1 -type d | wc -l
+                printf '%s kikizake fingerprints: ' "$profile"
+                find "$path" -mindepth 1 -maxdepth 1 -type d -name 'kikizake-*' | wc -l
+              fi
+            done
+          } > "$dir/cache.txt"
       - name: Check formal coverage against the base revision
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
         env:
@@ -406,6 +429,7 @@ jobs:
           # Unchanged crate-level cfg(windows) tests are empty on this Linux PR job.
           # Main, scheduled runs and native Windows checks keep their ordinary selection.
           KZ_PR_EMPTY_NATIVE_HARNESSES: '1'
+          KZ_BUILD_TIMINGS: '1'
         run: |
           unset KIKIZAKE_COVERAGE_OUTPUT
           if coverage_path=$(bash tools/ci/coverage_report.sh prepare) && [ -n "$coverage_path" ]; then
@@ -414,6 +438,25 @@ jobs:
             fi
           fi
           python3 -B tools/ci/test_parallel.py 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+      - name: Collect Linux build timing
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          dir="$RUNNER_TEMP/kiki-linux-build-evidence"
+          timing=target/cargo-timings/cargo-timing.html
+          if [[ -f "$dir/start" && -s "$timing" && "$timing" -nt "$dir/start" ]]; then
+            cp -- "$timing" "$dir/cargo-timing.html"
+          fi
+      - name: Upload Linux build evidence
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: linux-build-evidence
+          path: |
+            ${{ runner.temp }}/kiki-linux-build-evidence/cache.txt
+            ${{ runner.temp }}/kiki-linux-build-evidence/cargo-timing.html
+          if-no-files-found: ignore
       # crates/convert depends on nothing (tests/spec.rs holds it to that): a pull request that
       # leaves it alone cannot change its laws' answers
       - name: Laws over every float of the conversions
