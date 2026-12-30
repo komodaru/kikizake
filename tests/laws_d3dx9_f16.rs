@@ -164,24 +164,27 @@ fn amd_halves_are_ties_to_even_for_every_float() {
 /// trick rounds the ties of 0x3fdd3000's kind down and is wrong)
 #[test]
 fn amd_rest_rounds_then_truncates_for_every_float() {
-    assert_eq!(all_u32(|x| {
-        let r = f16_x64_tail(x);
-        let mag = x & 0x7fff_ffff;
-        if mag > 0x7f80_0000 {
-            return r == 0xffff;
-        }
-        if mag > 0x47ff_efff {
-            return r == sign(x) | 0x7fff;
-        }
-        let (m, e) = exact(mag);
-        if m == 0 {
-            return r == sign(x);
-        }
-        // (the f32 significand's bit 13: at the binade's step 2^(k - 10), fixed at 2^-136
-        // for a denormal float)
-        let q = if mag >> 23 & 0xff == 0 { -136 } else { binade(m, e) - 10 };
-        let v = steps(m, e, q, Ties::Even);
-        r == with_sign(x, half_of(v, q, Ties::Trunc))
+    assert_eq!(all_signs(|mag| {
+        let h = if mag > 0x7f80_0000 {
+            None // both signs of every NaN return 0xffff
+        } else if mag > 0x47ff_efff {
+            Some(0x7fff)
+        } else {
+            let (m, e) = exact(mag);
+            if m == 0 {
+                Some(0)
+            } else {
+                // (the f32 significand's bit 13: at the binade's step 2^(k - 10), fixed at 2^-136
+                // for a denormal float)
+                let q = if mag >> 23 & 0xff == 0 { -136 } else { binade(m, e) - 10 };
+                let v = steps(m, e, q, Ties::Even);
+                Some(half_of(v, q, Ties::Trunc))
+            }
+        };
+        [mag, mag | 0x8000_0000].map(|x| {
+            let r = std::hint::black_box(f16_x64_tail(std::hint::black_box(x)));
+            r == h.map_or(0xffff, |h| with_sign(x, h))
+        })
     }), None);
 }
 
