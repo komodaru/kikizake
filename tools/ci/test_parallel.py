@@ -224,7 +224,9 @@ def main():
                                                                stdout=subprocess.PIPE, check=True).stdout.split(b"\0") if path]
         selection = select_pr_targets(root, changed)
     selectors = selection[0] if selection is not None else []
-    build = subprocess.run(test + selectors + ["--no-run", "--message-format=json-render-diagnostics"],
+    # CI can publish Cargo's HTML unit timings without changing the selected targets or profile.
+    timings = ["--timings"] if os.environ.get("KZ_BUILD_TIMINGS") == "1" else []
+    build = subprocess.run(test + selectors + timings + ["--no-run", "--message-format=json-render-diagnostics"],
                            stdout=subprocess.PIPE, text=True)
     if build.returncode != 0:
         return build.returncode
