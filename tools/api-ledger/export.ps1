@@ -11,12 +11,21 @@ if (!$Package) {
 }
 $expected = $pin.sha256
 if ((Get-FileHash -LiteralPath $Package -Algorithm SHA256).Hash -ne $expected) {throw 'Unexpected Win32Metadata package'}
+$wdkid = 'microsoft.windows.wdk.win32metadata'
+$wdkversion = $pin.wdkversion
+$WdkPackage = "target/$wdkid.$wdkversion.nupkg"
+if (!(Test-Path -LiteralPath $WdkPackage)) {
+    Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/$wdkid/$wdkversion/$wdkid.$wdkversion.nupkg" -OutFile $WdkPackage -MaximumRetryCount 2
+}
+if ((Get-FileHash -LiteralPath $WdkPackage -Algorithm SHA256).Hash -ne $pin.wdksha256) {throw 'Unexpected WdkMetadata package'}
 $zip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Package))
+$wdkzip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $WdkPackage))
 $writer=[IO.StreamWriter]::new($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutFile),$false,[Text.UTF8Encoding]::new($false))
 try {
- foreach ($file in @('Windows.Win32.winmd','Microsoft.Direct3D.D3D12.winmd')) {
+ foreach ($file in @('Windows.Win32.winmd','Microsoft.Direct3D.D3D12.winmd','Windows.Wdk.winmd')) {
   $mem=[IO.MemoryStream]::new()
-  $stream=$zip.GetEntry($file).Open()
+  $source = if ($file -eq 'Windows.Wdk.winmd') {$wdkzip} else {$zip}
+  $stream=$source.GetEntry($file).Open()
   $stream.CopyTo($mem)
   $stream.Dispose()
   $mem.Position=0
@@ -57,4 +66,4 @@ try {
   }
   $pe.Dispose()
  }
-} finally { $writer.Dispose(); $zip.Dispose() }
+} finally { $writer.Dispose(); $zip.Dispose(); $wdkzip.Dispose() }
