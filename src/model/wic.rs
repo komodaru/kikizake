@@ -155,9 +155,8 @@ fn put_bits(row: &mut [u8], x: u32, bits: u32, v: u32) {
 /// channel's linear float, the luma in f32, then the byte the float path's table gives; the same
 /// light as 16bppGray's, without a stop at 16 bits
 pub fn gray8(b: u8, g: u8, r: u8) -> u8 {
-    use super::wicimage::{float_byte, gray_luma, linear16};
-    let l = |c: u8| linear16(u16::from(c) * 257);
-    float_byte(gray_luma(l(r), l(g), l(b)))
+    use super::wicimage::{float_byte, gray_luma_bytes};
+    float_byte(gray_luma_bytes(r, g, b))
 }
 
 /// MEASURED: the first 16bppGray level of each 8-bit gray 1..=255 (wicconv golden, every level)
@@ -280,9 +279,8 @@ fn from_bgra(f: usize, [b, g, r, a]: [u8; 4], row: &mut [u8], x: usize, gray_src
         // GammaConvert_128bppRGBA_16bppGrayInt: each channel's linear float, the luma in f32,
         // back into 16 bits sRGB)
         "gray16" => {
-            use super::wicimage::{float_srgb, gray_luma, linear16, FloatBack};
-            let l = |c: u8| linear16(u16::from(c) * 257);
-            w16(row, o, float_srgb(gray_luma(l(r), l(g), l(b)), FloatBack::Bits16));
+            use super::wicimage::{float_srgb, gray_luma_bytes, FloatBack};
+            w16(row, o, float_srgb(gray_luma_bytes(r, g, b), FloatBack::Bits16));
         }
         "alpha8" => row[o] = a,
         "bgr555" => w16(row, o, ((r as u16 >> 3) << 10) | ((g as u16 >> 3) << 5) | (b as u16 >> 3)),
