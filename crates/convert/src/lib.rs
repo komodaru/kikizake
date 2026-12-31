@@ -23,9 +23,12 @@ pub fn to_unorm(c: f32, n: u32) -> u64 {
         return 0;
     }
     let m = ((1u64 << n) - 1) as f32;
-    // At the clamped endpoints the product is exactly zero or the
-    // integer-valued f32 scale. Only interior inputs need the rounding.
-    if c <= 0.0 {
+    // For a valid width, the f32 scale is at most 2^n (including
+    // widths where it rounds up to that value). At or below 2^(-n-1)
+    // the rounded product is at most 1/2, so ties-to-even is zero.
+    // Leave the previous scale computation and unsupported widths alone.
+    let zero = if n < 64 { f32::from_bits(126u32.saturating_sub(n).wrapping_shl(23)) } else { 0.0 };
+    if c <= zero {
         return 0;
     }
     // (MEASURED: the product rounded to nearest even, not plus 0.5 truncated)

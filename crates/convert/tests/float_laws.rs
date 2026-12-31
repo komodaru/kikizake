@@ -63,6 +63,53 @@ fn unorm_is_the_nearest_level_for_every_float() {
     }
 }
 
+/// The tiny-input shortcut leaves the original f32 product and ties-even
+/// rule unchanged, also for widths outside the usual channel formats.
+#[test]
+fn unorm_tiny_product_preserves_original_rounding() {
+    let old = |c: f32, n: u32| {
+        if c.is_nan() { return 0; }
+        let m = ((1u64 << n) - 1) as f32;
+        if c <= 0.0 { return 0; }
+        let rounded = if c >= 1.0 { m } else { (c * m).round_ties_even() };
+        rounded as u64
+    };
+    for n in 0..64u32 {
+        let edge = f32::from_bits(126u32.saturating_sub(n) << 23);
+        for c in [edge.next_down(), edge, edge.next_up(), 0.0, -0.0, f32::MIN_POSITIVE,
+                  0.5, 1.0, f32::INFINITY, f32::NEG_INFINITY, f32::NAN, -f32::NAN] {
+            assert_eq!(to_unorm(c, n), old(c, n), "width {n} bits {:08x}", c.to_bits());
+        }
+        // Cover every binary32 exponent and representative mantissas,
+        // including both signs, subnormals and NaN payloads.
+        for ex in 0..=255u32 {
+            for man in [0, 1, 0x0f_ffff, 0x10_0000, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                let bits = ex << 23 | man;
+                for raw in [bits, bits | 0x8000_0000] {
+                    let c = f32::from_bits(raw);
+                    assert_eq!(to_unorm(c, n), old(c, n), "width {n} bits {raw:08x}");
+                }
+            }
+        }
+    }
+    // The original scale expression is still reached (or skipped for NaN)
+    // at unsupported widths. Compare both successful and panicking behavior,
+    // without depending on the build's overflow-check setting.
+    for n in [64u32, 65, 127, u32::MAX] {
+        let n = std::hint::black_box(n);
+        for c in [0.0, -0.0, f32::from_bits(1), 0.25, -0.25, 0.5, 1.0,
+                  f32::INFINITY, f32::NEG_INFINITY, f32::NAN, -f32::NAN] {
+            let expected = std::panic::catch_unwind(|| old(c, n));
+            let actual = std::panic::catch_unwind(|| to_unorm(c, n));
+            match (actual, expected) {
+                (Ok(a), Ok(b)) => assert_eq!(a, b, "width {n} bits {:08x}", c.to_bits()),
+                (Err(_), Err(_)) => {}
+                _ => panic!("unsupported width behavior differs: {n}, {:08x}", c.to_bits()),
+            }
+        }
+    }
+}
+
 /// Check every adjacent pair in order. Each lane starts with its predecessor,
 /// so a decrease at a lane boundary is tested too, and the lowest failure wins.
 fn first_decrease(last: u32, f: impl Fn(u32) -> u64 + Sync) -> Option<u32> {
