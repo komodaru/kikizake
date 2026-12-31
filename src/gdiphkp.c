@@ -1,4 +1,4 @@
-/* GDI+ の DrawString で、削った所に点を置く行の画素を測るゲスト。 */
+/* GDI+ の DrawString で、送り幅の一定でない書体のアクセス キーの下線の画素を測るゲスト。 */
 #include "gdiplus.h"
 #include "gdiptext.h"
 #include "gdipbmp.h"
@@ -22,19 +22,16 @@ static void dump(DWORD back,int color){
    end_line();}
 }
 static void open_canvas(DWORD format){GdipCreateBitmapFromScan0(W,H,W*4,format,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);}
-/* 書体、大きさ、書式の形 (削り方、位置、旗、下線)、描き方。 */
-typedef struct { int face, size, trimming, align, flags, style, hint, width, height; } Case;
+/* 書体、大きさ、位置、活字の並べ方、描き方、文章。 */
+typedef struct { int face, size, align, typographic, hint, text; } Case;
 static const Case CASES[] = {
-    {0, 16, 3, 0, 0x1000, 0, 1, 90, 40}, {0, 16, 4, 0, 0x1000, 0, 3, 90, 40}, {0, 24, 3, 1, 0x1000, 0, 5, 130, 60},
-    {0, 24, 3, 2, 0x1000, 0, 1, 120, 60}, {0, 14, 3, 0, 0, 0, 1, 80, 40}, {0, 14, 4, 0, 0, 0, 3, 80, 40},
-    {1, 16, 3, 0, 0x1000, 0, 1, 90, 40}, {1, 16, 4, 1, 0x1000, 0, 5, 100, 40}, {1, 20, 3, 0, 0x2000, 0, 3, 110, 30},
-    {2, 16, 3, 0, 0x1000, 0, 3, 90, 40}, {2, 18, 4, 2, 0, 0, 5, 100, 48}, {0, 16, 3, 0, 0x1000, 4, 1, 90, 40},
-    {0, 16, 3, 0, 0x1000, 8, 3, 90, 40}, {1, 12, 3, 0, 0x1000, 0, 1, 60, 24}, {0, 32, 4, 0, 0x1000, 0, 5, 150, 60},
-    {2, 24, 3, 0, 0x1000, 0, 1, 140, 40},
+    {0, 16, 0, 0, 1, 0}, {0, 16, 0, 0, 1, 1}, {0, 24, 0, 0, 3, 0}, {0, 24, 0, 0, 3, 1}, {0, 14, 0, 0, 5, 2}, {0, 32, 0, 0, 0, 2},
+    {1, 16, 0, 0, 1, 1}, {1, 20, 0, 0, 3, 2}, {1, 12, 0, 0, 5, 0}, {0, 16, 0, 1, 1, 0}, {0, 24, 0, 1, 3, 1}, {1, 20, 0, 1, 5, 2},
+    {0, 16, 1, 0, 1, 0}, {0, 24, 2, 0, 3, 1}, {1, 20, 1, 0, 5, 2}, {0, 16, 2, 1, 1, 2},
 };
 void entry(void) {
-    static const U16 *const names[] = {u"MS PGothic", u"MS UI Gothic", u"MS Gothic"};
-    static const U16 text[] = u"The quick brown fox jumps over the lazy dog";
+    static const U16 *const names[] = {u"MS PGothic", u"MS UI Gothic"};
+    static const U16 *const text[] = {u"&File gjy", u"Sa&ve Wim as", u"Ex&it &Open"};
     GPOBJ family, font, format;
     DWORD token = gp_start();
     int k;
@@ -43,17 +40,15 @@ void entry(void) {
     GdipCreateSolidFill(0xff000000u, &brush);
     for (k = 0; k < (int)(sizeof(CASES) / sizeof(CASES[0])); k++) {
         const Case *c = &CASES[k];
-        REAL at[4] = {0x41226666, 0x4124cccd, 0, 0};
-        at[2] = part(c->width, 0);
-        at[3] = part(c->height, 0);
+        REAL at[4] = {0x41226666, 0x4124cccd, 0x430c0000, 0};
         GdipCreateFontFamilyFromName(names[c->face], NULL, &family);
-        GdipCreateFont(family, part(c->size, 0), c->style, 2, &font);
-        format = new_format(FALSE, (DWORD)c->flags);
-        GdipSetStringFormatTrimming(format, c->trimming);
+        GdipCreateFont(family, part(c->size, 0), 0, 2, &font);
+        format = new_format(c->typographic, 0);
+        GdipSetStringFormatHotkeyPrefix(format, 1);
         GdipSetStringFormatAlign(format, c->align);
         blank(0xffffffffu);
         GdipSetTextRenderingHint(graphics, c->hint);
-        GdipDrawString(graphics, text, -1, font, at, format, brush);
+        GdipDrawString(graphics, text[c->text], -1, font, at, format, brush);
         say("d ");
         say_dec(k);
         dump(0xffffffffu, c->hint == 5);
