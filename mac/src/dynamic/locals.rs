@@ -25,7 +25,7 @@ pub(super) enum Locals {
     Atexit,
     /// a function of `_tlv_atexit` that registers another and reads a variable
     Again,
-    /// the functions and a key's destructor when a thread ends, and then when `main` returns
+    /// the functions and then a key's destructor when a thread ends, and then when `main` returns
     ThreadEnd,
     /// a thread calls `exit` while main waits for it
     ThreadExit,
@@ -276,7 +276,7 @@ impl Run {
             // (the functions of `_tlv_atexit` run first, the last one first, then `atexit`'s)
             Locals::Atexit => self.printed("main;d2;d1;x;"),
             Locals::Again => self.printed("100;d7;d1;"),
-            Locals::ThreadEnd => self.printed("0;d5;d2;d1;0;0;0;d3;"),
+            Locals::ThreadEnd => self.printed("0;d2;d1;d5;0;0;0;d3;"),
             Locals::ThreadExit => {
                 self.printed("d2;x;");
                 return Some(self.exit(7));
