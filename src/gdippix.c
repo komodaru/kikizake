@@ -64,6 +64,9 @@ static const DWORD ANGLES[16][2] = {{0x00000000, 0x43340000}, {0x42340000, 0x430
 {0x43070000, 0x42200000}, {0x43340000, 0xc2b40000}, {0x41f00000, 0x43a5c000}, {0x42f70000, 0x43b3c000},
 {0x43960000, 0xc3960000}, {0x40000000, 0x43b40000}, {0x42b40000, 0xc3d20000}, {0x43820000, 0x42b40000},
 {0x00000000, 0x00000000}, {0x43480000, 0x41200000}, {0xc3070000, 0xc2200000}, {0x42c80000, 0x43000000}};
+IMPORT DWORD WINAPI GdipGetPointCount(GPOBJ path, int *n);
+IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, DWORD *pts, int n);
+IMPORT DWORD WINAPI GdipAddPathArc(GPOBJ path, DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f);
 IMPORT DWORD WINAPI GdipDrawArc(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipDrawArcI(GPOBJ g, GPOBJ p, int x, int y, int w, int h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipDrawPie(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h, DWORD a, DWORD b);
@@ -82,6 +85,15 @@ void entry(void) {
     GdipSetWorldTransform(g, matrix);
     GdipSetSmoothingMode(g, 4);
     dump(1, GdipDrawArc(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
+    {
+        GPOBJ path = 0; int n = 0, i; static DWORD pts[64];
+        GdipCreatePath(0, &path);
+        GdipAddPathArc(path, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]);
+        GdipGetPointCount(path, &n);
+        GdipGetPathPoints(path, pts, n);
+        say("q"); for (i = 0; i < n * 2; i++) { say(" "); say_hex(pts[i]); } end_line(); gp_flush();
+        dump(3, GdipDrawPath(g, pen, path));
+    }
     dump(2, GdipDrawPie(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
     GdiplusShutdown(token);
     gp_flush();
