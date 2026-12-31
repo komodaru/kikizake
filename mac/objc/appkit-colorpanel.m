@@ -78,6 +78,7 @@ static const char *text(id object) { return object ? [[object description] UTF8S
 - (double)minValue;
 - (double)maxValue;
 - (NSString *)stringValue;
+- (void)setStringValue:(NSString *)value;
 - (SEL)action;
 - (signed char)sendAction:(SEL)action to:(id)target;
 - (id)target;
@@ -95,6 +96,29 @@ static void turn(void) {
 }
 
 static NSControl *slider;
+static NSControl *fields[16];
+static unsigned fieldCount;
+static void find(NSView *view) {
+    NSArray *children = [view subviews];
+    for (unsigned long i = 0; i < [children count]; i++) {
+        NSView *child = [children objectAtIndex:i];
+        const char *name = [[child className] UTF8String];
+        const char *want = "NSColorPickerSelectingTextField";
+        int j = 0;
+        while (want[j] && name[j] == want[j]) j++;
+        if (!want[j] && !name[j] && fieldCount < 16)
+            fields[fieldCount++] = (NSControl *)child;
+        find(child);
+    }
+}
+static void values(NSView *view, const char *what) {
+    fieldCount = 0;
+    find(view);
+    say("%s fields", what);
+    for (unsigned i = 0; i < fieldCount; i++)
+        say(" %s", text([fields[i] stringValue]));
+    say("\n");
+}
 static void dump(NSView *view, int depth) {
     NSArray *children = [view subviews];
     for (unsigned long i = 0; i < [children count] && depth < 14; i++) {
@@ -167,6 +191,31 @@ int main(void) {
         say("slider %g sent %d\n", [slider doubleValue], [slider sendAction:[slider action] to:[slider target]]);
         turn();
         say("color %s\n", text([panel color]));
+    }
+    [panel setColor:[window backgroundColor]];
+    turn();
+    values([panel contentView], "background");
+    [panel setColor:[NSColor redColor]];
+    turn();
+    values([panel contentView], "red");
+    /* (the hex field, the one showing six digits) */
+    for (unsigned i = 0; i < fieldCount; i++) {
+        const char *shown = text([fields[i] stringValue]);
+        int digits = 0;
+        while (shown[digits]) digits++;
+        if (digits == 6) {
+            [fields[i] setStringValue:(NSString *)@"00ff80"];
+            say("typed sent %d\n", [fields[i] sendAction:[fields[i] action] to:[fields[i] target]]);
+            turn();
+            say("color %s\n", text([panel color]));
+            values([panel contentView], "after");
+            [fields[i] setStringValue:(NSString *)@"zz"];
+            [fields[i] sendAction:[fields[i] action] to:[fields[i] target]];
+            turn();
+            say("color %s\n", text([panel color]));
+            values([panel contentView], "after junk");
+            break;
+        }
     }
     [panel close];
     say("closed %d color %s\n", [panel isVisible], text([panel color]));
