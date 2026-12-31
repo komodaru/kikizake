@@ -13,7 +13,6 @@ IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int ord
 IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 static DWORD pixels[1024];
 static GPOBJ g, image;
-IMPORT DWORD WINAPI GdipCreateMatrix2(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f, GPOBJ *made);
 IMPORT DWORD WINAPI GdipSetWorldTransform(GPOBJ g, GPOBJ m);
 IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ m);
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD c, GPOBJ *b);
@@ -28,6 +27,8 @@ IMPORT DWORD WINAPI GdipDrawPolygonI(GPOBJ g, GPOBJ p, const int *pts, int n);
 IMPORT DWORD WINAPI GdipDrawLinesI(GPOBJ g, GPOBJ p, const int *pts, int n);
 IMPORT DWORD WINAPI GdipDrawRectangleI(GPOBJ g, GPOBJ p, int x, int y, int w, int h);
 IMPORT DWORD WINAPI GdipDrawLineI(GPOBJ g, GPOBJ p, int a, int b, int c, int d);
+IMPORT DWORD WINAPI GdipSetWorldTransform(GPOBJ g, GPOBJ m);
+IMPORT DWORD WINAPI GdipCreateMatrix2(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f, GPOBJ *m);
 void entry(void) {
     DWORD token = gp_start();
     DWORD k, m, kind;
@@ -36,17 +37,19 @@ void entry(void) {
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     {
-        static const int TRI[6] = {2, 2, 20, 6, 6, 18};
-        static const DWORD COL[2] = {0x80ffffff, 0xffffffff};
-        for (k = 0; k < 2; k++) for (m = 0; m < 2; m++) for (kind = 0; kind < 3; kind++) {
+        static const DWORD R[8] = {0x40b80000, 0x41860000, 0x41960000, 0x41900000, 0x418c0000, 0x41800000, 0x41000000, 0x41b20000};
+        static const DWORD M[6] = {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000};
+        GPOBJ matrix = 0;
+        GdipCreateMatrix2(M[0], M[1], M[2], M[3], M[4], M[5], &matrix);
+        GdipSetWorldTransform(g, matrix);
+        for (k = 0; k < 2; k++) for (kind = 0; kind < 3; kind++) {
             int x, y;
-            GdipCreatePen1(COL[k], 0x3f800000, 0, &pen);
-            GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-            if (kind == 0) GdipDrawPolygonI(g, pen, TRI, 3);
-            else if (kind == 1) GdipDrawRectangleI(g, pen, 2, 2, 8, 6);
-            else { GdipDrawLineI(g, pen, 2, 2, 20, 6); GdipDrawLineI(g, pen, 20, 6, 6, 18); GdipDrawLineI(g, pen, 6, 18, 2, 2); }
-            say("c "); say_hex(k << 8 | m << 4 | kind); end_line();
-            for (y = 0; y < 20; y++) { say("row"); for (x = 0; x < 22; x++) { say(" "); say_hex(pixels[y * 32 + x] >> 24); } end_line(); }
+            GdipCreatePen1(0xffffffff, k ? 0x3fc00000 : 0x3f800000, 0, &pen);
+            GdipSetSmoothingMode(g, 4);
+            if (kind == 2) GdipDrawRectangles(g, pen, R, 2);
+            else GdipDrawRectangles(g, pen, R + 4 * kind, 1);
+            say("c "); say_hex(k << 8 | kind); end_line();
+            for (y = 0; y < 32; y++) { say("row"); for (x = 0; x < 32; x++) { say(" "); say_hex(pixels[y * 32 + x] >> 24); } end_line(); }
             for (x = 0; x < 1024; x++) pixels[x] = 0;
             gp_flush();
             GdipDeletePen(pen);
