@@ -41,6 +41,15 @@ __attribute__((objc_root_class))
 - (signed char)respondsToSelector:(SEL)selector;
 - (id)performSelector:(SEL)selector;
 @end
+@interface NSIndexSet : NSObject
++ (NSIndexSet *)indexSetWithIndex:(unsigned long)index;
+@end
+@interface NSTableView : NSView
+- (long)numberOfRows;
+- (long)selectedRow;
+- (id)viewAtColumn:(long)column row:(long)row makeIfNecessary:(signed char)make;
+- (void)selectRowIndexes:(NSIndexSet *)indexes byExtendingSelection:(signed char)extend;
+@end
 @interface NSApplication : NSObject
 + (NSApplication *)sharedApplication;
 @end
@@ -71,6 +80,7 @@ __attribute__((objc_root_class))
 - (SEL)action;
 - (id)target;
 - (signed char)sendAction;
+- (void)setTarget:(id)target;
 @end
 const char *sel_getName(SEL);
 int printf(const char *, ...);
@@ -114,6 +124,55 @@ static void dump(NSView *view, int depth) {
     }
 }
 
+static int same(const char *a, const char *b) {
+    while (*a && *a == *b) { a++; b++; }
+    return *a == *b;
+}
+static int ends(const char *name, const char *tail) {
+    int n = 0, t = 0;
+    while (name[n]) n++;
+    while (tail[t]) t++;
+    return n >= t && same(name + n - t, tail);
+}
+static NSTableView *lists[2];
+static void find(NSView *view) {
+    NSArray *children = [view subviews];
+    for (unsigned long i = 0; i < [children count]; i++) {
+        NSView *child = [children objectAtIndex:i];
+        const char *name = [[child className] UTF8String];
+        if (ends(name, "FontPanelTableView")) lists[0] = (NSTableView *)child;
+        if (ends(name, "FontPanelOutlineView")) lists[1] = (NSTableView *)child;
+        find(child);
+    }
+}
+static void words(NSView *view) {
+    if ([view respondsToSelector:@selector(stringValue)])
+        say(" [%s]", text([view performSelector:@selector(stringValue)]));
+    NSArray *children = [view subviews];
+    for (unsigned long i = 0; i < [children count]; i++)
+        words([children objectAtIndex:i]);
+}
+static long rows(const char *what, NSTableView *list, const char *wanted) {
+    long found = -1, count = [list numberOfRows];
+    say("%s rows %ld selected %ld:", what, count, [list selectedRow]);
+    for (long row = 0; row < count && row < 40; row++) {
+        NSView *cell = [list viewAtColumn:0 row:row makeIfNecessary:1];
+        say(" %ld", row);
+        words(cell);
+    }
+    say("\n");
+    for (long row = 0; row < count; row++) {
+        NSView *cell = [list viewAtColumn:0 row:row makeIfNecessary:1];
+        NSArray *children = [cell subviews];
+        for (unsigned long i = 0; i < [children count]; i++) {
+            NSView *child = [children objectAtIndex:i];
+            if ([child respondsToSelector:@selector(stringValue)] && wanted && same(text([child performSelector:@selector(stringValue)]), wanted))
+                found = row;
+        }
+    }
+    return found;
+}
+
 int main(void) {
     [NSApplication sharedApplication];
     NSTextField *label = [[NSTextField alloc] initWithFrame:(NSRect){10, 10, 380, 345}];
@@ -141,6 +200,20 @@ int main(void) {
     say("send %d\n", [manager sendAction]);
     say("contents\n");
     dump([panel contentView], 0);
+    find([panel contentView]);
+    [manager setTarget:window];
+    long arial = rows("families", lists[1], "Arial");
+    rows("table", lists[0], 0);
+    say("arial row %ld\n", arial);
+    if (arial >= 0) {
+        [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:arial] byExtendingSelection:0];
+        turn();
+        say("picked family\n");
+        font("selected", [manager selectedFont]);
+        font("converted", [manager convertFont:[label font]]);
+        rows("table", lists[0], 0);
+        rows("families", lists[1], 0);
+    }
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
