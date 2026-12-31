@@ -30,8 +30,8 @@ fn reference(p: &[(i32, i32)], winding: bool, lo: i32, hi: i32) -> Vec<(i32, i32
         }
         for x in lo..hi {
             let left = i64::from(x) * 16;
-            let at_or_left: Vec<i32> = xs.iter().filter(|e| e.0 <= left * e.1).map(|e| e.2).collect();
-            let inside = if winding { at_or_left.iter().sum::<i32>() != 0 } else { at_or_left.len() % 2 == 1 };
+            let at_or_left = xs.iter().filter(|e| e.0 <= left * e.1);
+            let inside = if winding { at_or_left.map(|e| e.2).sum::<i32>() != 0 } else { at_or_left.count() % 2 == 1 };
             if inside {
                 out.push((x, y));
             }
@@ -43,6 +43,28 @@ fn reference(p: &[(i32, i32)], winding: bool, lo: i32, hi: i32) -> Vec<(i32, i32
 fn model(p: &[(i32, i32)], winding: bool, lo: i32, hi: i32) -> Vec<(i32, i32)> {
     let r = fix_polygon_pixels(&[p.to_vec()], winding);
     (lo..hi).flat_map(|y| (lo..hi).map(move |x| (x, y))).filter(|q| r.contains(q.0, q.1)).collect()
+}
+
+/// Signed coordinates and coincident paths distinguish parity from
+/// signed winding, including cancellation of opposite edge directions.
+#[test]
+fn crossing_reference_retains_signed_winding_and_parity() {
+    let square = [(-16, -16), (16, -16), (16, 16), (-16, 16)];
+    let reverse = [square[0], square[3], square[2], square[1]];
+    let twice: Vec<_> = square.into_iter().chain(square).collect();
+    let cancelled: Vec<_> = square.into_iter().chain(reverse).collect();
+    let pixels = [(-1, -1), (0, -1), (-1, 0), (0, 0)];
+    for winding in [false, true] {
+        for (figure, want) in [
+            (square.as_slice(), pixels.as_slice()),
+            (reverse.as_slice(), pixels.as_slice()),
+            (twice.as_slice(), if winding { pixels.as_slice() } else { &[] }),
+            (cancelled.as_slice(), &[]),
+        ] {
+            assert_eq!(reference(figure, winding, -2, 2).as_slice(), want);
+            assert_eq!(model(figure, winding, -2, 2).as_slice(), want);
+        }
+    }
 }
 
 /// GDI.PATH.FILLFIX: every triangle with corners on a grid of 28.4 values (whole pixels,
