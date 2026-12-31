@@ -401,3 +401,4 @@ GdipGetDpiY@8
   GdipSetEmpty@4
   GdipCombineRegionRect@12
   GdipSetClipRegion@12
+  GdipImageRotateFlip@8
