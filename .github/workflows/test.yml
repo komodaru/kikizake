@@ -510,3 +510,135 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      # One-time #1104 attribution. Run after all normal gates and cache save;
+      # neither executable nor the baseline build is saved to the cache.
+      - name: Paired DXGI BGRA byte-decode diagnostic evidence (temporary)
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.number == 1104 }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          die() { echo "A/B evidence failed: $*" >&2; exit 1; }
+          base=2e4282dfbc46e6448b035b5a68909a260f9cf08b
+          test "$(git rev-parse HEAD^1)" = "$base" || die "unexpected integrated base"
+          paths=(
+            src/model/dxgiconv.rs
+            tests/laws_conv.rs
+          )
+          diff_paths="$(git diff --name-only "$base" HEAD | sort)"
+          expected_paths="$(printf '%s\n' "${paths[@]}" .github/workflows/test.yml | sort)"
+          test "$diff_paths" = "$expected_paths" || die "unexpected changed paths"
+          git diff --quiet HEAD -- || die "tracked candidate inputs not clean"
+          while read -r hash path; do
+            test "$(git rev-parse "HEAD:$path")" = "$hash" || die "unexpected candidate blob: $path"
+          done <<'BLOBS'
+          31f6dfa4ed4a9e5dee21f3479971f47fad551d1b src/model/dxgiconv.rs
+          2604e5cb0f47064ffe6f771fa4ddbc989c63cd99 tests/laws_conv.rs
+          BLOBS
+          dir="$(mktemp -d "$RUNNER_TEMP/kiki-bgra-ab.XXXXXX")"
+          echo "A/B base=$base candidate=$(git rev-parse HEAD)"
+          rustc -vV
+          python3 - "$dir/next" <<'PY'
+          import re, shutil, sys
+          from pathlib import Path
+          log = Path("test.log").read_text(encoding="utf-8", errors="strict")
+          matches = re.findall(r"^     Running laws_conv \(([^\n]+)\)\n(.*?)(?=^     Running |\Z)",
+                               log, re.MULTILINE | re.DOTALL)
+          if len(matches) != 1:
+              raise SystemExit("expected exactly one tested conversion-law executable")
+          path, section = matches[0]
+          if section.count("test result: ok. 21 passed; 0 failed;") != 1:
+              raise SystemExit("ordinary conversion-law tests did not report 21 passing tests")
+          for name in ("x8_takes_alpha_or_zero", "bgra_byte_decode_preserves_layout_and_evidence",
+                       "bgra_byte_decode_keeps_public_descriptor_fallback", "stencil_reads_as_green"):
+              if len(re.findall(rf"^test {re.escape(name)} \.\.\. ok$", section, re.MULTILINE)) != 1:
+                  raise SystemExit(f"ordinary candidate law missing: {name}")
+          shutil.copy2(path, sys.argv[1])
+          PY
+          restore_sources() {
+            git restore --source=HEAD -- "${paths[@]}"
+            git diff --quiet HEAD --
+          }
+          trap restore_sources EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          git restore --source="$base" -- "${paths[@]}"
+          git diff --quiet "$base" -- "${paths[@]}" || die "baseline restore mismatch"
+          while read -r hash path; do
+            test "$(git hash-object "$path")" = "$hash" || die "unexpected baseline source: $path"
+          done <<'BLOBS'
+          45617b2185eb2628a9a0278a04a39d7bd86f0d52 src/model/dxgiconv.rs
+          f0eb01c36780d49c202ae42df10cbe2df50ac957 tests/laws_conv.rs
+          BLOBS
+          cargo test --locked --release --config profile.release.package.kikizake.opt-level=1 \
+            --test laws_conv --no-run --message-format=json-render-diagnostics > "$dir/base-build.json"
+          python3 - "$dir/base-build.json" "$dir/base" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          executables = []
+          for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+              if not line.startswith("{"):
+                  continue
+              message = json.loads(line)
+              if (message.get("reason") == "compiler-artifact"
+                      and message["target"]["name"] == "laws_conv"
+                      and message["profile"]["test"] and message.get("executable")):
+                  executables.append(message["executable"])
+          if len(executables) != 1:
+              raise SystemExit(f"expected exactly one baseline conversion-law executable, got {executables}")
+          shutil.copy2(executables[0], sys.argv[2])
+          PY
+          restore_sources
+          trap - EXIT INT TERM
+          "$dir/base" --list > "$dir/base.list"
+          "$dir/next" --list > "$dir/next.list"
+          grep -Fxq 'bgra_byte_decode_preserves_layout_and_evidence: test' "$dir/next.list" || die "candidate byte-layout test missing"
+          grep -Fxq 'bgra_byte_decode_keeps_public_descriptor_fallback: test' "$dir/next.list" || die "candidate public-descriptor test missing"
+          grep -Fxq 'x8_takes_alpha_or_zero: test' "$dir/base.list" || die "baseline X8 law missing"
+          grep -Fxq 'x8_takes_alpha_or_zero: test' "$dir/next.list" || die "candidate X8 law missing"
+          grep -Fxq 'stencil_reads_as_green: test' "$dir/base.list" || die "baseline stencil control missing"
+          grep -Fxq 'stencil_reads_as_green: test' "$dir/next.list" || die "candidate stencil control missing"
+          grep -Fxq '19 tests, 0 benchmarks' "$dir/base.list" || die "baseline test count differs"
+          grep -Fxq '21 tests, 0 benchmarks' "$dir/next.list" || die "candidate test count differs"
+          if grep -Fxq 'bgra_byte_decode_preserves_layout_and_evidence: test' "$dir/base.list" || grep -Fxq 'bgra_byte_decode_keeps_public_descriptor_fallback: test' "$dir/base.list" || cmp -s "$dir/base" "$dir/next"; then
+            echo "Baseline executable was not distinct from the BGRA candidate" >&2
+            exit 1
+          fi
+          sha256sum "$dir/base" "$dir/next"
+          export CARGO_MANIFEST_DIR="$PWD"
+          export LC_ALL=C
+          unset KIKIZAKE_COVERAGE_OUTPUT
+          pass_count=0
+          for test_name in x8_takes_alpha_or_zero stencil_reads_as_green; do
+            index=0
+            for variant in base next next base; do
+              index=$((index + 1))
+              label="$test_name-$index-$variant"
+              status=0
+              limit=120s
+              if [ "$test_name" = stencil_reads_as_green ]; then limit=90s; fi
+              /usr/bin/time -o "$dir/$label.time" -f "ab_time label=$label user_s=%U system_s=%S wall_s=%e" \
+                timeout "$limit" "$dir/$variant" --exact "$test_name" --nocapture --test-threads=1 \
+                2>&1 | tee "$dir/$label.log" || status=$?
+              cat "$dir/$label.time"
+              test "$status" -eq 0 || die "$label exited $status"
+              python3 - "$dir/$label.log" "$test_name" "$dir/$label.time" "$label" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text(encoding="utf-8")
+          name = sys.argv[2]
+          if len(re.findall(rf"^test {re.escape(name)} \.\.\. ok$", log, re.MULTILINE)) != 1 or "test result: ok. 1 passed; 0 failed;" not in log:
+              raise SystemExit(f"missing exact passing existing conversion law {name}")
+          timing = Path(sys.argv[3]).read_text(encoding="utf-8").strip()
+          label = sys.argv[4]
+          if not re.fullmatch(rf"ab_time label={re.escape(label)} user_s=\d+\.\d+ system_s=\d+\.\d+ wall_s=\d+\.\d+", timing):
+              raise SystemExit(f"invalid timing marker {label}: {timing!r}")
+          print(f"ab_pass label={label} full_existing_law=1 passed=1")
+          PY
+              pass_count=$((pass_count + 1))
+            done
+          done
+          git diff --quiet HEAD -- || die "candidate restore mismatch at end"
+          test "$pass_count" -eq 8 || die "expected exactly 8 full invocations"
+          echo "Paired BGRA X8 full law and unchanged stencil control complete: all 8 selected test invocations passed"
