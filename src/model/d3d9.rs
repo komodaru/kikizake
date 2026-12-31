@@ -280,7 +280,7 @@ fn state_slot(key: Key) -> Option<usize> {
         Key::Tss(s @ 0..=7, t @ 0..=33) => Some(256usize.wrapping_add(small(s)?.wrapping_mul(34)).wrapping_add(small(t)?)),
         Key::Ss(s @ 0..=15, t @ 0..=13) => Some(528usize.wrapping_add(small(s)?.wrapping_mul(14)).wrapping_add(small(t)?)),
         Key::Ss(s @ 256..=260, t @ 0..=13) => Some(752usize.wrapping_add(small(s.wrapping_sub(256))?.wrapping_mul(14)).wrapping_add(small(t)?)),
-        _ => None,
+        Key::Rs(_) | Key::Tss(..) | Key::Ss(..) => None,
     }
 }
 
