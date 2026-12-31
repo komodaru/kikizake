@@ -354,35 +354,76 @@ impl Api for d2d::D2d {
     }
 }
 
+// A deferred slot is used only for pure default constructors whose API
+// uses the default no-op end(). Other models keep their eager lifecycle.
+enum ApiSlot {
+    Pending(fn() -> Box<dyn Api>),
+    Ready(Box<dyn Api>),
+}
+
+impl ApiSlot {
+    fn ready<T: Api + 'static>(api: T) -> Self {
+        Self::Ready(Box::new(api))
+    }
+
+    fn pending<T: Api + Default + 'static>() -> Self {
+        Self::Pending(|| Box::new(T::default()))
+    }
+
+    fn op(&mut self, op: &crate::case::Op, out: &mut Vec<String>) -> Res<bool> {
+        match self {
+            Self::Ready(api) => api.op(op, out),
+            Self::Pending(make) => {
+                let mut api = make();
+                let result = api.op(op, out);
+                *self = Self::Ready(api);
+                result
+            }
+        }
+    }
+
+    fn end(&mut self) -> Res<()> {
+        match self {
+            Self::Ready(api) => api.end(),
+            Self::Pending(_) => Ok(()),
+        }
+    }
+}
+
 /// every API's model, fresh for a case, in the order a line is offered to them (one line each)
-fn apis(gl: opengl::Gl) -> Vec<Box<dyn Api>> {
-    vec![
-        Box::new(gdi::Gdi::new()),
-        Box::new(d3d9::D3d9::default()),
-        Box::new(d3dres::D3dres::default()),
-        Box::new(Wic),
-        Box::new(ddraw::Ddraw::default()),
-        Box::new(dcomp::Dcomp),
-        Box::new(dsound::Dsound::default()),
-        Box::new(xaudio2::Xaudio2::default()),
-        Box::new(d3d7::D3d7::default()),
-        Box::new(gdiplus::Gdiplus::default()),
-        Box::new(dwrite::Dwrite::default()),
-        Box::new(d3d12::D3d12::default()),
-        Box::new(d3d12root::D3d12root),
-        Box::new(d2d::D2d::default()),
-        Box::new(wicimage::WicImage::default()),
-        Box::new(wicapi::WicApi::default()),
-        Box::new(d3dx9::D3dx9),
-        Box::new(gl),
-        Box::new(ntstr::Ntstr),
-        Box::new(ntcase::Ntcase),
+fn apis(gl: opengl::Gl) -> [ApiSlot; 20] {
+    [
+        ApiSlot::ready(gdi::Gdi::new()),
+        ApiSlot::pending::<d3d9::D3d9>(),
+        ApiSlot::pending::<d3dres::D3dres>(),
+        ApiSlot::ready(Wic),
+        ApiSlot::pending::<ddraw::Ddraw>(),
+        ApiSlot::ready(dcomp::Dcomp),
+        ApiSlot::pending::<dsound::Dsound>(),
+        // XAudio2 constructs a RandomState; preserve its initialization.
+        ApiSlot::ready(xaudio2::Xaudio2::default()),
+        // These models have their own end() and are always present.
+        ApiSlot::ready(d3d7::D3d7::default()),
+        ApiSlot::pending::<gdiplus::Gdiplus>(),
+        ApiSlot::pending::<dwrite::Dwrite>(),
+        ApiSlot::pending::<d3d12::D3d12>(),
+        ApiSlot::ready(d3d12root::D3d12root),
+        ApiSlot::pending::<d2d::D2d>(),
+        ApiSlot::pending::<wicimage::WicImage>(),
+        ApiSlot::ready(wicapi::WicApi),
+        ApiSlot::ready(d3dx9::D3dx9),
+        ApiSlot::ready(gl),
+        ApiSlot::ready(ntstr::Ntstr),
+        ApiSlot::ready(ntcase::Ntcase),
     ]
 }
 
 fn run_ops(case: &Case, gl: opengl::Gl) -> (Res<Vec<String>>, Ended) {
+    run_ops_with(case, apis(gl))
+}
+
+fn run_ops_with(case: &Case, mut apis: [ApiSlot; 20]) -> (Res<Vec<String>>, Ended) {
     let mut out = Vec::new();
-    let mut apis = apis(gl);
     // (the executor's output reaches the file at its flushes, so a crash loses what came after
     // the last: at a case's start, before each Direct3D 10/11 resource ("tex", runner/
     // d3dres.c op_tex))
@@ -428,6 +469,87 @@ fn run_ops(case: &Case, gl: opengl::Gl) -> (Res<Vec<String>>, Ended) {
         }
     }
     (Ok(out), Ended::Next)
+}
+
+#[cfg(test)]
+#[test]
+fn deferred_api_slots_keep_eager_dispatch_and_end_results() {
+    let input = "case empty
+end
+case gdi
+dib 0 2 1 8
+poke 0 0 0 0a
+dump 0
+end
+case mixed
+dib 0 2 1 8
+poke 0 0 0 0a
+device8 swvp
+d9target 2 2 21
+d9clear 1 0xff800a00 0 0
+d9rt
+x9fvfsize 2
+dump 0
+end
+case empty_slot
+dump 1
+dib 0 2 1 8
+dump 0
+end
+case unknown
+not_a_known_operation
+end
+case early_error
+dib 0 2 1 8
+x9fvfsize invalid
+dump 0
+end
+case no_input
+x9cpu
+end
+case early_bad_with_gl
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glNewList 0xffffffff 0x1300
+gl glEndList
+not_a_known_operation
+end
+case implicit_gl_end
+glctx 32 choose 0x38 0 32 0 0 32 8
+wglx fontbmp a 32 1 0xffffffff
+glr glIsList b i 0xffffffff
+end
+case early_gl_release
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glNewList 0xffffffff 0x1300
+gl glEndList
+glctx 32 choose 0x38 0 32 0 0 32 8
+end
+";
+    let cases = crate::case::checked_cases(input).unwrap();
+    for arch in [32, 64] {
+        ModelContext::recorded(arch, "").evaluate(|| {
+            for case in &cases {
+                crate::spec::take();
+                let mut eager = apis(opengl::Gl::default());
+                for slot in &mut eager {
+                    if let ApiSlot::Pending(make) = slot {
+                        *slot = ApiSlot::Ready(make());
+                    }
+                }
+                let expected = run_ops_with(case, eager);
+                let hits = crate::spec::take();
+                match case.name.as_str() {
+                    "unknown" | "early_error" | "early_bad_with_gl" => assert_eq!(expected.0, Err(Fail::Bad)),
+                    "no_input" => assert_eq!(expected.0, Err(Fail::NoInput(Input::Cpu))),
+                    "implicit_gl_end" | "early_gl_release" => assert_eq!(expected.1, Ended::Crash),
+                    _ => assert_eq!(expected.1, Ended::Next),
+                }
+                let actual = run_ops(case, opengl::Gl::default());
+                assert_eq!(actual, expected, "{} {arch}", case.name);
+                assert_eq!(crate::spec::take(), hits, "{} {arch}", case.name);
+            }
+        });
+    }
 }
 
 /// Evaluate in executor order, including the case that crashes or stalls.
