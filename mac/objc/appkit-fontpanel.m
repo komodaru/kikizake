@@ -108,6 +108,9 @@ static void font(const char *what, NSFont *f) {
 - (void)changeFont:(id)sender {
     say("changeFont %s\n", [[sender className] UTF8String]);
     font("selected", [(NSFontManager *)sender selectedFont]);
+    NSFont *start = [(NSFontManager *)sender selectedFont];
+    if (start)
+        font("converted inside", [(NSFontManager *)sender convertFont:start]);
 }
 @end
 
@@ -229,15 +232,24 @@ int main(void) {
         font("converted", [manager convertFont:[label font]]);
         rows("table", lists[0], 0);
     }
-    say("panel font\n");
-    [panel setPanelFont:[NSFont fontWithName:(NSString *)@"Courier" size:14] isMultiple:0];
+    font("after family", [manager selectedFont]);
+    long courier = rows("families", lists[1], "Courier New");
+    say("courier row %ld\n", courier);
+    [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:courier] byExtendingSelection:0];
+    [lists[1] sendAction:[lists[1] action] to:[lists[1] target]];
     turn();
-    font("panel converted", [panel panelConvertFont:[label font]]);
-    font("manager converted", [manager convertFont:[label font]]);
-    say("modify\n");
-    [manager modifyFontViaPanel:panel];
+    font("after courier", [manager selectedFont]);
+    say("face\n");
+    [lists[0] selectRowIndexes:[NSIndexSet indexSetWithIndex:2] byExtendingSelection:0];
+    say("face action %s\n", [lists[0] action] ? sel_getName([lists[0] action]) : "nil");
+    if ([lists[0] action])
+        [lists[0] sendAction:[lists[0] action] to:[lists[0] target]];
     turn();
-    font("selected", [manager selectedFont]);
+    font("after face", [manager selectedFont]);
+    [manager setSelectedFont:[label font] isMultiple:0];
+    turn();
+    say("set again rows family %ld\n", [lists[1] selectedRow]);
+    font("after set", [manager selectedFont]);
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
