@@ -2057,6 +2057,10 @@ NATIVE_API_TESTS = {
             RegRestoreKeyW RegRestoreKeyA RegReplaceKeyW RegReplaceKeyA RegUnLoadKeyW RegUnLoadKeyA
         """,
     },
+    "tests/windows_shell_color_api.rs": {
+        "rgb_to_hls_for_every_colorref": "ColorRGBToHLS",
+        "hls_to_rgb_for_every_component_in_range": "ColorHLSToRGB",
+    },
     "tests/windows_nls_fold_api.rs": {
         "hangul_composition_and_decomposition_preserve_output_prefixes": "FoldStringW",
         "hangul_jamo_boundaries_determine_the_composed_prefix": "FoldStringW",
