@@ -120,7 +120,7 @@ int main(void) {
     show("timer-wait", next([NSDate dateWithTimeIntervalSinceNow:0.3]));
     say("fired while waiting %d\n", fired >= 3);
 
-    for (int count = 0; count < 100; count++)
+    for (int count = 0; count < 3; count++)
         show("idle", next([NSDate distantPast]));
     say("polled\n");
     closing = 1;
