@@ -69,71 +69,40 @@ static const DWORD PS[16][14] = {{0x41ba0000, 0x412c0000, 0x41ac0000, 0x419a0000
 {0x41ca0000, 0x41e20000, 0x40e00000, 0x41d60000, 0x41080000, 0x41d80000, 0x415c0000, 0x41c40000, 0x41d40000, 0x41040000, 0x40e80000, 0x418c0000, 0x41860000, 0x41440000},
 {0x41c20000, 0x3fe00000, 0x3fe00000, 0x41d20000, 0x411c0000, 0x41800000, 0x41140000, 0x40e00000, 0x41b80000, 0x41a20000, 0x41400000, 0x41740000, 0x41d60000, 0x41c00000},
 {0x41400000, 0x41480000, 0x40600000, 0x41000000, 0x40880000, 0x41040000, 0x41800000, 0x40e80000, 0x413c0000, 0x40f00000, 0x41820000, 0x41a60000, 0x41ee0000, 0x41a40000}};
+IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ g, int mode);
 IMPORT DWORD WINAPI GdipSetPixelOffsetMode(GPOBJ g, int mode);
-IMPORT DWORD WINAPI GdipGetPixelOffsetMode(GPOBJ g, int *mode);
-IMPORT DWORD WINAPI GdipDrawLine(GPOBJ g, GPOBJ p, DWORD a, DWORD b, DWORD c, DWORD d);
-IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h);
-IMPORT DWORD WINAPI GdipFillEllipse(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h);
-IMPORT DWORD WINAPI GdipSetClipRect(GPOBJ g, DWORD x, DWORD y, DWORD w, DWORD h, int mode);
-IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
-IMPORT DWORD WINAPI GdipDrawRectangle(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h);
-static void say_mode(DWORD st, int v) { say("m "); say_hex(st); say(" "); say_hex((DWORD)v); end_line(); gp_flush(); }
+IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
+IMPORT DWORD WINAPI GdipDrawImageRect(GPOBJ g, GPOBJ image, DWORD x, DWORD y, DWORD w, DWORD h);
+IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
+static DWORD art[16], board[256];
+static void hex2(DWORD v) { static const char D[] = "0123456789abcdef"; char t[3]; t[0] = D[(v >> 4) & 15]; t[1] = D[v & 15]; t[2] = 0; say(t); }
 void entry(void) {
-    DWORD token = gp_start();
-    static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
-    static const int MODES[7] = {-1, 0, 1, 2, 3, 4, 5};
-    DWORD k, m, t, mode, kind;
-    GPOBJ pen = 0, brush = 0, matrix = 0;
-    int v = 99, i;
+    static const DWORD R[8][4] = {
+        {0x40000000, 0x40000000, 0x40800000, 0x40800000}, {0x40000000, 0x40000000, 0x41000000, 0x41000000},
+        {0x40000000, 0x40000000, 0x40c00000, 0x40a00000}, {0x3f800000, 0x40400000, 0x41300000, 0x40e00000},
+        {0x40200000, 0x40100000, 0x41000000, 0x41000000}, {0x40000000, 0x40000000, 0x40000000, 0x40000000},
+        {0x40000000, 0x40000000, 0x40400000, 0x41400000}, {0x40a9999a, 0x40b33333, 0x40800000, 0x40800000}};
+    static const int MODES[3] = {5, 3, 7};
+    DWORD token = gp_start(), c, o, m, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
-    GdipGetImageGraphicsContext(image, &g);
-    { DWORD st0 = GdipGetPixelOffsetMode(g, &v); say_mode(st0, v); }
-    for (i = 0; i < 7; i++) {
-        DWORD st = GdipSetPixelOffsetMode(g, MODES[i]);
-        v = 99;
-        say_mode(st, 0);
-        st = GdipGetPixelOffsetMode(g, &v);
-        say_mode(st, v);
-    }
-    say_mode(GdipSetPixelOffsetMode(0, 4), 0);
-    { DWORD st1 = GdipGetPixelOffsetMode(0, &v); say_mode(st1, v); }
-    say_mode(GdipGetPixelOffsetMode(g, 0), 0);
-    for (k = 0; k < 16; k++) for (mode = 1; mode < 5; mode += 1) for (kind = 0; kind < 6; kind++) for (m = 0; m < 2; m++) {
+    for (i = 0; i < 16; i++) art[i] = 0xff000000u | ((17 + i * 13) << 16) | ((200 - i * 9) << 8) | (i * 16);
+    for (c = 0; c < 8; c++) for (m = 0; m < 3; m++) for (o = 1; o <= 4; o += 3) {
+        GPOBJ from = 0, to = 0, g = 0;
         DWORD st;
-        t = k & 1;
-        GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
-        GdipCreateSolidFill(0xffffffff, &brush);
-        GdipCreateMatrix2(M[t][0], M[t][1], M[t][2], M[t][3], M[t][4], M[t][5], &matrix);
-        GdipSetWorldTransform(g, matrix);
-        GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-        GdipSetPixelOffsetMode(g, (int)mode);
-        if (kind == 0) st = GdipFillRectangle(g, brush, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else if (kind == 1) st = GdipDrawLine(g, pen, RS[k][0], RS[k][1], RS[k][4], RS[k][5]);
-        else if (kind == 2) st = GdipFillEllipse(g, brush, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else if (kind == 3) st = GdipDrawEllipse(g, pen, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else if (kind == 4) st = GdipDrawRectangle(g, pen, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else st = GdipDrawBezier(g, pen, PS[k][0], PS[k][1], PS[k][2], PS[k][3], PS[k][4], PS[k][5], PS[k][6], PS[k][7]);
-        row(k << 12 | mode << 8 | kind << 4 | m, st);
-        GdipDeletePen(pen);
-        GdipDeleteBrush(brush);
-        GdipDeleteMatrix(matrix);
-    }
-    for (k = 0; k < 16; k++) for (kind = 0; kind < 4; kind += 2) for (m = 0; m < 2; m++) {
-        static const DWORD C[4] = {0x40a9999a, 0x40b33333, 0x41133333, 0x412a6666};
-        DWORD st;
-        GdipCreateSolidFill(0xffffffff, &brush);
-        GdipCreateMatrix2(M[0][0], M[0][1], M[0][2], M[0][3], M[0][4], M[0][5], &matrix);
-        GdipSetWorldTransform(g, matrix);
-        GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-        GdipSetPixelOffsetMode(g, 1);
-        GdipSetClipRect(g, C[0], C[1], C[2], C[3], 0);
-        GdipSetPixelOffsetMode(g, (kind & 2) ? 4 : 1);
-        st = GdipFillEllipse(g, brush, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        row(k << 12 | 7 << 8 | kind << 4 | m, st);
-        GdipResetClip(g);
-        GdipDeleteBrush(brush);
-        GdipDeleteMatrix(matrix);
+        for (i = 0; i < 256; i++) board[i] = 0xff000000u;
+        GdipCreateBitmapFromScan0(4, 4, 16, 0x26200a, (PIXEL_BYTE *)art, &from);
+        GdipCreateBitmapFromScan0(16, 16, 64, 0x26200a, (PIXEL_BYTE *)board, &to);
+        GdipGetImageGraphicsContext(to, &g);
+        GdipSetInterpolationMode(g, MODES[m]);
+        GdipSetPixelOffsetMode(g, (int)o);
+        st = GdipDrawImageRect(g, from, R[c][0], R[c][1], R[c][2], R[c][3]);
+        say("r "); say_hex(c << 8 | m << 4 | o); say(" "); say_hex(st); say(" ");
+        for (i = 0; i < 256; i++) { hex2(board[i] >> 16); if ((i & 15) == 15) say("."); }
+        end_line();
+        gp_flush();
+        GdipDeleteGraphics(g);
+        GdipDisposeImage(to);
+        GdipDisposeImage(from);
     }
     GdiplusShutdown(token);
     gp_flush();
