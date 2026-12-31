@@ -1,6 +1,9 @@
 /* GdipCreateTextureIA に絵の属性を渡した筆を測る。 */
 #include "gdiplus.h"
 #include "gdipbmp.h"
+#include "gdipres.h"
+IMPORT DWORD WINAPI GdipCreateBitmapFromStream(void *stream, GPOBJ *image);
+IMPORT void *WINAPI SHCreateMemStream(const void *data, DWORD size);
 
 IMPORT DWORD WINAPI GdipCreateTexture(GPOBJ image, int wrap, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateTexture2(GPOBJ image, int wrap, REAL x, REAL y, REAL width, REAL height, GPOBJ *made);
@@ -116,10 +119,35 @@ IMPORT DWORD WINAPI GdipSetImageAttributesColorMatrix(GPOBJ attributes, int type
 IMPORT DWORD WINAPI GdipSetImageAttributesColorKeys(GPOBJ attributes, int type, int enable, DWORD low, DWORD high);
 IMPORT DWORD WINAPI GdipSetImageAttributesWrapMode(GPOBJ attributes, int wrap, DWORD color, int clamp);
 
-/* 半分の不透明度と、赤と青の入れ替え。 */
-static const DWORD MIXED[25] = {0,0,0x3f800000,0,0, 0,0x3f800000,0,0,0, 0x3f800000,0,0,0,0, 0,0,0,0x3f000000,0, 0,0x3e800000,0,0,0x3f800000};
 /* 灰色にだけ掛ける行列 */
 static const DWORD GRAY[25] = {0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0x3f800000,0, 0x3f800000,0,0,0,0x3f800000};
+
+/* 半分の不透明度と、赤と青の入れ替え。 */
+static const DWORD MIXED[25] = {0,0,0x3f800000,0,0, 0,0x3f800000,0,0,0, 0x3f800000,0,0,0,0, 0,0,0,0x3f000000,0, 0,0x3e800000,0,0,0x3f800000};
+static void loaded(const unsigned char *data, DWORD size, DWORD index) {
+    GPOBJ a = NULL, b = NULL, image = NULL, brush, taken;
+    DWORD i, flags, format;
+    GdipCreateImageAttributes(&a);
+    GdipCreateImageAttributes(&b);
+    GdipSetImageAttributesColorMatrix(b, 0, 1, MIXED, NULL, 0);
+    GdipCreateBitmapFromStream(SHCreateMemStream(data, size), &image);
+    for (i = 0; i < 3; i++) {
+        DWORD status;
+        brush = (GPOBJ)UNSET;
+        status = GdipCreateTextureIAI(image, i == 0 ? NULL : i == 1 ? a : b, 0, 0, 2, 2, &brush);
+        say("loaded "); say_hex(index); say(" "); say_hex(i);
+        if (status == 0) {
+            taken = NULL; flags = UNSET; format = UNSET;
+            GdipGetTextureImage(brush, &taken);
+            GdipGetImageFlags(taken, &flags);
+            GdipGetImagePixelFormat(taken, &format);
+            say(" f "); say_hex(flags); say(" "); say_hex(format);
+            GdipDisposeImage(taken);
+        }
+        made(status, brush);
+    }
+    GdipDisposeImage(image);
+}
 
 static void one(const char *name, DWORD index, DWORD format, GPOBJ attributes, int part) {
     GPOBJ image = picture(format), brush = (GPOBJ)UNSET;
@@ -214,6 +242,8 @@ void entry(void) {
         one("other_key_off", i, ARGB, a, 0);
         GdipDisposeImageAttributes(a);
     }
+    loaded(f4, sizeof f4, 4);
+    loaded(f5, sizeof f5, 5);
     GdiplusShutdown(token);
     say("gdiptxia: end\r\n");
     gp_flush();
