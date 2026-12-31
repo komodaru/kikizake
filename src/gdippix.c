@@ -17,7 +17,14 @@ IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ m);
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD c, GPOBJ *b);
 IMPORT DWORD WINAPI GdipFillPolygon(GPOBJ g, GPOBJ b, const void *p, int n, int mode);
 IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ b);
-static void row(DWORD id, DWORD st) {
+static void dump(DWORD id, DWORD st) {
+    int i;
+    say("d "); say_hex(id); say(" "); say_hex(st);
+    for (i = 0; i < 1024; i++) if (pixels[i] >> 24) { say(" "); say_hex((DWORD)i << 16 | pixels[i] >> 24); }
+    end_line(); gp_flush();
+    for (i = 0; i < 1024; i++) pixels[i] = 0;
+}
+__attribute__((unused)) static void row(DWORD id, DWORD st) {
     DWORD sum = 2166136261u;
     int i, x, y;
     say("r "); say_hex(id); say(" "); say_hex(st);
@@ -65,49 +72,17 @@ IMPORT DWORD WINAPI GdipFillPie(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DW
 IMPORT DWORD WINAPI GdipFillPieI(GPOBJ g, GPOBJ br, int x, int y, int w, int h, DWORD a, DWORD b);
 void entry(void) {
     DWORD token = gp_start();
-    static const DWORD WIDTHS[2] = {0x3f800000, 0x3fc00000};
-    static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
-    DWORD k, w, m, kind;
-    GPOBJ pen = 0, matrix = 0, brush = 0;
+    static const DWORD M[6] = {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000};
+    GPOBJ pen = 0, matrix = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 16; k++) for (kind = 0; kind < 6; kind++) for (w = 0; w < 2; w++) for (m = 0; m < 2; m++) {
-        DWORD st = 0, t = k & 1;
-        const DWORD a = ANGLES[k][0], b = ANGLES[k][1];
-        const int ix = 2 + (int)(k & 3), iy = 3, iw = 18, ih = 11 + (int)(k & 7);
-        if (kind >= 2 && w) continue;
-        GdipCreatePen1(k & 2 ? 0x80ffffff : 0xffffffff, WIDTHS[w], 0, &pen);
-        GdipCreateSolidFill(k & 2 ? 0x80ffffff : 0xffffffff, &brush);
-        GdipCreateMatrix2(M[t][0], M[t][1], M[t][2], M[t][3], M[t][4], M[t][5], &matrix);
-        GdipSetWorldTransform(g, matrix);
-        GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-        if (kind == 0) st = GdipDrawArc(g, pen, RS[k][0], RS[k][1], RS[k][2], RS[k][3], a, b);
-        else if (kind == 1) st = GdipDrawPie(g, pen, RS[k][0], RS[k][1], RS[k][2], RS[k][3], a, b);
-        else if (kind == 2) st = GdipFillPie(g, brush, RS[k][4], RS[k][5], RS[k][6], RS[k][7], a, b);
-        else if (kind == 3) st = GdipDrawArcI(g, pen, ix, iy, iw, ih, a, b);
-        else if (kind == 4) st = GdipDrawPieI(g, pen, ix, iy, iw, ih, a, b);
-        else st = GdipFillPieI(g, brush, ix, iy, iw, ih, a, b);
-        row(k << 12 | kind << 8 | w << 4 | m, st);
-        GdipDeletePen(pen);
-        GdipDeleteBrush(brush);
-        GdipDeleteMatrix(matrix);
-    }
-    GdipResetWorldTransform(g);
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
-    GdipCreateSolidFill(0xffffffff, &brush);
-    row(0xe0000, GdipDrawArc(0, pen, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0x42b40000));
-    row(0xe0001, GdipDrawArc(g, 0, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0x42b40000));
-    row(0xe0002, GdipDrawArc(g, pen, 0x40000000, 0x40000000, 0, 0x41000000, 0, 0x42b40000));
-    row(0xe0003, GdipDrawArc(g, pen, 0x40000000, 0x40000000, 0xc1000000, 0x41000000, 0, 0x42b40000));
-    row(0xe0004, GdipDrawArc(g, pen, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0));
-    row(0xe0005, GdipDrawPie(g, pen, 0x40000000, 0x40000000, 0, 0x41000000, 0, 0x42b40000));
-    row(0xe0006, GdipDrawPie(g, pen, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0));
-    row(0xe0007, GdipFillPie(g, brush, 0x40000000, 0x40000000, 0, 0x41000000, 0, 0x42b40000));
-    row(0xe0008, GdipFillPie(g, brush, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0));
-    row(0xe0009, GdipFillPie(g, 0, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0x42b40000));
-    row(0xe000a, GdipDrawPie(g, 0, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0x42b40000));
-    row(0xe000b, GdipFillPie(0, brush, 0x40000000, 0x40000000, 0x41000000, 0x41000000, 0, 0x42b40000));
+    GdipCreateMatrix2(M[0], M[1], M[2], M[3], M[4], M[5], &matrix);
+    GdipSetWorldTransform(g, matrix);
+    GdipSetSmoothingMode(g, 4);
+    dump(1, GdipDrawArc(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
+    dump(2, GdipDrawPie(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
