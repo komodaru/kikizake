@@ -1,0 +1,33 @@
+willFinishLaunching
+launched running 0
+current nil
+didFinishLaunching
+past drained
+wait type 13 at 0 332 flags 0
+wait drained
+timebase 1/1
+empty nil
+past returns within 50ms 1
+timeout nil
+timeout waited 200ms 1
+past-with-timer nil
+fired 0
+timer-wait nil
+fired while waiting 1
+key-only nil
+peek type 15 at 7 8 flags 131072
+peek twice same 0 posted 0
+take type 15 at 7 8 flags 131072
+current is taken 1
+after-take nil
+activate type 13 at 0 1080 flags 64
+activate drained
+click type 1 at 150 116 flags 0
+click type 2 at 150 116 flags 0
+action 1 current 2
+click drained
+pressed 1
+quit-click type 1 at 150 56 flags 0
+quit-click type 2 at 150 56 flags 0
+quit
+willTerminate
