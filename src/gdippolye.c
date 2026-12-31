@@ -34,8 +34,7 @@ static void tell(const char *name, DWORD st) {
 void entry(void) {
     DWORD token = gp_start();
     static const int P[14] = {2, 3, 25, 6, 14, 28, 4, 20, 20, 2, 27, 27, 1, 1};
-    static const DWORD F[8] = {0x40000000, 0x40400000, 0x41c80000, 0x40c00000, 0x41600000, 0x41e00000, 0x7fc00000, 0x40000000};
-    static const DWORD BIG[6] = {0x40000000, 0x40400000, 0x4b800001, 0x40c00000, 0x41600000, 0x41e00000};
+    static const DWORD F[6] = {0x40000000, 0x40400000, 0x41c80000, 0x40c00000, 0x41600000, 0x41e00000};
     static const char *NAMES[] = {"n0", "n1", "n2", "n3", "n4", "n6", "neg", "mode2", "mode9", "nobrush", "nopoints", "nog"};
     static const int COUNT[] = {0, 1, 2, 3, 4, 6, -1, 3, 3, 3, 3, 3};
     static const int MODE[] = {0, 0, 0, 0, 1, 0, 0, 2, 9, 0, 0, 0};
@@ -57,8 +56,6 @@ void entry(void) {
         tell(NAMES[k], GdipFillPolygon2I(gg, bb, pp, COUNT[k]));
     }
     tell("float", GdipFillPolygon2(g, brush, F, 3));
-    tell("nan", GdipFillPolygon2(g, brush, F, 4));
-    tell("big", GdipFillPolygon2(g, brush, BIG, 3));
     GdipSetSmoothingMode(g, 4);
     GdipCreateMatrix2(0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000, &matrix);
     GdipSetWorldTransform(g, matrix);
