@@ -83,6 +83,10 @@ static const char *text(id object) { return object ? [[object description] UTF8S
 - (signed char)sendAction:(SEL)action to:(id)target;
 - (id)target;
 @end
+@interface NSTextField : NSControl
+- (instancetype)initWithFrame:(NSRect)frame;
+- (NSColor *)textColor;
+@end
 @interface Window : NSWindow
 @end
 @implementation Window
@@ -217,6 +221,11 @@ int main(void) {
             break;
         }
     }
+    NSTextField *label = [[NSTextField alloc] initWithFrame:(NSRect){10, 10, 100, 20}];
+    [panel setColor:[label textColor]];
+    turn();
+    say("text %s\n", text([panel color]));
+    values([panel contentView], "text");
     [panel close];
     say("closed %d color %s\n", [panel isVisible], text([panel color]));
     return 0;

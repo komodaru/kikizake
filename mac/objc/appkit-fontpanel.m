@@ -165,7 +165,7 @@ static void words(NSView *view) {
 static long rows(const char *what, NSTableView *list, const char *wanted) {
     long found = -1, count = [list numberOfRows];
     say("%s rows %ld selected %ld:", what, count, [list selectedRow]);
-    for (long row = 0; row < count && row < 40; row++) {
+    for (long row = 0; row < count && row < 12; row++) {
         NSView *cell = [list viewAtColumn:0 row:row makeIfNecessary:1];
         say(" %ld", row);
         words(cell);
@@ -246,10 +246,39 @@ int main(void) {
         [lists[0] sendAction:[lists[0] action] to:[lists[0] target]];
     turn();
     font("after face", [manager selectedFont]);
-    [manager setSelectedFont:[label font] isMultiple:0];
+    static const char *const wanted[] = {"Arial", "Courier", "Helvetica", "Menlo", "Times New Roman"};
+    for (int i = 0; i < 5; i++) {
+        long row = rows("families", lists[1], wanted[i]);
+        say("family %s row %ld\n", wanted[i], row);
+        if (row < 0) continue;
+        [manager setSelectedFont:[label font] isMultiple:0];
+        [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:0];
+        [lists[1] sendAction:[lists[1] action] to:[lists[1] target]];
+        turn();
+        font("picked", [manager selectedFont]);
+        rows("faces", lists[0], 0);
+        for (long face = 0; face < [lists[0] numberOfRows]; face++) {
+            [lists[0] selectRowIndexes:[NSIndexSet indexSetWithIndex:face] byExtendingSelection:0];
+            [lists[0] sendAction:[lists[0] action] to:[lists[0] target]];
+            turn();
+            say("face %ld ", face);
+            font("is", [manager selectedFont]);
+        }
+    }
+    say("bold then another family\n");
+    long arial2 = rows("families", lists[1], "Arial");
+    [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:arial2] byExtendingSelection:0];
+    [lists[1] sendAction:[lists[1] action] to:[lists[1] target]];
     turn();
-    say("set again rows family %ld\n", [lists[1] selectedRow]);
-    font("after set", [manager selectedFont]);
+    [lists[0] selectRowIndexes:[NSIndexSet indexSetWithIndex:2] byExtendingSelection:0];
+    [lists[0] sendAction:[lists[0] action] to:[lists[0] target]];
+    turn();
+    long menlo = rows("families", lists[1], "Menlo");
+    [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:menlo] byExtendingSelection:0];
+    [lists[1] sendAction:[lists[1] action] to:[lists[1] target]];
+    turn();
+    font("then", [manager selectedFont]);
+    rows("faces", lists[0], 0);
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
