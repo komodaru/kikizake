@@ -174,6 +174,12 @@ A case can also drive sockets: loopback TCP and UDP through `socket`, `bind`, `l
 `getpeername` and `shutdown`, each printed with what it returned and `errno`. No case connects to
 another machine, and port numbers are only printed as zero or not.
 
+A case of thread-local variables has a `__DATA` of three descriptors, `__thread_data` and
+`__thread_bss`, its thunks bound to `__tlv_bootstrap`. dyld sets such descriptors up only when
+the header has `MH_HAS_TLV_DESCRIPTORS`; in a file without it the call of a thunk aborts. A
+thread's functions of `_tlv_atexit` run before the destructors of its pthread keys.
+
+
 ## Objective-C
 
 `mac/objc/*.m` are programs of the Objective-C runtime: messages, `super`, categories, reference

@@ -35,7 +35,7 @@ pub(super) enum Threading {
 }
 
 /// lea of the register (0x15 rdx, 0x35 rsi), [the code at `target`]
-fn address(code: &mut Code, register: u8, target: usize) {
+pub(super) fn address(code: &mut Code, register: u8, target: usize) {
     code.put(&[0x48, 0x8D, register]);
     let after = code.0.len().saturating_add(4);
     let distance = i64::try_from(target).unwrap_or(0).saturating_sub(i64::try_from(after).unwrap_or(0));
@@ -44,7 +44,7 @@ fn address(code: &mut Code, register: u8, target: usize) {
 }
 
 /// A function put among the code of `main`, which jumps over it. Where it starts is returned.
-fn routine(code: &mut Code, build: impl FnOnce(&mut Code)) -> usize {
+pub(super) fn routine(code: &mut Code, build: impl FnOnce(&mut Code)) -> usize {
     let mut body = Code(Vec::new());
     // (the place where the body will be, so that its slots are right)
     let start = code.0.len().saturating_add(5);
@@ -59,7 +59,7 @@ fn routine(code: &mut Code, build: impl FnOnce(&mut Code)) -> usize {
 
 /// pthread_create(rsp + at, NULL, routine, rcx as `argument` leaves it). The answer is kept at
 /// [rsp+56]: nothing is printed until a join, so that what the threads print has one place.
-fn create(code: &mut Code, at: u8, start: usize, argument: &[u8]) {
+pub(super) fn create(code: &mut Code, at: u8, start: usize, argument: &[u8]) {
     code.put(argument);
     code.put(&[0x48, 0x8D, 0x7C, 0x24, at, 0x31, 0xF6]); // lea rdi, [rsp+at]; xor esi, esi
     address(code, 0x15, start);
@@ -76,7 +76,7 @@ fn answered(code: &mut Code) {
 }
 
 /// pthread_join([rsp + at], rsp + 8), and print the value too
-fn join(code: &mut Code, at: u8) {
+pub(super) fn join(code: &mut Code, at: u8) {
     code.put(&[0x48, 0xC7, 0x44, 0x24, 0x08, 0xFF, 0xFF, 0xFF, 0xFF]); // mov qword [rsp+8], -1
     code.put(&[0x48, 0x8B, 0x7C, 0x24, at, 0x48, 0x8D, 0x74, 0x24, 0x08]); // mov rdi, [rsp+at]; lea rsi, [rsp+8]
     code.call(Function::PthreadJoin);
@@ -86,7 +86,7 @@ fn join(code: &mut Code, at: u8) {
 }
 
 /// mov qword [rsp+56], 0
-fn no_answers(code: &mut Code) {
+pub(super) fn no_answers(code: &mut Code) {
     code.put(&[0x48, 0xC7, 0x44, 0x24, 0x38, 0, 0, 0, 0]);
 }
 
@@ -142,14 +142,14 @@ fn fails(code: &mut Code, open: bool) {
 }
 
 /// a destructor that prints the value it is given
-fn printing(code: &mut Code) {
+pub(super) fn printing(code: &mut Code) {
     code.put(&[0x48, 0x83, 0xEC, 0x08, 0x48, 0x89, 0xFE]); // sub rsp, 8; mov rsi, rdi
     code.show(b"d%ld;");
     code.put(&[0x48, 0x83, 0xC4, 0x08, 0xC3]); // add rsp, 8; ret
 }
 
 /// pthread_key_create(rsp + at, destructor)
-fn key(code: &mut Code, at: u8, destructor: usize) {
+pub(super) fn key(code: &mut Code, at: u8, destructor: usize) {
     code.put(&[0x48, 0x8D, 0x7C, 0x24, at]); // lea rdi, [rsp+at]
     address(code, 0x35, destructor);
     code.call(Function::KeyCreate);
