@@ -43,7 +43,7 @@ void entry(void) {
         if (b == 3) GdipCreateTexture(picture, 0, &brush);
         if (w == 0) GdipTranslateWorldTransform(g, 0x40400000, 0x40000000, 0);
         if (w == 1) GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0);
-        if (w == 2) { GdipScaleWorldTransform(g, 0x3fc00000, 0x3fc00000, 0); GdipTranslateWorldTransform(g, 0x40000000, ONE, 0); }
+        if (w == 2) { GdipScaleWorldTransform(g, 0x3fc00000, 0x3fc00000, 0); GdipTranslateWorldTransform(g, 0x40000000, 0x40000000, 0); }
         if (w == 3) GdipTranslateWorldTransform(g, 0x41200000, 0x40800000, 0);
         GdipSetTextRenderingHint(g, (int)HINTS[h]);
         st = GdipDrawString(g, u"Ag\x3042", -1, font, AT, format, brush);
