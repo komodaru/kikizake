@@ -19,7 +19,7 @@ mod locals;
 use locals::Locals;
 mod signals;
 mod threading;
-use signals::{Fault, Handled, Signals};
+use signals::{Fault, Handled, Reader, Signals};
 use threading::Threading;
 
 /// Where the file is put, before the slide.
@@ -120,6 +120,7 @@ enum Function {
     Kill,
     Signal,
     PthreadSigmask,
+    Pipe,
     Write,
     Error,
     Close,
@@ -289,7 +290,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 173] = [
+const FUNCTIONS: [(Function, &str); 174] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -353,6 +354,7 @@ const FUNCTIONS: [(Function, &str); 173] = [
     (Function::Kill, "_kill"),
     (Function::Signal, "_signal"),
     (Function::PthreadSigmask, "_pthread_sigmask"),
+    (Function::Pipe, "_pipe"),
     (Function::Fmod, "_fmod"),
     (Function::Remainder, "_remainder"),
     (Function::Frexp, "_frexp"),
@@ -465,9 +467,9 @@ const FUNCTIONS: [(Function, &str); 173] = [
     (Function::MutexUnlock, "_pthread_mutex_unlock"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 173;
-const MISSING_SLOT: u32 = 174;
-const SLOT_COUNT: usize = 175;
+const TEXT_SLOT: u32 = 174;
+const MISSING_SLOT: u32 = 175;
+const SLOT_COUNT: usize = 176;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1086,7 +1088,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 613] = [
+static CASES: [(&str, &[Step]); 618] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1697,6 +1699,11 @@ static CASES: [(&str, &[Step]); 613] = [
     ("fault_returns", &[Step::Signals(Signals::FaultReturns, "")]),
     ("signal_threads", &[Step::Signals(Signals::ThreadMask(true), "")]),
     ("signal_threads_process", &[Step::Signals(Signals::ThreadMask(false), "")]),
+    ("signal_pipe", &[Step::Signals(Signals::Pipe(Reader::Handled), "")]),
+    ("signal_pipe_ignored", &[Step::Signals(Signals::Pipe(Reader::Ignored), "")]),
+    ("signal_pipe_default", &[Step::Signals(Signals::Pipe(Reader::Default), "")]),
+    ("signal_from_thread", &[Step::Signals(Signals::FromThread(false), "")]),
+    ("signal_from_thread_held", &[Step::Signals(Signals::FromThread(true), "")]),
     ("fault_frames", &[Step::Signals(Signals::Aligned, "")]),
     ("signal_child", &[Step::Signals(Signals::Child, "")]),
     ("signal_values", &[Step::Calls(&[Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(9), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(17), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(32), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(31), Arg::Int(1)], Show::Value)], "")]),

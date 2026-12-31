@@ -34,6 +34,14 @@ pub(super) enum Fault {
     Breakpoint,
 }
 
+/// What a process does with SIGPIPE.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Reader {
+    Handled,
+    Ignored,
+    Default,
+}
+
 /// What a case of signals does.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Signals {
@@ -65,6 +73,11 @@ pub(super) enum Signals {
     FaultReturns,
     /// where the frame of a handler lies, for every alignment of the interrupted RSP
     Aligned,
+    /// SIGPIPE of a write to a pipe whose reader is closed, with a handler, ignored or default
+    Pipe(Reader),
+    /// a thread sends the process a signal while main waits for it to end; which thread's mask the
+    /// handler runs under tells which thread it ran on. `true`: main blocks the signal first
+    FromThread(bool),
     /// a thread inherits the mask of the thread that made it, and blocks more with
     /// pthread_sigmask (`true`) or sigprocmask
     ThreadMask(bool),
@@ -480,6 +493,49 @@ impl Code {
                 self.put(&[0x4C, 0x01, 0xFC, 0x49, 0xFF, 0xC7, 0x49, 0x83, 0xFF, 0x10]); // add rsp, r15; inc r15; cmp r15, 16
                 let back = self.0.len().saturating_add(2).saturating_sub(again);
                 self.put(&[0x75, u8::try_from(back).map_or(0, u8::wrapping_neg)]); // jne again
+            }
+            Signals::Pipe(how) => {
+                let handler = informed(self);
+                match how {
+                    Reader::Handled => {
+                        self.action(handler, Handled { mask: 0, flags: 0x40 });
+                        self.set(13);
+                    }
+                    Reader::Ignored => self.plain(13, 1),
+                    Reader::Default => {}
+                }
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x60]); // lea rdi, [rsp+96]
+                self.call(Function::Pipe);
+                self.shown_with_errno();
+                self.put(&[0x8B, 0x7C, 0x24, 0x60]); // mov edi, [rsp+96]
+                self.call(Function::Close);
+                self.flush();
+                self.put(&[0x8B, 0x7C, 0x24, 0x64, 0x48, 0x8D, 0x74, 0x24, 0x60, 0xBA, 1, 0, 0, 0]); // mov edi, [rsp+100]; lea rsi, [rsp+96]; mov edx, 1
+                self.call(Function::Write);
+                self.shown_with_errno();
+                self.show_mask();
+            }
+            Signals::FromThread(held) => {
+                let handler = printing(self);
+                let start = routine(self, |body| {
+                    body.put(&[0x48, 0x81, 0xEC, 0x38, 0, 0, 0]); // sub rsp, 56
+                    body.masked(Function::PthreadSigmask, 1, 4);
+                    body.call(Function::Getpid);
+                    body.put(&[0x89, 0xC7, 0xBE, 30, 0, 0, 0]); // mov edi, eax; mov esi, 30
+                    body.call(Function::Kill);
+                    body.shown_with_errno();
+                    body.show(b"t;");
+                    body.put(&[0x31, 0xC0, 0x48, 0x81, 0xC4, 0x38, 0, 0, 0, 0xC3]); // xor eax, eax; add rsp, 56; ret
+                });
+                self.action(handler, Handled { mask: 0, flags: 0 });
+                self.set(30);
+                if held {
+                    self.masked(Function::PthreadSigmask, 1, 1 << 29);
+                }
+                self.put(&[0xC7, 0x44, 0x24, 0x38, 0, 0, 0, 0]); // mov dword [rsp+56], 0
+                create(self, 64, start, &[]);
+                join(self, 64);
+                self.show(b"m;");
             }
             Signals::ThreadMask(own) => {
                 let start = routine(self, |body| {
