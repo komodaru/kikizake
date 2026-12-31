@@ -20,16 +20,17 @@ void entry(void) {
     DWORD token = gp_start();
     static const int LINES[4][4] = {{0, 0, 6, 5}, {0, 3, 7, 3}, {3, 0, 3, 7}, {6, 4, 1, 5}};
     /* rot30, rot90, scale(2,1), scale(1,3), shear .5, mirror: all moved to (16,12) */
-    static const DWORD M[6][4] = {
+    static const DWORD M[10][4] = {
         {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7}, {0, 0x3f800000, 0xbf800000, 0},
         {0x40000000, 0, 0, 0x3f800000}, {0x3f800000, 0, 0, 0x40400000},
-        {0x3f800000, 0, 0x3f000000, 0x3f800000}, {0xbf800000, 0, 0, 0x3f800000}};
-    static const DWORD WIDTHS[6][2] = {{0x3f800000, 0}, {0x40400000, 0}, {0x40a00000, 0}, {0, 0}, {0x3f800000, 2}, {0x40400000, 2}};
+        {0x3f800000, 0, 0x3f000000, 0x3f800000}, {0xbf800000, 0, 0, 0x3f800000},
+        {0x40400000, 0, 0, 0x3f800000}, {0x40800000, 0, 0, 0x40000000}, {0x3f000000, 0, 0, 0x40000000}, {0x3f800000, 0x3f800000, 0x3f800000, 0x40000000}};
+    static const DWORD WIDTHS[8][2] = {{0x3f800000, 0}, {0x40400000, 0}, {0x40a00000, 0}, {0, 0}, {0x3f800000, 2}, {0x40400000, 2}, {0x3f19999a, 0}, {0x40000000, 0}};
     DWORD k, w, m, n;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 6; k++) for (w = 0; w < 6; w++) for (m = 0; m < 2; m++) for (n = 0; n < 4; n++) {
+    for (k = 0; k < 10; k++) for (w = 0; w < 8; w++) for (m = 0; m < 2; m++) for (n = 0; n < 4; n++) {
         GPOBJ pen = 0, matrix = 0;
         DWORD sum = 2166136261u;
         int i, x, y;
