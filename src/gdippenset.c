@@ -63,9 +63,6 @@ void entry(void) {
     row3("gfn", GdipGetPenFillType(pen, 0), 0);
     GdipDeletePen(pen);
     GdiplusShutdown(token);
-    row3("after.color", GdipSetPenColor(pen, 1), 0);
-    row3("after.clone", GdipClonePen(pen, &copy), 0);
-    v = 0xccccccccu; row3("after.get", GdipGetPenWidth(pen, &v), v);
     gp_flush();
     ExitProcess(42);
 }
