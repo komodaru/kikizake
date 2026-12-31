@@ -70,26 +70,18 @@ IMPORT DWORD WINAPI GdipDrawPie(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWO
 IMPORT DWORD WINAPI GdipDrawPieI(GPOBJ g, GPOBJ p, int x, int y, int w, int h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipFillPie(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipFillPieI(GPOBJ g, GPOBJ br, int x, int y, int w, int h, DWORD a, DWORD b);
-IMPORT DWORD WINAPI GdipCreatePath2(const DWORD *pts, const PIXEL_BYTE *types, int count, int fill, GPOBJ *path);
-IMPORT DWORD WINAPI GdipDeletePath(GPOBJ path);
 void entry(void) {
     DWORD token = gp_start();
-    GPOBJ pen = 0, path = 0;
+    static const DWORD M[6] = {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000};
+    GPOBJ pen = 0, matrix = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
+    GdipCreateMatrix2(M[0], M[1], M[2], M[3], M[4], M[5], &matrix);
+    GdipSetWorldTransform(g, matrix);
     GdipSetSmoothingMode(g, 4);
-    { static const DWORD P0[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T0[] = {0,1,1};
-      GdipCreatePath2(P0, T0, 3, 0, &path); dump(0x0, GdipDrawPath(g, pen, path)); GdipDeletePath(path); path = 0; }
-    { static const DWORD P1[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T1[] = {0,1,1,1};
-      GdipCreatePath2(P1, T1, 4, 0, &path); dump(0x1, GdipDrawPath(g, pen, path)); GdipDeletePath(path); path = 0; }
-    { static const DWORD P2[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T2[] = {0,1,3,3,3,1};
-      GdipCreatePath2(P2, T2, 6, 0, &path); dump(0x2, GdipDrawPath(g, pen, path)); GdipDeletePath(path); path = 0; }
-    { static const DWORD P3[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x40533333,0x40833333}; static const PIXEL_BYTE T3[] = {0,1,1,1};
-      GdipCreatePath2(P3, T3, 4, 0, &path); dump(0x3, GdipDrawPath(g, pen, path)); GdipDeletePath(path); path = 0; }
-    { static const DWORD P4[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T4[] = {0,1,1,129};
-      GdipCreatePath2(P4, T4, 4, 0, &path); dump(0x4, GdipDrawPath(g, pen, path)); GdipDeletePath(path); path = 0; }
+    dump(4, GdipDrawPieI(g, pen, 3, 3, 18, 16, ANGLES[5][0], ANGLES[5][1]));
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
