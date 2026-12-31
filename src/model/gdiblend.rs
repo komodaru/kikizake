@@ -858,7 +858,7 @@ fn edge(y: i32, x1: i32, y1: i32, x2: i32, y2: i32) -> i32 {
 /// GradientFill of one rectangle (v[0], v[1]) or triangle into `d`; false when it fails
 pub fn gradient(d: &mut Slot, mode: Grad, mut v: [Vert; 3]) -> Res<bool> {
     // (GDI's inverse table of the bitmap's color table, GDI.GRAD.INDEXED)
-    let inv = (d.s.bpp <= 8).then(|| super::gdiinvcmap::table(&d.s.pal));
+    let inv = (d.s.bpp <= 8).then(|| super::gdiinvcmap::gradient_table(d.s.bpp, &d.s.pal));
     let halftone = d.ext.palette == super::gdiline::Palette::Halftone;
     let vis = |d: &Slot, x: i32, y: i32| d.visible(x, y);
     match mode {
@@ -879,7 +879,7 @@ pub fn gradient(d: &mut Slot, mode: Grad, mut v: [Vert; 3]) -> Res<bool> {
                         continue;
                     }
                     let (pos, len) = if mode == Grad::H { ((x - v[0].x) as i64, (v[1].x - v[0].x) as i64) } else { ((y - v[0].y) as i64, (v[1].y - v[0].y) as i64) };
-                    let p = grad_pixel(&d.s, inv.as_ref().map(|t| (t, halftone)), |i| v[0].c[i] * (len - pos) + v[1].c[i] * pos, len, Round::Floor, x, y)?;
+                    let p = grad_pixel(&d.s, inv.as_deref().map(|t| (t, halftone)), |i| v[0].c[i] * (len - pos) + v[1].c[i] * pos, len, Round::Floor, x, y)?;
                     d.s.set(x, y, p);
                 }
             }
@@ -913,7 +913,7 @@ pub fn gradient(d: &mut Slot, mode: Grad, mut v: [Vert; 3]) -> Res<bool> {
                     let (px, py) = (x as i64, y as i64);
                     let l1 = (v[1].y - v[2].y) as i64 * (px - v[2].x as i64) - (v[1].x - v[2].x) as i64 * (py - v[2].y as i64);
                     let l2 = (v[2].y - v[0].y) as i64 * (px - v[2].x as i64) - (v[2].x - v[0].x) as i64 * (py - v[2].y as i64);
-                    let p = grad_pixel(&d.s, inv.as_ref().map(|t| (t, halftone)), |i| v[0].c[i] * l1 + v[1].c[i] * l2 + v[2].c[i] * (det - l1 - l2), det, Round::Nearest16, x, y)?;
+                    let p = grad_pixel(&d.s, inv.as_deref().map(|t| (t, halftone)), |i| v[0].c[i] * l1 + v[1].c[i] * l2 + v[2].c[i] * (det - l1 - l2), det, Round::Nearest16, x, y)?;
                     d.s.set(x, y, p);
                 }
             }
