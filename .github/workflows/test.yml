@@ -510,3 +510,130 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      # One-time #1089 attribution. Run after all normal gates and cache save;
+      # neither executable nor the baseline build is saved to the cache.
+      - name: Paired D3D8/9 state evidence (temporary)
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.number == 1089 }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          die() { echo "A/B evidence failed: $*" >&2; exit 1; }
+          base=d45edb3b381022f55a1e02f44b391e735bf9b79c
+          test "$(git rev-parse HEAD^1)" = "$base" || die "unexpected integrated base"
+          paths=(
+            src/model/d3d9.rs
+            tests/windows.rs
+          )
+          diff_paths="$(git diff --name-only "$base" HEAD | sort)"
+          expected_paths="$(printf '%s\n' "${paths[@]}" .github/workflows/test.yml | sort)"
+          test "$diff_paths" = "$expected_paths" || die "unexpected changed paths"
+          git diff --quiet HEAD -- "${paths[@]}" || die "candidate inputs not clean"
+          while read -r hash path; do
+            test "$(git rev-parse "HEAD:$path")" = "$hash" || die "unexpected candidate blob: $path"
+          done <<'BLOBS'
+          be764e746cc11afc68b9a3480a723de89fff34c7 src/model/d3d9.rs
+          752bbe840c9343321e3e0df2f2e6574483177887 tests/windows.rs
+          BLOBS
+          dir="$(mktemp -d "$RUNNER_TEMP/kiki-d3d89-state-ab.XXXXXX")"
+          echo "A/B base=$base candidate=$(git rev-parse HEAD)"
+          rustc -vV
+          python3 - "$dir/next" <<'PY'
+          import re, shutil, sys
+          from pathlib import Path
+          log = Path("test.log").read_text(encoding="utf-8", errors="strict")
+          matches = re.findall(r"^     Running windows \(([^\n]+)\)\n(.*?)(?=^     Running |\Z)",
+                               log, re.MULTILINE | re.DOTALL)
+          if len(matches) != 1:
+              raise SystemExit("expected exactly one tested windows executable")
+          path, section = matches[0]
+          if section.count("test result: ok. 18 passed; 0 failed;") != 1:
+              raise SystemExit("ordinary windows tests did not report 18 passing tests")
+          shutil.copy2(path, sys.argv[1])
+          PY
+          restore_sources() {
+            git restore --source=HEAD -- "${paths[@]}"
+            git diff --quiet HEAD -- "${paths[@]}"
+          }
+          trap restore_sources EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          git restore --source="$base" -- "${paths[@]}"
+          git diff --quiet "$base" -- "${paths[@]}" || die "baseline restore mismatch"
+          cargo test --locked --release --config profile.release.package.kikizake.opt-level=1 \
+            --test windows --no-run --message-format=json-render-diagnostics > "$dir/base-build.json"
+          python3 - "$dir/base-build.json" "$dir/base" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          executables = []
+          for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+              if not line.startswith("{"):
+                  continue
+              message = json.loads(line)
+              if (message.get("reason") == "compiler-artifact"
+                      and message["target"]["name"] == "windows"
+                      and message["profile"]["test"] and message.get("executable")):
+                  executables.append(message["executable"])
+          if len(executables) != 1:
+              raise SystemExit(f"expected exactly one baseline windows executable, got {executables}")
+          shutil.copy2(executables[0], sys.argv[2])
+          PY
+          restore_sources
+          trap - EXIT INT TERM
+          "$dir/base" --list > "$dir/base.list"
+          "$dir/next" --list > "$dir/next.list"
+          grep -Fxq 'd3d9_dense_state_record_capture_and_reset: test' "$dir/next.list" || die "candidate state-store test missing"
+          grep -Fxq '17 tests, 0 benchmarks' "$dir/base.list" || die "baseline test count differs"
+          grep -Fxq '18 tests, 0 benchmarks' "$dir/next.list" || die "candidate test count differs"
+          if grep -Fxq 'd3d9_dense_state_record_capture_and_reset: test' "$dir/base.list" || cmp -s "$dir/base" "$dir/next"; then
+            echo "Baseline executable was not distinct from the dense-state candidate" >&2
+            exit 1
+          fi
+          sha256sum "$dir/base" "$dir/next"
+          export CARGO_MANIFEST_DIR="$PWD"
+          export KIKIZAKE_GOLDEN="$PWD/golden"
+          unset KIKIZAKE_COVERAGE_OUTPUT
+          for suite in d3d8draw d3d9draw gdi; do
+            export KIKIZAKE_SUITES="$suite"
+            for test_name in models_match_windows no_generated_line_is_bad; do
+              index=0
+              for variant in base next next base; do
+                index=$((index + 1))
+                label="$suite-$test_name-$index-$variant"
+                status=0
+                /usr/bin/time -o "$dir/$label.time" -f "ab_time label=$label user_s=%U system_s=%S wall_s=%e" \
+                  timeout 90s "$dir/$variant" --exact "$test_name" --nocapture --test-threads=1 \
+                  2>&1 | tee "$dir/$label.log" || status=$?
+                cat "$dir/$label.time"
+                test "$status" -eq 0 || die "$label exited $status"
+                python3 - "$dir/$label.log" "$suite" "$test_name" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text(encoding="utf-8")
+          suite, name = sys.argv[2:]
+          expected = {
+              "d3d8draw": ["kikizake_d3d8draw-32: 2257 cases, 2257 as Windows, 0 unmodeled, 0 differ"],
+              "d3d9draw": [
+                  "kikizake_d3d9draw-32: 2507 cases, 2507 as Windows, 0 unmodeled, 0 differ",
+                  "kikizake_d3d9draw-64: 2507 cases, 2507 as Windows, 0 unmodeled, 0 differ",
+              ],
+              "gdi": [
+                  "kikizake_gdi-32: 816 cases, 812 as Windows, 4 unmodeled, 0 differ",
+                  "kikizake_gdi-64: 816 cases, 812 as Windows, 4 unmodeled, 0 differ",
+              ],
+          }[suite]
+          n = len(expected)
+          pattern = rf"windows_timing test={re.escape(name)} total_us=\d+ evaluation_us=\d+ [^\n]*attempted={n} completed={n} passed=1"
+          if len(re.findall(pattern, log)) != 1 or "test result: ok. 1 passed; 0 failed;" not in log:
+              raise SystemExit(f"missing passing {n}-architecture evidence for {suite} {name}")
+          if name == "models_match_windows":
+              for row in expected:
+                  if log.count(row) != 1:
+                      raise SystemExit(f"missing exact comparison census: {row}")
+          PY
+              done
+            done
+          done
+          git diff --quiet HEAD -- "${paths[@]}" || die "candidate restore mismatch at end"
+          echo "Paired D3D8draw/D3D9draw and independent GDI control complete: all 24 selected test invocations passed"
