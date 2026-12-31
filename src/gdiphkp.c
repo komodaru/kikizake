@@ -43,7 +43,7 @@ void entry(void) {
         REAL at[4] = {0x41226666, 0x4124cccd, 0x430c0000, 0};
         GdipCreateFontFamilyFromName(names[c->face], NULL, &family);
         GdipCreateFont(family, part(c->size, 0), 0, 2, &font);
-        format = new_format(c->typographic, 0);
+        format = new_format(c->typographic, 0x1000);
         GdipSetStringFormatHotkeyPrefix(format, 1);
         GdipSetStringFormatAlign(format, c->align);
         blank(0xffffffffu);
