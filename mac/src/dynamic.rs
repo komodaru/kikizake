@@ -1685,7 +1685,7 @@ static CASES: [(&str, &[Step]); 617] = [
     ("signal_nested_other", &[Step::Signals(Signals::Nested(Handled { mask: 0, flags: 0 }, 31), "(30;(31;)31;0;)30;0;m0;")]),
     ("signal_nested_held", &[Step::Signals(Signals::Nested(Handled { mask: 1 << 30, flags: 0 }, 31), "(30;0;)30;(31;)31;0;m0;")]),
     ("signal_pending", &[Step::Signals(Signals::Pending, "0;o0;0;0;0;0;p60000000;h31;m60000000;h30;m20000000;0;o60000000;m0;0;o0;mfffefeff;0;offfefeff;-1;e22;offfefeff;")]),
-    ("signal_reset", &[Step::Signals(Signals::Reset, "signal 30")]),
+    ("signal_reset", &[Step::Signals(Signals::Reset, "signal 30 6833303b6d32303030303030303b303b303b302c302c303b")]),
     ("signal_info", &[Step::Signals(Signals::Info, "0;o0;s30,30,0;c0,30;v0,0;u0,1,0;l0,1032;1;1;a1;d0;0;m4;")]),
     ("signal_stack", &[Step::Signals(Signals::Stack, "0;k0,0,4;-1;e12;-1;e22;0;0;k1,10000,0;yffffffffffffffd8,428,490,20;u0,0,10000;in0;0;k1,10000,1;wfab8;-1;e1;0;0;k1,10000,0;")]),
     ("signal_stack_disabled", &[Step::Signals(Signals::NoStack, "0;-1;e12;0;k1,10000,0;0;0;k1,10000,4;yffffffffffffffd8,420,488,18;u0,0,0;in0;0;k1,10000,4;wfffffffffffffac0;0;0;")]),
