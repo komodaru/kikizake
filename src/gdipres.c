@@ -51,6 +51,22 @@ void entry(void) {
         end_line();
         gp_flush();
     }
+    {
+        BITMAPDATA data;
+        int rect[4] = {0, 0, 4, 4};
+        GPOBJ one = NULL, two = NULL;
+        GdipCreateBitmapFromScan0(4, 4, 0, 0x26200a, NULL, &one);
+        GdipBitmapSetResolution(one, 0x42900000, 0x42900000);
+        GdipCloneImage(one, &two);
+        s = GdipBitmapSetResolution(two, 0x43960000, 0x43960000);
+        say("apart s="); say_dec(s); read(one); say(" two"); read(two); end_line();
+        s = GdipBitmapSetResolution(one, 0x43480000, 0x43480000);
+        say("apart2 s="); say_dec(s); read(one); say(" two"); read(two); end_line();
+        s = GdipBitmapLockBits(one, rect, 1, 0x26200a, &data);
+        say("lock="); say_dec(s);
+        s = GdipBitmapSetResolution(one, 0x42900000, 0x42900000);
+        say(" set="); say_dec(s); read(one); GdipBitmapUnlockBits(one, &data); say(" after"); read(one); end_line();
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
