@@ -16,7 +16,10 @@ IMPORT DWORD WINAPI GdipScaleLineTransform(GPOBJ brush, REAL x, REAL y, int orde
 IMPORT DWORD WINAPI GdipRotateTextureTransform(GPOBJ brush, REAL angle, int order);
 IMPORT DWORD WINAPI GdipScaleTextureTransform(GPOBJ brush, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
-static const DWORD MOVES[5] = {2, 3, 4, 5, 7};
+IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, REAL angle, int order);
+IMPORT DWORD WINAPI GdipSetPageUnit(GPOBJ g, int unit);
+IMPORT DWORD WINAPI GdipSetPageScale(GPOBJ g, REAL scale);
+static const DWORD MOVES[11] = {2, 3, 4, 5, 7, 6, 10, 11, 12, 14, 15};
 static DWORD canvas[24 * 20];
 
 static void transform(GPOBJ g, int which) {
@@ -26,6 +29,12 @@ static void transform(GPOBJ g, int which) {
     case 4: GdipScaleWorldTransform(g, 0x3fc00000, 0x40000000, 0); break;
     case 5: GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0); GdipTranslateWorldTransform(g, 0x3fc00000, ONE, 0); break;
     case 7: GdipScaleWorldTransform(g, 0x3f000000, 0x3f000000, 0); break;
+    case 6: GdipTranslateWorldTransform(g, 0x41800000, 0, 0); GdipRotateWorldTransform(g, 0x42b40000, 0); break;
+    case 10: GdipTranslateWorldTransform(g, 0x40a00000, 0, 0); GdipRotateWorldTransform(g, 0x41f00000, 0); break;
+    case 11: GdipRotateWorldTransform(g, 0xc1700000, 0); GdipTranslateWorldTransform(g, 0x40200000, 0x40a00000, 1); break;
+    case 12: GdipTranslateWorldTransform(g, 0x41800000, 0, 0); GdipScaleWorldTransform(g, 0xbf800000, ONE, 0); break;
+    case 14: GdipSetPageUnit(g, 3); GdipTranslateWorldTransform(g, 0x40000000, ONE, 0); break;
+    case 15: GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x40000000); GdipRotateWorldTransform(g, 0x41700000, 0); break;
     default: break;
     }
 }
@@ -72,7 +81,7 @@ void entry(void) {
     GdipScaleTextureTransform(brushes[7], 0x3fc00000, 0x3fc00000, 0);
     GdipCreateTexture(texture, 4, &brushes[8]);
     GdipRotateTextureTransform(brushes[8], 0x41a00000, 0);
-    for (k = 0; k < 9; k++) for (w = 0; w < 5; w++) fill("fill", k, MOVES[w], brushes[k]);
+    for (k = 0; k < 9; k++) for (w = 0; w < 11; w++) fill("fill", k, MOVES[w], brushes[k]);
     GdiplusShutdown(token);
     say("gdipfilly: end\r\n");
     gp_flush();
