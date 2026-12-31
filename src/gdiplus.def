@@ -389,3 +389,10 @@ GdipGetDpiY@8
   GdipAddPathCurve2@16
   GdipAddPathCurve3@24
   GdipAddPathClosedCurve2@16
+  GdipDrawCurve@16
+  GdipDrawCurve2@20
+  GdipDrawCurve3@28
+  GdipDrawClosedCurve@16
+  GdipDrawClosedCurve2@20
+  GdipFillClosedCurve@16
+  GdipFillClosedCurve2@24
