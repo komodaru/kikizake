@@ -36,12 +36,17 @@ void entry(void) {
     token = gp_start();
     GdipCreateBitmapFromScan0(W, H, W * 4, 0x26200a, (PIXEL_BYTE *)px, &canvas);
     GdipGetImageGraphicsContext(canvas, &graphics);
-    for (k = 0; k < sizeof jpegs / sizeof jpegs[0]; k++) {
+    for (k = 0; k < sizeof heads / sizeof heads[0]; k++) {
+        static unsigned char file[1024];
+        unsigned n = 2, i;
+        file[0] = 0xff; file[1] = 0xd8;
+        for (i = 0; i < heads[k].size; i++) file[n++] = heads[k].head[i];
+        for (i = 0; i < sizeof tail; i++) file[n++] = tail[i];
         GPOBJ image = NULL;
-        void *stream = SHCreateMemStream(jpegs[k].data, jpegs[k].size);
+        void *stream = SHCreateMemStream(file, n);
         REAL h = 0, v = 0, w = 0, t = 0;
         DWORD flags = 0, s = GdipCreateBitmapFromStream(stream, &image);
-        say(jpegs[k].name);
+        say(heads[k].name);
         say(" load=");
         say_dec(s);
         if (s == 0) {
