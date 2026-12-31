@@ -30,6 +30,8 @@ pub(super) enum Threading {
     Own,
     /// a thread is joined by another thread and then by main, while it still runs
     Both,
+    /// a thread tries a mutex of this type that main holds, unlocks it, and then waits for it
+    Mutex(u8),
     /// a thread writes this far below its stack pointer
     Deep(u32),
 }
@@ -300,6 +302,48 @@ impl Code {
                 until_set(self, &[0x80, 0x7C, 0x24, 0x28, 0x00]);
                 join(self, 0);
             }
+            Threading::Mutex(kind) => {
+                // (the thread is at [rsp], the attributes at [rsp+0x40], the mutex at [rsp+0x50])
+                self.put(&[0x48, 0x81, 0xEC, 0xA0, 0, 0, 0]); // sub rsp, 160
+                no_answers(self);
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40]); // lea rdi, [rsp+0x40]
+                self.call(Function::MutexAttrInit);
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x40, 0xBE, kind, 0, 0, 0]); // lea rdi, [rsp+0x40]; mov esi, kind
+                self.call(Function::MutexAttrSetType);
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x50, 0x48, 0x8D, 0x74, 0x24, 0x40]); // lea rdi, [rsp+0x50]; lea rsi, [rsp+0x40]
+                self.call(Function::MutexInit);
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x50]); // lea rdi, [rsp+0x50]
+                self.call(Function::MutexLock);
+                self.shown_int();
+                let start = routine(self, |body| {
+                    body.put(&[0x53, 0x48, 0x89, 0xFB]); // push rbx; mov rbx, rdi
+                    for (function, format) in [(Function::MutexTryLock, true), (Function::MutexUnlock, true)] {
+                        body.put(&[0x48, 0x89, 0xDF]); // mov rdi, rbx
+                        body.call(function);
+                        if format {
+                            body.shown_int();
+                        }
+                    }
+                    body.put(&[0xC6, 0x43, 0x40, 0x01]); // mov byte [rbx+0x40], 1
+                    body.put(&[0x48, 0x89, 0xDF]); // mov rdi, rbx
+                    body.call(Function::MutexLock);
+                    body.show(b"t;");
+                    body.put(&[0x48, 0x89, 0xDF]); // mov rdi, rbx
+                    body.call(Function::MutexUnlock);
+                    body.put(&[0x31, 0xC0, 0x5B, 0xC3]); // xor eax, eax; pop rbx; ret
+                });
+                self.put(&[0xC6, 0x84, 0x24, 0x90, 0, 0, 0, 0]); // mov byte [rsp+0x90], 0
+                self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x50]); // lea rcx, [rsp+0x50]
+                create(self, 0, start, &[]);
+                // (the thread has tried and let go, and then reaches the wait before main lets go)
+                until_set(self, &[0x80, 0xBC, 0x24, 0x90, 0, 0, 0, 0x00]); // cmp byte [rsp+0x90], 0
+                spin(self, 300_000);
+                self.show(b"m;");
+                self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x50]); // lea rdi, [rsp+0x50]
+                self.call(Function::MutexUnlock);
+                join(self, 0);
+                self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
+            }
             Threading::Both => {
                 // (the slow thread ends some time after the other has said that it is about to join)
                 let slow = routine(self, |body| {
@@ -350,6 +394,8 @@ impl super::Run {
             Threading::Nested => self.printed("0;0;10;0;0;10;"),
             Threading::Own => self.printed("0;0;11;"),
             Threading::Both => self.printed("0;22;-1;0;0;0;"),
+            Threading::Mutex(1) => self.printed("0;16;1;m;t;0;0;0;"),
+            Threading::Mutex(_) => self.printed("0;16;0;t;m;0;0;0;"),
             Threading::Deep(depth) if depth < 524_288 => self.printed("0;0;1;"),
             Threading::Deep(_) => return Some("signal 11".to_owned()),
         }
