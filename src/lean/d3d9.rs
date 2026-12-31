@@ -766,7 +766,7 @@ pub static MIRRORS: &[Mirror] = &[
                 for xa in 0..2 {
                     for _ in 0..500 {
                         let mut v = vec![xa];
-                        for c in &fm.ch {
+                        for c in fm.ch {
                             let mask = 1u64.checked_shl(c.bits).map_or(u64::MAX, |m| m - 1);
                             v.extend([i64::from(c.c), i64::from(c.shift), i64::try_from((u64::from(rng.word()) << 32 | u64::from(rng.word())) & mask).unwrap_or(0)]);
                         }

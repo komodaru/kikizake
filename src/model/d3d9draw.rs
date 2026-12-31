@@ -80,7 +80,7 @@ pub enum Kind {
 pub struct Fmt {
     pub bytes: usize,
     pub kind: Kind,
-    pub ch: Vec<Ch>,
+    pub ch: &'static [Ch],
 }
 
 /// how a texture's texels are read: by their channels (D3D9.TEX.DECODE, TEX.MISSING), as DXT
@@ -105,69 +105,77 @@ pub fn texel_kind(f: u32, fm: &Fmt) -> Option<TexelKind> {
     }
 }
 
+// Construct the immutable channel map at compile time, deriving offsets and
+// total bytes from the ordered channel widths rather than maintaining a second table.
+const fn compile_layout<const N: usize>(mut channels: [Ch; N]) -> ([Ch; N], usize) {
+    let mut shift = 0u32;
+    let mut remaining: &mut [Ch] = &mut channels;
+    while let Some((channel, tail)) = remaining.split_first_mut() {
+        assert!(channel.bits > 0 && channel.bits <= 32);
+        channel.shift = shift;
+        shift = shift.wrapping_add(channel.bits);
+        assert!(shift <= 128);
+        remaining = tail;
+    }
+    assert!(shift & 7 == 0);
+    (channels, (shift >> 3) as usize)
+}
+
+macro_rules! layout {
+    ($kind:ident; $(($channel:literal, $bits:literal)),+ $(,)?) => {{
+        const N: usize = [$($channel),+].len();
+        static LAYOUT: ([Ch; N], usize) = compile_layout([$(Ch { c: $channel, shift: 0, bits: $bits }),+]);
+        Fmt { bytes: LAYOUT.1, kind: Kind::$kind, ch: &LAYOUT.0 }
+    }};
+}
+
 /// a format's layout (D3DFORMAT: channels named from the most significant bit down, so A8R8G8B8
 /// keeps blue in bits 0..7); None for formats the model does not know
 pub fn format(f: u32) -> Option<Fmt> {
-    let (kind, layout) = match f {
-        20 => (Kind::Int, "b8g8r8"),
-        21 => (Kind::Int, "b8g8r8a8"),
-        22 => (Kind::Int, "b8g8r8x8"),
-        23 => (Kind::Int, "b5g6r5"),
-        24 => (Kind::Int, "b5g5r5x1"),
-        25 => (Kind::Int, "b5g5r5a1"),
-        26 => (Kind::Int, "b4g4r4a4"),
-        27 => (Kind::Int, "b2g3r3"),
-        28 => (Kind::Int, "a8"),
-        29 => (Kind::Int, "b2g3r3a8"),
-        30 => (Kind::Int, "b4g4r4x4"),
-        31 => (Kind::Int, "r10g10b10a2"),
-        32 => (Kind::Int, "r8g8b8a8"),
-        33 => (Kind::Int, "r8g8b8x8"),
-        34 => (Kind::Int, "r16g16"),
-        35 => (Kind::Int, "b10g10r10a2"),
-        36 => (Kind::Int, "r16g16b16a16"),
-        40 => (Kind::Int, "p8a8"),
-        41 => (Kind::Int, "p8"),
-        50 => (Kind::Int, "l8"),
-        51 => (Kind::Int, "l8a8"),
-        52 => (Kind::Int, "l4a4"),
-        60 | 117 => (Kind::Int, "u8v8"),
-        61 => (Kind::Int, "u5v5l6"),
-        62 => (Kind::Int, "u8v8l8x8"),
-        63 => (Kind::Int, "u8v8w8q8"),
-        64 => (Kind::Int, "u16v16"),
-        67 => (Kind::Int, "u10v10w10a2"),
-        81 => (Kind::Int, "l16"),
-        110 => (Kind::Int, "u16v16w16q16"),
-        111 => (Kind::F16, "r16"),
-        112 => (Kind::F16, "r16g16"),
-        113 => (Kind::F16, "r16g16b16a16"),
-        114 => (Kind::F32, "r32"),
-        115 => (Kind::F32, "r32g32"),
-        116 => (Kind::F32, "r32g32b32a32"),
-        _ if f == fourcc(b"DXT1") => return Some(Fmt { bytes: 8, kind: Kind::Dxt(1), ch: vec![] }),
+    Some(match f {
+        20 => layout!(Int; (b'b', 8), (b'g', 8), (b'r', 8)),
+        21 => layout!(Int; (b'b', 8), (b'g', 8), (b'r', 8), (b'a', 8)),
+        22 => layout!(Int; (b'b', 8), (b'g', 8), (b'r', 8), (b'x', 8)),
+        23 => layout!(Int; (b'b', 5), (b'g', 6), (b'r', 5)),
+        24 => layout!(Int; (b'b', 5), (b'g', 5), (b'r', 5), (b'x', 1)),
+        25 => layout!(Int; (b'b', 5), (b'g', 5), (b'r', 5), (b'a', 1)),
+        26 => layout!(Int; (b'b', 4), (b'g', 4), (b'r', 4), (b'a', 4)),
+        27 => layout!(Int; (b'b', 2), (b'g', 3), (b'r', 3)),
+        28 => layout!(Int; (b'a', 8)),
+        29 => layout!(Int; (b'b', 2), (b'g', 3), (b'r', 3), (b'a', 8)),
+        30 => layout!(Int; (b'b', 4), (b'g', 4), (b'r', 4), (b'x', 4)),
+        31 => layout!(Int; (b'r', 10), (b'g', 10), (b'b', 10), (b'a', 2)),
+        32 => layout!(Int; (b'r', 8), (b'g', 8), (b'b', 8), (b'a', 8)),
+        33 => layout!(Int; (b'r', 8), (b'g', 8), (b'b', 8), (b'x', 8)),
+        34 => layout!(Int; (b'r', 16), (b'g', 16)),
+        35 => layout!(Int; (b'b', 10), (b'g', 10), (b'r', 10), (b'a', 2)),
+        36 => layout!(Int; (b'r', 16), (b'g', 16), (b'b', 16), (b'a', 16)),
+        40 => layout!(Int; (b'p', 8), (b'a', 8)),
+        41 => layout!(Int; (b'p', 8)),
+        50 => layout!(Int; (b'l', 8)),
+        51 => layout!(Int; (b'l', 8), (b'a', 8)),
+        52 => layout!(Int; (b'l', 4), (b'a', 4)),
+        60 | 117 => layout!(Int; (b'u', 8), (b'v', 8)),
+        61 => layout!(Int; (b'u', 5), (b'v', 5), (b'l', 6)),
+        62 => layout!(Int; (b'u', 8), (b'v', 8), (b'l', 8), (b'x', 8)),
+        63 => layout!(Int; (b'u', 8), (b'v', 8), (b'w', 8), (b'q', 8)),
+        64 => layout!(Int; (b'u', 16), (b'v', 16)),
+        67 => layout!(Int; (b'u', 10), (b'v', 10), (b'w', 10), (b'a', 2)),
+        81 => layout!(Int; (b'l', 16)),
+        110 => layout!(Int; (b'u', 16), (b'v', 16), (b'w', 16), (b'q', 16)),
+        111 => layout!(F16; (b'r', 16)),
+        112 => layout!(F16; (b'r', 16), (b'g', 16)),
+        113 => layout!(F16; (b'r', 16), (b'g', 16), (b'b', 16), (b'a', 16)),
+        114 => layout!(F32; (b'r', 32)),
+        115 => layout!(F32; (b'r', 32), (b'g', 32)),
+        116 => layout!(F32; (b'r', 32), (b'g', 32), (b'b', 32), (b'a', 32)),
+        _ if f == fourcc(b"DXT1") => Fmt { bytes: 8, kind: Kind::Dxt(1), ch: &[] },
         _ if (fourcc(b"DXT2")..=fourcc(b"DXT5")).contains(&f) && f & 0xff_ffff == fourcc(b"DXT1") & 0xff_ffff => {
-            return Some(Fmt { bytes: 16, kind: Kind::Dxt((f >> 24) - b'0' as u32), ch: vec![] })
+            Fmt { bytes: 16, kind: Kind::Dxt((f >> 24) - b'0' as u32), ch: &[] }
         }
-        _ if f == fourcc(b"UYVY") || f == fourcc(b"YUY2") => return Some(Fmt { bytes: 2, kind: Kind::Yuv, ch: vec![] }),
+        _ if f == fourcc(b"UYVY") || f == fourcc(b"YUY2") => Fmt { bytes: 2, kind: Kind::Yuv, ch: &[] },
         _ => return None,
-    };
-    let mut ch = Vec::new();
-    let mut shift = 0;
-    let b = layout.as_bytes();
-    let mut i = 0;
-    while i < b.len() {
-        let c = b[i];
-        let mut j = i + 1;
-        while j < b.len() && b[j].is_ascii_digit() {
-            j += 1;
-        }
-        let bits: u32 = layout.get(i + 1..j)?.parse().ok()?;
-        ch.push(Ch { c, shift, bits });
-        shift += bits;
-        i = j;
-    }
-    Some(Fmt { bytes: shift as usize / 8, kind, ch })
+    })
 }
 
 fn signed(c: u8) -> bool {
@@ -318,7 +326,7 @@ pub fn encode(f: &Fmt, rgba: [f64; 4]) -> Vec<u8> {
 /// blend-fmt-X8R8G8B8-*)
 pub fn encode_x(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> Vec<u8> {
     let mut raws = Vec::with_capacity(f.ch.len());
-    for c in &f.ch {
+    for c in f.ch {
         let v = match c.c {
             b'r' | b'l' | b'u' => rgba[0],
             b'g' | b'v' => rgba[1],
@@ -338,7 +346,7 @@ pub fn encode_x(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> Vec<u8> {
         };
         raws.push(raw);
     }
-    pack(&f.ch, &raws, x_alpha).to_le_bytes()[..f.bytes].to_vec()
+    pack(f.ch, &raws, x_alpha).to_le_bytes()[..f.bytes].to_vec()
 }
 
 /// a pixel's channels' raw values put together at their shifts; the unused X bits 0 unless
