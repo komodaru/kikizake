@@ -66,6 +66,69 @@ fn d3d8_textured_blend_uses_each_surfaces_pixel_width() {
 }
 
 #[test]
+fn d3d89_byte_blend_preserves_raw_target_and_mask() {
+    // A8R8G8B8 stores the destination as BGRA (80,20,50,40).
+    // Source ARGB is (80,a0,c0,10); SRCALPHA=128, DESTALPHA=64.
+    // ADD with fixed-point factors gives RGBA (100,104,40,80).
+    // Mask 5 writes R/B only; a third pixel remains untouched.
+    // X8 has an implicit alpha of 255 and exact blend rounding:
+    // RGBA=(160,128,136,255), with the unused X bits zero on draws.
+    for (device, arch, status) in [
+        ("device8 swvp", 32, "device8 ok"),
+        ("device swvp", 32, "device ok"),
+        ("device swvp", 64, "device ok"),
+    ] {
+        for (fmt, expected) in [
+            (21, "286864502820644080205040"),
+            (22, "8880a0008820a00080205040"),
+        ] {
+            let input = |src, dst| format!("case byte-blend\n{device}\n\
+                d9target 3 1 {fmt}\n\
+                d9clear 1 0x40502080 0 0\n\
+                tss set 0 1 1\nrs set 7 0\nrs set 27 1\n\
+                rs set 19 {src}\nrs set 20 {dst}\nrs set 171 1\n\
+                d9fvf 0x44\nrs set 168 15\n\
+                d9draw 1 1 0 0 0 0x3f800000 0x80a0c010\n\
+                rs set 168 5\n\
+                d9draw 1 1 0x3f800000 0 0 0x3f800000 0x80a0c010\n\
+                d9rt\nend\n");
+            let cases = case::checked_cases(&input(5, 7)).unwrap();
+            let report = model::ModelContext::recorded(arch, "").evaluate(|| model::run("byte-blend", &cases));
+            assert_eq!(report, format!("kikizake byte-blend\ncase byte-blend\n{status}\npx rt 3 1 32\n{expected}\ndone\n"),
+                "{device} x{arch} format {fmt}");
+            // Each unsupported factor is independently rejected by the
+            // model, including on the X8 fallback. No partial report escapes.
+            for (src, dst) in [(16, 7), (5, 16)] {
+                let cases = case::checked_cases(&input(src, dst)).unwrap();
+                model::ModelContext::recorded(arch, "").evaluate(|| {
+                    assert!(matches!(model::run_case(cases.first().unwrap()), Err(model::Fail::Bad)),
+                        "{device} x{arch} format {fmt} factors {src}/{dst}");
+                    assert_eq!(model::run("byte-blend", &cases), "kikizake byte-blend\ncase byte-blend\ninvalid case\ndone\n");
+                });
+            }
+        }
+    }
+}
+
+#[test]
+fn d3d9_byte_blend_keeps_separate_alpha_factors() {
+    // Color uses the source and destination alpha independently; the
+    // separate alpha channel uses ONE/ZERO, so its exact byte is 128.
+    let input = "case separate-alpha\n\
+        device swvp\nd9target 1 1 21\nd9clear 1 0x40502080 0 0\n\
+        tss set 0 1 1\nrs set 7 0\nrs set 27 1\n\
+        rs set 19 5\nrs set 20 7\nrs set 171 1\nrs set 168 15\n\
+        rs set 206 1\nrs set 207 2\nrs set 208 1\nrs set 209 1\n\
+        d9fvf 0x44\nd9draw 1 1 0 0 0 0x3f800000 0x80a0c010\n\
+        d9rt\nend\n";
+    let cases = case::checked_cases(input).unwrap();
+    for arch in [32, 64] {
+        let report = model::ModelContext::recorded(arch, "").evaluate(|| model::run("separate-alpha", &cases));
+        assert_eq!(report, "kikizake separate-alpha\ncase separate-alpha\ndevice ok\npx rt 1 1 32\n28686480\ndone\n");
+    }
+}
+
+#[test]
 fn d3d9_linear_texture_pixel_preserves_depth_stencil_alpha_and_x_bits() {
     // L8 ramp texels (0,1,2,3), four equal bilinear weights at
     // (u,v)=(.5,.5): the byte-filter average truncates to 1. At
