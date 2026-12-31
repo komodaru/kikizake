@@ -13,6 +13,24 @@ fn root() -> PathBuf {
 }
 
 #[test]
+fn d3d8_target_report_preserves_hex_bytes_and_rows() {
+    // A8R8G8B8 stores B, G, R, A in byte order. Distinct rectangles
+    // identify both the row ordering and each byte's two lowercase hex digits.
+    let input = "case hex-row\n\
+        device8 swvp\n\
+        d9target 2 2 21\n\
+        d9clear 1 0xff800a00 0 0\n\
+        d9clear 1 0x0080ff0a 0 0 1 0 2 1\n\
+        d9clear 1 0x7f10ab01 0 0 0 1 1 2\n\
+        d9clear 1 0x12345678 0 0 1 1 2 2\n\
+        d9rt\n\
+        end\n";
+    let cases = case::checked_cases(input).unwrap();
+    let report = model::ModelContext::recorded(32, "").evaluate(|| model::run("hex-row", &cases));
+    assert_eq!(report, "kikizake hex-row\ncase hex-row\ndevice8 ok\npx rt 2 2 32\n000a80ff0aff8000\n01ab107f78563412\ndone\n");
+}
+
+#[test]
 fn case_files_are_what_the_generators_make() {
     for s in generators::SUITES {
         let f = std::fs::read_to_string(root().join(format!("cases/{s}.txt"))).unwrap();
