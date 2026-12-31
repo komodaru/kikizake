@@ -66,6 +66,57 @@ fn d3d8_textured_blend_uses_each_surfaces_pixel_width() {
 }
 
 #[test]
+fn d3d9_linear_texture_pixel_preserves_depth_stencil_alpha_and_x_bits() {
+    // L8 ramp texels (0,1,2,3), four equal bilinear weights at
+    // (u,v)=(.5,.5): the byte-filter average truncates to 1. At
+    // (.75,.75) the sample is the last texel, 3. The X8 target draws
+    // zero X bits, while Clear uses the supplied alpha. A stencil
+    // increment blocks a second write to pixel 0; depth and alpha
+    // separately reject pixels 1 and 2.
+    let input = "case streaming-pixel\n\
+        device swvp\n\
+        d9target 4 1 22\n\
+        d9clear 7 0x10203040 0x3f000000 5\n\
+        d9tex 0 2 2 50\n\
+        d9texfill 0 ramp\n\
+        d9settex 0 0\n\
+        tss set 0 1 2\n\
+        tss set 0 2 2\n\
+        tss set 0 4 2\n\
+        tss set 0 5 2\n\
+        tss set 1 1 1\n\
+        ss set 0 1 1\n\
+        ss set 0 2 1\n\
+        ss set 0 5 2\n\
+        ss set 0 6 2\n\
+        rs set 7 1\n\
+        rs set 14 1\n\
+        rs set 23 4\n\
+        rs set 15 1\n\
+        rs set 24 128\n\
+        rs set 25 5\n\
+        rs set 52 1\n\
+        rs set 55 4\n\
+        rs set 56 3\n\
+        rs set 57 5\n\
+        d9fvf 0x144\n\
+        d9draw 1 1 0x0 0x0 0x3e800000 0x3f800000 0xffffffff 0x3f000000 0x3f000000\n\
+        d9draw 1 1 0x0 0x0 0x3e800000 0x3f800000 0xffffffff 0x3f400000 0x3f400000\n\
+        d9draw 1 1 0x3f800000 0x0 0x3f400000 0x3f800000 0xffffffff 0x3f400000 0x3f400000\n\
+        rs set 24 255\n\
+        d9draw 1 1 0x40000000 0x0 0x3e800000 0x3f800000 0xffffffff 0x3f400000 0x3f400000\n\
+        rs set 24 128\n\
+        d9draw 1 1 0x40400000 0x0 0x3e800000 0x3f800000 0xffffffff 0x3f400000 0x3f400000\n\
+        d9rt\n\
+        end\n";
+    let cases = case::checked_cases(input).unwrap();
+    for arch in [32, 64] {
+        let report = model::ModelContext::recorded(arch, "").evaluate(|| model::run("streaming-pixel", &cases));
+        assert_eq!(report, "kikizake streaming-pixel\ncase streaming-pixel\ndevice ok\npx rt 4 1 32\n01010100403020104030201003030300\ndone\n");
+    }
+}
+
+#[test]
 fn d3d9_format_layouts_keep_their_channel_order() {
     use kikizake::model::d3d9draw::{format, Kind};
     // Independent explicit channel offsets and byte counts from the previous
