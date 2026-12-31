@@ -74,7 +74,7 @@ IMPORT DWORD WINAPI GdipDrawBeziersI(GPOBJ g, GPOBJ p, const int *pts, int n);
 void entry(void) {
     DWORD token = gp_start();
     static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
-    static const int COUNTS[6] = {4, 7, -1, 0, 3, 5};
+    static const int COUNTS[12] = {4, 7, -1, 0, 3, 5, 1, 2, 6, 8, 9, -2};
     static const int IP[14] = {3, 3, 10, 24, 20, 2, 27, 20, 14, 28, 2, 18, 4, 4};
     DWORD k, m, t, c;
     GPOBJ pen = 0, matrix = 0;
@@ -94,7 +94,7 @@ void entry(void) {
     }
     GdipResetWorldTransform(g);
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
-    for (c = 0; c < 6; c++) {
+    for (c = 0; c < 12; c++) {
         row(0xe0000 | c, GdipDrawBeziers(g, pen, PS[0], COUNTS[c]));
         row(0xe0100 | c, GdipDrawBeziersI(g, pen, IP, COUNTS[c]));
     }
