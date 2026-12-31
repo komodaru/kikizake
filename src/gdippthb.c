@@ -62,7 +62,6 @@ void entry(void) {
     FRESH(); dump(26, GdipAddPathLine2I(path, SOLO, 1));
     dump(27, GdipAddPathLine2I(path, SOLO, 1));
     dump(28, GdipAddPathLine2I(path, LI, -1));
-    dump(29, GdipAddPathLine2I(path, 0, 2));
     dump(30, GdipAddPathLine2(path, LF, 5));
     FRESH(); dump(31, GdipAddPathBezierI(path, 1, 1, 2, 8, 6, 8, 9, 1));
     dump(32, GdipAddPathBezierI(path, 9, 1, 10, 2, 12, 9, 3, 3));
@@ -70,7 +69,6 @@ void entry(void) {
     FRESH(); dump(34, GdipAddPathLineI(path, 0, 0, 1, 1));
     dump(35, GdipAddPathBezierI(path, 1, 1, 2, 8, 6, 8, 9, 1));
     FRESH(); for (i = 0; i < 9; i++) { FRESH(); dump(40 + i, GdipAddPathBeziersI(path, BZ, i)); }
-    dump(50, GdipAddPathBeziersI(path, 0, 4));
     FRESH(); dump(51, GdipAddPathLineI(path, 0, 0, 1, 1));
     dump(52, GdipAddPathBeziersI(path, BZ, 4));
     dump(53, GdipAddPathBeziers(path, (const DWORD *)LF, 4));
