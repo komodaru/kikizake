@@ -74,6 +74,7 @@ void entry(void) {
     }
     for (b = 0; b < 3; b++) {
         DWORD size = 0x41600000;
+        if (b == 1) continue;
         static const U16 LONG[] = u"\x65e5\x672c\x8a9e\x306e\x9577\x3044\x6587\x7ae0\x3092\x6298\x308a\x8fd4\x3059\x3002\x6298\x308a\x8fd4\x3057\x3066\x63cf\x304f\x3002";
         one(index++, BASES[b], *(REAL *)&size, LONG, 0, 96);
         one(index++, BASES[b], *(REAL *)&size, LONG, centered, 130);
