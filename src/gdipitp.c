@@ -22,27 +22,30 @@ static void dump(DWORD back,int color){
    end_line();}
 }
 static void open_canvas(DWORD format){GdipCreateBitmapFromScan0(W,H,W*4,format,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);}
-/* 書式ごとの、実測と合う描き方の最後の番号。太字は白黒 (16 画素まではヒント 3 も白黒)、斜体は当てはめのある灰色まで。 */
-static int last_hint(int size, int style) { return 5; }
+/* 測る描き方の最後の番号。 */
+static int last_hint(void) { return 5; }
 void entry(void) {
-    static const U16 name[] = u"MS Gothic";
+    static const U16 *const names[] = {u"Verdana", u"MS PGothic"};
     static const U16 *const text[] = {u"A", u"\u6f22", u"Wg"};
     static const int size[] = {12, 16, 24, 32, 48};
     GPOBJ family, font;
     DWORD token = gp_start();
-    int s, k, style, hint;
+    int s, k, style, hint, f;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    GdipCreateFontFamilyFromName(name, NULL, &family);
+    
     (void)new_format;
     open_canvas(0x26200a);
     GdipCreateSolidFill(0xff000000u, &brush);
-    for (s = 0; s < 5; s++) {
+    for (f = 0; f < 2; f++) for (s = 0; s < 5; s++) {
+        GdipCreateFontFamilyFromName(names[f], NULL, &family);
         for (style = 2; style < 3; style++) {
             REAL at[4] = {0x41200000, 0x41200000, 0, 0}, box[4] = {0, 0, 0, 0};
             GdipCreateFont(family, part(size[s], 0), style, 2, &font);
             for (k = 0; k < 3; k++) {
                 GdipMeasureString(graphics, text[k], -1, font, at, NULL, box, NULL, NULL);
                 say("m ");
+                say_dec(f);
+                say("_");
                 say_dec(size[s]);
                 say(" ");
                 say_dec(style);
@@ -53,11 +56,13 @@ void entry(void) {
                 say(" h=");
                 say_hex(*(DWORD *)&box[3]);
                 end_line();
-                for (hint = 1; hint <= last_hint(size[s], style); hint++) {
+                for (hint = 1; hint <= last_hint(); hint++) {
                     blank(0xffffffffu);
                     GdipSetTextRenderingHint(graphics, hint);
                     GdipDrawString(graphics, text[k], -1, font, at, NULL, brush);
                     say("d ");
+                    say_dec(f);
+                    say("_");
                     say_dec(size[s]);
                     say(" ");
                     say_dec(style);
