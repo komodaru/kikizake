@@ -18,6 +18,7 @@ impl Cell {
 
 /// the table: each cell's entry, None for a cell the builder never writes (Windows reads
 /// what the memory held before)
+#[derive(Clone)]
 pub struct Table(Vec<Option<u8>>);
 
 impl Table {
@@ -255,9 +256,98 @@ pub fn table(pal: &[u32]) -> Table {
     Table(s.tab)
 }
 
+// These are the only shared palettes. Their tables remain immutable and
+// are built only when a surface actually has that exact ordered palette.
+struct DefaultTable {
+    palette: Vec<u32>,
+    inverse: std::sync::OnceLock<Table>,
+}
+
+impl DefaultTable {
+    fn new(bpp: u32) -> Self {
+        Self {
+            palette: super::gdi::default_palette(bpp),
+            inverse: std::sync::OnceLock::new(),
+        }
+    }
+}
+
+pub(super) fn gradient_table(bpp: u32, palette: &[u32]) -> std::borrow::Cow<'static, Table> {
+    use std::sync::LazyLock;
+    static MONO: LazyLock<DefaultTable> = LazyLock::new(|| DefaultTable::new(1));
+    static VGA: LazyLock<DefaultTable> = LazyLock::new(|| DefaultTable::new(4));
+    static RGB332: LazyLock<DefaultTable> = LazyLock::new(|| DefaultTable::new(8));
+    let default = match bpp {
+        1 => &*MONO,
+        4 => &*VGA,
+        8 => &*RGB332,
+        _ => return std::borrow::Cow::Owned(table(palette)),
+    };
+    if default.palette.as_slice() == palette {
+        std::borrow::Cow::Borrowed(default.inverse.get_or_init(|| table(&default.palette)))
+    } else {
+        std::borrow::Cow::Owned(table(palette))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gradient_tables_reuse_only_the_exact_ordered_palette() {
+        use std::borrow::Cow;
+        for bpp in [1, 4, 8] {
+            let palette = super::super::gdi::default_palette(bpp);
+            let exact = gradient_table(bpp, &palette);
+            let again = gradient_table(bpp, &palette);
+            assert!(matches!(&exact, Cow::Borrowed(_)));
+            assert!(std::ptr::eq(exact.as_ref(), again.as_ref()));
+            assert_eq!(exact.as_ref().0, table(&palette).0);
+
+            let mut custom = palette.clone();
+            custom.reverse();
+            let reversed = gradient_table(bpp, &custom);
+            assert!(matches!(&reversed, Cow::Owned(_)));
+            assert_eq!(reversed.as_ref().0, table(&custom).0);
+
+            custom.clone_from(&palette);
+            if let Some(first) = custom.first_mut() {
+                *first ^= 0x8000_0000;
+            }
+            let high_byte = gradient_table(bpp, &custom);
+            assert!(matches!(&high_byte, Cow::Owned(_)));
+            assert_eq!(high_byte.as_ref().0, table(&custom).0);
+
+            custom.clone_from(&palette);
+            if let Some(first) = custom.first_mut() {
+                *first = 0x123456;
+            }
+            let mixed = gradient_table(bpp, &custom);
+            assert!(matches!(&mixed, Cow::Owned(_)));
+            assert_eq!(mixed.as_ref().0, table(&custom).0);
+
+            custom.clone_from(&palette);
+            custom.truncate(custom.len().saturating_sub(1));
+            let shorter = gradient_table(bpp, &custom);
+            assert!(matches!(&shorter, Cow::Owned(_)));
+            assert_eq!(shorter.as_ref().0, table(&custom).0);
+
+            custom.clone_from(&palette);
+            custom.push(0);
+            let longer = gradient_table(bpp, &custom);
+            assert!(matches!(&longer, Cow::Owned(_)));
+            assert_eq!(longer.as_ref().0, table(&custom).0);
+
+            let restored = gradient_table(bpp, &palette);
+            assert!(std::ptr::eq(exact.as_ref(), restored.as_ref()));
+            assert_eq!(restored.as_ref().0, table(&palette).0);
+        }
+        let palette = super::super::gdi::default_palette(1);
+        let other_depth = gradient_table(2, &palette);
+        assert!(matches!(&other_depth, Cow::Owned(_)));
+        assert_eq!(other_depth.as_ref().0, table(&palette).0);
+    }
 
     /// the note's results at the 27 cells of the 3 levels (0, 16, 31 a channel)
     #[test]

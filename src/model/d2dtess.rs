@@ -339,16 +339,26 @@ impl Bands {
     }
 }
 
-/// the vertices on every line, in no order: its ends, crossings, touching points, overlaps'
+/// the vertices on every line, in no order and possibly repeated: its ends, crossings, touching points, overlaps'
 /// ends; and for every crossing off the grid the lines it is inside, each with its fraction
 /// along the line from its earlier end (numerator, denominator)
-pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
+pub(crate) fn cut_vertices(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
+    cuts_impl::<true>(lines)
+}
+
+fn cuts_impl<const FILTER: bool>(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
     let mut on: Vec<Vec<Q>> = lines.iter().map(|l| vec![Q::int(l.s), Q::int(l.e)]).collect();
     let mut inner = Crossings::new();
     let within = |p: Pt, l: &Line| p.0 >= l.s.0.min(l.e.0) && p.0 <= l.s.0.max(l.e.0) && p.1 >= l.s.1.min(l.e.1) && p.1 <= l.s.1.max(l.e.1);
     for i in 0..lines.len() {
         for j in i + 1..lines.len() {
             let (l1, l2) = (&lines[i], &lines[j]);
+            // Closed vertical intervals must overlap for the spans to meet.
+            // Equality includes horizontal lines and shared endpoints.
+            if FILTER && (l1.s.1.max(l1.e.1) < l2.s.1.min(l2.e.1)
+                || l2.s.1.max(l2.e.1) < l1.s.1.min(l1.e.1)) {
+                continue;
+            }
             let (r, q) = (l1.d(), l2.d());
             let w = (l2.s.0 - l1.s.0, l2.s.1 - l1.s.1);
             let mut den = cross(r, q);
@@ -358,12 +368,12 @@ pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
                     continue;
                 }
                 for p in [l2.s, l2.e] {
-                    if within(p, l1) {
+                    if within(p, l1) && (!FILTER || p != l1.s && p != l1.e) {
                         on[i].push(Q::int(p));
                     }
                 }
                 for p in [l1.s, l1.e] {
-                    if within(p, l2) {
+                    if within(p, l2) && (!FILTER || p != l2.s && p != l2.e) {
                         on[j].push(Q::int(p));
                     }
                 }
@@ -391,6 +401,44 @@ pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
         }
     }
     (on, inner)
+}
+
+#[cfg(test)]
+#[test]
+fn filtered_cuts_keep_the_same_sorted_vertices_and_crossings() {
+    let check = |lines: &[Line]| {
+        let (mut old, old_inner) = cuts_impl::<false>(lines);
+        let (mut new, new_inner) = cut_vertices(lines);
+        for points in old.iter_mut().chain(&mut new) {
+            points.sort_by(|a, b| sweep(*a, *b));
+            points.dedup();
+        }
+        assert_eq!(new, old);
+        assert_eq!(new_inner, old_inner);
+    };
+    let points: Vec<Pt> = (-1..=1).flat_map(|x| (-1..=1).map(move |y| (x, y))).collect();
+    let spans: Vec<_> = points.iter().flat_map(|&s| points.iter().map(move |&e| (s, e))).collect();
+    let line = |(s, e), dir, tag| Line { s, e, dir, tag };
+    // Every directed pair, including zero length, horizontal, overlaps,
+    // endpoint touching, reversed spans and off-grid crossings.
+    for &a in &spans {
+        for &b in &spans {
+            check(&[line(a, 1, 0), line(b, -1, 1)]);
+        }
+    }
+    // Shared rational crossing and duplicate spans in different positions:
+    // the original per-crossing ordered line/parameter indices must match.
+    let a = ((-1, -1), (2, 2));
+    let b = ((-1, 2), (2, -1));
+    let c = ((0, -1), (1, 2));
+    check(&[line(a, 1, 0), line(b, -1, 1), line(c, 1, 1), line(a, -1, 2), line(b, 1, 0)]);
+    let bound = 1i128 << 48;
+    check(&[
+        line(((-bound, -bound), (bound, bound)), 1, 0),
+        line(((-bound, bound), (bound, -bound)), -1, 1),
+        line(((0, -bound), (0, bound)), 1, 2),
+        line(((bound, bound), (bound, bound)), -1, 2),
+    ]);
 }
 
 const WORKSPACE_LIMIT: f64 = 281474976710656.0;
@@ -1243,7 +1291,7 @@ fn scan_in<const OBSERVE: bool>(wind: bool, figs: &[Vec<Pt>], workspace_factor: 
         let added = lines.get(first..).ok_or_else(bad)?;
         peaks.extend(added.iter().map(|line| heads_at.get(&line.s).is_some_and(|&n| n > 1)));
     }
-    let (mut on, inner) = cuts(&lines);
+    let (mut on, inner) = cut_vertices(&lines);
     // A crossing gets one f64 copy during its sweep event, when its incoming
     // and outgoing boundaries are known. Integer vertices are already exact.
     let mut at: HashMap<Q, (f64, f64)> = HashMap::new();
