@@ -86,15 +86,16 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    say_mode(GdipGetPixelOffsetMode(g, &v), v);
+    { DWORD st0 = GdipGetPixelOffsetMode(g, &v); say_mode(st0, v); }
     for (i = 0; i < 7; i++) {
         DWORD st = GdipSetPixelOffsetMode(g, MODES[i]);
         v = 99;
         say_mode(st, 0);
-        say_mode(GdipGetPixelOffsetMode(g, &v), v);
+        st = GdipGetPixelOffsetMode(g, &v);
+        say_mode(st, v);
     }
     say_mode(GdipSetPixelOffsetMode(0, 4), 0);
-    say_mode(GdipGetPixelOffsetMode(0, &v), v);
+    { DWORD st1 = GdipGetPixelOffsetMode(0, &v); say_mode(st1, v); }
     say_mode(GdipGetPixelOffsetMode(g, 0), 0);
     for (k = 0; k < 16; k++) for (mode = 1; mode < 5; mode += 1) for (kind = 0; kind < 6; kind++) for (m = 0; m < 2; m++) {
         DWORD st;
