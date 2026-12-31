@@ -267,13 +267,125 @@ fn undocumented_read(k: Key) -> Option<u32> {
     }
 }
 
+// Direct3D 8/9's documented state domain is small and fixed. Keep missing
+// entries distinct from zero, and retain exact map semantics for any future
+// key outside that domain. The dense allocation is lazy: every case, even
+// of an unrelated API, constructs a D3d9 model.
+const STATE_SLOTS: usize = 822;
+
+fn state_slot(key: Key) -> Option<usize> {
+    let small = |i| u8::try_from(i).ok().map(usize::from);
+    match key {
+        Key::Rs(i @ 0..=255) => small(i),
+        Key::Tss(s @ 0..=7, t @ 0..=33) => Some(256usize.wrapping_add(small(s)?.wrapping_mul(34)).wrapping_add(small(t)?)),
+        Key::Ss(s @ 0..=15, t @ 0..=13) => Some(528usize.wrapping_add(small(s)?.wrapping_mul(14)).wrapping_add(small(t)?)),
+        Key::Ss(s @ 256..=260, t @ 0..=13) => Some(752usize.wrapping_add(small(s.wrapping_sub(256))?.wrapping_mul(14)).wrapping_add(small(t)?)),
+        Key::Rs(_) | Key::Tss(..) | Key::Ss(..) => None,
+    }
+}
+
+#[derive(Default)]
+pub(super) struct StateStore {
+    dense: Option<Box<[Option<u32>; STATE_SLOTS]>>,
+    overflow: BTreeMap<Key, u32>,
+}
+
+impl StateStore {
+    pub(super) fn get(&self, key: &Key) -> Option<&u32> {
+        if let Some(i) = state_slot(*key)
+            && let Some(slots) = &self.dense
+            && let Some(Some(value)) = slots.get(i)
+        {
+            return Some(value);
+        }
+        self.overflow.get(key)
+    }
+
+    fn contains_key(&self, key: &Key) -> bool {
+        self.get(key).is_some()
+    }
+
+    fn insert(&mut self, key: Key, value: u32) {
+        if let Some(i) = state_slot(key)
+            && let Some(slot) = self.dense.get_or_insert_with(|| Box::new([None; STATE_SLOTS])).get_mut(i)
+        {
+            *slot = Some(value);
+        } else {
+            self.overflow.insert(key, value);
+        }
+    }
+
+    fn value(&self, key: &Key) -> u32 {
+        // Like indexing the old map, a missing state here is an invariant
+        // violation, not a default value.
+        *self.get(key).unwrap_or_else(|| &self.overflow[key])
+    }
+
+    fn clear(&mut self) {
+        if let Some(slots) = &mut self.dense {
+            slots.fill(None);
+        }
+        self.overflow.clear();
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn documented_state_store_preserves_map_entries() {
+    // Include the entire dense domain and adjacent out-of-range keys,
+    // distinct render/stage/sampler banks, high unsigned keys, and 0/MAX.
+    let keys: Vec<_> = (0..=256).map(Key::Rs)
+        .chain((0..=8).flat_map(|s| (0..=34).map(move |t| Key::Tss(s, t))))
+        .chain((0..=16).chain(255..=261).flat_map(|s| (0..=14).map(move |t| Key::Ss(s, t))))
+        .chain([Key::Rs(u32::MAX), Key::Tss(u32::MAX, u32::MAX), Key::Ss(u32::MAX, u32::MAX)])
+        .collect();
+    let mut dense = StateStore::default();
+    let mut reference = BTreeMap::new();
+    assert!(dense.dense.is_none());
+    let check = |dense: &StateStore, reference: &BTreeMap<Key, u32>| {
+        for key in &keys {
+            assert_eq!(dense.get(key), reference.get(key), "{key:?}");
+            assert_eq!(dense.contains_key(key), reference.contains_key(key), "{key:?}");
+            if let Some(value) = reference.get(key) {
+                assert_eq!(dense.value(key), *value, "{key:?}");
+            }
+        }
+    };
+    check(&dense, &reference);
+    for (key, value) in keys.iter().copied().zip(0u32..) {
+        dense.insert(key, value);
+        reference.insert(key, value);
+    }
+    check(&dense, &reference);
+    for (key, value) in keys.iter().rev().copied().zip((0..=u32::MAX).rev()) {
+        dense.insert(key, value);
+        reference.insert(key, value);
+    }
+    check(&dense, &reference);
+    dense.clear();
+    reference.clear();
+    check(&dense, &reference);
+    for (key, value, _) in all_states() {
+        dense.insert(key, value);
+        reference.insert(key, value);
+    }
+    check(&dense, &reference);
+    dense.clear();
+    reference.clear();
+    for (key, value, _) in all_states8(false) {
+        dense.insert(key, value);
+        reference.insert(key, value);
+    }
+    check(&dense, &reference);
+}
+
 #[derive(Default)]
 pub struct D3d9 {
     pub(super) dev: bool,
     /// a Direct3D 8 device (`device8`), and whether it does software vertex processing
     pub(super) v8: bool,
     swvp: bool,
-    pub(super) state: BTreeMap<Key, u32>,
+    pub(super) state: StateStore,
     recording: Option<BTreeMap<Key, u32>>,
     blocks: BTreeMap<i64, BTreeMap<Key, u32>>,
     /// what was set to the undocumented states (D3D9.SET.UNDOC)
@@ -336,7 +448,10 @@ impl D3d9 {
     }
 
     fn reset(&mut self) {
-        self.state = self.states().into_iter().map(|(k, d, _)| (k, d)).collect();
+        self.state.clear();
+        for (key, value, _) in self.states() {
+            self.state.insert(key, value);
+        }
         self.recording = None;
         self.blocks.clear();
         self.undoc.clear();
@@ -472,7 +587,7 @@ impl D3d9 {
                         };
                         hit(clause::D3D9_SB_TYPES);
                         hit(self.c(clause::D3D9_SB_GROUPS));
-                        let b = self.states().into_iter().filter(|s| want(s.2)).map(|(k, ..)| (k, self.state[&k])).collect();
+                        let b = self.states().into_iter().filter(|s| want(s.2)).map(|(k, ..)| (k, self.state.value(&k))).collect();
                         self.blocks.insert(i, b);
                     }
                     "capture" | "apply" | "release" => {
@@ -481,7 +596,7 @@ impl D3d9 {
                             return Ok(true);
                         };
                         match verb {
-                            "capture" if hit_ret(clause::D3D9_SB_CAPTURE) => b.iter_mut().for_each(|(k, v)| *v = self.state[k]),
+                            "capture" if hit_ret(clause::D3D9_SB_CAPTURE) => b.iter_mut().for_each(|(k, v)| *v = self.state.value(k)),
                             "apply" if hit_ret(clause::D3D9_SB_APPLY) => b.iter().for_each(|(k, v)| {
                                 self.state.insert(*k, *v);
                             }),
