@@ -240,7 +240,7 @@ fn load(op: &Op, out: &mut Vec<String>, into: Dest) -> Res<()> {
     if !(matches!(dm.kind, Kind::Int | Kind::F16 | Kind::F32) || into_dxt.is_some() && wd % 4 == 0 && ht % 4 == 0 || yuy2 && matches!(sm.kind, Kind::Int | Kind::F16 | Kind::F32)) {
         return Err(Fail::Unmodeled(open::D3DX9_LOAD_FORMAT));
     }
-    if sm.ch.iter().chain(&dm.ch).any(|c| is_bump(c.c)) {
+    if sm.ch.iter().chain(dm.ch).any(|c| is_bump(c.c)) {
         hit(clause::D3DX9_LOAD_SIGNED);
     }
     let src = match picture {

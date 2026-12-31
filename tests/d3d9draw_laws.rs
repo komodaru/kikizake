@@ -45,7 +45,7 @@ proptest! {
 fn channels_round_trip() {
     for &(f, name) in TARGET_FORMATS {
         let fm = format(f).unwrap();
-        for c in &fm.ch {
+        for c in fm.ch {
             if fm.kind != Kind::Int || c.bits > 16 || c.c == b'x' {
                 continue;
             }

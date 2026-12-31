@@ -66,6 +66,76 @@ fn d3d8_textured_blend_uses_each_surfaces_pixel_width() {
 }
 
 #[test]
+fn d3d9_format_layouts_keep_their_channel_order() {
+    use kikizake::model::d3d9draw::{format, Kind};
+    // Independent explicit channel offsets and byte counts from the previous
+    // model's layout grammar, not computed by the new compile-time builder.
+    type Expected = (u32, Kind, usize, &'static [(u8, u32, u32)]);
+    let expected: &[Expected] = &[
+        (20, Kind::Int, 3, &[(b'b', 0, 8), (b'g', 8, 8), (b'r', 16, 8)]),
+        (21, Kind::Int, 4, &[(b'b', 0, 8), (b'g', 8, 8), (b'r', 16, 8), (b'a', 24, 8)]),
+        (22, Kind::Int, 4, &[(b'b', 0, 8), (b'g', 8, 8), (b'r', 16, 8), (b'x', 24, 8)]),
+        (23, Kind::Int, 2, &[(b'b', 0, 5), (b'g', 5, 6), (b'r', 11, 5)]),
+        (24, Kind::Int, 2, &[(b'b', 0, 5), (b'g', 5, 5), (b'r', 10, 5), (b'x', 15, 1)]),
+        (25, Kind::Int, 2, &[(b'b', 0, 5), (b'g', 5, 5), (b'r', 10, 5), (b'a', 15, 1)]),
+        (26, Kind::Int, 2, &[(b'b', 0, 4), (b'g', 4, 4), (b'r', 8, 4), (b'a', 12, 4)]),
+        (27, Kind::Int, 1, &[(b'b', 0, 2), (b'g', 2, 3), (b'r', 5, 3)]),
+        (28, Kind::Int, 1, &[(b'a', 0, 8)]),
+        (29, Kind::Int, 2, &[(b'b', 0, 2), (b'g', 2, 3), (b'r', 5, 3), (b'a', 8, 8)]),
+        (30, Kind::Int, 2, &[(b'b', 0, 4), (b'g', 4, 4), (b'r', 8, 4), (b'x', 12, 4)]),
+        (31, Kind::Int, 4, &[(b'r', 0, 10), (b'g', 10, 10), (b'b', 20, 10), (b'a', 30, 2)]),
+        (32, Kind::Int, 4, &[(b'r', 0, 8), (b'g', 8, 8), (b'b', 16, 8), (b'a', 24, 8)]),
+        (33, Kind::Int, 4, &[(b'r', 0, 8), (b'g', 8, 8), (b'b', 16, 8), (b'x', 24, 8)]),
+        (34, Kind::Int, 4, &[(b'r', 0, 16), (b'g', 16, 16)]),
+        (35, Kind::Int, 4, &[(b'b', 0, 10), (b'g', 10, 10), (b'r', 20, 10), (b'a', 30, 2)]),
+        (36, Kind::Int, 8, &[(b'r', 0, 16), (b'g', 16, 16), (b'b', 32, 16), (b'a', 48, 16)]),
+        (40, Kind::Int, 2, &[(b'p', 0, 8), (b'a', 8, 8)]),
+        (41, Kind::Int, 1, &[(b'p', 0, 8)]),
+        (50, Kind::Int, 1, &[(b'l', 0, 8)]),
+        (51, Kind::Int, 2, &[(b'l', 0, 8), (b'a', 8, 8)]),
+        (52, Kind::Int, 1, &[(b'l', 0, 4), (b'a', 4, 4)]),
+        (60, Kind::Int, 2, &[(b'u', 0, 8), (b'v', 8, 8)]),
+        (117, Kind::Int, 2, &[(b'u', 0, 8), (b'v', 8, 8)]),
+        (61, Kind::Int, 2, &[(b'u', 0, 5), (b'v', 5, 5), (b'l', 10, 6)]),
+        (62, Kind::Int, 4, &[(b'u', 0, 8), (b'v', 8, 8), (b'l', 16, 8), (b'x', 24, 8)]),
+        (63, Kind::Int, 4, &[(b'u', 0, 8), (b'v', 8, 8), (b'w', 16, 8), (b'q', 24, 8)]),
+        (64, Kind::Int, 4, &[(b'u', 0, 16), (b'v', 16, 16)]),
+        (67, Kind::Int, 4, &[(b'u', 0, 10), (b'v', 10, 10), (b'w', 20, 10), (b'a', 30, 2)]),
+        (81, Kind::Int, 2, &[(b'l', 0, 16)]),
+        (110, Kind::Int, 8, &[(b'u', 0, 16), (b'v', 16, 16), (b'w', 32, 16), (b'q', 48, 16)]),
+        (111, Kind::F16, 2, &[(b'r', 0, 16)]),
+        (112, Kind::F16, 4, &[(b'r', 0, 16), (b'g', 16, 16)]),
+        (113, Kind::F16, 8, &[(b'r', 0, 16), (b'g', 16, 16), (b'b', 32, 16), (b'a', 48, 16)]),
+        (114, Kind::F32, 4, &[(b'r', 0, 32)]),
+        (115, Kind::F32, 8, &[(b'r', 0, 32), (b'g', 32, 32)]),
+        (116, Kind::F32, 16, &[(b'r', 0, 32), (b'g', 32, 32), (b'b', 64, 32), (b'a', 96, 32)]),
+        (0x31545844, Kind::Dxt(1), 8, &[]),
+        (0x32545844, Kind::Dxt(2), 16, &[]),
+        (0x33545844, Kind::Dxt(3), 16, &[]),
+        (0x34545844, Kind::Dxt(4), 16, &[]),
+        (0x35545844, Kind::Dxt(5), 16, &[]),
+        (0x59565955, Kind::Yuv, 2, &[]),
+        (0x32595559, Kind::Yuv, 2, &[]),
+    ];
+    for &(id, kind, bytes, channels) in expected {
+        let actual = format(id).unwrap_or_else(|| panic!("unknown format {id:#x}"));
+        assert_eq!((actual.kind, actual.bytes), (kind, bytes), "format {id:#x}");
+        assert!(
+            actual.ch.iter().map(|c| (c.c, c.shift, c.bits)).eq(channels.iter().copied()),
+            "format {id:#x}: {:?}, expected {channels:?}", actual.ch
+        );
+    }
+    // All numeric IDs, including their holes, and all final bytes for each
+    // supported FourCC prefix (including the unused DXT variants).
+    let fourcc_variants = (0..=255u32).flat_map(|last| {
+        [0x00545844, 0x00565955, 0x00595559].map(|prefix| prefix | last << 24)
+    });
+    for id in (0..=255u32).chain(fourcc_variants).chain([u32::MAX, 0x80000000, 0x32545845, 0x59565956, 0x32595558]) {
+        assert_eq!(format(id).is_some(), expected.iter().any(|e| e.0 == id), "format {id:#x}");
+    }
+}
+
+#[test]
 fn case_files_are_what_the_generators_make() {
     for s in generators::SUITES {
         let f = std::fs::read_to_string(root().join(format!("cases/{s}.txt"))).unwrap();
