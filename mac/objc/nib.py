@@ -81,7 +81,8 @@ def archive(data):
         print(number, kinds[kind])
         for name, form, value in held[first : first + count]:
             if form == 8:
-                value = f"bytes {value.hex()}"
+                # (long data is what the system put there, such as a colour profile: only its start)
+                value = f"bytes {value[:96].hex()}" + (f" (+{len(value) - 96})" if len(value) > 96 else "")
             print("   ", name, form, value)
 
 
