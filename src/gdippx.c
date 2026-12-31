@@ -48,7 +48,7 @@ void entry(void) {
         GdipSetTextRenderingHint(g, (int)HINTS[h]);
         st = GdipDrawString(g, u"Ag\x3042", -1, font, AT, format, brush);
         GdipDeleteGraphics(g);
-        say("f "); say_hex((DWORD)(b << 8 | h << 4 | w)); say(" "); say_status(st);
+        say("f "); say_hex((DWORD)(b << 8 | h << 4 | w)); say(" "); say_hex(st);
         for (i = 0; i < 24 * 192; i++) sum = (sum ^ area[i]) * 16777619u;
         say(" "); say_hex(sum); end_line();
         GdipDeleteBrush(brush);
