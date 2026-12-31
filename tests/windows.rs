@@ -96,8 +96,8 @@ fn d3d89_byte_blend_preserves_raw_target_and_mask() {
             let report = model::ModelContext::recorded(arch, "").evaluate(|| model::run("byte-blend", &cases));
             assert_eq!(report, format!("kikizake byte-blend\ncase byte-blend\n{status}\npx rt 3 1 32\n{expected}\ndone\n"),
                 "{device} x{arch} format {fmt}");
-            // Each unsupported factor is independently rejected by the
-            // model, including on the X8 fallback. No partial report escapes.
+            // Enum value 16 is outside D3DBLEND's valid factor range.
+            // Both source and destination cases assert Fail::Bad, including X8.
             for (src, dst) in [(16, 7), (5, 16)] {
                 let cases = case::checked_cases(&input(src, dst)).unwrap();
                 model::ModelContext::recorded(arch, "").evaluate(|| {
