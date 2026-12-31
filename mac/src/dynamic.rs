@@ -13,6 +13,8 @@ use crate::macho::described;
 use crate::math;
 use crate::strptime;
 
+mod calls;
+use calls::{Action, Arg, Show};
 mod locals;
 use locals::Locals;
 mod threading;
@@ -244,10 +246,24 @@ enum Function {
     Syslog,
     SyslogExtended,
     TlvAtexit,
+    Mmap,
+    Munmap,
+    Mprotect,
+    Fcntl,
+    Chdir,
+    Chmod,
+    Link,
+    Rename,
+    Access,
+    Fsync,
+    Readlink,
+    CloseNocancel,
+    Pread,
+    Pwrite,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 135] = [
+const FUNCTIONS: [(Function, &str); 149] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -383,11 +399,25 @@ const FUNCTIONS: [(Function, &str); 135] = [
     (Function::Syslog, "_syslog"),
     (Function::SyslogExtended, "_syslog$DARWIN_EXTSN"),
     (Function::TlvAtexit, "__tlv_atexit"),
+    (Function::Mmap, "_mmap"),
+    (Function::Munmap, "_munmap"),
+    (Function::Mprotect, "_mprotect"),
+    (Function::Fcntl, "_fcntl"),
+    (Function::Chdir, "_chdir"),
+    (Function::Chmod, "_chmod"),
+    (Function::Link, "_link"),
+    (Function::Rename, "_rename"),
+    (Function::Access, "_access"),
+    (Function::Fsync, "_fsync"),
+    (Function::Readlink, "_readlink"),
+    (Function::CloseNocancel, "_close$NOCANCEL"),
+    (Function::Pread, "_pread"),
+    (Function::Pwrite, "_pwrite"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 135;
-const MISSING_SLOT: u32 = 136;
-const SLOT_COUNT: usize = 137;
+const TEXT_SLOT: u32 = 149;
+const MISSING_SLOT: u32 = 150;
+const SLOT_COUNT: usize = 151;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -398,6 +428,8 @@ const FILE_NAME: &str = "/private/tmp/kikizake-dynamic-stream";
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
 enum Step {
+    /// calls of libSystem, and what they print
+    Calls(&'static [Action], &'static str),
     /// thread-local variables: their values, their addresses, and what runs when a thread ends
     Locals(Locals),
     /// raise of this signal: print what it gave and errno, if it comes back
@@ -1002,7 +1034,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 569] = [
+static CASES: [(&str, &[Step]); 575] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1572,6 +1604,12 @@ static CASES: [(&str, &[Step]); 569] = [
     ("tlv_thread_exit", &[Step::Locals(Locals::ThreadExit)]),
     ("tlv_quit", &[Step::Locals(Locals::Quit)]),
     ("tlv_unflagged", &[Step::Locals(Locals::Unflagged)]),
+    ("calls_mmap", &[Step::Calls(&[Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(3), Arg::Int(0x1002), Arg::Int(-1), Arg::Int(0)], Show::Keep(0)), Action::Poke(0, 7), Action::Peek(0), Action::Call(Function::Munmap, &[Arg::Kept(0), Arg::Int(4096)], Show::Value), Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(0), Arg::Int(3), Arg::Int(0x1002), Arg::Int(-1), Arg::Int(0)], Show::Keep(1)), Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(3), Arg::Int(2), Arg::Int(-1), Arg::Int(0)], Show::Keep(1)), Action::Call(Function::Munmap, &[Arg::Int(1), Arg::Int(4096)], Show::Value)], "0;7;0;1;e22;1;e9;-1;e22;")]),
+    ("calls_mprotect", &[Step::Calls(&[Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(3), Arg::Int(0x1002), Arg::Int(-1), Arg::Int(0)], Show::Keep(0)), Action::Call(Function::Mprotect, &[Arg::Kept(0), Arg::Int(4096), Arg::Int(1)], Show::Value), Action::Peek(0), Action::Call(Function::Mprotect, &[Arg::Int(1), Arg::Int(4096), Arg::Int(1)], Show::Value)], "0;0;0;-1;e22;")]),
+    ("calls_mprotect_write", &[Step::Calls(&[Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(3), Arg::Int(0x1002), Arg::Int(-1), Arg::Int(0)], Show::Keep(0)), Action::Call(Function::Mprotect, &[Arg::Kept(0), Arg::Int(4096), Arg::Int(1)], Show::Value), Action::Poke(0, 1)], "signal 10")]),
+    ("calls_fcntl", &[Step::Calls(&[Action::Call(Function::Fcntl, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(99), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(1), Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(1), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(0), Arg::Int(0), Arg::Int(10)], Show::Value)], "0;-1;e9;0;1;10;")]),
+    ("calls_paths", &[Step::Calls(&[Action::Call(Function::Chdir, &[Arg::Text("/private/tmp/kikizake-no-such-file")], Show::Value), Action::Call(Function::Access, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Int(0)], Show::Value), Action::Call(Function::Chmod, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Int(0o644)], Show::Value), Action::Call(Function::Rename, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Text("/private/tmp/kikizake-renamed")], Show::Value), Action::Call(Function::Readlink, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Scratch(0), Arg::Int(64)], Show::Value), Action::Call(Function::Link, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Text("/private/tmp/kikizake-linked")], Show::Value), Action::Call(Function::Chdir, &[Arg::Text("/private/tmp")], Show::Value), Action::Call(Function::Access, &[Arg::Text("/private/tmp"), Arg::Int(0)], Show::Value)], "-1;e2;-1;e2;-1;e2;-1;e2;-1;e2;-1;e2;0;0;")]),
+    ("calls_files", &[Step::Calls(&[Action::Call(Function::Open, &[Arg::Text("/private/tmp/kikizake-dynamic-calls"), Arg::Int(0x602), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Pwrite, &[Arg::Kept(0), Arg::Text("abcdef"), Arg::Int(6), Arg::Int(0)], Show::Value), Action::Call(Function::Pread, &[Arg::Kept(0), Arg::Scratch(0), Arg::Int(4), Arg::Int(2)], Show::Value), Action::Call(Function::Pread, &[Arg::Kept(0), Arg::Scratch(0), Arg::Int(4), Arg::Int(6)], Show::Value), Action::Call(Function::Fsync, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Fsync, &[Arg::Int(99)], Show::Value), Action::Call(Function::CloseNocancel, &[Arg::Kept(0)], Show::Value), Action::Call(Function::CloseNocancel, &[Arg::Kept(0)], Show::Value)], "0;6;4;0;0;-1;e9;0;-1;e9;")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -2839,6 +2877,7 @@ impl Code {
             Step::Parsed(input, format) => self.parsed(input, format),
             Step::Threads(what) => self.threading(what),
             Step::Locals(what) => self.locals(what),
+            Step::Calls(actions, _) => self.calls(actions),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -4490,6 +4529,12 @@ impl Run {
             Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
             Step::Threads(what) => return self.threaded(what),
             Step::Locals(what) => return self.localized(what),
+            Step::Calls(_, expected) => {
+                if expected.starts_with("signal ") {
+                    return Some(expected.to_owned());
+                }
+                self.printed(expected);
+            }
             Step::Resolve(path, buffered) => {
                 let text = resolved(path, buffered);
                 self.printed(&text);
