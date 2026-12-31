@@ -405,6 +405,25 @@ fn decode_other(f: &Format, b: &[u8]) -> Res<[u32; 4]> {
             v[0] = (get(b, 0, 24) as f32 / 16_777_215.0).to_bits();
             hit(clause::CONV_UNORM);
         }
+        87 | 88 | 91 | 93 if b.len() >= 4
+            && (matches!(f.id, 88 | 93) || (f.comps == [8, 8, 8, 8] && f.chans == [2, 1, 0, 3]
+                && ((f.id == 87 && f.num == Num::Unorm) || (f.id == 91 && f.num == Num::Srgb)))) => {
+            // A complete BGRA8 element has no bit fields to extract.
+            // X8 uses its canonical A8 format, regardless of the caller's
+            // descriptor; public noncanonical A8 descriptors stay generic.
+            let &[blue, green, red, alpha] = b.first_chunk().ok_or(Fail::Bad)?;
+            let x = matches!(f.id, 88 | 93);
+            if x { hit(clause::CONV_X8); }
+            let unorm = |c: u8| (f32::from(c) / 255.0).to_bits();
+            let [blue, green, red] = if matches!(f.id, 91 | 93) {
+                [blue, green, red].map(|c| srgb_read(c).to_bits())
+            } else {
+                // Coverage records distinct clauses, not repeated hits.
+                hit(clause::CONV_UNORM);
+                [blue, green, red].map(unorm)
+            };
+            return Ok([red, green, blue, if x { one } else { unorm(alpha) }]);
+        }
         88 | 93 => {
             // (the X byte reads as an alpha of 1)
             hit(clause::CONV_X8);

@@ -339,6 +339,64 @@ fn x8_takes_alpha_or_zero() {
     });
 }
 
+/// Direct byte layouts agree with the independent per-channel arithmetic,
+/// with all byte values, distinct channel positions, X and clause evidence.
+#[test]
+fn bgra_byte_decode_preserves_layout_and_evidence() {
+    use kikizake::spec::{clause, take};
+    use std::collections::BTreeSet;
+    let one = 1.0f32.to_bits();
+    let unorm = |c: u8| (f32::from(c) / 255.0).to_bits();
+
+    for (id, srgb, x) in [(87, false, false), (88, false, true), (91, true, false), (93, true, true)] {
+        let f = fmt(id);
+        // The old generic loop is also reachable through a public descriptor
+        // with an ordinary ID and the same fields. Its arithmetic is unchanged.
+        let generic = Format { id: 0, ..*fmt(if srgb { 91 } else { 87 }) };
+        for code in 0..=255u8 {
+            let (blue, green, red, alpha) = (code, code.wrapping_add(37), code.wrapping_add(113), code.wrapping_add(197));
+            let bytes = [blue, green, red, alpha, 0xff];
+            let rgb = |c| if srgb { SRGB_READ[usize::from(c)] } else { unorm(c) };
+            let expected = [rgb(red), rgb(green), rgb(blue), if x { one } else { unorm(alpha) }];
+            let mut hits = BTreeSet::from([if srgb { clause::CONV_SRGBREAD.as_str() } else { clause::CONV_UNORM.as_str() }]);
+            if x { hits.insert(clause::CONV_X8.as_str()); }
+            for bytes in [&bytes[..4], &bytes[..]] {
+                let _ = take();
+                let got = decode(f, bytes).unwrap();
+                let actual_hits = take();
+                assert_eq!(got, expected, "format {id} code {code}");
+                assert_eq!(actual_hits, hits, "format {id} code {code}");
+                let mut old = decode(&generic, bytes).unwrap();
+                if x { old[3] = one; }
+                assert_eq!(got, old, "generic format {id} code {code}");
+            }
+        }
+    }
+    let _ = take();
+}
+
+/// A public Format may have different components or numbers from the
+/// canonical DXGI ID. A8 uses those fields; X8 still uses its canonical
+/// A8 sibling. In particular, a one-byte custom A8 input remains valid.
+#[test]
+fn bgra_byte_decode_keeps_public_descriptor_fallback() {
+    use kikizake::model::dxgifmt::Num;
+    let bytes = [0x01u8, 0x80, 0x0a, 0xff];
+    let one = 1.0f32.to_bits();
+    let unorm = |c: u8| (f32::from(c) / 255.0).to_bits();
+    let short = Format { comps: &[8], chans: &[0], ..*fmt(87) };
+    assert_eq!(decode(&short, &bytes[..1]).unwrap(), [unorm(1), 0, 0, one]);
+    let reordered = Format { chans: &[0, 1, 2, 3], ..*fmt(87) };
+    assert_eq!(decode(&reordered, &bytes).unwrap(), [unorm(1), unorm(128), unorm(10), one]);
+    let integer = Format { num: Num::Uint, ..*fmt(91) };
+    assert_eq!(decode(&integer, &bytes).unwrap(), [10, 128, 1, 255]);
+    for (id, srgb) in [(88, false), (93, true)] {
+        let x = Format { num: Num::Other, comps: &[], chans: &[], ..*fmt(id) };
+        let rgb = |c| if srgb { SRGB_READ[usize::from(c)] } else { unorm(c) };
+        assert_eq!(decode(&x, &bytes).unwrap(), [rgb(10), rgb(128), rgb(1), one], "format {id}");
+    }
+}
+
 /// 5 or 6-bit endpoint channel widened to 8 bits by repeating its top bits
 fn widen(v: u32, n: u32) -> u32 {
     v << (8 - n) | v >> (2 * n - 8)
