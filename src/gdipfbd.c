@@ -10,7 +10,7 @@ IMPORT DWORD WINAPI GdipMeasureString(GPOBJ g, const U16 *text, int length, GPOB
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *brush);
 IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ g, int hint);
 
-static DWORD area[96 * 32];
+static DWORD area[96 * 64];
 
 static DWORD SIZE = 0x41800000;
 static void one(const U16 *face, DWORD index, const U16 *text, DWORD which, int typographic) {
@@ -19,11 +19,11 @@ static void one(const U16 *face, DWORD index, const U16 *text, DWORD which, int 
     REAL box[4] = {0, 0, 0, 0};
     int fitted = 0, lines = 0, x, y;
     DWORD i, st, st2;
-    for (i = 0; i < 96 * 32; i++) area[i] = 0xffffffff;
+    for (i = 0; i < 96 * 64; i++) area[i] = 0xffffffff;
     GdipCreateFontFamilyFromName(face, 0, &family);
     GdipCreateFont(family, SIZE, 0, 2, &font);
     if (typographic) GdipStringFormatGetGenericTypographic(&format);
-    GdipCreateBitmapFromScan0(96, 32, 384, 0x26200a, (PIXEL_BYTE *)area, &image);
+    GdipCreateBitmapFromScan0(96, 64, 384, 0x26200a, (PIXEL_BYTE *)area, &image);
     GdipGetImageGraphicsContext(image, &g);
     GdipSetTextRenderingHint(g, 1);
     GdipCreateSolidFill(0xff000000, &brush);
@@ -33,7 +33,7 @@ static void one(const U16 *face, DWORD index, const U16 *text, DWORD which, int 
     for (i = 0; i < 4; i++) { say(" "); say_hex(*(DWORD *)&box[i]); }
     say(" "); say_hex((DWORD)fitted);
     end_line();
-    for (y = 0; y < 24; y++) {
+    for (y = 0; y < 56; y++) {
         char row[98];
         for (x = 0; x < 96; x++) row[x] = (area[y * 96 + x] & 0xff) < 128 ? '#' : '.';
         row[96] = 0;
@@ -51,14 +51,17 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     {
-        static const DWORD SIZES[6] = {0x41800000, 0x41880000, 0x4190e000, 0x41900000, 0x41980000, 0x41a00000};
-        for (b = 0; b < 6; b++) { SIZE = SIZES[b]; for (t = 1; t < 3; t++) { one(u"MS UI Gothic", b, TEXTS[t], t, 1); } }
-        SIZE = 0x41800000;
-        one(u"Verdana", 7, u"\x3042", 3, 1);
-        one(u"Verdana", 8, u"\x6f22", 4, 1);
-        one(u"Verdana", 9, u"A", 5, 1);
-        one(u"Verdana", 10, u"Ag", 6, 1);
-        one(u"Segoe UI Symbol", 11, u"\x3042\x6f22", 7, 1);
+        static const DWORD SIZES[4] = {0x41400000, 0x41800000, 0x41c00000, 0x42200000};
+        static const DWORD BIG[4] = {0x41533000, 0x418cd000, 0x41d33000, 0x42300000};
+        static const U16 *SOLO[2] = {u"\x6f22", u"\x3042"};
+        for (b = 0; b < 4; b++) for (t = 0; t < 2; t++) {
+            SIZE = SIZES[b];
+            one(u"Verdana", b, SOLO[t], t, 1);
+            one(u"Microsoft Sans Serif", 8 + b, SOLO[t], t, 1);
+            one(u"MS Gothic", 24 + b, SOLO[t], t, 1);
+            SIZE = BIG[b];
+            one(u"MS UI Gothic", 16 + b, SOLO[t], t, 1);
+        }
     }
     GdiplusShutdown(token);
     gp_flush();
