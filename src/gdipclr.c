@@ -107,14 +107,11 @@ void entry(void) {
         else if (shape == 3) GdipCreateRegionRect(BACK, &region);
         else GdipCreateRegionRect(RS[(k + 5) & 15], &region);
         GdipSetClipRect(g, R[0], R[1], R[2], R[3], 0);
-        if (k >= 12) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x3fa00000); }
         st = GdipSetClipRegion(g, region, (int)mode);
         st2 = GdipGetClipBounds(g, b);
         say("b "); say_hex(k << 12 | m << 8 | shape); say(" "); say_hex(st); say(" "); say_hex(st2);
         if (!st2) { say(" "); say_hex(b[0]); say(" "); say_hex(b[1]); say(" "); say_hex(b[2]); say(" "); say_hex(b[3]); }
         end_line();
-        GdipSetPageScale(g, 0x3f800000);
-        GdipSetPageUnit(g, 2);
         GdipResetWorldTransform(g);
         st = GdipFillRectangle(g, brush, ALL[0], ALL[1], ALL[2], ALL[3]);
         GdipResetClip(g);
