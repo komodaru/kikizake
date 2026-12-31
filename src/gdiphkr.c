@@ -29,7 +29,7 @@ static const Case CASES[] = {
 };
 void entry(void) {
     static const U16 *const names[] = {u"MS PGothic", u"MS UI Gothic"};
-    static const U16 *const text[] = {u"&File gjy", u"Sa&ve Wim as", u"Ex&it &Open"};
+    static const U16 *const text[] = {u"File gjy", u"Save Wim as", u"Exit Open"};
     GPOBJ family, font, format;
     DWORD token = gp_start();
     int k;
