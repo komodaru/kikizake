@@ -1,4 +1,4 @@
-/* 移動だけの変換の下の網かけ・絵・線のグラデーションの筆の塗り。正解は Windows の出力 (guest/gdipfillx.golden)。 */
+/* 移動でない変換 (端数の移動・拡大・回転・裏返し) とページの単位の下の網かけ・絵・線のグラデーションの塗り。正解は Windows の出力 (guest/gdipfillw.golden)。 */
 #include "gdiplus.h"
 #include "gdipbmp.h"
 
@@ -19,7 +19,7 @@ IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, REAL angle, int order);
 IMPORT DWORD WINAPI GdipSetPageUnit(GPOBJ g, int unit);
 IMPORT DWORD WINAPI GdipSetPageScale(GPOBJ g, REAL scale);
-static const DWORD MOVES[11] = {2, 3, 4, 5, 7, 6, 10, 11, 12, 14, 15};
+static const DWORD MOVES[7] = {2, 5, 6, 10, 12, 14, 15};
 static DWORD canvas[24 * 20];
 
 static void transform(GPOBJ g, int which) {
@@ -64,7 +64,7 @@ void entry(void) {
     DWORD token, k, w;
     GPOBJ brushes[9], texture;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    say("gdipfilly: start\r\n");
+    say("gdipfillw: start\r\n");
     token = gp_start();
     texture = new_bitmap(4, 3, 0x26200a);
     for (k = 0; k < 12; k++) GdipBitmapSetPixel(texture, (int)(k % 4u), (int)(k / 4u), 0xff000000u | k * 0x15090bu);
@@ -81,9 +81,9 @@ void entry(void) {
     GdipScaleTextureTransform(brushes[7], 0x3fc00000, 0x3fc00000, 0);
     GdipCreateTexture(texture, 4, &brushes[8]);
     GdipRotateTextureTransform(brushes[8], 0x41a00000, 0);
-    for (k = 0; k < 9; k++) for (w = 0; w < 11; w++) fill("fill", k, MOVES[w], brushes[k]);
+    for (k = 0; k < 9; k++) for (w = 0; w < 7; w++) fill("fill", k, MOVES[w], brushes[k]);
     GdiplusShutdown(token);
-    say("gdipfilly: end\r\n");
+    say("gdipfillw: end\r\n");
     gp_flush();
     ExitProcess(42);
 }
