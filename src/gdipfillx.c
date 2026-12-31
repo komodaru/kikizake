@@ -13,6 +13,10 @@ IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int ord
 IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, REAL angle, int order);
 
+IMPORT DWORD WINAPI GdipRotateLineTransform(GPOBJ brush, REAL angle, int order);
+IMPORT DWORD WINAPI GdipScaleLineTransform(GPOBJ brush, REAL x, REAL y, int order);
+IMPORT DWORD WINAPI GdipRotateTextureTransform(GPOBJ brush, REAL angle, int order);
+IMPORT DWORD WINAPI GdipScaleTextureTransform(GPOBJ brush, REAL x, REAL y, int order);
 static DWORD canvas[24 * 20];
 
 static void transform(GPOBJ g, int which) {
@@ -24,6 +28,8 @@ static void transform(GPOBJ g, int which) {
     case 5: GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0); GdipTranslateWorldTransform(g, 0x3fc00000, ONE, 0); break;
     case 6: GdipTranslateWorldTransform(g, 0x41800000, 0, 0); GdipRotateWorldTransform(g, 0x42b40000, 0); break;
     case 7: GdipScaleWorldTransform(g, 0x3f000000, 0x3f000000, 0); break;
+    case 8: GdipTranslateWorldTransform(g, 0x41200000, 0x41000000, 0); break;
+    case 9: GdipTranslateWorldTransform(g, 0xbf800000, 0xbf800000, 0); break;
     default: break;
     }
 }
@@ -51,7 +57,7 @@ static void fill(const char *name, DWORD kind, DWORD which, GPOBJ brush) {
 void entry(void) {
     static const int A[2] = {0, 0}, B[2] = {8, 0}, C[2] = {5, 3};
     DWORD token, k, w;
-    GPOBJ brushes[5], texture;
+    GPOBJ brushes[9], texture;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     say("gdipfillx: start\r\n");
     token = gp_start();
@@ -62,7 +68,15 @@ void entry(void) {
     GdipCreateTexture(texture, 3, &brushes[2]);
     GdipCreateLineBrushI(A, B, 0xff000000, 0xffffffff, 0, &brushes[3]);
     GdipCreateLineBrushI(A, C, 0xffff0000, 0xff0000ff, 3, &brushes[4]);
-    for (k = 0; k < 5; k++) for (w = 0; w < 8; w++) fill("fill", k, w, brushes[k]);
+    GdipCreateLineBrushI(A, B, 0xff000000, 0xffffffff, 0, &brushes[5]);
+    GdipRotateLineTransform(brushes[5], 0x41f00000, 0);
+    GdipCreateLineBrushI(A, C, 0xff000000, 0x80ffffff, 0, &brushes[6]);
+    GdipScaleLineTransform(brushes[6], 0x3fa66666, 0x3f333333, 0);
+    GdipCreateTexture(texture, 0, &brushes[7]);
+    GdipScaleTextureTransform(brushes[7], 0x3fc00000, 0x3fc00000, 0);
+    GdipCreateTexture(texture, 4, &brushes[8]);
+    GdipRotateTextureTransform(brushes[8], 0x41a00000, 0);
+    for (k = 0; k < 9; k++) for (w = 0; w < 10; w++) fill("fill", k, w, brushes[k]);
     GdiplusShutdown(token);
     say("gdipfillx: end\r\n");
     gp_flush();
