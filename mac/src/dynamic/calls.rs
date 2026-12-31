@@ -31,6 +31,8 @@ pub(super) enum Action {
     Poke(u8, u8),
     /// print the byte at the kept address
     Peek(u8),
+    /// print errno
+    Errno,
     /// print the `int` at the kept address
     Int(u8),
     /// print whether the word at the kept address is what `main` was given: 12 for argc, 13 for
@@ -119,6 +121,7 @@ impl Code {
                 Action::Poke(place, value) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
                 }
+                Action::Errno => errno(self),
                 Action::Int(place) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x8B, 0x30]); // mov rax, [..]; mov esi, [rax]
                     self.show(b"%d;");
