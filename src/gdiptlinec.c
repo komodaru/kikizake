@@ -35,8 +35,10 @@ void entry(void) {
         DWORD sum = 2166136261u;
         int i, x, y;
         DWORD st;
-        GdipCreatePen1(0xffffffff, (REAL)WIDTHS[w][0], (int)WIDTHS[w][1], &pen);
+        GdipCreatePen1(n & 1 ? 0x90ff4020 : 0xffffffff, (REAL)WIDTHS[w][0], (int)WIDTHS[w][1], &pen);
         GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
+        GdipSetPageUnit(g, 2);
+        GdipSetPageScale(g, w & 1 ? 0x40000000 : 0x3f000000);
         GdipCreateMatrix2(M[k][0], M[k][1], M[k][2], M[k][3], 0x41820000, 0x4149999a, &matrix);
         GdipSetWorldTransform(g, matrix);
         for (i = 0; i < 1024; i++) pixels[i] = 0;
