@@ -183,6 +183,21 @@ void entry(void) {
             }
         }
     }
+    for (i = 2; i < 5; i++) {
+        GdipCreateImageAttributes(&a);
+        GdipSetImageAttributesColorMatrix(a, (int)i, 1, MIXED, NULL, 0);
+        for (f = 0; f < FORMATS; f++) {
+            one("other", i, FORMAT[f], a, 0);
+        }
+        GdipSetImageAttributesColorMatrix(a, (int)i, 0, NULL, NULL, 0);
+        one("other_off", i, ARGB, a, 0);
+        GdipSetImageAttributesColorKeys(a, (int)i, 1, 0x00000000, 0x00800000);
+        one("other_key", i, ARGB, a, 0);
+        one("other_key_indexed", i, 0x00030803, a, 0);
+        GdipSetImageAttributesColorKeys(a, (int)i, 0, 0, 0);
+        one("other_key_off", i, ARGB, a, 0);
+        GdipDisposeImageAttributes(a);
+    }
     GdiplusShutdown(token);
     say("gdiptxia: end\r\n");
     gp_flush();
