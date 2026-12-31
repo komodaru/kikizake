@@ -75,6 +75,7 @@ IMPORT DWORD WINAPI GdipSetClipRect(GPOBJ g, DWORD x, DWORD y, DWORD w, DWORD h,
 IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
 IMPORT DWORD WINAPI GdipDrawRectangle(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h);
 IMPORT DWORD WINAPI GdipAddPathCurve2(GPOBJ path, const DWORD *pts, int n, DWORD tension);
+IMPORT DWORD WINAPI GdipAddPathPolygon(GPOBJ path, const DWORD *pts, int n);
 void entry(void) {
     DWORD token = gp_start();
     static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
@@ -84,7 +85,7 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 16; k++) for (m = 0; m < 2; m++) for (shape = 0; shape < 3; shape++) {
+    for (k = 0; k < 16; k++) for (m = 0; m < 2; m++) for (shape = 0; shape < 6; shape++) {
         DWORD st;
         GdipCreateSolidFill(0xffffffff, &brush);
         GdipCreateMatrix2(M[m][0], M[m][1], M[m][2], M[m][3], M[m][4], M[m][5], &matrix);
@@ -93,7 +94,8 @@ void entry(void) {
         GdipCreatePath(0, &path);
         if (shape == 0) GdipAddPathRectangle(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
         else if (shape == 1) GdipAddPathEllipse(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else GdipAddPathCurve2(path, &RS[k][0], 4, 0x3f000000);
+        else if (shape == 2) GdipAddPathCurve2(path, &RS[k][0], 4, 0x3f000000);
+        else GdipAddPathPolygon(path, &RS[k][0], shape);
         st = GdipFillPath(g, brush, path);
         row(k << 12 | m << 8 | shape << 4, st);
         GdipSetClipPath(g, path, 0);
