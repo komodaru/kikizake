@@ -1897,6 +1897,38 @@ fn clipped_flat_strip_preserves_the_leading_signed_zero() {
     }
 }
 
+/// Highest numbered sampler, zero and missing states, and recorded changes
+/// must remain distinct through apply/capture and a device reset.
+#[test]
+fn d3d9_dense_state_record_capture_and_reset() {
+    let input = "case dense\ndevice swvp\n\
+        ss get 260 13\nss set 260 13 0xffffffff\n\
+        tss set 7 32 0\nrs set 42 0x89abcdef\nrs get 42\n\
+        sb begin\nss set 260 13 0x12345678\ntss set 7 32 0xaabbccdd\nrs set 7 0\nsb end 0\n\
+        ss get 260 13\ntss get 7 32\nrs get 7\nsb apply 0\n\
+        ss get 260 13\ntss get 7 32\nrs get 7\n\
+        ss set 260 13 0\ntss set 7 32 0xffffffff\nrs set 7 1\nsb capture 0\n\
+        ss set 260 13 0x45670123\ntss set 7 32 0\nrs set 7 0\nsb apply 0\n\
+        ss get 260 13\ntss get 7 32\nrs get 7\n\
+        device swvp\nss get 260 13\ntss get 7 32\nrs get 42\nrs get 7\n\
+        device8 hwvp\nrs get 153\ntss get 7 25\nrs get 42\n\
+        tss set 7 12 0x654321ff\ntss get 7 12\n\
+        device swvp\nrs get 153\ntss get 7 12\nss get 260 13\nend\n";
+    let cases = case::parse_cases(input);
+    let lines = model::run_case(cases.first().unwrap()).unwrap();
+    assert_eq!(lines, [
+        "device ok", "ss 260 13 = 00000000", "rs 42 = 89abcdef",
+        "ss 260 13 = ffffffff", "tss 7 32 = 00000000", "rs 7 = 00000001",
+        "ss 260 13 = 12345678", "tss 7 32 = aabbccdd", "rs 7 = 00000000",
+        "ss 260 13 = 00000000", "tss 7 32 = ffffffff", "rs 7 = 00000001",
+        "device ok", "ss 260 13 = 00000000", "tss 7 32 = 00000000",
+        "rs 42 = baadcafe", "rs 7 = 00000001",
+        "device8 ok", "rs 153 = 00000000", "tss 7 25 = 00000001", "rs 42 = baadcafe",
+        "tss 7 12 = 654321ff", "device ok", "rs 153 hr 8876086c", "tss 7 12 = baadcafe",
+        "ss 260 13 = 00000000",
+    ]);
+}
+
 /// d3d9state probe, when it is there
 #[test]
 fn d3d9_defaults_match_the_d3d9state_probe() {
