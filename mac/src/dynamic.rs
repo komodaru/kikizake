@@ -269,10 +269,18 @@ enum Function {
     StackAddr,
     StackSize,
     SetName,
+    MutexAttrInit,
+    MutexAttrDestroy,
+    MutexAttrSetType,
+    MutexInit,
+    MutexDestroy,
+    MutexLock,
+    MutexTryLock,
+    MutexUnlock,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 158] = [
+const FUNCTIONS: [(Function, &str); 166] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -431,11 +439,19 @@ const FUNCTIONS: [(Function, &str); 158] = [
     (Function::StackAddr, "_pthread_get_stackaddr_np"),
     (Function::StackSize, "_pthread_get_stacksize_np"),
     (Function::SetName, "_pthread_setname_np"),
+    (Function::MutexAttrInit, "_pthread_mutexattr_init"),
+    (Function::MutexAttrDestroy, "_pthread_mutexattr_destroy"),
+    (Function::MutexAttrSetType, "_pthread_mutexattr_settype"),
+    (Function::MutexInit, "_pthread_mutex_init"),
+    (Function::MutexDestroy, "_pthread_mutex_destroy"),
+    (Function::MutexLock, "_pthread_mutex_lock"),
+    (Function::MutexTryLock, "_pthread_mutex_trylock"),
+    (Function::MutexUnlock, "_pthread_mutex_unlock"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 158;
-const MISSING_SLOT: u32 = 159;
-const SLOT_COUNT: usize = 160;
+const TEXT_SLOT: u32 = 166;
+const MISSING_SLOT: u32 = 167;
+const SLOT_COUNT: usize = 168;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1052,7 +1068,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 579] = [
+static CASES: [(&str, &[Step]); 585] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1632,6 +1648,12 @@ static CASES: [(&str, &[Step]); 579] = [
     ("calls_self", &[Step::Calls(&[Action::Call(Function::PthreadSelf, &[], Show::Keep(0)), Action::Call(Function::StackSize, &[Arg::Kept(0)], Show::Keep(1)), Action::Call(Function::StackSize, &[Arg::Kept(0)], Show::Value), Action::Call(Function::StackAddr, &[Arg::Kept(0)], Show::Keep(2)), Action::Within(2, 1), Action::Call(Function::SetName, &[Arg::Text("kikizake")], Show::Value), Action::Call(Function::SetName, &[Arg::Text("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")], Show::Value), Action::Call(Function::SetName, &[Arg::Text("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")], Show::Value), Action::Errno], "0;0;8388608;0;1;0;0;4294967295;e63;")]),
     ("calls_sysconf", &[Step::Calls(&[Action::Call(Function::Sysconf, &[Arg::Int(29)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(3)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(1)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(71)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(93)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(9999)], Show::Value)], "4096;100;1048576;4096;8192;-1;e22;")]),
     ("calls_entropy", &[Step::Calls(&[Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(16)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(256)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(257)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Int(1), Arg::Int(16)], Show::Value)], "0;0;0;-1;e22;-1;e14;")]),
+    ("mutex_normal", &[Step::Calls(&[Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;16;0;0;0;16;0;0;22;22;22;22;")]),
+    ("mutex_static", &[Step::Calls(&[Action::Store(0, 0x32AA_ABA7), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;16;0;0;")]),
+    ("mutex_errorcheck", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(1)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;0;0;11;16;0;1;0;")]),
+    ("mutex_recursive", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(2)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrDestroy, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;0;0;0;0;0;0;0;0;1;0;")]),
+    ("mutex_attributes", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(9)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(-1)], Show::Value), Action::Call(Function::MutexAttrDestroy, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(1)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value)], "0;22;22;0;22;22;0;0;0;0;")]),
+    ("mutex_threads", &[Step::Threads(Threading::Mutex)]),
 ];
 
 /// The code of a `main`, built at its place in the file.

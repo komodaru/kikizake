@@ -33,6 +33,8 @@ pub(super) enum Action {
     Peek(u8),
     /// print errno
     Errno,
+    /// store a word this far into the scratch area
+    Store(u8, i64),
     /// print the `int` at the kept address
     Int(u8),
     /// print whether the word at the kept address is what `main` was given: 12 for argc, 13 for
@@ -122,6 +124,11 @@ impl Code {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
                 }
                 Action::Errno => errno(self),
+                Action::Store(at, value) => {
+                    load(self, 0, Arg::Int(value));
+                    load(self, 1, Arg::Scratch(at));
+                    self.put(&[0x48, 0x89, 0x3E]); // mov [rsi], rdi
+                }
                 Action::Int(place) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x8B, 0x30]); // mov rax, [..]; mov esi, [rax]
                     self.show(b"%d;");
