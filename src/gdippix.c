@@ -73,29 +73,54 @@ IMPORT DWORD WINAPI GdipDrawPie(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWO
 IMPORT DWORD WINAPI GdipDrawPieI(GPOBJ g, GPOBJ p, int x, int y, int w, int h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipFillPie(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h, DWORD a, DWORD b);
 IMPORT DWORD WINAPI GdipFillPieI(GPOBJ g, GPOBJ br, int x, int y, int w, int h, DWORD a, DWORD b);
+IMPORT DWORD WINAPI GdipCreatePath2(const DWORD *pts, const PIXEL_BYTE *types, int count, int fill, GPOBJ *path);
 void entry(void) {
     DWORD token = gp_start();
-    static const DWORD M[6] = {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000};
-    GPOBJ pen = 0, matrix = 0;
+    GPOBJ pen = 0, path = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
-    GdipCreateMatrix2(M[0], M[1], M[2], M[3], M[4], M[5], &matrix);
-    GdipSetWorldTransform(g, matrix);
-    GdipSetSmoothingMode(g, 4);
-    dump(1, GdipDrawArc(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
-    {
-        GPOBJ path = 0; int n = 0, i; static DWORD pts[64];
-        GdipCreatePath(0, &path);
-        GdipAddPathArc(path, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]);
-        GdipGetPointCount(path, &n);
-        GdipGetPathPoints(path, pts, n);
-        say("q"); for (i = 0; i < n * 2; i++) { say(" "); say_hex(pts[i]); } end_line(); gp_flush();
-        dump(3, GdipDrawPath(g, pen, path));
-    }
-    dump(4, GdipDrawBezier(g, pen, 0x40b00000, 0x41540000, 0x40b00000, 0x418367b4, 0x40d59bab, 0x41980000, 0x41020000, 0x41980000));
-    dump(2, GdipDrawPie(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
+    { static const DWORD P0[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd}; static const PIXEL_BYTE T0[] = {0,1};
+      GdipCreatePath2(P0, T0, 2, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x0, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x1, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P1[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd}; static const PIXEL_BYTE T1[] = {0,1,1};
+      GdipCreatePath2(P1, T1, 3, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x10, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x11, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P2[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd}; static const PIXEL_BYTE T2[] = {0,1,3,3,3};
+      GdipCreatePath2(P2, T2, 5, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x20, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x21, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P3[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T3[] = {0,1,1};
+      GdipCreatePath2(P3, T3, 3, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x30, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x31, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P4[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T4[] = {0,1,1,1};
+      GdipCreatePath2(P4, T4, 4, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x40, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x41, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P5[] = {0x40533333,0x40833333,0x40533333,0x40833333,0x416b3333,0x41bccccd}; static const PIXEL_BYTE T5[] = {0,1,1};
+      GdipCreatePath2(P5, T5, 3, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x50, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x51, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P6[] = {0x40533333,0x40833333,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x416b3333,0x41bccccd,0x41d80000,0x41166666}; static const PIXEL_BYTE T6[] = {0,1,3,3,3,1};
+      GdipCreatePath2(P6, T6, 6, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x60, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x61, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
+    { static const DWORD P7[] = {0x416b3333,0x41bccccd,0x40533333,0x40833333,0x40533333,0x40833333}; static const PIXEL_BYTE T7[] = {0,1,1};
+      GdipCreatePath2(P7, T7, 3, 0, &path);
+      GdipSetSmoothingMode(g, 3); dump(0x70, GdipDrawPath(g, pen, path));
+      GdipSetSmoothingMode(g, 4); dump(0x71, GdipDrawPath(g, pen, path));
+      GdipDeletePath(path); path = 0; }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
