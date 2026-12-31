@@ -294,8 +294,23 @@ pub fn to_rgba(f: u32, chans: &[(u8, f64)]) -> [f64; 4] {
     rgba_from(chans.iter().copied())
 }
 
-fn rgba_from(chans: impl Iterator<Item = (u8, f64)>) -> [f64; 4] {
-    let mut c = [None::<f64>; 4];
+trait RgbaComponent: Copy {
+    const ZERO: Self;
+    const ONE: Self;
+}
+
+impl RgbaComponent for f64 {
+    const ZERO: Self = 0.0;
+    const ONE: Self = 1.0;
+}
+
+impl RgbaComponent for u8 {
+    const ZERO: Self = 0;
+    const ONE: Self = 255;
+}
+
+fn rgba_from<T: RgbaComponent>(chans: impl Iterator<Item = (u8, T)>) -> [T; 4] {
+    let mut c = [None::<T>; 4];
     let mut l = None;
     for (n, v) in chans {
         match n {
@@ -316,8 +331,8 @@ fn rgba_from(chans: impl Iterator<Item = (u8, f64)>) -> [f64; 4] {
         }
     }
     hit(clause::D3D9_TEX_MISSING);
-    let miss_rgb = if c.iter().take(3).all(Option::is_none) { 0.0 } else { 1.0 };
-    [c[0].unwrap_or(miss_rgb), c[1].unwrap_or(miss_rgb), c[2].unwrap_or(miss_rgb), c[3].unwrap_or(1.0)]
+    let miss_rgb = if c.iter().take(3).all(Option::is_none) { T::ZERO } else { T::ONE };
+    [c[0].unwrap_or(miss_rgb), c[1].unwrap_or(miss_rgb), c[2].unwrap_or(miss_rgb), c[3].unwrap_or(T::ONE)]
 }
 
 /// rgba -> one pixel's bytes of a render target format
@@ -3421,9 +3436,27 @@ impl D3d9 {
         }
         let rt = self.draw.rt.as_ref().ok_or(Fail::Empty)?;
         let fm = format(rt.fmt).ok_or(Fail::Bad)?;
+        let blending = self.rs(27) != 0;
+        if blending && rt.fmt == 21 {
+            // A8R8G8B8's four stored bytes are already exact UNORM8
+            // values. Both the decode/quantize and blend-result/encode
+            // round trips preserve every byte; keep the blend in integers.
+            let &[b, g, r, a] = rt.px_with_layout(x, y, fm.bytes) else { return Err(Fail::Bad) };
+            let old = rgba_from([(b'b', b), (b'g', g), (b'r', r), (b'a', a)].into_iter()).map(i64::from);
+            hit(clause::D3D9_BLEND);
+            let mut new = self.blend_integer(&fm, blend_quantize(c), old)?;
+            let mask = self.rs(168);
+            if mask & 0xf != 0xf {
+                hit(clause::D3D9_COLORWRITE);
+                new = color_write(mask, new, old);
+            }
+            let [r, g, b, a] = new.map(|v| u8::try_from(v).or(Err(Fail::Bad)));
+            self.draw.rt.as_mut().ok_or(Fail::Empty)?.set(x, y, &[b?, g?, r?, a?]);
+            return Ok(());
+        }
         let old = rgba_from(decode_channels(&fm, rt.px_with_layout(x, y, fm.bytes), TexFilter::Point));
         let mut new = c;
-        if self.rs(27) != 0 {
+        if blending {
             hit(clause::D3D9_BLEND);
             new = self.blend(&fm, c, old)?;
         }
@@ -3462,7 +3495,11 @@ impl D3d9 {
         if fm.kind != Kind::Int || fm.ch.iter().any(|c| c.c != b'x' && (c.bits != 8 || !matches!(c.c, b'r' | b'g' | b'b' | b'a'))) {
             return blend_float(s, d, &self.blend_states()).ok_or(Fail::Bad);
         }
-        let (s, d) = (s.map(|x| unorm(x, 8) as i64), d.map(|x| unorm(x, 8) as i64));
+        self.blend_integer(fm, blend_quantize(s), blend_quantize(d))
+            .map(|channels| channels.map(|r| (r as f32 / 255.0) as f64))
+    }
+
+    fn blend_integer(&self, fm: &Fmt, s: [i64; 4], d: [i64; 4]) -> Res<[i64; 4]> {
         let c = blend_color(self.v8, self.rs(193));
         if self.v8 && [19, 20].iter().any(|&i| matches!(self.rs(i), 14 | 15)) {
             hit(clause::D3D9_BLEND_FACTOR);
@@ -3474,7 +3511,7 @@ impl D3d9 {
         // exact sum rounded to nearest; otherwise the products are taken in 1/256ths below)
         let sat = [19, 20].iter().chain(if separate { [207, 208].iter() } else { [].iter() }).any(|&i| self.rs(i) == 11);
         let exact = sat || separate || fm.ch.iter().any(|c| c.c == b'x');
-        let mut out = [0.0; 4];
+        let mut out = [0; 4];
         for k in 0..4 {
             let alpha = separate && k == 3;
             let (mut sf, mut df, op) = if alpha { (self.rs(207), self.rs(208), self.rs(209)) } else { (self.rs(19), self.rs(20), self.rs(171)) };
@@ -3484,11 +3521,14 @@ impl D3d9 {
             if exact && !matches!(op, BlendOp::Min | BlendOp::Max) {
                 hit(clause::D3D9_BLEND_TIE);
             }
-            let r = blend8(op, (s[k], sf == 2, fs), (d[k], df == 2, fd), exact);
-            out[k] = (r as f32 / 255.0) as f64;
+            out[k] = blend8(op, (s[k], sf == 2, fs), (d[k], df == 2, fd), exact);
         }
         Ok(out)
     }
+}
+
+fn blend_quantize(v: [f64; 4]) -> [i64; 4] {
+    v.map(|x| unorm(x, 8) as i64)
 }
 
 /// blending on a target of 8-bit unorm channels (MEASURED, d3d9draw blend-*: each product
