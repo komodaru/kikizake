@@ -1086,7 +1086,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 611] = [
+static CASES: [(&str, &[Step]); 612] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1686,6 +1686,7 @@ static CASES: [(&str, &[Step]); 611] = [
     ("signal_reset", &[Step::Signals(Signals::Reset, "")]),
     ("signal_info", &[Step::Signals(Signals::Info, "")]),
     ("signal_stack", &[Step::Signals(Signals::Stack, "")]),
+    ("signal_stack_disabled", &[Step::Signals(Signals::NoStack, "")]),
     ("fault_read", &[Step::Signals(Signals::Fault(Fault::Read(16), 11), "")]),
     ("fault_read_bus", &[Step::Signals(Signals::Fault(Fault::Read(16), 10), "")]),
     ("fault_write", &[Step::Signals(Signals::Fault(Fault::Write(0x10_0000_0000), 11), "")]),

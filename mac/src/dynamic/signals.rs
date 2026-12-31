@@ -57,6 +57,8 @@ pub(super) enum Signals {
     Info,
     /// sigaltstack and SA_ONSTACK
     Stack,
+    /// sigaltstack with SS_DISABLE, and SA_ONSTACK then
+    NoStack,
     /// a handler of a fault reads what it is given, and goes on past the instruction
     Fault(Fault, i32),
     /// a handler of a fault that puts the default action back and returns
@@ -393,7 +395,8 @@ impl Code {
                 self.raise_shown(30);
                 self.show_mask();
             }
-            Signals::Stack => self.alternate(),
+            Signals::Stack => self.alternate(false),
+            Signals::NoStack => self.alternate(true),
             Signals::Fault(fault, signal) => {
                 let (past, compare_rcx) = match fault {
                     Fault::Breakpoint => (0, false),
@@ -415,8 +418,7 @@ impl Code {
                     body.show(b"h%d;");
                     body.put(&[0x89, 0xDF, 0x31, 0xF6]); // mov edi, ebx; xor esi, esi
                     body.call(Function::Signal);
-                    body.flush();
-                    body.put(&[0x5B, 0xC3]); // pop rbx; ret
+                            body.put(&[0x5B, 0xC3]); // pop rbx; ret
                 });
                 self.action(handler, Handled { mask: 0, flags: 0 });
                 self.set(11);
@@ -475,7 +477,7 @@ impl Code {
     }
 
     /// sigaltstack at [rsp+48] (ss_sp, ss_size, ss_flags), what it was at [rsp+80]
-    fn alternate(&mut self) {
+    fn alternate(&mut self, disabled: bool) {
         let query = |code: &mut Code, from: u8| {
             code.put(&[0x48, 0xC7, 0x44, 0x24, from, 0x07, 0, 0, 0]); // mov qword [rsp+from], 7
             code.put(&[0x48, 0xC7, 0x44, 0x24, from.saturating_add(8), 0x07, 0, 0, 0]);
@@ -487,7 +489,6 @@ impl Code {
             code.put(&[0x31, 0xF6, 0x48, 0x83, 0x7C, 0x24, from, 0x00, 0x40, 0x0F, 0x95, 0xC6]);
             code.put(&[0x48, 0x8B, 0x54, 0x24, from.saturating_add(8), 0x8B, 0x4C, 0x24, from.saturating_add(16)]);
             code.show(b"k%d,%lx,%x;");
-            code.flush();
         };
         // set(size, flags) of the region at [rsp+120]
         let set = |code: &mut Code, size: u32, flags: u8| {
@@ -498,7 +499,6 @@ impl Code {
             code.put(&[0x48, 0x8D, 0x7C, 0x24, 48, 0x31, 0xF6]); // lea rdi, [rsp+48]; xor esi, esi
             code.call(Function::Sigaltstack);
             code.shown_with_errno();
-            code.flush();
         };
         let handler = routine(self, |body| {
             given(body);
@@ -507,7 +507,6 @@ impl Code {
             body.put(&[0x48, 0x89, 0xE6, 0x49, 0x2B, 0x75, 0x08, 0x4C, 0x89, 0xE2, 0x49, 0x2B, 0x55, 0x08]); // mov rsi, rsp; sub rsi, [r13+8]; mov rdx, r12; sub rdx, [r13+8]
             body.put(&[0x4C, 0x89, 0xE9, 0x49, 0x2B, 0x4D, 0x08, 0x4D, 0x8B, 0x45, 0x30, 0x4D, 0x2B, 0x45, 0x08]); // mov rcx, r13; sub rcx, [r13+8]; mov r8, [r13+48]; sub r8, [r13+8]
             body.show(b"y%lx,%lx,%lx,%lx;");
-            body.flush();
             body.put(&[0x48, 0x81, 0xEC, 0x80, 0, 0, 0]); // sub rsp, 128
             body.put(&[0x41, 0x8B, 0x75, 0x00, 0x41, 0x8B, 0x55, 0x18, 0x49, 0x8B, 0x4D, 0x10]); // mov esi, [r13]; mov edx, [r13+24]; mov rcx, [r13+16]
             body.show(b"u%d,%d,%lx;");
@@ -515,20 +514,13 @@ impl Code {
             body.put(&[0x48, 0x89, 0xE0, 0x49, 0x2B, 0x45, 0x08, 0x31, 0xF6]); // mov rax, rsp; sub rax, [r13+8]; xor esi, esi
             body.put(&[0x49, 0x3B, 0x45, 0x10, 0x40, 0x0F, 0x92, 0xC6]); // cmp rax, [r13+16]; setb sil
             body.show(b"in%d;");
-            body.flush();
-            // the region that uc_stack names, from the region that was set, which the entry's
-            // RSP lies 8 past a multiple of 16 in
-            body.put(&[0x48, 0x89, 0xE6, 0x48, 0x83, 0xE6, 0x0F]); // mov rsi, rsp; and rsi, 15
-            body.show(b"z%lx;");
             query(body, 16);
             // sigaltstack of a new one while on it
             body.put(&[0x49, 0x8B, 0x45, 0x08, 0x48, 0x89, 0x04, 0x24]); // mov rax, [r13+8]; mov [rsp], rax
             body.put(&[0x48, 0xC7, 0x44, 0x24, 0x08, 0, 0, 0x01, 0, 0xC7, 0x44, 0x24, 0x10, 0, 0, 0, 0]); // size 0x10000, flags 0
             body.put(&[0x48, 0x89, 0xE7, 0x31, 0xF6]); // mov rdi, rsp; xor esi, esi
-            body.flush();
             body.call(Function::Sigaltstack);
             body.shown_with_errno();
-            body.flush();
             body.put(&[0x48, 0x81, 0xC4, 0x80, 0, 0, 0]); // add rsp, 128
             body.put(&GIVEN_END);
         });
@@ -537,20 +529,23 @@ impl Code {
         self.put(&[0x41, 0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0x45, 0x31, 0xC9]);
         self.call(Function::Mmap);
         self.put(&[0x48, 0x89, 0x44, 0x24, 120]); // mov [rsp+120], rax
-        query(self, 80);
-        set(self, 0x7FFF, 0);
-        set(self, 0x10000, 2);
-        set(self, 0x10000, 0);
-        query(self, 80);
         self.action(handler, Handled { mask: 0, flags: 0x41 });
         self.set(30);
-        self.raise_shown(30);
-        query(self, 80);
-        set(self, 0, 4);
-        query(self, 80);
-        self.raise_shown(30);
-        set(self, 0x10000, 4);
-        query(self, 80);
-        self.raise_shown(30);
+        if disabled {
+            set(self, 0x10000, 0);
+            set(self, 0, 4);
+            query(self, 80);
+            set(self, 0x10000, 4);
+            query(self, 80);
+            self.raise_shown(30);
+        } else {
+            query(self, 80);
+            set(self, 0x7FFF, 0);
+            set(self, 0x10000, 2);
+            set(self, 0x10000, 0);
+            query(self, 80);
+            self.raise_shown(30);
+            query(self, 80);
+        }
     }
 }
