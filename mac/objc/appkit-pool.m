@@ -57,7 +57,7 @@ int main(void) {
     [Named named:"e"];
     say("release outer over a pool left open\n");
     [outer release];
-    mach_timebase_info_data_t base = {0, 0};
+    mach_timebase_info_data_t base;
     say("timebase %d %u/%u\n", mach_timebase_info(&base), base.numer, base.denom);
     unsigned long long first = mach_absolute_time(), second = mach_absolute_time();
     say("monotonic %d\n", second >= first && first > 0);
