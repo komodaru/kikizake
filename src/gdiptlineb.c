@@ -18,14 +18,14 @@ IMPORT DWORD WINAPI GdipSetWorldTransform(GPOBJ g, GPOBJ m);
 IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ m);
 void entry(void) {
     DWORD token = gp_start();
-    static const int LINES[4][4] = {{0, 0, 6, 5}, {0, 3, 7, 3}, {3, 0, 3, 7}, {6, 4, 1, 5}};
+    static const int LINES[4][4] = {{1, 0, 7, 4}, {0, 2, 7, 2}, {2, 1, 2, 7}, {6, 1, 0, 6}};
     /* rot30, rot90, scale(2,1), scale(1,3), shear .5, mirror: all moved to (16,12) */
     static const DWORD M[10][4] = {
         {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7}, {0, 0x3f800000, 0xbf800000, 0},
         {0x40000000, 0, 0, 0x3f800000}, {0x3f800000, 0, 0, 0x40400000},
         {0x3f800000, 0, 0x3f000000, 0x3f800000}, {0xbf800000, 0, 0, 0x3f800000},
         {0x40400000, 0, 0, 0x3f800000}, {0x40800000, 0, 0, 0x40000000}, {0x3f000000, 0, 0, 0x40000000}, {0x3f800000, 0x3f800000, 0x3f800000, 0x40000000}};
-    static const DWORD WIDTHS[8][2] = {{0x3f800000, 0}, {0x40400000, 0}, {0x40a00000, 0}, {0, 0}, {0x3f800000, 2}, {0x40400000, 2}, {0x3f19999a, 0}, {0x40000000, 0}};
+    static const DWORD WIDTHS[8][2] = {{0x3f866666, 0}, {0x3f8ccccd, 0}, {0x3fb33333, 0}, {0x3fc00000, 0}, {0x3fcccccd, 0}, {0x3f400000, 0}, {0x3fc00000, 2}, {0x40000000, 2}};
     DWORD k, w, m, n;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
@@ -37,7 +37,7 @@ void entry(void) {
         DWORD st;
         GdipCreatePen1(0xffffffff, (REAL)WIDTHS[w][0], (int)WIDTHS[w][1], &pen);
         GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-        GdipCreateMatrix2(M[k][0], M[k][1], M[k][2], M[k][3], 0x41800000, 0x41400000, &matrix);
+        GdipCreateMatrix2(M[k][0], M[k][1], M[k][2], M[k][3], 0x41820000, 0x4149999a, &matrix);
         GdipSetWorldTransform(g, matrix);
         for (i = 0; i < 1024; i++) pixels[i] = 0;
         st = GdipDrawLineI(g, pen, LINES[n][0], LINES[n][1], LINES[n][2], LINES[n][3]);
