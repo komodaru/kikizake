@@ -363,3 +363,7 @@ GdipGetDpiY@8
   GdipAddPathBezierI@36
   GdipAddPathBeziers@12
   GdipAddPathBeziersI@12
+  GdipAddPathArc@28
+  GdipAddPathPie@28
+  GdipAddPathArcI@28
+  GdipAddPathPieI@28
