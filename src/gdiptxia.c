@@ -107,6 +107,9 @@ static GPOBJ picture(DWORD format) {
     return image;
 }
 
+IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *flags);
+IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, DWORD *size);
+IMPORT DWORD WINAPI GdipGetImagePalette(GPOBJ image, void *palette, int size);
 IMPORT DWORD WINAPI GdipCreateImageAttributes(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDisposeImageAttributes(GPOBJ attributes);
 IMPORT DWORD WINAPI GdipSetImageAttributesColorMatrix(GPOBJ attributes, int type, int enable, const DWORD *matrix, const DWORD *gray, int flags);
@@ -127,6 +130,18 @@ static void one(const char *name, DWORD index, DWORD format, GPOBJ attributes, i
         status = GdipCreateTextureIAI(image, attributes, 0, 0, 5, 3, &brush);
     }
     say(name); say(" "); say_hex(index); say(" "); say_hex(format);
+    if (status == 0) {
+        GPOBJ taken = NULL;
+        DWORD flags = UNSET, size = UNSET, palette[2 + 256], i;
+        GdipGetTextureImage(brush, &taken);
+        say(" f"); say_status(GdipGetImageFlags(taken, &flags)); say_words(&flags, 1);
+        say(" p"); say_status(GdipGetImagePaletteSize(taken, &size)); say_words(&size, 1);
+        if (size != UNSET && size <= sizeof palette && (format & 0x10000u)) {
+            say_status(GdipGetImagePalette(taken, palette, (int)size));
+            for (i = 0; i < 6 && i < size / 4u; i++) say_words(palette + i, 1);
+        }
+        GdipDisposeImage(taken);
+    }
     made(status, brush);
     GdipDisposeImage(image);
 }
