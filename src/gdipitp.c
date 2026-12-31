@@ -33,16 +33,17 @@ void entry(void) {
     int s, k, style, hint, f;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     
-    (void)new_format;
+    GPOBJ typographic = new_format(TRUE, 0);
     open_canvas(0x26200a);
     GdipCreateSolidFill(0xff000000u, &brush);
     for (f = 0; f < 2; f++) for (s = 0; s < 5; s++) {
         GdipCreateFontFamilyFromName(names[f], NULL, &family);
         for (style = 2; style < 3; style++) {
-            REAL at[4] = {0x41200000, 0x41200000, 0, 0}, box[4] = {0, 0, 0, 0};
+            REAL at[4] = {0x41226666, 0x4124cccd, 0, 0}, box[4] = {0, 0, 0, 0};
             GdipCreateFont(family, part(size[s], 0), style, 2, &font);
-            for (k = 0; k < 3; k++) {
-                GdipMeasureString(graphics, text[k], -1, font, at, NULL, box, NULL, NULL);
+            for (k = 0; k < 6; k++) {
+                GPOBJ format = k < 3 ? NULL : typographic;
+                GdipMeasureString(graphics, text[k % 3], -1, font, at, format, box, NULL, NULL);
                 say("m ");
                 say_dec(f);
                 say("_");
@@ -59,7 +60,7 @@ void entry(void) {
                 for (hint = 3; hint <= last_hint(); hint += 2) {
                     blank(0xffffffffu);
                     GdipSetTextRenderingHint(graphics, hint);
-                    GdipDrawString(graphics, text[k], -1, font, at, NULL, brush);
+                    GdipDrawString(graphics, text[k % 3], -1, font, at, format, brush);
                     say("d ");
                     say_dec(f);
                     say("_");
