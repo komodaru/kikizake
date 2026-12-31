@@ -43,8 +43,12 @@ pub(super) enum Signals {
     Ignored,
     /// a handler runs for raise, and prints the mask that it runs under
     Handled(Handled),
-    /// a handler that raises its own signal, and one that raises another
+    /// a handler that raises another signal
     Nested(Handled, i32),
+    /// a handler that puts another handler in its place and raises its own signal
+    Again(Handled),
+    /// the flags that sigaction keeps for SIGCHLD
+    Child,
     /// a blocked signal waits until it is unblocked
     Pending,
     /// SA_RESETHAND: the second raise has the default action
@@ -57,12 +61,9 @@ pub(super) enum Signals {
     Fault(Fault, i32),
     /// a handler of a fault that puts the default action back and returns
     FaultReturns,
-    /// a fault while its signal is blocked
-    FaultBlocked,
-    /// a fault while its signal is ignored
-    FaultIgnored,
-    /// a thread inherits the mask of the thread that made it, and has its own from then
-    ThreadMask,
+    /// a thread inherits the mask of the thread that made it, and blocks more with
+    /// pthread_sigmask (`true`) or sigprocmask
+    ThreadMask(bool),
 }
 
 impl Code {
@@ -142,11 +143,15 @@ impl Code {
 
     /// sigprocmask(how, &set, &[rsp+36]), and print what it gives and the old mask
     fn mask(&mut self, how: u8, set: u32) {
+        self.masked(Function::Sigprocmask, how, set);
+    }
+
+    fn masked(&mut self, function: Function, how: u8, set: u32) {
         self.put(&[0xC7, 0x44, 0x24, 0x20]); // mov dword [rsp+32], set
         self.put(&set.to_le_bytes());
         self.edi(how);
         self.put(&[0x48, 0x8D, 0x74, 0x24, 0x20, 0x48, 0x8D, 0x54, 0x24, 0x24]); // lea rsi, [rsp+32]; lea rdx, [rsp+36]
-        self.call(Function::Sigprocmask);
+        self.call(function);
         self.shown_with_errno();
         self.put(&[0x8B, 0x74, 0x24, 0x24]); // mov esi, [rsp+36]
         self.show(b"o%x;");
@@ -232,6 +237,9 @@ fn informed(code: &mut Code) -> usize {
         body.put(&[0x49, 0x8B, 0x74, 0x24, 0x18]); // mov rsi, [r12+24]
         body.put(&[0x48, 0x85, 0xF6, 0x40, 0x0F, 0x95, 0xC6, 0x40, 0x0F, 0xB6, 0xF6]); // test rsi, rsi; setne sil; movzx esi, sil
         body.show(b"a%d;");
+        body.put(&[0x49, 0x8B, 0x45, 0x30, 0x49, 0x8B, 0x74, 0x24, 0x18, 0x48, 0x2B, 0xB0, 0x90, 0, 0, 0]); // mov rax, [r13+48]; mov rsi, [r12+24]; sub rsi, [rax+144]
+        body.show(b"d%ld;");
+        body.put(&[0x41, 0xC7, 0x45, 0x04, 4, 0, 0, 0]); // mov dword [r13+4], 4
         body.put(&GIVEN_END);
     })
 }
@@ -258,6 +266,7 @@ fn mending(code: &mut Code, past: u8, compare_rcx: bool) -> usize {
         body.put(&[0x48, 0x83, 0x80, 0x90, 0, 0, 0, past]); // add qword [rax+144], past
         body.put(&[0x48, 0xC7, 0x40, 0x10, 77, 0, 0, 0]); // mov qword [rax+16], 77
         body.put(&[0x66, 0x0F, 0xEF, 0xC0]); // pxor xmm0, xmm0
+        body.show_mask();
         body.put(&GIVEN_END);
     })
 }
@@ -415,28 +424,38 @@ impl Code {
                 faulting(self, Fault::Read(16));
                 self.show(b"n;");
             }
-            Signals::FaultBlocked => {
+            Signals::Again(how) => {
+                let second = printing(self);
+                let first = routine(self, |body| {
+                    body.put(&[0x53, 0x89, 0xFB, 0x89, 0xFE]); // push rbx; mov ebx, edi; mov esi, edi
+                    body.show(b"(%d;");
+                    body.put(&[0x89, 0xDF]); // mov edi, ebx
+                    address(body, 0x35, second); // lea rsi, [the second handler]
+                    body.call(Function::Signal);
+                    body.put(&[0x89, 0xDF]); // mov edi, ebx
+                    body.call(Function::Raise);
+                    body.shown_with_errno();
+                    body.put(&[0x89, 0xDE]); // mov esi, ebx
+                    body.show(b")%d;");
+                    body.put(&[0x5B, 0xC3]); // pop rbx; ret
+                });
+                self.action(first, how);
+                self.set(30);
+                self.raise_shown(30);
+                self.show_mask();
+            }
+            Signals::Child => {
                 let handler = printing(self);
-                self.action(handler, Handled { mask: 0, flags: 0 });
-                self.set(11);
-                self.set(10);
-                self.mask(1, 1 << 9 | 1 << 10);
-                self.flush();
-                faulting(self, Fault::Read(16));
-                self.show(b"n;");
-            }
-            Signals::FaultIgnored => {
-                self.plain(8, 1);
+                self.action(handler, Handled { mask: 0, flags: 0x7F });
+                self.set(20);
                 self.shown_with_errno();
-                self.flush();
-                faulting(self, Fault::Divide);
-                self.show(b"n;");
+                self.read_back(20);
             }
-            Signals::ThreadMask => {
+            Signals::ThreadMask(own) => {
                 let start = routine(self, |body| {
                     body.put(&[0x48, 0x81, 0xEC, 0x38, 0, 0, 0]); // sub rsp, 56
                     body.show_mask();
-                    body.mask(1, 4);
+                    body.masked(if own { Function::PthreadSigmask } else { Function::Sigprocmask }, 1, 4);
                     body.show_mask();
                     body.put(&[0x31, 0xC0, 0x48, 0x81, 0xC4, 0x38, 0, 0, 0, 0xC3]); // xor eax, eax; add rsp, 56; ret
                 });
@@ -476,6 +495,11 @@ impl Code {
         };
         let handler = routine(self, |body| {
             given(body);
+            // where the frame lies: from the start of the region that uc_stack names to RSP,
+            // the siginfo, the context and the machine context, and the size of the region
+            body.put(&[0x48, 0x89, 0xE6, 0x49, 0x2B, 0x75, 0x08, 0x4C, 0x89, 0xE2, 0x49, 0x2B, 0x55, 0x08]); // mov rsi, rsp; sub rsi, [r13+8]; mov rdx, r12; sub rdx, [r13+8]
+            body.put(&[0x4C, 0x89, 0xE9, 0x49, 0x2B, 0x4D, 0x08, 0x4D, 0x8B, 0x45, 0x30, 0x4D, 0x2B, 0x45, 0x08]); // mov rcx, r13; sub rcx, [r13+8]; mov r8, [r13+48]; sub r8, [r13+8]
+            body.show(b"y%lx,%lx,%lx,%lx;");
             body.put(&[0x48, 0x81, 0xEC, 0x80, 0, 0, 0]); // sub rsp, 128
             body.put(&[0x41, 0x8B, 0x75, 0x00, 0x41, 0x8B, 0x55, 0x18, 0x49, 0x8B, 0x4D, 0x10]); // mov esi, [r13]; mov edx, [r13+24]; mov rcx, [r13+16]
             body.show(b"u%d,%d,%lx;");
@@ -483,6 +507,10 @@ impl Code {
             body.put(&[0x48, 0x89, 0xE0, 0x49, 0x2B, 0x45, 0x08, 0x31, 0xF6]); // mov rax, rsp; sub rax, [r13+8]; xor esi, esi
             body.put(&[0x49, 0x3B, 0x45, 0x10, 0x40, 0x0F, 0x92, 0xC6]); // cmp rax, [r13+16]; setb sil
             body.show(b"in%d;");
+            // the region that uc_stack names, from the region that was set, which the entry's
+            // RSP lies 8 past a multiple of 16 in
+            body.put(&[0x48, 0x89, 0xE6, 0x48, 0x83, 0xE6, 0x0F]); // mov rsi, rsp; and rsi, 15
+            body.show(b"z%lx;");
             query(body, 16);
             // sigaltstack of a new one while on it
             body.put(&[0x49, 0x8B, 0x45, 0x08, 0x48, 0x89, 0x04, 0x24]); // mov rax, [r13+8]; mov [rsp], rax
@@ -508,6 +536,9 @@ impl Code {
         self.raise_shown(30);
         query(self, 80);
         set(self, 0, 4);
+        query(self, 80);
+        self.raise_shown(30);
+        set(self, 0x10000, 4);
         query(self, 80);
         self.raise_shown(30);
     }

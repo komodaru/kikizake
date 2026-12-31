@@ -119,6 +119,7 @@ enum Function {
     Sigaltstack,
     Kill,
     Signal,
+    PthreadSigmask,
     Write,
     Error,
     Close,
@@ -288,7 +289,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 172] = [
+const FUNCTIONS: [(Function, &str); 173] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -351,6 +352,7 @@ const FUNCTIONS: [(Function, &str); 172] = [
     (Function::Sigaltstack, "_sigaltstack"),
     (Function::Kill, "_kill"),
     (Function::Signal, "_signal"),
+    (Function::PthreadSigmask, "_pthread_sigmask"),
     (Function::Fmod, "_fmod"),
     (Function::Remainder, "_remainder"),
     (Function::Frexp, "_frexp"),
@@ -463,9 +465,9 @@ const FUNCTIONS: [(Function, &str); 172] = [
     (Function::MutexUnlock, "_pthread_mutex_unlock"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 172;
-const MISSING_SLOT: u32 = 173;
-const SLOT_COUNT: usize = 174;
+const TEXT_SLOT: u32 = 173;
+const MISSING_SLOT: u32 = 174;
+const SLOT_COUNT: usize = 175;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1084,7 +1086,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 610] = [
+static CASES: [(&str, &[Step]); 611] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1676,7 +1678,8 @@ static CASES: [(&str, &[Step]); 610] = [
     ("signal_handled", &[Step::Signals(Signals::Handled(Handled { mask: 0, flags: 0 }), "")]),
     ("signal_handled_masked", &[Step::Signals(Signals::Handled(Handled { mask: 1 << 30, flags: 0 }), "")]),
     ("signal_handled_nodefer", &[Step::Signals(Signals::Handled(Handled { mask: 1 << 30, flags: 0x10 }), "")]),
-    ("signal_nested_self", &[Step::Signals(Signals::Nested(Handled { mask: 0, flags: 0 }, 30), "")]),
+    ("signal_again", &[Step::Signals(Signals::Again(Handled { mask: 0, flags: 0 }), "")]),
+    ("signal_again_nodefer", &[Step::Signals(Signals::Again(Handled { mask: 0, flags: 0x10 }), "")]),
     ("signal_nested_other", &[Step::Signals(Signals::Nested(Handled { mask: 0, flags: 0 }, 31), "")]),
     ("signal_nested_held", &[Step::Signals(Signals::Nested(Handled { mask: 1 << 30, flags: 0 }, 31), "")]),
     ("signal_pending", &[Step::Signals(Signals::Pending, "")]),
@@ -1691,9 +1694,9 @@ static CASES: [(&str, &[Step]); 610] = [
     ("fault_undefined", &[Step::Signals(Signals::Fault(Fault::Undefined, 4), "")]),
     ("fault_breakpoint", &[Step::Signals(Signals::Fault(Fault::Breakpoint, 5), "")]),
     ("fault_returns", &[Step::Signals(Signals::FaultReturns, "")]),
-    ("fault_blocked", &[Step::Signals(Signals::FaultBlocked, "")]),
-    ("fault_ignored", &[Step::Signals(Signals::FaultIgnored, "")]),
-    ("signal_threads", &[Step::Signals(Signals::ThreadMask, "")]),
+    ("signal_threads", &[Step::Signals(Signals::ThreadMask(true), "")]),
+    ("signal_threads_process", &[Step::Signals(Signals::ThreadMask(false), "")]),
+    ("signal_child", &[Step::Signals(Signals::Child, "")]),
     ("signal_values", &[Step::Calls(&[Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(9), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(17), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(32), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(31), Arg::Int(1)], Show::Value)], "")]),
 ];
 
