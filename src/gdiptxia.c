@@ -133,6 +133,7 @@ static void one(const char *name, DWORD index, DWORD format, GPOBJ attributes, i
     if (status == 0) {
         GPOBJ taken = NULL;
         DWORD flags = UNSET, size = UNSET, palette[2 + 256], i;
+        for (i = 0; i < 2 + 256; i++) palette[i] = UNSET;
         GdipGetTextureImage(brush, &taken);
         say(" f"); say_status(GdipGetImageFlags(taken, &flags)); say_words(&flags, 1);
         say(" p"); say_status(GdipGetImagePaletteSize(taken, &size)); say_words(&size, 1);
