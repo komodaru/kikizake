@@ -1,0 +1,40 @@
+/* 密度と Exif の解像度を持つ JPEG を読んだ絵の、解像度・大きさ・旗と、大きさを省いた描画を測るゲスト。 */
+#include "gdiplus.h"
+#include "gdipexif.h"
+IMPORT DWORD WINAPI GdipCreateBitmapFromStream(void *stream, GPOBJ *image);
+IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, REAL *value);
+IMPORT DWORD WINAPI GdipGetImageVerticalResolution(GPOBJ image, REAL *value);
+IMPORT DWORD WINAPI GdipGetImageDimension(GPOBJ image, REAL *w, REAL *h);
+IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *value);
+IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
+IMPORT void *WINAPI SHCreateMemStream(const void *data, DWORD size);
+static DWORD bits(REAL f) { union { REAL f; DWORD d; } u; u.f = f; return u.d; }
+void entry(void) {
+    DWORD token, k;
+    out = GetStdHandle(STD_OUTPUT_HANDLE);
+    token = gp_start();
+    for (k = 0; k < sizeof jpegs / sizeof jpegs[0]; k++) {
+        GPOBJ image = NULL;
+        void *stream = SHCreateMemStream(jpegs[k].data, jpegs[k].size);
+        REAL h = 0, v = 0, w = 0, t = 0;
+        DWORD flags = 0, s = GdipCreateBitmapFromStream(stream, &image);
+        say(jpegs[k].name);
+        say(" load=");
+        say_dec(s);
+        if (s == 0) {
+            GdipGetImageHorizontalResolution(image, &h);
+            GdipGetImageVerticalResolution(image, &v);
+            GdipGetImageDimension(image, &w, &t);
+            GdipGetImageFlags(image, &flags);
+            say(" res="); say_hex(bits(h)); say(" "); say_hex(bits(v));
+            say(" dim="); say_hex(bits(w)); say(" "); say_hex(bits(t));
+            say(" flags="); say_hex(flags);
+            GdipDisposeImage(image);
+        }
+        end_line();
+        gp_flush();
+    }
+    GdiplusShutdown(token);
+    gp_flush();
+    ExitProcess(42);
+}
