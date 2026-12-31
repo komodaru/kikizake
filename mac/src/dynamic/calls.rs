@@ -31,6 +31,15 @@ pub(super) enum Action {
     Poke(u8, u8),
     /// print the byte at the kept address
     Peek(u8),
+    /// print errno
+    Errno,
+    /// print the `int` at the kept address
+    Int(u8),
+    /// print whether the word at the kept address is what `main` was given: 12 for argc, 13 for
+    /// argv, 14 for envp
+    Given(u8, u8),
+    /// print whether RSP is below the first kept address and no further from it than the second
+    Within(u8, u8),
 }
 
 /// The places of the results, then the scratch area.
@@ -111,6 +120,22 @@ impl Code {
                 }
                 Action::Poke(place, value) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
+                }
+                Action::Errno => errno(self),
+                Action::Int(place) => {
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x8B, 0x30]); // mov rax, [..]; mov esi, [rax]
+                    self.show(b"%d;");
+                }
+                Action::Given(place, register) => {
+                    // mov rax, [..]; xor ecx, ecx; cmp [rax], r12..r14; sete cl; mov esi, ecx
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x31, 0xC9, 0x4C, 0x39, 0x20 | (register.saturating_sub(8)) << 3, 0x0F, 0x94, 0xC1, 0x89, 0xCE]);
+                    self.show(b"%d;");
+                }
+                Action::Within(top, size) => {
+                    // mov rax, [top]; sub rax, rsp; xor ecx, ecx; cmp rax, [size]; setbe cl; mov esi, ecx
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, top.saturating_mul(8), 0x48, 0x29, 0xE0, 0x31, 0xC9]);
+                    self.put(&[0x48, 0x3B, 0x44, 0x24, size.saturating_mul(8), 0x0F, 0x96, 0xC1, 0x89, 0xCE]);
+                    self.show(b"%d;");
                 }
                 Action::Peek(place) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x0F, 0xB6, 0x30]); // mov rax, [..]; movzx esi, byte [rax]
