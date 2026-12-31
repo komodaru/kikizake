@@ -136,6 +136,43 @@ fn d3d9_format_layouts_keep_their_channel_order() {
 }
 
 #[test]
+fn d3d7_render_state_defaults_follow_measured_table() {
+    use kikizake::model::d3d7::{rs_default, Ver};
+    const TABLE: &str = include_str!("../src/model/d3d7.txt");
+    for ver in Ver::ALL {
+        for state in (-2..=258).chain([i64::MIN, i64::MAX]) {
+            let key = format!("rs {} {state} ", ver.number());
+            let expected = TABLE.lines().find_map(|line| line.strip_prefix(&key))
+                .and_then(|value| value.strip_prefix("= "))
+                .and_then(|hex| u32::from_str_radix(hex, 16).ok());
+            assert_eq!(rs_default(ver, state), expected, "{ver:?} {state}");
+        }
+    }
+    assert_eq!([Ver::V2, Ver::V3, Ver::V7].into_iter()
+        .flat_map(|ver| (0..=255).map(move |state| rs_default(ver, state)))
+        .flatten().count(), 715);
+
+    // Resetting or re-creating the device must not retain an overridden state,
+    // and a depth buffer supplies its own ZENABLE independently of the table.
+    let input = "case rs-lookup\n\
+        d3d 7\n\
+        d3ddev rgb 565 2 1\n\
+        d3drs get 7\n\
+        d3drs get 22\n\
+        d3drs get 1\n\
+        d3drs set 22 1\n\
+        d3drs get 22\n\
+        d3drs set 1 7\n\
+        d3ddev rgb 565 2 1 z16\n\
+        d3drs get 7\n\
+        d3drs get 22\n\
+        end\n";
+    let cases = case::checked_cases(input).unwrap();
+    let report = model::ModelContext::recorded(32, "").evaluate(|| model::run("rs-lookup", &cases));
+    assert_eq!(report, "kikizake rs-lookup\ncase rs-lookup\nd3d ok\nd3ddev ok\nrs 7 = 00000000\nrs 22 = 00000003\nrs 1 hr 80070057\nrs 22 = 00000001\nrs set 1 hr 80070057\nd3ddev ok\nrs 7 = 00000001\nrs 22 = 00000003\ndone\n");
+}
+
+#[test]
 fn case_files_are_what_the_generators_make() {
     for s in generators::SUITES {
         let f = std::fs::read_to_string(root().join(format!("cases/{s}.txt"))).unwrap();

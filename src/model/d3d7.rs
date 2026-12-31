@@ -463,12 +463,196 @@ fn colors(s: &str) -> Res<[u32; 3]> {
     }
 }
 
-/// a render state's default (None: GetRenderState fails with E_INVALIDARG)
-pub fn rs_default(ver: Ver, st: i64) -> Option<u32> {
+// Only the included measured table is authoritative. Build the dense lookup at
+// compile time. A missing value still records the first matching row,
+// including an error or malformed value.
+#[derive(Clone, Copy)]
+enum RsEntry {
+    Unseen,
+    Missing,
+    Value(u32),
+}
+
+type RsRow = [RsEntry; 256];
+
+struct RsDefaults {
+    v1: RsRow,
+    v2: RsRow,
+    v3: RsRow,
+    v7: RsRow,
+    // An unexpected key outside the dense domain must retain the original
+    // lookup semantics, not silently turn a future measured state into an error.
+    extended: bool,
+}
+
+const fn table_line(text: &[u8]) -> (&[u8], &[u8]) {
+    let mut n = 0usize;
+    let mut remaining = text;
+    while let Some((&byte, tail)) = remaining.split_first() {
+        if byte == b'\n' {
+            let (line, _) = text.split_at(n);
+            let line = match line {
+                [head @ .., b'\r'] => head,
+                _ => line,
+            };
+            return (line, tail);
+        }
+        n = n.wrapping_add(1);
+        remaining = tail;
+    }
+    (text, &[])
+}
+
+// The old format! key is canonical decimal followed by exactly one space.
+// Other spellings cannot match a dense lookup key.
+const fn table_state(text: &[u8]) -> Option<(u8, &[u8])> {
+    let Some((&first, mut remaining)) = text.split_first() else { return None };
+    if first == b'0' {
+        return match remaining {
+            [b' ', tail @ ..] => Some((0, tail)),
+            _ => None,
+        };
+    }
+    if !first.is_ascii_digit() {
+        return None;
+    }
+    let mut state = first.wrapping_sub(b'0');
+    while let Some((&byte, tail)) = remaining.split_first() {
+        if byte == b' ' {
+            return Some((state, tail));
+        }
+        if !byte.is_ascii_digit() {
+            return None;
+        }
+        let Some(multiple) = state.checked_mul(10) else { return None };
+        let Some(value) = multiple.checked_add(byte.wrapping_sub(b'0')) else { return None };
+        state = value;
+        remaining = tail;
+    }
+    None
+}
+
+// u32::from_str_radix accepts an optional leading plus, either hex case,
+// and leading zeros, but no whitespace, minus, empty value or overflow.
+const fn table_hex(mut text: &[u8]) -> Option<u32> {
+    if let [b'+', tail @ ..] = text {
+        text = tail;
+    }
+    if text.is_empty() {
+        return None;
+    }
+    let mut value = 0u32;
+    while let Some((&byte, tail)) = text.split_first() {
+        let digit = match byte {
+            b'0'..=b'9' => byte.wrapping_sub(b'0'),
+            b'a'..=b'f' => byte.wrapping_sub(b'a').wrapping_add(10),
+            b'A'..=b'F' => byte.wrapping_sub(b'A').wrapping_add(10),
+            _ => return None,
+        };
+        let Some(multiple) = value.checked_mul(16) else { return None };
+        let Some(next) = multiple.checked_add(u32::from_le_bytes([digit, 0, 0, 0])) else { return None };
+        value = next;
+        text = tail;
+    }
+    Some(value)
+}
+
+const fn compile_rs_defaults(mut text: &[u8]) -> RsDefaults {
+    let mut result = RsDefaults {
+        v1: [RsEntry::Unseen; 256], v2: [RsEntry::Unseen; 256],
+        v3: [RsEntry::Unseen; 256], v7: [RsEntry::Unseen; 256],
+        extended: false,
+    };
+    while !text.is_empty() {
+        let (line, tail) = table_line(text);
+        text = tail;
+        let (row, value) = match line {
+            [b'r', b's', b' ', b'1', b' ', tail @ ..] => (&mut result.v1, tail),
+            [b'r', b's', b' ', b'2', b' ', tail @ ..] => (&mut result.v2, tail),
+            [b'r', b's', b' ', b'3', b' ', tail @ ..] => (&mut result.v3, tail),
+            [b'r', b's', b' ', b'7', b' ', tail @ ..] => (&mut result.v7, tail),
+            _ => continue,
+        };
+        let Some((state, value)) = table_state(value) else {
+            result.extended = true;
+            continue;
+        };
+        let mut index = [0; std::mem::size_of::<usize>()];
+        let [low, ..] = &mut index;
+        *low = state;
+        let (_, tail) = row.split_at_mut(usize::from_le_bytes(index));
+        let Some(slot) = tail.first_mut() else { continue };
+        if matches!(slot, RsEntry::Unseen) {
+            let parsed = match value {
+                [b'=', b' ', hex @ ..] => table_hex(hex),
+                _ => None,
+            };
+            *slot = match parsed {
+                Some(value) => RsEntry::Value(value),
+                None => RsEntry::Missing,
+            };
+        }
+    }
+    result
+}
+
+static RS_DEFAULTS: RsDefaults = compile_rs_defaults(TABLES.as_bytes());
+
+fn rs_default_from(defaults: &RsDefaults, source: &str, ver: Ver, st: i64) -> Option<u32> {
+    let row = match ver {
+        Ver::V1 => &defaults.v1,
+        Ver::V2 => &defaults.v2,
+        Ver::V3 => &defaults.v3,
+        Ver::V7 => &defaults.v7,
+    };
+    if let Ok(index) = usize::try_from(st)
+        && let Some(value) = row.get(index)
+    {
+        return match value {
+            RsEntry::Value(value) => Some(*value),
+            RsEntry::Unseen | RsEntry::Missing => None,
+        };
+    }
+    if !defaults.extended {
+        return None;
+    }
+    // Only for a future table with keys outside the dense domain; the current
+    // measured table has none. Keep the old exact signed-key lookup here.
     let key = format!("rs {} {st} ", ver.number());
-    let l = TABLES.lines().find(|l| l.starts_with(&key))?;
+    let l = source.lines().find(|l| l.starts_with(&key))?;
     let v = &l[key.len()..];
     v.strip_prefix("= ").and_then(|h| u32::from_str_radix(h, 16).ok())
+}
+
+/// a render state's default (None: GetRenderState fails with E_INVALIDARG)
+pub fn rs_default(ver: Ver, st: i64) -> Option<u32> {
+    rs_default_from(&RS_DEFAULTS, TABLES, ver, st)
+}
+
+#[cfg(test)]
+#[test]
+fn compiled_rs_defaults_keep_first_match_and_malformed_values() {
+    // The first row wins even if it was an hr or an invalid value. Noncanonical
+    // spellings do not match a formatted key, and extended signed keys keep the
+    // exact old behavior instead of being truncated or aliased.
+    const SOURCE: &str = "rs 2 5 hr 80070057\nrs 2 5 = 00000001\n\
+        rs 2 6 = xyz\nrs 2 6 = 00000002\nrs 2 7 = +AB\r\nrs 2 8 = 100000000\n\
+        rs 2 9 = -1\nrs 2 10 = \nrs 2 11 = 00000000000000000000000000fF\n\
+        rs 2 12 = 01 \nrs 2 01 = ffffffff\nrs 2 +2 = 01\nrs 2 3 = 01\n\
+        rs 2 -1 = 12345678\nrs 2 256 = 87654321\nrs 7 255 = 42\n\
+        rs 1 20 = 00000021\nrs 3 4 = ff\r";
+    static ACTUAL: RsDefaults = compile_rs_defaults(SOURCE.as_bytes());
+    for ver in Ver::ALL {
+        for state in (-2..=258).chain([i64::MIN, i64::MAX]) {
+            let key = format!("rs {} {state} ", ver.number());
+            let expected = SOURCE.lines().find_map(|line| line.strip_prefix(&key))
+                .and_then(|value| value.strip_prefix("= "))
+                .and_then(|hex| u32::from_str_radix(hex, 16).ok());
+            assert_eq!(rs_default_from(&ACTUAL, SOURCE, ver, state), expected, "{ver:?} {state}");
+        }
+    }
+    assert!(ACTUAL.extended);
+    assert!(!RS_DEFAULTS.extended);
 }
 
 /// ARGB to a software target's pixel: MEASURED (clear golden, d3d7dev color-*: every value of
