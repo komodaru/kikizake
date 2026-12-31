@@ -25,7 +25,7 @@ static void open_canvas(DWORD format){GdipCreateBitmapFromScan0(W,H,W*4,format,(
 /* 測る描き方の最後の番号。 */
 static int last_hint(void) { return 5; }
 void entry(void) {
-    static const U16 *const names[] = {u"Verdana", u"MS PGothic"};
+    static const U16 *const names[] = {u"MS PGothic", u"MS PGothic"};
     static const U16 *const text[] = {u"A", u"\u6f22", u"Wg"};
     static const int size[] = {12, 16, 24, 32, 48};
     GPOBJ family, font;
