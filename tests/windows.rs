@@ -661,8 +661,86 @@ fn check_target_rectangle_boundaries(arch: u32, recorded: &case::Output, modeled
     }
 }
 
+// Wall-clock attribution only. Each timer spans a whole suite/architecture phase;
+// no per-case timing, test selection, or assertion changes.
+#[derive(Default)]
+struct PhaseTime {
+    total: std::time::Duration,
+    slowest: Option<(&'static str, u32, std::time::Duration)>,
+}
+
+impl PhaseTime {
+    fn record(&mut self, suite: &'static str, arch: u32, start: std::time::Instant) {
+        let elapsed = start.elapsed();
+        self.total += elapsed;
+        if self.slowest.is_none_or(|(_, _, previous)| elapsed > previous) {
+            self.slowest = Some((suite, arch, elapsed));
+        }
+    }
+}
+
+struct WindowsTestTime {
+    name: &'static str,
+    start: std::time::Instant,
+    evaluation: PhaseTime,
+    output_parse: PhaseTime,
+    extra_checks: PhaseTime,
+    gaps_compare: PhaseTime,
+    attempted: usize,
+    completed: usize,
+    passed: bool,
+}
+
+impl WindowsTestTime {
+    fn new(name: &'static str) -> Self {
+        Self {
+            name,
+            start: std::time::Instant::now(),
+            evaluation: PhaseTime::default(),
+            output_parse: PhaseTime::default(),
+            extra_checks: PhaseTime::default(),
+            gaps_compare: PhaseTime::default(),
+            attempted: 0,
+            completed: 0,
+            passed: false,
+        }
+    }
+}
+
+impl Drop for WindowsTestTime {
+    fn drop(&mut self) {
+        use std::io::Write;
+        let total = self.start.elapsed();
+        let phases = [
+            ("evaluation", &self.evaluation),
+            ("output_parse", &self.output_parse),
+            ("extra_checks", &self.extra_checks),
+            ("gaps_compare", &self.gaps_compare),
+        ];
+        let accounted = phases.iter().map(|(_, phase)| phase.total).sum::<std::time::Duration>();
+        // Remaining wall time includes generation/input parsing, I/O, logging,
+        // allocations/drops outside the measured phases, and partial phases on panic.
+        let other = total.saturating_sub(accounted);
+        let mut stderr = std::io::stderr().lock();
+        // Evidence only, including while unwinding: never fail a test because logging failed.
+        let _ = writeln!(stderr,
+            "windows_timing test={} total_us={} evaluation_us={} output_parse_us={} extra_checks_us={} gaps_compare_us={} other_us={} attempted={} completed={} passed={}",
+            self.name, total.as_micros(), self.evaluation.total.as_micros(),
+            self.output_parse.total.as_micros(), self.extra_checks.total.as_micros(),
+            self.gaps_compare.total.as_micros(), other.as_micros(),
+            self.attempted, self.completed, u8::from(self.passed));
+        for (name, phase) in phases {
+            if let Some((suite, arch, elapsed)) = phase.slowest {
+                let _ = writeln!(stderr, "windows_timing_peak test={} phase={name} suite={suite} arch={arch} us={}",
+                    self.name, elapsed.as_micros());
+            }
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
+    let mut timing = WindowsTestTime::new("models_match_windows");
     let mut bad = Vec::new();
     let mut gaps = case_reach::Gaps::default();
     // (KIKIZAKE_SUITES=a,b: only those, as cargo mutants of one model wants)
@@ -682,6 +760,7 @@ fn models_match_windows() {
         let input = generators::suite(s).unwrap();
         let cases = case::parse_cases(&input);
         for arch in generators::architectures(&input) {
+            timing.attempted += 1;
             let reference = dir.join(format!("{s}-{arch}"));
             let (g, status) = match (std::fs::read_to_string(reference.join("stdout.txt")), std::fs::read_to_string(reference.join("exit"))) {
                 (Ok(g), Ok(e)) => match e.trim().parse::<i64>() {
@@ -696,10 +775,15 @@ fn models_match_windows() {
                     continue;
                 }
             };
+            let phase = std::time::Instant::now();
             let want = model::ModelContext::recorded(arch, &g).evaluate(|| model::run(s, &cases));
+            timing.evaluation.record(s, arch, phase);
             // (every suite is compared to the end: a stop here would hide the differences after it)
+            let phase = std::time::Instant::now();
             let mut modeled = case::parse_output(&want);
             let recorded = case::parse_output(&g);
+            timing.output_parse.record(s, arch, phase);
+            let phase = std::time::Instant::now();
             if alternate_spill_exit(s, arch, status, &modeled, &recorded) {
                 modeled.done = recorded.done;
             }
@@ -1600,15 +1684,20 @@ fn models_match_windows() {
                     assert_eq!(modeled, Some(reference), "{s}-{arch} {name}");
                 }
             }
+            timing.extra_checks.record(s, arch, phase);
+            let phase = std::time::Instant::now();
             gaps.record(s, arch, &modeled);
             let r = compare::compare(&modeled, &recorded);
+            timing.gaps_compare.record(s, arch, phase);
             eprintln!("kikizake_{s}-{arch}: {} cases, {} as Windows, {} unmodeled, {} differ", r.cases, r.same, r.unmodeled, r.differ.len());
             bad.extend(r.differ.iter().map(|d| format!("{s}-{arch} {d}")));
+            timing.completed += 1;
         }
     }
     model::set_arch(32);
     bad.extend(gaps.check(&selected, only.is_none()));
     assert!(bad.is_empty(), "the model differs from Windows:\n{}", bad.join("\n"));
+    timing.passed = true;
 }
 
 /// the D3D9 defaults table (from the documentation) against an independent Windows run, masu's
@@ -1843,6 +1932,7 @@ fn wic_matches_the_wicconv_probe() {
 /// the executor reads
 #[test]
 fn no_generated_line_is_bad() {
+    let mut timing = WindowsTestTime::new("no_generated_line_is_bad");
     let only = std::env::var("KIKIZAKE_SUITES").ok();
     let mut bad = Vec::new();
     for s in generators::SUITES {
@@ -1852,11 +1942,16 @@ fn no_generated_line_is_bad() {
         let text = generators::suite(s).unwrap();
         let cases = case::checked_cases(&text).unwrap_or_else(|e| panic!("{s}: {e}"));
         for arch in generators::architectures(&text) {
+            timing.attempted += 1;
+            let phase = std::time::Instant::now();
             let invalid = model::ModelContext::recorded(arch, "").evaluate(|| model::invalid_report_cases(&cases));
+            timing.evaluation.record(s, arch, phase);
             bad.extend(invalid.into_iter().map(|name| format!("{s}-{arch} {name}")));
+            timing.completed += 1;
         }
     }
     assert!(bad.is_empty(), "cases a model calls bad lines:\n{}", bad.join("\n"));
+    timing.passed = true;
 }
 
 /// a cell GDI's inverse color table never fills answers whatever that memory held, once the
