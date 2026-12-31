@@ -11,6 +11,12 @@ IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 static DWORD pixels[1024];
+static const DWORD EMPTY[4] = {0x40800000, 0x40800000, 0, 0x40800000};
+IMPORT DWORD WINAPI GdipCreateRegionRect(const DWORD *r, GPOBJ *made);
+IMPORT DWORD WINAPI GdipCreateRegion(GPOBJ *made);
+IMPORT DWORD WINAPI GdipSetEmpty(GPOBJ r);
+IMPORT DWORD WINAPI GdipCombineRegionRect(GPOBJ r, const DWORD *rect, int mode);
+IMPORT DWORD WINAPI GdipSetClipRegion(GPOBJ g, GPOBJ r, int mode);
 static GPOBJ g, image;
 IMPORT DWORD WINAPI GdipSetWorldTransform(GPOBJ g, GPOBJ m);
 IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ m);
@@ -57,7 +63,6 @@ IMPORT DWORD WINAPI GdipSetPixelOffsetMode(GPOBJ g, int mode);
 IMPORT DWORD WINAPI GdipFillPath(GPOBJ g, GPOBJ b, GPOBJ p);
 IMPORT DWORD WINAPI GdipSetClipPath(GPOBJ g, GPOBJ p, int mode);
 IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
-IMPORT DWORD WINAPI GdipCreateRegionPath(GPOBJ p, GPOBJ *r);
 IMPORT DWORD WINAPI GdipFillRegion(GPOBJ g, GPOBJ b, GPOBJ r);
 IMPORT DWORD WINAPI GdipDeleteRegion(GPOBJ r);
 IMPORT DWORD WINAPI GdipDrawCurve(GPOBJ g, GPOBJ p, const DWORD *pts, int n);
@@ -84,39 +89,44 @@ void entry(void) {
     static const DWORD ALL[4] = {0xc2c80000, 0xc2c80000, 0x43480000, 0x43480000};
     static const DWORD R[4] = {0x40c00000, 0x40a00000, 0x41800000, 0x41700000};
     DWORD k, m, shape, mode, t;
-    GPOBJ brush = 0, matrix = 0, path = 0;
+    GPOBJ brush = 0, matrix = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     for (k = 0; k < 16; k++) for (m = 0; m < 3; m++) for (shape = 0; shape < 5; shape++) {
         DWORD st, st2, b[4];
+        GPOBJ region = 0;
         mode = (k + shape) % 6;
         t = k & 1;
         GdipCreateSolidFill(0xffffffff, &brush);
         GdipCreateMatrix2(S[m][0], S[m][1], S[m][2], S[m][3], S[m][4], S[m][5], &matrix);
         GdipSetWorldTransform(g, matrix);
         GdipSetSmoothingMode(g, t ? 4 : 3);
-        GdipCreatePath(shape & 1, &path);
-        if (shape == 0) GdipAddPathRectangle(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else if (shape == 1) GdipAddPathEllipse(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
-        else if (shape == 2) GdipAddPathCurve2(path, &RS[k][0], 4, 0x3f000000);
-        else GdipAddPathPolygon(path, &RS[k][0], shape);
+        if (shape == 0) GdipCreateRegionRect(RS[k], &region);
+        else if (shape == 1) GdipCreateRegion(&region);
+        else if (shape == 2) { GdipCreateRegionRect(RS[k], &region); GdipSetEmpty(region); }
+        else if (shape == 3) { GdipCreateRegionRect(RS[k], &region); GdipCombineRegionRect(region, RS[(k + 5) & 15], 2); }
+        else { GdipCreateRegionRect(EMPTY, &region); }
         GdipSetClipRect(g, R[0], R[1], R[2], R[3], 0);
-        st = GdipSetClipPath(g, path, (int)mode);
+        if (k >= 12) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x3fa00000); }
+        st = GdipSetClipRegion(g, region, (int)mode);
         st2 = GdipGetClipBounds(g, b);
         say("b "); say_hex(k << 12 | m << 8 | shape); say(" "); say_hex(st); say(" "); say_hex(st2);
         if (!st2) { say(" "); say_hex(b[0]); say(" "); say_hex(b[1]); say(" "); say_hex(b[2]); say(" "); say_hex(b[3]); }
         end_line();
+        GdipSetPageScale(g, 0x3f800000);
+        GdipSetPageUnit(g, 2);
+        GdipResetWorldTransform(g);
         st = GdipFillRectangle(g, brush, ALL[0], ALL[1], ALL[2], ALL[3]);
         GdipResetClip(g);
         row(k << 12 | m << 8 | shape, st);
-        GdipDeletePath(path);
+        GdipDeleteRegion(region);
         GdipDeleteBrush(brush);
         GdipDeleteMatrix(matrix);
     }
-    say("n "); say_hex(GdipSetClipPath(g, 0, 0)); say(" "); say_hex(GdipSetClipPath(0, 0, 0));
-    GdipCreatePath(0, &path);
-    say(" "); say_hex(GdipSetClipPath(g, path, 6)); say(" "); say_hex(GdipSetClipPath(g, path, 0)); end_line();
+    say("n "); say_hex(GdipSetClipRegion(g, 0, 0)); say(" "); say_hex(GdipSetClipRegion(0, 0, 0));
+    { GPOBJ region = 0; GdipCreateRegion(&region); say(" "); say_hex(GdipSetClipRegion(g, region, 6)); say(" "); say_hex(GdipSetClipRegion(g, region, 0)); GdipDeleteRegion(region); }
+    end_line();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

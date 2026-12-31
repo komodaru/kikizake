@@ -398,3 +398,6 @@ GdipGetDpiY@8
   GdipFillClosedCurve2@24
   GdipSetClipPath@12
   GdipCreateRegionPath@8
+  GdipSetEmpty@4
+  GdipCombineRegionRect@12
+  GdipSetClipRegion@12
