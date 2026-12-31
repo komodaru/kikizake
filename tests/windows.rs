@@ -31,6 +31,41 @@ fn d3d8_target_report_preserves_hex_bytes_and_rows() {
 }
 
 #[test]
+fn d3d8_textured_blend_uses_each_surfaces_pixel_width() {
+    // A two-byte L8 texture has one-byte texels, while the A8R8G8B8 target
+    // has four-byte pixels. Sample texel 1 (luminance 1), add to pixel 0
+    // with ONE/ONE blending, and leave pixel 1 at the clear color.
+    let input = "case texture-blend\n\
+        device8 swvp\n\
+        d9target 2 1 21\n\
+        d9clear 1 0x10203040 0 0\n\
+        d9tex 0 2 1 50\n\
+        d9texfill 0 ramp\n\
+        d9settex 0 0\n\
+        tss set 0 1 2\n\
+        tss set 0 2 2\n\
+        tss set 0 4 2\n\
+        tss set 0 5 2\n\
+        tss set 0 13 1\n\
+        tss set 0 14 1\n\
+        tss set 0 16 1\n\
+        tss set 0 17 1\n\
+        tss set 1 1 1\n\
+        rs set 7 0\n\
+        rs set 27 1\n\
+        rs set 19 2\n\
+        rs set 20 2\n\
+        rs set 171 1\n\
+        d9fvf 0x144\n\
+        d9draw 1 1 0x0 0x0 0x0 0x3f800000 0xffffffff 0x3f400000 0x3f000000\n\
+        d9rt\n\
+        end\n";
+    let cases = case::checked_cases(input).unwrap();
+    let report = model::ModelContext::recorded(32, "").evaluate(|| model::run("texture-blend", &cases));
+    assert_eq!(report, "kikizake texture-blend\ncase texture-blend\ndevice8 ok\npx rt 2 1 32\n413121ff40302010\ndone\n");
+}
+
+#[test]
 fn case_files_are_what_the_generators_make() {
     for s in generators::SUITES {
         let f = std::fs::read_to_string(root().join(format!("cases/{s}.txt"))).unwrap();
