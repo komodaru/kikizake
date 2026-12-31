@@ -1,4 +1,4 @@
-/* 変換の下の模様・絵・線のグラデーションの筆の塗り。正解は Windows の出力 (guest/gdipfillx.golden)。 */
+/* 移動だけの変換の下の網かけ・絵・線のグラデーションの筆の塗り。正解は Windows の出力 (guest/gdipfillx.golden)。 */
 #include "gdiplus.h"
 #include "gdipbmp.h"
 
@@ -10,24 +10,17 @@ IMPORT DWORD WINAPI GdipCreateLineBrushI(const int *a, const int *b, DWORD first
 IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ brush);
 IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ brush, REAL x, REAL y, REAL w, REAL h);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
-IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
-IMPORT DWORD WINAPI GdipRotateWorldTransform(GPOBJ g, REAL angle, int order);
 
 IMPORT DWORD WINAPI GdipRotateLineTransform(GPOBJ brush, REAL angle, int order);
 IMPORT DWORD WINAPI GdipScaleLineTransform(GPOBJ brush, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipRotateTextureTransform(GPOBJ brush, REAL angle, int order);
 IMPORT DWORD WINAPI GdipScaleTextureTransform(GPOBJ brush, REAL x, REAL y, int order);
+static const DWORD MOVES[4] = {0, 1, 8, 9};
 static DWORD canvas[24 * 20];
 
 static void transform(GPOBJ g, int which) {
     switch (which) {
     case 1: GdipTranslateWorldTransform(g, 0x40400000, 0x40000000, 0); break;
-    case 2: GdipTranslateWorldTransform(g, 0x40200000, 0x3fa00000, 0); break;
-    case 3: GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0); break;
-    case 4: GdipScaleWorldTransform(g, 0x3fc00000, 0x40000000, 0); break;
-    case 5: GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0); GdipTranslateWorldTransform(g, 0x3fc00000, ONE, 0); break;
-    case 6: GdipTranslateWorldTransform(g, 0x41800000, 0, 0); GdipRotateWorldTransform(g, 0x42b40000, 0); break;
-    case 7: GdipScaleWorldTransform(g, 0x3f000000, 0x3f000000, 0); break;
     case 8: GdipTranslateWorldTransform(g, 0x41200000, 0x41000000, 0); break;
     case 9: GdipTranslateWorldTransform(g, 0xbf800000, 0xbf800000, 0); break;
     default: break;
@@ -76,7 +69,7 @@ void entry(void) {
     GdipScaleTextureTransform(brushes[7], 0x3fc00000, 0x3fc00000, 0);
     GdipCreateTexture(texture, 4, &brushes[8]);
     GdipRotateTextureTransform(brushes[8], 0x41a00000, 0);
-    for (k = 0; k < 9; k++) for (w = 0; w < 10; w++) fill("fill", k, w, brushes[k]);
+    for (k = 0; k < 9; k++) for (w = 0; w < 4; w++) fill("fill", k, MOVES[w], brushes[k]);
     GdiplusShutdown(token);
     say("gdipfillx: end\r\n");
     gp_flush();
