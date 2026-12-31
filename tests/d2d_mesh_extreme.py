@@ -42,6 +42,31 @@ def nonfinite_trace(trace: str) -> str:
     return "".join(lines)
 
 
+def report_failed_run(kind: str, arch: int, error: subprocess.TimeoutExpired | subprocess.CalledProcessError) -> None:
+    """Report only already-captured output; do not retry or change the failure."""
+    raw = error.output or b""
+    if isinstance(raw, bytes):
+        trace = raw.decode("ascii", errors="backslashreplace")
+        unit = "bytes"
+    else:
+        trace = raw
+        unit = "characters"
+    lines = trace.splitlines(keepends=True)
+    # The executor flushes each case header at entry, but not every operation.
+    # Only a complete header identifies a started case; not a crash location.
+    last_case = next((line.rstrip("\r\n") for line in reversed(lines)
+                      if line.startswith("case ") and line.endswith("\n")), None)
+    if isinstance(error, subprocess.TimeoutExpired):
+        reason = f"timeout after {error.timeout}s"
+    else:
+        reason = f"exit {error.returncode} (0x{error.returncode & 0xffffffff:08x})"
+    print(f"Windows x{arch} {kind} mesh: {reason}; captured {len(raw)} {unit}", file=sys.stderr)
+    print(f"last complete case header: {last_case[:256]!r}" if last_case else "last complete case header: none",
+          file=sys.stderr)
+    for line in lines[-8:]:
+        print(f"partial output: {line[:256]!r}", file=sys.stderr)
+
+
 def main() -> None:
     fixtures = Path(__file__).with_name("fixtures")
     executors = Path(sys.argv[1])
@@ -51,7 +76,14 @@ def main() -> None:
         expected = (fixtures / f"d2d_mesh_{kind}_expected.txt").read_text(encoding="ascii")
         for arch in (32, 64):
             executor = executors / f"kikizake_d2dlimits-{arch}.exe"
-            actual = subprocess.check_output([executor, inputs], encoding="ascii", timeout=30)
+            try:
+                actual = subprocess.check_output([executor, inputs], encoding="ascii", timeout=30)
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+                try:
+                    report_failed_run(kind, arch, error)
+                except OSError:
+                    pass  # Diagnostics must not replace the original failure.
+                raise
             reference = expected
             if kind == "nonfinite":
                 try:
