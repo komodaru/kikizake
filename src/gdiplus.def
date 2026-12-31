@@ -337,3 +337,4 @@ GdipGetDpiY@8
   GdipFillPolygon2@16
   GdipFillPolygon2I@16
   GdipFillEllipse@24
+  GdipFillPath@12
