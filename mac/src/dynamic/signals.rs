@@ -63,6 +63,8 @@ pub(super) enum Signals {
     Fault(Fault, i32),
     /// a handler of a fault that puts the default action back and returns
     FaultReturns,
+    /// where the frame of a handler lies, for every alignment of the interrupted RSP
+    Aligned,
     /// a thread inherits the mask of the thread that made it, and blocks more with
     /// pthread_sigmask (`true`) or sigprocmask
     ThreadMask(bool),
@@ -457,6 +459,27 @@ impl Code {
                 address(self, 0x35, handler); // lea rsi, [the handler]
                 self.call(Function::Signal);
                 self.read_back(3);
+            }
+            Signals::Aligned => {
+                let handler = routine(self, |body| {
+                    given(body);
+                    // RSP and the frame: what the interrupted RSP is from the region that uc_stack
+                    // names, the low bits of both, and where the context lies in the region
+                    body.put(&[0x49, 0x8B, 0x45, 0x30, 0x48, 0x8B, 0x70, 0x48, 0x49, 0x2B, 0x75, 0x08]); // mov rax, [r13+48]; mov rsi, [rax+72]; sub rsi, [r13+8]
+                    body.put(&[0x49, 0x8B, 0x55, 0x08, 0x48, 0x83, 0xE2, 0x0F, 0x4C, 0x89, 0xE9, 0x49, 0x2B, 0x4D, 0x08]); // mov rdx, [r13+8]; and rdx, 15; mov rcx, r13; sub rcx, [r13+8]
+                    body.show(b"g%lx,%lx,%lx;");
+                    body.put(&[0x49, 0x8B, 0x45, 0x30, 0x48, 0x83, 0x80, 0x90, 0, 0, 0, 2]); // mov rax, [r13+48]; add qword [rax+144], 2
+                    body.put(&GIVEN_END);
+                });
+                self.action(handler, Handled { mask: 0, flags: 0x40 });
+                self.set(11);
+                self.put(&[0x45, 0x31, 0xFF]); // xor r15d, r15d
+                let again = self.0.len();
+                self.put(&[0x4C, 0x29, 0xFC]); // sub rsp, r15
+                faulting(self, Fault::Read(16));
+                self.put(&[0x4C, 0x01, 0xFC, 0x49, 0xFF, 0xC7, 0x49, 0x83, 0xFF, 0x10]); // add rsp, r15; inc r15; cmp r15, 16
+                let back = self.0.len().saturating_add(2).saturating_sub(again);
+                self.put(&[0x75, u8::try_from(back).map_or(0, u8::wrapping_neg)]); // jne again
             }
             Signals::ThreadMask(own) => {
                 let start = routine(self, |body| {

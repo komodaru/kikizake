@@ -1086,7 +1086,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 612] = [
+static CASES: [(&str, &[Step]); 613] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1697,6 +1697,7 @@ static CASES: [(&str, &[Step]); 612] = [
     ("fault_returns", &[Step::Signals(Signals::FaultReturns, "")]),
     ("signal_threads", &[Step::Signals(Signals::ThreadMask(true), "")]),
     ("signal_threads_process", &[Step::Signals(Signals::ThreadMask(false), "")]),
+    ("fault_frames", &[Step::Signals(Signals::Aligned, "")]),
     ("signal_child", &[Step::Signals(Signals::Child, "")]),
     ("signal_values", &[Step::Calls(&[Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(9), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(17), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(32), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(31), Arg::Int(1)], Show::Value)], "")]),
 ];
