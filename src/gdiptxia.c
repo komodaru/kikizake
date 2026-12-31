@@ -183,6 +183,9 @@ void entry(void) {
     say("gdiptxia: start\r\n");
     token = gp_start();
     GdipCreateMatrix2(ONE, 0, 0, ONE, 0, 0, &probe_matrix);
+    for (f = 0; f < FORMATS; f++) {
+        one("null", 0, FORMAT[f], NULL, 0);
+    }
     GdipCreateImageAttributes(&a);
     for (f = 0; f < FORMATS; f++) {
         one("empty", 0, FORMAT[f], a, 0);
