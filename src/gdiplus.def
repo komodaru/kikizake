@@ -332,3 +332,4 @@ GdipDrawImagePointsRectI@48
 GdipFillEllipseI@24
 GdipGetDpiX@8
 GdipGetDpiY@8
+  GdipFillPolygon@20
