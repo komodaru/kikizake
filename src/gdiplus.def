@@ -384,3 +384,4 @@ GdipGetDpiY@8
   GdipDrawBeziers@16
   GdipDrawBeziersI@16
   GdipGetPixelOffsetMode@8
+  GdipDrawImagePointRect@36
