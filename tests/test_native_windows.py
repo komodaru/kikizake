@@ -22,6 +22,18 @@ class Selection(unittest.TestCase):
         self.assertEqual(native.select([".github/workflows/test.yml", native.PILOT]),
                          ([native.PILOT], []))
 
+    def test_every_x86_only_suite_is_left_to_an_x86_step(self):
+        # An x86-only suite runs zero tests on x64, which the x64 gate rejects.
+        only_x86 = {
+            path.relative_to(ROOT).as_posix()
+            for path in (ROOT / "tests").glob("windows_*_api.rs")
+            if '#![cfg(all(windows, target_arch = "x86"))]' in path.read_text(encoding="utf-8")
+        }
+        self.assertEqual(only_x86, native.X86)
+        workflow = (ROOT / ".github/workflows/test.yml").read_text(encoding="utf-8")
+        for path in sorted(native.X86):
+            self.assertIn(f"--test {Path(path).stem}", workflow)
+
     def test_event_base(self):
         a, b, c = "a" * 40, "b" * 40, "c" * 40
         with patch.object(native.subprocess, "check_output",
