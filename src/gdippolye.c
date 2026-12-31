@@ -48,6 +48,11 @@ void entry(void) {
     for (k = 0; k < 12; k++) {
         GPOBJ bb = k == 9 ? 0 : brush, gg = k == 11 ? 0 : g;
         const int *pp = k == 10 ? 0 : P;
+        if (k == 10) {
+            tell(NAMES[k], GdipFillPolygon(gg, bb, 0, COUNT[k], MODE[k]));
+            tell(NAMES[k], GdipFillPolygon2(gg, bb, 0, COUNT[k]));
+            continue;
+        }
         tell(NAMES[k], GdipFillPolygonI(gg, bb, pp, COUNT[k], MODE[k]));
         tell(NAMES[k], GdipFillPolygon2I(gg, bb, pp, COUNT[k]));
     }
