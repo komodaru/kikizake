@@ -74,6 +74,8 @@ IMPORT DWORD WINAPI GdipGetPixelOffsetMode(GPOBJ g, int *mode);
 IMPORT DWORD WINAPI GdipDrawLine(GPOBJ g, GPOBJ p, DWORD a, DWORD b, DWORD c, DWORD d);
 IMPORT DWORD WINAPI GdipFillRectangle(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h);
 IMPORT DWORD WINAPI GdipFillEllipse(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w, DWORD h);
+IMPORT DWORD WINAPI GdipSetClipRect(GPOBJ g, DWORD x, DWORD y, DWORD w, DWORD h, int mode);
+IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
 IMPORT DWORD WINAPI GdipDrawRectangle(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h);
 static void say_mode(DWORD st, int v) { say("m "); say_hex(st); say(" "); say_hex((DWORD)v); end_line(); gp_flush(); }
 void entry(void) {
@@ -114,6 +116,22 @@ void entry(void) {
         else st = GdipDrawBezier(g, pen, PS[k][0], PS[k][1], PS[k][2], PS[k][3], PS[k][4], PS[k][5], PS[k][6], PS[k][7]);
         row(k << 12 | mode << 8 | kind << 4 | m, st);
         GdipDeletePen(pen);
+        GdipDeleteBrush(brush);
+        GdipDeleteMatrix(matrix);
+    }
+    for (k = 0; k < 16; k++) for (kind = 0; kind < 4; kind++) for (m = 0; m < 2; m++) {
+        static const DWORD C[4] = {0x40a9999a, 0x40b33333, 0x41133333, 0x412a6666};
+        DWORD st;
+        GdipCreateSolidFill(0xffffffff, &brush);
+        GdipCreateMatrix2(M[0][0], M[0][1], M[0][2], M[0][3], M[0][4], M[0][5], &matrix);
+        GdipSetWorldTransform(g, matrix);
+        GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
+        GdipSetPixelOffsetMode(g, (kind & 1) ? 4 : 1);
+        GdipSetClipRect(g, C[0], C[1], C[2], C[3], 0);
+        GdipSetPixelOffsetMode(g, (kind & 2) ? 4 : 1);
+        st = GdipFillEllipse(g, brush, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
+        row(k << 12 | 7 << 8 | kind << 4 | m, st);
+        GdipResetClip(g);
         GdipDeleteBrush(brush);
         GdipDeleteMatrix(matrix);
     }
