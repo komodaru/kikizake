@@ -449,28 +449,40 @@ pub fn run(suite: &str, cases: &[Case]) -> String {
 
 /// Serialized output and the names of cases rejected as malformed.
 pub fn run_report(suite: &str, cases: &[Case]) -> (String, Vec<String>) {
+    let mut report = format!("kikizake {suite}\n");
+    let invalid = report_into(cases, |part| report.push_str(part));
+    (report, invalid)
+}
+
+/// Names of cases rejected as malformed by the same report evaluation, without
+/// retaining the serialized output.
+pub fn invalid_report_cases(cases: &[Case]) -> Vec<String> {
+    report_into(cases, |_| {})
+}
+
+fn report_into(cases: &[Case], mut output: impl FnMut(&str)) -> Vec<String> {
     let mut invalid = Vec::new();
-    let mut s = format!("kikizake {suite}\n");
     for (c, r, ended) in evaluate_cases(cases) {
-        s += &format!("case {}\n", c.name);
+        output(&format!("case {}\n", c.name));
         match r {
             Ok(lines) => lines.iter().for_each(|l| {
-                s += l;
-                s += "\n"
+                output(l);
+                output("\n")
             }),
             Err(Fail::Bad | Fail::Empty) => {
                 invalid.push(c.name.clone());
-                s += "invalid case\n";
+                output("invalid case\n");
             }
-            Err(Fail::Unmodeled(why)) => s += &format!("unmodeled {why}\n"),
-            Err(Fail::NoInput(what)) => s += &format!("unmodeled input {what}\n"),
+            Err(Fail::Unmodeled(why)) => output(&format!("unmodeled {why}\n")),
+            Err(Fail::NoInput(what)) => output(&format!("unmodeled input {what}\n")),
             Err(Fail::Crash | Fail::Stalled) => unreachable!("run_ops answers an interrupted case as its printed lines"),
         }
         match ended {
             Ended::Next => {}
             // (the executor's output ends there, without "done")
-            Ended::Crash | Ended::Stalled => return (s, invalid),
+            Ended::Crash | Ended::Stalled => return invalid,
         }
     }
-    (s + "done\n", invalid)
+    output("done\n");
+    invalid
 }

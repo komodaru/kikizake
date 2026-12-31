@@ -1852,7 +1852,7 @@ fn no_generated_line_is_bad() {
         let text = generators::suite(s).unwrap();
         let cases = case::checked_cases(&text).unwrap_or_else(|e| panic!("{s}: {e}"));
         for arch in generators::architectures(&text) {
-            let (_, invalid) = model::ModelContext::recorded(arch, "").evaluate(|| model::run_report(s, &cases));
+            let invalid = model::ModelContext::recorded(arch, "").evaluate(|| model::invalid_report_cases(&cases));
             bad.extend(invalid.into_iter().map(|name| format!("{s}-{arch} {name}")));
         }
     }
