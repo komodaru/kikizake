@@ -287,10 +287,15 @@ enum Function {
     MutexLock,
     MutexTryLock,
     MutexUnlock,
+    SemaphoreCreate,
+    SemaphoreSignal,
+    SemaphoreWait,
+    DispatchTime,
+    DispatchRelease,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 174] = [
+const FUNCTIONS: [(Function, &str); 179] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -465,11 +470,16 @@ const FUNCTIONS: [(Function, &str); 174] = [
     (Function::MutexLock, "_pthread_mutex_lock"),
     (Function::MutexTryLock, "_pthread_mutex_trylock"),
     (Function::MutexUnlock, "_pthread_mutex_unlock"),
+    (Function::SemaphoreCreate, "_dispatch_semaphore_create"),
+    (Function::SemaphoreSignal, "_dispatch_semaphore_signal"),
+    (Function::SemaphoreWait, "_dispatch_semaphore_wait"),
+    (Function::DispatchTime, "_dispatch_time"),
+    (Function::DispatchRelease, "_dispatch_release"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 174;
-const MISSING_SLOT: u32 = 175;
-const SLOT_COUNT: usize = 176;
+const TEXT_SLOT: u32 = 179;
+const MISSING_SLOT: u32 = 180;
+const SLOT_COUNT: usize = 181;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1088,7 +1098,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 617] = [
+static CASES: [(&str, &[Step]); 620] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1669,6 +1679,9 @@ static CASES: [(&str, &[Step]); 617] = [
     ("calls_sysconf", &[Step::Calls(&[Action::Call(Function::Sysconf, &[Arg::Int(29)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(3)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(1)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(71)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(93)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(9999)], Show::Value)], "4096;100;1048576;4096;8192;-1;e22;")]),
     ("calls_entropy", &[Step::Calls(&[Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(16)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(256)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(257)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Int(1), Arg::Int(16)], Show::Value)], "0;0;0;-1;e22;-1;e14;")]),
     ("mutex_normal", &[Step::Calls(&[Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;16;0;0;0;16;0;0;22;22;22;22;")]),
+    ("semaphore_counts", &[Step::Calls(&[Action::Call(Function::SemaphoreCreate, &[Arg::Int(1)], Show::Keep(0)), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(-1)], Show::Value), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(0)], Show::Value), Action::Call(Function::SemaphoreSignal, &[Arg::Kept(0)], Show::Value), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(0)], Show::Value), Action::Call(Function::DispatchTime, &[Arg::Int(0), Arg::Int(1_000_000)], Show::Keep(1)), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Kept(1)], Show::Value), Action::Call(Function::SemaphoreSignal, &[Arg::Kept(0)], Show::Value), Action::Call(Function::SemaphoreSignal, &[Arg::Kept(0)], Show::Value), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(0)], Show::Value), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(0)], Show::Value), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(0)], Show::Value), Action::Call(Function::SemaphoreSignal, &[Arg::Kept(0)], Show::Value), Action::Call(Function::DispatchRelease, &[Arg::Kept(0)], Show::Keep(2)), Action::Call(Function::SemaphoreCreate, &[Arg::Int(-1)], Show::Value), Action::Call(Function::SemaphoreCreate, &[Arg::Int(0)], Show::Keep(3)), Action::Call(Function::SemaphoreSignal, &[Arg::Kept(3)], Show::Value), Action::Call(Function::DispatchRelease, &[Arg::Kept(3)], Show::Keep(2))], "0;0;49;0;0;0;49;0;0;0;0;49;0;0;0;0;0;0;")]),
+    ("semaphore_release_in_use", &[Step::Calls(&[Action::Call(Function::SemaphoreCreate, &[Arg::Int(1)], Show::Keep(0)), Action::Call(Function::SemaphoreWait, &[Arg::Kept(0), Arg::Int(-1)], Show::Value), Action::Call(Function::DispatchRelease, &[Arg::Kept(0)], Show::Keep(1))], "signal 4")]),
+    ("semaphore_wakes", &[Step::Threads(Threading::Semaphore)]),
     ("mutex_static", &[Step::Calls(&[Action::Store(0, 0x32AA_ABA7), Action::Store(8, 0), Action::Store(16, 0), Action::Store(24, 0), Action::Store(32, 0), Action::Store(40, 0), Action::Store(48, 0), Action::Store(56, 0), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;16;0;0;")]),
     ("mutex_errorcheck", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(1)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;0;0;11;16;0;1;0;")]),
     ("mutex_recursive", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(2)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrDestroy, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexTryLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexDestroy, &[Arg::Scratch(0)], Show::Value)], "0;0;0;0;0;0;0;0;0;0;1;0;")]),
