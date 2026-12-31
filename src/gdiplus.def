@@ -386,3 +386,6 @@ GdipGetDpiY@8
   GdipGetPixelOffsetMode@8
   GdipDrawImagePointRect@36
   GdipFillRegion@12
+  GdipAddPathCurve2@16
+  GdipAddPathCurve3@24
+  GdipAddPathClosedCurve2@16
