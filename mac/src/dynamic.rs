@@ -13,6 +13,8 @@ use crate::macho::described;
 use crate::math;
 use crate::strptime;
 
+mod locals;
+use locals::Locals;
 mod threading;
 use threading::Threading;
 
@@ -241,10 +243,11 @@ enum Function {
     PthreadJoin,
     Syslog,
     SyslogExtended,
+    TlvAtexit,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 134] = [
+const FUNCTIONS: [(Function, &str); 135] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -379,11 +382,12 @@ const FUNCTIONS: [(Function, &str); 134] = [
     (Function::Select, "_select$1050"),
     (Function::Syslog, "_syslog"),
     (Function::SyslogExtended, "_syslog$DARWIN_EXTSN"),
+    (Function::TlvAtexit, "__tlv_atexit"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 134;
-const MISSING_SLOT: u32 = 135;
-const SLOT_COUNT: usize = 136;
+const TEXT_SLOT: u32 = 135;
+const MISSING_SLOT: u32 = 136;
+const SLOT_COUNT: usize = 137;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -394,6 +398,8 @@ const FILE_NAME: &str = "/private/tmp/kikizake-dynamic-stream";
 /// One thing that `main` does. What a step adds to is the status that `main` returns.
 #[derive(Clone, Copy, Debug)]
 enum Step {
+    /// thread-local variables: their values, their addresses, and what runs when a thread ends
+    Locals(Locals),
     /// raise of this signal: print what it gave and errno, if it comes back
     Raise(i32),
     /// setlocale of the category to the name: print what it gave, and errno when that is NULL
@@ -996,7 +1002,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 560] = [
+static CASES: [(&str, &[Step]); 568] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1557,6 +1563,14 @@ static CASES: [(&str, &[Step]); 560] = [
     ("thread_deep_1", &[Step::Threads(Threading::Deep(520_000))]),
     ("thread_deep_2", &[Step::Threads(Threading::Deep(540_000))]),
     ("thread_deep_3", &[Step::Threads(Threading::Deep(8_388_608))]),
+    ("tlv_values", &[Step::Locals(Locals::Values)]),
+    ("tlv_threads", &[Step::Locals(Locals::Threads)]),
+    ("tlv_registers", &[Step::Locals(Locals::Registers)]),
+    ("tlv_atexit", &[Step::Locals(Locals::Atexit)]),
+    ("tlv_again", &[Step::Locals(Locals::Again)]),
+    ("tlv_thread_end", &[Step::Locals(Locals::ThreadEnd)]),
+    ("tlv_thread_exit", &[Step::Locals(Locals::ThreadExit)]),
+    ("tlv_quit", &[Step::Locals(Locals::Quit)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -2823,6 +2837,7 @@ impl Code {
             Step::Resolve(path, buffered) => self.resolve(path, buffered),
             Step::Parsed(input, format) => self.parsed(input, format),
             Step::Threads(what) => self.threading(what),
+            Step::Locals(what) => self.locals(what),
             Step::Refused(fields) => {
                 self.call(Function::Error);
                 self.put(&[0xC7, 0x00, 0, 0, 0, 0]); // mov dword [rax], 0
@@ -3283,12 +3298,12 @@ struct Section {
     flags: u32,
 }
 
-/// LC_SEGMENT_64: name, [vmaddr, vmsize, fileoff, filesize], rights, flags, a section or none.
-fn segment(name: &str, place: [u64; 4], rights: u32, flags: u32, section: Option<Section>) -> Vec<u8> {
+/// LC_SEGMENT_64: name, [vmaddr, vmsize, fileoff, filesize], rights, flags, its sections.
+fn segment(name: &str, place: [u64; 4], rights: u32, flags: u32, sections: &[Section]) -> Vec<u8> {
     let mut body = name16(name).to_vec();
     longs(&mut body, &place);
-    words(&mut body, &[rights, rights, u32::from(section.is_some()), flags]);
-    if let Some(section) = section {
+    words(&mut body, &[rights, rights, u32::try_from(sections.len()).unwrap_or(u32::MAX), flags]);
+    for section in sections {
         body.extend_from_slice(&name16(section.name));
         body.extend_from_slice(&name16(name));
         longs(&mut body, &[BASE.saturating_add(section.at), section.size]);
@@ -3299,7 +3314,7 @@ fn segment(name: &str, place: [u64; 4], rights: u32, flags: u32, section: Option
 }
 
 /// The slots, and the blob of `dyld_chained_fixups_header` that says what dyld writes in them.
-fn fixups(text: u64, missing: u64) -> (Vec<u8>, Vec<u8>) {
+fn fixups(text: u64, missing: u64, local: bool) -> (Vec<u8>, Vec<u8>) {
     let mut names = vec![0];
     let mut imports = Vec::new();
     let mut slots = Vec::new();
@@ -3318,39 +3333,61 @@ fn fixups(text: u64, missing: u64) -> (Vec<u8>, Vec<u8>) {
         let next = if number == SLOT_COUNT { 0 } else { 2 << 51 };
         longs(&mut slots, &[offset | next]);
     }
-    // the header of 28 bytes, padded; the four segments' table; the one of the slots' segment
+    // (the thunk of the descriptors is bound in `__DATA`, not in a slot)
+    let count = if local {
+        let at = u32::try_from(names.len()).unwrap_or(u32::MAX);
+        names.extend_from_slice(b"__tlv_bootstrap\0");
+        words(&mut imports, &[1 | at << 9]);
+        count.saturating_add(1)
+    } else {
+        count
+    };
+    // the header of 28 bytes, padded; the table of the four or five segments; one of 24 bytes
+    // for each segment with pointers that dyld writes
     let (starts, table) = (32_u32, 24_u32);
-    let entries = starts.saturating_add(table).saturating_add(24);
+    let data = if local { 24 } else { 0 };
+    let entries = starts.saturating_add(table).saturating_add(24).saturating_add(data);
     let strings = entries.saturating_add(u32::try_from(imports.len()).unwrap_or(u32::MAX));
     let mut blob = Vec::new();
     words(&mut blob, &[0, starts, entries, strings, u32::try_from(count).unwrap_or(u32::MAX), 1, 0, 0]);
-    words(&mut blob, &[4, 0, 0, table, 0, 0]);
+    if local {
+        words(&mut blob, &[5, 0, 0, table, table.saturating_add(24), 0]);
+    } else {
+        words(&mut blob, &[4, 0, 0, table, 0, 0]);
+    }
     // size, page size 0x1000 and pointer format 6 (offsets), the segment's offset, no
     // weak pointers, one page whose first slot is at its start
     words(&mut blob, &[24, 0x0006_1000]);
     longs(&mut blob, &[SLOTS]);
     words(&mut blob, &[0, 1]);
+    if local {
+        words(&mut blob, &[24, 0x0006_1000]);
+        longs(&mut blob, &[locals::DATA]);
+        words(&mut blob, &[0, 1]);
+    }
     blob.extend_from_slice(&imports);
     blob.extend_from_slice(&names);
     (slots, blob)
 }
 
 /// The file whose `main` is `code`.
-fn file(code: &[u8]) -> Vec<u8> {
+/// `local` is whether the program has thread-local variables, which have a `__DATA` of their own.
+fn file(code: &[u8], local: bool) -> Vec<u8> {
+    let linkedit = if local { locals::DATA.saturating_add(PAGE) } else { LINKEDIT };
     let text = CODE.saturating_add(long(code.len()));
     let missing = text.saturating_add(long(TEXT.len()));
-    let (slots, blob) = fixups(text, missing);
-    let symbols = LINKEDIT.saturating_add(long(blob.len()).next_multiple_of(8));
+    let (slots, blob) = fixups(text, missing, local);
+    let symbols = linkedit.saturating_add(long(blob.len()).next_multiple_of(8));
     let strings = symbols;
     let end = strings.saturating_add(8);
-    let linkedit_size = end.saturating_sub(LINKEDIT);
+    let linkedit_size = end.saturating_sub(linkedit);
     let number = |value: u64| u32::try_from(value).unwrap_or(u32::MAX);
     let commands = [
-        segment("__PAGEZERO", [0, BASE, 0, 0], 0, 0, None),
-        segment("__TEXT", [BASE, PAGE, 0, PAGE], 5, 0, Some(Section { name: "__text", at: CODE, size: long(code.len()), flags: 0x8000_0400 })),
-        segment("__DATA_CONST", [BASE.saturating_add(SLOTS), PAGE, SLOTS, PAGE], 3, 0x10, Some(Section { name: "__got", at: SLOTS, size: long(slots.len()), flags: 0 })),
-        segment("__LINKEDIT", [BASE.saturating_add(LINKEDIT), PAGE, LINKEDIT, linkedit_size], 1, 0, None),
-        command(0x8000_0034, &[number(LINKEDIT), number(long(blob.len()))].map(u32::to_le_bytes).concat()),
+        segment("__PAGEZERO", [0, BASE, 0, 0], 0, 0, &[]),
+        segment("__TEXT", [BASE, PAGE, 0, PAGE], 5, 0, &[Section { name: "__text", at: CODE, size: long(code.len()), flags: 0x8000_0400 }]),
+        segment("__DATA_CONST", [BASE.saturating_add(SLOTS), PAGE, SLOTS, PAGE], 3, 0x10, &[Section { name: "__got", at: SLOTS, size: long(slots.len()), flags: 0 }]),
+        segment("__LINKEDIT", [BASE.saturating_add(linkedit), PAGE, linkedit, linkedit_size], 1, 0, &[]),
+        command(0x8000_0034, &[number(linkedit), number(long(blob.len()))].map(u32::to_le_bytes).concat()),
         // LC_SYMTAB: no symbols, an empty string table
         command(2, &[number(symbols), 0, number(strings), 8].map(u32::to_le_bytes).concat()),
         command(0xB, &[0; 72]),
@@ -3361,6 +3398,11 @@ fn file(code: &[u8]) -> Vec<u8> {
         command(0x8000_0028, &[CODE, 0].map(u64::to_le_bytes).concat()),
         command(0xC, b"\x18\0\0\0\x02\0\0\0\0\0\x01\0\0\0\x01\0/usr/lib/libSystem.B.dylib\0"),
     ];
+    let mut commands = commands.to_vec();
+    if local {
+        // (before `__LINKEDIT`)
+        commands.insert(3, locals::segment_of());
+    }
     let count = u32::try_from(commands.len()).unwrap_or(u32::MAX);
     let commands = commands.concat();
     let mut out = Vec::new();
@@ -3371,7 +3413,10 @@ fn file(code: &[u8]) -> Vec<u8> {
     put_at(&mut out, text, TEXT);
     put_at(&mut out, missing, MISSING);
     put_at(&mut out, SLOTS, &slots);
-    put_at(&mut out, LINKEDIT, &blob);
+    if local {
+        put_at(&mut out, locals::DATA, &locals::bytes(long(FUNCTIONS.len())));
+    }
+    put_at(&mut out, linkedit, &blob);
     put_at(&mut out, end.saturating_sub(1), &[0]);
     out
 }
@@ -3397,8 +3442,13 @@ mod tests {
     }
 }
 
+/// The file of the case that does `steps`.
+fn program(steps: &[Step]) -> Vec<u8> {
+    file(&main_of(steps), steps.iter().any(|step| matches!(step, Step::Locals(_))))
+}
+
 fn files() -> Vec<(String, Vec<u8>)> {
-    CASES.iter().map(|(name, steps)| ((*name).to_owned(), file(&main_of(steps)))).collect()
+    CASES.iter().map(|(name, steps)| ((*name).to_owned(), program(steps))).collect()
 }
 
 /// The case file.
@@ -4433,6 +4483,7 @@ impl Run {
             }
             Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
             Step::Threads(what) => return self.threaded(what),
+            Step::Locals(what) => return self.localized(what),
             Step::Resolve(path, buffered) => {
                 let text = resolved(path, buffered);
                 self.printed(&text);
@@ -5191,7 +5242,7 @@ fn read(text: &[u8], base: u32) -> Read {
 
 /// What runner/loads.py prints for execve of a file of this suite; None for any other file.
 pub fn answer(candidate: &[u8]) -> Option<String> {
-    let (_, steps) = CASES.iter().find(|(_, steps)| file(&main_of(steps)) == candidate)?;
+    let (_, steps) = CASES.iter().find(|(_, steps)| program(steps) == candidate)?;
     let mut run = Run { shown: Vec::new(), status: 0, errno: 0, logged: false, pipe: vec![1], held: Vec::new(), block: Vec::new(), kept: false, environment: None, posix: [false; 6], random: 0, later: Vec::new(), disk: None, stream: None, output: None, failed: [false; 2], input: Vec::new(), taken: 0 };
     let end = steps.iter().find_map(|step| run.step(*step));
     // (returning from main is exit of the status)
