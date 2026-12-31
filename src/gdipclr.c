@@ -11,7 +11,7 @@ IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 static DWORD pixels[1024];
-static const DWORD BACK[4] = {0x41400000, 0x41400000, 0xc0c00000, 0xc0c00000};
+static const DWORD BACK[4] = {0xc0880000, 0x41200000, 0x42200000, 0x40c80000};
 static const DWORD EMPTY[4] = {0x40800000, 0x40800000, 0, 0x40800000};
 IMPORT DWORD WINAPI GdipCreateRegionRect(const DWORD *r, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateRegion(GPOBJ *made);
