@@ -185,15 +185,15 @@ fn signed(c: u8) -> bool {
 /// the channels of one pixel's bytes as numbers: unsigned normalized v / (2^n - 1), signed
 /// normalized v / (2^(n-1) - 1) (the most negative value -1 too), floats as they are
 pub fn decode(f: &Fmt, p: &[u8]) -> Vec<(u8, f64)> {
-    decode_texel(f, p, TexFilter::Point)
+    decode_channels(f, p, TexFilter::Point).collect()
 }
 
-fn decode_texel(f: &Fmt, p: &[u8], filter: TexFilter) -> Vec<(u8, f64)> {
+fn decode_channels<'a>(f: &'a Fmt, p: &[u8], filter: TexFilter) -> impl Iterator<Item = (u8, f64)> + 'a {
     let mut word = [0u8; 16];
     word[..p.len()].copy_from_slice(p);
     let w = u128::from_le_bytes(word);
     f.ch.iter()
-        .map(|c| {
+        .map(move |c| {
             let raw = (w >> c.shift) as u64 & ((1u64 << c.bits) - 1);
             let v = match f.kind {
                 // MEASURED aniso-fmt-113-*: even a zero-weight NaN propagates
@@ -213,7 +213,6 @@ fn decode_texel(f: &Fmt, p: &[u8], filter: TexFilter) -> Vec<(u8, f64)> {
             };
             (c.c, v)
         })
-        .collect()
 }
 
 fn nan0(v: f64) -> f64 {
@@ -291,9 +290,14 @@ pub fn f32_to_f16(x: f32) -> u16 {
 /// sampled texel (r, g, b, a) of a decoded pixel: the channels the format has, the others as the
 /// clauses say (D3D9.TEX.MISSING)
 pub fn to_rgba(f: u32, chans: &[(u8, f64)]) -> [f64; 4] {
+    let _ = f;
+    rgba_from(chans.iter().copied())
+}
+
+fn rgba_from(chans: impl Iterator<Item = (u8, f64)>) -> [f64; 4] {
     let mut c = [None::<f64>; 4];
     let mut l = None;
-    for &(n, v) in chans {
+    for (n, v) in chans {
         match n {
             b'r' | b'u' => c[0] = Some(v),
             b'g' | b'v' => c[1] = Some(v),
@@ -311,7 +315,6 @@ pub fn to_rgba(f: u32, chans: &[(u8, f64)]) -> [f64; 4] {
             }
         }
     }
-    let _ = f;
     hit(clause::D3D9_TEX_MISSING);
     let miss_rgb = if c.iter().take(3).all(Option::is_none) { 0.0 } else { 1.0 };
     [c[0].unwrap_or(miss_rgb), c[1].unwrap_or(miss_rgb), c[2].unwrap_or(miss_rgb), c[3].unwrap_or(1.0)]
@@ -325,8 +328,12 @@ pub fn encode(f: &Fmt, rgba: [f64; 4]) -> Vec<u8> {
 /// a pixel's bytes, the unused X bits the alpha (Clear) or 0 (a draw: MEASURED, d3d9draw
 /// blend-fmt-X8R8G8B8-*)
 pub fn encode_x(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> Vec<u8> {
-    let mut raws = Vec::with_capacity(f.ch.len());
-    for c in f.ch {
+    let raws: Vec<_> = raw_channels(f, rgba).collect();
+    pack(f.ch, &raws, x_alpha).to_le_bytes()[..f.bytes].to_vec()
+}
+
+fn raw_channels(f: &Fmt, rgba: [f64; 4]) -> impl Iterator<Item = u64> + '_ {
+    f.ch.iter().map(move |c| {
         let v = match c.c {
             b'r' | b'l' | b'u' => rgba[0],
             b'g' | b'v' => rgba[1],
@@ -334,7 +341,7 @@ pub fn encode_x(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> Vec<u8> {
             // (MEASURED: the unused X bits take the alpha, as an A channel would: D3D9.RT.UNORM)
             _ => rgba[3],
         };
-        let raw: u64 = match f.kind {
+        match f.kind {
             Kind::F16 => f32_to_f16_rtz(v as f32) as u64,
             Kind::F32 => (v as f32).to_bits() as u64,
             _ if signed(c.c) => {
@@ -343,16 +350,106 @@ pub fn encode_x(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> Vec<u8> {
                 (q as u64) & ((1 << c.bits) - 1)
             }
             _ => unorm(v, c.bits),
-        };
-        raws.push(raw);
-    }
-    pack(f.ch, &raws, x_alpha).to_le_bytes()[..f.bytes].to_vec()
+        }
+    })
+}
+
+// Only the model's checked format() layouts reach this path: every channel
+// shift is valid and the whole word fits 16 bytes. Keep the public encode_x
+// eager for externally supplied layouts, including their error behavior.
+fn packed_pixel(f: &Fmt, rgba: [f64; 4], x_alpha: bool) -> [u8; 16] {
+    pack_channels(f.ch.iter().zip(raw_channels(f, rgba)), x_alpha).to_le_bytes()
 }
 
 /// a pixel's channels' raw values put together at their shifts; the unused X bits 0 unless
 /// `x_alpha` (D3D9.DRAW.XZERO: a draw writes 0 there, Clear the alpha, D3D9.RT.UNORM)
 pub fn pack(ch: &[Ch], raws: &[u64], x_alpha: bool) -> u128 {
-    ch.iter().zip(raws).filter(|(c, _)| c.c != b'x' || x_alpha).fold(0, |w, (c, &r)| w | u128::from(r) << c.shift)
+    pack_channels(ch.iter().zip(raws.iter().copied()), x_alpha)
+}
+
+fn pack_channels<'a>(raws: impl Iterator<Item = (&'a Ch, u64)>, x_alpha: bool) -> u128 {
+    raws.filter(|(c, _)| c.c != b'x' || x_alpha).fold(0, |w, (c, r)| w | u128::from(r) << c.shift)
+}
+
+#[cfg(test)]
+#[test]
+fn streaming_pixel_paths_preserve_materialized_pixels() {
+    let ids = (0..=255u32).chain([fourcc(b"DXT1"), fourcc(b"DXT2"), fourcc(b"DXT3"),
+        fourcc(b"DXT4"), fourcc(b"DXT5"), fourcc(b"UYVY"), fourcc(b"YUY2")]);
+    let mut formats = 0u32;
+    for (id, f) in ids.filter_map(|id| format(id).map(|f| (id, f))) {
+        formats = formats.wrapping_add(1);
+        // The materialized paths preserve the old evaluation order. Compare
+        // all byte values in varying positions, plus signed zero, NaN and
+        // infinity encodings for half and full floats. For empty channel
+        // DXT/YUV layouts this checks their unchanged channel API semantics,
+        // not the separate block decoder.
+        let patterns = (0..=255u8).map(|b| {
+            let mut bytes = [0; 16];
+            for (at, slot) in (0u8..).zip(bytes.iter_mut()) {
+                *slot = b.wrapping_add(at.wrapping_mul(73));
+            }
+            bytes
+        }).chain([
+            [0; 16], [255; 16],
+            [0, 0x7e, 0, 0x80, 0, 0x7c, 0, 0xfc, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0xc0, 0x7f, 0, 0, 0, 0x80, 0, 0, 0x80, 0x7f, 0, 0, 0x80, 0xff],
+        ]);
+        for bytes in patterns {
+            let Some(px) = bytes.get(..f.bytes) else { unreachable!("checked layout"); };
+            for filter in [TexFilter::Point, TexFilter::Linear, TexFilter::Anisotropic] {
+                let materialized: Vec<_> = decode_channels(&f, px, filter).collect();
+                let expected = to_rgba(id, &materialized);
+                let actual = rgba_from(decode_channels(&f, px, filter));
+                assert_eq!(actual.map(f64::to_bits), expected.map(f64::to_bits), "format {id:#x}, {filter:?}");
+                if filter == TexFilter::Point {
+                    assert!(decode(&f, px).iter().map(|&(c,v)| (c,v.to_bits()))
+                        .eq(materialized.iter().map(|&(c,v)| (c,v.to_bits()))));
+                }
+                // Round-trip decoded values, including FP NaNs, without
+                // inventing an independent quantization rule.
+                for x_alpha in [false, true] {
+                    let expected = encode_x(&f, actual, x_alpha);
+                    let raw = packed_pixel(&f, actual, x_alpha);
+                    assert_eq!(raw.get(..f.bytes), Some(expected.as_slice()), "format {id:#x}, {filter:?}");
+                }
+            }
+        }
+        // The reporting clauses are part of the model, including an
+        // ignored X channel's quantization. Compare the observed set for
+        // one representative pixel through each pair of paths.
+        let bytes = [0x7e; 16];
+        let Some(px) = bytes.get(..f.bytes) else { unreachable!("checked layout"); };
+        let _ = crate::spec::take();
+        let materialized: Vec<_> = decode_channels(&f, px, TexFilter::Anisotropic).collect();
+        let eager = to_rgba(id, &materialized);
+        let _ = encode_x(&f, eager, false);
+        let expected_hits = crate::spec::take();
+        let streaming = rgba_from(decode_channels(&f, px, TexFilter::Anisotropic));
+        let _ = packed_pixel(&f, streaming, false);
+        assert_eq!(crate::spec::take(), expected_hits, "format {id:#x}");
+        for rgba in [[-0.0, 0.0, 1.0, -1.0], [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.0], [0.1, 0.5, 0.9, 1.0]] {
+            for x_alpha in [false, true] {
+                let expected = encode_x(&f, rgba, x_alpha);
+                assert_eq!(packed_pixel(&f, rgba, x_alpha).get(..f.bytes), Some(expected.as_slice()), "format {id:#x}");
+            }
+        }
+    }
+    assert_eq!(formats, 44);
+
+    // Independent literal expected values: X is suppressed only on a draw;
+    // half NaN remains a NaN only under the anisotropic texel path.
+    let Some(x8) = format(22) else { unreachable!("X8R8G8B8"); };
+    let rgba = [1.0, 0.5, 0.0, 1.0];
+    assert_eq!(packed_pixel(&x8, rgba, false).get(..4), Some(&[0, 128, 255, 0][..]));
+    assert_eq!(packed_pixel(&x8, rgba, true).get(..4), Some(&[0, 128, 255, 255][..]));
+    let Some(h) = format(113) else { unreachable!("A16B16G16R16F"); };
+    let px = [0x00, 0x7e, 0x00, 0x80, 0x00, 0x7c, 0x00, 0xfc];
+    let point = rgba_from(decode_channels(&h, &px, TexFilter::Point));
+    assert_eq!(point.map(f64::to_bits), [0.0f64, -0.0, f64::INFINITY, f64::NEG_INFINITY].map(f64::to_bits));
+    let [r, g, b, a] = rgba_from(decode_channels(&h, &px, TexFilter::Anisotropic));
+    assert!(r.is_nan());
+    assert_eq!([g, b, a].map(f64::to_bits), [-0.0f64, f64::INFINITY, f64::NEG_INFINITY].map(f64::to_bits));
 }
 
 /// D3D9.RASTER.CLIP, RASTER.TOPLEFT: a screen coordinate snapped to 1/256 pixel, to nearest even
@@ -2566,7 +2663,7 @@ impl D3d9 {
             _ => return Err(Fail::Bad),
         }
         hit(clause::D3D9_TEX_DECODE);
-        Ok(to_rgba(tx.fmt, &decode_texel(&fm, tx.px_with_layout(x as i32, y as i32, fm.bytes), filter)))
+        Ok(rgba_from(decode_channels(&fm, tx.px_with_layout(x as i32, y as i32, fm.bytes), filter)))
     }
 
     /// the bilinear filter at texel coordinates (x, y)
@@ -3324,7 +3421,7 @@ impl D3d9 {
         }
         let rt = self.draw.rt.as_ref().ok_or(Fail::Empty)?;
         let fm = format(rt.fmt).ok_or(Fail::Bad)?;
-        let old = to_rgba(rt.fmt, &decode(&fm, rt.px_with_layout(x, y, fm.bytes)));
+        let old = rgba_from(decode_channels(&fm, rt.px_with_layout(x, y, fm.bytes), TexFilter::Point));
         let mut new = c;
         if self.rs(27) != 0 {
             hit(clause::D3D9_BLEND);
@@ -3339,8 +3436,8 @@ impl D3d9 {
             hit(clause::D3D9_DRAW_XZERO);
         }
 
-        let px = encode_x(&fm, new, false);
-        self.draw.rt.as_mut().ok_or(Fail::Empty)?.set(x, y, &px);
+        let px = packed_pixel(&fm, new, false);
+        self.draw.rt.as_mut().ok_or(Fail::Empty)?.set(x, y, px.get(..fm.bytes).ok_or(Fail::Bad)?);
         Ok(())
     }
 
