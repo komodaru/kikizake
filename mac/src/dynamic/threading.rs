@@ -333,7 +333,7 @@ impl Code {
                 self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x10]); // lea rcx, [rsp+16]
                 create(self, 0x40, start, &[]);
                 // (the thread reaches the wait before main lets go)
-                spin(self, 0x2000_0000);
+                spin(self, 0x40_0000);
                 self.show(b"m;");
                 self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x10]); // lea rdi, [rsp+16]
                 self.call(Function::MutexUnlock);
