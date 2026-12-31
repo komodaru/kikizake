@@ -11,6 +11,26 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+
+/// An operation handled by a later API must not reset the earlier GDI
+/// state, and the same slot must be empty again in a fresh case.
+#[test]
+fn late_api_dispatch_preserves_and_resets_gdi_state() {
+    let text = "case mixed
+dib 0 2 1 8
+poke 0 0 0 0a
+x9fvfsize 2
+dump 0
+end
+case fresh
+dump 0
+end
+";
+    let cases = parse_cases(text);
+    assert_eq!(run_case(&cases[0]).unwrap(), ["fvfsize 12", "px 0 2 1 8", "0a00"]);
+    assert_eq!(run_case(&cases[1]).unwrap(), ["bad line 8"]);
+}
+
 /// All boxes at the origin with sides 2..12, both directions and all
 /// eleven measured pens. The digests include every x, y and point type.
 #[test]
