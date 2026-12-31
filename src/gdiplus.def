@@ -383,3 +383,4 @@ GdipGetDpiY@8
   GdipGetPenFillType@8
   GdipDrawBeziers@16
   GdipDrawBeziersI@16
+  GdipGetPixelOffsetMode@8
