@@ -424,6 +424,67 @@ fn shared_texture_bounds_keep_pixels_and_dropout_evidence() {
 }
 
 
+/// The grayscale single-glyph path must use the same materialized sample
+/// oracle, including negative origins, fit, sparse/empty cases and dropout.
+#[test]
+fn single_gray_glyphs_match_materialized_texture_and_bounds() {
+    use kikizake::model::dwrite::raster::{run as texture, Fit, Mode};
+    use kikizake::spec::{clause, take};
+
+    let box_ = vec![(-512, -512), (1536, -512), (1536, 1536), (-512, 1536)];
+    let overlap = vec![(512, -256), (1792, -256), (1792, 1024), (512, 1024)];
+    let stem = vec![(1800, -200), (1801, -200), (1801, 1400), (1800, 1400)];
+    let p = kikizake::ttf::Parsed {
+        upm: 2048,
+        num_glyphs: 4,
+        glyphs: vec![
+            None,
+            Some(((0, 0, 0, 0), vec![box_.clone()])),
+            Some(((0, 0, 0, 0), vec![stem.clone()])),
+            Some(((0, 0, 0, 0), vec![box_, overlap, stem])),
+        ],
+        ..Default::default()
+    };
+    let mut nonempty = [false; 4];
+    for (m, grid_clause) in [
+        ("aliased", clause::DW_RUN_ALIASED),
+        ("ctaliased", clause::DW_RUN_ALIASED),
+        ("gray", clause::DW_RUN_GRAY),
+        ("natural", clause::DW_RUN_NATURAL),
+        ("gdi", clause::DW_RUN_GDI),
+        ("gdinatural", clause::DW_RUN_GDI),
+    ] {
+        let (mode, _) = Mode::parse(m).unwrap();
+        let is_gdi = matches!(mode, Mode::Gdi | Mode::GdiNatural);
+        for fit in [Fit::Default, Fit::Enabled, Fit::Disabled] {
+            let nofit = fit == Fit::Disabled && is_gdi;
+            for em in [1, 32, 33] {
+                for (x4, y4) in [(-7, -5), (3, -2)] {
+                    for gid in 0..p.num_glyphs {
+                        let glyph = [(gid, 40)];
+                        let _ = take();
+                        let got = texture(&p, mode, fit, em, x4, y4, &glyph).unwrap();
+                        let actual = take();
+                        let want = want_run(&p, m, nofit, em, x4, y4, &glyph);
+                        let expected = take();
+                        assert_eq!(got, want[1..], "{mode:?} {fit:?} {em} {x4} {y4} {gid}");
+                        for id in [clause::DW_RUN_DROPOUT, clause::DW_RUN_DROPOUT_SIZE] {
+                            assert_eq!(actual.contains(id.as_str()), expected.contains(id.as_str()));
+                        }
+                        assert_eq!(actual.contains(clause::DW_RUN_EMPTY.as_str()), want.len() == 2);
+                        assert!(actual.contains(grid_clause.as_str()));
+                        assert_eq!(actual.contains(clause::DW_RUN_FIT.as_str()), fit != Fit::Default && !nofit);
+                        assert_eq!(actual.contains(clause::DW_RUN_FIT_GDI.as_str()), nofit);
+                        assert!(!actual.contains(clause::DW_RUN_PEN.as_str()));
+                        nonempty[usize::from(gid)] |= want.len() > 2;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(nonempty, [false, true, true, true]);
+}
+
 /// The dense single-glyph ClearType path has the same samples and evidence as
 /// the separate materialized reference, including the sparse and empty fallback.
 #[test]

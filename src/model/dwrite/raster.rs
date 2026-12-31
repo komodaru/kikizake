@@ -411,18 +411,18 @@ pub fn run(p: &Parsed, mode: Mode, fit: Fit, em: i64, x4: i64, y4: i64, run: &[(
     let glyphs = rects(p, em, g, scale, x4, y4, run);
     // A single dense glyph already has its unique sample membership. Count it
     // directly, instead of materializing every point in a second tree.
-    if cleartype && let [r] = glyphs.as_slice()
-        && let Some(val) = dense_ct_values(r, dropout, g)
+    if let [r] = glyphs.as_slice()
+        && let Some(val) = dense_values(r, dropout, g, cleartype)
     {
         let on = if dropout == Dropout::Off {
-            Some(match dense_ct_values(r, Dropout::On, g) {
+            Some(match dense_values(r, Dropout::On, g, cleartype) {
                 Some(values) => values,
-                None => TextureValues::Sparse(values(&aliased(r, Dropout::On)?, g, true)),
+                None => TextureValues::Sparse(values(&aliased(r, Dropout::On)?, g, cleartype)),
             })
         } else {
             None
         };
-        return texture_rows(&val, on.as_ref(), true, x4, y4);
+        return texture_rows(&val, on.as_ref(), cleartype, x4, y4);
     }
     for r in glyphs {
         // The first nonempty set already owns all its ordered samples.
@@ -538,14 +538,57 @@ fn texture_rows(val: &TextureValues, on: Option<&TextureValues>, cleartype: bool
 /// Count a bounded dense single glyph without first building an ordered set
 /// of every lit sample. A spilled point or a failed counter allocation uses
 /// the old materialized path, preserving all already drawn dropout points.
-fn dense_ct_values(r: &[Bounds], dropout: Dropout, g: Grid) -> Option<TextureValues> {
+fn dense_values(r: &[Bounds], dropout: Dropout, g: Grid, cleartype: bool) -> Option<TextureValues> {
     let bounds = sample_bounds(r);
     let mut dense = DenseSamples::new(r, bounds.0, bounds.1, bounds.2, bounds.3)?;
     scan(r, dropout, bounds, &mut dense);
-    Some(match ct_counts(&dense, g) {
+    let counts = if cleartype { ct_counts(&dense, g) } else { gray_counts(&dense, g) };
+    Some(match counts {
         Some(texture) => TextureValues::Dense(texture),
-        None => TextureValues::Sparse(values(&dense.finish(), g, true)),
+        None => TextureValues::Sparse(values(&dense.finish(), g, cleartype)),
     })
+}
+
+/// Grayscale has one counter per pixel. Every lit sample contributes once
+/// to its Euclidean pixel; the largest grid has just 16 samples per pixel.
+fn gray_counts(dense: &DenseSamples, g: Grid) -> Option<DenseTexture> {
+    if !dense.spill.is_empty() || !matches!((g.nx, g.ny), (1, 1) | (4, 4) | (8, 1)) { return None; }
+    let px0 = dense.x0.div_euclid(g.nx);
+    let px1 = dense.x1.div_euclid(g.nx);
+    let py0 = dense.y0.div_euclid(g.ny);
+    let py1 = dense.y1.div_euclid(g.ny);
+    let cols = usize::try_from(px1.checked_sub(px0)?.checked_add(1)?).ok()?;
+    let rows = usize::try_from(py1.checked_sub(py0)?.checked_add(1)?).ok()?;
+    let len = cols.checked_mul(rows)?;
+    if len > 262_144 { return None; }
+    let mut cells = Vec::<u8>::new();
+    cells.try_reserve_exact(len).ok()?;
+    cells.resize(len, 0);
+    for (x, column) in (dense.x0..=dense.x1).zip(dense.cells.chunks_exact(dense.height)) {
+        let px = usize::try_from(x.div_euclid(g.nx).checked_sub(px0)?).ok()?;
+        let at = px.checked_mul(rows)?;
+        for (y, &lit) in (dense.y0..=dense.y1).zip(column) {
+            if lit {
+                let py = usize::try_from(y.div_euclid(g.ny).checked_sub(py0)?).ok()?;
+                let slot = cells.get_mut(at.checked_add(py)?)?;
+                *slot = slot.checked_add(1)?;
+            }
+        }
+    }
+    let n = u16::try_from(g.nx.checked_mul(g.ny)?).ok()?;
+    let mut extent = None;
+    for (i, cell) in cells.iter_mut().enumerate() {
+        if *cell == 0 { continue; }
+        // Same half-up division as values(), in the existing one-byte array.
+        let value = u16::from(*cell).checked_mul(510)?.checked_add(n)?.checked_div(n.checked_mul(2)?)?;
+        *cell = u8::try_from(value).ok()?;
+        if *cell != 0 {
+            let x = px0.checked_add(i64::try_from(i.checked_div(rows)?).ok()?)?;
+            let y = py0.checked_add(i64::try_from(i.checked_rem(rows)?).ok()?)?;
+            cover(&mut extent, (x, y, x, y));
+        }
+    }
+    Some(DenseTexture { x0: px0, y0: py0, rows, cols, cells, extent })
 }
 
 fn ct_counts(dense: &DenseSamples, g: Grid) -> Option<DenseTexture> {
@@ -743,6 +786,49 @@ pub fn black_box(p: &Parsed, ppem: i64, gid: u16, nx: i64, ny: i64) -> Res<Optio
 #[cfg(test)]
 mod black_box_tests {
     use super::*;
+
+    #[test]
+    fn dense_gray_counts_match_materialized_sample_map() {
+        let check = |dense: DenseSamples, grid: Grid| {
+            let actual = gray_counts(&dense, grid).unwrap();
+            let expected = values(&dense.finish(), grid, false);
+            let mut map = std::collections::BTreeMap::new();
+            for (i, &cell) in actual.cells.iter().enumerate() {
+                let x = actual.x0 + i64::try_from(i / actual.rows).unwrap();
+                let y = actual.y0 + i64::try_from(i % actual.rows).unwrap();
+                assert_eq!(actual.value((x, y)), Some(cell));
+                if cell != 0 { map.insert((x, y), i64::from(cell)); }
+            }
+            assert_eq!(map, expected);
+            assert_eq!(TextureValues::Dense(actual).extent(1), TextureValues::Sparse(expected).extent(1));
+        };
+        for (nx, ny, width, height) in [(1, 1, 2usize, 2usize), (4, 4, 4, 4), (8, 1, 8, 1)] {
+            let grid = Grid { nx, ny, qx: 0, qy: 0 };
+            // All masks, both pixel-aligned and spanning negative pixel boundaries.
+            for (x0, y0) in [(0, 0), (-3, -2)] {
+                for mask in 0..(1usize << (width * height)) {
+                    check(DenseSamples {
+                        x0, y0,
+                        x1: x0 + i64::try_from(width).unwrap() - 1,
+                        y1: y0 + i64::try_from(height).unwrap() - 1,
+                        height,
+                        cells: (0..width * height).map(|i| mask & (1 << i) != 0).collect(),
+                        spill: Default::default(),
+                    }, grid);
+                }
+            }
+        }
+        let spilled = DenseSamples {
+            x0: -1, y0: -1, x1: 0, y1: 0, height: 2,
+            cells: vec![true; 4], spill: std::collections::BTreeSet::from([(100, 100)]),
+        };
+        assert!(gray_counts(&spilled, Grid { nx: 4, ny: 4, qx: 0, qy: 0 }).is_none());
+        let unsupported = DenseSamples {
+            x0: 0, y0: 0, x1: 1, y1: 1, height: 2,
+            cells: vec![true; 4], spill: Default::default(),
+        };
+        assert!(gray_counts(&unsupported, Grid { nx: 2, ny: 2, qx: 0, qy: 0 }).is_none());
+    }
 
     #[test]
     fn dense_cleartype_counts_match_materialized_sample_scatter() {
