@@ -11,11 +11,10 @@ IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipTranslateWorldTransform(GPOBJ g, REAL x, REAL y, int order);
 IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 static DWORD pixels[1024];
+static const DWORD BACK[4] = {0x41400000, 0x41400000, 0xc0c00000, 0xc0c00000};
 static const DWORD EMPTY[4] = {0x40800000, 0x40800000, 0, 0x40800000};
 IMPORT DWORD WINAPI GdipCreateRegionRect(const DWORD *r, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateRegion(GPOBJ *made);
-IMPORT DWORD WINAPI GdipSetEmpty(GPOBJ r);
-IMPORT DWORD WINAPI GdipCombineRegionRect(GPOBJ r, const DWORD *rect, int mode);
 IMPORT DWORD WINAPI GdipSetClipRegion(GPOBJ g, GPOBJ r, int mode);
 static GPOBJ g, image;
 IMPORT DWORD WINAPI GdipSetWorldTransform(GPOBJ g, GPOBJ m);
@@ -104,9 +103,9 @@ void entry(void) {
         GdipSetSmoothingMode(g, t ? 4 : 3);
         if (shape == 0) GdipCreateRegionRect(RS[k], &region);
         else if (shape == 1) GdipCreateRegion(&region);
-        else if (shape == 2) { GdipCreateRegionRect(RS[k], &region); GdipSetEmpty(region); }
-        else if (shape == 3) { GdipCreateRegionRect(RS[k], &region); GdipCombineRegionRect(region, RS[(k + 5) & 15], 2); }
-        else { GdipCreateRegionRect(EMPTY, &region); }
+        else if (shape == 2) GdipCreateRegionRect(EMPTY, &region);
+        else if (shape == 3) GdipCreateRegionRect(BACK, &region);
+        else GdipCreateRegionRect(RS[(k + 5) & 15], &region);
         GdipSetClipRect(g, R[0], R[1], R[2], R[3], 0);
         if (k >= 12) { GdipSetPageUnit(g, 2); GdipSetPageScale(g, 0x3fa00000); }
         st = GdipSetClipRegion(g, region, (int)mode);
