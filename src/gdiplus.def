@@ -396,3 +396,5 @@ GdipGetDpiY@8
   GdipDrawClosedCurve2@20
   GdipFillClosedCurve@16
   GdipFillClosedCurve2@24
+  GdipSetClipPath@12
+  GdipCreateRegionPath@8

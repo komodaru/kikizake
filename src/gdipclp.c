@@ -54,6 +54,12 @@ static const DWORD RS[16][8] = {{0x40c00000, 0x40500000, 0x41140000, 0x41540000,
 {0x40d00000, 0x41280000, 0x412c0000, 0x41440000, 0x415c0000, 0x41040000, 0x40800000, 0x41820000},
 {0x40100000, 0x40a80000, 0x41280000, 0x41600000, 0x41380000, 0x40000000, 0x40700000, 0x41680000}};
 IMPORT DWORD WINAPI GdipSetPixelOffsetMode(GPOBJ g, int mode);
+IMPORT DWORD WINAPI GdipFillPath(GPOBJ g, GPOBJ b, GPOBJ p);
+IMPORT DWORD WINAPI GdipSetClipPath(GPOBJ g, GPOBJ p, int mode);
+IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
+IMPORT DWORD WINAPI GdipCreateRegionPath(GPOBJ p, GPOBJ *r);
+IMPORT DWORD WINAPI GdipFillRegion(GPOBJ g, GPOBJ b, GPOBJ r);
+IMPORT DWORD WINAPI GdipDeleteRegion(GPOBJ r);
 IMPORT DWORD WINAPI GdipDrawCurve(GPOBJ g, GPOBJ p, const DWORD *pts, int n);
 IMPORT DWORD WINAPI GdipDrawCurve2(GPOBJ g, GPOBJ p, const DWORD *pts, int n, DWORD t);
 IMPORT DWORD WINAPI GdipDrawCurve3(GPOBJ g, GPOBJ p, const DWORD *pts, int n, int off, int segs, DWORD t);
@@ -68,39 +74,40 @@ IMPORT DWORD WINAPI GdipFillEllipse(GPOBJ g, GPOBJ br, DWORD x, DWORD y, DWORD w
 IMPORT DWORD WINAPI GdipSetClipRect(GPOBJ g, DWORD x, DWORD y, DWORD w, DWORD h, int mode);
 IMPORT DWORD WINAPI GdipResetClip(GPOBJ g);
 IMPORT DWORD WINAPI GdipDrawRectangle(GPOBJ g, GPOBJ p, DWORD x, DWORD y, DWORD w, DWORD h);
+IMPORT DWORD WINAPI GdipAddPathCurve2(GPOBJ path, const DWORD *pts, int n, DWORD tension);
 void entry(void) {
     DWORD token = gp_start();
     static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
-    static const int N[6] = {1, 2, 3, 4, 6, 0};
-    static const DWORD T[2] = {0x3f000000, 0x3fc00000};
-    DWORD k, m, t, kind;
-    GPOBJ pen = 0, brush = 0, matrix = 0;
+    static const DWORD ALL[4] = {0xc2c80000, 0xc2c80000, 0x43480000, 0x43480000};
+    DWORD k, m, shape;
+    GPOBJ brush = 0, matrix = 0, path = 0, region = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 12; k++) for (t = 0; t < 2; t++) for (m = 0; m < 2; m++) for (kind = 0; kind < 7; kind++) {
-        const DWORD *pts = &RS[k][0];
+    for (k = 0; k < 16; k++) for (m = 0; m < 2; m++) for (shape = 0; shape < 3; shape++) {
         DWORD st;
-        int n = N[k % 6 == 5 ? 5 : k % 6];
-        GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
         GdipCreateSolidFill(0xffffffff, &brush);
         GdipCreateMatrix2(M[m][0], M[m][1], M[m][2], M[m][3], M[m][4], M[m][5], &matrix);
         GdipSetWorldTransform(g, matrix);
-        GdipSetSmoothingMode(g, t == 0 ? 3 : 4);
-        if (n > 6) n = 6;
-        if (kind == 0) st = GdipDrawCurve(g, pen, pts, n);
-        else if (kind == 1) st = GdipDrawCurve2(g, pen, pts, n, T[k & 1]);
-        else if (kind == 2) st = GdipDrawCurve3(g, pen, pts, n, 1, 2, T[k & 1]);
-        else if (kind == 3) st = GdipDrawClosedCurve(g, pen, pts, n);
-        else if (kind == 4) st = GdipDrawClosedCurve2(g, pen, pts, n, T[k & 1]);
-        else if (kind == 5) st = GdipFillClosedCurve(g, brush, pts, n);
-        else st = GdipFillClosedCurve2(g, brush, pts, n, T[k & 1], k & 1);
-        row(k << 12 | t << 8 | m << 4 | kind, st);
-        GdipDeletePen(pen);
+        GdipSetSmoothingMode(g, 3);
+        GdipCreatePath(0, &path);
+        if (shape == 0) GdipAddPathRectangle(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
+        else if (shape == 1) GdipAddPathEllipse(path, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
+        else GdipAddPathCurve2(path, &RS[k][0], 4, 0x3f000000);
+        st = GdipFillPath(g, brush, path);
+        row(k << 12 | m << 8 | shape << 4, st);
+        GdipSetClipPath(g, path, 0);
+        st = GdipFillRectangle(g, brush, ALL[0], ALL[1], ALL[2], ALL[3]);
+        GdipResetClip(g);
+        row(k << 12 | m << 8 | shape << 4 | 1, st);
+        GdipCreateRegionPath(path, &region);
+        st = GdipFillRegion(g, brush, region);
+        row(k << 12 | m << 8 | shape << 4 | 2, st);
+        GdipDeleteRegion(region);
+        GdipDeletePath(path);
         GdipDeleteBrush(brush);
         GdipDeleteMatrix(matrix);
     }
-    say("n "); say_hex(GdipDrawCurve(g, 0, &RS[0][0], 4)); say(" "); say_hex(GdipDrawCurve(0, 0, 0, 4)); say(" "); say_hex(GdipFillClosedCurve(g, 0, &RS[0][0], 4)); end_line();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
