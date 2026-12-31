@@ -367,3 +367,9 @@ GdipGetDpiY@8
   GdipAddPathPie@28
   GdipAddPathArcI@28
   GdipAddPathPieI@28
+  GdipDrawArc@32
+  GdipDrawArcI@32
+  GdipDrawPie@32
+  GdipDrawPieI@32
+  GdipFillPie@32
+  GdipFillPieI@32

@@ -1,0 +1,9 @@
+52980203604 completed success
+gdiparc.exe exit 42 2508672797e5df61dd2d32b7acd472089809fc963b5d570e475895d93fecffee *-
+ja gdiparc.exe exit 42 x
+total 116
+drwxr-xr-x   2 root   root    4096 Dec 31 14:17 .
+drwxr-xr-x 151 root   root   20480 Dec 31 14:17 ..
+-rw-r--r--   1 197108 197121 34830 Dec 31 14:17 gdiparc-ja.txt
+-rw-r--r--   1 197108 197121 34830 Dec 31 14:17 gdiparc.txt
+-rw-r--r--   1 root   root   18864 Dec 31 14:17 log.txt
