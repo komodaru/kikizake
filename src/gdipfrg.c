@@ -89,7 +89,7 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 17; k++) for (t = 0; t < 3; t++) for (m = 0; m < 2; m++) for (shift = 1; shift < 5; shift += 3) {
+    for (k = 0; k < 17; k++) for (t = 0; t < 3; t += 2) for (m = 0; m < 2; m++) for (shift = 1; shift < 5; shift += 3) {
         DWORD st, st2;
         GdipCreateSolidFill(0xffffffff, &brush);
         GdipCreateMatrix2(M[t][0], M[t][1], M[t][2], M[t][3], M[t][4], M[t][5], &matrix);
