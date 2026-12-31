@@ -34,11 +34,14 @@ __attribute__((objc_root_class))
 @end
 @interface NSView : NSObject
 - (NSArray *)subviews;
+- (signed char)isHidden;
 @end
 @interface NSApplication : NSObject
 + (NSApplication *)sharedApplication;
 - (signed char)setActivationPolicy:(long)policy;
 - (void)finishLaunching;
+- (signed char)isActive;
+- (signed char)sendAction:(SEL)action to:(id)target from:(id)sender;
 - (void)activateIgnoringOtherApps:(signed char)flag;
 @end
 @interface NSWindow : NSObject
@@ -57,6 +60,9 @@ __attribute__((objc_root_class))
 @interface NSColorPanel : NSWindow
 + (NSColorPanel *)sharedColorPanel;
 + (signed char)sharedColorPanelExists;
+- (void)setMode:(long)mode;
+- (void)setTarget:(id)target;
+- (void)setAction:(SEL)action;
 - (NSColor *)color;
 - (void)setColor:(NSColor *)color;
 @end
@@ -66,6 +72,16 @@ int fflush(void *);
 
 static const char *text(id object) { return object ? [[object description] UTF8String] : "nil"; }
 
+@interface NSControl : NSView
+- (double)doubleValue;
+- (void)setDoubleValue:(double)value;
+- (double)minValue;
+- (double)maxValue;
+- (NSString *)stringValue;
+- (SEL)action;
+- (signed char)sendAction:(SEL)action to:(id)target;
+- (id)target;
+@end
 @interface Window : NSWindow
 @end
 @implementation Window
@@ -78,13 +94,22 @@ static void turn(void) {
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
 }
 
+static NSControl *slider;
 static void dump(NSView *view, int depth) {
     NSArray *children = [view subviews];
-    for (unsigned long i = 0; i < [children count] && depth < 4; i++) {
+    for (unsigned long i = 0; i < [children count] && depth < 7; i++) {
         NSView *child = [children objectAtIndex:i];
         say("%*s%s", depth * 2 + 2, "", [[child className] UTF8String]);
         if ([child respondsToSelector:@selector(title)])
             say(" title %s", text([child performSelector:@selector(title)]));
+        if (!slider && [[child className] UTF8String][2] == 'C' && [child respondsToSelector:@selector(minValue)])
+            slider = (NSControl *)child;
+        if ([child isHidden])
+            say(" hidden");
+        if ([child respondsToSelector:@selector(minValue)])
+            say(" value %g in %g..%g", [(NSControl *)child doubleValue], [(NSControl *)child minValue], [(NSControl *)child maxValue]);
+        else if ([child respondsToSelector:@selector(stringValue)])
+            say(" string %s", text([(NSControl *)child stringValue]));
         say("\n");
         dump(child, depth + 1);
     }
@@ -124,6 +149,25 @@ int main(void) {
     turn();
     say("contents\n");
     dump([panel contentView], 0);
+    say("active %d\n", [app isActive]);
+    say("send to chain %d\n", [app sendAction:@selector(changeColor:) to:0 from:panel]);
+    say("rgb mode\n");
+    [panel setMode:1];
+    turn();
+    slider = 0;
+    dump([panel contentView], 0);
+    say("own target\n");
+    [panel setTarget:window];
+    [panel setAction:@selector(changeColor:)];
+    [panel setColor:[NSColor redColor]];
+    turn();
+    say("set\n");
+    if (slider) {
+        [slider setDoubleValue:[slider maxValue] / 2];
+        say("slider %g sent %d\n", [slider doubleValue], [slider sendAction:[slider action] to:[slider target]]);
+        turn();
+        say("color %s\n", text([panel color]));
+    }
     [panel close];
     say("closed %d color %s\n", [panel isVisible], text([panel color]));
     return 0;

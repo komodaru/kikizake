@@ -30,6 +30,17 @@ __attribute__((objc_root_class))
 + (NSRunLoop *)currentRunLoop;
 - (void)runUntilDate:(NSDate *)date;
 @end
+@interface NSArray : NSObject
+- (unsigned long)count;
+- (id)objectAtIndex:(unsigned long)index;
+@end
+@interface NSView : NSObject
+- (NSArray *)subviews;
+- (signed char)isHidden;
+- (NSString *)className;
+- (signed char)respondsToSelector:(SEL)selector;
+- (id)performSelector:(SEL)selector;
+@end
 @interface NSApplication : NSObject
 + (NSApplication *)sharedApplication;
 @end
@@ -39,6 +50,7 @@ __attribute__((objc_root_class))
 - (signed char)isVisible;
 - (NSString *)title;
 - (void)makeMainWindow;
+- (NSView *)contentView;
 @end
 @interface NSTextField : NSObject
 - (instancetype)initWithFrame:(NSRect)frame;
@@ -86,6 +98,22 @@ static void turn(void) {
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
 }
 
+static void dump(NSView *view, int depth) {
+    NSArray *children = [view subviews];
+    for (unsigned long i = 0; i < [children count] && depth < 7; i++) {
+        NSView *child = [children objectAtIndex:i];
+        say("%*s%s", depth * 2 + 2, "", [[child className] UTF8String]);
+        if ([child respondsToSelector:@selector(title)])
+            say(" title %s", text([child performSelector:@selector(title)]));
+        else if ([child respondsToSelector:@selector(stringValue)])
+            say(" string %s", text([child performSelector:@selector(stringValue)]));
+        if ([child isHidden])
+            say(" hidden");
+        say("\n");
+        dump(child, depth + 1);
+    }
+}
+
 int main(void) {
     [NSApplication sharedApplication];
     NSTextField *label = [[NSTextField alloc] initWithFrame:(NSRect){10, 10, 380, 345}];
@@ -111,6 +139,8 @@ int main(void) {
         panel ? text([panel title]) : "nil", [panel isVisible]);
     turn();
     say("send %d\n", [manager sendAction]);
+    say("contents\n");
+    dump([panel contentView], 0);
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
