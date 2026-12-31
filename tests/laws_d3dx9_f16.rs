@@ -120,21 +120,73 @@ fn sse_halves_are_ties_toward_zero_for_every_float() {
     }), None);
 }
 
+/// The scalar x86 reference's magnitude calculation is independent of sign.
+fn one_by_one_magnitude(i: u32) -> u64 {
+    if i > 0x47ff_efff {
+        0x7fff
+    } else {
+        let (m, e) = exact(i);
+        let (m, e) = pre(m, e, Ties::Trunc);
+        half_of(m, e, Ties::Even)
+    }
+}
+
 /// D3DX9.F16 (x86's rest one by one): past 0x47ffefff (the tie above 131008, infinities and
 /// NaNs) 0x7fff of the sign; a magnitude below 2^-14 first truncated to 2^-37, then every
 /// value to the half's step with ties to even, exponent 31 a number
 #[test]
 fn one_by_one_halves_are_ties_to_even_for_every_float() {
-    assert_eq!(all_u32(|x| {
-        let i = x & 0x7fff_ffff;
-        let r = f16_one(x);
-        if i > 0x47ff_efff {
-            return r == sign(x) | 0x7fff;
-        }
-        let (m, e) = exact(i);
-        let (m, e) = pre(m, e, Ties::Trunc);
-        r == with_sign(x, half_of(m, e, Ties::Even))
+    assert_eq!(all_signs(|i| {
+        let h = one_by_one_magnitude(i);
+        [i, i | 0x8000_0000].map(|x| {
+            let r = std::hint::black_box(f16_one(std::hint::black_box(x)));
+            r == with_sign(x, h)
+        })
     }), None);
+}
+
+/// The original per-word scalar oracle and paired reference agree at every
+/// exponent and near the pre-rounding, half-rounding and saturation ties.
+#[test]
+fn one_by_one_sign_pair_keeps_the_scalar_reference() {
+    let check = |i| {
+        let h = one_by_one_magnitude(i);
+        for x in [i, i | 0x8000_0000] {
+            let want = if i > 0x47ff_efff {
+                sign(x) | 0x7fff
+            } else {
+                let (m, e) = exact(i);
+                let (m, e) = pre(m, e, Ties::Trunc);
+                with_sign(x, half_of(m, e, Ties::Even))
+            };
+            assert_eq!(with_sign(x, h), want, "{x:08x}");
+            assert_eq!(f16_one(x), want, "{x:08x}");
+        }
+    };
+    for ex in 0..=255u32 {
+        for man in [0, 1, 0x3ff, 0x400, 0x401, 0xfff, 0x1000, 0x1001,
+                    0x1fff, 0x2000, 0x2001, 0x3f_ffff, 0x40_0000, 0x40_0001,
+                    0x7f_fffe, 0x7f_ffff] {
+            check(ex << 23 | man);
+        }
+    }
+    for i in [0, 1, 0x007f_ffff, 0x0080_0000, 0x327f_ffff, 0x3280_0000,
+              0x3280_0001, 0x3300_0000, 0x3300_0401, 0x387f_ffff, 0x3880_0000,
+              0x47ff_dfff, 0x47ff_e000, 0x47ff_efff, 0x47ff_f000, 0x47ff_f001,
+              0x7f80_0000, 0x7f80_0001, 0x7fc0_0000, 0x7fff_ffff] {
+        check(i);
+    }
+}
+
+/// A negative mismatch at the first magnitude must not hide the lower raw
+/// positive mismatch in the next magnitude (or another worker).
+#[test]
+fn all_signs_returns_the_first_raw_failure() {
+    let n = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    let chunk = u32::try_from((1u64 << 31) / n as u64).unwrap();
+    // Each lane fails at its first negative and then second positive, so
+    // only two magnitudes per lane run despite the full partitioning.
+    assert_eq!(all_signs(|i| [i % chunk != 1, i % chunk != 0]), Some(1));
 }
 
 /// D3DX9.F16 (x64 AuthenticAMD's 4 at a time): a number clamped to +-131008 (infinities so),
