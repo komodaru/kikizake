@@ -326,3 +326,4 @@ GdipSetImageAttributesColorKeys@20
 GdipSetImageAttributesWrapMode@16
 GdipDrawImagePointsI@16
 GdipDrawImagePointsRectI@48
+GdipFillEllipseI@24
