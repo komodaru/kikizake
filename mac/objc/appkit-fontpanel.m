@@ -45,6 +45,10 @@ __attribute__((objc_root_class))
 + (NSIndexSet *)indexSetWithIndex:(unsigned long)index;
 @end
 @interface NSTableView : NSView
+- (SEL)action;
+- (id)target;
+- (signed char)sendAction:(SEL)action to:(id)target;
+- (id)delegate;
 - (long)numberOfRows;
 - (long)selectedRow;
 - (id)viewAtColumn:(long)column row:(long)row makeIfNecessary:(signed char)make;
@@ -68,6 +72,8 @@ __attribute__((objc_root_class))
 - (NSColor *)textColor;
 @end
 @interface NSFontPanel : NSWindow
+- (void)setPanelFont:(NSFont *)font isMultiple:(signed char)flag;
+- (NSFont *)panelConvertFont:(NSFont *)font;
 @end
 @interface NSFontManager : NSObject
 + (NSFontManager *)sharedFontManager;
@@ -81,6 +87,7 @@ __attribute__((objc_root_class))
 - (id)target;
 - (signed char)sendAction;
 - (void)setTarget:(id)target;
+- (void)modifyFontViaPanel:(id)sender;
 @end
 const char *sel_getName(SEL);
 int printf(const char *, ...);
@@ -213,7 +220,24 @@ int main(void) {
         font("converted", [manager convertFont:[label font]]);
         rows("table", lists[0], 0);
         rows("families", lists[1], 0);
+        SEL action = [lists[1] action];
+        say("family action %s target %s delegate %s\n", action ? sel_getName(action) : "nil",
+            [lists[1] target] ? [[[lists[1] target] className] UTF8String] : "nil",
+            [lists[1] delegate] ? [[[lists[1] delegate] className] UTF8String] : "nil");
+        say("sent %d\n", action ? [lists[1] sendAction:action to:[lists[1] target]] : 0);
+        turn();
+        font("converted", [manager convertFont:[label font]]);
+        rows("table", lists[0], 0);
     }
+    say("panel font\n");
+    [panel setPanelFont:[NSFont fontWithName:(NSString *)@"Courier" size:14] isMultiple:0];
+    turn();
+    font("panel converted", [panel panelConvertFont:[label font]]);
+    font("manager converted", [manager convertFont:[label font]]);
+    say("modify\n");
+    [manager modifyFontViaPanel:panel];
+    turn();
+    font("selected", [manager selectedFont]);
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
