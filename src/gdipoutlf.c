@@ -42,7 +42,7 @@ static void row(DWORD id, DWORD st) {
 void entry(void) {
     DWORD token = gp_start();
     static const DWORD WIDTHS[2] = {0x3f800000, 0x3fc00000};
-    static const DWORD M[3][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}, {0x40000000, 0, 0, 0x3f800000, 0x3e800000, 0x3f000000}};
+    static const DWORD M[3][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}, {0x3f400000, 0, 0, 0x3f800000, 0x3e800000, 0x3f000000}};
     DWORD k, w, m, kind;
     GPOBJ pen = 0, matrix = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -65,7 +65,7 @@ void entry(void) {
     }
     {
         static const int Q[10] = {2, 3, 25, 6, 14, 28, 4, 20, 20, 2};
-        static const DWORD R[4] = {0x41200000, 0x41200000, 0xc0800000, 0x41000000};
+        static const DWORD R[16] = {0x41200000, 0x41200000, 0xc0800000, 0x41000000};
         static const int N[6] = {-1, 0, 1, 2, 3, 0};
         int i;
         GdipCreatePen1(0xffffffff, 0x3f800000, 0, &pen);
