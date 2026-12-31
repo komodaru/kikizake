@@ -51,10 +51,14 @@ void entry(void) {
     for (i = 0; i < 729; i++) {
         say("v"); end_line();
         one(u"Verdana", 0x41800000, CODES[i]);
-        say("a"); end_line();
-        one(u"Arial", 0x41800000, CODES[i]);
         say("s"); end_line();
         one(u"Segoe UI", 0x41800000, CODES[i]);
+        say("m"); end_line();
+        one(u"Microsoft Sans Serif", 0x41800000, CODES[i]);
+        say("t"); end_line();
+        one(u"Tahoma", 0x41800000, CODES[i]);
+        say("y"); end_line();
+        one(u"Segoe UI Symbol", 0x41800000, CODES[i]);
         say("u"); end_line();
         one(u"MS UI Gothic", 0x418ccccd, CODES[i]);
     }
