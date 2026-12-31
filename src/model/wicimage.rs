@@ -293,6 +293,37 @@ pub fn gray_luma(r: f32, g: f32, b: f32) -> f32 {
     (r * 0.2126f32 + g * 0.7152f32) + b * 0.0722f32
 }
 
+// For a byte c, c * 257 * 0xFF01 = c * (2^24 + 1); the
+// widened interpolation lands exactly on knot c. Keep the original
+// linear16 calculation and each rounded f32 product in this fixed table.
+fn byte_luma_terms() -> &'static [[f32; 3]; 256] {
+    static TERMS: OnceLock<[[f32; 3]; 256]> = OnceLock::new();
+    TERMS.get_or_init(|| std::array::from_fn(|c| {
+        let c = u16::try_from(c).unwrap_or_default();
+        let v = linear16(c.wrapping_mul(257));
+        [v * 0.2126f32, v * 0.7152f32, v * 0.0722f32]
+    }))
+}
+
+pub(super) fn gray_luma_bytes(r: u8, g: u8, b: u8) -> f32 {
+    let terms = byte_luma_terms();
+    let [r, _, _] = terms.get(usize::from(r)).copied().unwrap_or_default();
+    let [_, g, _] = terms.get(usize::from(g)).copied().unwrap_or_default();
+    let [_, _, b] = terms.get(usize::from(b)).copied().unwrap_or_default();
+    (r + g) + b
+}
+
+#[cfg(test)]
+#[test]
+fn byte_luma_terms_keep_every_original_float_bit() {
+    for (c, terms) in byte_luma_terms().iter().enumerate() {
+        let c = u8::try_from(c).unwrap_or_default();
+        let v = linear16(u16::from(c).wrapping_mul(257));
+        assert_eq!((*terms).map(f32::to_bits), [v * 0.2126f32, v * 0.7152f32, v * 0.0722f32].map(f32::to_bits));
+        assert_eq!(gray_luma_bytes(c, c, c).to_bits(), gray_luma(v, v, v).to_bits());
+    }
+}
+
 /// the 48bppRGB level of a 16bppGray level (found clean-room, confirmed by golden wicencode
 /// gray16-every-rgb48: every level): through linear (linear16) and back into 16 bits, so that
 /// 16510 levels come out one off and no non-zero multiple of 256

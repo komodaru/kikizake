@@ -248,6 +248,35 @@ fn every_bgra_color_converts_to_gray16_by_linear_luma() {
     }
 }
 
+/// The byte-weighted route must keep the same float operands as the
+/// generic linear interpolation, including the exceptional fifteenth knot.
+/// The same BGR color's opacity does not affect either gray format.
+#[test]
+fn byte_luma_ignores_alpha_and_keeps_linear_interpolation() {
+    use kikizake::model::wicimage::{float_byte, float_srgb, gray_luma, linear16, FloatBack};
+    let colors = [[0u8, 0, 0], [255, 255, 255], [15, 15, 15], [0, 15, 255],
+        [255, 15, 0], [128, 127, 129], [1, 254, 31], [17, 63, 192]];
+    let mut data = Vec::new();
+    let alphas = [0, 127, 255];
+    for [b, g, r] in colors {
+        for a in alphas {
+            data.extend([b, g, r, a]);
+        }
+    }
+    let width = u32::try_from(colors.len() * alphas.len()).unwrap();
+    let gray8 = convert("bgra", "gray8", width, 1, &data);
+    let gray16 = convert("bgra", "gray16", width, 1, &data);
+    for (i, [b, g, r]) in colors.into_iter().enumerate() {
+        let l = |c: u8| linear16(u16::from(c) * 257);
+        let expected = gray_luma(l(r), l(g), l(b));
+        for j in 0..alphas.len() {
+            let k = i * alphas.len() + j;
+            assert_eq!(gray8[k], float_byte(expected), "{b} {g} {r} {j}");
+            assert_eq!(&gray16[k * 2..k * 2 + 2], float_srgb(expected, FloatBack::Bits16).to_le_bytes(), "{b} {g} {r} {j}");
+        }
+    }
+}
+
 /// Every ordered pair routes as the converter specification says: non-BGRA pairs through
 /// 32bppBGRA, except direct MIL conversion between the three wide formats. The pair domain is
 /// enumerated completely; the ramp pixels exercise every channel position.
