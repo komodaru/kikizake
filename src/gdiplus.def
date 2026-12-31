@@ -341,3 +341,8 @@ GdipGetDpiY@8
   GdipDrawPolygonI@16
   GdipDrawLinesI@16
   GdipDrawRectangleI@24
+  GdipDrawPolygon@16
+  GdipDrawLines@16
+  GdipDrawRectangle@24
+  GdipDrawRectangles@16
+  GdipDrawLine@24
