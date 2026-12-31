@@ -31,6 +31,8 @@ static void tell(const char *name, DWORD st) {
     say(name); say(" "); say_hex(st); say(" "); say_hex(sum); end_line(); gp_flush();
     for (i = 0; i < 1024; i++) pixels[i] = 0;
 }
+IMPORT DWORD WINAPI GdipCreateHatchBrush(int style, DWORD fore, DWORD back, GPOBJ *b);
+IMPORT DWORD WINAPI GdipCreateLineBrushI(const int *a, const int *b, DWORD c1, DWORD c2, int wrap, GPOBJ *made);
 void entry(void) {
     DWORD token = gp_start();
     static const int P[14] = {2, 3, 25, 6, 14, 28, 4, 20, 20, 2, 27, 27, 1, 1};
@@ -67,6 +69,21 @@ void entry(void) {
     GdipSetPageUnit(g, 2);
     GdipSetPageScale(g, 0x3fc00000);
     tell("scale", GdipFillPolygonI(g, brush, P, 4, 0));
+    {
+        static const int A[2] = {0, 0}, B[2] = {20, 10};
+        GPOBJ hatch = 0, ramp = 0;
+        int m;
+        GdipCreateHatchBrush(5, 0xff000000, 0x80ffffff, &hatch);
+        GdipCreateLineBrushI(A, B, 0xffff0000, 0x400000ff, 0, &ramp);
+        GdipSetPageScale(g, 0x3f800000);
+        GdipCreateMatrix2(0x3f800000, 0, 0, 0x3f800000, 0, 0, &matrix);
+        GdipSetWorldTransform(g, matrix);
+        for (m = 3; m < 5; m++) {
+            GdipSetSmoothingMode(g, m);
+            tell("hatch", GdipFillPolygonI(g, hatch, P, 6, 0));
+            tell("ramp", GdipFillPolygonI(g, ramp, P, 6, 1));
+        }
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
