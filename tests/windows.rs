@@ -117,6 +117,48 @@ fn d3d9_linear_texture_pixel_preserves_depth_stencil_alpha_and_x_bits() {
 }
 
 #[test]
+fn d3d9_bounded_triangle_strip_preserves_clipping_and_stencil_order() {
+    // The two triangles share an edge. Add one red unit and increment
+    // stencil once, then draw green only where stencil is exactly 1.
+    // Clipping into more pieces must not paint a shared edge twice, nor
+    // change the scissor, depth, or row order. Both the initially bounded
+    // quad and the quad clipped to the viewport cover 1..3 in x and y.
+    for (lo, hi) in [("0xbf000000", "0x40600000"), ("0xbf800000", "0x40a00000")] {
+        let draw = |color: &str| format!("d9draw 5 4 {lo} {lo} 0x3e800000 0x3f800000 {color} {hi} {lo} 0x3e800000 0x3f800000 {color} {lo} {hi} 0x3e800000 0x3f800000 {color} {hi} {hi} 0x3e800000 0x3f800000 {color}\n");
+        let input = format!("case bounded-strip\n\
+            device swvp\n\
+            d9target 4 4 21\n\
+            d9clear 7 0 0x3f000000 0\n\
+            d9scissor 1 1 3 3\n\
+            rs set 174 1\n\
+            tss set 0 1 1\n\
+            rs set 7 1\n\
+            rs set 14 1\n\
+            rs set 23 4\n\
+            rs set 52 1\n\
+            rs set 55 4\n\
+            rs set 56 8\n\
+            rs set 27 1\n\
+            rs set 19 2\n\
+            rs set 20 2\n\
+            rs set 171 1\n\
+            d9fvf 0x44\n\
+            {}\
+            rs set 55 1\n\
+            rs set 56 3\n\
+            rs set 57 1\n\
+            {}\
+            d9rt\n\
+            end\n", draw("0xff010000"), draw("0xff000100"));
+        let cases = case::checked_cases(&input).unwrap();
+        for arch in [32, 64] {
+            let report = model::ModelContext::recorded(arch, "").evaluate(|| model::run("bounded-strip", &cases));
+            assert_eq!(report, "kikizake bounded-strip\ncase bounded-strip\ndevice ok\npx rt 4 4 32\n00000000000000000000000000000000\n00000000000101ff000101ff00000000\n00000000000101ff000101ff00000000\n00000000000000000000000000000000\ndone\n");
+        }
+    }
+}
+
+#[test]
 fn d3d9_format_layouts_keep_their_channel_order() {
     use kikizake::model::d3d9draw::{format, Kind};
     // Independent explicit channel offsets and byte counts from the previous

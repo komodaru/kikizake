@@ -2046,6 +2046,125 @@ fn cover(t: [(i64, i64); 3], w: i32, h: i32, covered: &mut [bool]) {
     }
 }
 
+type RasterRect = (i32, i32, i32, i32);
+
+/// For a bounded piece, omit the full-target bitmap and enumerate only the
+/// conservative integer bounding rectangle. Its intersection with the
+/// existing scan rectangle does not change the order of lit pixels.
+enum PieceCoverage {
+    Bounded { rect: RasterRect, triangle: [(i64, i64); 3] },
+    Bitmap { rect: RasterRect, bits: Vec<bool> },
+}
+
+impl PieceCoverage {
+    fn new(t: [(i64, i64); 3], w: i32, h: i32, rect: RasterRect) -> Self {
+        if let Some(coverage) = bounded_piece(t, w, h, rect) {
+            coverage
+        } else {
+            // Preserve the previous coverage arithmetic and scan behavior
+            // for inputs outside the proven bounds, including allocation
+            // and overflow behavior on malformed dimensions/coordinates.
+            let mut bits = vec![false; (w * h) as usize];
+            cover(t, w, h, &mut bits);
+            Self::Bitmap { rect, bits }
+        }
+    }
+
+    fn rect(&self) -> RasterRect {
+        match self {
+            Self::Bounded { rect, .. } | Self::Bitmap { rect, .. } => *rect,
+        }
+    }
+
+    fn lit(&self, px: i32, py: i32, w: i32) -> bool {
+        match self {
+            Self::Bounded { triangle, .. } => covers_oriented(*triangle,
+                i64::from(px).wrapping_mul(256), i64::from(py).wrapping_mul(256)),
+            Self::Bitmap { bits, .. } => bits[(py * w + px) as usize],
+        }
+    }
+}
+
+/// All snapped vertices and target pixel centers between ±2^29 keep every
+/// difference within ±2^30, every product within ±2^60 and every cross
+/// product within ±2^61: the existing i64 edge arithmetic cannot overflow.
+/// The target must also have a valid old i32 bitmap length. Outside those
+/// sufficient bounds keep the old full bitmap; this is not a new draw limit.
+fn bounded_piece(t: [(i64, i64); 3], w: i32, h: i32, rect: RasterRect) -> Option<PieceCoverage> {
+    let safe = |v: i64| (-536_870_912..=536_870_912).contains(&v);
+    if w <= 0 || h <= 0 || w.checked_mul(h).is_none()
+        || !safe(i64::from(w).wrapping_mul(256)) || !safe(i64::from(h).wrapping_mul(256))
+        || !t.iter().all(|&(x, y)| safe(x) && safe(y))
+        || rect.0 < 0 || rect.1 < 0 || rect.2 > w || rect.3 > h
+    {
+        return None;
+    }
+    let Some(triangle) = oriented_triangle(t) else {
+        // The caller still prepares the gradients, derivative state and
+        // setup clauses, just as for a full bitmap with no lit cells.
+        return Some(PieceCoverage::Bounded { rect: (rect.0, rect.1, rect.0, rect.1), triangle: t });
+    };
+    // A convex triangle's covered points lie within its vertex extrema.
+    // Include both extrema (the edge test still decides exact top-left
+    // ownership), hence ceil(min/256) .. floor(max/256)+1, even for negatives.
+    let lo = |v: i64| i32::try_from(v.div_euclid(256).wrapping_add(if v.rem_euclid(256) == 0 { 0 } else { 1 })).ok();
+    let hi = |v: i64| i32::try_from(v.div_euclid(256).wrapping_add(1)).ok();
+    let x0 = lo(t.iter().map(|v| v.0).min()?)?.max(rect.0);
+    let y0 = lo(t.iter().map(|v| v.1).min()?)?.max(rect.1);
+    let x1 = hi(t.iter().map(|v| v.0).max()?)?.min(rect.2);
+    let y1 = hi(t.iter().map(|v| v.1).max()?)?.min(rect.3);
+    Some(PieceCoverage::Bounded { rect: (x0, y0, x1, y1), triangle })
+}
+
+#[cfg(test)]
+#[test]
+fn bounded_piece_matches_the_full_top_left_scan() {
+    // Every oriented triple from this fixed-point grid, including
+    // degenerate triangles, negative or half-pixel edges, exact pixel
+    // centers, and points just inside/outside the viewport.
+    let coords = [-257, -128, -1, 0, 1, 128, 256, 513];
+    let points: Vec<_> = coords.into_iter().flat_map(|x| coords.map(|y| (x, y))).collect();
+    let check = |t: [(i64, i64); 3], rect: RasterRect| {
+        let coverage = PieceCoverage::new(t, 2, 2, rect);
+        assert!(matches!(&coverage, PieceCoverage::Bounded { .. }));
+        let old = (rect.1..rect.3).flat_map(|py| (rect.0..rect.2).filter_map(move |px| {
+            covers(t, i64::from(px).wrapping_mul(256), i64::from(py).wrapping_mul(256)).then_some((px, py))
+        }));
+        let scan = coverage.rect();
+        let bounded = &coverage;
+        let got = (scan.1..scan.3).flat_map(|py| (scan.0..scan.2).filter_map(move |px| bounded.lit(px, py, 2).then_some((px, py))));
+        assert!(old.eq(got), "{t:?} {rect:?}");
+    };
+    for &a in &points {
+        for &b in &points {
+            for &c in &points {
+                for rect in [(0, 0, 2, 2), (1, 0, 2, 2), (0, 1, 1, 2), (2, 0, 1, 2)] {
+                    check([a, b, c], rect);
+                }
+            }
+        }
+    }
+    // Both ends of the proved coordinate bounds; different windings.
+    for t in [
+        [(-536_870_912, -536_870_912), (536_870_912, -536_870_912), (0, 536_870_912)],
+        [(-536_870_912, -536_870_912), (0, 536_870_912), (536_870_912, -536_870_912)],
+    ] {
+        check(t, (0, 0, 2, 2));
+    }
+    // A far but non-overflowing triangle exercises the retained bitmap.
+    let t = [(536_870_913, 0), (536_870_914, 0), (536_870_913, 1)];
+    let coverage = PieceCoverage::new(t, 2, 2, (0, 0, 2, 2));
+    assert!(matches!(&coverage, PieceCoverage::Bitmap { .. }));
+    for py in 0..2 {
+        for px in 0..2 {
+            assert_eq!(coverage.lit(px, py, 2), covers(t, i64::from(px).wrapping_mul(256), i64::from(py).wrapping_mul(256)));
+        }
+    }
+    // Do not allocate the deliberately invalid-size fallback here.
+    assert!(bounded_piece(t, i32::MAX, i32::MAX, (0, 0, 2, 2)).is_none());
+    assert!(bounded_piece([(i64::MIN, 0), (0, 0), (1, 1)], 2, 2, (0, 0, 2, 2)).is_none());
+}
+
 /// one channel's inputs to a texture stage operation (D3DTEXTUREOP), in f32: the arguments
 /// (D3DTA, after COMPLEMENT and ALPHAREPLICATE), the first argument's alpha, the diffuse and
 /// current alphas, the texture's alpha (1 without one), the texture factor's alpha and the
@@ -2233,11 +2352,18 @@ pub fn culls(mode: u32, x86: bool, winding: Winding) -> bool {
 /// with a positive area) or a left one (going up); a triangle of no area draws nothing
 /// (D3D9.RASTER.TOPLEFT)
 pub fn covers(t: [(i64, i64); 3], sx: i64, sy: i64) -> bool {
+    oriented_triangle(t).is_some_and(|t| covers_oriented(t, sx, sy))
+}
+
+fn oriented_triangle(t: [(i64, i64); 3]) -> Option<[(i64, i64); 3]> {
     let area = (t[1].0 - t[0].0) * (t[2].1 - t[0].1) - (t[1].1 - t[0].1) * (t[2].0 - t[0].0);
     if area == 0 {
-        return false;
+        return None;
     }
-    let t = if area < 0 { [t[0], t[2], t[1]] } else { t };
+    Some(if area < 0 { [t[0], t[2], t[1]] } else { t })
+}
+
+fn covers_oriented(t: [(i64, i64); 3], sx: i64, sy: i64) -> bool {
     (0..3).all(|k| {
         let (p, q) = (t[k], t[(k + 1) % 3]);
         let side = (q.0 - p.0) * (sy - p.1) - (q.1 - p.1) * (sx - p.0);
@@ -3298,8 +3424,7 @@ impl D3d9 {
         };
         hit(clause::D3D9_RASTER_TOPLEFT);
         for piece in pieces {
-            let mut covered = vec![false; (w * h) as usize];
-            cover(piece.map(|v| snap(&v)), w, h, &mut covered);
+            let coverage = PieceCoverage::new(piece.map(|v| snap(&v)), w, h, clipr);
             // the attributes: MEASURED (Gouraud shading, d3d9draw shade-*, clip-decide-*, filter2-*
             // on both executors, every channel value): in f32, positions with the half pixel added
             // (D3D10's pixel centers), each attribute's gradients over the area and then
@@ -3316,9 +3441,10 @@ impl D3d9 {
             } else {
                 Setup::Warp9
             };
-            for py in clipr.1..clipr.3 {
-                for px in clipr.0..clipr.2 {
-                    if !covered[(py * w + px) as usize] {
+            let scan = coverage.rect();
+            for py in scan.1..scan.3 {
+                for px in scan.0..scan.2 {
+                    if !coverage.lit(px, py, w) {
                         continue;
                     }
                     if xyz {
