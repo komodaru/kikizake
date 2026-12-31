@@ -78,6 +78,7 @@ void entry(void) {
     dump(57, GdipClosePathFigures(path));
     dump(58, GdipStartPathFigure(path));
     dump(59, GdipAddPathLine2I(path, LI, 3));
+    dump(60, GdipAddPathBeziersI(path, BZ, -1)); dump(61, GdipAddPathLine2I(path, LI, 0)); FRESH(); dump(62, GdipAddPathLine2I(path, LI, -5));
     say("n "); say_hex(GdipStartPathFigure(0)); say(" "); say_hex(GdipClosePathFigure(0)); say(" "); say_hex(GdipAddPathLineI(0, 1, 1, 2, 2)); say(" "); say_hex(GdipAddPathLine2I(0, LI, 3)); say(" "); say_hex(GdipAddPathBeziersI(0, BZ, 4)); end_line();
     GdiplusShutdown(token);
     gp_flush();
