@@ -24,6 +24,9 @@ for x in exe/*; do
   while kill -0 $pid 2> /dev/null && [ $SECONDS -lt 120 ]; do sleep 1; done
   if kill -0 $pid 2> /dev/null; then
     kill -9 $pid; st=stuck; stuck="$stuck $n"
+    # (the case that runs is a child of the executor under the same name; it would hold the
+    # output of the step open)
+    pkill -9 -f "^$x" || true
     echo "$n: stuck after $(grep '^case' "$1/$n/stdout.txt" | tail -1)"
   else
     wait $pid || st=$?

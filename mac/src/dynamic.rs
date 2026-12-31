@@ -17,7 +17,9 @@ mod calls;
 use calls::{Action, Arg, Show};
 mod locals;
 use locals::Locals;
+mod signals;
 mod threading;
+use signals::{Fault, Handled, Reader, Signals};
 use threading::Threading;
 
 /// Where the file is put, before the slide.
@@ -111,6 +113,14 @@ const OVERFLOW_AREA: u32 = 192;
 /// What the slot of a function that `main` calls holds: libSystem's address of the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Function {
+    Sigaction,
+    Sigprocmask,
+    Sigpending,
+    Sigaltstack,
+    Kill,
+    Signal,
+    PthreadSigmask,
+    Pipe,
     Write,
     Error,
     Close,
@@ -280,7 +290,7 @@ enum Function {
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 166] = [
+const FUNCTIONS: [(Function, &str); 174] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -337,6 +347,14 @@ const FUNCTIONS: [(Function, &str); 166] = [
     (Function::Strftime, "_strftime"),
     (Function::Dirname, "_dirname"),
     (Function::Fma, "_fma"),
+    (Function::Sigaction, "_sigaction"),
+    (Function::Sigprocmask, "_sigprocmask"),
+    (Function::Sigpending, "_sigpending"),
+    (Function::Sigaltstack, "_sigaltstack"),
+    (Function::Kill, "_kill"),
+    (Function::Signal, "_signal"),
+    (Function::PthreadSigmask, "_pthread_sigmask"),
+    (Function::Pipe, "_pipe"),
     (Function::Fmod, "_fmod"),
     (Function::Remainder, "_remainder"),
     (Function::Frexp, "_frexp"),
@@ -449,9 +467,9 @@ const FUNCTIONS: [(Function, &str); 166] = [
     (Function::MutexUnlock, "_pthread_mutex_unlock"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 166;
-const MISSING_SLOT: u32 = 167;
-const SLOT_COUNT: usize = 168;
+const TEXT_SLOT: u32 = 174;
+const MISSING_SLOT: u32 = 175;
+const SLOT_COUNT: usize = 176;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -483,6 +501,8 @@ enum Step {
     Parsed(&'static str, &'static str),
     /// threads made and joined
     Threads(Threading),
+    /// the handling of signals, and the output that the specification says
+    Signals(Signals, &'static str),
     /// a function of libm on the bits of its arguments, then errno
     Math(Libm, u64, u64, u64),
     /// write(fd, the text)
@@ -1068,7 +1088,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 586] = [
+static CASES: [(&str, &[Step]); 617] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1655,6 +1675,37 @@ static CASES: [(&str, &[Step]); 586] = [
     ("mutex_attributes", &[Step::Calls(&[Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(9)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(-1)], Show::Value), Action::Call(Function::MutexAttrDestroy, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrSetType, &[Arg::Scratch(128), Arg::Int(1)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexAttrInit, &[Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexInit, &[Arg::Scratch(0), Arg::Scratch(128)], Show::Value), Action::Call(Function::MutexLock, &[Arg::Scratch(0)], Show::Value), Action::Call(Function::MutexUnlock, &[Arg::Scratch(0)], Show::Value)], "0;22;22;0;22;22;0;0;0;0;")]),
     ("mutex_threads", &[Step::Threads(Threading::Mutex(1))]),
     ("mutex_threads_normal", &[Step::Threads(Threading::Mutex(0))]),
+    ("signal_old", &[Step::Signals(Signals::Old, "0;0;1,fffefeff,53;-1;e22;-1;e22;1,0,0;-1;e22;-1;e22;1,0,0;-1;e22;-1;e22;1,0,0;-1;e22;-1;e22;1,0,0;-1;e22;-1;e22;1,0,0;-1;e22;-1;e22;")]),
+    ("signal_ignored", &[Step::Signals(Signals::Ignored, "0;0;0;-1;e22;")]),
+    ("signal_handled", &[Step::Signals(Signals::Handled(Handled { mask: 0, flags: 0 }), "h30;m20000000;0;h30;m20000000;0;m0;0;1,0,0;")]),
+    ("signal_handled_masked", &[Step::Signals(Signals::Handled(Handled { mask: 1 << 30, flags: 0 }), "h30;m60000000;0;h30;m60000000;0;m0;0;1,40000000,0;")]),
+    ("signal_handled_nodefer", &[Step::Signals(Signals::Handled(Handled { mask: 1 << 30, flags: 0x10 }), "h30;m40000000;0;h30;m40000000;0;m0;0;1,40000000,10;")]),
+    ("signal_again", &[Step::Signals(Signals::Again(Handled { mask: 0, flags: 0 }), "(30;0;)30;h30;m20000000;0;m0;")]),
+    ("signal_again_nodefer", &[Step::Signals(Signals::Again(Handled { mask: 0, flags: 0x10 }), "(30;h30;m20000000;0;)30;0;m0;")]),
+    ("signal_nested_other", &[Step::Signals(Signals::Nested(Handled { mask: 0, flags: 0 }, 31), "(30;(31;)31;0;)30;0;m0;")]),
+    ("signal_nested_held", &[Step::Signals(Signals::Nested(Handled { mask: 1 << 30, flags: 0 }, 31), "(30;0;)30;(31;)31;0;m0;")]),
+    ("signal_pending", &[Step::Signals(Signals::Pending, "0;o0;0;0;0;0;p60000000;h31;m60000000;h30;m20000000;0;o60000000;m0;0;o0;mfffefeff;0;offfefeff;-1;e22;offfefeff;")]),
+    ("signal_reset", &[Step::Signals(Signals::Reset, "signal 30 6833303b6d32303030303030303b303b303b302c302c303b")]),
+    ("signal_info", &[Step::Signals(Signals::Info, "0;o0;s30,30,0;c0,30;v0,0;u0,1,0;l0,1032;1;1;a1;d0;0;m4;")]),
+    ("signal_stack", &[Step::Signals(Signals::Stack, "0;k0,0,4;-1;e12;-1;e22;0;0;k1,10000,0;yffffffffffffffd8,428,490,20;u0,0,10000;in0;0;k1,10000,1;wfab8;-1;e1;0;0;k1,10000,0;")]),
+    ("signal_stack_disabled", &[Step::Signals(Signals::NoStack, "0;-1;e12;0;k1,10000,0;0;0;k1,10000,4;yffffffffffffffd8,420,488,18;u0,0,0;in0;0;k1,10000,4;wfffffffffffffac0;0;0;")]),
+    ("fault_read", &[Step::Signals(Signals::Fault(Fault::Read(16), 11), "s11,11,0;c1,0;v0,0;u0,0,0;l0,1032;t14,4;f0,0;m400;r77,1234,63;m0;")]),
+    ("fault_read_bus", &[Step::Signals(Signals::Fault(Fault::Read(16), 10), "signal 11")]),
+    ("fault_write", &[Step::Signals(Signals::Fault(Fault::Write(0x10_0000_0000), 11), "s11,11,0;c1,0;v0,0;u0,0,0;l0,1032;t14,6;f0,0;m400;r77,1234,63;m0;")]),
+    ("fault_write_code", &[Step::Signals(Signals::Fault(Fault::WriteCode, 10), "s10,10,0;c2,0;v0,0;u0,0,0;l0,1032;t14,7;f0,0;m200;r77,1234,63;m0;")]),
+    ("fault_divide", &[Step::Signals(Signals::Fault(Fault::Divide, 8), "s8,8,0;c7,0;v0,0;u0,0,0;l0,1032;t0,0;f0,0;m80;r77,1234,63;m0;")]),
+    ("fault_undefined", &[Step::Signals(Signals::Fault(Fault::Undefined, 4), "s4,4,0;c1,0;v0,0;u0,0,0;l0,1032;t6,0;f0,0;m8;r77,1234,63;m0;")]),
+    ("fault_breakpoint", &[Step::Signals(Signals::Fault(Fault::Breakpoint, 5), "s5,5,0;c1,0;v0,0;u0,0,0;l0,1032;t3,0;f0,0;m10;r77,1234,63;m0;")]),
+    ("fault_returns", &[Step::Signals(Signals::FaultReturns, "signal 11 6831313b")]),
+    ("signal_threads", &[Step::Signals(Signals::ThreadMask(true), "0;o0;m2;0;o2;m6;0;0;0;m2;")]),
+    ("signal_threads_process", &[Step::Signals(Signals::ThreadMask(false), "0;o0;m2;0;o2;m6;0;0;0;m6;")]),
+    ("signal_pipe", &[Step::Signals(Signals::Pipe(Reader::Handled), "0;s13,13,0;c0,13;v0,0;u0,0,0;l0,1032;1;1;a1;d0;-1;e32;m4;")]),
+    ("signal_pipe_ignored", &[Step::Signals(Signals::Pipe(Reader::Ignored), "0;-1;e32;m0;")]),
+    ("signal_from_thread", &[Step::Signals(Signals::FromThread(false), "0;o0;0;t;h30;m20000000;0;0;0;m;")]),
+    ("signal_from_thread_held", &[Step::Signals(Signals::FromThread(true), "0;o0;0;o20000000;0;t;0;0;0;m;")]),
+    ("fault_frames", &[Step::Signals(Signals::Aligned, "g548,8,490;g547,8,48f;g546,8,48e;g545,8,48d;g544,8,48c;g543,8,48b;g542,8,48a;g541,8,489;g540,8,488;g54f,8,497;g54e,8,496;g54d,8,495;g54c,8,494;g54b,8,493;g54a,8,492;g549,8,491;")]),
+    ("signal_child", &[Step::Signals(Signals::Child, "0;0;1,0,7b;0;1,0,2;")]),
+    ("signal_values", &[Step::Calls(&[Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(9), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(17), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(32), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(31), Arg::Int(1)], Show::Value)], "0;1;-1;e22;-1;e22;-1;e22;-1;e22;0;")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -2921,6 +2972,7 @@ impl Code {
             Step::Resolve(path, buffered) => self.resolve(path, buffered),
             Step::Parsed(input, format) => self.parsed(input, format),
             Step::Threads(what) => self.threading(what),
+            Step::Signals(what, _) => self.signals(what),
             Step::Locals(what) => self.locals(what),
             Step::Calls(actions, _) => self.calls(actions),
             Step::Refused(fields) => {
@@ -4574,7 +4626,7 @@ impl Run {
             Step::Parsed(input, format) => self.printed(&strptime::answer(input, format)),
             Step::Threads(what) => return self.threaded(what),
             Step::Locals(what) => return self.localized(what),
-            Step::Calls(_, expected) => {
+            Step::Signals(_, expected) | Step::Calls(_, expected) => {
                 if expected.starts_with("signal ") {
                     return Some(expected.to_owned());
                 }
