@@ -1002,7 +1002,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 568] = [
+static CASES: [(&str, &[Step]); 569] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1571,6 +1571,7 @@ static CASES: [(&str, &[Step]); 568] = [
     ("tlv_thread_end", &[Step::Locals(Locals::ThreadEnd)]),
     ("tlv_thread_exit", &[Step::Locals(Locals::ThreadExit)]),
     ("tlv_quit", &[Step::Locals(Locals::Quit)]),
+    ("tlv_unflagged", &[Step::Locals(Locals::Unflagged)]),
 ];
 
 /// The code of a `main`, built at its place in the file.
@@ -3371,8 +3372,12 @@ fn fixups(text: u64, missing: u64, local: bool) -> (Vec<u8>, Vec<u8>) {
 }
 
 /// The file whose `main` is `code`.
-/// `local` is whether the program has thread-local variables, which have a `__DATA` of their own.
-fn file(code: &[u8], local: bool) -> Vec<u8> {
+/// `local` is what the program has of thread-local variables, which have a `__DATA` of their own:
+/// `None` for none, else whether the header says that it has them.
+fn file(code: &[u8], local: Option<bool>) -> Vec<u8> {
+    // MH_NOUNDEFS, MH_DYLDLINK, MH_TWOLEVEL, MH_PIE, and MH_HAS_TLV_DESCRIPTORS
+    let flags = 0x0020_0085 | if local == Some(true) { 0x0080_0000 } else { 0 };
+    let local = local.is_some();
     let linkedit = if local { locals::DATA.saturating_add(PAGE) } else { LINKEDIT };
     let text = CODE.saturating_add(long(code.len()));
     let missing = text.saturating_add(long(TEXT.len()));
@@ -3406,8 +3411,8 @@ fn file(code: &[u8], local: bool) -> Vec<u8> {
     let count = u32::try_from(commands.len()).unwrap_or(u32::MAX);
     let commands = commands.concat();
     let mut out = Vec::new();
-    // MH_EXECUTE; MH_NOUNDEFS, MH_DYLDLINK, MH_TWOLEVEL, MH_PIE
-    words(&mut out, &[0xFEED_FACF, 0x0100_0007, 3, 2, count, u32::try_from(commands.len()).unwrap_or(u32::MAX), 0x0020_0085, 0]);
+    // MH_EXECUTE
+    words(&mut out, &[0xFEED_FACF, 0x0100_0007, 3, 2, count, u32::try_from(commands.len()).unwrap_or(u32::MAX), flags, 0]);
     out.extend_from_slice(&commands);
     put_at(&mut out, CODE, code);
     put_at(&mut out, text, TEXT);
@@ -3444,7 +3449,8 @@ mod tests {
 
 /// The file of the case that does `steps`.
 fn program(steps: &[Step]) -> Vec<u8> {
-    file(&main_of(steps), steps.iter().any(|step| matches!(step, Step::Locals(_))))
+    let local = steps.iter().find_map(|step| if let Step::Locals(what) = step { Some(!matches!(what, Locals::Unflagged)) } else { None });
+    file(&main_of(steps), local)
 }
 
 fn files() -> Vec<(String, Vec<u8>)> {

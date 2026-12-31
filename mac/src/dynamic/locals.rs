@@ -31,6 +31,8 @@ pub(super) enum Locals {
     ThreadExit,
     /// `_exit` with a function registered
     Quit,
+    /// read a variable of a file whose header does not say that it has thread-local variables
+    Unflagged,
 }
 
 /// The bytes of `__DATA`: three descriptors `{thunk, key, offset}`, then two initial values.
@@ -155,6 +157,7 @@ impl Code {
         self.put(&[0x48, 0x83, 0xEC, 0x40]); // sub rsp, 64
         threading::no_answers(self);
         match what {
+            Locals::Unflagged => read(self, 0),
             Locals::Values => {
                 for variable in 0..3 {
                     read(self, variable);
@@ -265,6 +268,8 @@ impl Code {
 impl Run {
     pub(super) fn localized(&mut self, what: Locals) -> Option<String> {
         match what {
+            // (dyld leaves the thunks of such a file as they were linked, and that one aborts)
+            Locals::Unflagged => return Some("signal 6".to_owned()),
             Locals::Values => self.printed("11;22;0;100;22;5;8;16;0;"),
             Locals::Threads => self.printed("11;1;9;0;0;0;100;"),
             Locals::Registers => self.printed("0;0;0;0;0;0;"),
