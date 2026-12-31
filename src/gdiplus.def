@@ -348,3 +348,7 @@ GdipGetDpiY@8
   GdipDrawLine@24
   GdipDrawRectanglesI@16
   GdipDrawImagePointsRect@48
+  GdipFillRectangles@16
+  GdipDrawEllipse@24
+  GdipDrawBezier@40
+  GdipDrawPath@12
