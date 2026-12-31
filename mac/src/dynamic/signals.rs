@@ -450,6 +450,11 @@ impl Code {
                 self.set(20);
                 self.shown_with_errno();
                 self.read_back(20);
+                // (what signal() sets)
+                self.edi(3);
+                address(self, 0x35, handler); // lea rsi, [the handler]
+                self.call(Function::Signal);
+                self.read_back(3);
             }
             Signals::ThreadMask(own) => {
                 let start = routine(self, |body| {
@@ -482,6 +487,7 @@ impl Code {
             code.put(&[0x31, 0xF6, 0x48, 0x83, 0x7C, 0x24, from, 0x00, 0x40, 0x0F, 0x95, 0xC6]);
             code.put(&[0x48, 0x8B, 0x54, 0x24, from.saturating_add(8), 0x8B, 0x4C, 0x24, from.saturating_add(16)]);
             code.show(b"k%d,%lx,%x;");
+            code.flush();
         };
         // set(size, flags) of the region at [rsp+120]
         let set = |code: &mut Code, size: u32, flags: u8| {
@@ -492,6 +498,7 @@ impl Code {
             code.put(&[0x48, 0x8D, 0x7C, 0x24, 48, 0x31, 0xF6]); // lea rdi, [rsp+48]; xor esi, esi
             code.call(Function::Sigaltstack);
             code.shown_with_errno();
+            code.flush();
         };
         let handler = routine(self, |body| {
             given(body);
@@ -500,6 +507,7 @@ impl Code {
             body.put(&[0x48, 0x89, 0xE6, 0x49, 0x2B, 0x75, 0x08, 0x4C, 0x89, 0xE2, 0x49, 0x2B, 0x55, 0x08]); // mov rsi, rsp; sub rsi, [r13+8]; mov rdx, r12; sub rdx, [r13+8]
             body.put(&[0x4C, 0x89, 0xE9, 0x49, 0x2B, 0x4D, 0x08, 0x4D, 0x8B, 0x45, 0x30, 0x4D, 0x2B, 0x45, 0x08]); // mov rcx, r13; sub rcx, [r13+8]; mov r8, [r13+48]; sub r8, [r13+8]
             body.show(b"y%lx,%lx,%lx,%lx;");
+            body.flush();
             body.put(&[0x48, 0x81, 0xEC, 0x80, 0, 0, 0]); // sub rsp, 128
             body.put(&[0x41, 0x8B, 0x75, 0x00, 0x41, 0x8B, 0x55, 0x18, 0x49, 0x8B, 0x4D, 0x10]); // mov esi, [r13]; mov edx, [r13+24]; mov rcx, [r13+16]
             body.show(b"u%d,%d,%lx;");
@@ -507,6 +515,7 @@ impl Code {
             body.put(&[0x48, 0x89, 0xE0, 0x49, 0x2B, 0x45, 0x08, 0x31, 0xF6]); // mov rax, rsp; sub rax, [r13+8]; xor esi, esi
             body.put(&[0x49, 0x3B, 0x45, 0x10, 0x40, 0x0F, 0x92, 0xC6]); // cmp rax, [r13+16]; setb sil
             body.show(b"in%d;");
+            body.flush();
             // the region that uc_stack names, from the region that was set, which the entry's
             // RSP lies 8 past a multiple of 16 in
             body.put(&[0x48, 0x89, 0xE6, 0x48, 0x83, 0xE6, 0x0F]); // mov rsi, rsp; and rsi, 15
@@ -516,8 +525,10 @@ impl Code {
             body.put(&[0x49, 0x8B, 0x45, 0x08, 0x48, 0x89, 0x04, 0x24]); // mov rax, [r13+8]; mov [rsp], rax
             body.put(&[0x48, 0xC7, 0x44, 0x24, 0x08, 0, 0, 0x01, 0, 0xC7, 0x44, 0x24, 0x10, 0, 0, 0, 0]); // size 0x10000, flags 0
             body.put(&[0x48, 0x89, 0xE7, 0x31, 0xF6]); // mov rdi, rsp; xor esi, esi
+            body.flush();
             body.call(Function::Sigaltstack);
             body.shown_with_errno();
+            body.flush();
             body.put(&[0x48, 0x81, 0xC4, 0x80, 0, 0, 0]); // add rsp, 128
             body.put(&GIVEN_END);
         });
