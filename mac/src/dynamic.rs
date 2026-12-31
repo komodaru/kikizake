@@ -996,7 +996,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 560] = [
+static CASES: [(&str, &[Step]); 567] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1300,6 +1300,13 @@ static CASES: [(&str, &[Step]); 560] = [
     ("adopt_unreadable", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Adopt(Some(1), 0, "r"), Step::Opened, Step::Errno]),
     ("adopt_unwritable", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Adopt(Some(0), 0, "w"), Step::Opened, Step::Errno]),
     ("adopt_closed", &[Step::Adopt(None, 0, "r"), Step::Opened, Step::Errno]),
+    ("errno_unlinked", &[Step::Unlink, Step::Errno]),
+    ("errno_created", &[Step::Unlink, Step::Fopen("w"), Step::Errno]),
+    ("errno_written", &[Step::Unlink, Step::Fopen("w"), Step::Sent("a"), Step::Errno]),
+    ("errno_stream_closed", &[Step::Unlink, Step::Fopen("w"), Step::Sent("a"), Step::Fclose, Step::Errno]),
+    ("errno_emptied", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::Errno]),
+    ("errno_adopt_read", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::BadWrite, Step::Adopt(Some(0), 0, "r"), Step::Errno]),
+    ("errno_adopt_write", &[Step::Unlink, Step::Fopen("w"), Step::Fclose, Step::BadWrite, Step::Adopt(Some(1), 0, "w"), Step::Errno]),
     ("atexit_order", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts]),
     ("atexit_exit", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts, Step::Exit(3)]),
     ("atexit_quit", &[Step::Later("one", After::Return), Step::ExitNow(4)]),
