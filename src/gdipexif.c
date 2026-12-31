@@ -12,7 +12,7 @@ static void draw(GPOBJ image) {
     int x, y, x0 = W, x1 = 0, y0 = H, y1 = 0;
     static const char D[] = "0123456789abcdef";
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) px[y][x] = 0xff0000ffu;
-    say(" draw="); say_dec(GdipDrawImage(graphics, image, 1, 1)); gp_flush();
+    say(" draw="); say_dec(GdipDrawImage(graphics, image, 0x3f800000, 0x3f800000)); gp_flush();
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (px[y][x] != 0xff0000ffu) { if (x < x0) x0 = x; if (x + 1 > x1) x1 = x + 1; if (y < y0) y0 = y; if (y + 1 > y1) y1 = y + 1; }
     say(" "); say_dec(x0); say(" "); say_dec(y0); say(" "); say_dec(x1); say(" "); say_dec(y1);
     end_line();
