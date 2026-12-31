@@ -94,6 +94,7 @@ void entry(void) {
         say("q"); for (i = 0; i < n * 2; i++) { say(" "); say_hex(pts[i]); } end_line(); gp_flush();
         dump(3, GdipDrawPath(g, pen, path));
     }
+    dump(4, GdipDrawBezier(g, pen, 0x40b00000, 0x41540000, 0x40b00000, 0x418367b4, 0x40d59bab, 0x41980000, 0x41020000, 0x41980000));
     dump(2, GdipDrawPie(g, pen, RS[5][0], RS[5][1], RS[5][2], RS[5][3], ANGLES[5][0], ANGLES[5][1]));
     GdiplusShutdown(token);
     gp_flush();
