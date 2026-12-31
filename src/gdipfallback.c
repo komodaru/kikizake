@@ -59,7 +59,7 @@ void entry(void) {
     };
     GPOBJ typographic = 0, centered = 0, dotted = 0;
     DWORD token, b, t, index = 0;
-    static const DWORD SIZES[3] = {0x41400000, 0x41800000, 0x41b00000};
+    static const DWORD SIZES[3] = {0x41500000, 0x41800000, 0x41b00000};
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     GdipStringFormatGetGenericTypographic(&typographic);
