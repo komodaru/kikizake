@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, mul, shape, Fig, Geom, M, Seg, IDENTITY};
-use super::d2dtess::{compare_x, cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, sweep_row, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{compare_x, cross, cut_vertices, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, sweep_row, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -1806,7 +1806,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         && curve_steps == [8, 5, 8, 5, 8, 5, 8, 5];
     let paired_folds = split_ellipse && !original_crossings && centered_pair
         && (alternating_fold || uniform_four_span_fold);
-    let (mut on, inner) = cuts(&lines);
+    let (mut on, inner) = cut_vertices(&lines);
     for vs in on.iter_mut() {
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();

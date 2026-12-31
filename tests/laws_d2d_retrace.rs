@@ -57,3 +57,40 @@ fn monotone_cubic_retraces_keep_every_subdivision() {
     }
     assert_eq!(checked, 4 * 17 * 4 * 2 * 5);
 }
+
+/// Integer rectangles give an independent cell-count area oracle. Their
+/// edges include disjoint rows, horizontal touching, shared spans and
+/// complete overlap, in both fill modes and both contour directions.
+#[test]
+fn line_cuts_keep_rectangular_fill_and_area() {
+    use kikizake::model::d2dtess::scan;
+    let first = [0i128, 0, 4, 4];
+    let rect = |[l, t, r, b]: [i128; 4]| vec![(l, t), (r, t), (r, b), (l, b)];
+    let contains = |[l, t, r, b]: [i128; 4], x, y| l <= x && x < r && t <= y && y < b;
+    for second in [[1, 5, 3, 7], [1, 4, 3, 6], [2, 0, 6, 4], first] {
+        for reversed in [false, true] {
+            let mut other = rect(second);
+            if reversed {
+                other.reverse();
+            }
+            let figs = [rect(first), other];
+            for wind in [false, true] {
+                let mut cells = 0;
+                for y in 0..7 {
+                    for x in 0..7 {
+                        let a = i32::from(contains(first, x, y));
+                        let b = i32::from(contains(second, x, y));
+                        let winding = a + if reversed { -b } else { b };
+                        cells += i32::from(if wind { winding != 0 } else { (a + b) % 2 != 0 });
+                    }
+                }
+                let got = scan(wind, &figs).unwrap();
+                assert_eq!(got.acc, f64::from(cells * 2), "{second:?} {reversed} {wind}");
+                let twice_area: f64 = got.tris.iter().map(|&[(ax, ay), (bx, by), (cx, cy)]| {
+                    ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)).abs()
+                }).sum();
+                assert_eq!(twice_area, f64::from(cells * 2), "{second:?} {reversed} {wind}");
+            }
+        }
+    }
+}
