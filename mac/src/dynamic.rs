@@ -593,6 +593,9 @@ enum Step {
     Fopen(&'static str),
     /// keep fdopen(1, "w")
     Fdopen,
+    /// open the stream's file with these flags (nothing: descriptor 9, which is not open), move it
+    /// to this position, and fdopen the descriptor with this mode; the stream is kept
+    Adopt(Option<u8>, u8, &'static str),
     /// add 1 when the stream is not NULL
     Opened,
     /// add fileno(the stream)
@@ -993,7 +996,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 551] = [
+static CASES: [(&str, &[Step]); 560] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1288,6 +1291,15 @@ static CASES: [(&str, &[Step]); 551] = [
     ("seek_past", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Get, Step::Seek2(4095, 0), Step::Offset, Step::Seek2(4096, 0), Step::Offset, Step::Seek2(10_000, 0), Step::Offset, Step::Get, Step::AtEnd, Step::Seek2(20_000, 0), Step::Offset, Step::Tell, Step::AtEnd, Step::Get, Step::AtEnd]),
     ("append_tell", &[Step::Unlink, Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Fopen("a"), Step::Tell, Step::Offset, Step::Sent("de"), Step::Tell, Step::Offset, Step::Seek2(0, 0), Step::Tell, Step::Sent("fg"), Step::Tell, Step::Fclose, Step::Peek]),
     ("seek_fresh", &[Step::Unlink, Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Fopen("r"), Step::Seek2(5000, 0), Step::Offset, Step::Tell, Step::Get, Step::Offset]),
+    ("adopt_read", &[Step::Fopen("w"), Step::Sent("0123456789"), Step::Fclose, Step::Adopt(Some(0), 0, "r"), Step::Opened, Step::Errno, Step::Fileno, Step::Take(1, 4), Step::Offset, Step::Tell, Step::Take(1, 100), Step::AtEnd, Step::Failed, Step::Fclose, Step::Adopt(Some(0), 0, "r"), Step::Fileno]),
+    ("adopt_at", &[Step::Fopen("w"), Step::Sent("0123456789"), Step::Fclose, Step::Adopt(Some(0), 3, "r"), Step::Tell, Step::Offset, Step::Get, Step::Offset, Step::Seek2(0, 0), Step::Get]),
+    ("adopt_lines", &[Step::Fopen("w"), Step::Sent("one\ntwo\nthree"), Step::Fclose, Step::Adopt(Some(0), 0, "r"), Step::Line(64), Step::Get, Step::Unget(97), Step::Line(64), Step::Line(64), Step::AtEnd]),
+    ("adopt_large", &[Step::Fopen("w"), Step::Calloc(40_000, 1), Step::Fill(b'a', 40_000), Step::Filled(10_000), Step::Fclose, Step::Adopt(Some(0), 0, "r"), Step::Take(1, 100), Step::Offset, Step::Tell, Step::Take(1, 5000), Step::Offset, Step::Take(1, 16000), Step::Offset, Step::AtEnd]),
+    ("adopt_both", &[Step::Fopen("w"), Step::Sent("abc"), Step::Fclose, Step::Adopt(Some(2), 0, "r"), Step::Opened, Step::Get, Step::Sent("z"), Step::Errno, Step::Fclose, Step::Peek]),
+    ("adopt_write", &[Step::Fopen("w"), Step::Sent("abcdef"), Step::Fclose, Step::Adopt(Some(1), 2, "w"), Step::Opened, Step::Sent("XY"), Step::Peek, Step::Tell, Step::Fclose, Step::Peek]),
+    ("adopt_unreadable", &[Step::Fopen("w"), Step::Fclose, Step::Adopt(Some(1), 0, "r"), Step::Opened, Step::Errno]),
+    ("adopt_unwritable", &[Step::Fopen("w"), Step::Fclose, Step::Adopt(Some(0), 0, "w"), Step::Opened, Step::Errno]),
+    ("adopt_closed", &[Step::Adopt(None, 0, "r"), Step::Opened, Step::Errno]),
     ("atexit_order", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts]),
     ("atexit_exit", &[Step::Later("one", After::Return), Step::Later("two", After::Return), Step::Puts, Step::Exit(3)]),
     ("atexit_quit", &[Step::Later("one", After::Return), Step::ExitNow(4)]),
@@ -1574,6 +1586,28 @@ impl Code {
     }
 
     /// mov edi, value
+    /// r15 = fdopen of the stream's file, opened with these flags and moved to this position
+    fn adopt(&mut self, flags: Option<u8>, at: u8, mode: &str) {
+        let fd = match flags {
+            Some(flags) => {
+                self.text(0x3D, STREAM);
+                self.put(&[0xBE, flags, 0, 0, 0]); // mov esi, flags
+                self.call(Function::Open);
+                if at > 0 {
+                    self.edi(3);
+                    self.put(&[0xBE, at, 0, 0, 0, 0x31, 0xD2]); // mov esi, at; xor edx, edx: SEEK_SET
+                    self.call(Function::Lseek);
+                }
+                3
+            }
+            None => 9,
+        };
+        self.edi(fd);
+        self.text(0x35, mode.as_bytes());
+        self.call(Function::Fdopen);
+        self.put(&[0x49, 0x89, 0xC7]); // mov r15, rax
+    }
+
     fn edi(&mut self, value: u8) {
         self.put(&[0xBF, value, 0, 0, 0]);
     }
@@ -3013,6 +3047,7 @@ impl Code {
                 self.call(Function::Fdopen);
                 self.put(&[0x49, 0x89, 0xC7]);
             }
+            Step::Adopt(flags, at, mode) => self.adopt(flags, at, mode),
             // xor eax, eax; test r15, r15; setne al; add ebx, eax
             Step::Opened => self.put(&[0x31, 0xC0, 0x4D, 0x85, 0xFF, 0x0F, 0x95, 0xC0, 0x01, 0xC3]),
             Step::Fileno => {
@@ -3848,6 +3883,22 @@ impl Run {
         self.stream = Some(Stream { appends, offset, reads: update || !writes, ..Stream::new(Target::File, writes) });
     }
 
+    fn adopt_stream(&mut self, flags: Option<u8>, at: u8, mode: &str) {
+        self.stream = None;
+        let Some(flags) = flags else {
+            self.errno = EBADF;
+            return;
+        };
+        let writes = mode.starts_with('w');
+        // (the access mode: 0 reads, 1 writes, 2 both)
+        let allowed = flags & 3 == 2 || flags & 3 == u8::from(writes);
+        if !allowed {
+            self.errno = EINVAL;
+            return;
+        }
+        self.stream = Some(Stream { offset: usize::from(at), reads: !writes, ..Stream::new(Target::File, writes) });
+    }
+
     /// Writes to where the stream writes.
     fn deliver(&mut self, stream: &mut Stream, bytes: &[u8]) {
         match stream.target {
@@ -4148,6 +4199,7 @@ impl Run {
             Step::Unlink => self.disk = None,
             Step::Fopen(mode) => self.open_stream(mode),
             Step::Fdopen => self.stream = Some(Stream::new(Target::Output, true)),
+            Step::Adopt(flags, at, mode) => self.adopt_stream(flags, at, mode),
             Step::Opened => self.add(u32::from(self.stream.is_some())),
             // (0, 1 and 2 are taken)
             Step::Fileno => self.add(3),

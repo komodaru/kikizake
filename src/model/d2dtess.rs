@@ -625,7 +625,7 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     }
     let (ws, extent) = tessellation_workspace(b, has_hollow && cubic);
     let figs = workspace(&figs, tol, extent, &ws)?;
-    let sc = scan_workspace(wind, &figs, ws.centered && cubic)?;
+    let sc = scan_workspace::<false>(wind, &figs, ws.centered && cubic, &mut ignore_boundary)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
     let restore = |p| {
@@ -643,20 +643,43 @@ pub struct Scan {
 
 /// the scanner's sweep of integer figures (below 2^31 workspace units, the crossing test exact in 256-bit products) by a fill mode
 pub fn scan(wind: bool, figs: &[Vec<Pt>]) -> Res<Scan> {
-    scan_workspace(wind, figs, false)
+    scan_workspace::<false>(wind, figs, false, &mut ignore_boundary)
 }
 
-fn scan_workspace(wind: bool, figs: &[Vec<Pt>], centered_cubic: bool) -> Res<Scan> {
+/// Observe the boundary's exact rational vertices and the binary64 points
+/// actually used by CArea, in its original addition order. Coordinates are
+/// those of the reduced workspace, before restoring the common power of two.
+/// This diagnostic enables exact geometric laws without mistaking measured
+/// floating-point anchor changes for a different filled boundary.
+#[doc(hidden)]
+pub fn scan_observing_boundary(
+    wind: bool,
+    figs: &[Vec<Pt>],
+    mut observe: impl FnMut([[W; 3]; 2], [(f64, f64); 2], bool),
+) -> Res<Scan> {
+    scan_workspace::<true>(wind, figs, false, &mut |a, b, p, q, left| {
+        observe([[a.x, a.y, a.d], [b.x, b.y, b.d]], [p, q], left);
+    })
+}
+
+fn ignore_boundary(_: Q, _: Q, _: (f64, f64), _: (f64, f64), _: bool) {}
+
+fn scan_workspace<const OBSERVE: bool>(
+    wind: bool,
+    figs: &[Vec<Pt>],
+    centered_cubic: bool,
+    observe: &mut impl FnMut(Q, Q, (f64, f64), (f64, f64), bool),
+) -> Res<Scan> {
     // (Windows' workspace holds integers to 2^48 in f64; every product and quotient here is
     // the same after a common power of two is taken out of all the points, so figures whose
     // points share one are swept that much smaller and the answers scaled back exactly)
     let k = figs.iter().flatten().flat_map(|p| [p.0, p.1]).filter(|v| *v != 0).map(i128::trailing_zeros).min().unwrap_or(0);
     if k == 0 {
-        return scan_in(wind, figs, W::ONE, centered_cubic);
+        return scan_in::<OBSERVE>(wind, figs, W::ONE, centered_cubic, observe);
     }
     hit(clause::D2D_AREA_SHIFT);
     let small: Vec<Vec<(i128, i128)>> = figs.iter().map(|f| f.iter().map(|p| (p.0 >> k, p.1 >> k)).collect()).collect();
-    let sc = scan_in(wind, &small, W::ONE.shl(k), centered_cubic)?;
+    let sc = scan_in::<OBSERVE>(wind, &small, W::ONE.shl(k), centered_cubic, observe)?;
     let f = (0..k).fold(1f64, |a, _| a * 2.0);
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
@@ -1171,7 +1194,9 @@ fn intersection_point(
     Ok(point)
 }
 
-fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bool) -> Res<Scan> {
+fn scan_in<const OBSERVE: bool>(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bool,
+    observe: &mut impl FnMut(Q, Q, (f64, f64), (f64, f64), bool),
+) -> Res<Scan> {
     // (the workspace holds integers to 2^48: the exact fractions in 256 bits reach that far)
     if figs.iter().flatten().any(|p| !(p.0.abs() <= 1 << 48 && p.1.abs() <= 1 << 48)) {
         return Err(bad());
@@ -1459,7 +1484,11 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
         for &t in &ut {
             // (CArea: the edge's x0 y1 - x1 y0, added for a left boundary, taken away for a right)
             let tail = tails.get_mut(t).ok_or_else(bad)?;
-            let a = at.get(&edge(tail.edge)?.a).ok_or_else(bad)?;
+            let start = &edge(tail.edge)?.a;
+            let a = at.get(start).ok_or_else(bad)?;
+            if OBSERVE {
+                observe(*start, v, *a, p, tail.left);
+            }
             let c = a.0 * p.1 - p.0 * a.1;
             if tail.left {
                 acc += c;
