@@ -12,6 +12,8 @@ pub(super) enum Arg {
     Scratch(u8),
     /// what an earlier call gave, kept in this place
     Kept(u8),
+    /// so far past what an earlier call gave
+    Past(u8, u8),
 }
 
 /// What is done with the answer.
@@ -39,6 +41,8 @@ pub(super) enum Action {
     Byte(u8),
     /// print the string this far into the scratch area
     Text(u8),
+    /// print by how much the `int` this far into the scratch area exceeds what is kept in a place
+    Excess(u8, u8),
     /// store a word this far into the scratch area
     Store(u8, i64),
     /// print the `int` at the kept address
@@ -85,6 +89,11 @@ fn load(code: &mut Code, number: usize, argument: Arg) {
         Arg::Kept(place) => {
             // mov r64, [rsp + disp8]
             code.put(&[rex, 0x8B, 0x44 | register << 3, 0x24, place.saturating_mul(8)]);
+        }
+        Arg::Past(place, by) => {
+            // mov r64, [rsp + disp8]; add r64, imm8
+            code.put(&[rex, 0x8B, 0x44 | register << 3, 0x24, place.saturating_mul(8)]);
+            code.put(&[if rex == 0x4C { 0x49 } else { rex }, 0x83, 0xC0 | register, by]);
         }
     }
 }
@@ -143,6 +152,12 @@ impl Code {
                 Action::Byte(at) => {
                     self.put(&[0x0F, 0xB6, 0xB4, 0x24]); // movzx esi, byte [rsp + disp32]
                     self.put(&scratch(at));
+                    self.show(b"%d;");
+                }
+                Action::Excess(at, place) => {
+                    self.put(&[0x8B, 0xB4, 0x24]); // mov esi, [rsp + disp32]
+                    self.put(&scratch(at));
+                    self.put(&[0x2B, 0x74, 0x24, place.saturating_mul(8)]); // sub esi, [rsp + place]
                     self.show(b"%d;");
                 }
                 Action::Text(at) => {
