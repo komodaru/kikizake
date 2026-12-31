@@ -1710,6 +1710,233 @@ d2read
 }
 
 
+// Independent rational oracle for the small single-contour sweep property
+// below. The common power of two is removed before any arithmetic. In this
+// domain |coordinate| <=64, |direction| <=128, and every intersection
+// denominator is <2^16. No fixed-width geometric arithmetic can overflow.
+type SweepQ = [i128; 3];
+type SweepExact = [kikizake::model::wide::W; 3];
+
+#[derive(Clone, Copy)]
+struct SweepLine {
+    s: (i128, i128),
+    e: (i128, i128),
+    forward: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct SweepBoundary {
+    exact: [SweepExact; 2],
+    points: [(f64, f64); 2],
+    left: bool,
+}
+
+struct SweepReference {
+    shift: u32,
+    anchors: std::collections::HashMap<SweepExact, std::collections::HashSet<[u64; 2]>>,
+    boundary: std::collections::HashMap<[SweepExact; 2], i32>,
+}
+
+fn sweep_bits(p: (f64, f64)) -> [u64; 2] {
+    [p.0.to_bits(), p.1.to_bits()]
+}
+
+fn sweep_reference(wind: bool, pts: &[(i128, i128)]) -> SweepReference {
+    use kikizake::model::wide::W;
+    use std::collections::{HashMap, HashSet};
+    let shift = pts.iter().flat_map(|p| [p.0, p.1]).filter(|x| *x != 0).map(i128::trailing_zeros).min().unwrap_or(0);
+    let mut pts: Vec<_> = pts.iter().map(|p| (p.0 >> shift, p.1 >> shift)).collect();
+    pts.dedup();
+    while pts.len() > 1 && pts.first() == pts.last() { pts.pop(); }
+    let mut anchors: HashMap<SweepExact, HashSet<[u64; 2]>> = HashMap::new();
+    let mut boundary = HashMap::new();
+    if pts.len() < 2 { return SweepReference { shift, anchors, boundary }; }
+    let lines: Vec<_> = (0..pts.len()).map(|i| {
+        let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+        let forward = (a.1, a.0) > (b.1, b.0);
+        let (s, e) = if forward { (a, b) } else { (b, a) };
+        SweepLine { s, e, forward }
+    }).collect();
+    let integer = |p: (i128, i128)| [p.0, p.1, 1];
+    let exact = |p: SweepQ| p.map(W::from);
+    let delta = |l: SweepLine| (l.e.0 - l.s.0, l.e.1 - l.s.1);
+    let cross = |a: (i128, i128), b: (i128, i128)| a.0 * b.1 - a.1 * b.0;
+    let gcd = |mut a: i128, mut b: i128| {
+        (a, b) = (a.abs(), b.abs());
+        while b != 0 { (a, b) = (b, a % b); }
+        a
+    };
+    let fractions = |x: i128, y: i128, d: i128| {
+        let g = gcd(gcd(x, y), d);
+        [x/g, y/g, d/g]
+    };
+    let mut cuts: Vec<_> = lines.iter().map(|l| vec![integer(l.s), integer(l.e)]).collect();
+    for &p in &pts {
+        anchors.entry(exact(integer(p))).or_default().insert(sweep_bits((p.0 as f64, p.1 as f64)));
+    }
+    let within = |p: (i128, i128), l: SweepLine| {
+        (l.s.0.min(l.e.0)..=l.s.0.max(l.e.0)).contains(&p.0)
+            && (l.s.1.min(l.e.1)..=l.s.1.max(l.e.1)).contains(&p.1)
+    };
+    for i in 0..lines.len() {
+        for j in i+1..lines.len() {
+            let (a, b) = (lines[i], lines[j]);
+            let (r, s) = (delta(a), delta(b));
+            let w = (b.s.0 - a.s.0, b.s.1 - a.s.1);
+            let den = cross(r, s);
+            if den == 0 {
+                if cross(w, r) == 0 {
+                    for p in [b.s, b.e] { if within(p, a) { cuts[i].push(integer(p)); } }
+                    for p in [a.s, a.e] { if within(p, b) { cuts[j].push(integer(p)); } }
+                }
+                continue;
+            }
+            let (tn, un, den) = if den < 0 { (-cross(w,s), -cross(w,r), -den) }
+                else { (cross(w,s), cross(w,r), den) };
+            if !(0..=den).contains(&tn) || !(0..=den).contains(&un) { continue; }
+            let point = fractions(a.s.0*den+r.0*tn, a.s.1*den+r.1*tn, den);
+            cuts[i].push(point);
+            cuts[j].push(point);
+            // The original integer determinants are exact binary64 here.
+            // Independently evaluate both legitimate original endpoint
+            // interpolations via their exact rational parameters.
+            let at = |l: SweepLine, n: i128| {
+                let t = n as f64 / den as f64;
+                let (dx, dy) = delta(l);
+                (dx as f64 * t + l.s.0 as f64, dy as f64 * t + l.s.1 as f64)
+            };
+            let values = anchors.entry(exact(point)).or_default();
+            values.insert(sweep_bits(at(a, tn)));
+            values.insert(sweep_bits(at(b, un)));
+            if point[2] == 1 {
+                values.insert(sweep_bits((point[0] as f64, point[1] as f64)));
+            }
+        }
+    }
+    // Independent geometric boundary classification by winding at two
+    // rational points infinitesimally to either side of each unique split
+    // edge, not the scanner's active-chain classification. Midpoint d<2^33,
+    // so a nonzero line determinant is >=2^-33; the perturbation's
+    // determinant is <=2*128^2/2^50 = 2^-35, too small to cross another
+    // line. Exact integer crossing comparisons stay below i128 range.
+    let fill = |w: i32| if wind { w != 0 } else { w % 2 != 0 };
+    let filled_at = |x: i128, y: i128, d: i128| {
+        let mut winding = 0;
+        for l in &lines {
+            let (a, b) = if l.forward { (l.s,l.e) } else { (l.e,l.s) };
+            let (ay, by) = (a.1*d, b.1*d);
+            let det = (b.0-a.0)*(y-ay) - (b.1-a.1)*(x-a.0*d);
+            if ay <= y && y < by && det > 0 { winding += 1; }
+            if by <= y && y < ay && det < 0 { winding -= 1; }
+        }
+        fill(winding)
+    };
+    let mut seen = HashSet::new();
+    for (l, points) in pairs::zip_eq(lines.iter(), cuts.iter_mut()) {
+        points.sort_by(|a,b| (b[1]*a[2]).cmp(&(a[1]*b[2])).then_with(|| (b[0]*a[2]).cmp(&(a[0]*b[2]))));
+        points.dedup();
+        for &[a,b] in points.array_windows::<2>() {
+            let key = [exact(a),exact(b)];
+            if !seen.insert(key) { continue; }
+            let (x,y,d) = (a[0]*b[2]+b[0]*a[2], a[1]*b[2]+b[1]*a[2], 2*a[2]*b[2]);
+            let (dx,dy) = delta(*l);
+            const E: i128 = 1 << 50;
+            let (left,right) = (filled_at(x*E-dy*d, y*E+dx*d, d*E), filled_at(x*E+dy*d, y*E-dx*d, d*E));
+            if left != right { boundary.insert(key, if left { 1 } else { -1 }); }
+        }
+    }
+    SweepReference { shift, anchors, boundary }
+}
+
+fn observed_sweep(wind: bool, pts: &[(i128, i128)]) -> (model::Res<kikizake::model::d2dtess::Scan>, Vec<SweepBoundary>) {
+    let mut edges = Vec::new();
+    let result = kikizake::model::d2dtess::scan_observing_boundary(wind, &[pts.to_vec()], |exact, points, left| {
+        edges.push(SweepBoundary { exact, points, left });
+    });
+    (result, edges)
+}
+
+fn check_sweep_reference(scan: &kikizake::model::d2dtess::Scan, edges: &[SweepBoundary], reference: &SweepReference) -> proptest::test_runner::TestCaseResult {
+    let mut boundary = std::collections::HashMap::new();
+    let mut acc = 0f64;
+    for edge in edges {
+        for (exact, rounded) in pairs::zip_eq(edge.exact.iter(), edge.points.iter()) {
+            prop_assert!(reference.anchors.get(exact).is_some_and(|values| values.contains(&sweep_bits(*rounded))),
+                "non-intersection anchor {exact:?} {rounded:?}");
+        }
+        let [a,b] = edge.points;
+        let c = a.0*b.1 - b.0*a.1;
+        if edge.left { acc += c; } else { acc -= c; }
+        *boundary.entry(edge.exact).or_insert(0) += if edge.left {1} else {-1};
+    }
+    // Opposite coincident edges, if both retained by the scanner, cancel
+    // exactly; compare the net signed rational boundary to the oracle.
+    boundary.retain(|_, v| *v != 0);
+    prop_assert_eq!(&boundary, &reference.boundary);
+    let f = 2f64.powi(reference.shift as i32);
+    prop_assert_eq!((acc*f*f).to_bits(), scan.acc.to_bits(), "ordered CArea accumulation");
+    Ok(())
+}
+
+#[test]
+fn sweep_reference_classifies_simple_and_coincident_boundaries() {
+    use kikizake::model::wide::W;
+    let square = [(0,0),(2,0),(2,2),(0,2)];
+    let q = |x: i128,y: i128| [W::from(x),W::from(y),W::ONE];
+    let expected: std::collections::HashMap<_,_> = [
+        ([q(1,1),q(0,1)],1), ([q(1,1),q(1,0)],-1),
+        ([q(1,0),q(0,0)],-1), ([q(0,1),q(0,0)],1),
+    ].into_iter().collect();
+    assert_eq!(sweep_reference(true,&square).boundary, expected);
+    assert_eq!(sweep_reference(false,&square).boundary, expected);
+    let twice: Vec<_> = square.into_iter().chain(square).collect();
+    assert_eq!(sweep_reference(true,&twice).boundary, expected);
+    assert!(sweep_reference(false,&twice).boundary.is_empty());
+    for wind in [false,true] {
+        assert!(sweep_reference(wind,&[(0,0),(2,0),(0,0)]).boundary.is_empty());
+        let crossed = sweep_reference(wind,&[(0,0),(4,4),(0,4),(4,0)]);
+        assert_eq!(crossed.boundary.len(),6);
+        let q = [W::ONE,W::ONE,W::from(2i128)];
+        assert!(crossed.anchors.get(&q).is_some_and(|values| values.len() == 1 && values.contains(&sweep_bits((0.5,0.5)))));
+    }
+}
+
+#[test]
+fn sweep_absolute_row_anchor_changes_the_binary64_sum() {
+    use kikizake::model::wide::W;
+    // Line 2 and line 0 cross at (539,1403)/151. A previous cut with
+    // the other edge from line 2's peak ends at y=10. The absolute
+    // row gap is 107/151 when unscaled and 214/151 after doubling.
+    // The measured one-row rule selects the left span at scale 1,
+    // the right span at scales 2 and 4, even though the exact edge
+    // is unchanged. This includes the observed 1-ULP regression;
+    // the translated variant is an independently derived fixture.
+    let base = [(-51i128,-33i128),(29,29),(23,-49),(-14,62),(30,10)];
+    for (tx,ty,x_bits,y_bits,acc_bits) in [
+        (0i128,0i128,[0x400c8e691cd239a8u64,0x400c8e691cd239a0,0x400c8e691cd239a0],0x402295312a6254c4u64,
+           [0x40ad2e7dbe7f20aeu64,0x40cd2e7dbe7f20af,0x40ed2e7dbe7f20af]),
+        (-3,-2,[0x3fe239a47348e6a0,0x3fe239a47348e680,0x3fe239a47348e680],0x401d2a6254c4a988,
+           [0x40ad2e7dbe7f20ae,0x40cd2e7dbe7f20b0,0x40ed2e7dbe7f20b0]),
+    ] {
+        let point = [W::from(539+151*tx),W::from(1403+151*ty),W::from(151i128)];
+        let gap = (10+ty)*151-(1403+151*ty);
+        assert_eq!(gap,107);
+        for ((k,x),acc) in pairs::zip_eq(pairs::zip_eq([0u32,1,2],x_bits),acc_bits) {
+            assert_eq!((gap << k) < 151,k == 0);
+            let pts: Vec<_> = base.iter().map(|&(x,y)| ((x+tx)<<k,(y+ty)<<k)).collect();
+            let (scan,edges) = observed_sweep(true,&pts);
+            let scan = scan.unwrap();
+            let plain = kikizake::model::d2dtess::scan(true, std::slice::from_ref(&pts)).unwrap();
+            assert_eq!(plain.acc.to_bits(), acc);
+            check_sweep_reference(&scan,&edges,&sweep_reference(true,&pts)).unwrap();
+            let selected: Vec<_> = edges.iter().flat_map(|e| pairs::zip_eq(e.exact,e.points))
+                .filter_map(|(q,p)| (q == point).then_some(sweep_bits(p))).collect();
+            assert_eq!(selected,[[x,y_bits];2], "anchor at factor 2^{k}, translation {tx},{ty}");
+            assert_eq!(scan.acc.to_bits(),acc, "CArea at factor 2^{k}, translation {tx},{ty}");
+        }
+    }
+}
+
 /// Deterministic exhaustive form of the power-of-two workspace law: for simple, concave,
 /// self-crossing and multi-figure inputs, multiplying every scanner input point by 2^k
 /// multiplies the filled-boundary cross sum by 4^k and every output triangle coordinate by 2^k,
@@ -2664,16 +2891,32 @@ proptest! {
         prop_assert_eq!((w(s << k) * w(t << 60)).to_f64(), (s * t) as f64 * 2f64.powi(k as i32 + 60));
     }
 
-    /// the scanner's sweep is the same at any power of two: the points times 2^k give the
-    /// boundary sum times 4^k, past 2^31 workspace units too
+    /// The rational filled boundary is invariant in the reduced workspace.
+    /// CArea's measured binary64 anchor can change with the original grid
+    /// scale, but every chosen point and ordered sum must still be exact.
     #[test]
     fn sweeps_scale_by_powers_of_two(pts in proptest::collection::vec((-64i128..64, -64i128..64), 3..8), k in 0u32..40, wind in proptest::bool::ANY) {
-        let a = kikizake::model::d2dtess::scan(wind, std::slice::from_ref(&pts));
+        let plain_a = kikizake::model::d2dtess::scan(wind, std::slice::from_ref(&pts));
+        let (a, ae) = observed_sweep(wind, &pts);
         let big: Vec<(i128, i128)> = pts.iter().map(|p| (p.0 << k, p.1 << k)).collect();
-        let b = kikizake::model::d2dtess::scan(wind, &[big]);
-        prop_assert_eq!(a.is_ok(), b.is_ok());
-        if let (Ok(a), Ok(b)) = (a, b) {
-            prop_assert_eq!(a.acc * 4f64.powi(k as i32), b.acc);
+        let plain_b = kikizake::model::d2dtess::scan(wind, std::slice::from_ref(&big));
+        let (b, be) = observed_sweep(wind, &big);
+        prop_assert_eq!(plain_a.is_ok(), plain_b.is_ok());
+        prop_assert_eq!(plain_a.is_ok(), a.is_ok());
+        prop_assert_eq!(plain_b.is_ok(), b.is_ok());
+        if let (Ok(a), Ok(b), Ok(pa), Ok(pb)) = (a, b, plain_a, plain_b) {
+            for (plain, observed) in [(&pa,&a),(&pb,&b)] {
+                prop_assert_eq!(plain.acc.to_bits(), observed.acc.to_bits(), "observer changed CArea");
+                prop_assert_eq!(plain.tris.len(), observed.tris.len());
+                prop_assert!(plain.tris.iter().flatten().copied().map(sweep_bits)
+                    .eq(observed.tris.iter().flatten().copied().map(sweep_bits)), "observer changed emitted triangles");
+            }
+            check_sweep_reference(&a, &ae, &sweep_reference(wind,&pts))?;
+            check_sweep_reference(&b, &be, &sweep_reference(wind,&big))?;
+            prop_assert!(ae.iter().map(|e| (e.exact,e.left)).eq(be.iter().map(|e| (e.exact,e.left))), "exact ordered rational boundary changed");
+            if ae.iter().map(|e| e.points.map(sweep_bits)).eq(be.iter().map(|e| e.points.map(sweep_bits))) {
+                prop_assert_eq!((pa.acc * 4f64.powi(k as i32)).to_bits(), pb.acc.to_bits());
+            }
         }
     }
 
