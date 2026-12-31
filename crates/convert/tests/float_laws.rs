@@ -246,8 +246,34 @@ fn srgb_never_decreases() {
 /// Every possible encoded value has the same reference value regardless of
 /// which input produced it. Tabulate that independent arithmetic once, not
 /// billions of times in the exhaustive input walk.
-fn small_values(e: u32, m: u32, signed: bool) -> Vec<f64> {
-    (0..(1u64 << (e + m + u32::from(signed)))).map(|h| small_value(h, e, m, signed).abs()).collect()
+fn small_values(e: u32, m: u32, signed: bool) -> Vec<u32> {
+    // These formats' independently computed magnitudes are exactly
+    // representable in binary32. Unsigned binary32 words preserve their
+    // numeric order, including zero; the table still comes from small_value.
+    (0..(1u64 << (e + m + u32::from(signed))))
+        .map(|h| (small_value(h, e, m, signed).abs() as f32).to_bits()).collect()
+}
+
+fn float16_law(v: u32, h: u64, values: &[u32]) -> bool {
+    let c = f32::from_bits(v);
+    if h >> 16 != 0 { return false; }
+    if c.is_nan() { return h & 0x7c00 == 0x7c00 && h & 0x3ff != 0; }
+    if c.is_infinite() { return h & 0x7fff == 0x7c00 && (h >> 15 == 1) == (c < 0.0); }
+    if h & 0x7c00 == 0x7c00 { return false; }
+    let (x, val) = (v & 0x7fff_ffff, values[usize::try_from(h).unwrap()]);
+    let next_past = h & 0x7fff == 0x7bff || values[usize::try_from(h + 1).unwrap()] > x;
+    // (the sign kept, a zero's too)
+    val <= x && next_past && ((h >> 15 == 1) == c.is_sign_negative())
+}
+
+fn unsigned_small_float_law(v: u32, h: u64, values: &[u32], ones: u64, inf: u64, top: u64) -> bool {
+    let c = f32::from_bits(v);
+    if c.is_nan() { return h == ones; }
+    if c.is_sign_negative() || c == 0.0 { return h == 0; }
+    if c.is_infinite() { return h == inf; }
+    if h > top { return false; }
+    let (x, val) = (v, values[usize::try_from(h).unwrap()]);
+    val <= x && (h == top || values[usize::try_from(h + 1).unwrap()] > x)
 }
 
 /// D3D12.CLEAR.FLOAT16: for every float: round to zero (the result's value at most the input's,
@@ -257,16 +283,8 @@ fn small_values(e: u32, m: u32, signed: bool) -> Vec<f64> {
 fn float16_rounds_to_zero_for_every_float() {
     let values = small_values(5, 10, true);
     assert_eq!(all_u32(|v| {
-        let c = f32::from_bits(v);
         let h = to_small_float(v, 5, 10, true);
-        if h >> 16 != 0 { return false; }
-        if c.is_nan() { return h & 0x7c00 == 0x7c00 && h & 0x3ff != 0; }
-        if c.is_infinite() { return h & 0x7fff == 0x7c00 && (h >> 15 == 1) == (c < 0.0); }
-        if h & 0x7c00 == 0x7c00 { return false; }
-        let (x, val) = (f64::from(c).abs(), values[usize::try_from(h).unwrap()]);
-        let next_past = h & 0x7fff == 0x7bff || values[usize::try_from(h + 1).unwrap()] > x;
-        // (the sign kept, a zero's too)
-        val <= x && next_past && ((h >> 15 == 1) == c.is_sign_negative())
+        float16_law(v, h, &values)
     }), None);
 }
 
@@ -280,15 +298,65 @@ fn small_floats_round_to_zero_for_every_float() {
         let top = (30u64 << m) | ((1 << m) - 1);
         let values = small_values(e, m, false);
         assert_eq!(all_u32(|v| {
-            let c = f32::from_bits(v);
             let h = to_small_float(v, e, m, false);
-            if c.is_nan() { return h == ones; }
-            if c.is_sign_negative() || c == 0.0 { return h == 0; }
-            if c.is_infinite() { return h == inf; }
-            if h > top { return false; }
-            let (x, val) = (f64::from(c), values[usize::try_from(h).unwrap()]);
-            val <= x && (h == top || values[usize::try_from(h + 1).unwrap()] > x)
+            unsigned_small_float_law(v, h, &values, ones, inf, top)
         }), None, "{e} {m}");
+    }
+}
+
+/// Verify every independent table entry and the original acceptance
+/// predicate around both bounds of every possible output code.
+#[test]
+fn small_float_word_reference_matches_widened_values() {
+    for (m, signed) in [(10u32, true), (6, false), (5, false)] {
+        let len = 1u64 << (5 + m + u32::from(signed));
+        let ones = (1u64 << (5 + m)) - 1;
+        let inf = 31u64 << m;
+        let top = inf - 1;
+        let values = small_values(5, m, signed);
+        let old: Vec<_> = (0..len).map(|h| small_value(h, 5, m, signed).abs()).collect();
+        for (&word, &value) in values.iter().zip(&old) {
+            assert_eq!(f64::from(f32::from_bits(word)), value);
+        }
+        let old_law = |v: u32, h: u64| {
+            let c = f32::from_bits(v);
+            if signed {
+                if h >> 16 != 0 { return false; }
+                if c.is_nan() { return h & 0x7c00 == 0x7c00 && h & 0x3ff != 0; }
+                if c.is_infinite() { return h & 0x7fff == 0x7c00 && (h >> 15 == 1) == (c < 0.0); }
+                if h & 0x7c00 == 0x7c00 { return false; }
+                let (x, val) = (f64::from(c).abs(), old[usize::try_from(h).unwrap()]);
+                let next_past = h & 0x7fff == 0x7bff || old[usize::try_from(h + 1).unwrap()] > x;
+                val <= x && next_past && ((h >> 15 == 1) == c.is_sign_negative())
+            } else {
+                if c.is_nan() { return h == ones; }
+                if c.is_sign_negative() || c == 0.0 { return h == 0; }
+                if c.is_infinite() { return h == inf; }
+                if h > top { return false; }
+                let (x, val) = (f64::from(c), old[usize::try_from(h).unwrap()]);
+                val <= x && (h == top || old[usize::try_from(h + 1).unwrap()] > x)
+            }
+        };
+        let check = |v, h| {
+            let actual = if signed { float16_law(v, h, &values) }
+                else { unsigned_small_float_law(v, h, &values, ones, inf, top) };
+            assert_eq!(actual, old_law(v, h), "width {m} signed {signed} input {v:08x} output {h:016x}");
+        };
+        for h in (0..len).chain([len, len + 1, u64::MAX]) {
+            for v in [0, 0x8000_0000, 1, 0x8000_0001, 0x7f7f_ffff, 0xff7f_ffff,
+                      0x7f80_0000, 0xff80_0000, 0x7f80_0001, 0xff80_0001,
+                      0x7fc0_0000, 0xffc0_0000, 0x7fff_ffff, 0xffff_ffff] {
+                check(v, h);
+            }
+            for i in [h, h.saturating_add(1)] {
+                if let Some(&word) = usize::try_from(i).ok().and_then(|i| values.get(i)) {
+                    for v in [word.saturating_sub(1), word, word.saturating_add(1)] {
+                        check(v, h);
+                        check(v | 0x8000_0000, h);
+                    }
+                }
+            }
+        }
     }
 }
 
