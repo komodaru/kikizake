@@ -39,7 +39,6 @@ pub(super) enum Fault {
 pub(super) enum Reader {
     Handled,
     Ignored,
-    Default,
 }
 
 /// What a case of signals does.
@@ -73,7 +72,7 @@ pub(super) enum Signals {
     FaultReturns,
     /// where the frame of a handler lies, for every alignment of the interrupted RSP
     Aligned,
-    /// SIGPIPE of a write to a pipe whose reader is closed, with a handler, ignored or default
+    /// SIGPIPE of a write to a pipe whose reader is closed, with a handler or ignored
     Pipe(Reader),
     /// a thread sends the process a signal while main waits for it to end; which thread's mask the
     /// handler runs under tells which thread it ran on. `true`: main blocks the signal first
@@ -502,7 +501,6 @@ impl Code {
                         self.set(13);
                     }
                     Reader::Ignored => self.plain(13, 1),
-                    Reader::Default => {}
                 }
                 self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x60]); // lea rdi, [rsp+96]
                 self.call(Function::Pipe);
