@@ -30,9 +30,9 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | stdin | 1 | standard input that is a pipe: what a read gives before all has arrived, the calls of a pipe on it, reads into pages that are not there |
 | terminal | 4 | isatty on descriptors that are no terminal |
 | process | 1 | the user, group and process numbers, as their relations |
-| dynamic | 567 | files that need dyld: `main` calling libSystem (below) |
+| dynamic | 560 | files that need dyld: `main` calling libSystem (below) |
 
-The specification gives macOS' answer to every line of the 19,600 cases.
+The specification gives macOS' answer to every line of the 19,593 cases.
 
 ## The reference
 
