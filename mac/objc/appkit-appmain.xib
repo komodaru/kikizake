@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="23094" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="NO" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23094"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NSApplication">
+            <connections>
+                <outlet property="delegate" destination="70" id="c1"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <window title="Main" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="YES" animationBehavior="default" id="10">
+            <windowStyleMask key="styleMask" titled="YES" closable="YES"/>
+            <rect key="contentRect" x="100" y="100" width="320" height="200"/>
+            <view key="contentView" id="11">
+                <rect key="frame" x="0.0" y="0.0" width="320" height="200"/>
+            </view>
+        </window>
+        <menu title="Main Menu" systemMenu="main" id="60">
+            <items>
+                <menuItem title="App" id="61">
+                    <menu key="submenu" title="App" systemMenu="apple" id="62">
+                        <items>
+                            <menuItem title="Quit" keyEquivalent="q" id="63">
+                                <connections>
+                                    <action selector="terminate:" target="-1" id="c2"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+            </items>
+        </menu>
+        <customObject id="70" customClass="AppDelegate">
+            <connections>
+                <outlet property="window" destination="10" id="c3"/>
+            </connections>
+        </customObject>
+    </objects>
+</document>
