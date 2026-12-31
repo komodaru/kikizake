@@ -41,7 +41,7 @@ const AREA: u32 = 0x200;
 fn load(code: &mut Code, number: usize, argument: Arg) {
     // (REX.W and the register of `mov r64, imm64`; lea and mov from [rsp] use the same numbers)
     const REGISTERS: [(u8, u8); 6] = [(0x48, 7), (0x48, 6), (0x48, 2), (0x48, 1), (0x4C, 0), (0x4C, 1)];
-    let (rex, register) = REGISTERS[number];
+    let Some(&(rex, register)) = REGISTERS.get(number) else { return };
     match argument {
         Arg::Int(value) => {
             let rex = if rex == 0x4C { 0x49 } else { rex };
@@ -105,7 +105,9 @@ impl Code {
                     self.put(&[0; 4]);
                     errno(self);
                     let past = u32::try_from(self.0.len().saturating_sub(at.saturating_add(4))).unwrap_or(0);
-                    self.0[at..at.saturating_add(4)].copy_from_slice(&past.to_le_bytes());
+                    for (to, byte) in self.0.iter_mut().skip(at).zip(past.to_le_bytes()) {
+                        *to = byte;
+                    }
                 }
                 Action::Poke(place, value) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
