@@ -44,13 +44,12 @@ static void one(const U16 *face, DWORD index, const U16 *text, DWORD which, int 
 
 void entry(void) {
     static const U16 *BASES[6] = {u"Verdana", u"Segoe UI", u"Microsoft Sans Serif", u"Tahoma", u"Arial", u"MS Gothic"};
-    static const U16 *OTHERS[9] = {u"MS UI Gothic", u"MS PGothic", u"MS Gothic", u"Meiryo", u"Meiryo UI", u"Yu Gothic UI", u"Microsoft Sans Serif", u"SimSun", u"MingLiU"};
+    static const U16 *OTHERS[16] = {u"Yu Gothic", u"Yu Mincho", u"MS Mincho", u"Microsoft YaHei", u"Microsoft YaHei UI", u"Microsoft JhengHei UI", u"NSimSun", u"Malgun Gothic", u"Gulim", u"DengXian", u"Segoe UI Symbol", u"Arial Unicode MS", u"Noto Sans JP", u"BIZ UDGothic", u"MS Sans Serif", u"Microsoft JhengHei"};
     static const U16 *TEXTS[3] = {u"A\x3042\x6f22g", u"\x3042\x6f22", u"\xac00\x4e00"};
     DWORD token, b, t;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    for (b = 0; b < 6; b++) for (t = 0; t < 3; t++) { one(BASES[b], b, TEXTS[t], t, 1); one(BASES[b], b, TEXTS[t], t, 0); }
-    for (b = 0; b < 9; b++) for (t = 1; t < 3; t++) { one(OTHERS[b], 16 + b, TEXTS[t], t, 1); one(OTHERS[b], 16 + b, TEXTS[t], t, 0); }
+    for (b = 0; b < 16; b++) for (t = 1; t < 3; t++) one(OTHERS[b], 16 + b, TEXTS[t], t, 1);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
