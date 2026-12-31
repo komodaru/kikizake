@@ -67,6 +67,18 @@ void entry(void) {
         s = GdipBitmapSetResolution(one, 0x42900000, 0x42900000);
         say(" set="); say_dec(s); read(one); GdipBitmapUnlockBits(one, &data); say(" after"); read(one); end_line();
     }
+    for (k = 0; k < 4; k++) {
+        static const int pick[] = {13, 2, 13, 2};
+        void *stream = SHCreateMemStream(fs[pick[k]].data, fs[pick[k]].size);
+        GPOBJ one = NULL, two = NULL;
+        GdipCreateBitmapFromStream(stream, &one);
+        GdipCloneImage(one, &two);
+        s = GdipBitmapSetResolution(k < 2 ? one : two, 0x43960000, 0x43960000);
+        say("loaded s="); say_dec(s); read(one); say(" two"); read(two); end_line();
+        gp_flush();
+        GdipDisposeImage(one);
+        GdipDisposeImage(two);
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
