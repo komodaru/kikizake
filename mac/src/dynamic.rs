@@ -1696,7 +1696,7 @@ static CASES: [(&str, &[Step]); 617] = [
     ("fault_divide", &[Step::Signals(Signals::Fault(Fault::Divide, 8), "s8,8,0;c7,0;v0,0;u0,0,0;l0,1032;t0,0;f0,0;m80;r77,1234,63;m0;")]),
     ("fault_undefined", &[Step::Signals(Signals::Fault(Fault::Undefined, 4), "s4,4,0;c1,0;v0,0;u0,0,0;l0,1032;t6,0;f0,0;m8;r77,1234,63;m0;")]),
     ("fault_breakpoint", &[Step::Signals(Signals::Fault(Fault::Breakpoint, 5), "s5,5,0;c1,0;v0,0;u0,0,0;l0,1032;t3,0;f0,0;m10;r77,1234,63;m0;")]),
-    ("fault_returns", &[Step::Signals(Signals::FaultReturns, "signal 11")]),
+    ("fault_returns", &[Step::Signals(Signals::FaultReturns, "signal 11 6831313b")]),
     ("signal_threads", &[Step::Signals(Signals::ThreadMask(true), "0;o0;m2;0;o2;m6;0;0;0;m2;")]),
     ("signal_threads_process", &[Step::Signals(Signals::ThreadMask(false), "0;o0;m2;0;o2;m6;0;0;0;m6;")]),
     ("signal_pipe", &[Step::Signals(Signals::Pipe(Reader::Handled), "0;s13,13,0;c0,13;v0,0;u0,0,0;l0,1032;1;1;a1;d0;-1;e32;m4;")]),

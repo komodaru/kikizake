@@ -432,7 +432,8 @@ impl Code {
                     body.show(b"h%d;");
                     body.put(&[0x89, 0xDF, 0x31, 0xF6]); // mov edi, ebx; xor esi, esi
                     body.call(Function::Signal);
-                            body.put(&[0x5B, 0xC3]); // pop rbx; ret
+                    body.flush();
+                    body.put(&[0x5B, 0xC3]); // pop rbx; ret
                 });
                 self.action(handler, Handled { mask: 0, flags: 0 });
                 self.set(11);
