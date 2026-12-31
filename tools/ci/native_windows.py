@@ -13,8 +13,9 @@ LIGHT_SUITES = frozenset({"windows_foundation_api"})
 PILOT = "tests/windows_foundation_api.rs"
 CONTROL = {".github/workflows/test.yml", "tools/ci/native_windows.py",
            "tests/test_native_windows.py"}
-# These two tests explicitly require x86 and have an existing native x86 step.
-X86 = {"tests/windows_nls_character_api.rs", "tests/windows_nls_fold_api.rs"}
+# These tests explicitly require x86 and have an existing native x86 step.
+X86 = {"tests/windows_nls_character_api.rs", "tests/windows_nls_fold_api.rs",
+       "tests/windows_shell_color_api.rs", "tests/windows_tci_api.rs"}
 API = re.compile(r"tests/windows_[a-z0-9_]+_api\.rs")
 SHA = re.compile(r"[0-9a-f]{40}")
 SUMMARY = re.compile(r"test result: ok\. (\d+) passed; (\d+) failed; "

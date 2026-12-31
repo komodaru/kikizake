@@ -602,6 +602,7 @@ pub fn snorm_read(raw: u64, bits: u32) -> f32 {
 /// a value into an n-bit unsigned channel (D3DX9.LOAD.CONVERT): clamped to 0..1 (NaN 1) and
 /// times 2^n - 1; on x86 at more than f32's precision rounded to nearest, on x64 the f32
 /// product plus 1/2 truncated
+#[inline]
 pub fn unorm_write(v: f32, bits: u32, x64: bool) -> u64 {
     // At v <= 2^(-bits-1), the clamped positive product is at most
     // 0.5 - 2^(-bits-1), exactly representable for these widths. Both

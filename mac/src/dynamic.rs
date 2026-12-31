@@ -260,10 +260,19 @@ enum Function {
     CloseNocancel,
     Pread,
     Pwrite,
+    NsArgc,
+    NsArgv,
+    NsEnviron,
+    Getentropy,
+    Sysconf,
+    PthreadSelf,
+    StackAddr,
+    StackSize,
+    SetName,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 149] = [
+const FUNCTIONS: [(Function, &str); 158] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -413,11 +422,20 @@ const FUNCTIONS: [(Function, &str); 149] = [
     (Function::CloseNocancel, "_close$NOCANCEL"),
     (Function::Pread, "_pread"),
     (Function::Pwrite, "_pwrite"),
+    (Function::NsArgc, "__NSGetArgc"),
+    (Function::NsArgv, "__NSGetArgv"),
+    (Function::NsEnviron, "__NSGetEnviron"),
+    (Function::Getentropy, "_getentropy"),
+    (Function::Sysconf, "_sysconf"),
+    (Function::PthreadSelf, "_pthread_self"),
+    (Function::StackAddr, "_pthread_get_stackaddr_np"),
+    (Function::StackSize, "_pthread_get_stacksize_np"),
+    (Function::SetName, "_pthread_setname_np"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 149;
-const MISSING_SLOT: u32 = 150;
-const SLOT_COUNT: usize = 151;
+const TEXT_SLOT: u32 = 158;
+const MISSING_SLOT: u32 = 159;
+const SLOT_COUNT: usize = 160;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1034,7 +1052,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 575] = [
+static CASES: [(&str, &[Step]); 579] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1610,6 +1628,10 @@ static CASES: [(&str, &[Step]); 575] = [
     ("calls_fcntl", &[Step::Calls(&[Action::Call(Function::Fcntl, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(99), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(1), Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(1), Arg::Int(1)], Show::Value), Action::Call(Function::Fcntl, &[Arg::Int(0), Arg::Int(0), Arg::Int(10)], Show::Value)], "0;-1;e9;0;1;10;")]),
     ("calls_paths", &[Step::Calls(&[Action::Call(Function::Chdir, &[Arg::Text("/private/tmp/kikizake-no-such-file")], Show::Value), Action::Call(Function::Access, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Int(0)], Show::Value), Action::Call(Function::Chmod, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Int(0o644)], Show::Value), Action::Call(Function::Rename, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Text("/private/tmp/kikizake-renamed")], Show::Value), Action::Call(Function::Readlink, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Scratch(0), Arg::Int(64)], Show::Value), Action::Call(Function::Link, &[Arg::Text("/private/tmp/kikizake-no-such-file"), Arg::Text("/private/tmp/kikizake-linked")], Show::Value), Action::Call(Function::Chdir, &[Arg::Text("/private/tmp")], Show::Value), Action::Call(Function::Access, &[Arg::Text("/private/tmp"), Arg::Int(0)], Show::Value)], "-1;e2;-1;e2;-1;e2;-1;e2;-1;e2;-1;e2;0;0;")]),
     ("calls_files", &[Step::Calls(&[Action::Call(Function::Open, &[Arg::Text("/private/tmp/kikizake-dynamic-calls"), Arg::Int(0x602), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Pwrite, &[Arg::Kept(0), Arg::Text("abcdef"), Arg::Int(6), Arg::Int(0)], Show::Value), Action::Call(Function::Pread, &[Arg::Kept(0), Arg::Scratch(0), Arg::Int(4), Arg::Int(2)], Show::Value), Action::Call(Function::Pread, &[Arg::Kept(0), Arg::Scratch(0), Arg::Int(4), Arg::Int(6)], Show::Value), Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(1), Arg::Int(2), Arg::Kept(0), Arg::Int(1)], Show::Keep(1)), Action::Call(Function::Mmap, &[Arg::Int(0), Arg::Int(4096), Arg::Int(1), Arg::Int(2), Arg::Kept(0), Arg::Int(0)], Show::Keep(1)), Action::Peek(1), Action::Call(Function::Fsync, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Fsync, &[Arg::Int(99)], Show::Value), Action::Call(Function::CloseNocancel, &[Arg::Kept(0)], Show::Value), Action::Call(Function::CloseNocancel, &[Arg::Kept(0)], Show::Value)], "0;6;4;0;1;e22;0;97;0;-1;e9;0;-1;e9;")]),
+    ("calls_given", &[Step::Calls(&[Action::Call(Function::NsArgc, &[], Show::Keep(0)), Action::Int(0), Action::Given(0, 12), Action::Call(Function::NsArgv, &[], Show::Keep(1)), Action::Given(1, 13), Action::Call(Function::NsEnviron, &[], Show::Keep(2)), Action::Given(2, 14)], "0;1;1;0;1;0;1;")]),
+    ("calls_self", &[Step::Calls(&[Action::Call(Function::PthreadSelf, &[], Show::Keep(0)), Action::Call(Function::StackSize, &[Arg::Kept(0)], Show::Keep(1)), Action::Call(Function::StackSize, &[Arg::Kept(0)], Show::Value), Action::Call(Function::StackAddr, &[Arg::Kept(0)], Show::Keep(2)), Action::Within(2, 1), Action::Call(Function::SetName, &[Arg::Text("kikizake")], Show::Value), Action::Call(Function::SetName, &[Arg::Text("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")], Show::Value), Action::Call(Function::SetName, &[Arg::Text("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")], Show::Value), Action::Errno], "0;0;8388608;0;1;0;0;4294967295;e63;")]),
+    ("calls_sysconf", &[Step::Calls(&[Action::Call(Function::Sysconf, &[Arg::Int(29)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(3)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(1)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(71)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(93)], Show::Value), Action::Call(Function::Sysconf, &[Arg::Int(9999)], Show::Value)], "4096;100;1048576;4096;8192;-1;e22;")]),
+    ("calls_entropy", &[Step::Calls(&[Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(16)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(256)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Scratch(0), Arg::Int(257)], Show::Value), Action::Call(Function::Getentropy, &[Arg::Int(1), Arg::Int(16)], Show::Value)], "0;0;0;-1;e22;-1;e14;")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
