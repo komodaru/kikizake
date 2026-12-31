@@ -88,7 +88,7 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
-    for (k = 0; k < 16; k++) for (m = 0; m < 3; m++) for (shape = 0; shape < 6; shape++) {
+    for (k = 0; k < 16; k++) for (m = 0; m < 3; m++) for (shape = 0; shape < 5; shape++) {
         DWORD st, st2, b[4];
         mode = (k + shape) % 6;
         t = k & 1;
