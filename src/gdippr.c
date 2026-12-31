@@ -23,7 +23,7 @@ void entry(void) {
     DWORD token = gp_start(), c, m, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     for (i = 0; i < 64; i++) art[i] = 0xff000000u | ((17 + i * 3) << 16) | ((200 - i * 2) << 8) | (i * 4);
-    for (c = 0; c < 14; c++) for (m = 0; m < 2; m++) {
+    for (c = 0; c < 14; c++) for (m = 0; m < 1; m++) {
         GPOBJ from = 0, to = 0, g = 0;
         DWORD st;
         for (i = 0; i < 256; i++) board[i] = 0xff000000u;
