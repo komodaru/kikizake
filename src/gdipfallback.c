@@ -52,7 +52,7 @@ static void one(DWORD index, const U16 *face, REAL size, const U16 *text, GPOBJ 
 }
 
 void entry(void) {
-    static const U16 *BASES[2] = {u"Segoe UI", u"Microsoft Sans Serif"};
+    static const U16 *BASES[2] = {u"Segoe UI", u"Segoe UI"};
     static const U16 *TEXTS[7] = {
         u"A\x6f22\x5b57g", u"\x3053\x3093\x306b\x3061\x306f", u"\x30c6\x30ad\x30b9\x30c8\x3001\x3002", u"\xff21\xff22\xff11\xff12",
         u"\xff8a\xff9d\xff76\xff78", u"Sake \x306e\x65e5\x672c\x8a9e 123", u"\x300c\x53f0\x6240\x300d\x30fb\x30fc",
