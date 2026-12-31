@@ -32,6 +32,8 @@ pub(super) enum Threading {
     Both,
     /// a thread tries a mutex of this type that main holds, unlocks it, and then waits for it
     Mutex(u8),
+    /// main waits for a semaphore that another thread signals a while later
+    Semaphore,
     /// a thread writes this far below its stack pointer
     Deep(u32),
 }
@@ -344,6 +346,33 @@ impl Code {
                 join(self, 0);
                 self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
             }
+            Threading::Semaphore => {
+                // (the thread is at [rsp], the semaphore at [rsp+0x40])
+                self.put(&[0x48, 0x81, 0xEC, 0xA0, 0, 0, 0]); // sub rsp, 160
+                no_answers(self);
+                self.put(&[0x31, 0xFF]); // xor edi, edi
+                self.call(Function::SemaphoreCreate);
+                self.put(&[0x48, 0x89, 0x44, 0x24, 0x40]); // mov [rsp+0x40], rax
+                let start = routine(self, |body| {
+                    body.put(&[0x53, 0x41, 0x54, 0x50, 0x48, 0x89, 0xFB]); // push rbx; push r12; push rax; mov rbx, rdi
+                    body.put(&[0x31, 0xFF]); // xor edi, edi
+                    body.call(Function::SemaphoreCreate);
+                    body.put(&[0x49, 0x89, 0xC4]); // mov r12, rax
+                    body.put(&[0x31, 0xFF, 0xBE, 0x00, 0xE1, 0xF5, 0x05]); // xor edi, edi; mov esi, 100000000
+                    body.call(Function::DispatchTime);
+                    body.put(&[0x4C, 0x89, 0xE7, 0x48, 0x89, 0xC6]); // mov rdi, r12; mov rsi, rax
+                    body.call(Function::SemaphoreWait);
+                    body.put(&[0x48, 0x89, 0xDF]); // mov rdi, rbx
+                    body.call(Function::SemaphoreSignal);
+                    body.put(&[0x59, 0x41, 0x5C, 0x5B, 0xC3]); // pop rcx; pop r12; pop rbx; ret
+                });
+                create(self, 0, start, &[0x48, 0x8B, 0x4C, 0x24, 0x40]); // mov rcx, [rsp+0x40]
+                self.put(&[0x48, 0x8B, 0x7C, 0x24, 0x40, 0x48, 0xC7, 0xC6, 0xFF, 0xFF, 0xFF, 0xFF]); // mov rdi, [rsp+0x40]; mov rsi, -1
+                self.call(Function::SemaphoreWait);
+                self.shown_int();
+                join(self, 0);
+                self.put(&[0x48, 0x81, 0xC4, 0xA0, 0, 0, 0]); // add rsp, 160
+            }
             Threading::Both => {
                 // (the slow thread ends some time after the other has said that it is about to join)
                 let slow = routine(self, |body| {
@@ -394,6 +423,7 @@ impl super::Run {
             Threading::Nested => self.printed("0;0;10;0;0;10;"),
             Threading::Own => self.printed("0;0;11;"),
             Threading::Both => self.printed("0;22;-1;0;0;0;"),
+            Threading::Semaphore => self.printed("0;0;0;1;"),
             Threading::Mutex(1) => self.printed("0;16;1;m;t;0;0;0;"),
             Threading::Mutex(_) => self.printed("0;16;0;t;m;0;0;0;"),
             Threading::Deep(depth) if depth < 524_288 => self.printed("0;0;1;"),
