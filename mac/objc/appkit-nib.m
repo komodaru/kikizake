@@ -73,6 +73,7 @@ __attribute__((objc_root_class))
 int printf(const char *, ...);
 const char *object_getClassName(id);
 const char *sel_getName(SEL);
+int strcmp(const char *, const char *);
 
 @interface Owner : NSObject {
     NSWindow *window;
@@ -127,11 +128,18 @@ int main(int argc, char **argv) {
         NSArray *top = 0;
         BOOL made = [nib instantiateWithOwner:owner topLevelObjects:&top];
         printf("made %d objects %lu\n", made, [top count]);
-        NSUInteger windows = 0;
-        for (NSUInteger i = 0; i < [top count]; i++) {
-            id object = [top objectAtIndex:i];
-            printf("top %s\n", object_getClassName(object));
+        // (the order of the top objects differs between two runs, so their classes are sorted)
+        const char *names[16];
+        NSUInteger count = [top count] < 16 ? [top count] : 16;
+        for (NSUInteger i = 0; i < count; i++) {
+            const char *name = object_getClassName([top objectAtIndex:i]);
+            NSUInteger at = i;
+            for (; at > 0 && strcmp(names[at - 1], name) > 0; at--)
+                names[at] = names[at - 1];
+            names[at] = name;
         }
+        for (NSUInteger i = 0; i < count; i++)
+            printf("top %s\n", names[i]);
         NSWindow *window = [owner window];
         printf("title \"%s\" style %lu visible %d releasedWhenClosed %d firstResponder %s\n", [[window title] UTF8String],
             [window styleMask], [window isVisible], [window isReleasedWhenClosed], object_getClassName([window firstResponder]));
