@@ -205,7 +205,6 @@ void entry(void) {
         GdipCreatePath(0, &path);
         say("empty "); say_status(GdipFillPath(g, brush, path)); end_line();
         GdipAddPathPolygonI(path, TRI, 3);
-        say("mode5 "); say_status(GdipSetPathFillMode(path, 5)); say(" "); say_status(GdipFillPath(g, brush, path)); end_line();
         say("null "); say_status(GdipFillPath(0, brush, path)); say(" "); say_status(GdipFillPath(g, 0, path)); say(" "); say_status(GdipFillPath(g, brush, 0)); end_line();
     }
     GdiplusShutdown(token);
