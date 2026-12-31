@@ -385,6 +385,8 @@ struct Outliner<'a> {
     pen: &'a [(i32, i32)],
     round_round: bool,
     round_join_sides: bool,
+    #[cfg(test)]
+    eager_segment_data: bool,
     /// the transform gdipenxf stretched the pen by; None for a Hobby pen
     stretched: Option<Linear>,
     closed: bool,
@@ -405,6 +407,8 @@ impl<'a> Outliner<'a> {
             pen,
             round_round: cap == Cap::Round && join == Join::Round,
             round_join_sides: join == Join::Round && (cap != Cap::Flat || std::env::var("WIDEFLATSIDES").is_ok()),
+            #[cfg(test)]
+            eager_segment_data: false,
             stretched: None,
             closed: false,
             max_x,
@@ -429,13 +433,27 @@ impl<'a> Outliner<'a> {
         } else {
             choose(self.pen, dx, dy)
         };
+        // The square extension is read only by a square cap. If both
+        // side selectors use the pen's vertices, neither reads the flat side.
+        #[cfg(test)]
+        let eager = self.eager_segment_data;
+        #[cfg(not(test))]
+        let eager = false;
         Seg {
             dx,
             dy,
             left,
             right,
-            perpendicular: flat_vector(self.pen, self.stretched.is_some(), self.measured_path(), dx, dy),
-            extension: square_extension(self.width, dx, dy),
+            perpendicular: if eager || !self.round_round || !self.round_join_sides {
+                flat_vector(self.pen, self.stretched.is_some(), self.measured_path(), dx, dy)
+            } else {
+                (0, 0)
+            },
+            extension: if eager || self.cap == Cap::Square {
+                square_extension(self.width, dx, dy)
+            } else {
+                (0, 0)
+            },
         }
     }
 
@@ -926,6 +944,66 @@ pub(super) fn widen_path_open(points: &[(i64, i64)], width: i64, cap: Cap, join:
         outliner.path_radius_squared = Some(radius * radius);
     }
     Some(outline_open(points, outliner))
+}
+
+#[cfg(test)]
+#[test]
+fn segment_terms_are_identical_where_consumed_and_outlines_match() {
+    let cases: &[&[(i64, i64)]] = &[
+        &[(0, 0), (64, 0), (64, 64), (16, 80)],
+        &[(16, -16), (-32, 48), (80, 16), (32, -64)],
+        &[(0, 0), (0, 0), (32, 32), (-64, 16)],
+        &[(5, 7)],
+        &[(0, 0), (64, -64)],
+    ];
+    for arch in [32, 64] {
+        super::ModelContext::recorded(arch, "").evaluate(|| {
+            for width in [16, 48, 64, 80] {
+                let pen = hobby_pen(width).unwrap();
+                for cap in [Cap::Round, Cap::Flat, Cap::Square] {
+                    for join in [Join::Round, Join::Bevel, Join::Miter] {
+                        for four in [false, true] {
+                            let make = |eager| {
+                                let mut o = Outliner::new(width, cap, join, pen);
+                                o.eager_segment_data = eager;
+                                o.four_point_join = four;
+                                if four {
+                                    o.round_join_sides = join == Join::Round && cap != Cap::Flat;
+                                }
+                                if join == Join::Miter {
+                                    o.path_radius_squared = Some(100.0);
+                                }
+                                o
+                            };
+                            let demand = make(false);
+                            let d = demand.seg((0, 0), (64, 16));
+                            let e = make(true).seg((0, 0), (64, 16));
+                            assert_eq!((d.dx, d.dy, d.left, d.right), (e.dx, e.dy, e.left, e.right));
+                            assert_eq!(d.extension, if cap == Cap::Square { e.extension } else { (0, 0) });
+                            assert_eq!(d.perpendicular, if demand.round_round && demand.round_join_sides { (0, 0) } else { e.perpendicular });
+                            for points in cases {
+                                assert_eq!(outline_open(points, make(false)), outline_open(points, make(true)), "{arch} {width} {cap:?} {join:?} {four} {points:?}");
+                                assert_eq!(outline_closed(points, make(false)), outline_closed(points, make(true)), "{arch} {width} {cap:?} {join:?} {four} {points:?}");
+                            }
+                        }
+                    }
+                }
+            }
+            // The transformed pen and dot path use the same side selectors.
+            let m = [1.5, 0.25, -0.5, 2.0];
+            let pen = super::gdipenxf::pen(m);
+            let make = |eager| {
+                let mut o = Outliner::new(0, Cap::Round, Join::Round, &pen);
+                o.stretched = Some(m);
+                o.eager_segment_data = eager;
+                o
+            };
+            for points in cases {
+                assert_eq!(outline_open(points, make(false)), outline_open(points, make(true)));
+                assert_eq!(outline_closed(points, make(false)), outline_closed(points, make(true)));
+            }
+        });
+    }
 }
 
 #[test]

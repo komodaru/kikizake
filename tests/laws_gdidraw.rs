@@ -11,6 +11,21 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// A right-angle line with one-pixel pen: cap extensions and the outer
+/// bead of a bevel/round join keep their exact vertices in 28.4 units.
+#[test]
+fn cap_and_join_terms_keep_the_literal_right_angle_contours() {
+    use kikizake::model::gdiwide::{widen_open_fixed, Cap, Join};
+    let path = [(0, 0), (64, 0), (64, 64)];
+    for (cap, join, expected) in [
+        (Cap::Flat, Join::Bevel, vec![(0, -8), (0, 8), (64, 8), (64, 0), (56, 0), (56, 64), (72, 64), (72, 0), (64, -8)]),
+        (Cap::Square, Join::Bevel, vec![(-8, -8), (-8, 8), (64, 8), (64, 0), (56, 0), (56, 72), (72, 72), (72, 0), (64, -8)]),
+        (Cap::Round, Join::Round, vec![(0, -8), (-7, 0), (0, 8), (64, 8), (64, 0), (56, 0), (56, 64), (64, 71), (72, 64), (72, 0), (64, -8)]),
+    ] {
+        assert_eq!(widen_open_fixed(&path, 16, cap, join).unwrap(), vec![expected], "{cap:?} {join:?}");
+    }
+}
+
 /// All boxes at the origin with sides 2..12, both directions and all
 /// eleven measured pens. The digests include every x, y and point type.
 #[test]
