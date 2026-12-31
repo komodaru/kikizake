@@ -333,3 +333,6 @@ GdipFillEllipseI@24
 GdipGetDpiX@8
 GdipGetDpiY@8
   GdipFillPolygon@20
+  GdipFillPolygonI@20
+  GdipFillPolygon2@16
+  GdipFillPolygon2I@16
