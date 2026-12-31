@@ -100,7 +100,7 @@ static void turn(void) {
 
 static void dump(NSView *view, int depth) {
     NSArray *children = [view subviews];
-    for (unsigned long i = 0; i < [children count] && depth < 7; i++) {
+    for (unsigned long i = 0; i < [children count] && depth < 14; i++) {
         NSView *child = [children objectAtIndex:i];
         say("%*s%s", depth * 2 + 2, "", [[child className] UTF8String]);
         if ([child respondsToSelector:@selector(title)])
