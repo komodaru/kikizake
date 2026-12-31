@@ -453,10 +453,14 @@ pub struct Surface {
 }
 
 impl Surface {
+    #[cfg(test)]
     fn px(&self, x: i32, y: i32) -> Res<&[u8]> {
         let b = format(self.fmt).ok_or(Fail::Bad)?.bytes;
+        Ok(self.px_with_layout(x, y, b))
+    }
+    fn px_with_layout(&self, x: i32, y: i32, b: usize) -> &[u8] {
         let i = (y * self.w + x) as usize * b;
-        Ok(&self.bytes[i..i + b])
+        &self.bytes[i..i + b]
     }
     fn set(&mut self, x: i32, y: i32, v: &[u8]) {
         let b = v.len();
@@ -2546,7 +2550,7 @@ impl D3d9 {
             Some(TexelKind::Dxt(n)) => return dxt_texel(n, &tx.bytes, tx.w, x as i32, y as i32),
             Some(TexelKind::Palette) => {
                 // (MEASURED palette-*: the entry's color; P8's alpha the entry's flags, A8P8's its own)
-                let p = tx.px(x as i32, y as i32)?;
+                let p = tx.px_with_layout(x as i32, y as i32, fm.bytes);
                 let e = self.draw.palette.as_ref().ok_or(Fail::Bad)?[p[0] as usize];
                 return Ok(palette_texel(tx.fmt, p.get(1).copied().unwrap_or(0), e).map(|c| f64::from(c) / 255.0));
             }
@@ -2554,7 +2558,7 @@ impl D3d9 {
             _ => return Err(Fail::Bad),
         }
         hit(clause::D3D9_TEX_DECODE);
-        Ok(to_rgba(tx.fmt, &decode_texel(&fm, tx.px(x as i32, y as i32)?, filter)))
+        Ok(to_rgba(tx.fmt, &decode_texel(&fm, tx.px_with_layout(x as i32, y as i32, fm.bytes), filter)))
     }
 
     /// the bilinear filter at texel coordinates (x, y)
@@ -3312,11 +3316,11 @@ impl D3d9 {
         }
         let rt = self.draw.rt.as_ref().ok_or(Fail::Empty)?;
         let fm = format(rt.fmt).ok_or(Fail::Bad)?;
-        let old = to_rgba(rt.fmt, &decode(&fm, rt.px(x, y)?));
+        let old = to_rgba(rt.fmt, &decode(&fm, rt.px_with_layout(x, y, fm.bytes)));
         let mut new = c;
         if self.rs(27) != 0 {
             hit(clause::D3D9_BLEND);
-            new = self.blend(rt.fmt, c, old)?;
+            new = self.blend(&fm, c, old)?;
         }
         let mask = self.rs(168);
         if mask & 0xf != 0xf {
@@ -3349,8 +3353,7 @@ impl D3d9 {
         }
     }
 
-    fn blend(&self, fmt: u32, s: [f64; 4], d: [f64; 4]) -> Res<[f64; 4]> {
-        let fm = format(fmt).ok_or(Fail::Bad)?;
+    fn blend(&self, fm: &Fmt, s: [f64; 4], d: [f64; 4]) -> Res<[f64; 4]> {
         if fm.kind != Kind::Int || fm.ch.iter().any(|c| c.c != b'x' && (c.bits != 8 || !matches!(c.c, b'r' | b'g' | b'b' | b'a'))) {
             return blend_float(s, d, &self.blend_states()).ok_or(Fail::Bad);
         }
