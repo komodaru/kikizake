@@ -93,7 +93,7 @@ fn unorm_tiny_product_preserves_original_rounding() {
         }
     }
     // The original scale expression is still reached (or skipped for NaN)
-    // at unsupported widths. Compare both successful and panicking behavior,
+    // for n >= 64. Compare both successful and panicking behavior,
     // without depending on the build's overflow-check setting.
     for n in [64u32, 65, 127, u32::MAX] {
         let n = std::hint::black_box(n);

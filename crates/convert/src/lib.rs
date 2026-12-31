@@ -26,7 +26,7 @@ pub fn to_unorm(c: f32, n: u32) -> u64 {
     // For a valid width, the f32 scale is at most 2^n (including
     // widths where it rounds up to that value). At or below 2^(-n-1)
     // the rounded product is at most 1/2, so ties-to-even is zero.
-    // Leave the previous scale computation and unsupported widths alone.
+    // For n >= 64 keep the original scale computation and zero cutoff.
     let zero = if n < 64 { f32::from_bits(126u32.saturating_sub(n).wrapping_shl(23)) } else { 0.0 };
     if c <= zero {
         return 0;
