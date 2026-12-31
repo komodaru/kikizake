@@ -104,10 +104,11 @@ pub const CONFINED: &[(&str, &str, &[&str])] = &[
     ("src/model/d3d9draw.rs", r"TexFilter::of\(|D3D9_TEX_FILTEROTHER|D3D9_TEX_MAGONLY", &["sample_filter", "d3d10_setup"]),
     ("src/model/d3d9draw.rs", r"D3D9_TEX_PALETTE\)|D3D9_STENCIL_TWOSIDED|\b18[6-9]\b", &["palette_texel", "stencil_states"]),
     // (DXT texels, the channels a format lacks, how a format is sampled and a level's bytes are
-    // dxt_*, to_rgba, texel_kind and level_bytes, which d3d9.dxt, d3d9.rgba, d3d9.level hold to
+    // dxt_*, rgba_from (to_rgba's shared core), texel_kind and level_bytes, which d3d9.dxt,
+    // d3d9.rgba, d3d9.level hold to
     // spec/lean/Kikizake/D3d9/Texel.lean)
     ("src/model/d3d9draw.rs", r"\b171\s*\*|\b85\s*\*\s*a\b|D3D9_TEX_DXT", &["dxt_mix", "dxt_block_texel"]),
-    ("src/model/d3d9draw.rs", r"D3D9_TEX_CREATE|div_ceil\(\s*4\s*\)|D3D9_TEX_MISSING|D3D9_TEX_FORMAT", &["create_level", "level_bytes", "to_rgba", "texel_kind"]),
+    ("src/model/d3d9draw.rs", r"D3D9_TEX_CREATE|div_ceil\(\s*4\s*\)|D3D9_TEX_MISSING|D3D9_TEX_FORMAT", &["create_level", "level_bytes", "rgba_from", "texel_kind"]),
     // (the order the texture stages run in and the bump mapping arithmetic are stage_plan,
     // reads_texture, reads_current, bump_uv, bump_luminance, bump_scale and premodulate, which
     // d3d9.plan, d3d9.reads, d3d9.bump hold to spec/lean/Kikizake/D3d9/Chain.lean)
@@ -177,9 +178,10 @@ pub const CONFINED: &[(&str, &str, &[&str])] = &[
     // spec/lean/Kikizake/D3d9/Shade.lean and Clip.lean)
     ("src/model/d3d9draw.rs", r"\*\s*\(y\[2\]\s*-\s*y\[0\]\)|1\.0\s*/\s*area|\*\s*256\.0\)|D3D9_RASTER_CLIP8\b|D3D9_SHADE_(FLAT|GOURAUD)", &["grad9", "plane10", "snap256", "clip_bounds", "shaded"]),
     // (the primitives a draw assembles, the words each vertex is read from, the pixel a point
-    // lights and a pixel's packing are assemble, vertex_words, point_pixel and pack, which the Lean
-    // mirrors d3d9.assemble, vertices, pointpixel, pack hold to spec/lean/Kikizake/D3d9/Draw.lean)
-    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(ASSEMBLY|STRIDE)\b|-\s*0\.5\)\.ceil\(\)|\|\|\s*x_alpha\b|chunks\(stride\)", &["assemble", "vertex_words", "point_pixel", "pack"]),
+    // lights and a pixel's packing are assemble, vertex_words, point_pixel and pack_channels
+    // (pack's shared core), which the Lean mirrors d3d9.assemble, vertices, pointpixel, pack
+    // hold to spec/lean/Kikizake/D3d9/Draw.lean)
+    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(ASSEMBLY|STRIDE)\b|-\s*0\.5\)\.ceil\(\)|\|\|\s*x_alpha\b|chunks\(stride\)", &["assemble", "vertex_words", "point_pixel", "pack_channels"]),
     // (a line's cut, an untransformed vertex's transform and clipping and the perspective-correct
     // attributes are line_cut, to_screen (transform_xyz's), clip_depth, clip_xyz, xyz_vertex,
     // rhw_attrs and rhw_value, which the Lean mirrors d3d9.linecut, xyz, clipdepth, clipxyz,
