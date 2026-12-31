@@ -874,8 +874,6 @@ fn models_match_windows() {
                 }
             }
             if *s == "opengl" {
-                let recorded = case::parse_output(&g);
-                let modeled = case::parse_output(&want);
                 let font_cases = recorded.cases.iter().filter(|(name, _)| name.starts_with("wgl-dib-font-"));
                 assert_eq!(font_cases.clone().count(), 66, "{s}-{arch}: DIB font recordings");
                 for (name, lines) in font_cases {
@@ -921,23 +919,22 @@ fn models_match_windows() {
                 }
             }
             if *s == "d2dlimits" {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
-                check_tess_workspace(arch, &expected, &actual);
-                check_tess_centered_pentagons(arch, &expected, &actual);
-                check_tess_centered_tolerance_floor(arch, &expected, &actual);
-                check_tess_centered_curvature_bounds(arch, &expected, &actual);
-                check_tess_centered_vertices(arch, &expected, &actual);
-                check_tess_joined_peak_returns(arch, &expected, &actual);
-                check_tess_exact_band_splits(arch, &expected, &actual);
-                check_tess_tied_band_splits(arch, &expected, &actual);
-                check_tess_boundary_exchanges(arch, &expected, &actual);
-                check_tess_centered_vertex_bits(arch, &expected, &actual);
-                check_tess_hollow_workspace(arch, &expected, &actual);
-                check_tess_hollow_lines(arch, &expected, &actual);
-                check_bitmap_affine_opacity(arch, &expected, &actual);
-                check_bitmap_weight_rounding(arch, &expected, &actual);
-                check_bitmap_default_destination(arch, &expected, &actual);
+                let (expected, actual) = (&recorded, &modeled);
+                check_tess_workspace(arch, expected, actual);
+                check_tess_centered_pentagons(arch, expected, actual);
+                check_tess_centered_tolerance_floor(arch, expected, actual);
+                check_tess_centered_curvature_bounds(arch, expected, actual);
+                check_tess_centered_vertices(arch, expected, actual);
+                check_tess_joined_peak_returns(arch, expected, actual);
+                check_tess_exact_band_splits(arch, expected, actual);
+                check_tess_tied_band_splits(arch, expected, actual);
+                check_tess_boundary_exchanges(arch, expected, actual);
+                check_tess_centered_vertex_bits(arch, expected, actual);
+                check_tess_hollow_workspace(arch, expected, actual);
+                check_tess_hollow_lines(arch, expected, actual);
+                check_bitmap_affine_opacity(arch, expected, actual);
+                check_bitmap_weight_rounding(arch, expected, actual);
+                check_bitmap_default_destination(arch, expected, actual);
                 let opacity_masks = expected.cases.iter().filter(|(name, _)| {
                     (name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")) || name.starts_with("a8-mask-")
                 });
@@ -1058,9 +1055,9 @@ fn models_match_windows() {
                         .expect("missing model output for the expanded opacity-mask target");
                     assert_eq!(model, reference, "{s}-{arch} {boundary}");
                 }
-                check_target_dpi_drawing(arch, &expected, &actual);
-                check_draw_line_boundaries(arch, &expected, &actual);
-                check_target_rectangle_boundaries(arch, &expected, &actual);
+                check_target_dpi_drawing(arch, expected, actual);
+                check_draw_line_boundaries(arch, expected, actual);
+                check_target_rectangle_boundaries(arch, expected, actual);
                 for (prefix, count) in [
                     ("bitmap-memory-", 9),
                     ("bitmap-target-", 14),
@@ -1087,8 +1084,8 @@ fn models_match_windows() {
                     let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                     assert_eq!(fitted, reference.1, "{s}-{arch} {name}");
                 }
-                check_opacity_mask_dpi_crop(&cases, &expected, &actual, &context);
-                check_opacity_mask_quarter_stripes(&cases, &expected, &actual, &context);
+                check_opacity_mask_dpi_crop(&cases, expected, actual, &context);
+                check_opacity_mask_quarter_stripes(&cases, expected, actual, &context);
                 let fitted_masks = cases.iter().filter(|c| {
                     c.name.starts_with("opacity-mask-filtered-other-extent-")
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
@@ -1540,8 +1537,7 @@ fn models_match_windows() {
                 }
             }
             if *s == "d3d7rast" {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
+                let (expected, actual) = (&recorded, &modeled);
                 let cull_cases = expected.cases.iter().filter(|(name, _)| name.starts_with("long-cull-"));
                 assert_eq!(cull_cases.clone().count(), 4, "{s}-{arch} wide cull recordings");
                 for reference in cull_cases {
@@ -1551,8 +1547,7 @@ fn models_match_windows() {
                 }
             }
             if *s == "d3d7wide" {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
+                let (expected, actual) = (&recorded, &modeled);
                 let edge_cases = expected.cases.iter().filter(|(name, _)| {
                     name.starts_with("long-") || name.starts_with("steep-")
                         || name.starts_with("line-guard-corner-color-")
@@ -1572,8 +1567,7 @@ fn models_match_windows() {
                 }
             }
             if matches!(*s, "d3d10draw" | "d3d11draw") {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
+                let (expected, actual) = (&recorded, &modeled);
                 for name in [
                     "probe-depth-alone", "probe-rt-1d", "probe-rt-1darray", "probe-rt-3d",
                     "probe-rt-3d-slice1", "probe-rt-buffer", "probe-rt-buffer-off",
@@ -1597,8 +1591,7 @@ fn models_match_windows() {
                 }
             }
             if matches!(*s, "d3d10res" | "d3d11res") {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
+                let (expected, actual) = (&recorded, &modeled);
                 for index in 0..=20 {
                     let name = format!("probe-box-{index}");
                     let reference = expected.cases.iter().find(|(n, _)| *n == name)
