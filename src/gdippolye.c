@@ -28,7 +28,7 @@ static void tell(const char *name, DWORD st) {
     DWORD sum = 2166136261u;
     int i;
     for (i = 0; i < 1024; i++) sum = (sum ^ pixels[i]) * 16777619u;
-    say(name); say(" "); say_hex(st); say(" "); say_hex(sum); end_line();
+    say(name); say(" "); say_hex(st); say(" "); say_hex(sum); end_line(); gp_flush();
     for (i = 0; i < 1024; i++) pixels[i] = 0;
 }
 void entry(void) {
