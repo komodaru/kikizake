@@ -524,3 +524,158 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      # One-time #1111 attribution. Run after all normal gates and cache save;
+      # neither executable nor the baseline build is saved to the cache.
+      - name: Paired D2D closed-span cuts diagnostic evidence (temporary)
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.number == 1111 }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          die() { echo "A/B evidence failed: $*" >&2; exit 1; }
+          base=7ddef6fe8adf54b324190403b228efe36d88019f
+          test "$(git rev-parse HEAD^1)" = "$base" || die "unexpected integrated base"
+          paths=(
+            src/model/d2dtess.rs
+            src/model/d2dbool.rs
+            tests/laws_d2d_retrace.rs
+          )
+          diff_paths="$(git diff --name-only "$base" HEAD | sort)"
+          expected_paths="$(printf '%s\n' "${paths[@]}" .github/workflows/test.yml | sort)"
+          test "$diff_paths" = "$expected_paths" || die "unexpected changed paths"
+          git diff --quiet HEAD -- || die "tracked candidate inputs not clean"
+          while read -r hash path; do
+            test "$(git rev-parse "HEAD:$path")" = "$hash" || die "unexpected candidate blob: $path"
+          done <<'BLOBS'
+          9f7b97a5ef68d35d452510afc1019d3a9f494e33 src/model/d2dtess.rs
+          f4329ff1842a2ddc03097484b03fc0deb25c5e51 src/model/d2dbool.rs
+          944b7e6e3695b9ffbc5d36df6c8a8de57b9d6b92 tests/laws_d2d_retrace.rs
+          BLOBS
+          test "$(git rev-parse HEAD:tests/laws_gdigiq.rs)" = 38630a4c6f18a205e8bd03ee2597f495c80f1a54 || die "unexpected GDI control source"
+          test "$(git rev-parse HEAD:src/model/gdiline.rs)" = 80e3ea5c1bc6e95c3b2c0a09c4c4429087aa6ba9 || die "unexpected GDI model source"
+          dir="$(mktemp -d "$RUNNER_TEMP/kiki-d2d-cuts-ab.XXXXXX")"
+          echo "A/B base=$base candidate=$(git rev-parse HEAD)"
+          rustc -vV
+          python3 - "$dir" <<'PY'
+          import re, shutil, sys
+          from pathlib import Path
+          log = Path("test.log").read_text(encoding="utf-8", errors="strict")
+          expected = {
+              "laws_d2d_retrace": ("monotone_cubic_retraces_keep_every_subdivision", "line_cuts_keep_rectangular_fill_and_area"),
+              "laws_gdigiq": ("giq_is_the_diamond_rule_on_the_fine_grid", "giq_is_the_diamond_rule_on_the_coarse_grid"),
+          }
+          root = (Path.cwd() / "target/release/build/kikizake").resolve(strict=True)
+          for binary, tests in expected.items():
+              matches = re.findall(rf"^     Running {binary} \(([^\n]+)\)\n(.*?)(?=^     Running |\Z)",
+                                   log, re.MULTILINE | re.DOTALL)
+              if len(matches) != 1:
+                  raise SystemExit(f"expected exactly one tested executable: {binary}")
+              path, section = matches[0]
+              if section.count(f"test result: ok. {len(tests)} passed; 0 failed;") != 1:
+                  raise SystemExit(f"ordinary tests not all passing: {binary}")
+              for name in tests:
+                  if len(re.findall(rf"^test {re.escape(name)} \.\.\. ok$", section, re.MULTILINE)) != 1:
+                      raise SystemExit(f"ordinary candidate law missing: {name}")
+              source = Path(path).resolve(strict=True)
+              if not source.is_relative_to(root) or source.parent.name != "out" or not source.name.startswith(binary + "-"):
+                  raise SystemExit(f"unexpected tested executable path: {source}")
+              shutil.copy2(source, Path(sys.argv[1]) / ("next-" + binary))
+          PY
+          restore_sources() {
+            git restore --source=HEAD -- "${paths[@]}"
+            git diff --quiet HEAD --
+          }
+          trap restore_sources EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          git restore --source="$base" -- "${paths[@]}"
+          git diff --quiet "$base" -- "${paths[@]}" || die "baseline restore mismatch"
+          while read -r hash path; do
+            test "$(git hash-object "$path")" = "$hash" || die "unexpected baseline source: $path"
+          done <<'BLOBS'
+          cd149db103d6f0d299e412fbbe68f120aa7cc7e2 src/model/d2dtess.rs
+          8873fb8b0c87fabda0e1be65e28a9637389975bb src/model/d2dbool.rs
+          f0db373932f2884dd1c6f08d654c66beafb041b1 tests/laws_d2d_retrace.rs
+          BLOBS
+          cargo test --locked --release --config profile.release.package.kikizake.opt-level=1 \
+            --test laws_d2d_retrace --test laws_gdigiq --no-run --message-format=json-render-diagnostics > "$dir/base-build.json"
+          python3 - "$dir/base-build.json" "$dir" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          executables = {"laws_d2d_retrace": [], "laws_gdigiq": []}
+          for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+              if not line.startswith("{"):
+                  continue
+              message = json.loads(line)
+              if (message.get("reason") == "compiler-artifact"
+                      and message["target"]["name"] in executables
+                      and message["profile"]["test"] and message.get("executable")):
+                  executables[message["target"]["name"]].append(message["executable"])
+          root = (Path.cwd() / "target/release/build/kikizake").resolve(strict=True)
+          for binary, paths in executables.items():
+              if len(paths) != 1:
+                  raise SystemExit(f"expected one baseline executable for {binary}, got {paths}")
+              source = Path(paths[0]).resolve(strict=True)
+              if not source.is_relative_to(root) or source.parent.name != "out" or not source.name.startswith(binary + "-"):
+                  raise SystemExit(f"unexpected baseline executable path: {source}")
+              shutil.copy2(source, Path(sys.argv[2]) / ("base-" + binary))
+          PY
+          restore_sources
+          trap - EXIT INT TERM
+          for variant in base next; do
+            for binary in laws_d2d_retrace laws_gdigiq; do
+              "$dir/$variant-$binary" --list > "$dir/$variant-$binary.list"
+            done
+            grep -Fxq 'monotone_cubic_retraces_keep_every_subdivision: test' "$dir/$variant-laws_d2d_retrace.list" || die "retrace law missing"
+            grep -Fxq 'giq_is_the_diamond_rule_on_the_fine_grid: test' "$dir/$variant-laws_gdigiq.list" || die "fine-grid control missing"
+            grep -Fxq 'giq_is_the_diamond_rule_on_the_coarse_grid: test' "$dir/$variant-laws_gdigiq.list" || die "coarse-grid control missing"
+            grep -Fxq '2 tests, 0 benchmarks' "$dir/$variant-laws_gdigiq.list" || die "control test count differs"
+          done
+          grep -Fxq 'line_cuts_keep_rectangular_fill_and_area: test' "$dir/next-laws_d2d_retrace.list" || die "candidate rectangular test missing"
+          grep -Fxq '1 test, 0 benchmarks' "$dir/base-laws_d2d_retrace.list" || die "baseline test count differs"
+          grep -Fxq '2 tests, 0 benchmarks' "$dir/next-laws_d2d_retrace.list" || die "candidate test count differs"
+          if grep -Fxq 'line_cuts_keep_rectangular_fill_and_area: test' "$dir/base-laws_d2d_retrace.list" || cmp -s "$dir/base-laws_d2d_retrace" "$dir/next-laws_d2d_retrace"; then
+            die "baseline executable was not distinct from the D2D candidate"
+          fi
+          sha256sum "$dir"/{base,next}-{laws_d2d_retrace,laws_gdigiq}
+          export CARGO_MANIFEST_DIR="$PWD"
+          export LC_ALL=C
+          unset KIKIZAKE_COVERAGE_OUTPUT
+          pass_count=0
+          for binary in laws_d2d_retrace laws_gdigiq; do
+            case "$binary" in
+              laws_d2d_retrace) test_name=monotone_cubic_retraces_keep_every_subdivision ;;
+              laws_gdigiq) test_name=giq_is_the_diamond_rule_on_the_fine_grid ;;
+              *) die "unexpected binary $binary" ;;
+            esac
+            index=0
+            for variant in base next next base; do
+              index=$((index + 1))
+              label="$test_name-$index-$variant"
+              status=0
+              limit=60s
+              /usr/bin/time -o "$dir/$label.time" -f "ab_time label=$label user_s=%U system_s=%S wall_s=%e" \
+                timeout "$limit" "$dir/$variant-$binary" --exact "$test_name" --nocapture --test-threads=1 \
+                2>&1 | tee "$dir/$label.log" || status=$?
+              cat "$dir/$label.time"
+              test "$status" -eq 0 || die "$label exited $status"
+              python3 - "$dir/$label.log" "$test_name" "$dir/$label.time" "$label" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text(encoding="utf-8")
+          name = sys.argv[2]
+          if len(re.findall(rf"^test {re.escape(name)} \.\.\. ok$", log, re.MULTILINE)) != 1 or "test result: ok. 1 passed; 0 failed;" not in log:
+              raise SystemExit(f"missing exact passing existing D2D/GDI law {name}")
+          timing = Path(sys.argv[3]).read_text(encoding="utf-8").strip()
+          label = sys.argv[4]
+          if not re.fullmatch(rf"ab_time label={re.escape(label)} user_s=\d+\.\d+ system_s=\d+\.\d+ wall_s=\d+\.\d+", timing):
+              raise SystemExit(f"invalid timing marker {label}: {timing!r}")
+          print(f"ab_pass label={label} full_existing_law=1 passed=1")
+          PY
+              pass_count=$((pass_count + 1))
+            done
+          done
+          git diff --quiet HEAD -- || die "candidate restore mismatch at end"
+          test "$pass_count" -eq 8 || die "expected exactly 8 full invocations"
+          echo "Paired D2D full retrace law and unchanged GDI fine-grid control complete: all 8 selected test invocations passed"
