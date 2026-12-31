@@ -337,7 +337,7 @@ impl Code {
                 create(self, 0, start, &[]);
                 // (the thread has tried and let go, and then reaches the wait before main lets go)
                 until_set(self, &[0x80, 0xBC, 0x24, 0x90, 0, 0, 0, 0x00]); // cmp byte [rsp+0x90], 0
-                spin(self, 0x80_0000);
+                spin(self, 300_000);
                 self.show(b"m;");
                 self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x50]); // lea rdi, [rsp+0x50]
                 self.call(Function::MutexUnlock);
