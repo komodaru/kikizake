@@ -8,7 +8,8 @@ IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *v);
 IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *v);
 IMPORT DWORD WINAPI GdipGetImageVerticalResolution(GPOBJ image, DWORD *v);
 static PIXEL_BYTE user[512];
-static const DWORD KIND[6] = {0x0026200a, 0x00021808, 0x00022009, 0x00030803, 0x00030101, 0x00021005};
+IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *v);
+static const DWORD KIND[10] = {0x0026200a, 0x00021808, 0x00022009, 0x00030803, 0x00030101, 0x00021005, 0x00030402, 0x0010300c, 0x0034400d, 0x000e200b};
 static DWORD hash(const PIXEL_BYTE *p, int n) { DWORD s = 2166136261u; int i; for (i = 0; i < n; i++) s = (s ^ p[i]) * 16777619u; return s; }
 static void report(GPOBJ image, DWORD format, PIXEL_BYTE *own) {
     DWORD w = 0, h = 0, rx = 0, ry = 0, st;
@@ -18,6 +19,7 @@ static void report(GPOBJ image, DWORD format, PIXEL_BYTE *own) {
     GdipGetImageHeight(image, &h);
     GdipGetImageHorizontalResolution(image, &rx);
     GdipGetImageVerticalResolution(image, &ry);
+    { DWORD flags = 0; GdipGetImageFlags(image, &flags); say(" g "); say_hex(flags); }
     say(" "); say_hex(w); say(" "); say_hex(h); say(" "); say_hex(rx); say(" "); say_hex(ry);
     st = GdipBitmapLockBits(image, NULL, 1, format, &data);
     say(" "); say_hex(st);
@@ -33,7 +35,7 @@ void entry(void) {
     DWORD token = gp_start();
     int k, t, o, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    for (k = 0; k < 6; k++) for (o = 0; o < 2; o++) for (t = 0; t < 8; t++) {
+    for (k = 0; k < 10; k++) for (o = 0; o < 2; o++) for (t = 0; t < 8; t++) {
         DWORD format = KIND[k], st;
         GPOBJ image = 0, copy = 0;
         BITMAPDATA data;
@@ -64,6 +66,14 @@ void entry(void) {
         say(" "); say_hex(GdipImageRotateFlip(image, 1)); say(" "); say_hex(GdipImageRotateFlip(image, 0));
         GdipBitmapUnlockBits(image, &data);
         say(" "); say_hex(GdipImageRotateFlip(image, 1)); end_line();
+        GdipDisposeImage(image);
+        image = new_bitmap(5, 3, ARGB);
+        GdipBitmapSetPixel(image, 0, 0, 0xff112233);
+        GdipBitmapLockBits(image, NULL, 3, ARGB, &data);
+        say("l "); say_hex(GdipImageRotateFlip(image, 1)); say(" "); say_hex(data.width); say(" "); say_hex(data.stride);
+        report(image, ARGB, NULL);
+        say(" "); say_hex(GdipBitmapUnlockBits(image, &data));
+        report(image, ARGB, NULL); end_line();
     }
     GdiplusShutdown(token);
     gp_flush();
