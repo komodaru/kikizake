@@ -120,6 +120,10 @@ fn every_raw_channel_reads_as_the_clause() {
 fn unsigned_reference(c: f64, n: u32) -> (u64, u64) {
     let m = f64::from((1u32 << n) - 1);
     let x = c * m;
+    // The exact binary64 product is the independent reference. A product
+    // in [0, 1/4] rounds to zero at x86's nearest integer, and even after
+    // the two binary32 roundings on x64 the value is at most 3/4.
+    if (0.0..=0.25).contains(&x) { return (0, 0); }
     let lo = x as u32;
     let frac = x - f64::from(lo);
     let x86 = u64::from(lo) + u64::from(frac > 0.5 || frac == 0.5 && lo & 1 != 0);
@@ -168,7 +172,11 @@ fn every_f32_writes_unsigned_as_the_clause() {
 // adding the channel modulus only for negative values gives the same residue.
 fn signed_reference(c: f64, n: u32) -> u64 {
     let half = 1i32 << (n - 1);
-    let t = r32(r32(c * f64::from(half - 1)) + 0.5) as i32;
+    let x = c * f64::from(half - 1);
+    // For either sign, the stored product is within [-1/4, 1/4].
+    // The rounded sum lies in [1/4, 3/4], hence truncates to zero.
+    if (-0.25..=0.25).contains(&x) { return 0; }
+    let t = r32(r32(x) + 0.5) as i32;
     u64::try_from(if t < 0 { t + 2 * half } else { t }).unwrap()
 }
 
@@ -204,6 +212,58 @@ fn every_f32_writes_signed_as_the_clause() {
             signed_reference(c, n) == snorm_write(v, n)
         })
     }), None);
+}
+
+/// The reference's conservative product bound must be exactly equivalent
+/// to its previous arithmetic, independently of the production shortcuts.
+#[test]
+fn reference_quarter_product_keeps_both_rounding_rules() {
+    let unsigned_old = |c: f64, n: u32| {
+        let x = c * f64::from((1u32 << n) - 1);
+        let lo = x as u32;
+        let frac = x - f64::from(lo);
+        let x86 = u64::from(lo) + u64::from(frac > 0.5 || frac == 0.5 && lo & 1 != 0);
+        let x64 = r32(r32(x) + 0.5) as u64;
+        (x86, x64)
+    };
+    let signed_old = |c: f64, n: u32| {
+        let half = 1i32 << (n - 1);
+        let t = r32(r32(c * f64::from(half - 1)) + 0.5) as i32;
+        u64::try_from(if t < 0 { t + 2 * half } else { t }).unwrap()
+    };
+    for n in 1..=16u32 {
+        let umax = f64::from((1u32 << n) - 1);
+        let smax = f64::from((1u32 << (n - 1)) - 1);
+        // Binary64 and binary32 values adjacent to the reference limit,
+        // the half-integer tie, and the production cutoff, both signs.
+        for m in [umax, smax].into_iter().filter(|&m| m != 0.0) {
+            for edge in [0.25 / m, 0.5 / m, f64::from(f32::from_bits(126u32.saturating_sub(n) << 23)),
+                         f64::from(f32::from_bits(127u32.saturating_sub(n) << 23))] {
+                let narrow = edge as f32;
+                for x in [edge.next_down(), edge, edge.next_up(), f64::from(narrow.next_down()),
+                          f64::from(narrow), f64::from(narrow.next_up())] {
+                    for v in [x, -x] {
+                        let c = v.clamp(0.0, 1.0);
+                        assert_eq!(unsigned_reference(c, n), unsigned_old(c, n), "unsigned {n} {v}");
+                        let c = v.clamp(-1.0, 1.0);
+                        assert_eq!(signed_reference(c, n), signed_old(c, n), "signed {n} {v}");
+                    }
+                }
+            }
+        }
+        // The callers clamp infinities and map every NaN to 1; the
+        // independent oracle must preserve both zero encodings too.
+        for w in [0u32, 1, 0x007f_ffff, 0x0080_0000, 0x3f80_0000, 0x7f80_0000,
+                  0x7f80_0001, 0x7fc0_0000, 0x7fff_ffff] {
+            for raw in [w, w | 0x8000_0000] {
+                let v = f32::from_bits(raw);
+                let unsigned = if v.is_nan() { 1.0 } else { f64::from(v.clamp(0.0, 1.0)) };
+                let signed = if v.is_nan() { 1.0 } else { f64::from(v.clamp(-1.0, 1.0)) };
+                assert_eq!(unsigned_reference(unsigned, n), unsigned_old(unsigned, n), "unsigned {n} {raw:08x}");
+                assert_eq!(signed_reference(signed, n), signed_old(signed, n), "signed {n} {raw:08x}");
+            }
+        }
+    }
 }
 
 /// Verify the exact power-of-two shortcut edges for both architectures and
