@@ -46,6 +46,7 @@ void entry(void) {
         format = new_format(c->typographic, 0x1000);
         GdipSetStringFormatHotkeyPrefix(format, 1);
         GdipSetStringFormatAlign(format, c->align);
+        GdipSetStringFormatTrimming(format, 0);
         blank(0xffffffffu);
         GdipSetTextRenderingHint(graphics, c->hint);
         GdipDrawString(graphics, text[c->text], -1, font, at, format, brush);
