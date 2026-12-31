@@ -29,22 +29,57 @@ fn all_u24(f: impl Fn(u32) -> bool + Sync) -> Option<u32> {
 
 /// an 8-bit channel k as D3DX reads it (k times the f32 nearest 1/255, D3DX9.LOAD.CONVERT) and
 /// takes it into YUY2 (times 255 in f64): the value and the value times 2^31 exactly
-fn channel(k: u8) -> (f64, i128) {
+fn channel(k: u8) -> (f64, i64) {
     let p = f32::from(k) * f32::from_bits(0x3b80_8081);
     let b = p.to_bits();
-    let (ex, m) = (i32::try_from(b >> 23).unwrap(), i128::from(b & 0x7f_ffff | 0x80_0000));
+    let (ex, m) = (i32::try_from(b >> 23).unwrap(), i64::from(b & 0x7f_ffff | 0x80_0000));
     let n = if k == 0 { 0 } else { (m << (ex - 119)) * 255 };
     (f64::from(p) * 255.0, n)
 }
 
 /// base + (k0 c0 + k1 c1 + k2 c2) / 255000 + 1/2 truncated toward 0, exactly, c in 2^-31 steps,
 /// clamped to a byte
-fn offset(base: i128, k: [i128; 3], c: [i128; 3]) -> u8 {
+fn offset(base: i64, k: [i64; 3], c: [i64; 3]) -> u8 {
     let num = k[0] * c[0] + k[1] * c[1] + k[2] * c[2];
-    let den = 255_000i128 << 31;
-    // (x + 1/2 = (2 num + den) / (2 den), and i128 division truncates toward 0)
+    let den = 255_000i64 << 31;
+    // (x + 1/2 = (2 num + den) / (2 den), and i64 division truncates toward 0)
     let q = (2 * num + den) / (2 * den);
     u8::try_from((base + q).clamp(0, 255)).unwrap()
+}
+
+/// The largest scaled channel is 255 * 2^31. The three coefficient
+/// triples in the RGB law each have an absolute sum at most 224000.
+/// Thus twice their weighted sum plus the denominator fits in i64,
+/// including chroma's negative offsets and truncation towards zero.
+#[test]
+fn integer_reference_fits_and_agrees_with_wide_arithmetic() {
+    let wide_offset = |base: i64, k: [i64; 3], c: [i64; 3]| {
+        let k = k.map(i128::from);
+        let c = c.map(i128::from);
+        let num = k[0] * c[0] + k[1] * c[1] + k[2] * c[2];
+        let den = 255_000i128 << 31;
+        let q = (2 * num + den) / (2 * den);
+        u8::try_from((i128::from(base) + q).clamp(0, 255)).unwrap()
+    };
+    for byte in 0..=255u8 {
+        let (p, scaled) = channel(byte);
+        assert_eq!(scaled as f64, p * f64::from(1u32 << 31));
+        assert!((0..=(255i64 << 31)).contains(&scaled));
+    }
+    for r in [0, 1, 2, 63, 127, 128, 191, 254, 255] {
+        for g in [0, 1, 2, 63, 127, 128, 191, 254, 255] {
+            for b in [0, 1, 2, 63, 127, 128, 191, 254, 255] {
+                let c = [channel(r).1, channel(g).1, channel(b).1];
+                for (base, k) in [
+                    (16, [65_481, 128_553, 24_966]),
+                    (128, [-37_797, -74_203, 112_000]),
+                    (128, [112_000, -93_786, -18_214]),
+                ] {
+                    assert_eq!(offset(base, k, c), wide_offset(base, k, c), "{r} {g} {b} {k:?}");
+                }
+            }
+        }
+    }
 }
 
 /// D3DX9.LOAD.YUY2: every R, G, B of an 8-bit source (2^24): each Y
@@ -57,8 +92,8 @@ fn yuy2_is_the_formula_for_every_colour() {
     assert_eq!(all_u24(|w| {
         let [r, g, b, _] = w.to_le_bytes();
         let (c0, c1) = ([channel(r), channel(g), channel(b)], [channel(g), channel(b), channel(r)]);
-        let f = |c: [(f64, i128); 3]| [c[0].0, c[1].0, c[2].0];
-        let n = |c: [(f64, i128); 3]| [c[0].1, c[1].1, c[2].1];
+        let f = |c: [(f64, i64); 3]| [c[0].0, c[1].0, c[2].0];
+        let n = |c: [(f64, i64); 3]| [c[0].1, c[1].1, c[2].1];
         let got = yuy2_bytes(f(c0), f(c1));
         let y = |c| offset(16, [65_481, 128_553, 24_966], n(c));
         let want = [y(c0), offset(128, [-37_797, -74_203, 112_000], n(c0)), y(c1), offset(128, [112_000, -93_786, -18_214], n(c0))];
