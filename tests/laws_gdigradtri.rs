@@ -92,3 +92,33 @@ fn triangle_is_its_values_carried_as_flat_rectangles() {
     }
     assert!(checked > 2000, "{checked}");
 }
+
+/// A palette's order, not its depth alone, selects its inverse table.
+/// Reversing the same surface's table changes the indices of black and
+/// white, and restoring it restores the original indices.
+#[test]
+fn gradient_respects_palette_mutation_and_restore() {
+    use kikizake::model::gdi::{default_palette, Slot, Surf};
+    use kikizake::model::gdiblend::{gradient, Grad, Vert};
+    let paint = |slot: &mut Slot, x: i32, color: i64| {
+        let c = [color, color, color, 0];
+        let a = Vert { x, y: 0, c };
+        let b = Vert { x: x + 1, y: 1, c };
+        assert!(gradient(slot, Grad::H, [a, b, Vert::default()]).unwrap());
+    };
+    for depth in [1, 4, 8] {
+        let palette = default_palette(depth);
+        let last = u32::try_from(palette.len() - 1).unwrap();
+        let mut slot = Slot::new(Surf::new(2, 1, depth, false, true, palette.clone()));
+        for reversed in [false, true, false] {
+            slot.s.pal.clone_from(&palette);
+            if reversed {
+                slot.s.pal.reverse();
+            }
+            paint(&mut slot, 0, 0);
+            paint(&mut slot, 1, 0xff00);
+            let want = if reversed { [last, 0] } else { [0, last] };
+            assert_eq!([slot.s.get(0, 0), slot.s.get(1, 0)], want, "{depth} {reversed}");
+        }
+    }
+}
