@@ -577,7 +577,10 @@ const fn compile_rs_defaults(mut text: &[u8]) -> RsDefaults {
             result.extended = true;
             continue;
         };
-        let (_, tail) = row.split_at_mut(state as usize);
+        let mut index = [0; std::mem::size_of::<usize>()];
+        let [low, ..] = &mut index;
+        *low = state;
+        let (_, tail) = row.split_at_mut(usize::from_le_bytes(index));
         let Some(slot) = tail.first_mut() else { continue };
         if matches!(slot, RsEntry::Unseen) {
             let parsed = match value {
