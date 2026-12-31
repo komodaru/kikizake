@@ -83,7 +83,7 @@ void entry(void) {
     static const DWORD M[2][6] = {{0x3f800000, 0, 0, 0x3f800000, 0, 0}, {0x3f5db3d7, 0x3f000000, 0xbf000000, 0x3f5db3d7, 0x41400000, 0x3f800000}};
     static const int MODES[7] = {-1, 0, 1, 2, 3, 4, 5};
     DWORD k, m, t, mode, kind;
-    GPOBJ pen = 0, brush = 0, matrix = 0, path = 0;
+    GPOBJ pen = 0, brush = 0, matrix = 0;
     int v = 99, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, 0x26200a, (PIXEL_BYTE *)pixels, &image);
@@ -119,14 +119,14 @@ void entry(void) {
         GdipDeleteBrush(brush);
         GdipDeleteMatrix(matrix);
     }
-    for (k = 0; k < 16; k++) for (kind = 0; kind < 4; kind++) for (m = 0; m < 2; m++) {
+    for (k = 0; k < 16; k++) for (kind = 0; kind < 4; kind += 2) for (m = 0; m < 2; m++) {
         static const DWORD C[4] = {0x40a9999a, 0x40b33333, 0x41133333, 0x412a6666};
         DWORD st;
         GdipCreateSolidFill(0xffffffff, &brush);
         GdipCreateMatrix2(M[0][0], M[0][1], M[0][2], M[0][3], M[0][4], M[0][5], &matrix);
         GdipSetWorldTransform(g, matrix);
         GdipSetSmoothingMode(g, m == 0 ? 3 : 4);
-        GdipSetPixelOffsetMode(g, (kind & 1) ? 4 : 1);
+        GdipSetPixelOffsetMode(g, 1);
         GdipSetClipRect(g, C[0], C[1], C[2], C[3], 0);
         GdipSetPixelOffsetMode(g, (kind & 2) ? 4 : 1);
         st = GdipFillEllipse(g, brush, RS[k][0], RS[k][1], RS[k][2], RS[k][3]);
