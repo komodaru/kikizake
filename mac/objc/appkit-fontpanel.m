@@ -111,6 +111,7 @@ static void font(const char *what, NSFont *f) {
     NSFont *start = [(NSFontManager *)sender selectedFont];
     if (start)
         font("converted inside", [(NSFontManager *)sender convertFont:start]);
+    font("converted other", [(NSFontManager *)sender convertFont:[NSFont fontWithName:(NSString *)@"Times-BoldItalic" size:20]]);
 }
 @end
 
@@ -279,6 +280,16 @@ int main(void) {
     turn();
     font("then", [manager selectedFont]);
     rows("faces", lists[0], 0);
+    say("set a listed font\n");
+    [manager setSelectedFont:[NSFont fontWithName:(NSString *)@"Arial-ItalicMT" size:18] isMultiple:0];
+    turn();
+    say("family row %ld face row %ld\n", [lists[1] selectedRow], [lists[0] selectedRow]);
+    rows("faces", lists[0], 0);
+    long menlo2 = rows("families", lists[1], "Menlo");
+    [lists[1] selectRowIndexes:[NSIndexSet indexSetWithIndex:menlo2] byExtendingSelection:0];
+    [lists[1] sendAction:[lists[1] action] to:[lists[1] target]];
+    turn();
+    font("then", [manager selectedFont]);
     [label setFont:[NSFont fontWithName:(NSString *)@"Helvetica" size:18]];
     font("set", [label font]);
     return 0;
