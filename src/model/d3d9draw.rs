@@ -2314,8 +2314,14 @@ impl D3d9 {
                 hit(clause::D3D9_RT_READ);
                 let b = format(rt.fmt).ok_or(Fail::Bad)?.bytes;
                 out.push(format!("px rt {} {} {}", rt.w, rt.h, b * 8));
+                const HEX: &[u8; 16] = b"0123456789abcdef";
                 for row in rt.bytes.chunks(rt.w as usize * b) {
-                    out.push(row.iter().map(|x| format!("{x:02x}")).collect());
+                    let mut text = String::with_capacity(row.len() * 2);
+                    for &byte in row {
+                        text.push(char::from(HEX[usize::from(byte >> 4)]));
+                        text.push(char::from(HEX[usize::from(byte & 15)]));
+                    }
+                    out.push(text);
                 }
             }
             "d9fvf" => {
