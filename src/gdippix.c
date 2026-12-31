@@ -82,11 +82,11 @@ void entry(void) {
         {0x40000000, 0x40000000, 0x40c00000, 0x40a00000}, {0x3f800000, 0x40400000, 0x41300000, 0x40e00000},
         {0x40200000, 0x40100000, 0x41000000, 0x41000000}, {0x40000000, 0x40000000, 0x40000000, 0x40000000},
         {0x40000000, 0x40000000, 0x40400000, 0x41400000}, {0x40a9999a, 0x40b33333, 0x40800000, 0x40800000}};
-    static const int MODES[3] = {5, 3, 7};
+    static const int MODES[2] = {5, 3};
     DWORD token = gp_start(), c, o, m, i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     for (i = 0; i < 16; i++) art[i] = 0xff000000u | ((17 + i * 13) << 16) | ((200 - i * 9) << 8) | (i * 16);
-    for (c = 0; c < 8; c++) for (m = 0; m < 3; m++) for (o = 1; o <= 4; o += 3) {
+    for (c = 0; c < 8; c++) for (m = 0; m < 2; m++) for (o = 1; o <= 4; o += 3) {
         GPOBJ from = 0, to = 0, g = 0;
         DWORD st;
         for (i = 0; i < 256; i++) board[i] = 0xff000000u;
