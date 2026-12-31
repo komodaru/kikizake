@@ -338,3 +338,6 @@ GdipGetDpiY@8
   GdipFillPolygon2I@16
   GdipFillEllipse@24
   GdipFillPath@12
+  GdipDrawPolygonI@16
+  GdipDrawLinesI@16
+  GdipDrawRectangleI@24
