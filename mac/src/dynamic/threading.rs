@@ -324,6 +324,7 @@ impl Code {
                             body.shown_int();
                         }
                     }
+                    body.put(&[0xC6, 0x43, 0x40, 0x01]); // mov byte [rbx+0x40], 1
                     body.put(&[0x48, 0x89, 0xDF]); // mov rdi, rbx
                     body.call(Function::MutexLock);
                     body.show(b"t;");
@@ -331,10 +332,12 @@ impl Code {
                     body.call(Function::MutexUnlock);
                     body.put(&[0x31, 0xC0, 0x5B, 0xC3]); // xor eax, eax; pop rbx; ret
                 });
+                self.put(&[0xC6, 0x84, 0x24, 0x90, 0, 0, 0, 0]); // mov byte [rsp+0x90], 0
                 self.put(&[0x48, 0x8D, 0x4C, 0x24, 0x50]); // lea rcx, [rsp+0x50]
                 create(self, 0, start, &[]);
-                // (the thread reaches the wait before main lets go)
-                spin(self, 0x40_0000);
+                // (the thread has tried and let go, and then reaches the wait before main lets go)
+                until_set(self, &[0x80, 0xBC, 0x24, 0x90, 0, 0, 0, 0x00]); // cmp byte [rsp+0x90], 0
+                spin(self, 0x80_0000);
                 self.show(b"m;");
                 self.put(&[0x48, 0x8D, 0x7C, 0x24, 0x50]); // lea rdi, [rsp+0x50]
                 self.call(Function::MutexUnlock);
