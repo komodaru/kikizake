@@ -60,7 +60,6 @@ void entry(void) {
     }
     {
         GPOBJ image = new_bitmap(5, 3, ARGB);
-        BITMAPDATA data;
         say("n "); say_hex(GdipImageRotateFlip(0, 0)); say(" "); say_hex(GdipImageRotateFlip(image, 8)); say(" "); say_hex(GdipImageRotateFlip(image, -1));
         say(" "); say_hex(GdipImageRotateFlip(image, 1)); end_line();
     }
