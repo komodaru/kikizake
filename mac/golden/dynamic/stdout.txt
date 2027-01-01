@@ -1931,6 +1931,6 @@ case calls_images
 run exit 0 303b313b303b2d31373935383139333b303b303b303b303b303b303b303b
 end
 case calls_dlsym
-run exit 0 303b313b303b
+run exit 0 303b313b
 end
 done
