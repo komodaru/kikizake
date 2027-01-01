@@ -25,20 +25,20 @@ static void state(GPOBJ pen) {
     say(" a"); say_status(GdipGetPenDashArray(pen, values, count > 0 && count <= 8 ? count : 8));
     say_words(values, 8);
     say(" o"); say_status(GdipGetPenDashOffset(pen, &offset)); say(" "); say_hex(offset);
-    end_line();
+    end_line(); gp_flush();
 }
 
 static void shot(const char *name, GPOBJ pen, DWORD x0, DWORD y0, DWORD x1, DWORD y1) {
     int x, y;
     say(name); say_status(GdipDrawLine(g, pen, x0, y0, x1, y1));
-    end_line();
+    end_line(); gp_flush();
     for (y = 0; y < 32; y++) {
         DWORD bits = 0;
         for (x = 0; x < 32; x++) if (pixels[y * 32 + x] >> 24) bits |= 1u << x;
         if (bits) { say_dec(y); say(":"); say_hex(bits); say(" "); }
     }
     for (x = 0; x < 1024; x++) pixels[x] = 0;
-    end_line();
+    end_line(); gp_flush();
 }
 
 IMPORT DWORD WINAPI GdipClonePen(GPOBJ pen, GPOBJ *made);
@@ -49,14 +49,14 @@ IMPORT DWORD WINAPI GdipSetPenDashCap197819(GPOBJ pen, int cap);
 static void poly(const char *name, GPOBJ pen) {
     static const DWORD P[6] = {0x40000000, 0x40800000, 0x41880000, 0x40800000, 0x41880000, 0x41d80000};
     int x, y;
-    say(name); say_status(GdipDrawLines(g, pen, P, 3)); end_line();
+    say(name); say_status(GdipDrawLines(g, pen, P, 3)); end_line(); gp_flush();
     for (y = 0; y < 32; y++) {
         DWORD bits = 0;
         for (x = 0; x < 32; x++) if (pixels[y * 32 + x] >> 24) bits |= 1u << x;
         if (bits) { say_dec(y); say(":"); say_hex(bits); say(" "); }
     }
     for (x = 0; x < 1024; x++) pixels[x] = 0;
-    end_line();
+    end_line(); gp_flush();
 }
 
 void entry(void) {
@@ -77,10 +77,10 @@ void entry(void) {
     say("custom_from_solid "); say_status(GdipSetPenDashStyle(pen, 5)); state(pen);
     say("set3 "); say_status(GdipSetPenDashArray(pen, three, 3)); state(pen);
     for (i = -1; i < 6; i += 2) {
-        say("get "); say_dec((DWORD)i); say_status(GdipGetPenDashArray(pen, values, i)); end_line();
+        say("get "); say_dec((DWORD)i); say_status(GdipGetPenDashArray(pen, values, i)); end_line(); gp_flush();
     }
-    say("getnull "); say_status(GdipGetPenDashArray(pen, NULL, 3)); say_status(GdipGetPenDashStyle(pen, NULL)); say_status(GdipGetPenDashCount(pen, NULL)); say_status(GdipGetPenDashOffset(pen, NULL)); end_line();
-    say("nullpen "); say_status(GdipGetPenDashStyle(NULL, &count)); say_status(GdipSetPenDashStyle(NULL, 1)); say_status(GdipSetPenDashArray(NULL, three, 3)); say_status(GdipSetPenDashArray(pen, NULL, 3)); say_status(GdipSetPenDashOffset(NULL, 0)); end_line();
+    say("getnull "); say_status(GdipGetPenDashArray(pen, NULL, 3)); say_status(GdipGetPenDashStyle(pen, NULL)); say_status(GdipGetPenDashCount(pen, NULL)); say_status(GdipGetPenDashOffset(pen, NULL)); end_line(); gp_flush();
+    say("nullpen "); say_status(GdipGetPenDashStyle(NULL, &count)); say_status(GdipSetPenDashStyle(NULL, 1)); say_status(GdipSetPenDashArray(NULL, three, 3)); say_status(GdipSetPenDashArray(pen, NULL, 3)); say_status(GdipSetPenDashOffset(NULL, 0)); end_line(); gp_flush();
     say("neg "); say_status(GdipSetPenDashArray(pen, three, -1)); state(pen);
     say("huge "); say_status(GdipSetPenDashArray(pen, huge, 2)); state(pen);
     say("tiny "); say_status(GdipSetPenDashArray(pen, tiny, 2)); state(pen);
@@ -98,7 +98,7 @@ void entry(void) {
     shot("odd1", pen, 0x40000000, 0x41200000, 0x41f00000, 0x41200000);
     GdipSetPenDashStyle(pen, 1);
     poly("poly1", pen);
-    say("rect"); say_status(GdipDrawRectangle(g, pen, 0x40800000, 0x40800000, 0x41a00000, 0x41a00000)); end_line();
+    say("rect"); say_status(GdipDrawRectangle(g, pen, 0x40800000, 0x40800000, 0x41a00000, 0x41a00000)); end_line(); gp_flush();
     for (i = 0; i < 1024; i++) pixels[i] = 0;
     GdipSetPenDashOffset(pen, 0x42c80000);
     shot("off100", pen, 0x40000000, 0x41200000, 0x41f00000, 0x41200000);
