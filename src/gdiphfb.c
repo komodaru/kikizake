@@ -1,0 +1,179 @@
+/*
+ * GdipCreateBitmapFromHBITMAP の測定: GDI のビットマップの種類ごとに、できる絵の大きさ・色の並び・画素・色表を書く。
+ */
+#include "gdiplus.h"
+#include "gdipbmp.h"
+#include "gdi.h"
+
+IMPORT DWORD WINAPI GdipCreateBitmapFromHBITMAP(HBITMAP bitmap, HANDLE palette, GPOBJ *made);
+IMPORT DWORD WINAPI GdipGetImagePixelFormat(GPOBJ image, DWORD *format);
+IMPORT DWORD WINAPI GdipGetImageWidth(GPOBJ image, UINT *width);
+IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, UINT *height);
+IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, UINT *flags);
+IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *dpi);
+IMPORT DWORD WINAPI GdipGetImageVerticalResolution(GPOBJ image, DWORD *dpi);
+IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);
+IMPORT HBITMAP WINAPI CreateBitmap(int w, int h, UINT planes, UINT bits, const void *data);
+IMPORT HBITMAP WINAPI CreateCompatibleBitmap(HDC dc, int w, int h);
+IMPORT HDC WINAPI GetDC(HANDLE window);
+
+static DWORD palette_words[262];
+
+static void image_shape(GPOBJ image) {
+    UINT w = 0, h = 0, flags = 0;
+    DWORD format = 0, dx = 0, dy = 0;
+    int size = -1;
+    int x, y;
+    GdipGetImageWidth(image, &w);
+    GdipGetImageHeight(image, &h);
+    GdipGetImagePixelFormat(image, &format);
+    GdipGetImageFlags(image, &flags);
+    GdipGetImageHorizontalResolution(image, &dx);
+    GdipGetImageVerticalResolution(image, &dy);
+    say_words(&w, 1);
+    say_words(&h, 1);
+    say_words(&format, 1);
+    say_words(&flags, 1);
+    say_words(&dx, 1);
+    say_words(&dy, 1);
+    say_status(GdipGetImagePaletteSize(image, &size));
+    say(" ");
+    say_dec((DWORD)size);
+    if (size > 0 && size <= (int)sizeof palette_words) {
+        say_status(GdipGetImagePalette(image, palette_words, size));
+        say_words(palette_words, 10);
+        say_words(palette_words + size / 4 - 4, 4);
+    }
+    end_line();
+    say("pixels");
+    for (y = 0; y < (int)h && y < 3; y++) {
+        for (x = 0; x < (int)w && x < 5; x++) {
+            DWORD color = 0;
+            GdipBitmapGetPixel(image, x, y, &color);
+            say_words(&color, 1);
+        }
+    }
+    end_line();
+}
+
+static void from(const char *name, HBITMAP bitmap, HANDLE palette) {
+    GPOBJ image = (GPOBJ)UNSET;
+    DWORD status = GdipCreateBitmapFromHBITMAP(bitmap, palette, &image);
+    say(name);
+    say("=");
+    say_status(status);
+    say(image == (GPOBJ)UNSET ? " unset" : image == NULL ? " null" : " made");
+    if (status == 0) {
+        image_shape(image);
+        GdipDisposeImage(image);
+    } else {
+        end_line();
+    }
+}
+
+static BITMAPINFO256 info;
+
+static HBITMAP section(int w, int h, int bits, DWORD compression, DWORD used) {
+    unsigned char *pixels = NULL;
+    HBITMAP made;
+    DWORD i;
+    info.header.size = sizeof info.header;
+    info.header.width = w;
+    info.header.height = h;
+    info.header.planes = 1;
+    info.header.bit_count = (WORD)bits;
+    info.header.compression = compression;
+    info.header.clr_used = used;
+    for (i = 0; i < 256; i++) {
+        info.colors[i].blue = (BYTE)(i * 7u);
+        info.colors[i].green = (BYTE)(i * 5u);
+        info.colors[i].red = (BYTE)(i * 3u);
+        info.colors[i].reserved = 0;
+    }
+    if (compression == 3) {
+        DWORD *masks = (DWORD *)info.colors;
+        masks[0] = 0xf800;
+        masks[1] = 0x07e0;
+        masks[2] = 0x001f;
+    }
+    made = CreateDIBSection(NULL, &info, 0, (LPVOID *)&pixels, NULL, 0);
+    for (i = 0; pixels != NULL && i < (DWORD)(((w * bits + 31) / 32) * 4 * (h < 0 ? -h : h)); i++) {
+        pixels[i] = (unsigned char)(i * 37u + 11u);
+    }
+    return made;
+}
+
+static void sections(void) {
+    static const int DEPTH[] = {1, 4, 8, 16, 24, 32};
+    DWORD i;
+    for (i = 0; i < 6; i++) {
+        HBITMAP b = section(5, 3, DEPTH[i], 0, 0);
+        say_dec((DWORD)DEPTH[i]);
+        from(".bottom_up", b, NULL);
+        DeleteObject(b);
+        b = section(5, -3, DEPTH[i], 0, 0);
+        say_dec((DWORD)DEPTH[i]);
+        from(".top_down", b, NULL);
+        DeleteObject(b);
+    }
+    from("565", section(5, 3, 16, 3, 0), NULL);
+    from("8used4", section(5, 3, 8, 0, 4), NULL);
+}
+
+static void devices(void) {
+    static const unsigned char BITS[64] = {0xa5, 0x3c, 0x0f, 0xf0, 0x55, 0xaa, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc};
+    static const DWORD WORDS[6] = {0x11223344u, 0x80ff8040u, 0x00000000u, 0xffffffffu, 0x01020304u, 0x7f8090a0u};
+    HDC screen = GetDC(NULL), memory = CreateCompatibleDC(screen);
+    HBITMAP b = CreateBitmap(5, 3, 1, 1, BITS);
+    from("mono", b, NULL);
+    DeleteObject(b);
+    b = CreateBitmap(3, 2, 1, 32, WORDS);
+    from("ddb32", b, NULL);
+    DeleteObject(b);
+    b = CreateBitmap(3, 2, 1, 32, NULL);
+    from("ddb32_null", b, NULL);
+    DeleteObject(b);
+    b = CreateCompatibleBitmap(screen, 3, 2);
+    from("compatible", b, NULL);
+    SelectObject(memory, b);
+    SetPixel(memory, 1, 1, 0x00336699u);
+    from("compatible_selected", b, NULL);
+    from("compatible_palette", b, (HANDLE)0x1234);
+    DeleteObject(b);
+    DeleteDC(memory);
+}
+
+static void refusals(const char *when) {
+    GPOBJ image = (GPOBJ)UNSET;
+    HBITMAP b = CreateBitmap(2, 2, 1, 32, NULL);
+    say(when);
+    from(".null", NULL, NULL);
+    say(when);
+    from(".junk", (HBITMAP)0x1234, NULL);
+    say(when);
+    from(".brush", (HBITMAP)GetStockObject(0), NULL);
+    say(when);
+    from(".palette", (HBITMAP)GetStockObject(15), NULL);
+    say(when);
+    say(".null_out=");
+    say_status(GdipCreateBitmapFromHBITMAP(b, NULL, NULL));
+    say_status(GdipCreateBitmapFromHBITMAP(NULL, NULL, &image));
+    end_line();
+    DeleteObject(b);
+    say(when);
+    from(".deleted", b, NULL);
+}
+
+void entry(void) {
+    DWORD token;
+    out = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetLastError(MARK);
+    refusals("stopped");
+    token = gp_start();
+    refusals("started");
+    sections();
+    devices();
+    GdiplusShutdown(token);
+    gp_flush();
+    ExitProcess(42);
+}
