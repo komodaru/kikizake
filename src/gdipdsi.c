@@ -76,7 +76,7 @@ void entry(void) {
     GdipCreatePen1(0xffffffff, 0x3f800000, 2, &pen);
     say("custom_from_solid "); say_status(GdipSetPenDashStyle(pen, 5)); state(pen);
     say("set3 "); say_status(GdipSetPenDashArray(pen, three, 3)); state(pen);
-    for (i = -1; i < 6; i += 2) {
+    for (i = 0; i < 6; i++) {
         say("get "); say_dec((DWORD)i); say_status(GdipGetPenDashArray(pen, values, i)); end_line(); gp_flush();
     }
     say("getnull "); say_status(GdipGetPenDashArray(pen, NULL, 3)); say_status(GdipGetPenDashStyle(pen, NULL)); say_status(GdipGetPenDashCount(pen, NULL)); say_status(GdipGetPenDashOffset(pen, NULL)); end_line(); gp_flush();
