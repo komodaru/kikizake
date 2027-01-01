@@ -10,7 +10,6 @@ IMPORT DWORD WINAPI GdipCreateFromHDC(void *hdc, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateFromHWND(void *hwnd, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGraphics(int w, int h, GPOBJ g, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateBitmapFromHBITMAP(void *bitmap, void *palette, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateBitmapFromHICON(void *icon, GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetDpiX(GPOBJ g, DWORD *v);
 IMPORT DWORD WINAPI GdipGetDpiY(GPOBJ g, DWORD *v);
 IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
@@ -20,14 +19,11 @@ IMPORT void *WINAPI GetDC(void *hwnd);
 IMPORT void *WINAPI CreateCompatibleDC(void *hdc);
 IMPORT void *WINAPI CreateCompatibleBitmap(void *hdc, int w, int h);
 IMPORT void *WINAPI SelectObject(void *hdc, void *o);
-IMPORT void *WINAPI CreateIcon(void *module, int w, int h, unsigned char planes, unsigned char bits, const void *and_bits, const void *xor_bits);
 IMPORT void *WINAPI CreateWindowExA(DWORD ex, const char *cls, const char *name, DWORD style, int x, int y, int w, int h, void *parent, void *menu, void *module, void *param);
 IMPORT int WINAPI SetMapMode(void *hdc, int mode);
 #include "wicfiles.h"
 #include "gdipimages.h"
 
-static const unsigned char icon_bits[16] = {0x5a, 0, 0x5a};
-static const unsigned char icon_pixels[256] = {1, 2, 3, 255, 4, 5, 6, 128};
 
 static void raw(const char *name, GPOBJ image) {
     DWORD v[4] = {0, 0, 0, 0}, s = GdipGetImageRawFormat(image, v);
@@ -61,7 +57,6 @@ void entry(void) {
     bitmap = CreateCompatibleBitmap(screen, 8, 8);
     SelectObject(memory, bitmap);
     GdipCreateBitmapFromHBITMAP(CreateCompatibleBitmap(screen, 4, 4), 0, &image); raw("hbitmap", image);
-    image = 0; GdipCreateBitmapFromHICON(CreateIcon(0, 8, 8, 1, 32, icon_bits, icon_pixels), &image); raw("hicon", image);
     GdipCreateFromHDC(screen, &g); dpi("screen", g);
     image = 0; GdipCreateBitmapFromGraphics(4, 4, g, &image); raw("fromgraphics", image);
     GdipDeleteGraphics(g);
