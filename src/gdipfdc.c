@@ -133,8 +133,11 @@ void entry(void) {
     SetLastError(MARK);
     {
         GPOBJ font = (GPOBJ)UNSET;
+        DWORD status;
         say("default=");
-        font_of(GdipCreateFontFromDC(dc, &font), font);
+        SetLastError(MARK);
+        status = GdipCreateFontFromDC(dc, &font);
+        font_of(status, font);
         end_line();
     }
     cases(dc);
