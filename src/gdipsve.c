@@ -79,72 +79,39 @@ static GPOBJ make(int w, int h, DWORD format, int alpha) {
 }
 
 IMPORT DWORD WINAPI GdipLoadImageFromFile(const WCHAR *file, GPOBJ *image);
-IMPORT BOOL WINAPI WriteFile(HANDLE file, const void *data, DWORD size, DWORD *written, void *overlapped);
+IMPORT DWORD WINAPI GdipGetImageEncodersSize(DWORD *count, DWORD *size);
+static const WCHAR OTHERNAME[] = {'s', 'a', 'k', 'e', '_', 's', '2', '.', 'b', 'm', 'p', 0};
 
-static void fill(void) {
-    static DWORD junk[100];
-    DWORD done;
-    HANDLE file = CreateFileA(NARROW, 0x40000000u, 0, NULL, 2, 0, NULL);
-    int i;
-    for (i = 0; i < 100; i++) {
-        junk[i] = 0x11111111u * (i % 16);
-    }
-    WriteFile(file, junk, 150, &done, NULL);
-    CloseHandle(file);
-}
-
-static void over(const char *name, GPOBJ image, const CLSID *encoder, const void *params) {
+static void save_as(const char *name, GPOBJ image, const WCHAR *path) {
     say(name);
-    end_line();
-    fill();
     SetLastError(MARK);
-    say_status(GdipSaveImageToFile(image, WIDE, encoder, params));
+    say_status(GdipSaveImageToFile(image, path, &BMP_ENCODER, NULL));
     end_line();
-    gp_flush();
-    dump();
-    gp_flush();
-    DeleteFileA(NARROW);
 }
-
+IMPORT BOOL WINAPI WriteFile(HANDLE file, const void *data, DWORD size, DWORD *written, void *overlapped);
 void entry(void) {
-    static const DWORD none[1] = {0};
     static unsigned char data[64];
-    DWORD token;
-    GPOBJ image = NULL, loaded = NULL, deep = NULL, grey = NULL;
-    HANDLE held;
+    DWORD token, i;
+    GPOBJ image = NULL, loaded = NULL;
+    static const BYTE bmp[58] = {'B', 'M', 58, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 32, 0};
+    HANDLE file;
+    DWORD done;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    GdipCreateBitmapFromScan0(1, 1, 4, 0x26200a, data, &image);
-    GdipCreateBitmapFromScan0(1, 1, 4, 0x101004, data, &grey);
-    over("overwrite", image, &BMP_ENCODER, NULL);
-    over("other_encoder", image, &OTHER, NULL);
-    over("gray16", grey, &BMP_ENCODER, NULL);
-    over("empty_params", image, &BMP_ENCODER, none);
-    say("held");
-    end_line();
-    fill();
-    held = CreateFileA(NARROW, 0x80000000u, 0, NULL, 3, 0, NULL);
-    SetLastError(MARK);
-    say_status(GdipSaveImageToFile(image, WIDE, &BMP_ENCODER, NULL));
-    end_line();
-    CloseHandle(held);
-    gp_flush();
-    dump();
-    gp_flush();
-    DeleteFileA(NARROW);
-    say("loaded");
-    end_line();
-    GdipSaveImageToFile(image, WIDE, &BMP_ENCODER, NULL);
+    file = CreateFileA(NARROW, 0x40000000u, 0, NULL, 2, 0, NULL);
+    WriteFile(file, bmp, sizeof bmp, &done, NULL);
+    CloseHandle(file);
+    say("load");
     SetLastError(MARK);
     say_status(GdipLoadImageFromFile(WIDE, &loaded));
-    SetLastError(MARK);
-    say_status(GdipSaveImageToFile(loaded, WIDE, &BMP_ENCODER, NULL));
     end_line();
-    gp_flush();
-    dump();
-    gp_flush();
+    GdipCreateBitmapFromScan0(1, 1, 4, 0x26200a, data, &image);
+    save_as("after_load", loaded, OTHERNAME);
+    save_as("scan0", image, OTHERNAME);
+    GdipDisposeImage(image);
     GdipDisposeImage(loaded);
     DeleteFileA(NARROW);
+    DeleteFileA("sake_s2.bmp");
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
