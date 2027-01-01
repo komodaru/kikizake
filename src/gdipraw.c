@@ -27,6 +27,7 @@ IMPORT int WINAPI SetMapMode(void *hdc, int mode);
 #include "gdipimages.h"
 
 static const unsigned char icon_bits[16] = {0x5a, 0, 0x5a};
+static const unsigned char icon_pixels[256] = {1, 2, 3, 255, 4, 5, 6, 128};
 
 static void raw(const char *name, GPOBJ image) {
     DWORD v[4] = {0, 0, 0, 0}, s = GdipGetImageRawFormat(image, v);
@@ -60,7 +61,7 @@ void entry(void) {
     bitmap = CreateCompatibleBitmap(screen, 8, 8);
     SelectObject(memory, bitmap);
     GdipCreateBitmapFromHBITMAP(CreateCompatibleBitmap(screen, 4, 4), 0, &image); raw("hbitmap", image);
-    image = 0; GdipCreateBitmapFromHICON(CreateIcon(0, 8, 8, 1, 1, icon_bits, icon_bits), &image); raw("hicon", image);
+    image = 0; GdipCreateBitmapFromHICON(CreateIcon(0, 8, 8, 1, 32, icon_bits, icon_pixels), &image); raw("hicon", image);
     GdipCreateFromHDC(screen, &g); dpi("screen", g);
     image = 0; GdipCreateBitmapFromGraphics(4, 4, g, &image); raw("fromgraphics", image);
     GdipDeleteGraphics(g);
@@ -68,7 +69,7 @@ void entry(void) {
     SetMapMode(memory, 6);
     GdipCreateFromHDC(memory, &g); dpi("mapped", g); GdipDeleteGraphics(g);
     GdipCreateFromHWND(0, &g); dpi("hwnd0", g); GdipDeleteGraphics(g);
-    GdipCreateFromHWND(CreateWindowExA(0, "STATIC", "w", 0x90000000, 0, 0, 40, 40, 0, 0, 0, 0), &g); dpi("window", g); GdipDeleteGraphics(g);
+    GdipCreateFromHWND(CreateWindowExA(0, "STATIC", "w", 0x80000000, 0, 0, 40, 40, 0, 0, 0, 0), &g); dpi("window", g); GdipDeleteGraphics(g);
     GdipCreateFromHDC(screen, &g);
     dpi("null", 0);
     say_status(GdipGetDpiX(g, 0)); say_status(GdipGetDpiY(g, 0)); end_line();
