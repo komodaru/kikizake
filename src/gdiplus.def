@@ -403,3 +403,5 @@ GdipGetDpiY@8
   GdipSetClipRegion@12
   GdipImageRotateFlip@8
   GdipCreatePen2@16
+  GdipSetPenLineCap197819@16
+  GdipSetPenLineJoin@8
