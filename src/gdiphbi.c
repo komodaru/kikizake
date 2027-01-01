@@ -11,6 +11,8 @@ typedef struct {
 
 IMPORT DWORD WINAPI GdipCreateHICONFromBitmap(GPOBJ bitmap, HANDLE *icon);
 IMPORT DWORD WINAPI GdipCreateBitmapFromHICON(HANDLE icon, GPOBJ *made);
+IMPORT DWORD WINAPI GdipGetImageWidth(GPOBJ image, UINT *width);
+IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, UINT *height);
 IMPORT BOOL WINAPI GetIconInfo(HANDLE icon, ICONDATA *data);
 IMPORT BOOL WINAPI DestroyIcon(HANDLE icon);
 IMPORT int WINAPI GetDIBits(HDC dc, HBITMAP bitmap, UINT start, UINT lines, void *bits, void *info, UINT usage);
@@ -77,8 +79,11 @@ static void icon_of(HANDLE icon) {
     say_status(GdipCreateBitmapFromHICON(icon, &back));
     if (back != NULL) {
         int x, y;
-        for (y = 0; y < 3; y++) {
-            for (x = 0; x < 4; x++) {
+        UINT w = 0, h = 0;
+        GdipGetImageWidth(back, &w);
+        GdipGetImageHeight(back, &h);
+        for (y = 0; y < 3 && y < (int)h; y++) {
+            for (x = 0; x < 4 && x < (int)w; x++) {
                 DWORD color = 0;
                 GdipBitmapGetPixel(back, x, y, &color);
                 say_words(&color, 1);
