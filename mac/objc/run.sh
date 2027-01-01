@@ -46,7 +46,11 @@ for source in "$here"/*.m; do
   # (a program given its nib is also given the one compiled for macOS 10.9, to see what that one makes)
   if [ ${#given[@]} -gt 0 ]; then
     old=0
-    perl -e 'alarm 60; exec @ARGV' "$program" "objc-exe/$name.keyed.nib" 2> "objc-exe/$name.keyed.stderr" | cat > "$out/$name.keyed.stdout" || old=$?
+    # (compiled for an older macOS a nib may be a directory, whose objects are in keyedobjects.nib)
+    keyed="objc-exe/$name.keyed.nib"
+    [ -d "$keyed" ] && keyed="$keyed/keyedobjects.nib"
+    ls -l "objc-exe/$name.keyed.nib"
+    perl -e 'alarm 60; exec @ARGV' "$program" "$keyed" 2> "objc-exe/$name.keyed.stderr" | cat > "$out/$name.keyed.stdout" || old=$?
     echo $old > "$out/$name.keyed.exit"
     echo "== $name with the keyed nib: exit $old"
     cat "$out/$name.keyed.stdout" "objc-exe/$name.keyed.stderr"
