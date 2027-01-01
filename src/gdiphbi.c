@@ -78,7 +78,7 @@ static void icon_of(HANDLE icon) {
     if (back != NULL) {
         int x, y;
         for (y = 0; y < 3; y++) {
-            for (x = 0; x < 5; x++) {
+            for (x = 0; x < 4; x++) {
                 DWORD color = 0;
                 GdipBitmapGetPixel(back, x, y, &color);
                 say_words(&color, 1);
@@ -134,6 +134,34 @@ void entry(void) {
     from("rgb24", 5, 3, 0x21808, 0);
     from("rgb565", 4, 4, 0x21006, 0);
     from("indexed8", 4, 4, 0x30803, 0);
+    from("indexed1", 5, 3, 0x30101, 0);
+    from("indexed4", 5, 3, 0x30402, 0);
+    from("rgb555", 4, 4, 0x21005, 0);
+    from("argb1555", 4, 4, 0x61007, 0);
+    from("argb64", 4, 4, 0x34400d, 0);
+    {
+        static DWORD edge[4] = {0x01ffffffu, 0x80808080u, 0xfeff8040u, 0xffff8040u};
+        GPOBJ made = NULL;
+        HANDLE got = NULL;
+        BITMAPDATA locked;
+        GdipCreateBitmapFromScan0(4, 1, 16, 0x26200a, (PIXEL_BYTE *)edge, &made);
+        SetLastError(MARK);
+        say("edge");
+        say_status(GdipCreateHICONFromBitmap(made, &got));
+        end_line();
+        icon_of(got);
+        DestroyIcon(got);
+        GdipBitmapLockBits(made, NULL, 1, 0x26200a, &locked);
+        got = (HANDLE)(DWORD)UNSET;
+        SetLastError(MARK);
+        say("locked");
+        say_status(GdipCreateHICONFromBitmap(made, &got));
+        say(" ");
+        say_dec(got == NULL ? 0u : got == (HANDLE)(DWORD)UNSET ? 1u : 2u);
+        end_line();
+        GdipBitmapUnlockBits(made, &locked);
+        GdipDisposeImage(made);
+    }
     from("large", 32, 33, 0x26200a, 3);
     SetLastError(MARK);
     say("null_image");
