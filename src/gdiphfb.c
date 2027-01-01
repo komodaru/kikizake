@@ -18,6 +18,8 @@ IMPORT HBITMAP WINAPI CreateCompatibleBitmap(HDC dc, int w, int h);
 IMPORT HDC WINAPI GetDC(HANDLE window);
 
 static DWORD palette_words[262];
+/* 写しや回転で作った画素の行の余りは、GDI+ が値を決めないので 0 として書く。 */
+static BOOL masked;
 
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
@@ -64,7 +66,13 @@ static void image_shape(GPOBJ image) {
             UINT bits = (format >> 8) & 0xff;
             say_words((const DWORD *)&data.stride, 1);
             for (y = 0; y < (int)h && y < 3; y++) {
-                say_words((const DWORD *)((const unsigned char *)data.scan0 + y * data.stride), (w * bits + 31) / 32);
+                static unsigned char row[64];
+                const unsigned char *from_row = (const unsigned char *)data.scan0 + y * data.stride;
+                UINT i, size = (w * bits + 31) / 32 * 4, used = masked ? (w * bits + 7) / 8 : size;
+                for (i = 0; i < size && i < sizeof row; i++) {
+                    row[i] = i < used ? from_row[i] : 0;
+                }
+                say_words((const DWORD *)row, size / 4);
             }
             GdipBitmapUnlockBits(image, &data);
         }
@@ -205,6 +213,7 @@ static void changes(void) {
     GPOBJ image = NULL, other = NULL;
     HBITMAP b = section(5, 3, 24, 0, 0);
     GdipCreateBitmapFromHBITMAP(b, NULL, &image);
+    masked = TRUE;
     GdipCloneImage(image, &other);
     GdipBitmapSetPixel(other, 1, 1, 0xff102030u);
     say("clone_written=");
