@@ -20,6 +20,9 @@ IMPORT HBITMAP WINAPI CreateBitmap(int w, int h, UINT planes, UINT bits, const v
 IMPORT HANDLE WINAPI CreateIconIndirect(ICONDATA *data);
 IMPORT BOOL WINAPI DestroyIcon(HANDLE icon);
 IMPORT HANDLE WINAPI LoadCursorA(HANDLE module, const char *name);
+IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
+IMPORT DWORD WINAPI GdipBitmapSetPixel(GPOBJ bitmap, int x, int y, DWORD color);
+IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
 IMPORT HANDLE WINAPI CreateIconFromResourceEx(const BYTE *bits, DWORD size, BOOL icon, DWORD version, int w, int h, UINT flags);
 IMPORT HANDLE WINAPI CreateIcon(HANDLE instance, int w, int h, BYTE planes, BYTE bits, const void *and_bits, const void *xor_bits);
 IMPORT HANDLE WINAPI LoadIconA(HANDLE module, const char *name);
@@ -51,6 +54,20 @@ static void shape(GPOBJ image) {
         }
     }
     end_line();
+    {
+        GPOBJ copy = NULL;
+        UINT after[3] = {0, 0, 0};
+        say("flags");
+        GdipCloneImage(image, &copy);
+        GdipGetImageFlags(copy, &after[0]);
+        say_status(GdipBitmapSetPixel(copy, 0, 0, 0x80102030u));
+        GdipGetImageFlags(copy, &after[1]);
+        say_status(GdipImageRotateFlip(image, 1));
+        GdipGetImageFlags(image, &after[2]);
+        say_words(after, 3);
+        GdipDisposeImage(copy);
+        end_line();
+    }
     say("lock");
     if (GdipBitmapLockBits(image, NULL, 1, format, &data) == 0) {
         say_words((const DWORD *)&data.stride, 1);
@@ -159,7 +176,6 @@ static HANDLE resource(int depth, int alpha, BOOL icon) {
 
 void entry(void) {
     DWORD token;
-    GPOBJ image = (GPOBJ)(DWORD)UNSET;
     HANDLE icon;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
@@ -193,7 +209,6 @@ void entry(void) {
     end_line();
     DestroyIcon(icon);
     from("destroyed", icon, 0);
-    (void)image;
     GdiplusShutdown(token);
     say_dec(GdipCreateBitmapFromHICON(NULL, NULL));
     end_line();
