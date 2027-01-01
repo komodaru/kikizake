@@ -58,6 +58,17 @@ pub(super) enum Action {
     Long(u8, u16),
     /// print the string whose address lies this far past a kept address
     Pointed(u8, u8),
+    /// print whether the `int` this far past a kept address is what is kept in the other place
+    Same(u8, u16, u8),
+    /// print the string this far past a kept address
+    At(u8, u16),
+    /// print the bits of a mask that the word this far past a kept address has
+    Bits(u8, u16, u64),
+    /// print whether the word this far past a kept address is at most a minute before what is
+    /// kept in the other place
+    Near(u8, u16, u8),
+    /// print whether the word this far into the scratch area is not zero
+    Set(u8),
     /// print whether what is kept in a place is not zero
     NonZero(u8),
     /// the same with `readdir`
@@ -241,6 +252,41 @@ impl Code {
                     // mov rax, [rsp + place]; mov rsi, [rax + offset]
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x48, 0x8B, 0x70, offset]);
                     self.show(b"%s;");
+                }
+                Action::Same(place, offset, other) => {
+                    // mov rax, [place]; mov eax, [rax + disp32]; xor ecx, ecx; cmp eax, [other]; sete cl
+                    let [low, high] = offset.to_le_bytes();
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x8B, 0x80, low, high, 0, 0]);
+                    self.put(&[0x31, 0xC9, 0x3B, 0x44, 0x24, other.saturating_mul(8), 0x0F, 0x94, 0xC1, 0x89, 0xCE]);
+                    self.show(b"%d;");
+                }
+                Action::At(place, offset) => {
+                    // mov rsi, [place]; add rsi, imm32
+                    let [low, high] = offset.to_le_bytes();
+                    self.put(&[0x48, 0x8B, 0x74, 0x24, place.saturating_mul(8), 0x48, 0x81, 0xC6, low, high, 0, 0]);
+                    self.show(b"%s;");
+                }
+                Action::Bits(place, offset, mask) => {
+                    // mov rax, [place]; mov rsi, [rax + disp32]; mov rax, mask; and rsi, rax
+                    let [low, high] = offset.to_le_bytes();
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x48, 0x8B, 0xB0, low, high, 0, 0, 0x48, 0xB8]);
+                    self.put(&mask.to_le_bytes());
+                    self.put(&[0x48, 0x21, 0xC6]);
+                    self.show(b"%lx;");
+                }
+                Action::Near(place, offset, now) => {
+                    // mov rax, [place]; mov rcx, [now]; sub rcx, [rax + disp32]; cmp rcx, 60; setbe dl
+                    let [low, high] = offset.to_le_bytes();
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x48, 0x8B, 0x4C, 0x24, now.saturating_mul(8), 0x48, 0x2B, 0x88, low, high, 0, 0]);
+                    self.put(&[0x31, 0xD2, 0x48, 0x83, 0xF9, 60, 0x0F, 0x96, 0xC2, 0x89, 0xD6]);
+                    self.show(b"%d;");
+                }
+                Action::Set(at) => {
+                    // xor ecx, ecx; cmp qword [rsp + disp32], 0; setne cl
+                    self.put(&[0x31, 0xC9, 0x48, 0x83, 0xBC, 0x24]);
+                    self.put(&scratch(at));
+                    self.put(&[0, 0x0F, 0x95, 0xC1, 0x89, 0xCE]);
+                    self.show(b"%d;");
                 }
                 Action::NonZero(place) => {
                     // xor ecx, ecx; cmp qword [rsp + place], 0; setne cl; mov esi, ecx
