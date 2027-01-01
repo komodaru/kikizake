@@ -50,6 +50,10 @@ pub(super) enum Action {
     /// read the directory stream kept in a place with `readdir_r` until it gives no entry, and
     /// print the record length, name length, type and name of each
     ReadEach(u8),
+    /// print the string this many times 256 bytes past a kept address
+    Field(u8, u8),
+    /// print whether what is kept in a place is not zero
+    NonZero(u8),
     /// the same with `readdir`
     NextEach(u8),
     /// print whether the word at the kept address is what `main` was given: 12 for argc, 13 for
@@ -211,6 +215,16 @@ impl Code {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
                 }
                 Action::ReadEach(place) => self.read_each(place),
+                Action::Field(place, index) => {
+                    // mov rsi, [rsp + place]; add rsi, index * 256
+                    self.put(&[0x48, 0x8B, 0x74, 0x24, place.saturating_mul(8), 0x48, 0x81, 0xC6, 0, index, 0, 0]);
+                    self.show(b"%s;");
+                }
+                Action::NonZero(place) => {
+                    // xor ecx, ecx; cmp qword [rsp + place], 0; setne cl; mov esi, ecx
+                    self.put(&[0x31, 0xC9, 0x48, 0x83, 0x7C, 0x24, place.saturating_mul(8), 0, 0x0F, 0x95, 0xC1, 0x89, 0xCE]);
+                    self.show(b"%d;");
+                }
                 Action::NextEach(place) => self.next_each(place),
                 Action::Errno => errno(self),
                 Action::Word(at) => {
