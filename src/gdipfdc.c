@@ -12,7 +12,7 @@ IMPORT DWORD WINAPI GdipCreateFontFromLogfontA(HDC dc, const void *logfont, GPOB
 IMPORT HGDIOBJ WINAPI CreateFontA(int h, int w, int esc, int orient, int weight, DWORD italic, DWORD underline, DWORD strike, DWORD charset, DWORD outprec, DWORD clipprec, DWORD quality, DWORD pitch, const char *face);
 
 static void font_of(DWORD status, GPOBJ font) {
-    say_status(status);
+    say_dec(status);
     say(font == (GPOBJ)UNSET ? " unset" : font == NULL ? " null" : " made");
     if (status == 0) {
         GPOBJ family = NULL;
