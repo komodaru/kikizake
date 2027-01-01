@@ -420,3 +420,10 @@ GdipGetDpiY@8
   GdipCreateHICONFromBitmap@8
   GdipCreateBitmapFromResource@12
   GdipSaveImageToFile@16
+  GdipSetPenDashStyle@8
+  GdipGetPenDashStyle@8
+  GdipSetPenDashArray@12
+  GdipGetPenDashArray@12
+  GdipGetPenDashCount@8
+  GdipSetPenDashOffset@8
+  GdipGetPenDashOffset@8
