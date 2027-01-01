@@ -56,7 +56,9 @@ static void save(const char *name, GPOBJ image, const WCHAR *path, const CLSID *
     SetLastError(MARK);
     say_status(GdipSaveImageToFile(image, path, encoder, NULL));
     end_line();
+    gp_flush();
     dump();
+    gp_flush();
     DeleteFileA(NARROW);
 }
 
