@@ -10,6 +10,7 @@ IMPORT DWORD WINAPI GdipGetImageWidth(GPOBJ image, UINT *width);
 IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, UINT *height);
 IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, UINT *flags);
 IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *dpi);
+IMPORT DWORD WINAPI GdipGetImageVerticalResolution(GPOBJ image, DWORD *dpi);
 IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);
 IMPORT void *WINAPI GetModuleHandleA(const char *name);
 
@@ -17,7 +18,7 @@ static DWORD palette_words[262];
 
 static void shape(GPOBJ image) {
     UINT w = 0, h = 0, flags = 0;
-    DWORD format = 0, dx = 0;
+    DWORD format = 0, dx = 0, dy = 0;
     int size = -1, x, y;
     BITMAPDATA data;
     GdipGetImageWidth(image, &w);
@@ -25,16 +26,22 @@ static void shape(GPOBJ image) {
     GdipGetImagePixelFormat(image, &format);
     GdipGetImageFlags(image, &flags);
     GdipGetImageHorizontalResolution(image, &dx);
+    GdipGetImageVerticalResolution(image, &dy);
     GdipGetImagePaletteSize(image, &size);
     say_words(&w, 1);
     say_words(&h, 1);
     say_words(&format, 1);
     say_words(&flags, 1);
     say_words(&dx, 1);
+    say_words(&dy, 1);
     say(" ");
     say_dec((DWORD)size);
     if (size > 0 && size <= (int)sizeof palette_words && GdipGetImagePalette(image, palette_words, size) == 0) {
-        say_words(palette_words, 6);
+        say_words(palette_words, 10);
+        if (palette_words[1] == 256) {
+            say_words(palette_words + 60, 6);
+            say_words(palette_words + 256, 2);
+        }
     }
     end_line();
     say("pixels");
@@ -84,6 +91,10 @@ void entry(void) {
     self = GetModuleHandleA(NULL);
     for (i = 0; i < 11; i++) {
         from(NAMES[i], self, (const WCHAR *)(101 + i), &other);
+    }
+    static const char *MORE[] = {"ppm", "top8", "m32", "rle4", "two"};
+    for (i = 0; i < 5; i++) {
+        from(MORE[i], self, (const WCHAR *)(121 + i), &other);
     }
     from("named", self, named, &other);
     from("hash", self, hash, &other);
