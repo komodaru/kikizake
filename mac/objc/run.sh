@@ -20,6 +20,8 @@ for source in "$here"/*.m; do
     *string* | *format*) frameworks=(-framework Foundation -framework CoreFoundation) ;;
     *appkit* | *launch* | *events* | *applications* | *toggles* | *state* | *fonts* | *radio* | *slider* | *timer* | *level*) frameworks=(-framework AppKit -framework Foundation -framework CoreFoundation) ;;
   esac
+  # (AppKit does not re-export the functions of CoreGraphics a program that covers a screen calls)
+  case "$name" in *screen*) frameworks+=(-framework CoreGraphics) ;; esac
   program="objc-exe/$name"
   nib="objc-exe/$name.nib"
   if [ -f "$here/$name.plist" ]; then
