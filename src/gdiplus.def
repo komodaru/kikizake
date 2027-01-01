@@ -419,3 +419,4 @@ GdipGetDpiY@8
   GdipCreateBitmapFromHICON@8
   GdipCreateHICONFromBitmap@8
   GdipCreateBitmapFromResource@12
+  GdipSaveImageToFile@16
