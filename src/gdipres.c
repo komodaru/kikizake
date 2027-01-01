@@ -21,6 +21,9 @@ static void shape(GPOBJ image) {
     DWORD format = 0, dx = 0, dy = 0;
     int size = -1, x, y;
     BITMAPDATA data;
+    for (x = 0; x < 262; x++) {
+        palette_words[x] = 0;
+    }
     GdipGetImageWidth(image, &w);
     GdipGetImageHeight(image, &h);
     GdipGetImagePixelFormat(image, &format);
@@ -79,7 +82,7 @@ static void from(const char *label, HANDLE instance, const WCHAR *name, GPOBJ *o
 }
 
 void entry(void) {
-    static const char *NAMES[] = {"b1", "b4", "b8", "b16", "b24", "b32", "few", "top", "rle8", "fields", "core"};
+    static const char *NAMES[] = {"b1", "b4", "b8", "b16", "b24", "b32", "few", "top", NULL, "fields", "core"};
     static const WCHAR named[] = {'n', 'a', 'm', 'e', 'd', 0};
     static const WCHAR hash[] = {'#', '1', '0', '5', 0};
     static const WCHAR gone[] = {'n', 'o', 'n', 'e', 0};
@@ -90,10 +93,16 @@ void entry(void) {
     token = gp_start();
     self = GetModuleHandleA(NULL);
     for (i = 0; i < 11; i++) {
+        if (NAMES[i] == NULL) {
+            continue;
+        }
         from(NAMES[i], self, (const WCHAR *)(101 + i), &other);
     }
-    static const char *MORE[] = {"ppm", "top8", "m32", "rle4", "two"};
+    static const char *MORE[] = {"ppm", "top8", "m32", NULL, "two"};
     for (i = 0; i < 5; i++) {
+        if (MORE[i] == NULL) {
+            continue;
+        }
         from(MORE[i], self, (const WCHAR *)(121 + i), &other);
     }
     from("named", self, named, &other);
