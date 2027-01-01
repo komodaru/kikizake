@@ -10,6 +10,7 @@ typedef struct {
     BYTE d[8];
 } CLSID;
 
+IMPORT DWORD WINAPI GdipBitmapSetPixel(GPOBJ image, int x, int y, DWORD color);
 IMPORT DWORD WINAPI GdipSaveImageToFile(GPOBJ image, const WCHAR *file, const CLSID *encoder, const void *params);
 IMPORT DWORD WINAPI GdipBitmapSetResolution(GPOBJ image, DWORD x, DWORD y);
 IMPORT HANDLE WINAPI CreateFileA(const char *name, DWORD access, DWORD share, void *security, DWORD disposition, DWORD flags, HANDLE model);
@@ -78,42 +79,66 @@ static GPOBJ make(int w, int h, DWORD format, int alpha) {
     return image;
 }
 
+static unsigned char user[4096];
+
+static GPOBJ over(int w, int h, int stride, DWORD format) {
+    GPOBJ image = NULL;
+    int i;
+    for (i = 0; i < 4096; i++) {
+        user[i] = (unsigned char)(i * 37 + 11);
+    }
+    GdipCreateBitmapFromScan0(w, h, stride, format, stride < 0 ? user + 2048 : user, &image);
+    return image;
+}
+
+static void once(const char *name, GPOBJ image) {
+    save(name, image, WIDE, &BMP_ENCODER);
+    GdipDisposeImage(image);
+}
+
 void entry(void) {
-    DWORD token;
-    GPOBJ image, other;
+    DWORD token, format;
+    GPOBJ image;
     BITMAPDATA locked;
-    static const struct {
-        const char *name;
-        DWORD format;
-        int alpha;
-    } KINDS[] = {{"argb", 0x26200a, 0}, {"pargb", 0xe200b, 0}, {"rgb32", 0x22009, 0}, {"rgb24", 0x21808, 0}, {"rgb555", 0x21005, 0}, {"rgb565", 0x21006, 0}, {"argb1555", 0x61007, 0}, {"indexed1", 0x30101, 0}, {"indexed4", 0x30402, 0}, {"indexed8", 0x30803, 0}, {"rgb48", 0x10300c, 0}, {"argb64", 0x34400d, 0}, {"gray16", 0x101004, 0}};
-    DWORD i;
+    int i;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    for (i = 0; i < sizeof KINDS / sizeof KINDS[0]; i++) {
-        image = make(5, 3, KINDS[i].format, KINDS[i].alpha);
-        save(KINDS[i].name, image, WIDE, &BMP_ENCODER);
-        GdipDisposeImage(image);
+    once("wide_stride", over(3, 2, 20, 0x21808));
+    once("negative", over(3, 2, -20, 0x21808));
+    once("wide_stride_argb", over(2, 2, 16, 0x26200a));
+    once("wide_stride_555", over(3, 2, 16, 0x21005));
+    once("wide_stride_1555", over(3, 2, 16, 0x61007));
+    once("wide_stride_48", over(1, 2, 16, 0x10300c));
+    for (format = 0; format < 2; format++) {
+        image = NULL;
+        GdipCreateBitmapFromScan0(3, 2, 0, format ? 0x61007 : 0x21808, NULL, &image);
+        GdipBitmapSetPixel(image, 0, 0, 0xff102030u);
+        GdipBitmapSetPixel(image, 2, 1, 0x80405060u);
+        once(format ? "own_1555" : "own_rgb24", image);
     }
-    image = make(3, 2, 0x21808, 0);
-    GdipBitmapSetResolution(image, 0x43160000u, 0x42910000u);
-    save("resolution", image, WIDE, &BMP_ENCODER);
-    save("twice", image, WIDE, &BMP_ENCODER);
-    save("missing_dir", image, MISSING, &BMP_ENCODER);
-    save("empty_name", image, EMPTY, &BMP_ENCODER);
-    save("other_encoder", image, WIDE, &OTHER);
-    save("null_name", image, NULL, &BMP_ENCODER);
-    save("null_encoder", image, WIDE, NULL);
-    save("null_image", NULL, WIDE, &BMP_ENCODER);
-    GdipBitmapLockBits(image, NULL, 1, 0x21808, &locked);
-    save("locked", image, WIDE, &BMP_ENCODER);
+    image = over(3, 2, 12, 0x21808);
+    GdipBitmapLockBits(image, NULL, 3, 0x26200a, &locked);
+    ((DWORD *)locked.scan0)[0] = 0xff112233u;
+    save("locked_written", image, WIDE, &BMP_ENCODER);
     GdipBitmapUnlockBits(image, &locked);
-    GdipDisposeImage(image);
-    (void)other;
+    once("after_unlock", image);
+    {
+        static const unsigned char values[6] = {0, 10, 100, 128, 200, 255};
+        static unsigned short wide[6 * 3];
+        for (i = 0; i < 18; i++) {
+            wide[i] = (unsigned short)(values[i % 6] * 32);
+        }
+        image = NULL;
+        GdipCreateBitmapFromScan0(6, 1, 36, 0x10300c, (unsigned char *)wide, &image);
+        once("values_48", image);
+    }
+    {
+        static unsigned short five[4] = {0x0000, 0xffff, 0x8421, 0x7c00};
+        image = NULL;
+        GdipCreateBitmapFromScan0(4, 1, 8, 0x61007, (unsigned char *)five, &image);
+        once("values_1555", image);
+    }
     GdiplusShutdown(token);
-    SetLastError(MARK);
-    say_status(GdipSaveImageToFile(image, WIDE, &BMP_ENCODER, NULL));
-    end_line();
     gp_flush();
     ExitProcess(42);
 }
