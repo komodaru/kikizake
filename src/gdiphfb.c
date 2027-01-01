@@ -54,6 +54,19 @@ static void image_shape(GPOBJ image) {
         }
     }
     end_line();
+    {
+        BITMAPDATA data;
+        say("lock");
+        if (GdipBitmapLockBits(image, NULL, 1, format, &data) == 0) {
+            UINT bits = (format >> 8) & 0xff;
+            say_words((const DWORD *)&data.stride, 1);
+            for (y = 0; y < (int)h && y < 3; y++) {
+                say_words((const DWORD *)((const unsigned char *)data.scan0 + y * data.stride), (w * bits + 31) / 32);
+            }
+            GdipBitmapUnlockBits(image, &data);
+        }
+        end_line();
+    }
 }
 
 static void from(const char *name, HBITMAP bitmap, HANDLE palette) {
