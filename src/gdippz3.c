@@ -28,6 +28,7 @@ void entry(void) {
     GdipCreateBitmapFromScan0(32, 32, 128, ARGB, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     for (unit = 0; unit < 2; unit++) for (scale = 0; scale < 2; scale++) for (w = 0; w < 5; w++) for (s = 3; s < 5; s++) for (k = 0; k < 8; k++) {
+        static const DWORD Q[3][6] = {{0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x40d00000}, {0x41200000, 0x40900000, 0x41200000, 0x41a00000, 0x41200000, 0x41a00000}, {0x40900000, 0x40d00000, 0x41d00000, 0x41a40000, 0x40900000, 0x41a40000}};
         static const DWORD P[3][8] = {{0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x41a40000, 0x40900000, 0x41a40000},
             {0x40900000, 0x40d00000, 0x41880000, 0x40d00000, 0x41880000, 0x41c00000, 0x40e00000, 0x41800000},
             {0x40900000, 0x40d00000, 0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x40d00000}};
@@ -36,9 +37,9 @@ void entry(void) {
         GdipSetSmoothingMode(g, s);
         GdipSetPageScale(g, scale ? 0x3fc00000 : 0x3f800000);
         GdipCreatePen1(0xffffffff, WIDTHS[w], unit ? 2 : 0, &pen);
-        if (k < 2) st = GdipDrawRectangle(g, pen, P[0][0], P[0][1], k ? 0x41900000 : 0x41a00000, 0x41800000);
-        else if (k < 5) st = GdipDrawLines(g, pen, P[k - 2], 4);
-        else st = GdipDrawPolygon(g, pen, P[k - 5], 4);
+        if (k < 3) st = GdipDrawLines(g, pen, Q[k], 2);
+        else if (k < 6) st = GdipDrawPolygon(g, pen, Q[k - 3], 2);
+        else st = GdipDrawLines(g, pen, Q[k - 6], 3);
         row(unit << 16 | scale << 12 | w << 8 | s << 4 | k, st);
         GdipDeletePen(pen);
     }
