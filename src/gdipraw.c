@@ -26,12 +26,15 @@ IMPORT int WINAPI SetMapMode(void *hdc, int mode);
 
 
 static void raw(const char *name, GPOBJ image) {
-    DWORD v[4] = {0, 0, 0, 0}, s = GdipGetImageRawFormat(image, v);
+    DWORD v[4] = {0, 0, 0, 0}, s;
+    SetLastError(MARK);
+    s = GdipGetImageRawFormat(image, v);
     say(name); say(" raw "); say_status(s); say(" "); say_hex(v[0]); end_line(); gp_flush();
 }
 
 static void dpi(const char *name, GPOBJ g) {
     DWORD x = 0, y = 0;
+    SetLastError(MARK);
     say(name); say(" dpi "); say_status(GdipGetDpiX(g, &x)); say(" "); say_hex(x); say(" "); say_status(GdipGetDpiY(g, &y)); say(" "); say_hex(y); end_line(); gp_flush();
 }
 
