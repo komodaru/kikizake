@@ -117,7 +117,7 @@ void entry(void) {
     static const struct {
         const char *name;
         DWORD format;
-    } KINDS[] = {{"argb", 0x26200a}, {"pargb", 0xe200b}, {"rgb32", 0x22009}, {"rgb24", 0x21808}, {"rgb555", 0x21005}, {"rgb565", 0x21006}, {"argb1555", 0x61007}, {"indexed1", 0x30101}, {"indexed4", 0x30402}, {"indexed8", 0x30803}, {"argb64", 0x34400d}, {"gray16", 0x101004}};
+    } KINDS[] = {{"argb", 0x26200a}, {"pargb", 0xe200b}, {"rgb32", 0x22009}, {"rgb24", 0x21808}, {"rgb555", 0x21005}, {"rgb565", 0x21006}, {"indexed1", 0x30101}, {"indexed4", 0x30402}, {"indexed8", 0x30803}, {"argb64", 0x34400d}, {"gray16", 0x101004}};
     DWORD token, i;
     GPOBJ image, loaded = NULL;
     BITMAPDATA locked;
@@ -138,6 +138,8 @@ void entry(void) {
         once(KINDS[i].name, make(5, 3, KINDS[i].format));
     }
 
+    once("argb1555", make(4, 3, 0x61007));
+
     image = make(3, 2, 0x21808);
     GdipBitmapSetResolution(image, 0x43160000u, 0x42910000u);
     save("resolution", image);
@@ -150,7 +152,7 @@ void entry(void) {
     once("negative_stride", over(3, 2, -20, 0x21808));
     once("wide_stride_argb", over(2, 2, 16, 0x26200a));
     once("wide_stride_555", over(3, 2, 16, 0x21005));
-    once("wide_stride_1555", over(3, 2, 16, 0x61007));
+    once("wide_stride_1555", over(4, 2, 16, 0x61007));
 
     image = NULL;
     GdipCreateBitmapFromScan0(3, 2, 0, 0x21808, NULL, &image);
