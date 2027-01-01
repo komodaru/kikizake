@@ -121,6 +121,16 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     refusals("stopped");
     token = gp_start();
+    {
+        /* 初めに書体を読むときの最後のエラーは機械で違うので、先に読ませる。 */
+        GPOBJ font = NULL;
+        HGDIOBJ first = CreateFontA(-16, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
+        HGDIOBJ old = SelectObject(dc, first);
+        GdipCreateFontFromDC(dc, &font);
+        GdipDeleteFont(font);
+        SelectObject(dc, old);
+        DeleteObject(first);
+    }
     refusals("started");
     SetLastError(MARK);
     {
