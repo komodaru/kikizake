@@ -418,3 +418,4 @@ GdipGetDpiY@8
   GdipCreateFontFromDC@8
   GdipCreateBitmapFromHICON@8
   GdipCreateHICONFromBitmap@8
+  GdipCreateBitmapFromResource@12
