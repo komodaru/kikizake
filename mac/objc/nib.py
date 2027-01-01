@@ -71,7 +71,7 @@ def archive(data):
             value = data[at : at + length]
             at += length
         else:
-            value = {4: True, 5: False, 9: None}[kind]
+            value = {4: False, 5: True, 9: None}[kind]
         held.append((names[key], kind, value))
     at = at_objects
     for number in range(objects):
