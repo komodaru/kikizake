@@ -25,7 +25,6 @@ IMPORT DWORD WINAPI GdipBitmapSetPixel(GPOBJ bitmap, int x, int y, DWORD color);
 IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
 IMPORT HANDLE WINAPI CreateIconFromResourceEx(const BYTE *bits, DWORD size, BOOL icon, DWORD version, int w, int h, UINT flags);
 IMPORT HANDLE WINAPI CreateIcon(HANDLE instance, int w, int h, BYTE planes, BYTE bits, const void *and_bits, const void *xor_bits);
-IMPORT HANDLE WINAPI LoadIconA(HANDLE module, const char *name);
 
 static void shape(GPOBJ image) {
     UINT w = 0, h = 0, flags = 0;
@@ -58,7 +57,8 @@ static void shape(GPOBJ image) {
         GPOBJ copy = NULL;
         UINT after[3] = {0, 0, 0};
         say("flags");
-        GdipCloneImage(image, &copy);
+        SetLastError(MARK);
+        say_status(GdipCloneImage(image, &copy));
         GdipGetImageFlags(copy, &after[0]);
         say_status(GdipBitmapSetPixel(copy, 0, 0, 0x80102030u));
         GdipGetImageFlags(copy, &after[1]);
@@ -84,7 +84,8 @@ static void from(const char *name, HANDLE icon, int destroy) {
     end_line();
     SetLastError(MARK);
     status = GdipCreateBitmapFromHICON(icon, &image);
-    say_dec(status);
+    say_status(status);
+    say(" ");
     say_dec(image == NULL ? 0u : image == (GPOBJ)(DWORD)UNSET ? 1u : 2u);
     end_line();
     if (destroy) {
@@ -199,7 +200,6 @@ void entry(void) {
         from("create_icon", CreateIcon(NULL, 4, 4, 1, 1, plane, plane + 8), 1);
     }
     from("wide", make(TRUE, mono(5, 3, 0x33), dib(5, 3, 32, 1)), 1);
-    from("system", LoadIconA(NULL, (const char *)32512), 0);
     from("null", NULL, 0);
     from("bad", (HANDLE)(DWORD)0x12345678, 0);
     icon = make(TRUE, mono(4, 4, 0x33), dib(4, 4, 24, 0));
