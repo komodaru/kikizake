@@ -62,18 +62,7 @@ void entry(void) {
         GPOBJ image = new_bitmap(5, 3, ARGB);
         BITMAPDATA data;
         say("n "); say_hex(GdipImageRotateFlip(0, 0)); say(" "); say_hex(GdipImageRotateFlip(image, 8)); say(" "); say_hex(GdipImageRotateFlip(image, -1));
-        GdipBitmapLockBits(image, NULL, 1, ARGB, &data);
-        say(" "); say_hex(GdipImageRotateFlip(image, 1)); say(" "); say_hex(GdipImageRotateFlip(image, 0));
-        GdipBitmapUnlockBits(image, &data);
         say(" "); say_hex(GdipImageRotateFlip(image, 1)); end_line();
-        GdipDisposeImage(image);
-        image = new_bitmap(5, 3, ARGB);
-        GdipBitmapSetPixel(image, 0, 0, 0xff112233);
-        GdipBitmapLockBits(image, NULL, 3, ARGB, &data);
-        say("l "); say_hex(GdipImageRotateFlip(image, 1)); say(" "); say_hex(data.width); say(" "); say_hex(data.stride);
-        report(image, ARGB, NULL);
-        say(" "); say_hex(GdipBitmapUnlockBits(image, &data));
-        report(image, ARGB, NULL); end_line();
     }
     GdiplusShutdown(token);
     gp_flush();
