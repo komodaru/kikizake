@@ -12,6 +12,8 @@ pub(super) enum Arg {
     Scratch(u8),
     /// what an earlier call gave, kept in this place
     Kept(u8),
+    /// so far past what an earlier call gave
+    Past(u8, u8),
 }
 
 /// What is done with the answer.
@@ -33,6 +35,14 @@ pub(super) enum Action {
     Peek(u8),
     /// print errno
     Errno,
+    /// print the `int` this far into the scratch area
+    Word(u8),
+    /// print the byte this far into the scratch area
+    Byte(u8),
+    /// print the string this far into the scratch area
+    Text(u8),
+    /// print by how much the `int` this far into the scratch area exceeds what is kept in a place
+    Excess(u8, u8),
     /// store a word this far into the scratch area
     Store(u8, i64),
     /// print the `int` at the kept address
@@ -47,6 +57,11 @@ pub(super) enum Action {
 /// The places of the results, then the scratch area.
 const KEPT: u8 = 8;
 const AREA: u32 = 0x200;
+
+/// How far from RSP the scratch area's byte `at` lies.
+fn scratch(at: u8) -> [u8; 4] {
+    u32::from(KEPT).saturating_mul(8).saturating_add(u32::from(at)).to_le_bytes()
+}
 
 /// mov register, argument (rdi, rsi, rdx, rcx, r8, r9 in this order)
 fn load(code: &mut Code, number: usize, argument: Arg) {
@@ -69,11 +84,16 @@ fn load(code: &mut Code, number: usize, argument: Arg) {
         Arg::Scratch(at) => {
             // lea r64, [rsp + disp32]
             code.put(&[rex, 0x8D, 0x84 | register << 3, 0x24]);
-            code.put(&u32::from(KEPT).saturating_mul(8).saturating_add(u32::from(at)).to_le_bytes());
+            code.put(&scratch(at));
         }
         Arg::Kept(place) => {
             // mov r64, [rsp + disp8]
             code.put(&[rex, 0x8B, 0x44 | register << 3, 0x24, place.saturating_mul(8)]);
+        }
+        Arg::Past(place, by) => {
+            // mov r64, [rsp + disp8]; add r64, imm8
+            code.put(&[rex, 0x8B, 0x44 | register << 3, 0x24, place.saturating_mul(8)]);
+            code.put(&[if rex == 0x4C { 0x49 } else { rex }, 0x83, 0xC0 | register, by]);
         }
     }
 }
@@ -124,6 +144,26 @@ impl Code {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
                 }
                 Action::Errno => errno(self),
+                Action::Word(at) => {
+                    self.put(&[0x8B, 0xB4, 0x24]); // mov esi, [rsp + disp32]
+                    self.put(&scratch(at));
+                    self.show(b"%d;");
+                }
+                Action::Byte(at) => {
+                    self.put(&[0x0F, 0xB6, 0xB4, 0x24]); // movzx esi, byte [rsp + disp32]
+                    self.put(&scratch(at));
+                    self.show(b"%d;");
+                }
+                Action::Excess(at, place) => {
+                    self.put(&[0x8B, 0xB4, 0x24]); // mov esi, [rsp + disp32]
+                    self.put(&scratch(at));
+                    self.put(&[0x2B, 0x74, 0x24, place.saturating_mul(8)]); // sub esi, [rsp + place]
+                    self.show(b"%d;");
+                }
+                Action::Text(at) => {
+                    load(self, 1, Arg::Scratch(at));
+                    self.show(b"%s;");
+                }
                 Action::Store(at, value) => {
                     load(self, 0, Arg::Int(value));
                     load(self, 1, Arg::Scratch(at));
