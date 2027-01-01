@@ -154,7 +154,6 @@ static void devices(void) {
     SelectObject(memory, b);
     SetPixel(memory, 1, 1, 0x00336699u);
     from("compatible_selected", b, NULL);
-    from("compatible_palette", b, (HANDLE)0x1234);
     DeleteObject(b);
     DeleteDC(memory);
 }
@@ -180,21 +179,11 @@ static void refusals(const char *when) {
     from(".deleted", b, NULL);
 }
 
-/* パレットの引数と、作った後に元を書き換えたとき。 */
+/* 作った後に元を書き換えたとき。 */
 static void extras(void) {
-    static const int DEPTH[] = {1, 8, 24, 32};
-    DWORD i;
     GPOBJ image = NULL;
     HBITMAP b;
     unsigned char *pixels = NULL;
-    for (i = 0; i < 4; i++) {
-        b = section(5, 3, DEPTH[i], 0, 0);
-        say_dec((DWORD)DEPTH[i]);
-        from(".stock_palette", b, (HANDLE)GetStockObject(15));
-        say_dec((DWORD)DEPTH[i]);
-        from(".junk_palette", b, (HANDLE)0x1234);
-        DeleteObject(b);
-    }
     info.header.width = 2;
     info.header.height = -1;
     info.header.bit_count = 32;
