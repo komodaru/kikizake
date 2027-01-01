@@ -43,6 +43,14 @@ for source in "$here"/*.m; do
   perl -e 'alarm 60; exec @ARGV' "$program" ${given[@]+"${given[@]}"} 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
   echo $st > "$out/$name.exit"
   echo "== $name: exit $st"
+  # (a program given its nib is also given the one compiled for macOS 10.9, to see what that one makes)
+  if [ ${#given[@]} -gt 0 ]; then
+    old=0
+    perl -e 'alarm 60; exec @ARGV' "$program" "objc-exe/$name.keyed.nib" 2> "objc-exe/$name.keyed.stderr" | cat > "$out/$name.keyed.stdout" || old=$?
+    echo $old > "$out/$name.keyed.exit"
+    echo "== $name with the keyed nib: exit $old"
+    cat "$out/$name.keyed.stdout" "objc-exe/$name.keyed.stderr"
+  fi
   head -c 4000 "$out/$name.stdout"
   echo "-- stderr"
   cat "objc-exe/$name.stderr"
