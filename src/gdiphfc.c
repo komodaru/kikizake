@@ -27,12 +27,12 @@ static void changes(const char *name, GPOBJ image) {
     flags("made", image);
     GdipCloneImage(image, &copy);
     flags("clone", copy);
-    say_status(GdipBitmapSetPixel(copy, 0, 0, 0xff102030u));
+    say_dec(GdipBitmapSetPixel(copy, 0, 0, 0xff102030u));
     flags("clone_written", copy);
     flags("kept", image);
-    say_status(GdipImageRotateFlip(image, 1));
+    say_dec(GdipImageRotateFlip(image, 1));
     flags("turned", image);
-    say_status(GdipImageRotateFlip(image, 4));
+    say_dec(GdipImageRotateFlip(image, 4));
     flags("flipped", image);
     GdipDisposeImage(copy);
     GdipDisposeImage(image);
@@ -64,7 +64,7 @@ static GPOBJ bmp(int bits) {
         block[i] = file[i];
     }
     CreateStreamOnHGlobal(block, 1, &stream);
-    say_status(GdipCreateBitmapFromStream(stream, &image));
+    say_dec(GdipCreateBitmapFromStream(stream, &image));
     return image;
 }
 
