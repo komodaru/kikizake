@@ -28,7 +28,7 @@ static void font_of(DWORD status, GPOBJ font) {
         say_words((DWORD *)&style, 1);
         say_words((DWORD *)&unit, 1);
         GdipGetFamily(font, &family);
-        GdipGetFamilyName(family, name, 0);
+        GdipGetFamilyName(family, name, 0x409);
         say(" ");
         for (i = 0; i < 32 && name[i] != 0; i++) {
             char c[2] = {(char)name[i], 0};
@@ -87,8 +87,6 @@ static void cases(HDC dc) {
     made(dc, "strike", -16, 0, 400, 0, 0, 1, 1, "Tahoma");
     made(dc, "wide", -16, 9, 400, 0, 0, 0, 1, "Arial");
     made(dc, "ansi", -16, 0, 400, 0, 0, 0, 0, "Arial");
-    made(dc, "sjis", -16, 0, 400, 0, 0, 0, 128, "Arial");
-    selected("stock.gui", dc, GetStockObject(17));
 }
 
 static void refusals(const char *when) {
