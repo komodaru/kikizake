@@ -56,6 +56,19 @@ __attribute__((objc_root_class))
 - (BOOL)isBordered;
 - (BOOL)isBezeled;
 - (void)performClick:(id)sender;
+- (id)cell;
+- (BOOL)drawsBackground;
+@end
+@interface NSImage : NSObject
+- (NSString *)name;
+@end
+@interface NSButtonCell : NSObject
+- (NSUInteger)showsStateBy;
+- (NSUInteger)highlightsBy;
+- (NSUInteger)imagePosition;
+- (NSUInteger)bezelStyle;
+- (NSImage *)image;
+- (NSImage *)alternateImage;
 @end
 @interface NSMenuItem : NSObject
 - (NSString *)title;
@@ -160,6 +173,15 @@ int main(int argc, char **argv) {
         printf("field editable %d selectable %d bordered %d bezeled %d\n", [text isEditable], [text isSelectable],
             [text isBordered], [text isBezeled]);
         printf("check title \"%s\" state %ld\n", [[check title] UTF8String], [check state]);
+        printf("field drawsBackground %d\n", [text drawsBackground]);
+        NSControl *buttons[] = {ok, check};
+        for (int i = 0; i < 2; i++) {
+            NSButtonCell *cell = [buttons[i] cell];
+            printf("cell shows %lu highlights %lu position %lu bezel %lu image %s alternate %s\n", [cell showsStateBy],
+                [cell highlightsBy], [cell imagePosition], [cell bezelStyle],
+                [cell image] ? ([[cell image] name] ? [[[cell image] name] UTF8String] : "(unnamed)") : "-",
+                [cell alternateImage] ? ([[cell alternateImage] name] ? [[[cell alternateImage] name] UTF8String] : "(unnamed)") : "-");
+        }
         [ok performClick:0];
         printf("main menu set %d\n", [app mainMenu] != 0);
         if ([app mainMenu])

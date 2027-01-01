@@ -19,6 +19,9 @@ view NSButton 20 70 100 18
 button title "OK" state 0
 field editable 1 selectable 1 bordered 0 bezeled 1
 check title "Check" state 1
+field drawsBackground 1
+cell shows 0 highlights 14 position 0 bezel 1 image - alternate -
+cell shows 0 highlights 14 position 2 bezel 2 image (unnamed) alternate (unnamed)
 press: from NSButton
 main menu set 1
 menu "Main Menu"
