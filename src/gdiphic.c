@@ -1,0 +1,158 @@
+/* GdipCreateBitmapFromHICON の測定: アイコンの種類ごとに、できる絵の形と画素を書く。 */
+#include "gdiplus.h"
+#include "gdipbmp.h"
+#include "gdi.h"
+
+typedef struct {
+    BOOL icon;
+    DWORD x, y;
+    HBITMAP mask, color;
+} ICONDATA;
+
+IMPORT DWORD WINAPI GdipCreateBitmapFromHICON(HANDLE icon, GPOBJ *made);
+IMPORT DWORD WINAPI GdipGetImagePixelFormat(GPOBJ image, DWORD *format);
+IMPORT DWORD WINAPI GdipGetImageWidth(GPOBJ image, UINT *width);
+IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, UINT *height);
+IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, UINT *flags);
+IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *dpi);
+IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);
+IMPORT HBITMAP WINAPI CreateBitmap(int w, int h, UINT planes, UINT bits, const void *data);
+IMPORT HANDLE WINAPI CreateIconIndirect(ICONDATA *data);
+IMPORT BOOL WINAPI DestroyIcon(HANDLE icon);
+IMPORT HANDLE WINAPI LoadIconA(HANDLE module, const char *name);
+
+static void shape(GPOBJ image) {
+    UINT w = 0, h = 0, flags = 0;
+    DWORD format = 0, dx = 0;
+    int size = -1, x, y;
+    BITMAPDATA data;
+    GdipGetImageWidth(image, &w);
+    GdipGetImageHeight(image, &h);
+    GdipGetImagePixelFormat(image, &format);
+    GdipGetImageFlags(image, &flags);
+    GdipGetImageHorizontalResolution(image, &dx);
+    GdipGetImagePaletteSize(image, &size);
+    say_words(&w, 1);
+    say_words(&h, 1);
+    say_words(&format, 1);
+    say_words(&flags, 1);
+    say_words(&dx, 1);
+    say_dec((DWORD)size);
+    end_line();
+    say("pixels");
+    for (y = 0; y < (int)h && y < 4; y++) {
+        for (x = 0; x < (int)w && x < 4; x++) {
+            DWORD color = 0;
+            GdipBitmapGetPixel(image, x, y, &color);
+            say_words(&color, 1);
+        }
+    }
+    end_line();
+    say("lock");
+    if (GdipBitmapLockBits(image, NULL, 1, format, &data) == 0) {
+        say_words((const DWORD *)&data.stride, 1);
+        GdipBitmapUnlockBits(image, &data);
+    }
+    end_line();
+}
+
+static void from(const char *name, HANDLE icon, int destroy) {
+    GPOBJ image = (GPOBJ)(DWORD)UNSET;
+    DWORD status;
+    say(name);
+    end_line();
+    SetLastError(MARK);
+    status = GdipCreateBitmapFromHICON(icon, &image);
+    say_dec(status);
+    say_dec(image == NULL ? 0u : image == (GPOBJ)(DWORD)UNSET ? 1u : 2u);
+    end_line();
+    if (destroy) {
+        DestroyIcon(icon);
+    }
+    if (status == 0) {
+        shape(image);
+        GdipDisposeImage(image);
+    }
+}
+
+static HBITMAP mono(int w, int h, unsigned char first) {
+    static unsigned char bits[64];
+    int i;
+    for (i = 0; i < (int)sizeof bits; i++) {
+        bits[i] = (unsigned char)(first + i * 0x55);
+    }
+    return CreateBitmap(w, h, 1, 1, bits);
+}
+
+static HBITMAP dib(int w, int h, int depth, int alpha) {
+    static BITMAPINFO256 info;
+    unsigned char *pixels = NULL;
+    HBITMAP made;
+    DWORD i, stride = (((DWORD)w * (DWORD)depth + 31) / 32) * 4;
+    info.header.size = sizeof info.header;
+    info.header.width = w;
+    info.header.height = -h;
+    info.header.planes = 1;
+    info.header.bit_count = (WORD)depth;
+    for (i = 0; i < 256; i++) {
+        ((DWORD *)&info.colors)[i] = i * 0x030507u & 0xffffffu;
+    }
+    made = CreateDIBSection(NULL, &info, 0, (LPVOID *)&pixels, NULL, 0);
+    for (i = 0; i < stride * (DWORD)h; i++) {
+        pixels[i] = (unsigned char)(i * 37u + 11u);
+    }
+    if (depth == 32) {
+        for (i = 3; i < stride * (DWORD)h; i += 4) {
+            pixels[i] = alpha == 0 ? 0 : alpha == 255 ? 255 : (unsigned char)(i * 16u);
+        }
+    }
+    return made;
+}
+
+static HANDLE make(BOOL icon, HBITMAP mask, HBITMAP color) {
+    ICONDATA data;
+    HANDLE made;
+    data.icon = icon;
+    data.x = 1;
+    data.y = 2;
+    data.mask = mask;
+    data.color = color;
+    made = CreateIconIndirect(&data);
+    DeleteObject(mask);
+    if (color != NULL) {
+        DeleteObject(color);
+    }
+    return made;
+}
+
+void entry(void) {
+    DWORD token;
+    GPOBJ image = (GPOBJ)(DWORD)UNSET;
+    HANDLE icon;
+    out = GetStdHandle(STD_OUTPUT_HANDLE);
+    token = gp_start();
+    from("argb", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 32, 1)), 1);
+    from("argb_opaque", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 32, 255)), 0);
+    from("argb_no_alpha", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 32, 0)), 1);
+    from("rgb24", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 24, 0)), 1);
+    from("indexed8", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 8, 0)), 1);
+    from("mono", make(TRUE, mono(4, 8, 0x33), NULL), 1);
+    from("cursor", make(FALSE, mono(4, 4, 0x0f), dib(4, 4, 24, 0)), 1);
+    from("wide", make(TRUE, mono(5, 3, 0x33), dib(5, 3, 32, 1)), 1);
+    from("system", LoadIconA(NULL, (const char *)32512), 0);
+    from("null", NULL, 0);
+    from("bad", (HANDLE)(DWORD)0x12345678, 0);
+    icon = make(TRUE, mono(4, 4, 0x33), dib(4, 4, 24, 0));
+    SetLastError(MARK);
+    say("null_out");
+    say_dec(GdipCreateBitmapFromHICON(NULL, NULL));
+    end_line();
+    DestroyIcon(icon);
+    from("destroyed", icon, 0);
+    (void)image;
+    GdiplusShutdown(token);
+    say_dec(GdipCreateBitmapFromHICON(NULL, NULL));
+    end_line();
+    gp_flush();
+    ExitProcess(42);
+}
