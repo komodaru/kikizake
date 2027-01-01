@@ -2,14 +2,13 @@
 // them, to an object, from a subclass to its superclass, and to nil. Declares what it uses; needs no
 // SDK header.
 __attribute__((objc_root_class))
-@interface Root {
+@interface NSObject {
     Class isa;
 }
 + (id)alloc;
 @end
 
 extern void objc_msgSend_stret(void);
-extern id objc_alloc(Class);
 int printf(const char *, ...);
 
 typedef struct {
@@ -22,13 +21,7 @@ typedef struct {
     double x, y;
 } Point;
 
-@implementation Root
-+ (id)alloc {
-    return objc_alloc(self);
-}
-@end
-
-@interface Shape : Root
+@interface Shape : NSObject
 - (Rect)frame;
 - (Rect)offset:(double)by and:(long)more;
 - (Triple)triple:(long)first;
