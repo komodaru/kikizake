@@ -47,6 +47,11 @@ pub(super) enum Action {
     Store(u8, i64),
     /// print the `int` at the kept address
     Int(u8),
+    /// read the directory stream kept in a place with `readdir_r` until it gives no entry, and
+    /// print the record length, name length, type and name of each
+    ReadEach(u8),
+    /// the same with `readdir`
+    NextEach(u8),
     /// print whether the word at the kept address is what `main` was given: 12 for argc, 13 for
     /// argv, 14 for envp
     Given(u8, u8),
@@ -98,6 +103,68 @@ fn load(code: &mut Code, number: usize, argument: Arg) {
     }
 }
 
+/// Where the entry that `readdir_r` fills lies in the scratch area, and where it says which.
+const ENTRY: u8 = 0;
+const GIVEN: u8 = 200;
+
+impl Code {
+    /// the jump whose distance is filled in when its target is known
+    fn jump(&mut self, jump: &[u8]) -> usize {
+        self.put(jump);
+        let at = self.0.len();
+        self.put(&[0; 4]);
+        at
+    }
+
+    /// make the jump at `at` land at `target`
+    fn land(&mut self, at: usize, target: usize) {
+        let distance = i64::try_from(target).unwrap_or(0).saturating_sub(i64::try_from(at.saturating_add(4)).unwrap_or(0));
+        let [a, b, c, d, ..] = distance.to_le_bytes();
+        for (to, byte) in self.0.iter_mut().skip(at).zip([a, b, c, d]) {
+            *to = byte;
+        }
+    }
+
+    /// print the entry at rax
+    fn entry(&mut self) {
+        // movzx esi, word [rax+16]; movzx edx, word [rax+18]; movzx ecx, byte [rax+20]; lea r8, [rax+21]
+        self.put(&[0x0F, 0xB7, 0x70, 0x10, 0x0F, 0xB7, 0x50, 0x12, 0x0F, 0xB6, 0x48, 0x14, 0x4C, 0x8D, 0x40, 0x15]);
+        self.show(b"%d,%d,%d,%s;");
+    }
+
+    fn read_each(&mut self, place: u8) {
+        let top = self.0.len();
+        load(self, 0, Arg::Kept(place));
+        load(self, 1, Arg::Scratch(ENTRY));
+        load(self, 2, Arg::Scratch(GIVEN));
+        self.call(Function::ReaddirR);
+        self.put(&[0x48, 0x83, 0xBC, 0x24]); // cmp qword [rsp + disp32], 0
+        self.put(&scratch(GIVEN));
+        self.put(&[0]);
+        let out = self.jump(&[0x0F, 0x84]); // je
+        self.put(&[0x48, 0x8D, 0x84, 0x24]); // lea rax, [rsp + disp32]
+        self.put(&scratch(ENTRY));
+        self.entry();
+        let again = self.jump(&[0xE9]);
+        self.land(again, top);
+        let end = self.0.len();
+        self.land(out, end);
+    }
+
+    fn next_each(&mut self, place: u8) {
+        let top = self.0.len();
+        load(self, 0, Arg::Kept(place));
+        self.call(Function::Readdir);
+        self.put(&[0x48, 0x85, 0xC0]); // test rax, rax
+        let out = self.jump(&[0x0F, 0x84]); // je
+        self.entry();
+        let again = self.jump(&[0xE9]);
+        self.land(again, top);
+        let end = self.0.len();
+        self.land(out, end);
+    }
+}
+
 /// printf of errno
 fn errno(code: &mut Code) {
     code.call(Function::Error);
@@ -143,6 +210,8 @@ impl Code {
                 Action::Poke(place, value) => {
                     self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0xC6, 0x00, value]); // mov rax, [..]; mov byte [rax], value
                 }
+                Action::ReadEach(place) => self.read_each(place),
+                Action::NextEach(place) => self.next_each(place),
                 Action::Errno => errno(self),
                 Action::Word(at) => {
                     self.put(&[0x8B, 0xB4, 0x24]); // mov esi, [rsp + disp32]

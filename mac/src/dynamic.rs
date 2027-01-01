@@ -307,10 +307,20 @@ enum Function {
     PthreadDetach,
     PthreadAttrInit,
     PthreadAttrDestroy,
+    Mkdir,
+    Rmdir,
+    Symlink,
+    Opendir,
+    Readdir,
+    ReaddirR,
+    Closedir,
+    Dirfd,
+    Lstat,
+    Getcwd,
 }
 
 /// The functions in the order of their slots.
-const FUNCTIONS: [(Function, &str); 194] = [
+const FUNCTIONS: [(Function, &str); 204] = [
     (Function::Write, "_write"),
     (Function::Error, "___error"),
     (Function::Close, "_close"),
@@ -505,11 +515,21 @@ const FUNCTIONS: [(Function, &str); 194] = [
     (Function::PthreadDetach, "_pthread_detach"),
     (Function::PthreadAttrInit, "_pthread_attr_init"),
     (Function::PthreadAttrDestroy, "_pthread_attr_destroy"),
+    (Function::Mkdir, "_mkdir"),
+    (Function::Rmdir, "_rmdir"),
+    (Function::Symlink, "_symlink"),
+    (Function::Opendir, "_opendir$INODE64"),
+    (Function::Readdir, "_readdir$INODE64"),
+    (Function::ReaddirR, "_readdir_r$INODE64"),
+    (Function::Closedir, "_closedir"),
+    (Function::Dirfd, "_dirfd"),
+    (Function::Lstat, "_lstat$INODE64"),
+    (Function::Getcwd, "_getcwd"),
 ];
 /// The slot of the address of the text that is written, and of a name that no file has.
-const TEXT_SLOT: u32 = 194;
-const MISSING_SLOT: u32 = 195;
-const SLOT_COUNT: usize = 196;
+const TEXT_SLOT: u32 = 204;
+const MISSING_SLOT: u32 = 205;
+const SLOT_COUNT: usize = 206;
 
 const TEXT: &[u8] = b"hi\n";
 const MISSING: &[u8] = b"/private/tmp/kikizake-no-such-file\0";
@@ -1128,7 +1148,7 @@ fn path_conf(path: &str, name: i32) -> String {
     }
 }
 
-static CASES: [(&str, &[Step]); 634] = [
+static CASES: [(&str, &[Step]); 639] = [
     ("write", &[Step::Write(1), Step::Add(3)]),
     ("start", &[Step::Alignment, Step::Arguments, Step::NoEnvironment]),
     ("paths", &[Step::Argument(13), Step::Apple(29)]),
@@ -1763,6 +1783,11 @@ static CASES: [(&str, &[Step]); 634] = [
     ("fault_frames", &[Step::Signals(Signals::Aligned, "g548,8,490;g547,8,48f;g546,8,48e;g545,8,48d;g544,8,48c;g543,8,48b;g542,8,48a;g541,8,489;g540,8,488;g54f,8,497;g54e,8,496;g54d,8,495;g54c,8,494;g54b,8,493;g54a,8,492;g549,8,491;")]),
     ("signal_child", &[Step::Signals(Signals::Child, "0;0;1,0,7b;0;1,0,2;")]),
     ("signal_values", &[Step::Calls(&[Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(2), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(9), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(17), Arg::Int(0)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(0), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(32), Arg::Int(1)], Show::Value), Action::Call(Function::Signal, &[Arg::Int(31), Arg::Int(1)], Show::Value)], "0;1;-1;e22;-1;e22;-1;e22;-1;e22;0;")]),
+    ("calls_readdir_r", &[Step::Calls(&[Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Open, &[Arg::Text("/private/tmp/k/a"), Arg::Int(0x201), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Close, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k/sub"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Symlink, &[Arg::Text("a"), Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Opendir, &[Arg::Text("/private/tmp/k")], Show::Keep(1)), Action::Call(Function::Dirfd, &[Arg::Kept(1)], Show::Value), Action::ReadEach(1), Action::Call(Function::ReaddirR, &[Arg::Kept(1), Arg::Scratch(0), Arg::Scratch(200)], Show::Value), Action::Word(200), Action::Call(Function::Closedir, &[Arg::Kept(1)], Show::Value), Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/a")], Show::Value), Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k/sub")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k")], Show::Value)], "0;0;0;0;0;0;3;32,1,4,.;32,2,4,..;32,1,8,a;32,3,4,sub;32,4,10,link;0;0;0;0;0;0;0;")]),
+    ("calls_readdir", &[Step::Calls(&[Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Open, &[Arg::Text("/private/tmp/k/a"), Arg::Int(0x201), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Close, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k/sub"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Symlink, &[Arg::Text("a"), Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Opendir, &[Arg::Text("/private/tmp/k")], Show::Keep(1)), Action::NextEach(1), Action::Call(Function::Readdir, &[Arg::Kept(1)], Show::Value), Action::Call(Function::Dirfd, &[Arg::Kept(1)], Show::Keep(3)), Action::Call(Function::Closedir, &[Arg::Kept(1)], Show::Value), Action::Call(Function::Close, &[Arg::Kept(3)], Show::Value), Action::Errno, Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/a")], Show::Value), Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k/sub")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k")], Show::Value)], "0;0;0;0;0;0;32,1,4,.;32,2,4,..;32,1,8,a;32,3,4,sub;32,4,10,link;0;0;0;-1;e9;e9;0;0;0;0;")]),
+    ("calls_opendir_errors", &[Step::Calls(&[Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Open, &[Arg::Text("/private/tmp/k/a"), Arg::Int(0x201), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Close, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k/sub"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Symlink, &[Arg::Text("a"), Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k"), Arg::Int(0o755)], Show::Value), Action::Errno, Action::Call(Function::Opendir, &[Arg::Text("/private/tmp/k/missing")], Show::Value), Action::Errno, Action::Call(Function::Opendir, &[Arg::Text("/private/tmp/k/a")], Show::Value), Action::Errno, Action::Call(Function::Opendir, &[Arg::Text("")], Show::Value), Action::Errno, Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/a")], Show::Value), Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k/sub")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k")], Show::Value)], "0;0;0;0;0;-1;e17;e17;0;e2;0;e20;0;e2;0;0;0;0;")]),
+    ("calls_lstat", &[Step::Calls(&[Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Open, &[Arg::Text("/private/tmp/k/a"), Arg::Int(0x201), Arg::Int(0o644)], Show::Keep(0)), Action::Call(Function::Close, &[Arg::Kept(0)], Show::Value), Action::Call(Function::Mkdir, &[Arg::Text("/private/tmp/k/sub"), Arg::Int(0o755)], Show::Value), Action::Call(Function::Symlink, &[Arg::Text("a"), Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Lstat, &[Arg::Text("/private/tmp/k/link"), Arg::Scratch(0)], Show::Value), Action::Word(4), Action::Word(96), Action::Call(Function::Stat64, &[Arg::Text("/private/tmp/k/link"), Arg::Scratch(0)], Show::Value), Action::Word(4), Action::Call(Function::Lstat, &[Arg::Text("/private/tmp/k/missing"), Arg::Scratch(0)], Show::Value), Action::Errno, Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/a")], Show::Value), Action::Call(Function::Unlink, &[Arg::Text("/private/tmp/k/link")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k/sub")], Show::Value), Action::Call(Function::Rmdir, &[Arg::Text("/private/tmp/k")], Show::Value)], "0;0;0;0;0;0;106989;1;0;98724;-1;e2;e2;0;0;0;0;")]),
+    ("calls_getcwd", &[Step::Calls(&[Action::Call(Function::Chdir, &[Arg::Text("/")], Show::Value), Action::Call(Function::Getcwd, &[Arg::Scratch(0), Arg::Int(2)], Show::Keep(0)), Action::Text(0), Action::Call(Function::Getcwd, &[Arg::Scratch(0), Arg::Int(1)], Show::Value), Action::Errno, Action::Call(Function::Getcwd, &[Arg::Scratch(0), Arg::Int(0)], Show::Value), Action::Errno, Action::Call(Function::Getcwd, &[Arg::Int(0), Arg::Int(0)], Show::Keep(1)), Action::Call(Function::Strlen, &[Arg::Kept(1)], Show::Value)], "0;0;/;0;e34;0;e22;0;1;")]),
 ];
 
 /// The code of a `main`, built at its place in the file.
