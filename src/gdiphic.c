@@ -205,7 +205,11 @@ void entry(void) {
     icon = make(TRUE, mono(4, 4, 0x33), dib(4, 4, 24, 0));
     SetLastError(MARK);
     say("null_out");
-    say_dec(GdipCreateBitmapFromHICON(NULL, NULL));
+    say_status(GdipCreateBitmapFromHICON(NULL, NULL));
+    end_line();
+    SetLastError(MARK);
+    say("icon_null_out");
+    say_status(GdipCreateBitmapFromHICON(icon, NULL));
     end_line();
     DestroyIcon(icon);
     from("destroyed", icon, 0);
