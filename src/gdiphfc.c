@@ -14,6 +14,7 @@ IMPORT void *WINAPI GlobalAlloc(UINT flags, DWORD size);
 
 static void flags(const char *name, GPOBJ image) {
     UINT value = 0;
+    SetLastError(MARK);
     say(name);
     say_status(GdipGetImageFlags(image, &value));
     say_words(&value, 1);
