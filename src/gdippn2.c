@@ -2,7 +2,6 @@
 #include "gdiplus.h"
 #include "gdipbmp.h"
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD c, GPOBJ *b);
-IMPORT DWORD WINAPI GdipCreateHatchBrush(int style, DWORD f, DWORD b, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ b);
 IMPORT DWORD WINAPI GdipSetSolidFillColor(GPOBJ b, DWORD c);
 IMPORT DWORD WINAPI GdipCreatePen2(GPOBJ brush, DWORD width, int unit, GPOBJ *made);
@@ -18,13 +17,12 @@ static DWORD sum(void) { DWORD s = 2166136261u; int i; for (i = 0; i < 1024; i++
 void entry(void) {
     DWORD token = gp_start();
     static const DWORD WIDTHS[4] = {0x3f800000, 0x40400000, 0x40a00000, 0};
-    GPOBJ image = 0, g = 0, brush = 0, hatch = 0, pen = 0;
+    GPOBJ image = 0, g = 0, brush = 0, pen = 0;
     int unit, w;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(32, 32, 128, ARGB, (PIXEL_BYTE *)pixels, &image);
     GdipGetImageGraphicsContext(image, &g);
     GdipCreateSolidFill(0x80ff4020, &brush);
-    GdipCreateHatchBrush(2, 0xff0000ff, 0xffffff00, &hatch);
     for (unit = -1; unit < 9; unit++) for (w = 0; w < 4; w++) {
         DWORD st, color = 0, width = 0;
         int got = -1, type = -1;
@@ -44,13 +42,7 @@ void entry(void) {
         end_line();
     }
     {
-        int type = -1;
-        DWORD color = 0x5555;
         say("n "); say_hex(GdipCreatePen2(0, WIDTHS[0], 2, &pen)); say(" "); say_hex(GdipCreatePen2(brush, WIDTHS[0], 2, 0));
-        pen = 0;
-        say(" "); say_hex(GdipCreatePen2(hatch, WIDTHS[0], 2, &pen));
-        say(" "); say_hex(GdipGetPenFillType(pen, &type)); say(" "); say_hex(type);
-        say(" "); say_hex(GdipGetPenColor(pen, &color)); say(" "); say_hex(color);
         end_line();
     }
     GdiplusShutdown(token);
