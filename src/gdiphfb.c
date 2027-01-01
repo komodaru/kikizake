@@ -19,6 +19,9 @@ IMPORT HDC WINAPI GetDC(HANDLE window);
 
 static DWORD palette_words[262];
 
+IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
+IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
+
 static void image_shape(GPOBJ image) {
     UINT w = 0, h = 0, flags = 0;
     DWORD format = 0, dx = 0, dy = 0;
@@ -206,6 +209,36 @@ static void extras(void) {
     GdipDisposeImage(image);
 }
 
+/* 写してから書いた絵と、回した絵の画素の並び。 */
+static void changes(void) {
+    static const int TYPES[] = {0, 1, 2, 4, 6};
+    DWORD i;
+    GPOBJ image = NULL, other = NULL;
+    HBITMAP b = section(5, 3, 24, 0, 0);
+    GdipCreateBitmapFromHBITMAP(b, NULL, &image);
+    GdipCloneImage(image, &other);
+    GdipBitmapSetPixel(other, 1, 1, 0xff102030u);
+    say("clone_written=");
+    image_shape(other);
+    say("clone_kept=");
+    image_shape(image);
+    GdipDisposeImage(other);
+    GdipBitmapSetPixel(image, 0, 0, 0xff102030u);
+    say("written=");
+    image_shape(image);
+    GdipDisposeImage(image);
+    for (i = 0; i < 5; i++) {
+        GdipCreateBitmapFromHBITMAP(b, NULL, &image);
+        say("turn");
+        say_dec((DWORD)TYPES[i]);
+        say_status(GdipImageRotateFlip(image, TYPES[i]));
+        say(" ");
+        image_shape(image);
+        GdipDisposeImage(image);
+    }
+    DeleteObject(b);
+}
+
 void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -216,6 +249,7 @@ void entry(void) {
     sections();
     devices();
     extras();
+    changes();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
