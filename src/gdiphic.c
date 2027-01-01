@@ -19,6 +19,7 @@ IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);
 IMPORT HBITMAP WINAPI CreateBitmap(int w, int h, UINT planes, UINT bits, const void *data);
 IMPORT HANDLE WINAPI CreateIconIndirect(ICONDATA *data);
 IMPORT BOOL WINAPI DestroyIcon(HANDLE icon);
+IMPORT HANDLE WINAPI LoadCursorA(HANDLE module, const char *name);
 IMPORT HANDLE WINAPI LoadIconA(HANDLE module, const char *name);
 
 static void shape(GPOBJ image) {
@@ -60,6 +61,7 @@ static void from(const char *name, HANDLE icon, int destroy) {
     GPOBJ image = (GPOBJ)(DWORD)UNSET;
     DWORD status;
     say(name);
+    say_dec(icon == NULL ? 0u : 1u);
     end_line();
     SetLastError(MARK);
     status = GdipCreateBitmapFromHICON(icon, &image);
@@ -138,6 +140,10 @@ void entry(void) {
     from("indexed8", make(TRUE, mono(4, 4, 0x33), dib(4, 4, 8, 0)), 1);
     from("mono", make(TRUE, mono(4, 8, 0x33), NULL), 1);
     from("cursor", make(FALSE, mono(4, 4, 0x0f), dib(4, 4, 24, 0)), 1);
+    from("cursor32", make(FALSE, mono(4, 4, 0x33), dib(4, 4, 32, 1)), 1);
+    from("mono8", make(TRUE, mono(8, 16, 0x33), NULL), 1);
+    from("mono_cursor", make(FALSE, mono(8, 16, 0x33), NULL), 1);
+    from("arrow_cursor", LoadCursorA(NULL, (const char *)32512), 0);
     from("wide", make(TRUE, mono(5, 3, 0x33), dib(5, 3, 32, 1)), 1);
     from("system", LoadIconA(NULL, (const char *)32512), 0);
     from("null", NULL, 0);
