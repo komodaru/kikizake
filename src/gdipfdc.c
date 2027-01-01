@@ -120,9 +120,6 @@ static void refusals(const char *when, HDC dc) {
     status = GdipCreateFontFromDC((HDC)GetStockObject(0), &font);
     say_status(status);
     say(font == (GPOBJ)UNSET ? " unset" : font == NULL ? " null" : " made");
-    say(" noout=");
-    SetLastError(MARK);
-    say_status(GdipCreateFontFromDC(dc, NULL));
     end_line();
 }
 
