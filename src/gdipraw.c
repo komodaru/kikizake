@@ -64,7 +64,7 @@ void entry(void) {
     SetMapMode(memory, 6);
     GdipCreateFromHDC(memory, &g); dpi("mapped", g); GdipDeleteGraphics(g);
     GdipCreateFromHWND(0, &g); dpi("hwnd0", g); GdipDeleteGraphics(g);
-    GdipCreateFromHWND(CreateWindowExA(0, "STATIC", "w", 0x80000000, 0, 0, 40, 40, 0, 0, 0, 0), &g); dpi("window", g); GdipDeleteGraphics(g);
+    GdipCreateFromHWND(CreateWindowExA(0, "STATIC", "w", 0, 0, 0, 40, 40, 0, 0, 0, 0), &g); dpi("window", g); GdipDeleteGraphics(g);
     GdipCreateFromHDC(screen, &g);
     dpi("null", 0);
     say_status(GdipGetDpiX(g, 0)); say_status(GdipGetDpiY(g, 0)); end_line();
