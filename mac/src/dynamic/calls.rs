@@ -52,6 +52,12 @@ pub(super) enum Action {
     ReadEach(u8),
     /// print the string this many times 256 bytes past a kept address
     Field(u8, u8),
+    /// store what is kept in a place this far into the scratch area
+    Put(u8, u8),
+    /// print the word this far past a kept address
+    Long(u8, u16),
+    /// print the string whose address lies this far past a kept address
+    Pointed(u8, u8),
     /// print whether what is kept in a place is not zero
     NonZero(u8),
     /// the same with `readdir`
@@ -218,6 +224,22 @@ impl Code {
                 Action::Field(place, index) => {
                     // mov rsi, [rsp + place]; add rsi, index * 256
                     self.put(&[0x48, 0x8B, 0x74, 0x24, place.saturating_mul(8), 0x48, 0x81, 0xC6, 0, index, 0, 0]);
+                    self.show(b"%s;");
+                }
+                Action::Put(at, place) => {
+                    load(self, 0, Arg::Kept(place));
+                    load(self, 1, Arg::Scratch(at));
+                    self.put(&[0x48, 0x89, 0x3E]); // mov [rsi], rdi
+                }
+                Action::Long(place, offset) => {
+                    // mov rax, [rsp + place]; mov rsi, [rax + disp32]
+                    let [low, high] = offset.to_le_bytes();
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x48, 0x8B, 0xB0, low, high, 0, 0]);
+                    self.show(b"%lx;");
+                }
+                Action::Pointed(place, offset) => {
+                    // mov rax, [rsp + place]; mov rsi, [rax + offset]
+                    self.put(&[0x48, 0x8B, 0x44, 0x24, place.saturating_mul(8), 0x48, 0x8B, 0x70, offset]);
                     self.show(b"%s;");
                 }
                 Action::NonZero(place) => {
