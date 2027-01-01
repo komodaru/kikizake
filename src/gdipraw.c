@@ -1,4 +1,4 @@
-/* GdipGetImageRawFormat の残りの作り方と GdipGetDpiX と Y。 */
+/* GdipGetImageRawFormat と GdipGetDpiX と Y。 */
 #include "gdiplus.h"
 #include "gdipbmp.h"
 IMPORT DWORD WINAPI GdipGetImageRawFormat(GPOBJ image, DWORD *format);
@@ -48,6 +48,10 @@ void entry(void) {
         GdipImageRotateFlip(image, 0); raw(files[i].name, image);
         GdipImageRotateFlip(image, 1); raw(" turned", image);
         GdipDisposeImage(image);
+        stream = SHCreateMemStream(small + at_ - files[i].size, files[i].size);
+        GdipLoadImageFromStream(stream, &image);
+        GdipImageRotateFlip(image, 4); raw(" flipped", image);
+        GdipDisposeImage(image);
     }
     screen = GetDC(0);
     memory = CreateCompatibleDC(screen);
@@ -63,13 +67,18 @@ void entry(void) {
     GdipCreateFromHDC(memory, &g); dpi("mapped", g); GdipDeleteGraphics(g);
     GdipCreateFromHWND(0, &g); dpi("hwnd0", g); GdipDeleteGraphics(g);
     GdipCreateFromHWND(CreateWindowExA(0, "STATIC", "w", 0x90000000, 0, 0, 40, 40, 0, 0, 0, 0), &g); dpi("window", g); GdipDeleteGraphics(g);
-    new_bitmap(4, 4, ARGB);
+    GdipCreateFromHDC(screen, &g);
+    dpi("null", 0);
+    say_status(GdipGetDpiX(g, 0)); say_status(GdipGetDpiY(g, 0)); end_line();
+    GdipDeleteGraphics(g);
+    image = new_bitmap(4, 4, ARGB);
+    say_status(GdipGetImageRawFormat(image, 0)); say_status(GdipGetImageRawFormat(0, &i)); end_line();
     image = new_bitmap(4, 4, ARGB);
     GdipBitmapSetResolution(image, 0x42c80000, 0x43480000);
     GdipGetImageGraphicsContext(image, &g); dpi("res100x200", g);
     GdipBitmapSetResolution(image, 0x43960000, 0x43960000); dpi("after", g);
     made = 0; GdipCreateBitmapFromGraphics(4, 4, g, &made); raw("fromimagegraphics", made);
-    GdipDeleteGraphics(g); dpi("deleted", g);
+    GdipDeleteGraphics(g);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
