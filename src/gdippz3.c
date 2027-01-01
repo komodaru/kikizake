@@ -29,9 +29,6 @@ void entry(void) {
     GdipGetImageGraphicsContext(image, &g);
     for (unit = 0; unit < 2; unit++) for (scale = 0; scale < 2; scale++) for (w = 0; w < 5; w++) for (s = 3; s < 5; s++) for (k = 0; k < 8; k++) {
         static const DWORD Q[3][6] = {{0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x40d00000}, {0x41200000, 0x40900000, 0x41200000, 0x41a00000, 0x41200000, 0x41a00000}, {0x40900000, 0x40d00000, 0x41d00000, 0x41a40000, 0x40900000, 0x41a40000}};
-        static const DWORD P[3][8] = {{0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x41a40000, 0x40900000, 0x41a40000},
-            {0x40900000, 0x40d00000, 0x41880000, 0x40d00000, 0x41880000, 0x41c00000, 0x40e00000, 0x41800000},
-            {0x40900000, 0x40d00000, 0x40900000, 0x40d00000, 0x41d00000, 0x40d00000, 0x41d00000, 0x40d00000}};
         GPOBJ pen = 0;
         DWORD st;
         GdipSetSmoothingMode(g, s);
