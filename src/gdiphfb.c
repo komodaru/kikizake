@@ -164,6 +164,35 @@ static void refusals(const char *when) {
     from(".deleted", b, NULL);
 }
 
+/* パレットの引数と、作った後に元を書き換えたとき。 */
+static void extras(void) {
+    static const int DEPTH[] = {1, 8, 24, 32};
+    DWORD i;
+    GPOBJ image = NULL;
+    HBITMAP b;
+    unsigned char *pixels = NULL;
+    for (i = 0; i < 4; i++) {
+        b = section(5, 3, DEPTH[i], 0, 0);
+        say_dec((DWORD)DEPTH[i]);
+        from(".stock_palette", b, (HANDLE)GetStockObject(15));
+        say_dec((DWORD)DEPTH[i]);
+        from(".junk_palette", b, (HANDLE)0x1234);
+        DeleteObject(b);
+    }
+    info.header.width = 2;
+    info.header.height = -1;
+    info.header.bit_count = 32;
+    info.header.compression = 0;
+    b = CreateDIBSection(NULL, &info, 0, (LPVOID *)&pixels, NULL, 0);
+    pixels[0] = 1;
+    GdipCreateBitmapFromHBITMAP(b, NULL, &image);
+    pixels[0] = 200;
+    say("copy");
+    DeleteObject(b);
+    image_shape(image);
+    GdipDisposeImage(image);
+}
+
 void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -173,6 +202,7 @@ void entry(void) {
     refusals("started");
     sections();
     devices();
+    extras();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
