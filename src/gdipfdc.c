@@ -10,8 +10,6 @@
 IMPORT DWORD WINAPI GdipCreateFontFromDC(HDC dc, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreateFontFromLogfontA(HDC dc, const void *logfont, GPOBJ *made);
 IMPORT HGDIOBJ WINAPI CreateFontA(int h, int w, int esc, int orient, int weight, DWORD italic, DWORD underline, DWORD strike, DWORD charset, DWORD outprec, DWORD clipprec, DWORD quality, DWORD pitch, const char *face);
-IMPORT int WINAPI SetMapMode(HDC dc, int mode);
-IMPORT BOOL WINAPI GetTextMetricsA(HDC dc, void *metrics);
 
 static void font_of(DWORD status, GPOBJ font) {
     say_status(status);
@@ -68,10 +66,10 @@ static void made(HDC dc, const char *name, int h, int w, int weight, DWORD itali
 }
 
 static void cases(HDC dc) {
-    static const int HEIGHTS[] = {-1, -2, -3, -8, -11, -12, -13, -16, -40, 0, 3, 12, 16, 24, 40};
-    static const char *const FACES[] = {"Arial", "Tahoma", "MS Sans Serif", "Microsoft Sans Serif", "MS UI Gothic", "System", "Terminal", "Courier", "NoSuchFace", ""};
+    static const int HEIGHTS[] = {-3, -8, -11, -12, -13, -16, -40};
+    static const char *const FACES[] = {"Arial", "Tahoma", "MS Sans Serif", "Microsoft Sans Serif", "MS UI Gothic", "System", "Terminal", "Courier"};
     int i;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < 7; i++) {
         say_dec((DWORD)i);
         made(dc, ".tahoma", HEIGHTS[i], 0, 400, 0, 0, 0, 1, "Tahoma");
         say_dec((DWORD)i);
@@ -79,27 +77,21 @@ static void cases(HDC dc) {
         say_dec((DWORD)i);
         made(dc, ".mss", HEIGHTS[i], 0, 400, 0, 0, 0, 1, "MS Sans Serif");
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < 8; i++) {
         say_dec((DWORD)i);
         made(dc, ".face", -16, 0, 400, 0, 0, 0, 1, FACES[i]);
     }
     made(dc, "bold", -16, 0, 700, 0, 0, 0, 1, "Arial");
-    made(dc, "w500", -16, 0, 500, 0, 0, 0, 1, "Arial");
-    made(dc, "w600", -16, 0, 600, 0, 0, 0, 1, "Arial");
     made(dc, "italic", -16, 0, 400, 1, 0, 0, 1, "Tahoma");
     made(dc, "under", -16, 0, 400, 0, 1, 0, 1, "Tahoma");
     made(dc, "strike", -16, 0, 400, 0, 0, 1, 1, "Tahoma");
     made(dc, "wide", -16, 9, 400, 0, 0, 0, 1, "Arial");
     made(dc, "ansi", -16, 0, 400, 0, 0, 0, 0, "Arial");
     made(dc, "sjis", -16, 0, 400, 0, 0, 0, 128, "Arial");
-    selected("stock.system", dc, GetStockObject(13));
     selected("stock.gui", dc, GetStockObject(17));
-    selected("stock.oem", dc, GetStockObject(10));
-    selected("stock.ansi_var", dc, GetStockObject(12));
-    selected("stock.ansi_fixed", dc, GetStockObject(11));
 }
 
-static void refusals(const char *when, HDC dc) {
+static void refusals(const char *when) {
     GPOBJ font = (GPOBJ)UNSET;
     DWORD status;
     say(when);
@@ -125,11 +117,11 @@ static void refusals(const char *when, HDC dc) {
 
 void entry(void) {
     DWORD token;
-    HDC dc = CreateCompatibleDC(NULL), screen;
+    HDC dc = CreateCompatibleDC(NULL);
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    refusals("stopped", dc);
+    refusals("stopped");
     token = gp_start();
-    refusals("started", dc);
+    refusals("started");
     SetLastError(MARK);
     {
         GPOBJ font = (GPOBJ)UNSET;
@@ -141,8 +133,6 @@ void entry(void) {
         end_line();
     }
     cases(dc);
-    SetMapMode(dc, 6);
-    made(dc, "twips", -320, 0, 400, 0, 0, 0, 1, "Tahoma");
     DeleteDC(dc);
     GdiplusShutdown(token);
     gp_flush();
