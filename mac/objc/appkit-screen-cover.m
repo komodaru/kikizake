@@ -13,6 +13,8 @@ __attribute__((objc_root_class))
     Class isa;
 }
 + (instancetype)alloc;
+- (void)release;
+- (void)dealloc;
 @end
 @interface NSString : NSObject
 - (const char *)UTF8String;
@@ -64,6 +66,15 @@ extern NSString *const NSForegroundColorAttributeName;
 int CGShieldingWindowLevel(void);
 int printf(const char *, ...);
 
+@interface Covering : NSWindow
+@end
+@implementation Covering
+- (void)dealloc {
+    printf("window dealloc\n");
+    [super dealloc];
+}
+@end
+
 static void window(const char *name, NSWindow *w) {
     printf("%s level %ld visible %d can %d\n", name, [w level], [w isVisible], [w canBecomeKeyWindow]);
 }
@@ -76,7 +87,7 @@ static void text(const char *name, NSTextView *view) {
 int main(void) {
     [NSApplication sharedApplication];
     NSRect zero = {0, 0, 0, 0};
-    NSWindow *w = [[NSWindow alloc] initWithContentRect:zero styleMask:0 backing:2 defer:0 screen:[NSScreen mainScreen]];
+    NSWindow *w = [[Covering alloc] initWithContentRect:zero styleMask:0 backing:2 defer:0 screen:[NSScreen mainScreen]];
     window("made", w);
     NSWindow *titled = [[NSWindow alloc] initWithContentRect:zero styleMask:1 backing:2 defer:1 screen:0];
     window("titled", titled);
@@ -101,5 +112,8 @@ int main(void) {
     [w display];
     [w setFrame:zero display:1 animate:1];
     window("ordered", w);
+    printf("releasing\n");
+    [w release];
+    printf("released\n");
     return 0;
 }
