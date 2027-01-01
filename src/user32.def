@@ -398,3 +398,5 @@ DialogBoxParamW@20
 DefDlgProcW@16
 GetDpiForSystem@0
 GetDpiForWindow@4
+  CreateIconFromResourceEx@28
+  CreateIcon@28

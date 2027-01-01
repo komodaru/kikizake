@@ -20,6 +20,8 @@ IMPORT HBITMAP WINAPI CreateBitmap(int w, int h, UINT planes, UINT bits, const v
 IMPORT HANDLE WINAPI CreateIconIndirect(ICONDATA *data);
 IMPORT BOOL WINAPI DestroyIcon(HANDLE icon);
 IMPORT HANDLE WINAPI LoadCursorA(HANDLE module, const char *name);
+IMPORT HANDLE WINAPI CreateIconFromResourceEx(const BYTE *bits, DWORD size, BOOL icon, DWORD version, int w, int h, UINT flags);
+IMPORT HANDLE WINAPI CreateIcon(HANDLE instance, int w, int h, BYTE planes, BYTE bits, const void *and_bits, const void *xor_bits);
 IMPORT HANDLE WINAPI LoadIconA(HANDLE module, const char *name);
 
 static void shape(GPOBJ image) {
@@ -127,6 +129,34 @@ static HANDLE make(BOOL icon, HBITMAP mask, HBITMAP color) {
     return made;
 }
 
+static HANDLE resource(int depth, int alpha, BOOL icon) {
+    static unsigned char data[4 + 40 + 64 + 16];
+    unsigned char *image = data + 4;
+    DWORD i, stride = ((4u * (DWORD)depth + 31) / 32) * 4, size = 40 + stride * 4 + 16;
+    for (i = 0; i < sizeof data; i++) {
+        data[i] = 0;
+    }
+    *(WORD *)data = 1;
+    *(WORD *)(data + 2) = 2;
+    *(DWORD *)image = 40;
+    *(DWORD *)(image + 4) = 4;
+    *(DWORD *)(image + 8) = 8;
+    *(WORD *)(image + 12) = 1;
+    *(WORD *)(image + 14) = (WORD)depth;
+    for (i = 0; i < stride * 4; i++) {
+        image[40 + i] = (unsigned char)(i * 37u + 11u);
+    }
+    if (depth == 32) {
+        for (i = 3; i < stride * 4; i += 4) {
+            image[40 + i] = (unsigned char)(alpha != 0 ? i * 16u : 0u);
+        }
+    }
+    for (i = 0; i < 16; i += 4) {
+        image[40 + stride * 4 + i] = (unsigned char)(0x30u + i);
+    }
+    return CreateIconFromResourceEx(icon ? image : data, icon ? size : size + 4, icon, 0x30000, 4, 4, 0);
+}
+
 void entry(void) {
     DWORD token;
     GPOBJ image = (GPOBJ)(DWORD)UNSET;
@@ -144,6 +174,14 @@ void entry(void) {
     from("mono8", make(TRUE, mono(8, 16, 0x33), NULL), 1);
     from("mono_cursor", make(FALSE, mono(8, 16, 0x33), NULL), 1);
     from("arrow_cursor", LoadCursorA(NULL, (const char *)32512), 0);
+    from("res32", resource(32, 1, TRUE), 1);
+    from("res32_no_alpha", resource(32, 0, TRUE), 1);
+    from("res24", resource(24, 0, TRUE), 1);
+    from("res_cursor", resource(32, 1, FALSE), 1);
+    {
+        static const unsigned char plane[16] = {0x30, 0, 0x50, 0, 0x90, 0, 0xf0, 0, 0x30, 0, 0x50, 0, 0x90, 0, 0xf0, 0};
+        from("create_icon", CreateIcon(NULL, 4, 4, 1, 1, plane, plane + 8), 1);
+    }
     from("wide", make(TRUE, mono(5, 3, 0x33), dib(5, 3, 32, 1)), 1);
     from("system", LoadIconA(NULL, (const char *)32512), 0);
     from("null", NULL, 0);
