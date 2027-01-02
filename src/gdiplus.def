@@ -464,3 +464,5 @@ GdipGetDpiY@8
   GdipAddPathRectangles@12
   GdipAddPathRectanglesI@12
   GdipCreateBitmapFromGdiDib@12
+  GdipCloneImage@8
+  GdipDisposeImage@4
