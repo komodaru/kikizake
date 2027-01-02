@@ -48,7 +48,10 @@ static void *first;
     return [made autorelease];
 }
 - (void)dealloc {
-    say("dealloc %s\n", name);
+    // (the target and the argument end on the other thread, at no fixed moment)
+    if (name) {
+        say("dealloc %s\n", name);
+    }
     [super dealloc];
 }
 @end
