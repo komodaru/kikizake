@@ -109,6 +109,25 @@ void entry(void) {
     image = NULL;
     GdipCreateBitmapFromScan0(40, 30, 0, 0x26200a, NULL, &image);
     once("blank", image);
+    {
+        static const struct {
+            const char *name;
+            int w, h, stride;
+            DWORD format, seed;
+        } BIG[] = {{"big24", 50, 40, 152, 0x21808, 3}, {"big32", 40, 40, 160, 0x26200a, 5}, {"big8", 100, 60, 100, 0x30803, 7}, {"big24b", 61, 50, 184, 0x21808, 11}, {"big1", 200, 100, 28, 0x30101, 13}};
+        int k;
+        for (k = 0; k < 5; k++) {
+            DWORD state = BIG[k].seed;
+            int j, n = BIG[k].stride * BIG[k].h;
+            GPOBJ big = NULL;
+            for (j = 0; j < n; j++) {
+                state = state * 1103515245 + 12345;
+                data[j] = (unsigned char)(((state >> 16) & 3) == 0 ? (state >> 20) & 31 : (j / 11 + j / 53) & 31);
+            }
+            GdipCreateBitmapFromScan0(BIG[k].w, BIG[k].h, BIG[k].stride, BIG[k].format, data, &big);
+            once(BIG[k].name, big);
+        }
+    }
     image = make(3, 2, 0x26200a);
     save_as("bmp_after_png", image, WIDE, &BMP_ENCODER, NULL);
     save_as("bmp_again", image, WIDE, &BMP_ENCODER, NULL);
