@@ -15,8 +15,9 @@ IMPORT DWORD WINAPI GdipBitmapSetResolution(GPOBJ image, float x, float y);
 static void thumb(GPOBJ image, DWORD w, DWORD h) {
     GPOBJ made = 0; DWORD s, a = 0, b = 0, f = 0, c = 0; int x, y;
     SetLastError(MARK);
-    s = GdipGetImageThumbnail(image, w, h, &made, 0, 0);
+    made = (GPOBJ)0x1234; s = GdipGetImageThumbnail(image, w, h, &made, 0, 0);
     say("t "); say_dec(w); say(" "); say_dec(h); say(" "); say_status(s);
+    if (s) { say(made == (GPOBJ)0x1234 ? " kept" : made ? " other" : " null"); }
     if (!s) {
         GdipGetImageWidth(made, &a); GdipGetImageHeight(made, &b); GdipGetImagePixelFormat(made, &f);
         say(" "); say_dec(a); say(" "); say_dec(b); say(" "); say_hex(f);
