@@ -59,6 +59,18 @@ void objc_autoreleasePoolPop(void *pool);
 // one object about another of a different hash depends on where its table puts them.
 static id plains[2];
 
+// While the set itself is released, which object goes first depends on its table: they are counted instead.
+static int quiet;
+static int gone;
+
+static void went(char name) {
+    if (quiet) {
+        gone++;
+    } else {
+        printf("  dealloc %c\n", name);
+    }
+}
+
 // An object equal to every other of the same key, printing what it is asked and when it goes.
 @interface Keyed : NSObject {
   @public
@@ -79,7 +91,7 @@ static id plains[2];
     return key;
 }
 - (void)dealloc {
-    printf("  dealloc %c\n", name);
+    went(name);
     [super dealloc];
 }
 @end
@@ -92,7 +104,7 @@ static id plains[2];
 @end
 @implementation Plain
 - (void)dealloc {
-    printf("  dealloc %c\n", name);
+    went(name);
     [super dealloc];
 }
 @end
@@ -213,7 +225,10 @@ int main(void) {
     [p release];
     [q release];
     printf("release set\n");
+    quiet = 1;
     [objects release];
+    quiet = 0;
+    printf("gone %d\n", gone);
     printf("done\n");
     objc_autoreleasePoolPop(pool);
     return 0;
