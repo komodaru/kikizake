@@ -502,3 +502,4 @@ GdipGetDpiY@8
     GdipDeleteBrush@4
     GdipFillRectangleI@24
     GdipWidenPath@16
+    GdipFlattenPath@12
