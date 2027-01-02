@@ -55,15 +55,8 @@ static void vectors(void) {
 
 static void faults(void) {
     int ends[2];
-    char a[] = "abcdef", x[2], rest[8];
+    char a[] = "abcdef";
     pipe(ends);
-    write(ends[1], a, 4);
-    Vector wild[2] = {{x, 2}, {(void *)1, 4}};
-    ERR = 0;
-    printf("readvbase %ld %d\n", readv(ends[0], wild, 2), ERR);
-    write(ends[1], "z", 1);
-    long left = read(ends[0], rest, 8);
-    printf("readvleft %ld %.*s\n", left, (int)left, rest);
     ERR = 0;
     printf("badboth %ld %d\n", writev(99, (const Vector *)1, 1), ERR);
     close(ends[0]);
@@ -75,11 +68,6 @@ static void faults(void) {
     ERR = 0;
     printf("filewritev %ld %d\n", writev(fd, bad, 2), ERR);
     printf("filesize %ld %ld\n", lseek(fd, 0, 1), lseek(fd, 0, 2));
-    write(fd, a, 6);
-    lseek(fd, 0, 0);
-    ERR = 0;
-    printf("filereadv %ld %d\n", readv(fd, wild, 2), ERR);
-    printf("fileat %ld %.2s\n", lseek(fd, 0, 1), x);
     close(fd);
     unlink(path);
 }

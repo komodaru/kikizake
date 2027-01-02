@@ -47,7 +47,32 @@ static void names(void) {
     printf("grsmall %d %d\n", result, found != 0);
 }
 
+typedef struct { char *name, *password; unsigned id; char **members; } Group;
+
+static void group(const char *name) {
+    Group record;
+    static char room[4096];
+    Group *found = 0;
+    int result = getgrnam_r(name, &record, room, sizeof room, (void **)&found);
+    printf("group %s %d %d", name, result, found == &record);
+    if (found) {
+        printf(" %s %s %u", record.name, record.password, record.id);
+        printf(" %ld %ld %ld", record.name - room, record.password - room, (char *)record.members - room);
+        for (char **member = record.members; *member; member++) printf(" %s@%ld", *member, *member - room);
+    }
+    printf("\n");
+    for (long size = 1; size < 200; size++) {
+        if (getgrnam_r(name, &record, room, size, (void **)&found) == 0) {
+            printf("groupfits %s %ld\n", name, size);
+            break;
+        }
+    }
+}
+
 int main(void) {
     names();
+    group("wheel");
+    group("staff");
+    group("daemon");
     return 0;
 }
