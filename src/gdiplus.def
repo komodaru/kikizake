@@ -467,3 +467,10 @@ GdipGetDpiY@8
   GdipCloneImage@8
   GdipDisposeImage@4
   GdipGetImageHeight@8
+  GdipCreatePath@8
+  GdipDeletePath@4
+  GdipAddPathString@32
+  GdipGetPointCount@8
+  GdipGetPathPoints@12
+  GdipGetPathTypes@12
+  GdipCreateFontFamilyFromName@12
