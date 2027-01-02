@@ -81,6 +81,7 @@ int main(void) {
     NSAutoreleasePool *inner = [[NSAutoreleasePool alloc] init];
     Worker *worker = (Worker *)[[Worker alloc] init];
     Named *argument = [[Named alloc] init];
+    wait_for(0);
     [NSThread detachNewThreadSelector:@selector(run:) toTarget:worker withObject:argument];
     // The thread keeps both alive.
     [worker release];
