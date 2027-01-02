@@ -39,7 +39,8 @@ static void start(Stream *s, const unsigned char *in, unsigned length, unsigned 
 
 static void checksums(void) {
     printf("crc %lx %lx %lx %lx %lx\n", crc32(0, 0, 0), crc32(0, "hello", 5), crc32(crc32(0, "hel", 3), "lo", 2), crc32(123, 0, 5), crc32(123, "x", 0));
-    printf("version %c\n", zlibVersion()[0]);
+    printf("version %s\n", zlibVersion());
+    printf("size %d\n", (int)sizeof(Stream));
 }
 
 static void streams(void) {

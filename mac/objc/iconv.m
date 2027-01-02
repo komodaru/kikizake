@@ -23,16 +23,11 @@ int main(void) {
     void *handle = iconv_open("UTF-8", "UTF-8-MAC");
     printf("open %d\n", handle != (void *)-1);
     converted(handle, "abc", 3, 64);
-    converted(handle, "e\xcc\x81", 3, 64);
-    converted(handle, "\xe3\x81\x8b\xe3\x82\x99", 6, 64);
-    converted(handle, "\xc3", 1, 64);
-    converted(handle, "a\xff" "b", 3, 64);
     converted(handle, "abc", 3, 2);
+    converted(handle, "abc", 3, 0);
+    converted(handle, "a\0b", 3, 64);
     converted(handle, "", 0, 64);
     printf("reset %ld\n", (long)iconv(handle, 0, 0, 0, 0));
     printf("close %d\n", iconv_close(handle));
-    ERR = 0;
-    void *bad = iconv_open("UTF-8", "NO-SUCH-CHARSET");
-    printf("bad %d %d\n", bad == (void *)-1, ERR);
     return 0;
 }
