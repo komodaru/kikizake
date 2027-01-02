@@ -503,3 +503,4 @@ GdipGetDpiY@8
     GdipFillRectangleI@24
     GdipWidenPath@16
     GdipFlattenPath@12
+    GdipGetVisibleClipBoundsI@8
