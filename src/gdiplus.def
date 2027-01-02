@@ -518,3 +518,10 @@ GdipGetDpiY@8
     GdipSetRenderingOrigin@12
     GdipGetRenderingOrigin@12
     GdipScaleWorldTransform@16
+    GdipCreateFromHDC@8
+    GdipFillEllipseI@24
+    GdipSetSmoothingMode@8
+    GdipCreateBitmapFromScan0@24
+    GdipDrawImageI@16
+    GdipSaveGraphics@8
+    GdipRestoreGraphics@8
