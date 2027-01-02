@@ -50,6 +50,13 @@ static void threads(void) {
     int gone = pthread_key_delete(key);
     printf("key %d %d %d %d\n", made, set, gone, pthread_key_delete(key));
     printf("keyafter %d %d\n", pthread_setspecific(key, &key), pthread_getspecific(key) != 0);
+    word one = 0, two = 0, three = 0;
+    pthread_key_create(&one, 0);
+    pthread_key_create(&two, 0);
+    pthread_setspecific(one, &one);
+    pthread_key_delete(one);
+    pthread_key_create(&three, 0);
+    printf("reuse %d %d %d %d\n", one == key, two == one + 1, three == one, pthread_getspecific(three) != 0);
 }
 
 static void first(void) { printf("prepare 1\n"); }
