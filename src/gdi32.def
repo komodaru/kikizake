@@ -277,3 +277,4 @@ GetMetaFileBitsEx@12
     SetMapMode@8
     SetWindowExtEx@16
     SetViewportExtEx@16
+    CreateDIBSection@24

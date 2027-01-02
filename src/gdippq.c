@@ -26,6 +26,25 @@ IMPORT DWORD WINAPI GdipGetClipBoundsI(GPOBJ g, int *rect);
 IMPORT DWORD WINAPI GdipGetVisibleClipBoundsI(GPOBJ g, int *rect);
 IMPORT void *WINAPI CreateCompatibleDC(void *dc);
 int _fltused = 1;
+IMPORT void *WINAPI CreateDIBSection(void *dc, const void *info, DWORD usage, void **bits, void *section, DWORD offset);
+IMPORT void *WINAPI SelectObject(void *dc, void *object);
+IMPORT DWORD WINAPI GdipGetClipBounds(GPOBJ g, DWORD *rect);
+IMPORT DWORD WINAPI GdipGetVisibleClipBounds(GPOBJ g, DWORD *rect);
+static void hexes(const char *name, DWORD s, const DWORD *v) {
+    int i;
+    say(name); say(" "); say_dec(s);
+    for (i = 0; i < 4; i++) { say(" "); say_hex(v[i]); }
+    end_line();
+}
+static void *surface(void) {
+    DWORD info[11];
+    void *bits, *dc = CreateCompatibleDC(0);
+    int i;
+    for (i = 0; i < 11; i++) info[i] = 0;
+    info[0] = 40; info[1] = 32; info[2] = (DWORD)-24; info[3] = 1 | 32 << 16;
+    SelectObject(dc, CreateDIBSection(0, info, 0, &bits, 0, 0));
+    return dc;
+}
 static DWORD bits(float f) { union { float f; DWORD d; } u; u.f = f; return u.d; }
 static DWORD pts[800];
 static BYTE types[400];
@@ -117,16 +136,17 @@ void entry(void) {
     }
     status("null path", GdipTransformPath(0, m));
     status("null path", GdipFlattenPath(0, 0, bits(0.25f)));
-    GdipCreateFromHDC(CreateCompatibleDC(0), &g);
-    for (k = 0; k < 5; k++) {
-        static const float t[5][4] = {{0.25f, 0.5f, 1, 1}, {-0.5f, -1.5f, 1, 1}, {0.75f, 0.25f, 1, 1}, {0, 0, 3, 3}, {0.5f, 0.5f, 0.7f, 1.3f}};
+    GdipCreateFromHDC(surface(), &g);
+    for (k = 0; k < 8; k++) {
+        static const float t[8][4] = {{0.25f, 0.5f, 1, 1}, {-0.5f, -1.5f, 1, 1}, {0.75f, 0.25f, 1, 1}, {0, 0, 3, 3}, {0.5f, 0.5f, 0.7f, 1.3f}, {0, 0, 1, 1}, {-2.5f, 100.25f, 1, 1}, {0, 0, 0.1f, 0.3f}};
         GPOBJ c = 0;
         int r[4];
         DWORD s;
-        GdipCreateFromHDC(CreateCompatibleDC(0), &c);
+        GdipCreateFromHDC(surface(), &c);
         GdipSetClipRect(c, bits(1.5f), bits(2.25f), bits(10.5f), bits(7.75f), 0);
         GdipTranslateWorldTransform(c, bits(t[k][0]), bits(t[k][1]), 0);
         GdipScaleWorldTransform(c, bits(t[k][2]), bits(t[k][3]), 0);
+        { DWORD f[4]; s = GdipGetClipBounds(c, f); hexes("clip", s, f); s = GdipGetVisibleClipBounds(c, f); hexes("visible", s, f); }
         s = GdipGetClipBoundsI(c, r); ints("clipi", s, r, 4);
         s = GdipGetVisibleClipBoundsI(c, r); ints("visiblei", s, r, 4);
     }
