@@ -33,10 +33,10 @@ IMPORT DWORD WINAPI GdipSaveImageToStream(GPOBJ image, void *stream, const CLSID
 
 /* ファイル name の長さと中身の語を書く。無ければ nofile。 */
 static void dump(const char *path) {
-    static DWORD words[900];
+    static DWORD words[2500];
     DWORD got = 0, i;
     HANDLE file = CreateFileA(path, 0x80000000u, 1, NULL, 3, 0, NULL);
-    for (i = 0; i < 900; i++) {
+    for (i = 0; i < 2500; i++) {
         words[i] = 0;
     }
     if (file == (HANDLE)(DWORD)-1) {
