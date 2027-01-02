@@ -27,6 +27,9 @@ __attribute__((objc_root_class))
 - (instancetype)initWithTitle:(id)title;
 - (void)addItem:(NSMenuItem *)item;
 - (NSMenuItem *)itemWithTag:(NSInteger)tag;
+- (id)title;
+// (a private method some applications send to mark their application menu)
+- (void)_setMenuName:(id)name;
 - (NSInteger)indexOfItemWithTag:(NSInteger)tag;
 @end
 int printf(const char *, ...);
@@ -82,6 +85,8 @@ int main(void) {
     [inner setTag:7];
     say("below %d %ld\n", [menu itemWithTag:7] == 0, [menu indexOfItemWithTag:7]);
     [a setTag:-3];
+    [menu _setMenuName:@"NSAppleMenu"];
+    say("named %d %ld\n", [menu title] != 0, [menu indexOfItemWithTag:5]);
     Target *target = [[Target alloc] init];
     say("perform %d\n", [target performSelector:@selector(nothing)] == target);
     say("perform %d\n", [target performSelector:@selector(one:) withObject:target] == target);
