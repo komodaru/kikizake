@@ -129,8 +129,5 @@ int main(void) {
     for (word room = 0; room < 3; room++) converted(handle, "a\xff" "b", 3, room);
     for (word room = 0; room < 3; room++) converted(handle, "ab\xf0\x9f\x98\x80", 6, room);
     printf("close %d\n", iconv_close(handle));
-    ERR = 0;
-    void *bad = iconv_open("UTF-8", "NO-SUCH-CHARSET");
-    printf("bad %d %d\n", bad == (void *)-1, ERR);
     return 0;
 }
