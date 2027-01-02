@@ -24,7 +24,7 @@ static DWORD refs(STREAM *s) { s->lpVtbl->addref(s); return s->lpVtbl->release(s
 
 static void show(const char *name, STREAM *s, DWORD status) {
     unsigned long long pos = 0, end = 0;
-    static unsigned char bytes[600];
+    static unsigned char bytes[1200];
     DWORD got = 0, i;
     say(name); say(" "); say_status(status);
     s->lpVtbl->seek(s, 0, 1, &pos);
@@ -81,6 +81,7 @@ void entry(void) {
         }
         run("other", mem(kind, 8), image, OTHER, (DWORD)-1);
     }
+    { GPOBJ indexed = 0; GdipCreateBitmapFromScan0(8, 2, 0, 0x30803, 0, &indexed); run("indexed", mem(1, 20), indexed, BMP_ENCODER, 10); GdipDisposeImage(indexed); }
     SetLastError(MARK); say_status(GdipSaveImageToStream(0, mem(0, 0), BMP_ENCODER, 0)); end_line();
     SetLastError(MARK); say_status(GdipSaveImageToStream(image, 0, BMP_ENCODER, 0)); end_line();
     SetLastError(MARK); say_status(GdipSaveImageToStream(image, mem(0, 0), 0, 0)); end_line();
