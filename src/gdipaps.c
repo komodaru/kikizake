@@ -23,12 +23,13 @@ static void run(const char *name, GPOBJ family, const U16 *text, int style, floa
 }
 void entry(void) {
     DWORD token = gp_start();
-    GPOBJ gothic = 0, arial = 0, typo = 0;
-    static const U16 NAME[] = u"MS Gothic", ARIAL[] = u"Arial", A[] = u"A", O[] = u"o", KA[] = {0x3042, 0}, AI[] = u"Ai", SP[] = u"A i", NL[] = u"i\ni", NONE[] = u"";
+    GPOBJ gothic = 0, verdana = 0, segoe = 0, typo = 0;
+    static const U16 NAME[] = u"MS Gothic", VERDANA[] = u"Verdana", SEGOE[] = u"Segoe UI", A[] = u"A", O[] = u"o", KA[] = {0x3042, 0}, AI[] = u"Ai", SP[] = u"A i", NL[] = u"i\ni", NONE[] = u"";
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     say("gdipaps: start"); end_line();
     GdipCreateFontFamilyFromName(NAME, 0, &gothic);
-    GdipCreateFontFamilyFromName(ARIAL, 0, &arial);
+    GdipCreateFontFamilyFromName(VERDANA, 0, &verdana);
+    GdipCreateFontFamilyFromName(SEGOE, 0, &segoe);
     GdipStringFormatGetGenericTypographic(&typo);
     run("a", gothic, A, 0, 256, 0, 0, 0, 0);
     run("o", gothic, O, 0, 256, 0, 0, 0, 0);
@@ -39,14 +40,17 @@ void entry(void) {
     run("rect", gothic, A, 0, 256, 5, 7, 1000, 1000);
     run("g1007", gothic, A, 0, 100.7f, 0, 0, 0, 0);
     run("frac", gothic, A, 0, 256, 3.3f, 7.7f, 0, 0);
-    run("ar", arial, A, 0, 2048, 0, 0, 0, 0);
-    run("aro", arial, O, 0, 2048, 0, 0, 0, 0);
-    run("ar100", arial, A, 0, 100, 0, 0, 0, 0);
-    run("aro33", arial, O, 0, 33.3f, 1.25f, 2.5f, 0, 0);
+    run("v", verdana, A, 0, 2048, 0, 0, 0, 0);
+    run("vo", verdana, O, 0, 2048, 0, 0, 0, 0);
+    run("v100", verdana, A, 0, 100, 0, 0, 0, 0);
+    run("vo33", verdana, O, 0, 33.3f, 1.25f, 2.5f, 0, 0);
+    run("s", segoe, A, 0, 2048, 0, 0, 0, 0);
+    run("so", segoe, O, 0, 2048, 0, 0, 0, 0);
+    run("s48", segoe, O, 0, 48, 7, 9, 0, 0);
     run("none", gothic, NONE, 0, 256, 0, 0, 0, 0);
     fmt = typo;
     run("typo", gothic, A, 0, 256, 0, 0, 0, 0);
-    run("typoar", arial, O, 0, 2048, 0, 0, 0, 0);
+    run("typov", verdana, O, 0, 2048, 0, 0, 0, 0);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
