@@ -156,7 +156,8 @@ int main(void) {
     NSString *second = text("apple");
     [words addObject:first];
     [words addObject:second];
-    printf("same text %d count %lu first kept %d contains %d\n", first == second, [words count],
+    // (whether the two are one object is up to the string class, so it is not printed)
+    printf("same text count %lu first kept %d contains %d\n", [words count],
            [words member:second] == first, [words containsObject:text("apple")]);
     [words addObject:text("banana")];
     [words addObject:text("cherry")];
