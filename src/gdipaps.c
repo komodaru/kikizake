@@ -24,7 +24,7 @@ static void run(const char *name, GPOBJ family, const U16 *text, int style, floa
 void entry(void) {
     DWORD token = gp_start();
     GPOBJ gothic = 0, verdana = 0, segoe = 0, typo = 0;
-    static const U16 NAME[] = u"MS Gothic", VERDANA[] = u"Verdana", SEGOE[] = u"Segoe UI", A[] = u"A", O[] = u"o", KA[] = {0x3042, 0}, AI[] = u"Ai", SP[] = u"A i", NL[] = u"i\ni", NONE[] = u"";
+    static const U16 NAME[] = u"MS Gothic", VERDANA[] = u"Verdana", SEGOE[] = u"Segoe UI", A[] = u"A", O[] = u"o", KA[] = {0x3042, 0}, AI[] = u"Ai", SP[] = u"A i", NL[] = u"i\ni", NONE[] = u"", G[] = u"g";
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     say("gdipaps: start"); end_line();
     GdipCreateFontFamilyFromName(NAME, 0, &gothic);
@@ -47,6 +47,9 @@ void entry(void) {
     run("s", segoe, A, 0, 2048, 0, 0, 0, 0);
     run("so", segoe, O, 0, 2048, 0, 0, 0, 0);
     run("s48", segoe, O, 0, 48, 7, 9, 0, 0);
+    run("gg", gothic, G, 0, 256, 0, 0, 0, 0);
+    run("vg", verdana, G, 0, 2048, 0, 0, 0, 0);
+    run("sg", segoe, G, 0, 37.5f, 0, 0, 0, 0);
     run("none", gothic, NONE, 0, 256, 0, 0, 0, 0);
     fmt = typo;
     run("typo", gothic, A, 0, 256, 0, 0, 0, 0);
