@@ -494,3 +494,10 @@ GdipGetDpiY@8
     GdipSetEffectParameters@12
     GdipGetEffectParameters@12
     GdipBitmapApplyEffect@24
+    GdipRecordMetafileStream@28
+    GdipGetImageGraphicsContext@8
+    GdipDeleteGraphics@4
+    GdipDisposeImage@4
+    GdipCreateSolidFill@8
+    GdipDeleteBrush@4
+    GdipFillRectangleI@24

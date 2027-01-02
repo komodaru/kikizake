@@ -400,3 +400,4 @@ GetDpiForSystem@0
 GetDpiForWindow@4
   CreateIconFromResourceEx@28
   CreateIcon@28
+    GetDC@4
