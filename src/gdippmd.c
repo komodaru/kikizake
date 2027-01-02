@@ -6,7 +6,6 @@ IMPORT DWORD WINAPI GdipGraphicsClear(GPOBJ g, DWORD color);
 IMPORT DWORD WINAPI GdipCreatePen1(DWORD color, REAL width, int unit, GPOBJ *made);
 IMPORT DWORD WINAPI GdipSetPenMode(GPOBJ pen, int mode);
 IMPORT DWORD WINAPI GdipGetPenMode(GPOBJ pen, int *mode);
-IMPORT DWORD WINAPI GdipSetPenWidth(GPOBJ pen, DWORD width);
 IMPORT DWORD WINAPI GdipDrawRectangleI(GPOBJ g, GPOBJ pen, int x, int y, int w, int h);
 IMPORT DWORD WINAPI GdipDrawLineI(GPOBJ g, GPOBJ pen, int x1, int y1, int x2, int y2);
 IMPORT DWORD WINAPI GdipDrawEllipseI(GPOBJ g, GPOBJ pen, int x, int y, int w, int h);
@@ -20,12 +19,12 @@ static void picture(const char *name, GPOBJ image) {
     gp_flush();
 }
 void entry(void) {
-    DWORD token = gp_start(), s; int m = 77, k;
+    DWORD token = gp_start(); int m = 77, k;
     GPOBJ image = 0, g = 0, pen = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateBitmapFromScan0(16, 16, 0, ARGB, 0, &image);
     GdipGetImageGraphicsContext(image, &g);
-    GdipCreatePen1(0xffff0000, 0x40a00000 /* 5 */, 2, &pen);
+    GdipCreatePen1(0xffff0000, 0x3f800000 /* 1 */, 2, &pen);
     SetLastError(MARK); say("get "); say_status(GdipGetPenMode(pen, &m)); say(" "); say_dec(m); end_line();
     for (k = -1; k <= 5; k++) { say("set "); say_dec(k); say(" "); say_status(GdipSetPenMode(pen, k)); m = 77; GdipGetPenMode(pen, &m); say(" "); say_dec(m); end_line(); }
     say("null "); say_status(GdipSetPenMode(0, 1)); say(" "); say_status(GdipGetPenMode(0, &m)); say(" "); say_status(GdipGetPenMode(pen, 0)); end_line();
