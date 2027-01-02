@@ -40,6 +40,7 @@ static void show(const char *name, STREAM *s, DWORD status) {
     gp_flush();
 }
 
+int _fltused;
 static unsigned char junk[200];
 static DWORD src[16];
 
