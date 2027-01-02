@@ -1,1 +1,0 @@
-#include "gdipwrec.c"
