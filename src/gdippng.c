@@ -28,6 +28,7 @@ IMPORT long WINAPI CreateStreamOnHGlobal(void *memory, DWORD delete_on_release, 
 IMPORT long WINAPI GetHGlobalFromStream(void *stream, void **memory);
 IMPORT DWORD WINAPI GlobalSize(void *memory);
 IMPORT void *WINAPI GlobalLock(void *memory);
+IMPORT DWORD WINAPI GdipLoadImageFromFile(const WCHAR *file, GPOBJ *image);
 IMPORT DWORD WINAPI GdipSaveImageToStream(GPOBJ image, void *stream, const CLSID *encoder, const void *params);
 
 /* ファイル name の長さと中身の語を書く。無ければ nofile。 */
@@ -131,6 +132,28 @@ void entry(void) {
         end_line();
     }
     GdipDisposeImage(image);
+    {
+        static const WCHAR BMPF[] = {'s', 'a', 'k', 'e', '_', 'p', '.', 'b', 'm', 'p', 0};
+        static const WCHAR PNGF[] = {'s', 'a', 'k', 'e', '_', 'q', '.', 'p', 'n', 'g', 0};
+        GPOBJ from = NULL, loaded = NULL;
+        int f;
+        static const DWORD LOADS[3] = {0x21808, 0x26200a, 0x30803};
+        for (f = 0; f < 3; f++) {
+            from = make(3, 2, LOADS[f]);
+            GdipBitmapSetResolution(from, 0x43960000u, 0x43160000u);
+            GdipSaveImageToFile(from, BMPF, &BMP_ENCODER, NULL);
+            GdipSaveImageToFile(from, PNGF, &PNG_ENCODER, NULL);
+            GdipDisposeImage(from);
+            loaded = NULL;
+            GdipLoadImageFromFile(BMPF, &loaded);
+            save_as("from_bmp", loaded, WIDE, &PNG_ENCODER, NULL);
+            GdipDisposeImage(loaded);
+            loaded = NULL;
+            GdipLoadImageFromFile(PNGF, &loaded);
+            save_as("from_png", loaded, WIDE, &PNG_ENCODER, NULL);
+            GdipDisposeImage(loaded);
+        }
+    }
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
