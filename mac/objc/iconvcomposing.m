@@ -57,20 +57,25 @@ static unsigned hangul(unsigned a, unsigned b) {
 }
 
 static void singles(void *handle) {
+    unsigned refused = 0;
     for (unsigned c = 1; c < 0x110000; c++) {
         if (c >= 0xd800 && c < 0xe000) continue;
         char text[8], out[32]; int length; long result;
         int size = put(text, c);
-        if (changed(handle, text, size, out, &length, &result)) said("one", c, 0, out, length, result);
+        if (!changed(handle, text, size, out, &length, &result)) continue;
+        if (c >= 0x10000 && result == -1 && ERR == 92 && length == 0) { refused++; continue; }
+        said("one", c, 0, out, length, result);
     }
+    printf("supplementary %u\n", refused);
 }
 
 static void pairs(void *handle) {
     unsigned syllables = 0;
-    for (unsigned a = 1; a < 0x30000; a++) {
+    for (unsigned a = 1; a < 0xfffe; a++) {
         if (a >= 0xd800 && a < 0xe000) continue;
         for (unsigned i = 0; i < sizeof seconds / sizeof seconds[0]; i++) {
             unsigned b = seconds[i];
+            if (b >= 0x10000) continue;
             char text[8], out[32], joined[8]; int length; long result;
             int size = put(text, a);
             size += put(text + size, b);
@@ -126,6 +131,71 @@ int main(void) {
     /* 場所が足りないときと、途中で切れた入力 */
     for (word room = 0; room < 8; room++) converted(handle, "ae\xcc\x81" "bc", 6, room);
     for (word length = 0; length <= 6; length++) converted(handle, "ae\xcc\x81" "bc", length, 64);
+    printf("cedilla-acute ");
+    converted(handle, "\x61\xcc\xa7\xcc\x81", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("grave-below-acute ");
+    converted(handle, "\x61\xcc\x96\xcc\x81", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("acute-cedilla ");
+    converted(handle, "\x65\xcc\x81\xcc\xa7", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("ogonek-ring ");
+    converted(handle, "\x41\xcc\xa8\xcc\x8a", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("dot-below-dot-above ");
+    converted(handle, "\x73\xcc\x87\xcc\xa3", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("four-bytes ");
+    converted(handle, "\x61\xf0\x9f\x98\x80", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("only-four-bytes ");
+    converted(handle, "\xf0\x9f\x98\x80\x61", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("cut-four ");
+    converted(handle, "\x61\xf0\x9f", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("cut-three ");
+    converted(handle, "\x61\x62\x63\xe3\x81", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("bad-follow ");
+    converted(handle, "\x61\xc3\x41", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("lone-follow ");
+    converted(handle, "\x61\x80\x62", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("surrogate ");
+    converted(handle, "\x61\xed\xa0\x80", 4, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("overlong-two ");
+    converted(handle, "\x61\xc0\xaf", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("overlong-three ");
+    converted(handle, "\x61\xe0\x80\x80", 4, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("noncharacter ");
+    converted(handle, "\x61\xef\xbf\xbe", 4, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("bad-first ");
+    converted(handle, "\xff\x61\x62", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("composed-then-four ");
+    converted(handle, "\x65\xcc\x81\xf0\x9f\x98\x80", 7, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("two-then-bad ");
+    converted(handle, "\x61\x62\xff", 3, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("five-bytes ");
+    converted(handle, "\x61\xf8\x80\x80\x80\x80", 6, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("beyond ");
+    converted(handle, "\x61\xf4\x90\x80\x80", 5, 64);
+    iconv(handle, 0, 0, 0, 0);
+    printf("nul-mark ");
+    converted(handle, "\x61\x00\xcc\x81", 4, 64);
+    iconv(handle, 0, 0, 0, 0);
+    for (word room = 0; room < 3; room++) converted(handle, "a\xff" "b", 3, room);
+    for (word room = 0; room < 3; room++) converted(handle, "ab\xf0\x9f\x98\x80", 6, room);
     singles(handle);
     pairs(handle);
     printf("close %d\n", iconv_close(handle));
