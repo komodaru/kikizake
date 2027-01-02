@@ -466,3 +466,4 @@ GdipGetDpiY@8
   GdipCreateBitmapFromGdiDib@12
   GdipCloneImage@8
   GdipDisposeImage@4
+  GdipGetImageHeight@8

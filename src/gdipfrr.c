@@ -27,6 +27,7 @@ IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, float *points, int count);
 IMPORT DWORD WINAPI GdipGetPathTypes(GPOBJ path, unsigned char *types, int count);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGdiDib(const void *info, void *data, GPOBJ *image);
 #include "gdipfrr.h"
+IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *value);
 IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *copy);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
@@ -40,7 +41,8 @@ static void pixels(GPOBJ image, int w, int h) {
 
 static void state(GPOBJ image) {
     DWORD f = 0, g = 0;
-    GdipGetImagePixelFormat(image, &f); GdipGetImageFlags(image, &g); say(" "); say_hex(f); say(" "); say_hex(g); pixels(image, 4, 2); end_line(); gp_flush();
+    DWORD w = 0, h = 0;
+    GdipGetImagePixelFormat(image, &f); GdipGetImageFlags(image, &g); GdipGetImageWidth(image, &w); GdipGetImageHeight(image, &h); say(" "); say_hex(f); say(" "); say_hex(g); say(" "); say_dec(w); say(" "); say_dec(h); pixels(image, w, h); end_line(); gp_flush();
 }
 
 static void frames(const char *name, GPOBJ image) {
