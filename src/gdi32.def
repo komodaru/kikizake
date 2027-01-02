@@ -264,3 +264,13 @@ DeleteMetaFile@4
 GetEnhMetaFileBits@12
 GetEnhMetaFileHeader@12
 GetMetaFileBitsEx@12
+  GetPixel@12
+  SetPixel@16
+  GetMapMode@4
+  GetDeviceCaps@8
+  GetClipBox@8
+  GetViewportOrgEx@8
+  GetObjectType@4
+  GetCurrentObject@8
+  GetObjectW@12
+  SelectObject@8

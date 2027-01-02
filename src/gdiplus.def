@@ -450,3 +450,6 @@ GdipGetDpiY@8
   GdipGetClip@8
   GdipSetClipGraphics@12
   GdipSetClipHrgn@12
+  GdipGetDC@8
+  GdipReleaseDC@8
+  GdipGetImageThumbnail@24
