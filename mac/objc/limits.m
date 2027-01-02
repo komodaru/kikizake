@@ -82,7 +82,22 @@ static void vectors(void) {
     printf("writevbad %ld %d\n", writev(99, out, 1), ERR);
     ERR = 0;
     printf("readv0 %ld %d\n", readv(ends[0], in, 0), ERR);
+    ERR = 0;
+    printf("writevorder %ld %d\n", writev(99, out, 0), ERR);
+    ERR = 0;
+    printf("writevreadend %ld %d\n", writev(ends[0], out, 1), ERR);
+    ERR = 0;
+    printf("readvwriteend %ld %d\n", readv(ends[1], in, 2), ERR);
+    ERR = 0;
+    printf("writevvector %ld %d\n", writev(ends[1], (const Vector *)1, 1), ERR);
+    Vector wild[2] = {{a, 1}, {(void *)1, 3}};
+    ERR = 0;
+    printf("writevbase %ld %d\n", writev(ends[1], wild, 2), ERR);
+    Vector huge[2] = {{a, 1}, {a, (word)-1}};
+    ERR = 0;
+    printf("writevhuge %ld %d\n", writev(ends[1], huge, 2), ERR);
     close(ends[1]);
+    printf("drained %ld\n", readv(ends[0], in, 2));
     printf("readvend %ld\n", readv(ends[0], in, 2));
     close(ends[0]);
 }
