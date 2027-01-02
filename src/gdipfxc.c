@@ -24,6 +24,20 @@ static void set(GPOBJ effect, const char *name, float radius, int expand, DWORD 
     BLUR p = {radius, expand};
     status(name, GdipSetEffectParameters(effect, &p, size));
 }
+static DWORD memory[40 * 12];
+static void shaped(GPOBJ effect, int k, int format, int stride, int roi) {
+    GPOBJ image = 0; int x, y; DWORD c = 0, done; BOX box = {5, 1, 9, 9};
+    seed = 1000 + k;
+    GdipCreateBitmapFromScan0(13, 9, stride, format, stride ? (void *)(stride < 0 ? memory + 20 * 8 : memory) : 0, &image);
+    for (y = 0; y < 9; y++) for (x = 0; x < 13; x++) GdipBitmapSetPixel(image, x, y, next() | 0xff000000u);
+    done = GdipBitmapApplyEffect(image, effect, roi ? &box : 0, 0, 0, 0);
+    say("case "); say_dec(k); say(" "); say_status(done); end_line();
+    for (y = 0; y < 9; y++) {
+        for (x = 0; x < 13; x++) { GdipBitmapGetPixel(image, x, y, &c); say_hex(c); say(" "); }
+        end_line(); gp_flush();
+    }
+    GdipDisposeImage(image);
+}
 static void region(GPOBJ effect, int k, int l, int t, int r, int b) {
     GPOBJ image = 0; int x, y; DWORD c = 0, done; BOX box = {l, t, r, b};
     seed = 1000 + k;
@@ -84,6 +98,14 @@ void entry(void) {
     region(effect, 5, 2, 2, 11, 7);
     set(effect, "set", 25.0f, 0, 8);
     region(effect, 6, 2, 2, 11, 7);
+    set(effect, "set", 3.0f, 0, 8);
+    shaped(effect, 7, 0x21808, 0, 1);
+    shaped(effect, 8, 0xe200b, 0, 1);
+    shaped(effect, 9, ARGB, 80, 0);
+    shaped(effect, 10, ARGB, 80, 1);
+    shaped(effect, 11, ARGB, -80, 0);
+    shaped(effect, 12, 0x21808, 80, 0);
+    shaped(effect, 13, 0x22009, 0, 1);
     status("del", GdipDeleteEffect(effect));
     GdiplusShutdown(token);
     gp_flush();
