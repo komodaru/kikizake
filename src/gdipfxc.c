@@ -106,6 +106,19 @@ void entry(void) {
     shaped(effect, 11, ARGB, -80, 0);
     shaped(effect, 12, 0x21808, 80, 0);
     shaped(effect, 13, 0x22009, 0, 1);
+    region(effect, 14, 2, 2, 2, 2);
+    region(effect, 15, 20, 20, 30, 30);
+    region(effect, 16, 9, 7, 3, 1);
+    {
+        int y, x; DWORD c = 0;
+        GPOBJ image = 0;
+        seed = 1017;
+        GdipCreateBitmapFromScan0(3, 30, 20, ARGB, (void *)memory, &image);
+        for (y = 0; y < 30; y++) for (x = 0; x < 3; x++) GdipBitmapSetPixel(image, x, y, next() | 0xff000000u);
+        status("tall", GdipBitmapApplyEffect(image, effect, 0, 0, 0, 0));
+        say("case 17 0"); end_line();
+        for (y = 0; y < 30; y++) { for (x = 0; x < 3; x++) { GdipBitmapGetPixel(image, x, y, &c); say_hex(c); say(" "); } end_line(); gp_flush(); }
+    }
     status("del", GdipDeleteEffect(effect));
     GdiplusShutdown(token);
     gp_flush();
