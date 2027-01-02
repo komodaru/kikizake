@@ -599,3 +599,7 @@ EndUpdateResourceA@8
 EndUpdateResourceW@8
 GetFinalPathNameByHandleW@16
 GetFinalPathNameByHandleA@16
+    CreateFileA@28
+    GetFileSize@8
+    CloseHandle@4
+    DeleteFileA@4
