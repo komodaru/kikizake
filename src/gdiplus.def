@@ -531,3 +531,9 @@ GdipGetDpiY@8
     GdipGetPathPointsI@12
     GdipTransformPath@8
     GdipGetPathWorldBoundsI@16
+    GdipSetImageAttributesRemapTable@20
+    GdipSetImageAttributesGamma@16
+    GdipSetImageAttributesThreshold@16
+    GdipSetImageAttributesNoOp@12
+    GdipSetImageAttributesToIdentity@8
+    GdipResetImageAttributes@8
