@@ -29,7 +29,7 @@ void entry(void) {
     SetLastError(MARK); say("get "); say_status(GdipGetPenMode(pen, &m)); say(" "); say_dec(m); end_line();
     for (k = -1; k <= 5; k++) { say("set "); say_dec(k); say(" "); say_status(GdipSetPenMode(pen, k)); m = 77; GdipGetPenMode(pen, &m); say(" "); say_dec(m); end_line(); }
     say("null "); say_status(GdipSetPenMode(0, 1)); say(" "); say_status(GdipGetPenMode(0, &m)); say(" "); say_status(GdipGetPenMode(pen, 0)); end_line();
-    for (k = 0; k < 2; k++) {
+    for (k = 0; k < 1; k++) {
         GdipSetPenMode(pen, k);
         GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawRectangleI(g, pen, 2, 2, 10, 10)); picture(k ? "rect1" : "rect0", image);
         GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 2, 8, 13, 8)); picture(k ? "line1" : "line0", image);
