@@ -9,6 +9,8 @@ __attribute__((objc_root_class))
 }
 + (instancetype)alloc;
 - (instancetype)init;
+- (void)release;
+- (void)dealloc;
 - (id)performSelector:(SEL)selector;
 - (id)performSelector:(SEL)selector withObject:(id)one;
 - (id)performSelector:(SEL)selector withObject:(id)one withObject:(id)two;
@@ -61,6 +63,20 @@ int fflush(void *);
 }
 @end
 
+@interface NSApplication : NSObject
++ (instancetype)sharedApplication;
+- (void)setServicesProvider:(id)provider;
+- (id)servicesProvider;
+@end
+@interface Provider : NSObject
+@end
+@implementation Provider
+- (void)dealloc {
+    say("provider dealloc\n");
+    [super dealloc];
+}
+@end
+
 int main(void) {
     [[NSAutoreleasePool alloc] init];
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"m"];
@@ -87,6 +103,12 @@ int main(void) {
     [a setTag:-3];
     [menu _setMenuName:@"NSAppleMenu"];
     say("named %d %ld\n", [menu title] != 0, [menu indexOfItemWithTag:5]);
+    NSApplication *app = [NSApplication sharedApplication];
+    Provider *provider = [[Provider alloc] init];
+    [app setServicesProvider:provider];
+    say("provider %d\n", [app servicesProvider] == provider);
+    [provider release];
+    say("provider released\n");
     Target *target = [[Target alloc] init];
     say("perform %d\n", [target performSelector:@selector(nothing)] == target);
     say("perform %d\n", [target performSelector:@selector(one:) withObject:target] == target);
