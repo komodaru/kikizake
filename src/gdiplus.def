@@ -474,3 +474,10 @@ GdipGetDpiY@8
   GdipGetPathPoints@12
   GdipGetPathTypes@12
   GdipCreateFontFamilyFromName@12
+  GdipGetImageGraphicsContext@8
+  GdipGraphicsClear@8
+  GdipCreatePen1@16
+  GdipSetPenMode@8
+  GdipGetPenMode@8
+  GdipDrawLineI@24
+  GdipDrawEllipseI@24
