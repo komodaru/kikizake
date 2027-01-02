@@ -11,7 +11,11 @@ IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *v);
 IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *v);
 IMPORT DWORD WINAPI GdipGetImageRawFormat(GPOBJ image, DWORD *guid);
 IMPORT DWORD WINAPI GdipBitmapGetPixel(GPOBJ image, int x, int y, DWORD *color);
+IMPORT DWORD WINAPI GdipGetImageHorizontalResolution(GPOBJ image, DWORD *value);
+typedef long (__stdcall *SEEKTO)(void *, DWORD, long, DWORD, DWORD *);
+typedef DWORD (__stdcall *REF)(void *);
 typedef struct { int w, h, bpp, seed, alpha; } SPEC;
+static DWORD refs(void *stream) { void ***v = (void ***)stream; ((REF)(*v)[1])(stream); return ((REF)(*v)[2])(stream); }
 static unsigned char file[8192];
 static int put16(int at, int v) { file[at] = v; file[at + 1] = v >> 8; return at + 2; }
 static int put32(int at, DWORD v) { put16(at, v & 0xffff); put16(at + 2, v >> 16); return at + 4; }
@@ -49,11 +53,19 @@ static void run(const char *name, const SPEC *specs, int n) {
     CreateStreamOnHGlobal(memory, 1, &stream);
     s = GdipCreateBitmapFromStream(stream, &image);
     say(name); say(" load "); say_dec(s); end_line();
+    {
+        DWORD pos[2] = {0, 0}, res = 0;
+        ((SEEKTO)(*(void ***)stream)[5])(stream, 0, 0, 1, pos);
+        say(name); say(" refs "); say_dec(refs(stream)); say(" pos "); say_dec(pos[0]); say(" len "); say_dec((DWORD)at);
+        if (s == 0) { GdipGetImageHorizontalResolution(image, &res); say(" dpi "); say_hex(res); }
+        end_line();
+    }
     if (s != 0) return;
     GdipGetImageWidth(image, &w); GdipGetImageHeight(image, &h); GdipGetImagePixelFormat(image, &format); GdipGetImageFlags(image, &flags); GdipGetImageRawFormat(image, guid);
     say(name); say(" "); say_dec(w); say("x"); say_dec(h); say(" "); say_hex(format); say(" "); say_hex(flags); say(" "); say_hex(guid[0]); end_line();
     for (y = 0; y < (int)h; y++) { for (x = 0; x < (int)w; x++) { v = 0; GdipBitmapGetPixel(image, x, y, &v); say_hex(v); say(" "); } end_line(); }
     GdipDisposeImage(image);
+    say(name); say(" after "); say_dec(refs(stream)); end_line();
 }
 void entry(void) {
     __UINTPTR_TYPE__ token = gp_start();
