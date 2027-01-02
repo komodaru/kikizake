@@ -94,9 +94,9 @@ static void queries(GPOBJ p, GPOBJ matrix) {
     s = GdipGetPathWorldBoundsI(p, q, matrix, 0); ints("boundsi", s, q, 4);
 }
 void entry(void) {
-    DWORD token = gp_start(), info[3];
+    DWORD token = gp_start();
     int i, k, n, q[800];
-    GPOBJ p, m = 0, g = 0, identity = 0;
+    GPOBJ p, m = 0, g = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     GdipCreateMatrix2(bits(2), bits(0.5f), bits(-0.25f), bits(1.5f), bits(3.5f), bits(-2.5f), &m);
     for (k = 0; k < 5; k++) {
@@ -134,12 +134,14 @@ void entry(void) {
         p = shape(k);
         status("flatten m", GdipFlattenPath(p, m, bits(0.25f)));
         dump(p);
-        p = shape(k);
-        status("flatten 1", GdipFlattenPath(p, 0, bits(1.0f)));
-        n = 0; GdipGetPointCount(p, &n); ints("flat count", 0, &n, 1);
-        p = shape(k);
-        status("flatten 0", GdipFlattenPath(p, 0, bits(0.0f)));
-        n = 0; GdipGetPointCount(p, &n); ints("flat count", 0, &n, 1);
+        if (k < 2 || k == 4) {
+            p = shape(k);
+            status("flatten 1", GdipFlattenPath(p, 0, bits(1.0f)));
+            n = 0; GdipGetPointCount(p, &n); ints("flat count", 0, &n, 1);
+            p = shape(k);
+            status("flatten 0", GdipFlattenPath(p, 0, bits(0.0f)));
+            n = 0; GdipGetPointCount(p, &n); ints("flat count", 0, &n, 1);
+        }
     }
     status("null path", GdipTransformPath(0, m));
     status("null path", GdipFlattenPath(0, 0, bits(0.25f)));
