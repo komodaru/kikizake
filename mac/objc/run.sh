@@ -22,6 +22,8 @@ for source in "$here"/*.m; do
   esac
   # (AppKit does not re-export the functions of CoreGraphics a program that covers a screen calls)
   case "$name" in *screen*) frameworks+=(-framework CoreGraphics) ;; esac
+  # (the constants of types and code signing live in frameworks AppKit does not re-export)
+  case "$name" in *cfconstants*) frameworks+=(-framework CoreServices -framework Security) ;; esac
   program="objc-exe/$name"
   nib="objc-exe/$name.nib"
   if [ -f "$here/$name.plist" ]; then
