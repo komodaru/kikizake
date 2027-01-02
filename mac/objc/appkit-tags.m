@@ -9,6 +9,10 @@ __attribute__((objc_root_class))
 }
 + (instancetype)alloc;
 - (instancetype)init;
+- (id)performSelector:(SEL)selector;
+- (id)performSelector:(SEL)selector withObject:(id)one;
+- (id)performSelector:(SEL)selector withObject:(id)one withObject:(id)two;
++ (id)performSelector:(SEL)selector withObject:(id)one;
 @end
 @interface NSAutoreleasePool : NSObject
 @end
@@ -28,6 +32,31 @@ __attribute__((objc_root_class))
 int printf(const char *, ...);
 int fflush(void *);
 #define say(...) (printf(__VA_ARGS__), fflush(0))
+
+@interface Target : NSObject
+- (id)nothing;
+- (id)one:(id)a;
+- (id)two:(id)a and:(id)b;
++ (id)named:(id)a;
+@end
+@implementation Target
+- (id)nothing {
+    say("nothing\n");
+    return self;
+}
+- (id)one:(id)a {
+    say("one %d\n", a != 0);
+    return a;
+}
+- (id)two:(id)a and:(id)b {
+    say("two %d %d\n", a != 0, b != 0);
+    return b;
+}
++ (id)named:(id)a {
+    say("class %d\n", a != 0);
+    return a;
+}
+@end
 
 int main(void) {
     [[NSAutoreleasePool alloc] init];
@@ -53,6 +82,11 @@ int main(void) {
     [inner setTag:7];
     say("below %d %ld\n", [menu itemWithTag:7] == 0, [menu indexOfItemWithTag:7]);
     [a setTag:-3];
+    Target *target = [[Target alloc] init];
+    say("perform %d\n", [target performSelector:@selector(nothing)] == target);
+    say("perform %d\n", [target performSelector:@selector(one:) withObject:target] == target);
+    say("perform %d\n", [target performSelector:@selector(two:and:) withObject:0 withObject:target] == target);
+    say("perform %d\n", [Target performSelector:@selector(named:) withObject:target] == target);
     say("negative %ld %d %ld\n", [a tag], [menu itemWithTag:-3] == a, [menu indexOfItemWithTag:99]);
     return 0;
 }
