@@ -50,6 +50,8 @@ __attribute__((objc_root_class))
 @end
 
 int printf(const char *, ...);
+extern void *__stdoutp;
+int setvbuf(void *stream, char *buffer, int mode, unsigned long size);
 void *objc_autoreleasePoolPush(void);
 void objc_autoreleasePoolPop(void *pool);
 
@@ -115,6 +117,8 @@ static void listed(const char *name, NSSet *set) {
 }
 
 int main(void) {
+    // Unbuffered, so that what was printed is kept if a step ends the process.
+    setvbuf(__stdoutp, 0, 2, 0);
     void *pool = objc_autoreleasePoolPush();
     NSMutableSet *words = [NSMutableSet set];
     printf("empty %lu any %d contains %d\n", [words count], [words anyObject] == 0, [words containsObject:text("a")]);
