@@ -50,8 +50,6 @@ __attribute__((objc_root_class))
 @end
 
 int printf(const char *, ...);
-extern void *__stdoutp;
-int setvbuf(void *stream, char *buffer, int mode, unsigned long size);
 void *objc_autoreleasePoolPush(void);
 void objc_autoreleasePoolPop(void *pool);
 
@@ -128,6 +126,10 @@ static NSString *text(const char *bytes) {
 
 // The order a set hands its objects back is not documented, so what is printed is which of these it holds, and
 // that -allObjects and the enumeration hand back as many as -count says, each of them held.
+// Counted by the blocks: how many the enumeration handed back that the set holds, and how many it visited.
+static NSUInteger held;
+static int visited;
+
 static void listed(const char *name, NSSet *set) {
     static const char *const known[] = {"apple", "banana", "cherry", "date", "elderberry", "x", "y"};
     NSArray *all = [set allObjects];
@@ -137,7 +139,7 @@ static void listed(const char *name, NSSet *set) {
             printf(" %s", known[at]);
         }
     }
-    __block NSUInteger held = 0;
+    held = 0;
     [set enumerateObjectsUsingBlock:^(id object, BOOL *stop) {
         if ([set member:object] == object) {
             held++;
@@ -147,8 +149,6 @@ static void listed(const char *name, NSSet *set) {
 }
 
 int main(void) {
-    // Unbuffered, so that what was printed is kept if a step ends the process.
-    setvbuf(__stdoutp, 0, 2, 0);
     void *pool = objc_autoreleasePoolPush();
     NSMutableSet *words = [NSMutableSet set];
     printf("empty %lu any %d contains %d\n", [words count], [words anyObject] == 0, [words containsObject:text("a")]);
@@ -163,7 +163,6 @@ int main(void) {
     [words addObject:text("date")];
     [words addObject:text("elderberry")];
     listed("words", words);
-    __block int visited = 0;
     [words enumerateObjectsUsingBlock:^(id object, BOOL *stop) {
         visited++;
         *stop = visited == 2;
