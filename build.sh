@@ -14,6 +14,6 @@ for c in src/gdip*.c; do n=$(basename "$c" .c); case "$n" in *64) continue;; esa
  clang --target=i686-pc-windows-msvc -march=i686 -mno-sse -Os -ffreestanding -fno-builtin -fno-stack-protector -mno-stack-arg-probe -c "$c" -o "$1/$n.obj"
  res=
  if [ -f "src/$n.rc" ]; then rc=$(command -v llvm-rc || echo /usr/lib/llvm-18/bin/llvm-rc); out=$(cd "$1" && pwd); (cd src && "$rc" -FO "$out/$n.res" "$n.rc"); res="$1/$n.res"; fi
- extra=; case "$n" in gdipfx*) extra="-manifest:embed -manifestdependency:type='win32'\ name='Microsoft.Windows.GdiPlus'\ version='1.1.0.0'\ processorArchitecture='*'\ publicKeyToken='6595b64144ccf1df'\ language='*'";; esac
- eval lld-link $extra -nologo -machine:x86 -subsystem:console -entry:entry -nodefaultlib -fixed:no -dynamicbase -Brepro -SAFESEH:NO "-out:$1/$n.exe" "$1/$n.obj" $res $libs
+ extra=(); case "$n" in gdipfx*) extra=(-manifest:embed "-manifestdependency:type='win32' name='Microsoft.Windows.GdiPlus' version='1.1.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'");; esac
+  lld-link "${extra[@]}" -nologo -machine:x86 -subsystem:console -entry:entry -nodefaultlib -fixed:no -dynamicbase -Brepro -SAFESEH:NO "-out:$1/$n.exe" "$1/$n.obj" $res $libs
 done
