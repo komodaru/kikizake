@@ -274,3 +274,6 @@ GetMetaFileBitsEx@12
   GetCurrentObject@8
   GetObjectW@12
   SelectObject@8
+    SetMapMode@8
+    SetWindowExtEx@16
+    SetViewportExtEx@16

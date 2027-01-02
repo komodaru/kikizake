@@ -27,6 +27,10 @@ IMPORT DWORD WINAPI GdipCreateMatrix(GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetMatrixElements(GPOBJ matrix, DWORD *out);
 IMPORT DWORD WINAPI GdipSetRenderingOrigin(GPOBJ g, int x, int y);
 IMPORT DWORD WINAPI GdipGetRenderingOrigin(GPOBJ g, int *x, int *y);
+IMPORT int WINAPI SetMapMode(void *dc, int mode);
+IMPORT int WINAPI SetWindowExtEx(void *dc, int x, int y, void *old);
+IMPORT int WINAPI SetViewportExtEx(void *dc, int x, int y, void *old);
+IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, REAL sx, REAL sy, int order);
 static DWORD hash;
 static void picture(DWORD *px) {
     static const char digits[] = "0123456789abcdef";
@@ -37,46 +41,47 @@ static void picture(DWORD *px) {
     }
 }
 static void ints(const char *name, int *v, int n) { int i; say(name); for (i = 0; i < n; i++) { say(" "); say_dec((DWORD)v[i]); } end_line(); }
+static void *surface(void **bits, DWORD *info) {
+    int i; void *dc = CreateCompatibleDC(0), *bitmap = CreateDIBSection(0, info, 0, bits, 0, 0);
+    SelectObject(dc, bitmap);
+    for (i = 0; i < 32 * 24; i++) ((DWORD *)*bits)[i] = 0x00202020;
+    return dc;
+}
+static void report(GPOBJ g) {
+    int rect[4], ox, oy;
+    GdipGetVisibleClipBoundsI(g, rect); ints("visible", rect, 4);
+    GdipGetRenderingOrigin(g, &ox, &oy); rect[0] = ox; rect[1] = oy; ints("origin", rect, 2);
+}
 void entry(void) {
-    DWORD token = gp_start(), info[11], state;
-    void *bits, *bitmap, *dc;
-    int i, k, draw, rect[4], pts[4], yes, ox, oy;
-    DWORD el[6];
+    DWORD token = gp_start(), info[11];
+    void *bits, *dc;
+    int i, k;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     for (i = 0; i < 11; i++) info[i] = 0;
     info[0] = 40; info[1] = 32; info[2] = (DWORD)-24; info[3] = 1 | 32 << 16;
-    for (draw = 0; draw < 3; draw++) for (k = 0; k < 3; k++) {
-        GPOBJ g = 0, brush = 0, m = 0;
-        int a[2] = {0, 0}, b[2] = {8, 0};
-        dc = CreateCompatibleDC(0);
-        bitmap = CreateDIBSection(0, info, 0, &bits, 0, 0);
-        SelectObject(dc, bitmap);
-        for (i = 0; i < 32 * 24; i++) ((DWORD *)bits)[i] = 0x00202020;
-        if (k == 1) SetViewportOrgEx(dc, 5, 3, 0);
-        if (k == 2) SetViewportOrgEx(dc, 5, 3, 0);
+    for (k = 0; k < 11; k++) {
+        GPOBJ g = 0, brush = 0, pen = 0;
+        dc = surface(&bits, info);
+        if (k >= 1 && k <= 4) SetViewportOrgEx(dc, 5, 3, 0);
+        if (k == 5) { SetViewportOrgEx(dc, 7, 1, 0); SetWindowOrgEx(dc, 2, -3, 0); }
+        if (k == 6) { SetViewportOrgEx(dc, 5, 3, 0); }
+        if (k == 7) { SetMapMode(dc, 8); SetWindowExtEx(dc, 1, 1, 0); SetViewportExtEx(dc, 2, 2, 0); }
+        if (k == 9) { SetMapMode(dc, 8); }
+        if (k == 10) { SetMapMode(dc, 8); SetWindowExtEx(dc, 1, 1, 0); SetViewportExtEx(dc, 2, 2, 0); SetViewportOrgEx(dc, 5, 3, 0); }
         GdipCreateFromHDC(dc, &g);
-        if (k == 2) SetViewportOrgEx(dc, 0, 0, 0);
-        if (k == 0) GdipTranslateWorldTransform(g, 0x40a00000, 0x40400000, 0);
-        if (draw == 0) GdipCreateHatchBrush(3, 0xffff0000u, 0xff00ff00u, &brush);
-        else if (draw == 1) GdipCreateLineBrushI(a, b, 0xff000000u, 0xffffffffu, 0, &brush);
-        else GdipCreateSolidFill(0xff408040, &brush);
-        if (draw == 2) { GdipBeginContainer2(g, &state); GdipSetClipRectI(g, 1, 1, 7, 5, 0); }
-        GdipFillRectangleI(g, brush, 0, 0, 16, 12);
-        say("case "); say_dec((DWORD)draw); say(" "); say_dec((DWORD)k); end_line();
-        GdipGetVisibleClipBoundsI(g, rect); ints("visible", rect, 4);
-        GdipGetClipBoundsI(g, rect); ints("clip", rect, 4);
-        pts[0] = 1; pts[1] = 1; pts[2] = 0; pts[3] = 0;
-        GdipTransformPointsI(g, 2, 0, pts, 2); ints("device", pts, 4);
-        pts[0] = 1; pts[1] = 1; pts[2] = 0; pts[3] = 0;
-        GdipTransformPointsI(g, 1, 0, pts, 2); ints("page", pts, 4);
-        GdipIsVisiblePointI(g, 29, 22, &yes); ints("seen", &yes, 1);
-        GdipIsVisiblePointI(g, -2, -1, &yes); ints("seen", &yes, 1);
-        GdipGetRenderingOrigin(g, &ox, &oy); rect[0] = ox; rect[1] = oy; ints("origin", rect, 2);
-        GdipCreateMatrix(&m); GdipGetWorldTransform(g, m); GdipGetMatrixElements(m, el);
-        GdipResetWorldTransform(g);
-        GdipGetVisibleClipBoundsI(g, rect); ints("reset", rect, 4);
-        say("world"); for (i = 0; i < 6; i++) { say(" "); say_hex(el[i]); } end_line();
-        if (draw == 2) GdipEndContainer(g, state);
+        if (k == 8) { SetMapMode(dc, 8); SetWindowExtEx(dc, 1, 1, 0); SetViewportExtEx(dc, 2, 2, 0); }
+        say("case "); say_dec((DWORD)k); end_line();
+        report(g);
+        if (k == 2) GdipSetRenderingOrigin(g, 0, 0);
+        if (k == 3) GdipSetRenderingOrigin(g, 2, 1);
+        if (k == 4) GdipSetRenderingOrigin(g, 5, 3);
+        if (k == 0) GdipSetRenderingOrigin(g, 0, 0);
+        if (k == 6) GdipScaleWorldTransform(g, 0x40000000, 0x40000000, 0);
+        GdipCreateHatchBrush(3, 0xffff0000u, 0xff00ff00u, &brush);
+        GdipFillRectangleI(g, brush, 1, 1, 12, 9);
+        GdipCreatePen1(0xffffffffu, 0x3f800000, 2, &pen);
+        GdipDrawLineI(g, pen, 0, 11, 14, 14);
+        report(g);
         GdipDeleteGraphics(g);
         picture((DWORD *)bits);
     }

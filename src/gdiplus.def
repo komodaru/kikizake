@@ -517,3 +517,4 @@ GdipGetDpiY@8
     GdipGetMatrixElements@8
     GdipSetRenderingOrigin@12
     GdipGetRenderingOrigin@12
+    GdipScaleWorldTransform@16
