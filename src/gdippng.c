@@ -23,6 +23,12 @@ IMPORT BOOL WINAPI DeleteFileA(const char *name);
 static const CLSID PNG_ENCODER = {0x557cf406, 0x1a04, 0x11d3, {0x9a, 0x73, 0x00, 0x00, 0xf8, 0x1e, 0xf3, 0x2e}};
 static const WCHAR WIDE[] = {'s', 'a', 'k', 'e', '_', 'p', 'n', 'g', '.', 'p', 'n', 'g', 0};
 #define NARROW "sake_png.png"
+static const CLSID BMP_ENCODER = {0x557cf400, 0x1a04, 0x11d3, {0x9a, 0x73, 0x00, 0x00, 0xf8, 0x1e, 0xf3, 0x2e}};
+IMPORT long WINAPI CreateStreamOnHGlobal(void *memory, DWORD delete_on_release, void **stream);
+IMPORT long WINAPI GetHGlobalFromStream(void *stream, void **memory);
+IMPORT DWORD WINAPI GlobalSize(void *memory);
+IMPORT void *WINAPI GlobalLock(void *memory);
+IMPORT DWORD WINAPI GdipSaveImageToStream(GPOBJ image, void *stream, const CLSID *encoder, const void *params);
 
 /* ファイル name の長さと中身の語を書く。無ければ nofile。 */
 static void dump(const char *path) {
@@ -102,6 +108,29 @@ void entry(void) {
     image = NULL;
     GdipCreateBitmapFromScan0(40, 30, 0, 0x26200a, NULL, &image);
     once("blank", image);
+    image = make(3, 2, 0x26200a);
+    save_as("bmp_after_png", image, WIDE, &BMP_ENCODER, NULL);
+    save_as("bmp_again", image, WIDE, &BMP_ENCODER, NULL);
+    save_as("png_after_bmp", image, WIDE, &PNG_ENCODER, NULL);
+    {
+        void *stream = NULL, *memory = NULL;
+        DWORD size, k;
+        const DWORD *words;
+        CreateStreamOnHGlobal(NULL, 1, &stream);
+        SetLastError(MARK);
+        say("stream ");
+        say_status(GdipSaveImageToStream(image, stream, &PNG_ENCODER, NULL));
+        GetHGlobalFromStream(stream, &memory);
+        size = GlobalSize(memory);
+        words = (const DWORD *)GlobalLock(memory);
+        say(" ");
+        say_dec(size);
+        for (k = 0; k < (size + 3) / 4 && k < 64; k++) {
+            say_words(&words[k], 1);
+        }
+        end_line();
+    }
+    GdipDisposeImage(image);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
