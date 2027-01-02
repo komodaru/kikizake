@@ -429,3 +429,4 @@ GdipGetDpiY@8
   GdipGetPenDashOffset@8
   GdipCloneBitmapArea@28
   GdipGetImageRawFormat@8
+  GdipSaveImageToStream@16
