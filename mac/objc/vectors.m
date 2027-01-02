@@ -1,6 +1,11 @@
 // `readv`・`writev`。
 typedef unsigned long word;
 typedef struct { void *base; word length; } Vector;
+extern long write(int, const void *, word);
+extern long read(int, void *, word);
+extern int open(const char *, int, ...);
+extern int unlink(const char *);
+extern long lseek(int, long, int);
 extern int printf(const char *, ...);
 extern int *__error(void);
 extern int pipe(int *);
@@ -48,7 +53,39 @@ static void vectors(void) {
     close(ends[0]);
 }
 
+static void faults(void) {
+    int ends[2];
+    char a[] = "abcdef", x[2], rest[8];
+    pipe(ends);
+    write(ends[1], a, 4);
+    Vector wild[2] = {{x, 2}, {(void *)1, 4}};
+    ERR = 0;
+    printf("readvbase %ld %d\n", readv(ends[0], wild, 2), ERR);
+    write(ends[1], "z", 1);
+    long left = read(ends[0], rest, 8);
+    printf("readvleft %ld %.*s\n", left, (int)left, rest);
+    ERR = 0;
+    printf("badboth %ld %d\n", writev(99, (const Vector *)1, 1), ERR);
+    close(ends[0]);
+    close(ends[1]);
+    const char *path = "/private/tmp/sake-vectors";
+    unlink(path);
+    int fd = open(path, 0x602, 0644);
+    Vector bad[2] = {{a, 3}, {(void *)1, 3}};
+    ERR = 0;
+    printf("filewritev %ld %d\n", writev(fd, bad, 2), ERR);
+    printf("filesize %ld %ld\n", lseek(fd, 0, 1), lseek(fd, 0, 2));
+    write(fd, a, 6);
+    lseek(fd, 0, 0);
+    ERR = 0;
+    printf("filereadv %ld %d\n", readv(fd, wild, 2), ERR);
+    printf("fileat %ld %.2s\n", lseek(fd, 0, 1), x);
+    close(fd);
+    unlink(path);
+}
+
 int main(void) {
     vectors();
+    faults();
     return 0;
 }
