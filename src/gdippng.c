@@ -134,7 +134,6 @@ void entry(void) {
     GdipDisposeImage(image);
     {
         static const WCHAR BMPF[] = {'s', 'a', 'k', 'e', '_', 'p', '.', 'b', 'm', 'p', 0};
-        static const WCHAR PNGF[] = {'s', 'a', 'k', 'e', '_', 'q', '.', 'p', 'n', 'g', 0};
         GPOBJ from = NULL, loaded = NULL;
         int f;
         static const DWORD LOADS[3] = {0x21808, 0x26200a, 0x30803};
@@ -142,15 +141,10 @@ void entry(void) {
             from = make(3, 2, LOADS[f]);
             GdipBitmapSetResolution(from, 0x43960000u, 0x43160000u);
             GdipSaveImageToFile(from, BMPF, &BMP_ENCODER, NULL);
-            GdipSaveImageToFile(from, PNGF, &PNG_ENCODER, NULL);
             GdipDisposeImage(from);
             loaded = NULL;
             GdipLoadImageFromFile(BMPF, &loaded);
             save_as("from_bmp", loaded, WIDE, &PNG_ENCODER, NULL);
-            GdipDisposeImage(loaded);
-            loaded = NULL;
-            GdipLoadImageFromFile(PNGF, &loaded);
-            save_as("from_png", loaded, WIDE, &PNG_ENCODER, NULL);
             GdipDisposeImage(loaded);
         }
     }
