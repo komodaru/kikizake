@@ -32,7 +32,7 @@ void entry(void) {
     GPOBJ pen = 0, arrow = 0, got = (GPOBJ)0x1234;
 #ifndef _WIN64
     GPOBJ image = 0, g = 0;
-    static const float widths[5] = {1.0f, 1.5f, 2.0f, 3.0f, 5.0f};
+    static const float widths[6] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 7.0f};
     int k;
 #endif
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -49,7 +49,7 @@ void entry(void) {
     say("plain "); say_status(GdipSetPenEndCap(pen, 0)); got = (GPOBJ)0x1234; say(" "); say_status(GdipGetPenCustomEndCap(pen, &got)); say(" "); say_hex((DWORD)(__SIZE_TYPE__)got); end_line();
     GdipSetPenCustomEndCap(pen, arrow);
 #ifndef _WIN64
-    for (k = 0; k < 5; k++) {
+    for (k = 0; k < 6; k++) {
         GdipDeletePen(pen);
         GdipCreatePen1(0xffff0000, widths[k], 2, &pen);
         GdipSetPenCustomEndCap(pen, arrow);
