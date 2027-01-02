@@ -3,6 +3,7 @@
 #include "gdipbmp.h"
 int _fltused;
 IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *g);
+IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
 IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ g);
 IMPORT DWORD WINAPI GdipIsVisiblePoint(GPOBJ g, float x, float y, int *out);
 IMPORT DWORD WINAPI GdipIsVisiblePointI(GPOBJ g, int x, int y, int *out);
@@ -59,7 +60,7 @@ void entry(void) {
     GdipSetClipRect(g, 2, 3, 10, 9, 0); points("clip", g);
     GdipTranslateWorldTransform(g, 5, 1, 0); points("moved", g);
     GdipRotateWorldTransform(g, 45, 0); points("turned", g);
-    GdipSetClipRect(g, 0, 0, 0, 0, 0); points("empty", g);
+    GdipResetWorldTransform(g); GdipSetClipRect(g, 0, 0, 0, 0, 0); points("empty", g);
     SetLastError(MARK);
     say_status(GdipIsVisiblePoint(0, 1, 1, &v)); say_status(GdipIsVisiblePoint(g, 1, 1, 0)); say_status(GdipIsVisibleRect(0, 1, 1, 1, 1, &v)); say_status(GdipIsVisibleRect(g, 1, 1, 1, 1, 0));
     say_status(GdipGetNearestColor(0, &c)); say_status(GdipGetNearestColor(g, 0)); say_status(GdipResetPageTransform(0)); say_dec(v); end_line();
