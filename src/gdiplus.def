@@ -504,3 +504,16 @@ GdipGetDpiY@8
     GdipWidenPath@16
     GdipFlattenPath@12
     GdipGetVisibleClipBoundsI@8
+    GdipCreateHatchBrush@16
+    GdipCreateLineBrushI@28
+    GdipTranslateWorldTransform@16
+    GdipSetClipRectI@24
+    GdipGetClipBoundsI@8
+    GdipBeginContainer2@8
+    GdipEndContainer@8
+    GdipResetWorldTransform@4
+    GdipGetWorldTransform@8
+    GdipCreateMatrix@4
+    GdipGetMatrixElements@8
+    GdipSetRenderingOrigin@12
+    GdipGetRenderingOrigin@12
