@@ -118,6 +118,17 @@ int main(void) {
     read(defaults, "sakeYes");
     [defaults setObject:0 forKey:text("sakeFlag")];
     read(defaults, "sakeFlag");
+    static const char *const texts[] = {"1", "0", "2", "-1", "01", " 1", "1 ", "yes", "Yes", "TRUE", "True", "y", "Y",
+                                        "t", "T", "n", "NO", "false", "YES ", " YES", "yesterday", "on", "42", "+5",
+                                        " 42", "42 ", "42abc", "0x10", "1e3", "-0", ".5", "+.5", "1.", "nan", "inf",
+                                        "Infinity", "0x1p3", "9223372036854775807", "9223372036854775808",
+                                        "-9223372036854775809", "", "\t8", "\n8", "1,5", "1.0", "- 1", "--1"};
+    for (int at = 0; at < 47; at++) {
+        NSString *name = text("sakeText");
+        [defaults setObject:text(texts[at]) forKey:name];
+        printf("text %d [%s] bool %d integer %ld float %.9g double %.17g\n", at, texts[at], [defaults boolForKey:name],
+               [defaults integerForKey:name], [defaults floatForKey:name], [defaults doubleForKey:name]);
+    }
     printf("synchronize %d\n", [defaults synchronize]);
     for (int at = 0; at < 14; at++) {
         [defaults removeObjectForKey:text(keys[at])];
