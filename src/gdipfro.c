@@ -27,6 +27,7 @@ IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, float *points, int count);
 IMPORT DWORD WINAPI GdipGetPathTypes(GPOBJ path, unsigned char *types, int count);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGdiDib(const void *info, void *data, GPOBJ *image);
 #include "gifn.h"
+#include "nong.h"
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *copy);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
 static const DWORD TIME[4] = {0x6aedbd6d, 0x418a3fb5, 0x457fa683, 0x72c89d22};
@@ -62,19 +63,25 @@ static void frames(const char *name, GPOBJ image) {
 }
 
 
-static void run(const char *name, const unsigned char *data, DWORD size) {
-    void *block = GlobalAlloc(2, size), *stream = 0; unsigned char *to = GlobalLock(block); DWORD i; GPOBJ image = 0, copy = 0;
-    static unsigned char buffer[64]; DWORD s;
+
+static GPOBJ load(const unsigned char *data, DWORD size) {
+    void *block = GlobalAlloc(2, size), *stream = 0; unsigned char *to = GlobalLock(block); DWORD i; GPOBJ image = 0;
     for (i = 0; i < size; i++) to[i] = data[i];
-    GlobalUnlock(block); CreateStreamOnHGlobal(block, 1, &stream);
-    say(name); say(" load "); say_status(GdipLoadImageFromStream(stream, &image)); end_line();
-    frames(name, image); say("f0"); state(image);
-    for (i = 1; i < 3; i++) { say("select "); say_status(GdipImageSelectActiveFrame(image, TIME, i)); state(image); }
-    say("clone "); say_status(GdipCloneImage(image, &copy)); state(copy);
-    say("size "); say_status(GdipGetPropertyItem(image, 0x5100, 15, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 64, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x9999, 64, buffer)); end_line();
-    GdipDisposeImage(copy); GdipDisposeImage(image); gp_flush();
+    GlobalUnlock(block); CreateStreamOnHGlobal(block, 1, &stream); GdipLoadImageFromStream(stream, &image); return image;
 }
-#define RUN(n) run(#n, G_##n, sizeof G_##n);
+static void still(const char *name, GPOBJ image) {
+    DWORD n = 77, ids[8] = {0}, count = 77;
+    frames(name, image);
+    SetLastError(MARK); say("select "); say_status(GdipImageSelectActiveFrame(image, PAGE, 0)); say(" "); say_status(GdipImageSelectActiveFrame(image, PAGE, 1)); say(" "); say_status(GdipImageSelectActiveFrame(image, TIME, 0)); end_line(); gp_flush();
+}
+static void nulls(GPOBJ image) {
+    DWORD n = 77, ids[16] = {0}, list[32] = {0}, count = 77, buffer[16];
+    SetLastError(MARK); say("nd "); say_status(GdipImageGetFrameDimensionsCount(0, &n)); say(" "); say_status(GdipImageGetFrameDimensionsCount(image, 0));
+    say(" "); say_status(GdipImageGetFrameDimensionsList(0, ids, 1)); say(" "); say_status(GdipImageGetFrameDimensionsList(image, 0, 1)); say(" "); say_status(GdipImageGetFrameDimensionsList(image, ids, 0)); say(" "); say_status(GdipImageGetFrameDimensionsList(image, ids, 2)); say_words(ids, 8); end_line(); gp_flush();
+    SetLastError(MARK); say("np "); say_status(GdipGetPropertyCount(0, &n)); say(" "); say_status(GdipGetPropertyCount(image, 0));
+    say(" "); say_status(GdipGetPropertyIdList(0, 4, list)); say(" "); say_status(GdipGetPropertyIdList(image, 4, 0)); say(" "); say_status(GdipGetPropertyIdList(image, 3, list)); say(" "); say_status(GdipGetPropertyIdList(image, 5, list)); say_words(list, 6); say(" "); say_status(GdipGetPropertyIdList(image, 0, list)); end_line(); gp_flush();
+    SetLastError(MARK); say("ni "); say_status(GdipGetPropertyItemSize(0, 0x5100, &count)); say(" "); say_status(GdipGetPropertyItemSize(image, 0x5100, 0)); say(" "); say_status(GdipGetPropertyItem(0, 0x5100, 24, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 24, 0)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 0, buffer)); say(" "); say_status(GdipImageGetFrameCount(image, 0, &count)); end_line(); gp_flush();
+}
 void entry(void) {
     DWORD token = gp_start(), i, count;
     GPOBJ image = 0, plain = 0, p = 0; void *block, *stream = 0; unsigned char *to;
@@ -84,7 +91,10 @@ void entry(void) {
     static const int RI[8] = {1, 2, 10, 5, 20, 3, 4, 6};
     static const DWORD COLORS[4] = {0x000000ff, 0x0000ff00, 0x00ff0000, 0x00808080};
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    EACH(RUN)
+    
+    { GPOBJ p = load(F_png, sizeof F_png), j = load(F_jpg, sizeof F_jpg), b = load(F_bmp, sizeof F_bmp), g = load(G_noloop, sizeof G_noloop);
+      still("png", p); still("jpg", j); still("bmp", b); nulls(g); }
+
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
