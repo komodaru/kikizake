@@ -1,0 +1,58 @@
+// -[NSMenuItem tag], -[NSMenu itemWithTag:] and -[NSMenu indexOfItemWithTag:]: the default tag, which of two
+// items with one tag is found, and whether submenus are searched. Declares what it uses; needs no SDK header.
+typedef unsigned long NSUInteger;
+typedef long NSInteger;
+
+__attribute__((objc_root_class))
+@interface NSObject {
+    Class isa;
+}
++ (instancetype)alloc;
+- (instancetype)init;
+@end
+@interface NSAutoreleasePool : NSObject
+@end
+@interface NSMenuItem : NSObject
++ (instancetype)separatorItem;
+- (instancetype)initWithTitle:(id)title action:(SEL)action keyEquivalent:(id)key;
+- (NSInteger)tag;
+- (void)setTag:(NSInteger)tag;
+- (void)setSubmenu:(id)menu;
+@end
+@interface NSMenu : NSObject
+- (instancetype)initWithTitle:(id)title;
+- (void)addItem:(NSMenuItem *)item;
+- (NSMenuItem *)itemWithTag:(NSInteger)tag;
+- (NSInteger)indexOfItemWithTag:(NSInteger)tag;
+@end
+int printf(const char *, ...);
+int fflush(void *);
+#define say(...) (printf(__VA_ARGS__), fflush(0))
+
+int main(void) {
+    [[NSAutoreleasePool alloc] init];
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"m"];
+    NSMenu *below = [[NSMenu alloc] initWithTitle:@"s"];
+    NSMenuItem *a = [[NSMenuItem alloc] initWithTitle:@"a" action:0 keyEquivalent:@""];
+    NSMenuItem *b = [[NSMenuItem alloc] initWithTitle:@"b" action:0 keyEquivalent:@""];
+    NSMenuItem *c = [[NSMenuItem alloc] initWithTitle:@"c" action:0 keyEquivalent:@""];
+    NSMenuItem *inner = [[NSMenuItem alloc] initWithTitle:@"i" action:0 keyEquivalent:@""];
+    NSMenuItem *line = [NSMenuItem separatorItem];
+    say("default %ld %ld\n", [a tag], [line tag]);
+    [menu addItem:a];
+    [menu addItem:line];
+    [menu addItem:b];
+    [menu addItem:c];
+    [below addItem:inner];
+    [c setSubmenu:below];
+    say("zero %d %ld\n", [menu itemWithTag:0] == a, [menu indexOfItemWithTag:0]);
+    [b setTag:5];
+    [c setTag:5];
+    say("set %ld\n", [b tag]);
+    say("first %d %ld\n", [menu itemWithTag:5] == b, [menu indexOfItemWithTag:5]);
+    [inner setTag:7];
+    say("below %d %ld\n", [menu itemWithTag:7] == 0, [menu indexOfItemWithTag:7]);
+    [a setTag:-3];
+    say("negative %ld %d %ld\n", [a tag], [menu itemWithTag:-3] == a, [menu indexOfItemWithTag:99]);
+    return 0;
+}
