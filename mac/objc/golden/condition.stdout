@@ -5,6 +5,7 @@ conddestroy 0
 rwlock 0 0 0 0 0 0 0 0
 key 0 0 0 22
 keyafter 22 0
+reuse 1 1 1 0
 atfork 0 0
 prepare 2
 prepare 1
