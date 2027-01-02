@@ -52,7 +52,7 @@ static void thumb(GPOBJ image, DWORD w, DWORD h) {
     if (!s) {
         GdipGetImageWidth(made, &a); GdipGetImageHeight(made, &b); GdipGetImagePixelFormat(made, &f);
         say(" "); say_dec(a); say(" "); say_dec(b); say(" "); say_hex(f);
-        if (a <= 8 && b <= 8) for (y = 0; y < (int)b; y++) for (x = 0; x < (int)a; x++) { GdipBitmapGetPixel(made, x, y, &c); say(" "); say_hex(c); }
+        if (a <= 16 && b <= 12) for (y = 0; y < (int)b; y++) for (x = 0; x < (int)a; x++) { GdipBitmapGetPixel(made, x, y, &c); say(" "); say_hex(c); }
         GdipDisposeImage(made);
     }
     end_line(); gp_flush();
@@ -98,7 +98,10 @@ void entry(void) {
     /* thumbnails */
     GdipCreateBitmapFromScan0(8, 6, 0, ARGB, 0, &big);
     for (y = 0; y < 6; y++) for (x = 0; x < 8; x++) GdipBitmapSetPixel(big, x, y, 0xff000000u | (x * 32) << 16 | (y * 40) << 8 | ((x + y) & 1) * 255);
-    thumb(big, 4, 3); thumb(big, 0, 0); thumb(big, 4, 0); thumb(big, 0, 3); thumb(big, 1, 1); thumb(big, 8, 6); thumb(big, 3, 2); thumb(big, 16, 12); thumb(big, 200, 2);
+    thumb(big, 5, 7); thumb(big, 13, 11); thumb(big, 4, 3); thumb(big, 0, 0); thumb(big, 4, 0); thumb(big, 0, 3); thumb(big, 1, 1); thumb(big, 8, 6); thumb(big, 3, 2); thumb(big, 16, 12); thumb(big, 200, 2);
+    for (y = 0; y < 6; y++) for (x = 0; x < 8; x++) GdipBitmapSetPixel(big, x, y, (DWORD)(x * 36) << 24 | 0x80c040);
+    thumb(big, 4, 3); thumb(big, 3, 5);
+    { GPOBJ small = 0; GdipCreateBitmapFromScan0(5, 3, 0, RGB32, 0, &small); for (y = 0; y < 3; y++) for (x = 0; x < 5; x++) GdipBitmapSetPixel(small, x, y, 0xff000000u | (x * 50) << 16 | (y * 90) << 8); thumb(small, 7, 5); thumb(small, 2, 2); }
     SetLastError(MARK); say("tnull "); say_status(GdipGetImageThumbnail(0, 1, 1, &h, 0, 0)); say(" "); say_status(GdipGetImageThumbnail(big, 1, 1, 0, 0, 0)); end_line();
     GdiplusShutdown(token);
     gp_flush();
