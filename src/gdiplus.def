@@ -488,3 +488,9 @@ GdipGetDpiY@8
     GdipSetPenCustomEndCap@8
     GdipGetPenCustomStartCap@8
     GdipGetPenCustomEndCap@8
+    GdipCreateEffect@20
+    GdipDeleteEffect@4
+    GdipGetEffectParameterSize@8
+    GdipSetEffectParameters@12
+    GdipGetEffectParameters@12
+    GdipBitmapApplyEffect@24
