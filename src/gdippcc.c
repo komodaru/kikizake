@@ -8,6 +8,11 @@ IMPORT DWORD WINAPI GdipSetPenCompoundArray(GPOBJ pen, const float *a, int count
 IMPORT DWORD WINAPI GdipGetPenCompoundCount(GPOBJ pen, int *count);
 IMPORT DWORD WINAPI GdipGetPenCompoundArray(GPOBJ pen, float *a, int count);
 IMPORT DWORD WINAPI GdipDrawLineI(GPOBJ g, GPOBJ pen, int x1, int y1, int x2, int y2);
+IMPORT DWORD WINAPI GdipClonePen(GPOBJ pen, GPOBJ *made);
+IMPORT DWORD WINAPI GdipSetSmoothingMode(GPOBJ g, int mode);
+IMPORT DWORD WINAPI GdipScaleWorldTransform(GPOBJ g, float x, float y, int order);
+IMPORT DWORD WINAPI GdipResetWorldTransform(GPOBJ g);
+IMPORT DWORD WINAPI GdipSetPenDashStyle(GPOBJ pen, int style);
 IMPORT DWORD WINAPI GdipSetPenWidth(GPOBJ pen, float width);
 IMPORT DWORD WINAPI GdipDrawRectangleI(GPOBJ g, GPOBJ pen, int x, int y, int w, int h);
 static void picture(const char *name, GPOBJ image) {
@@ -43,21 +48,36 @@ void entry(void) {
     try_set(pen, "zero", two, 0); try_set(pen, "neg", two, -1); try_set(pen, "null", 0, 2);
     say("short "); say_status(GdipGetPenCompoundArray(pen, got, 1)); say(" "); say_status(GdipGetPenCompoundArray(pen, got, 9)); say(" "); say_status(GdipGetPenCompoundArray(pen, 0, 2)); say(" "); say_status(GdipGetPenCompoundCount(pen, 0)); say(" "); say_status(GdipGetPenCompoundCount(0, &n)); end_line();
     {
-        static const float skew[2] = {0.0f, 0.3f}, mid[4] = {0.0f, 0.15f, 0.35f, 1.0f};
-        static const float widths[5] = {1.0f, 2.0f, 4.0f, 6.5f, 13.0f};
-        GdipSetPenCompoundArray(pen, skew, 2);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12)); picture("right", image);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 20, 12, 3, 12)); picture("left", image);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 12, 3, 12, 20)); picture("down", image);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 12, 20, 12, 3)); picture("up", image);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 5, 20, 17)); picture("slant", image);
-        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawRectangleI(g, pen, 6, 6, 12, 12)); picture("rect", image);
+        static const float mid[4] = {0.0f, 0.15f, 0.35f, 1.0f}, thin[4] = {0.5f, 0.5f, 0.6f, 0.6f}, band[2] = {0.2f, 0.7f};
+        static DWORD bits[2] = {0x7fc00000, 0x3f800000}, low[2] = {0x00000000, 0x7fc00000};
+        GPOBJ copy = 0; int n = 9; float got[8] = {9, 9, 9, 9, 9, 9, 9, 9};
+        try_set(pen, "nan", (const float *)bits, 2); try_set(pen, "nan2", (const float *)low, 2); try_set(pen, "thin", thin, 4);
         GdipSetPenCompoundArray(pen, mid, 4);
-        for (k = 0; k < 5; k++) {
-            GdipSetPenWidth(pen, widths[k]);
-            GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12)); say_dec(k); picture("w", image);
-            GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 3, 20, 14)); say_dec(k); picture("d", image);
-        }
+        say("get1 "); say_status(GdipGetPenCompoundArray(pen, got, 1)); say(" "); say_hex(*(DWORD *)&got[0]); say(" "); say_hex(*(DWORD *)&got[1]); end_line();
+        say("get-1 "); say_status(GdipGetPenCompoundArray(pen, got, -1)); say(" "); say_status(GdipGetPenCompoundArray(pen, got, 0)); say(" "); say_status(GdipGetPenCompoundArray(pen, got, 5)); end_line();
+        say("clone "); say_status(GdipClonePen(pen, &copy)); GdipGetPenCompoundCount(copy, &n); say(" "); say_dec(n); end_line();
+        GdipSetPenCompoundArray(pen, band, 2);
+        GdipSetPenWidth(pen, 1.5f);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12)); picture("a", image);
+        GdipSetPenWidth(pen, 1.6f);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12)); picture("b", image);
+        GdipSetPenWidth(pen, 3.0f);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12)); picture("c", image);
+        GdipSetPenWidth(pen, 10.0f);
+        GdipSetSmoothingMode(g, 4);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 12, 20, 12));
+        for (n = 5; n < 19; n++) { DWORD c = 0; GdipBitmapGetPixel(image, 10, n, &c); say_hex(c); say(" "); } end_line();
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 12, 3, 12, 20));
+        for (n = 5; n < 19; n++) { DWORD c = 0; GdipBitmapGetPixel(image, n, 10, &c); say_hex(c); say(" "); } end_line();
+        GdipSetSmoothingMode(g, 0);
+        GdipScaleWorldTransform(g, 2.0f, 2.0f, 0);
+        GdipSetPenWidth(pen, 5.0f);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 1, 6, 10, 6)); picture("s", image);
+        GdipResetWorldTransform(g);
+        GdipSetPenWidth(pen, 10.0f);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 3, 5, 20, 17)); picture("o", image);
+        GdipSetPenDashStyle(pen, 1);
+        GdipGraphicsClear(g, 0xff000000); say_status(GdipDrawLineI(g, pen, 0, 12, 23, 12)); picture("t", image);
     }
     GdiplusShutdown(token);
     gp_flush();
