@@ -26,7 +26,7 @@ IMPORT DWORD WINAPI GdipGetPointCount(GPOBJ path, int *count);
 IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, float *points, int count);
 IMPORT DWORD WINAPI GdipGetPathTypes(GPOBJ path, unsigned char *types, int count);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGdiDib(const void *info, void *data, GPOBJ *image);
-#include "gifn.h"
+#include "gdipfrn.h"
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *copy);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
 static const DWORD TIME[4] = {0x6aedbd6d, 0x418a3fb5, 0x457fa683, 0x72c89d22};
@@ -64,7 +64,7 @@ static void frames(const char *name, GPOBJ image) {
 
 static void run(const char *name, const unsigned char *data, DWORD size) {
     void *block = GlobalAlloc(2, size), *stream = 0; unsigned char *to = GlobalLock(block); DWORD i; GPOBJ image = 0, copy = 0;
-    static unsigned char buffer[64]; DWORD s;
+    static unsigned char buffer[64];
     for (i = 0; i < size; i++) to[i] = data[i];
     GlobalUnlock(block); CreateStreamOnHGlobal(block, 1, &stream);
     say(name); say(" load "); say_status(GdipLoadImageFromStream(stream, &image)); end_line();
@@ -76,13 +76,7 @@ static void run(const char *name, const unsigned char *data, DWORD size) {
 }
 #define RUN(n) run(#n, G_##n, sizeof G_##n);
 void entry(void) {
-    DWORD token = gp_start(), i, count;
-    GPOBJ image = 0, plain = 0, p = 0; void *block, *stream = 0; unsigned char *to;
-    static const float R[8] = {1, 2, 10, 5, 20, 3, 4, 6};
-    static const float NEG[4] = {5, 5, -2, 3};
-    static const float ZERO[4] = {5, 5, 0, 3};
-    static const int RI[8] = {1, 2, 10, 5, 20, 3, 4, 6};
-    static const DWORD COLORS[4] = {0x000000ff, 0x0000ff00, 0x00ff0000, 0x00808080};
+    DWORD token = gp_start();
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     EACH(RUN)
     GdiplusShutdown(token);

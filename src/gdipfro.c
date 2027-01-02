@@ -26,21 +26,22 @@ IMPORT DWORD WINAPI GdipGetPointCount(GPOBJ path, int *count);
 IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, float *points, int count);
 IMPORT DWORD WINAPI GdipGetPathTypes(GPOBJ path, unsigned char *types, int count);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGdiDib(const void *info, void *data, GPOBJ *image);
-#include "gifn.h"
-#include "nong.h"
+#include "gdipfrn.h"
+#include "gdipfro.h"
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *copy);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
 static const DWORD TIME[4] = {0x6aedbd6d, 0x418a3fb5, 0x457fa683, 0x72c89d22};
 static const DWORD PAGE[4] = {0x7462dc86, 0x4c7e6180, 0x73ee3f8e, 0x83a4a733};
 
-static void pixels(GPOBJ image, int w, int h) {
-    DWORD c; int x, y;
-    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { c = 0x1234; GdipBitmapGetPixel(image, x, y, &c); say(" "); say_hex(c); }
-}
 
-static void state(GPOBJ image) {
-    DWORD f = 0, g = 0;
-    GdipGetImagePixelFormat(image, &f); GdipGetImageFlags(image, &g); say(" "); say_hex(f); say(" "); say_hex(g); pixels(image, 4, 2); end_line(); gp_flush();
+
+static void dims(const char *name, GPOBJ image) {
+    DWORD n = 77, count = 77, ids[8] = {0};
+    say(name); say(" dims "); say_status(GdipImageGetFrameDimensionsCount(image, &n)); say(" "); say_dec(n);
+    say_status(GdipImageGetFrameDimensionsList(image, ids, n)); say_words(ids, 4);
+    say(" time "); say_status(GdipImageGetFrameCount(image, TIME, &count)); say(" "); say_dec(count);
+    count = 77; say(" page "); say_status(GdipImageGetFrameCount(image, PAGE, &count)); say(" "); say_dec(count); end_line();
+    gp_flush();
 }
 
 static void frames(const char *name, GPOBJ image) {
@@ -70,8 +71,7 @@ static GPOBJ load(const unsigned char *data, DWORD size) {
     GlobalUnlock(block); CreateStreamOnHGlobal(block, 1, &stream); GdipLoadImageFromStream(stream, &image); return image;
 }
 static void still(const char *name, GPOBJ image) {
-    DWORD n = 77, ids[8] = {0}, count = 77;
-    frames(name, image);
+    dims(name, image);
     SetLastError(MARK); say("select "); say_status(GdipImageSelectActiveFrame(image, PAGE, 0)); say(" "); say_status(GdipImageSelectActiveFrame(image, PAGE, 1)); say(" "); say_status(GdipImageSelectActiveFrame(image, TIME, 0)); end_line(); gp_flush();
 }
 static void nulls(GPOBJ image) {
@@ -83,17 +83,11 @@ static void nulls(GPOBJ image) {
     SetLastError(MARK); say("ni "); say_status(GdipGetPropertyItemSize(0, 0x5100, &count)); say(" "); say_status(GdipGetPropertyItemSize(image, 0x5100, 0)); say(" "); say_status(GdipGetPropertyItem(0, 0x5100, 24, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 24, 0)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 0, buffer)); say(" "); say_status(GdipImageGetFrameCount(image, 0, &count)); end_line(); gp_flush();
 }
 void entry(void) {
-    DWORD token = gp_start(), i, count;
-    GPOBJ image = 0, plain = 0, p = 0; void *block, *stream = 0; unsigned char *to;
-    static const float R[8] = {1, 2, 10, 5, 20, 3, 4, 6};
-    static const float NEG[4] = {5, 5, -2, 3};
-    static const float ZERO[4] = {5, 5, 0, 3};
-    static const int RI[8] = {1, 2, 10, 5, 20, 3, 4, 6};
-    static const DWORD COLORS[4] = {0x000000ff, 0x0000ff00, 0x00ff0000, 0x00808080};
+    DWORD token = gp_start();
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     
     { GPOBJ p = load(F_png, sizeof F_png), j = load(F_jpg, sizeof F_jpg), b = load(F_bmp, sizeof F_bmp), g = load(G_noloop, sizeof G_noloop);
-      still("png", p); still("jpg", j); still("bmp", b); nulls(g); }
+      still("png", p); still("jpg", j); still("bmp", b); frames("bmp", b); nulls(g); }
 
     GdiplusShutdown(token);
     gp_flush();
