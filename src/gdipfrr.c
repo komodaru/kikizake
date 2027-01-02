@@ -26,7 +26,8 @@ IMPORT DWORD WINAPI GdipGetPointCount(GPOBJ path, int *count);
 IMPORT DWORD WINAPI GdipGetPathPoints(GPOBJ path, float *points, int count);
 IMPORT DWORD WINAPI GdipGetPathTypes(GPOBJ path, unsigned char *types, int count);
 IMPORT DWORD WINAPI GdipCreateBitmapFromGdiDib(const void *info, void *data, GPOBJ *image);
-#include "gdipfrn.h"
+#include "gdipfrr.h"
+IMPORT DWORD WINAPI GdipImageRotateFlip(GPOBJ image, int type);
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *copy);
 IMPORT DWORD WINAPI GdipDisposeImage(GPOBJ image);
 static const DWORD TIME[4] = {0x6aedbd6d, 0x418a3fb5, 0x457fa683, 0x72c89d22};
@@ -62,23 +63,24 @@ static void frames(const char *name, GPOBJ image) {
 }
 
 
-static void run(const char *name, const unsigned char *data, DWORD size) {
-    void *block = GlobalAlloc(2, size), *stream = 0; unsigned char *to = GlobalLock(block); DWORD i; GPOBJ image = 0, copy = 0;
-    static unsigned char buffer[64];
+static void run(const char *name, const unsigned char *data, DWORD size, int type, int prior) {
+    void *block = GlobalAlloc(2, size), *stream = 0; unsigned char *to = GlobalLock(block); DWORD i; GPOBJ image = 0;
     for (i = 0; i < size; i++) to[i] = data[i];
     GlobalUnlock(block); CreateStreamOnHGlobal(block, 1, &stream);
-    say(name); say(" load "); say_status(GdipLoadImageFromStream(stream, &image)); end_line();
+    GdipLoadImageFromStream(stream, &image);
+    if (prior) { GdipImageSelectActiveFrame(image, TIME, prior); }
+    say(name); say(" rotate "); SetLastError(MARK); say_status(GdipImageRotateFlip(image, type)); end_line();
     frames(name, image); say("f0"); state(image);
     for (i = 1; i < 3; i++) { say("select "); say_status(GdipImageSelectActiveFrame(image, TIME, i)); state(image); }
-    say("clone "); say_status(GdipCloneImage(image, &copy)); state(copy);
-    say("size "); say_status(GdipGetPropertyItem(image, 0x5100, 15, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x5100, 64, buffer)); say(" "); say_status(GdipGetPropertyItem(image, 0x9999, 64, buffer)); end_line();
-    GdipDisposeImage(copy); GdipDisposeImage(image); gp_flush();
+    GdipDisposeImage(image); gp_flush();
 }
-#define RUN(n) run(#n, G_##n, sizeof G_##n);
 void entry(void) {
     DWORD token = gp_start();
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    EACH(RUN)
+    run("noop", G_noloop, sizeof G_noloop, 0, 0);
+    run("r90", G_noloop, sizeof G_noloop, 1, 0);
+    run("flip", G_noloop, sizeof G_noloop, 4, 1);
+    run("single", G_single, sizeof G_single, 1, 0);
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
