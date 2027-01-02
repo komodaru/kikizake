@@ -525,3 +525,5 @@ GdipGetDpiY@8
     GdipDrawImageI@16
     GdipSaveGraphics@8
     GdipRestoreGraphics@8
+    GdipGetClipBounds@8
+    GdipGetVisibleClipBounds@8
