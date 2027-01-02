@@ -16,12 +16,12 @@ IMPORT DWORD WINAPI GdipGetPathFillMode(GPOBJ path, int *mode);
 IMPORT DWORD WINAPI GdipGetPathLastPoint(GPOBJ path, float *point);
 IMPORT DWORD WINAPI GdipReversePath(GPOBJ path);
 IMPORT DWORD WINAPI GdipAddPathPath(GPOBJ path, GPOBJ added, int connect);
-IMPORT DWORD WINAPI GdipCreateRegion(GPOBJ *region);
 IMPORT DWORD WINAPI GdipCreateRegionRect(const float *rect, GPOBJ *region);
 IMPORT DWORD WINAPI GdipSetEmpty(GPOBJ region);
 IMPORT DWORD WINAPI GdipSetInfinite(GPOBJ region);
-IMPORT DWORD WINAPI GdipGetRegionScansCount(GPOBJ region, DWORD *count, GPOBJ matrix);
-IMPORT DWORD WINAPI GdipCreateMatrix(GPOBJ *matrix);
+IMPORT DWORD WINAPI GdipIsEmptyRegion(GPOBJ region, GPOBJ g, int *empty);
+IMPORT DWORD WINAPI GdipGetRegionBounds(GPOBJ region, GPOBJ g, float *rect);
+IMPORT DWORD WINAPI GdipGetImageGraphicsContext(GPOBJ image, GPOBJ *g);
 
 static void dump(const char *name, GPOBJ p) {
     int n = 0, i; float pts[64]; unsigned char types[32]; float last[2] = {-7, -7}; DWORD s;
@@ -49,7 +49,7 @@ static GPOBJ made(int kind) {
 
 void entry(void) {
     DWORD token = gp_start();
-    int a, b, c; GPOBJ region = 0, matrix = 0; DWORD n = 7;
+    int a, b, c; GPOBJ image = 0, g = 0;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     for (a = 0; a < 5; a++) {
         char name[4]; GPOBJ p = made(a);
@@ -71,9 +71,11 @@ void entry(void) {
       SetLastError(MARK);
       say_status(GdipGetPathLastPoint(0, last)); say_status(GdipGetPathLastPoint(p, 0)); say_status(GdipReversePath(0)); say_status(GdipAddPathPath(0, p, 0)); say_status(GdipAddPathPath(p, 0, 0));
       say_status(GdipAddPathPath(p, p, 0)); end_line(); dump("self", p); }
-    GdipCreateMatrix(&matrix); GdipCreateRegion(&region);
-    { static const float R[4] = {1, 2, 3, 4}; GPOBJ r2 = 0; GdipCreateRegionRect(R, &r2);
-      say_status(GdipSetEmpty(r2)); GdipGetRegionScansCount(r2, &n, matrix); say_dec(n); say(" "); say_status(GdipSetInfinite(r2)); GdipGetRegionScansCount(r2, &n, matrix); say_dec(n);
+    GdipCreateBitmapFromScan0(8, 8, 0, 0x26200a, 0, &image); GdipGetImageGraphicsContext(image, &g);
+    { static const float R[4] = {1, 2, 3, 4}; GPOBJ r = 0; int empty = 7; float at[4];
+      GdipCreateRegionRect(R, &r);
+      say_status(GdipSetEmpty(r)); GdipIsEmptyRegion(r, g, &empty); say_dec(empty); GdipGetRegionBounds(r, g, at); say_words((const DWORD *)at, 4); say(" ");
+      say_status(GdipSetInfinite(r)); GdipIsEmptyRegion(r, g, &empty); say_dec(empty); GdipGetRegionBounds(r, g, at); say_words((const DWORD *)at, 4); say(" ");
       SetLastError(MARK); say_status(GdipSetEmpty(0)); say_status(GdipSetInfinite(0)); end_line(); }
     GdiplusShutdown(token);
     gp_flush();
