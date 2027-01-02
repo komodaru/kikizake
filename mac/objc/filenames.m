@@ -10,6 +10,7 @@ extern long write(int, const void *, word);
 extern int close(int);
 extern int mkdir(const char *, unsigned short);
 extern int chdir(const char *);
+extern char *mkdtemp(char *);
 extern void *opendir(const char *) __asm("_opendir$INODE64");
 struct entry { unsigned long long ino, seek; unsigned short reclen, namlen; unsigned char type; char name[1024]; };
 extern struct entry *readdir(void *) __asm("_readdir$INODE64");
@@ -1665,8 +1666,9 @@ static void invalid(void) {
 }
 
 int main(void) {
-    mkdir("/tmp/filenames", 0755);
-    if (chdir("/tmp/filenames")) return 1;
+    /* 二回の実行が同じ答えになるように、毎回空の置き場を作る */
+    static char place[] = "/tmp/filenamesXXXXXX";
+    if (!mkdtemp(place) || chdir(place)) return 1;
     spellings();
     lengths();
     invalid();
