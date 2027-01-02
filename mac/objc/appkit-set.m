@@ -55,6 +55,10 @@ int setvbuf(void *stream, char *buffer, int mode, unsigned long size);
 void *objc_autoreleasePoolPush(void);
 void objc_autoreleasePoolPop(void *pool);
 
+// The objects with no -isEqual: of their own, which the ones below answer without printing: whether a set asks
+// one object about another of a different hash depends on where its table puts them.
+static id plains[2];
+
 // An object equal to every other of the same key, printing what it is asked and when it goes.
 @interface Keyed : NSObject {
   @public
@@ -64,6 +68,9 @@ void objc_autoreleasePoolPop(void *pool);
 @end
 @implementation Keyed
 - (BOOL)isEqual:(id)other {
+    if (other == plains[0] || other == plains[1]) {
+        return 0;
+    }
     printf("  isEqual %c %c\n", name, ((Keyed *)other)->name);
     return key == ((Keyed *)other)->key;
 }
@@ -107,13 +114,24 @@ static NSString *text(const char *bytes) {
     return [NSString stringWithUTF8String:bytes];
 }
 
+// The order a set hands its objects back is not documented, so what is printed is which of these it holds, and
+// that -allObjects and the enumeration hand back as many as -count says, each of them held.
 static void listed(const char *name, NSSet *set) {
+    static const char *const known[] = {"apple", "banana", "cherry", "date", "elderberry", "x", "y"};
     NSArray *all = [set allObjects];
     printf("%s %lu [", name, [set count]);
-    for (NSUInteger at = 0; at < [all count]; at++) {
-        printf(" %s", [(NSString *)[all objectAtIndex:at] UTF8String]);
+    for (int at = 0; at < 7; at++) {
+        if ([set containsObject:text(known[at])]) {
+            printf(" %s", known[at]);
+        }
     }
-    printf(" ]\n");
+    __block NSUInteger held = 0;
+    [set enumerateObjectsUsingBlock:^(id object, BOOL *stop) {
+        if ([set member:object] == object) {
+            held++;
+        }
+    }];
+    printf(" ] all %lu enumerated %lu\n", [all count], held);
 }
 
 int main(void) {
@@ -133,11 +151,12 @@ int main(void) {
     [words addObject:text("date")];
     [words addObject:text("elderberry")];
     listed("words", words);
+    __block int visited = 0;
     [words enumerateObjectsUsingBlock:^(id object, BOOL *stop) {
-        printf(" %s", [(NSString *)object UTF8String]);
+        visited++;
+        *stop = visited == 2;
     }];
-    printf("\n");
-    printf("any %s\n", [(NSString *)[words anyObject] UTF8String]);
+    printf("stopped after %d any %d\n", visited, [words containsObject:[words anyObject]]);
     [words removeObject:text("banana")];
     [words removeObject:text("missing")];
     listed("removed", words);
@@ -186,6 +205,8 @@ int main(void) {
 
     Plain *p = plain('p');
     Plain *q = plain('q');
+    plains[0] = p;
+    plains[1] = q;
     [objects addObject:p];
     [objects addObject:q];
     printf("plain %lu %d %d\n", [objects count], [objects containsObject:p], [objects member:q] == q);
