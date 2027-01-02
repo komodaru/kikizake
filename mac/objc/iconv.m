@@ -29,5 +29,8 @@ int main(void) {
     converted(handle, "", 0, 64);
     printf("reset %ld\n", (long)iconv(handle, 0, 0, 0, 0));
     printf("close %d\n", iconv_close(handle));
+    ERR = 0;
+    int none = iconv_close(0);
+    printf("none %d %d\n", none, ERR);
     return 0;
 }
