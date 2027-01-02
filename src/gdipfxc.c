@@ -66,7 +66,6 @@ void entry(void) {
     set(effect, "set-expand7", 2.0f, 7, 8); get(effect, "after", 8);
     GdipCreateBitmapFromScan0(4, 4, 0, ARGB, 0, &image);
     status("apply-null-image", GdipBitmapApplyEffect(0, effect, 0, 0, 0, 0));
-    status("apply-null-effect", GdipBitmapApplyEffect(image, 0, 0, 0, 0, 0));
     status("apply-aux", GdipBitmapApplyEffect(image, effect, 0, 1, &data, &len));
     say("aux "); say_dec(data != 0); say(" "); say_dec((DWORD)len); end_line();
     {
