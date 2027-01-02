@@ -447,3 +447,6 @@ GdipGetDpiY@8
   GdipGetRegionScansCount@12
   GdipIsVisiblePathPoint@20
   GdipIsVisiblePathPointI@20
+  GdipGetClip@8
+  GdipSetClipGraphics@12
+  GdipSetClipHrgn@12
