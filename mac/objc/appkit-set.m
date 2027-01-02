@@ -176,8 +176,12 @@ int main(void) {
     [a release];
     [b release];
     [c release];
+    // (`b` is gone, and the set holds `a`: take it out through another equal object)
+    Keyed *d = keyed('d', 7);
     printf("remove\n");
-    [objects removeObject:b];
+    [objects removeObject:d];
+    printf("removed\n");
+    [d release];
     printf("count %lu\n", [objects count]);
 
     Plain *p = plain('p');
