@@ -22,6 +22,9 @@ for source in "$here"/*.m; do
   esac
   # (AppKit does not re-export the functions of CoreGraphics a program that covers a screen calls)
   case "$name" in *screen*) frameworks+=(-framework CoreGraphics) ;; esac
+  case "$name" in *secure*) frameworks+=(-framework Security) ;; esac
+  case "$name" in *zlib*) frameworks+=(-lz) ;; esac
+  case "$name" in *iconv*) frameworks+=(-liconv) ;; esac
   # (the constants of types and code signing live in frameworks AppKit does not re-export)
   case "$name" in *cfconstants*) frameworks+=(-framework CoreServices -framework Security) ;; esac
   program="objc-exe/$name"
@@ -43,8 +46,11 @@ for source in "$here"/*.m; do
     [ -f "$here/$name.plist" ] || given=("$nib")
   fi
   st=0
-  # (a program that runs an application ends itself; one that does not is stopped after a minute)
-  perl -e 'alarm 60; exec @ARGV' "$program" ${given[@]+"${given[@]}"} 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
+  # (a program that runs an application ends itself; one that does not is stopped after a minute;
+  # the one that makes a file for every character takes longer)
+  limit=60
+  case "$name" in *filenames*) limit=900 ;; esac
+  perl -e 'alarm shift; exec @ARGV' "$limit" "$program" ${given[@]+"${given[@]}"} 2> "objc-exe/$name.stderr" | cat > "$out/$name.stdout" || st=$?
   echo $st > "$out/$name.exit"
   echo "== $name: exit $st"
   # (a program given its nib is also given the one compiled for macOS 10.9, to see what that one makes)

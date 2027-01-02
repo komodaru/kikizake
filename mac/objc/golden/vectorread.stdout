@@ -1,0 +1,5 @@
+readvbase -1 14 ab
+readvleft 5 abcdz
+filereadv -1 14 ab
+fileat 2
+filerest 7 cabcdef
